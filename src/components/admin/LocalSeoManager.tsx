@@ -1636,7 +1636,7 @@ export default function LocalSeoManager() {
                                     Tracked Pages
                                 </p>
                                 <p className="text-2xl font-bold text-[#2D202C] mt-1">
-                                    {seoQa.totals.trackedPages.toLocaleString()}
+                                    {Number(seoQa.totals.trackedPages ?? 0).toLocaleString()}
                                 </p>
                             </div>
                             <div className="rounded-xl border border-[#E8E3E1] bg-white/70 p-4">
@@ -1644,7 +1644,7 @@ export default function LocalSeoManager() {
                                     Indexed Pages
                                 </p>
                                 <p className="text-2xl font-bold text-[#2D202C] mt-1">
-                                    {seoQa.totals.indexedPages.toLocaleString()}
+                                    {Number(seoQa.totals.indexedPages ?? 0).toLocaleString()}
                                 </p>
                             </div>
                             <div className="rounded-xl border border-[#E8E3E1] bg-white/70 p-4">

@@ -1089,15 +1089,15 @@ function SortableStaffItem({
                                 {member.top_skills}
                             </p>
                         )}
-                        {(member.total_surgeries !== undefined ||
-                            member.happy_patients_percent !== undefined) && (
+                        {(member.total_surgeries != null ||
+                            member.happy_patients_percent != null) && (
                             <div className="flex flex-wrap gap-1.5 pt-0.5">
-                                {member.total_surgeries !== undefined && (
+                                {member.total_surgeries != null && (
                                     <span className="px-2 py-0.5 text-[10px] rounded-full bg-[#EAF1FB] text-[#1D5394]">
                                         {member.total_surgeries.toLocaleString()}+ surgeries
                                     </span>
                                 )}
-                                {member.happy_patients_percent !== undefined && (
+                                {member.happy_patients_percent != null && (
                                     <span className="px-2 py-0.5 text-[10px] rounded-full bg-[#EAF6EF] text-[#0F7A52]">
                                         {member.happy_patients_percent}% happy patients
                                     </span>

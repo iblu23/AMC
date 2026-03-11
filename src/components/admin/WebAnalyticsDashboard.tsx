@@ -1055,14 +1055,14 @@ export default function WebAnalyticsDashboard() {
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
                 <OverviewCard
                     label={t('admin.analytics.totalVisitors', { defaultValue: 'People Reached' })}
-                    value={analytics.overview.totalVisitors.toLocaleString()}
+                    value={Number(analytics.overview.totalVisitors ?? 0).toLocaleString()}
                     description="How many unique people visited your website."
                     icon={Users}
                     accent="#1D5394"
                 />
                 <OverviewCard
                     label={t('admin.analytics.pageViews', { defaultValue: 'Pages Explored' })}
-                    value={analytics.overview.pageViews.toLocaleString()}
+                    value={Number(analytics.overview.pageViews ?? 0).toLocaleString()}
                     description="Total number of pages your visitors browsed."
                     icon={Eye}
                     accent="#CEA277"

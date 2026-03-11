@@ -894,7 +894,7 @@ export default function ProceduresManager() {
                                                             </div>
                                                             <span className="text-lg font-semibold text-[#1D5394]">
                                                                 {procedure.price_text ||
-                                                                    `${procedure.price.toLocaleString('pl-PL')} zł`}
+                                                                    `${Number(procedure.price ?? 0).toLocaleString('pl-PL')} zł`}
                                                             </span>
                                                         </div>
                                                     </div>

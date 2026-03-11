@@ -23,6 +23,11 @@ const withBundleAnalyzer: NextConfigEnhancer = (() => {
     }
 })();
 
+const THIRD_PARTY_STATIC_CACHE =
+    'public, max-age=604800, s-maxage=604800, stale-while-revalidate=2592000';
+const THIRD_PARTY_DYNAMIC_CACHE =
+    'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400';
+
 const nextConfig: NextConfig = {
     poweredByHeader: false,
     reactStrictMode: true,
@@ -215,6 +220,77 @@ const nextConfig: NextConfig = {
                         value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000',
                     },
                 ],
+            },
+            {
+                source: '/third-party/posthog/surveys.js',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: THIRD_PARTY_STATIC_CACHE,
+                    },
+                ],
+            },
+            {
+                source: '/third-party/posthog/dead-clicks-autocapture.js',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: THIRD_PARTY_STATIC_CACHE,
+                    },
+                ],
+            },
+            {
+                source: '/third-party/posthog/web-vitals.js',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: THIRD_PARTY_STATIC_CACHE,
+                    },
+                ],
+            },
+            {
+                source: '/third-party/posthog/config.js',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: THIRD_PARTY_DYNAMIC_CACHE,
+                    },
+                ],
+            },
+            {
+                source: '/third-party/vercel/feedback.js',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: THIRD_PARTY_DYNAMIC_CACHE,
+                    },
+                ],
+            },
+            {
+                source: '/third-party/gtag/js',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: THIRD_PARTY_DYNAMIC_CACHE,
+                    },
+                ],
+            },
+        ];
+    },
+
+    async rewrites() {
+        return [
+            {
+                source: '/third-party/gtag/js',
+                destination: 'https://www.googletagmanager.com/gtag/js',
+            },
+            {
+                source: '/third-party/posthog/:path*',
+                destination: 'https://eu-assets.i.posthog.com/static/:path*',
+            },
+            {
+                source: '/third-party/vercel/:path*',
+                destination: 'https://vercel.live/:path*',
             },
         ];
     },
