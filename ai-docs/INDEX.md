@@ -9,11 +9,13 @@
 
 ### 🚨 Critical (Read First)
 
-| Document                                                                      | Purpose                             | Priority       |
-| ----------------------------------------------------------------------------- | ----------------------------------- | -------------- |
-| [NEXT_STEPS.md](NEXT_STEPS.md)                                                | Current priorities and action items | **START HERE** |
-| [SECURITY_REMEDIATION_GUIDE.md](SECURITY_REMEDIATION_GUIDE.md)                | Security vulnerabilities and fixes  | **URGENT**     |
-| [SECURITY_AUDIT_REPORT_2026-03-05.md](../SECURITY_AUDIT_REPORT_2026-03-05.md) | Full security audit findings        | High           |
+| Document                                                                                | Purpose                             | Priority       |
+| --------------------------------------------------------------------------------------- | ----------------------------------- | -------------- |
+| [NEXT_STEPS.md](NEXT_STEPS.md)                                                          | Current priorities and action items | **START HERE** |
+| [SECURITY_REMEDIATION_GUIDE.md](SECURITY_REMEDIATION_GUIDE.md)                          | Security vulnerabilities and fixes  | **URGENT**     |
+| [SECURITY_AUDIT_REPORT_2026-03-05.md](../SECURITY_AUDIT_REPORT_2026-03-05.md)           | Full security audit findings        | High           |
+| [SECURITY_PRE_PENTEST_AUDIT_2026-03-08.md](../SECURITY_PRE_PENTEST_AUDIT_2026-03-08.md) | Pre-pentest audit - No-Go decision  | High           |
+| [SECURITY_AUDIT_SUMMARY_2026-03-07.md](../SECURITY_AUDIT_SUMMARY_2026-03-07.md)         | Security audit executive summary    | High           |
 
 ### 📚 Core Documentation
 
@@ -59,8 +61,15 @@
 
 1. Read: [SECURITY_REMEDIATION_GUIDE.md](SECURITY_REMEDIATION_GUIDE.md)
 2. Read: [SECURITY_AUDIT_REPORT_2026-03-05.md](../SECURITY_AUDIT_REPORT_2026-03-05.md)
-3. Review: [middleware.ts](../middleware.ts)
-4. Review: [lib/withErrorHandling.ts](../lib/withErrorHandling.ts)
+3. Read: [SECURITY_PRE_PENTEST_AUDIT_2026-03-08.md](../SECURITY_PRE_PENTEST_AUDIT_2026-03-08.md)
+4. Review: [middleware.ts](../middleware.ts)
+5. Review: [lib/withErrorHandling.ts](../lib/withErrorHandling.ts)
+
+### 📋 Compliance Work
+
+1. Read: [COMPLIANCE_GAP_ASSESSMENT_2026-03-11.md](../COMPLIANCE_GAP_ASSESSMENT_2026-03-11.md)
+2. Read: [COMPLIANCE_REMEDIATION_ROADMAP_2026-03-11.md](../COMPLIANCE_REMEDIATION_ROADMAP_2026-03-11.md)
+3. Review: GDPR/HIPAA/ISO 27001 gaps and remediation plan
 
 ### ✨ New Features
 
@@ -234,6 +243,7 @@ When working with `src/domains/{domain}/`:
 ## Support
 
 - **Security Issues:** [SECURITY_REMEDIATION_GUIDE.md](SECURITY_REMEDIATION_GUIDE.md)
+- **Compliance Questions:** [COMPLIANCE_GAP_ASSESSMENT_2026-03-11.md](../COMPLIANCE_GAP_ASSESSMENT_2026-03-11.md)
 - **Architecture Questions:** [ARCHITECTURE_REFERENCE.md](ARCHITECTURE_REFERENCE.md)
 - **API Patterns:** [api-map.md](api-map.md)
 - **Component Patterns:** [components.md](components.md)
@@ -242,5 +252,5 @@ When working with `src/domains/{domain}/`:
 ---
 
 **Document Status:** Active  
-**Next Review:** 2026-03-12  
+**Next Review:** 2026-03-18  
 **Owner:** AMC AGENT

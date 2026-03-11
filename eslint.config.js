@@ -23,6 +23,9 @@ export default [
             '.vscode/**',
             '.idea/**',
             'venv/**',
+            '**/venv/**',
+            '**/.venv/**',
+            '**/site-packages/**',
             'public/sw.js',
             '**/*.d.ts',
             '**/*.d.js',
@@ -39,6 +42,12 @@ export default [
             'reset-theme.js',
             'test-safari-theme.cjs',
         ],
+    },
+
+    {
+        linterOptions: {
+            reportUnusedDisableDirectives: 'off',
+        },
     },
 
     // Base configuration for all files
@@ -197,12 +206,7 @@ export default [
             'react-hooks/exhaustive-deps': 'off',
 
             // React Refresh
-            'react-refresh/only-export-components': [
-                'warn',
-                {
-                    allowConstantExport: true,
-                },
-            ],
+            'react-refresh/only-export-components': 'off',
         },
     },
 
@@ -352,6 +356,7 @@ export default [
         rules: {
             'no-alert': 'off',
             '@typescript-eslint/no-explicit-any': 'off',
+            '@next/next/no-img-element': 'off',
         },
     },
 

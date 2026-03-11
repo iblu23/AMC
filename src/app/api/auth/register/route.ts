@@ -14,6 +14,23 @@ const postHandler = withLogging(
 );
 
 export async function POST(request: NextRequest) {
+    const clientIp = getClientIp(request);
+    const rateLimit = checkRateLimit({
+        key: `auth-register:${clientIp}`,
+        limit: 10,
+        windowMs: 60_000,
+    });
+
+    if (!rateLimit.allowed) {
+        return Response.json(
+            {
+                success: false,
+                error: 'Rate limit exceeded. Please try again later.',
+            },
+            { status: 429 }
+        );
+    }
+
     return postHandler(request);
 }
 

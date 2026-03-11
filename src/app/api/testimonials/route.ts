@@ -9,6 +9,17 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
     try {
+        const clientIp = getClientIp(request);
+        const rateLimit = checkRateLimit({
+            key: `testimonials:${clientIp}`,
+            limit: 100,
+            windowMs: 60_000,
+        });
+
+        if (!rateLimit.allowed) {
+            return error('Rate limit exceeded', 429);
+        }
+
         const { searchParams } = request.nextUrl;
         const limit = parseInt(searchParams.get('limit') || '30');
         const lang = searchParams.get('lang');

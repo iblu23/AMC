@@ -32,8 +32,12 @@ const Partners = dynamic(() => import('@/components/Partners'), {
     loading: () => <div className="min-h-[260px]" aria-hidden="true" />,
 });
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
-    const { locale } = params;
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+    const { locale } = await params;
     return generatePageMetadata({
         title: 'Plastic Surgery Poland | Luxury Plastic Surgery Europe | Szczecin',
         description:

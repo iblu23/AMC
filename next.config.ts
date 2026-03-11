@@ -314,7 +314,6 @@ const nextConfig: NextConfig = {
             '@dnd-kit/core',
             '@dnd-kit/sortable',
             '@dnd-kit/utilities',
-            '@stripe/react-stripe-js',
             'date-fns',
         ],
     },

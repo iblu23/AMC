@@ -1,6 +1,10 @@
 import { NextRequest } from 'next/server';
 import { requireAdminRole } from '../_lib/adminAuth';
 
+export const PERMISSIONS = {
+    STAFF_MANAGE: 'staff:manage',
+} as const;
+
 const JWT_SECRET = process.env.JWT_SECRET;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 

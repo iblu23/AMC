@@ -1,6 +1,10 @@
 import { NextRequest } from 'next/server';
 import { requireAdminRole } from '../_lib/adminAuth';
 
+export const PERMISSIONS = {
+    PAYMENTS_REFUND: 'payments:refund',
+} as const;
+
 const JWT_SECRET = process.env.JWT_SECRET;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 

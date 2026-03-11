@@ -1,6 +1,8 @@
-import { useState } from 'react';
+'use client';
+
+import { useState, type FormEvent } from 'react';
 import { loadStripe } from '@stripe/stripe-js';
-import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
+import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { confirmPayment } from '@/domains/payments/services/client';
 import { trackVisitEvent } from '@/lib/visitTracking';
 import { formatDate, type PaymentStepProps } from './types';
@@ -15,7 +17,7 @@ function PaymentForm({ amount, onSuccess }: { amount: number; onSuccess: () => v
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string>('');
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
         if (!stripe || !elements) return;
 

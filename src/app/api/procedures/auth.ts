@@ -16,3 +16,5 @@ if (IS_PRODUCTION && !JWT_SECRET) {
 export async function requireProceduresManage(request: NextRequest) {
     return requireAdminRole(request);
 }
+
+export const requireServicesManage = requireProceduresManage;

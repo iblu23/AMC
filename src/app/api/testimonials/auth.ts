@@ -1,6 +1,5 @@
 import { NextRequest } from 'next/server';
-import { requireAdminRole, verifyAdminToken } from '../_lib/adminAuth';
-import type { AdminJwtPayload } from '../_lib/adminAuth';
+import { requireAdminRole, verifyAdminToken, type AdminJwtPayload } from '../_lib/adminAuth';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';

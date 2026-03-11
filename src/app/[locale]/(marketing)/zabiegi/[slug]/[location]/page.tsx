@@ -24,7 +24,7 @@ import {
 import { log } from '@/lib/logger';
 import { parseJsonLdSchemaMarkup } from '@/lib/schemaMarkup';
 import { sanitizeRichHtml } from '@/lib/security/html';
-import { SEO_CONFIG, getSiteUrlForLocale } from '@/lib/seoConfig';
+import { SEO_CONFIG, getSiteUrlForLocale, type ProcedureCategory } from '@/lib/seoConfig';
 import { buildStaffJsonLd } from '@/lib/staffSeo';
 
 export const revalidate = 300; // 5 minutes
@@ -107,6 +107,26 @@ interface ProcedurePhysicianRow {
     total_surgeries: number | null;
     happy_patients_percent: number | null;
     seo_data: unknown;
+}
+
+const VALID_PROCEDURE_CATEGORIES = new Set([
+    'chirurgia-plastyczna-cialo',
+    'chirurgia-plastyczna-piersi',
+    'chirurgia-plastyczna-twarz',
+    'ginekologia-estetyczna',
+    'medycyna-estetyczna-iniekcje',
+    'medycyna-estetyczna-zabiegi',
+    'laryngologia',
+    'ortopedia',
+    'chirurgia-ogolna',
+] as const);
+
+function getProcedureCategory(category: string | null): ProcedureCategory {
+    if (category && VALID_PROCEDURE_CATEGORIES.has(category as ProcedureCategory)) {
+        return category as ProcedureCategory;
+    }
+
+    return 'chirurgia-plastyczna-twarz';
 }
 
 // Fetch procedure data
@@ -354,7 +374,7 @@ export default async function ProcedureLocationPage({
         slug: procedure.slug,
         name: procedure.name,
         nameEn: procedure.name,
-        category: (procedure.category as any) || 'chirurgia-plastyczna',
+        category: getProcedureCategory(procedure.category),
         description: procedure.description || '',
         bodyLocation: undefined,
         preparation: procedure.preparations || undefined,

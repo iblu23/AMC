@@ -97,6 +97,17 @@ async function loadImageSource(src: string): Promise<Buffer> {
 export async function GET(request: NextRequest) {
     const requestId = getRequestId(request);
     const route = '/api/optimize-image';
+    const clientIp = getClientIp(request);
+
+    const rateLimit = checkRateLimit({
+        key: `optimize-image:${clientIp}`,
+        limit: 120,
+        windowMs: 60_000,
+    });
+
+    if (!rateLimit.allowed) {
+        return buildError('Rate limit exceeded', 429, requestId);
+    }
 
     try {
         const parsed = querySchema.safeParse({
