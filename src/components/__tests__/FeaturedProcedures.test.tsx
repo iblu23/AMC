@@ -175,6 +175,7 @@ describe('FeaturedProcedures', () => {
 
         const links = screen.getAllByRole('link', { name: /Procedure/i });
         expect(links).toHaveLength(5);
+        expect(links[0]).toHaveAttribute('href', '/zabiegi/procedure-1');
         expect(screen.getByText('5 polecanych zabiegów')).toBeInTheDocument();
     });
 

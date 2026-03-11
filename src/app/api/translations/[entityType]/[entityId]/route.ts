@@ -10,6 +10,7 @@ import {
     normalizeLocaleMetadata,
     validateTranslationQuality,
 } from '@/server/services/translationIntegrityService';
+import { upsertContentTranslation } from '../../_lib/upsertContentTranslation';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -292,90 +293,32 @@ export async function PUT(
                         ? parsedValue.humanVerified
                         : !autoDetection.autoTranslated;
 
-                await query(
-                    `INSERT INTO content_translations (
-                        entity_type,
-                        entity_id,
-                        field_name,
-                        lang,
-                        locale,
-                        value,
-                        auto_translated,
-                        human_verified,
-                        source_lang,
-                        source_locale,
-                        source_value,
-                        translation_provider,
-                        translation_engine,
-                        translation_confidence,
-                        linguistic_score,
-                        cultural_score,
-                        validation_status,
-                        validation_issues,
-                        slug,
-                        slug_encoded,
-                        is_rtl,
-                        verification_notes,
-                        verified_at,
-                        verified_by,
-                        updated_at
-                    )
-                     VALUES (
-                        $1, $2, $3, $4, $5, $6, $7, $8,
-                        $9, $10, $11, $12, $13, $14, $15, $16,
-                        $17, $18, $19, $20, $21, $22, $23, $24,
-                        CURRENT_TIMESTAMP
-                    )
-                     ON CONFLICT (entity_type, entity_id, field_name, lang)
-                     DO UPDATE SET
-                        locale = EXCLUDED.locale,
-                        value = EXCLUDED.value,
-                        auto_translated = EXCLUDED.auto_translated,
-                        human_verified = EXCLUDED.human_verified,
-                        source_lang = EXCLUDED.source_lang,
-                        source_locale = EXCLUDED.source_locale,
-                        source_value = EXCLUDED.source_value,
-                        translation_provider = EXCLUDED.translation_provider,
-                        translation_engine = EXCLUDED.translation_engine,
-                        translation_confidence = EXCLUDED.translation_confidence,
-                        linguistic_score = EXCLUDED.linguistic_score,
-                        cultural_score = EXCLUDED.cultural_score,
-                        validation_status = EXCLUDED.validation_status,
-                        validation_issues = EXCLUDED.validation_issues,
-                        slug = EXCLUDED.slug,
-                        slug_encoded = EXCLUDED.slug_encoded,
-                        is_rtl = EXCLUDED.is_rtl,
-                        verification_notes = EXCLUDED.verification_notes,
-                        verified_at = EXCLUDED.verified_at,
-                        verified_by = EXCLUDED.verified_by,
-                        updated_at = CURRENT_TIMESTAMP`,
-                    [
-                        entityType,
-                        Number(entityId),
-                        fieldName,
-                        localeMeta.lang,
-                        parsedValue.locale || localeMeta.locale,
-                        parsedValue.value,
-                        autoDetection.autoTranslated ? 1 : 0,
-                        humanVerified ? 1 : 0,
-                        sourceLang,
-                        sourceLocale,
-                        parsedValue.sourceValue || null,
-                        parsedValue.provider || null,
-                        parsedValue.engine || null,
-                        autoDetection.confidence,
-                        quality.linguisticScore,
-                        quality.culturalScore,
-                        quality.isValid ? 'passed' : 'failed',
-                        JSON.stringify(quality.issues),
-                        slugData.slug,
-                        slugData.encodedSlug,
-                        localeMeta.isRtl ? 1 : 0,
-                        parsedValue.verificationNotes || null,
-                        humanVerified ? new Date().toISOString() : null,
-                        parsedValue.verifiedBy || null,
-                    ]
-                );
+                await upsertContentTranslation({
+                    entity_type: entityType,
+                    entity_id: Number(entityId),
+                    field_name: fieldName,
+                    lang: localeMeta.lang,
+                    locale: parsedValue.locale || localeMeta.locale,
+                    value: parsedValue.value,
+                    auto_translated: autoDetection.autoTranslated ? 1 : 0,
+                    human_verified: humanVerified ? 1 : 0,
+                    source_lang: sourceLang,
+                    source_locale: sourceLocale,
+                    source_value: parsedValue.sourceValue || null,
+                    translation_provider: parsedValue.provider || null,
+                    translation_engine: parsedValue.engine || null,
+                    translation_confidence: autoDetection.confidence,
+                    linguistic_score: quality.linguisticScore,
+                    cultural_score: quality.culturalScore,
+                    validation_status: quality.isValid ? 'passed' : 'failed',
+                    validation_issues: JSON.stringify(quality.issues),
+                    slug: slugData.slug,
+                    slug_encoded: slugData.encodedSlug,
+                    is_rtl: localeMeta.isRtl ? 1 : 0,
+                    verification_notes: parsedValue.verificationNotes || null,
+                    verified_at: humanVerified ? new Date() : null,
+                    verified_by: parsedValue.verifiedBy || null,
+                });
                 savedCount += 1;
             }
         }

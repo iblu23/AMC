@@ -12,6 +12,7 @@ import {
     normalizeLocaleMetadata,
     validateTranslationQuality,
 } from '@/server/services/translationIntegrityService';
+import { upsertContentTranslation } from '../_lib/upsertContentTranslation';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -131,75 +132,29 @@ export async function POST(request: NextRequest) {
                         ? generateLocalizedSlug(String(value).trim(), localeMeta.locale)
                         : { slug: null, encodedSlug: null };
 
-                    await query(
-                        `INSERT INTO content_translations (
-                            entity_type,
-                            entity_id,
-                            field_name,
-                            lang,
-                            locale,
-                            value,
-                            auto_translated,
-                            human_verified,
-                            source_lang,
-                            source_locale,
-                            source_value,
-                            translation_provider,
-                            translation_engine,
-                            translation_confidence,
-                            linguistic_score,
-                            cultural_score,
-                            validation_status,
-                            validation_issues,
-                            slug,
-                            slug_encoded,
-                            is_rtl,
-                            updated_at
-                        )
-                         VALUES (
-                            $1, $2, $3, $4, $5, $6, 1, 0,
-                            $7, $8, $9, 'huggingface', 'huggingface', $10, $11, $12,
-                            'passed', $13, $14, $15, $16, CURRENT_TIMESTAMP
-                        )
-                         ON CONFLICT (entity_type, entity_id, field_name, lang)
-                         DO UPDATE SET
-                            locale = EXCLUDED.locale,
-                            value = EXCLUDED.value,
-                            auto_translated = 1,
-                            human_verified = 0,
-                            source_lang = EXCLUDED.source_lang,
-                            source_locale = EXCLUDED.source_locale,
-                            source_value = EXCLUDED.source_value,
-                            translation_provider = EXCLUDED.translation_provider,
-                            translation_engine = EXCLUDED.translation_engine,
-                            translation_confidence = EXCLUDED.translation_confidence,
-                            linguistic_score = EXCLUDED.linguistic_score,
-                            cultural_score = EXCLUDED.cultural_score,
-                            validation_status = EXCLUDED.validation_status,
-                            validation_issues = EXCLUDED.validation_issues,
-                            slug = EXCLUDED.slug,
-                            slug_encoded = EXCLUDED.slug_encoded,
-                            is_rtl = EXCLUDED.is_rtl,
-                            updated_at = CURRENT_TIMESTAMP`,
-                        [
-                            body.entityType,
-                            body.entityId,
-                            fieldName,
-                            targetLang,
-                            localeMeta.locale,
-                            String(value).trim(),
-                            body.sourceLang,
-                            sourceLocaleMeta.locale,
-                            fieldsToTranslate[fieldName] || null,
-                            autoDetection.confidence,
-                            quality.linguisticScore,
-                            quality.culturalScore,
-                            JSON.stringify(quality.issues),
-                            slugData.slug,
-                            slugData.encodedSlug,
-                            localeMeta.isRtl ? 1 : 0,
-                        ]
-                    );
+                    await upsertContentTranslation({
+                        entity_type: body.entityType,
+                        entity_id: body.entityId,
+                        field_name: fieldName,
+                        lang: targetLang,
+                        locale: localeMeta.locale,
+                        value: String(value).trim(),
+                        auto_translated: 1,
+                        human_verified: 0,
+                        source_lang: body.sourceLang,
+                        source_locale: sourceLocaleMeta.locale,
+                        source_value: fieldsToTranslate[fieldName] || null,
+                        translation_provider: 'huggingface',
+                        translation_engine: 'huggingface',
+                        translation_confidence: autoDetection.confidence,
+                        linguistic_score: quality.linguisticScore,
+                        cultural_score: quality.culturalScore,
+                        validation_status: 'passed',
+                        validation_issues: JSON.stringify(quality.issues),
+                        slug: slugData.slug,
+                        slug_encoded: slugData.encodedSlug,
+                        is_rtl: localeMeta.isRtl ? 1 : 0,
+                    });
 
                     accepted[fieldName] = String(value).trim();
                 }

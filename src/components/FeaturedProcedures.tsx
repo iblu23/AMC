@@ -464,7 +464,7 @@ const FeaturedProcedures = () => {
                                     transition={{ delay: index * 0.08 }}
                                 >
                                     <TransitionLink
-                                        to={`/zabiegi#${procedure.slug}`}
+                                        to={`/zabiegi/${procedure.slug}`}
                                         className="group relative block h-full transition-transform duration-300 active:scale-[0.98] sm:hover:scale-[1.02]"
                                     >
                                         {/* Layer 0: Ambient glow */}
