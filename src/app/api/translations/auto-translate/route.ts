@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '../auth';
 import { LANG_NAMES, SUPPORTED_LANGS, TRANSLATABLE_FIELDS } from '../constants';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { safeErrorMessage } from '@/server/utils/safeError';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -104,8 +105,7 @@ export async function POST(request: NextRequest) {
                     );
                 }
             } catch (error) {
-                const message =
-                    error instanceof Error ? error.message : 'Unknown translation error';
+                const message = safeErrorMessage(error, 'Translation failed');
                 results[targetLang] = { _error: message };
             }
         }

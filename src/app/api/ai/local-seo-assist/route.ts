@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireSettingsAdmin } from '../auth';
 import { callHuggingFaceWithRetries, getHuggingFaceApiKey, HuggingFaceError } from '../huggingface';
 import { log } from '@/lib/logger';
+import { safeErrorMessage } from '@/server/utils/safeError';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { SEO_CONFIG, buildImageUrl } from '@/lib/seoConfig';
 
@@ -306,8 +307,7 @@ export async function POST(request: NextRequest) {
             },
         });
     } catch (error) {
-        const message =
-            error instanceof Error ? error.message : 'Failed to generate local SEO AI response';
+        const message = safeErrorMessage(error, 'Failed to generate local SEO AI response');
 
         log.error('AI local SEO assist error', {
             route: '/api/ai/local-seo-assist',

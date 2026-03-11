@@ -81,7 +81,7 @@ Rules:
             route: '/api/testimonials/[id]/translate',
             error: e,
         });
-        return error(e instanceof Error ? e.message : 'Translation failed', 502);
+        return error('Translation failed', 502);
     }
 }
 

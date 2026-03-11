@@ -8,6 +8,7 @@ import {
     getHuggingFaceApiKey,
 } from '../ai/huggingface';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
+import { safeErrorMessage } from '@/server/utils/safeError';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -125,10 +126,10 @@ Title: ${title}`;
                     description = aiResult.description.trim();
                 }
             } catch (aiError) {
-                const message =
-                    aiError instanceof Error
-                        ? aiError.message
-                        : 'Failed to generate description with Hugging Face';
+                const message = safeErrorMessage(
+                    aiError,
+                    'Failed to generate description with Hugging Face'
+                );
 
                 if (aiError instanceof HuggingFaceError) {
                     if (aiError.code === 'rate_limit') {

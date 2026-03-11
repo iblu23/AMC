@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { query } from '@/db/drizzle';
 import { withErrorHandling } from '../../../../../lib/withErrorHandling';
 import { log } from '@/lib/logger';
+import { requireAdminRole } from '../../_lib/adminAuth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -42,25 +43,14 @@ function createDueDate(days: number): string {
 
 export const GET = withErrorHandling(
     async (request: NextRequest) => {
+        const auth = await requireAdminRole(request);
+        if (!auth.allowed) return auth.response;
+
         const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
 
         return NextResponse.json({
             success: true,
             data: {
-                lawfulBases: [
-                    'consent',
-                    'contract',
-                    'legal_obligation',
-                    'vital_interests',
-                    'public_task',
-                    'legitimate_interests',
-                ],
-                specialCategoryBases: [
-                    'explicit_consent',
-                    'healthcare_treatment',
-                    'public_health',
-                    'legal_claims',
-                ],
                 dataSubjectRights: [
                     'access',
                     'rectification',
@@ -73,58 +63,13 @@ export const GET = withErrorHandling(
                 requestSlaDays: 30,
                 dpo: {
                     assigned: Boolean(process.env.GDPR_DPO_EMAIL),
-                    contactEmail: process.env.GDPR_DPO_EMAIL ?? null,
                 },
                 polishHealthcareCompliance: {
                     patientRightsAndMedicalDocumentationLaw: true,
                     healthcareInfoSystemLaw: true,
-                    emrInteroperabilityStandards: ['HL7 CDA', 'HL7 FHIR'],
-                    applicableStandardsAndCertifications: {
-                        context:
-                            'Often required by enterprise clients in Poland, while not always explicitly mandated by statute.',
-                        standards: [
-                            {
-                                code: 'ISO/IEC 27001',
-                                title: 'Information Security Management',
-                                relevance: 'de_facto_standard_for_saas',
-                                commonlyRequiredByEnterpriseClientsInPoland: true,
-                                legallyMandatoryInPoland: false,
-                                status: process.env.ISO_27001_STATUS ?? 'not_certified',
-                            },
-                            {
-                                code: 'ISO/IEC 27701',
-                                title: 'Privacy Information Management (GDPR alignment)',
-                                relevance: 'privacy_governance_extension_to_iso_27001',
-                                commonlyRequiredByEnterpriseClientsInPoland: true,
-                                legallyMandatoryInPoland: false,
-                                status: process.env.ISO_27701_STATUS ?? 'not_certified',
-                            },
-                            {
-                                code: 'ISO 9001',
-                                title: 'Quality Management',
-                                relevance: 'quality_management_assurance',
-                                commonlyRequiredByEnterpriseClientsInPoland: true,
-                                legallyMandatoryInPoland: false,
-                                status: process.env.ISO_9001_STATUS ?? 'not_certified',
-                            },
-                        ],
-                        industryCodesOfConduct: {
-                            relevantToHealthDataSecurity: true,
-                            examples: ['Healthcare GDPR Code of Conduct (where applicable)'],
-                            participationStatus:
-                                process.env.GDPR_HEALTHCARE_CODE_OF_CONDUCT_STATUS ??
-                                'under_review',
-                        },
-                    },
                     medicalRecordRetentionYears: {
                         minimum: 20,
                         maximum: 30,
-                    },
-                    leastPrivilegeAccessControl: true,
-                    healthcareGdprCodeOfConduct: {
-                        exists: true,
-                        participationStatus:
-                            process.env.GDPR_HEALTHCARE_CODE_OF_CONDUCT_STATUS ?? 'under_review',
                     },
                 },
             },

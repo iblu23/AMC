@@ -78,7 +78,7 @@ export async function GET(request: NextRequest) {
         });
     } catch (e) {
         log.error('Error fetching patient content', {
-            error: e instanceof Error ? e.message : e,
+            error: e instanceof Error ? e.message : String(e),
             route: '/api/patient-content',
         });
         return error('Failed to fetch patient content', 500);

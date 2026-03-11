@@ -1257,8 +1257,12 @@ export function init() {
     // Start connection to proxy server
     connectToProxyServer();
 
-    // Start instrumentation HTTP server
-    startInstrumentationServer();
+    // Start instrumentation HTTP server only if explicitly enabled
+    if (process.env.ENABLE_REMOTE_DEBUG === 'true') {
+        startInstrumentationServer();
+    } else {
+        debugLog.log('[DEBUG] Instrumentation HTTP server disabled (enable with ENABLE_REMOTE_DEBUG=true)');
+    }
 
     // NOTE: wrapRequireCache() and Module.prototype.require hook are disabled
     // because they cause:

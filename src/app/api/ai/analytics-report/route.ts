@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireSettingsAdmin } from '../auth';
 import { callHuggingFaceWithRetries, HuggingFaceError, getHuggingFaceApiKey } from '../huggingface';
 import { log } from '@/lib/logger';
+import { safeErrorMessage } from '@/server/utils/safeError';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 
 export const runtime = 'nodejs';
@@ -102,8 +103,7 @@ ${serialized}`;
             },
         });
     } catch (error) {
-        const message =
-            error instanceof Error ? error.message : 'Failed to generate analytics AI report';
+        const message = safeErrorMessage(error, 'Failed to generate analytics AI report');
 
         log.error('AI analytics report error', {
             route: '/api/ai/analytics-report',

@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
-import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
+import { safeErrorMessage } from '@/server/utils/safeError';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -726,9 +726,9 @@ Example Output
             error: e,
         });
         if (e instanceof ProviderApiError) {
-            return error(e.message, e.status);
+            return error(safeErrorMessage(e, 'AI provider error'), e.status);
         }
-        return error(e instanceof Error ? e.message : 'Chatbot error', 500);
+        return error(safeErrorMessage(e, 'Chatbot error'), 500);
     }
 }
 

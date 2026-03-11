@@ -8,6 +8,7 @@ import {
 } from '@/server/services/imageUploadProcessing';
 import { requireImagesManage } from '../../gallery-sections/auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { safeErrorMessage } from '@/server/utils/safeError';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -170,7 +171,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json(
                 {
                     success: false,
-                    error: error.message,
+                    error: safeErrorMessage(error, 'Storage service is currently unavailable'),
                 },
                 { status: 503 }
             );

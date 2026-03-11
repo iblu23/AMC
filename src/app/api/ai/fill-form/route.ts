@@ -3,6 +3,7 @@ import { requireSettingsAdmin } from '../auth';
 import { callHuggingFaceWithRetries, HuggingFaceError, getHuggingFaceApiKey } from '../huggingface';
 import { FORM_SCHEMAS } from '../schemas';
 import { log } from '@/lib/logger';
+import { safeErrorMessage } from '@/server/utils/safeError';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -128,7 +129,7 @@ ${text}`;
 
         return NextResponse.json({ success: true, data: validated });
     } catch (error) {
-        const message = error instanceof Error ? error.message : 'Failed to fill form with AI';
+        const message = safeErrorMessage(error, 'Failed to fill form with AI');
         log.error('AI form fill error', {
             route: '/api/ai/fill-form',
             error: message,
