@@ -1,43 +1,11 @@
-import jwt from 'jsonwebtoken';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
+import { requireAdminRole } from '../_lib/adminAuth';
 
-type Role = 'superadmin' | 'admin' | 'staff' | string;
-type JwtPayload = { id: number; email: string; role: Role; exp?: number };
-
-const JWT_SECRET = process.env.JWT_SECRET;
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
-if (IS_PRODUCTION && !JWT_SECRET) {
-    throw new Error('JWT_SECRET environment variable is required in production');
-}
-const EFFECTIVE_JWT_SECRET =
-    JWT_SECRET || (IS_PRODUCTION ? null : 'dev-only-insecure-fallback-do-not-use-in-production');
-
-function verifyToken(header?: string | null): JwtPayload | null {
-    if (!header || !header.startsWith('Bearer ')) return null;
-    const token = header.split(' ')[1];
-    if (!EFFECTIVE_JWT_SECRET) return null;
-    try {
-        return jwt.verify(token, EFFECTIVE_JWT_SECRET) as JwtPayload;
-    } catch {
-        return null;
-    }
-}
-
+/**
+ * Require admin authentication for translations management.
+ * Delegates to the shared adminAuth module which checks both Bearer tokens
+ * and cookie-based authentication. Allowed roles: admin, superadmin.
+ */
 export async function requireAdmin(request: NextRequest) {
-    const payload = verifyToken(request.headers.get('authorization'));
-    if (!payload) {
-        return {
-            allowed: false as const,
-            response: NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 }),
-        };
-    }
-
-    if (payload.role !== 'admin' && payload.role !== 'superadmin') {
-        return {
-            allowed: false as const,
-            response: NextResponse.json({ success: false, error: 'Admin access required' }, { status: 403 }),
-        };
-    }
-
-    return { allowed: true as const, user: payload };
+    return requireAdminRole(request);
 }
