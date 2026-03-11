@@ -78,16 +78,5 @@
             "destination": "/pl/zabiegi/:path*"
         }
     ],
-    "redirects": [
-        {
-            "source": "/:locale/procedures/dzien-kobiet",
-            "destination": "/:locale/procedures/deep-plane-face-lifting",
-            "permanent": true
-        },
-        {
-            "source": "/zabiegi/dzien-kobiet",
-            "destination": "/pl/zabiegi/deep-plane-face-lifting",
-            "permanent": true
-        }
-    ]
+    "redirects": []
 }

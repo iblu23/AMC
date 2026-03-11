@@ -48,6 +48,27 @@ export async function resolveProcedureRedirect(slug: string) {
     return rows[0]?.new_slug ?? null;
 }
 
+export async function insertProcedureSlugRedirect(
+    procedureId: number,
+    oldSlug: string,
+    newSlug: string
+) {
+    await query(
+        `INSERT INTO procedure_slug_redirects (procedure_id, old_slug, new_slug, created_at, updated_at)
+         VALUES ($1, $2, $3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+         ON CONFLICT (old_slug)
+         DO UPDATE SET
+             procedure_id = EXCLUDED.procedure_id,
+             new_slug = EXCLUDED.new_slug,
+             updated_at = CURRENT_TIMESTAMP`,
+        [procedureId, oldSlug, newSlug]
+    );
+}
+
+export async function deleteProcedureSlugRedirects(procedureId: number) {
+    await query('DELETE FROM procedure_slug_redirects WHERE procedure_id = $1', [procedureId]);
+}
+
 async function ensureProcedureAtomicUpdateColumns(client: PoolClient) {
     await client.query(
         `ALTER TABLE procedures
@@ -908,6 +929,10 @@ export async function findProcedureById(id: number) {
 }
 
 export async function deleteProcedure(id: number) {
+    // First, clean up slug redirects that point to this procedure
+    await deleteProcedureSlugRedirects(id);
+
+    // Then deactivate the procedure
     await query(
         `UPDATE procedures
          SET is_active = 0,
@@ -919,6 +944,12 @@ export async function deleteProcedure(id: number) {
 }
 
 export async function bulkDeleteProcedures(ids: number[]) {
+    if (ids.length === 0) return;
+
+    // Clean up slug redirects for all procedures being deleted
+    await query('DELETE FROM procedure_slug_redirects WHERE procedure_id = ANY($1::int[])', [ids]);
+
+    // Then deactivate all procedures
     await query(
         `UPDATE procedures
          SET is_active = 0,
@@ -1023,6 +1054,23 @@ export async function countProceduresInCategory(category: string, subcategory?: 
 }
 
 export async function deleteProceduresInCategory(category: string, subcategory?: string) {
+    // First get the IDs of procedures being deleted
+    const selectQuery = subcategory
+        ? 'SELECT id FROM procedures WHERE category = $1 AND subcategory = $2'
+        : 'SELECT id FROM procedures WHERE category = $1';
+    const selectParams = subcategory ? [category, subcategory] : [category];
+
+    const { rows } = await query<{ id: number }>(selectQuery, selectParams);
+    const procedureIds = rows.map((r) => r.id);
+
+    // Clean up slug redirects for all procedures being deleted
+    if (procedureIds.length > 0) {
+        await query('DELETE FROM procedure_slug_redirects WHERE procedure_id = ANY($1::int[])', [
+            procedureIds,
+        ]);
+    }
+
+    // Then deactivate the procedures
     if (subcategory) {
         await query(
             `UPDATE procedures
