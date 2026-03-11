@@ -1,7 +1,7 @@
 # AMC Platform - AI Documentation Index
 
-**Version:** 2026.03.05  
-**Last Updated:** 2026-03-05
+**Version:** 2026.03.11  
+**Last Updated:** 2026-03-11
 
 ---
 
@@ -43,11 +43,13 @@
 
 ### 🌐 Specialized Topics
 
-| Document                                                                             | Purpose                           |
-| ------------------------------------------------------------------------------------ | --------------------------------- |
-| [chatbot-prompt-inventory.md](chatbot-prompt-inventory.md)                           | Chatbot prompts and configuration |
-| [waf-roadmap.md](waf-roadmap.md)                                                     | WAF and security roadmap          |
-| [DOCUMENTATION_AUDIT_REPORT_2026-03-04.md](DOCUMENTATION_AUDIT_REPORT_2026-03-04.md) | Documentation audit findings      |
+| Document                                                                                        | Purpose                           |
+| ----------------------------------------------------------------------------------------------- | --------------------------------- |
+| [chatbot-prompt-inventory.md](chatbot-prompt-inventory.md)                                      | Chatbot prompts and configuration |
+| [waf-roadmap.md](waf-roadmap.md)                                                                | WAF and security roadmap          |
+| [DOCUMENTATION_AUDIT_REPORT_2026-03-04.md](DOCUMENTATION_AUDIT_REPORT_2026-03-04.md)            | Documentation audit findings      |
+| [COMPLIANCE_GAP_ASSESSMENT_2026-03-11.md](../COMPLIANCE_GAP_ASSESSMENT_2026-03-11.md)           | GDPR/HIPAA/ISO compliance gaps    |
+| [COMPLIANCE_REMEDIATION_ROADMAP_2026-03-11.md](../COMPLIANCE_REMEDIATION_ROADMAP_2026-03-11.md) | Compliance remediation plan       |
 
 ---
 
@@ -112,10 +114,24 @@
 
 ### 🚨 Critical Issues
 
-1. **Security Vulnerabilities** (2026-03-05)
+1. **Security Vulnerabilities** (2026-03-11)
     - 7 Critical: Missing authentication on API endpoints
     - 5 High: Error exposure, inconsistent auth
+    - Pre-pentest audit: No-Go decision (2026-03-08)
     - See: [SECURITY_REMEDIATION_GUIDE.md](SECURITY_REMEDIATION_GUIDE.md)
+
+2. **Compliance Gaps** (2026-03-11)
+    - GDPR: Missing DPO, cross-border transfer, breach notification
+    - HIPAA: Missing BAA, PHI encryption at rest, risk analysis
+    - ISO 27001/27701: Partial implementation
+    - See: [COMPLIANCE_GAP_ASSESSMENT_2026-03-11.md](../COMPLIANCE_GAP_ASSESSMENT_2026-03-11.md)
+
+3. **Remediation Roadmap** (2026-03-11)
+    - Phase 1 (Days 1-30): Critical security fixes
+    - Phase 2 (Days 31-60): Compliance foundation
+    - Phase 3 (Days 61-90): Advanced controls
+    - Phase 4 (Days 91-120): Certification preparation
+    - See: [COMPLIANCE_REMEDIATION_ROADMAP_2026-03-11.md](../COMPLIANCE_REMEDIATION_ROADMAP_2026-03-11.md)
 
 ---
 

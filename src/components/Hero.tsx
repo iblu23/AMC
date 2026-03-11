@@ -263,7 +263,7 @@ const Hero = memo(() => {
         <section
             id="start"
             data-bp="hero"
-            className="relative min-h-screen flex items-center justify-center pt-32 pb-20 overflow-hidden pointer-events-none"
+            className="relative isolate min-h-screen flex items-center justify-center pt-32 pb-20 overflow-hidden"
         >
             {/* Background Layer Group - Z-0 */}
             <div
@@ -314,7 +314,7 @@ const Hero = memo(() => {
                     >
                         {/* Layer 1: Glow effect */}
                         <div
-                            className="absolute -inset-6 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500"
+                            className="absolute -inset-6 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500 pointer-events-none"
                             style={{
                                 background:
                                     'linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(206, 162, 119, 0.12) 50%, rgba(255, 255, 255, 0.08) 100%)',
@@ -325,12 +325,12 @@ const Hero = memo(() => {
                         {/* Layer 2: Glass Panel Container with gradient border */}
                         <div className="relative rounded-[2.5rem] overflow-hidden">
                             {/* Gradient border frame */}
-                            <div className="absolute inset-0 rounded-[2.5rem] p-px">
+                            <div className="absolute inset-0 rounded-[2.5rem] p-px pointer-events-none">
                                 <div className="w-full h-full rounded-[2.5rem] bg-gradient-to-br from-white/50 via-white/20 to-white/40 dark:from-white/30 dark:via-white/15 dark:to-white/25" />
                             </div>
                             {/* Inner glow border */}
                             <div
-                                className="absolute inset-0 rounded-[2.5rem] -z-10 blur-sm"
+                                className="absolute inset-0 rounded-[2.5rem] -z-10 blur-sm pointer-events-none"
                                 style={{
                                     background:
                                         'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
@@ -375,7 +375,7 @@ const Hero = memo(() => {
                                         <div className="relative">
                                             {/* Logo glow effect */}
                                             <div
-                                                className="absolute inset-0 -z-10 w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-full blur-xl"
+                                                className="absolute inset-0 -z-10 w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-full blur-xl pointer-events-none"
                                                 style={{
                                                     background:
                                                         'radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, rgba(206, 162, 119, 0.15) 40%, transparent 70%)',
