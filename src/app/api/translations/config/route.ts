@@ -1,46 +1,9 @@
 import { NextResponse } from 'next/server';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { LANG_NAMES, SUPPORTED_LANGS, TRANSLATABLE_FIELDS } from '../constants';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
-
-const SUPPORTED_LANGS = ['pl', 'en', 'de'] as const;
-const LANG_NAMES: Record<(typeof SUPPORTED_LANGS)[number], string> = {
-    pl: 'Polish',
-    en: 'English',
-    de: 'German',
-};
-
-const TRANSLATABLE_FIELDS: Record<string, string[]> = {
-    staff: [
-        'name',
-        'title',
-        'specialization',
-        'specialties',
-        'top_skills',
-        'achievements',
-        'patient_style',
-        'groups_clubs',
-        'best_procedures',
-        'bio',
-    ],
-    procedures: [
-        'name',
-        'description',
-        'detailed_description',
-        'requirements',
-        'preparations',
-        'contraindications',
-        'adverse_events',
-        'category',
-        'subcategory',
-        'price_text',
-    ],
-    news: ['title', 'excerpt', 'content'],
-    services: ['name', 'description', 'category'],
-    procedure_steps: ['title', 'instructions'],
-    gallery_sections: ['title', 'description'],
-};
 
 export async function GET() {
     return NextResponse.json({

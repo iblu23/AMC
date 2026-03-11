@@ -1,5 +1,16 @@
 export const SUPPORTED_LANGS = ['pl', 'en', 'de'] as const;
 export type SupportedLang = (typeof SUPPORTED_LANGS)[number];
+export const SUPPORTED_LOCALES = ['pl-PL', 'en-GB', 'en-US', 'de-DE'] as const;
+export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
+
+export const SEO_SLUG_FIELDS = new Set([
+    'name',
+    'title',
+    'category',
+    'subcategory',
+    'slug',
+    'meta_title',
+]);
 
 export const LANG_NAMES: Record<SupportedLang, string> = {
     pl: 'Polish',

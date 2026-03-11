@@ -983,6 +983,22 @@ export interface ChatbotConversation {
 export interface TranslationFieldValue {
     value: string;
     auto_translated: boolean;
+    human_verified?: boolean;
+    source_lang?: string | null;
+    source_locale?: string | null;
+    source_value?: string | null;
+    translation_provider?: string | null;
+    translation_engine?: string | null;
+    translation_confidence?: number | null;
+    linguistic_score?: number | null;
+    cultural_score?: number | null;
+    validation_status?: string | null;
+    validation_issues?: string[];
+    slug?: string | null;
+    slug_encoded?: string | null;
+    locale?: string | null;
+    is_rtl?: boolean;
+    verified_at?: string | null;
 }
 
 export type TranslationsByLang = Record<string, Record<string, TranslationFieldValue>>;
@@ -993,6 +1009,18 @@ export interface TranslatableFieldsConfig {
 }
 
 export type TranslationValues = Record<string, Record<string, string>>;
+
+export interface TranslationVerificationPayload {
+    lang?: string;
+    fields?: string[];
+    verificationNotes?: string;
+    verifyAllAutoTranslated?: boolean;
+}
+
+export interface TranslationVerificationResult {
+    verifiedCount: number;
+    verified: Record<string, string[]>;
+}
 
 export interface ProfilesMediaItem {
     id: number;
@@ -2694,6 +2722,20 @@ class AdminApiService {
             method: 'PUT',
             body: JSON.stringify({ translations }),
         });
+    }
+
+    async verifyTranslations(
+        entityType: string,
+        entityId: number,
+        payload: TranslationVerificationPayload
+    ) {
+        return this.request<TranslationVerificationResult>(
+            `/translations/${entityType}/${entityId}`,
+            {
+                method: 'PATCH',
+                body: JSON.stringify(payload),
+            }
+        );
     }
 
     async autoTranslate(

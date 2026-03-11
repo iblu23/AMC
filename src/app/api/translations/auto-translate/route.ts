@@ -3,9 +3,15 @@ import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '../auth';
-import { LANG_NAMES, SUPPORTED_LANGS, TRANSLATABLE_FIELDS } from '../constants';
+import { LANG_NAMES, SEO_SLUG_FIELDS, SUPPORTED_LANGS, TRANSLATABLE_FIELDS } from '../constants';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { safeErrorMessage } from '@/server/utils/safeError';
+import {
+    detectAutoTranslatedContent,
+    generateLocalizedSlug,
+    normalizeLocaleMetadata,
+    validateTranslationQuality,
+} from '@/server/services/translationIntegrityService';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -31,6 +37,7 @@ export async function POST(request: NextRequest) {
             entityType?: string;
             entityId?: number;
             sourceLang?: string;
+            sourceLocale?: string;
             fields?: Record<string, string>;
         };
 
@@ -75,7 +82,11 @@ export async function POST(request: NextRequest) {
         }
 
         const targetLangs = SUPPORTED_LANGS.filter((lang) => lang !== body.sourceLang);
-        const results: Record<string, Record<string, string> | { _error: string }> = {};
+        const results: Record<
+            string,
+            | Record<string, string>
+            | { _error: string; _fallback?: 'source'; _issues?: Record<string, string[]> }
+        > = {};
 
         for (const targetLang of targetLangs) {
             try {
@@ -85,28 +96,131 @@ export async function POST(request: NextRequest) {
                     body.sourceLang,
                     targetLang
                 );
-                results[targetLang] = translated;
+
+                const localeMeta = normalizeLocaleMetadata(targetLang, targetLang);
+                const sourceLocaleMeta = normalizeLocaleMetadata(
+                    body.sourceLocale || body.sourceLang || 'en',
+                    body.sourceLang || 'en'
+                );
+                const accepted: Record<string, string> = {};
+                const rejectedIssues: Record<string, string[]> = {};
 
                 for (const [fieldName, value] of Object.entries(translated)) {
                     if (!value || !String(value).trim()) continue;
 
+                    const autoDetection = detectAutoTranslatedContent({
+                        value: String(value).trim(),
+                        explicitAutoTranslated: true,
+                        provider: 'huggingface',
+                    });
+                    const quality = validateTranslationQuality({
+                        sourceValue: fieldsToTranslate[fieldName],
+                        translatedValue: String(value).trim(),
+                        sourceLang: body.sourceLang,
+                        targetLang,
+                        targetLocale: localeMeta.locale,
+                    });
+
+                    if (!quality.isValid) {
+                        rejectedIssues[fieldName] = quality.issues;
+                        continue;
+                    }
+
+                    const useSlug = SEO_SLUG_FIELDS.has(fieldName);
+                    const slugData = useSlug
+                        ? generateLocalizedSlug(String(value).trim(), localeMeta.locale)
+                        : { slug: null, encodedSlug: null };
+
                     await query(
-                        `INSERT INTO content_translations (entity_type, entity_id, field_name, lang, value, auto_translated, updated_at)
-                         VALUES ($1, $2, $3, $4, $5, 1, CURRENT_TIMESTAMP)
+                        `INSERT INTO content_translations (
+                            entity_type,
+                            entity_id,
+                            field_name,
+                            lang,
+                            locale,
+                            value,
+                            auto_translated,
+                            human_verified,
+                            source_lang,
+                            source_locale,
+                            source_value,
+                            translation_provider,
+                            translation_engine,
+                            translation_confidence,
+                            linguistic_score,
+                            cultural_score,
+                            validation_status,
+                            validation_issues,
+                            slug,
+                            slug_encoded,
+                            is_rtl,
+                            updated_at
+                        )
+                         VALUES (
+                            $1, $2, $3, $4, $5, $6, 1, 0,
+                            $7, $8, $9, 'huggingface', 'huggingface', $10, $11, $12,
+                            'passed', $13, $14, $15, $16, CURRENT_TIMESTAMP
+                        )
                          ON CONFLICT (entity_type, entity_id, field_name, lang)
-                         DO UPDATE SET value = $5, auto_translated = 1, updated_at = CURRENT_TIMESTAMP`,
+                         DO UPDATE SET
+                            locale = EXCLUDED.locale,
+                            value = EXCLUDED.value,
+                            auto_translated = 1,
+                            human_verified = 0,
+                            source_lang = EXCLUDED.source_lang,
+                            source_locale = EXCLUDED.source_locale,
+                            source_value = EXCLUDED.source_value,
+                            translation_provider = EXCLUDED.translation_provider,
+                            translation_engine = EXCLUDED.translation_engine,
+                            translation_confidence = EXCLUDED.translation_confidence,
+                            linguistic_score = EXCLUDED.linguistic_score,
+                            cultural_score = EXCLUDED.cultural_score,
+                            validation_status = EXCLUDED.validation_status,
+                            validation_issues = EXCLUDED.validation_issues,
+                            slug = EXCLUDED.slug,
+                            slug_encoded = EXCLUDED.slug_encoded,
+                            is_rtl = EXCLUDED.is_rtl,
+                            updated_at = CURRENT_TIMESTAMP`,
                         [
                             body.entityType,
                             body.entityId,
                             fieldName,
                             targetLang,
+                            localeMeta.locale,
                             String(value).trim(),
+                            body.sourceLang,
+                            sourceLocaleMeta.locale,
+                            fieldsToTranslate[fieldName] || null,
+                            autoDetection.confidence,
+                            quality.linguisticScore,
+                            quality.culturalScore,
+                            JSON.stringify(quality.issues),
+                            slugData.slug,
+                            slugData.encodedSlug,
+                            localeMeta.isRtl ? 1 : 0,
                         ]
                     );
+
+                    accepted[fieldName] = String(value).trim();
+                }
+
+                if (Object.keys(accepted).length > 0) {
+                    results[targetLang] = accepted;
+                } else if (Object.keys(rejectedIssues).length > 0) {
+                    results[targetLang] = {
+                        _error: 'Translation quality validation failed',
+                        _fallback: 'source',
+                        _issues: rejectedIssues,
+                    };
+                } else {
+                    results[targetLang] = {
+                        _error: 'Translation service returned no usable fields',
+                        _fallback: 'source',
+                    };
                 }
             } catch (error) {
                 const message = safeErrorMessage(error, 'Translation failed');
-                results[targetLang] = { _error: message };
+                results[targetLang] = { _error: message, _fallback: 'source' };
             }
         }
 

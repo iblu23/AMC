@@ -39,8 +39,12 @@ export default function TranslationTabs({
     const [autoTranslatedFlags, setAutoTranslatedFlags] = useState<
         Record<string, Record<string, boolean>>
     >({});
+    const [humanVerifiedFlags, setHumanVerifiedFlags] = useState<
+        Record<string, Record<string, boolean>>
+    >({});
     const [loading, setLoading] = useState(false);
     const [translating, setTranslating] = useState(false);
+    const [verifying, setVerifying] = useState(false);
     const [saving, setSaving] = useState(false);
     const [saveStatus, setSaveStatus] = useState<'idle' | 'success' | 'error'>('idle');
 
@@ -55,18 +59,22 @@ export default function TranslationTabs({
                 if (response.data) {
                     const loaded: Record<string, Record<string, string>> = {};
                     const flags: Record<string, Record<string, boolean>> = {};
+                    const verifiedFlags: Record<string, Record<string, boolean>> = {};
 
                     for (const [lang, fieldMap] of Object.entries(response.data)) {
                         loaded[lang] = {};
                         flags[lang] = {};
+                        verifiedFlags[lang] = {};
                         for (const [field, info] of Object.entries(fieldMap)) {
                             loaded[lang][field] = info.value;
                             flags[lang][field] = info.auto_translated;
+                            verifiedFlags[lang][field] = Boolean(info.human_verified);
                         }
                     }
 
                     setTranslations(loaded);
                     setAutoTranslatedFlags(flags);
+                    setHumanVerifiedFlags(verifiedFlags);
                 }
             } catch (error) {
                 console.error('Failed to load translations:', error);
@@ -97,6 +105,13 @@ export default function TranslationTabs({
                 [lang]: {
                     ...(prev[lang] || {}),
                     [fieldKey]: false,
+                },
+            }));
+            setHumanVerifiedFlags((prev) => ({
+                ...prev,
+                [lang]: {
+                    ...(prev[lang] || {}),
+                    [fieldKey]: true,
                 },
             }));
         },
@@ -139,6 +154,7 @@ export default function TranslationTabs({
 
             const updated = { ...translations };
             const flags = { ...autoTranslatedFlags };
+            const verified = { ...humanVerifiedFlags };
             const translationErrors: string[] = [];
             let translatedFieldsCount = 0;
 
@@ -154,8 +170,10 @@ export default function TranslationTabs({
 
                 updated[lang] = { ...(updated[lang] || {}), ...fieldMap };
                 flags[lang] = flags[lang] || {};
+                verified[lang] = verified[lang] || {};
                 for (const key of Object.keys(fieldMap)) {
                     flags[lang][key] = true;
+                    verified[lang][key] = false;
                     translatedFieldsCount += 1;
                 }
             }
@@ -169,6 +187,7 @@ export default function TranslationTabs({
 
             setTranslations(updated);
             setAutoTranslatedFlags(flags);
+            setHumanVerifiedFlags(verified);
             onTranslationsChange?.(updated);
 
             if (translationErrors.length > 0) {
@@ -183,6 +202,51 @@ export default function TranslationTabs({
             alert(`Automatyczne tłumaczenie nie powiodło się.\n\n${message}`);
         } finally {
             setTranslating(false);
+        }
+    };
+
+    const handleVerifyAutoTranslations = async () => {
+        if (!entityId) return;
+
+        const fieldsToVerify = fields
+            .filter(
+                (field) =>
+                    autoTranslatedFlags[activeLang]?.[field.key] &&
+                    !humanVerifiedFlags[activeLang]?.[field.key]
+            )
+            .map((field) => field.key);
+
+        if (fieldsToVerify.length === 0) {
+            alert('Brak auto-tłumaczeń wymagających weryfikacji w tym języku.');
+            return;
+        }
+
+        setVerifying(true);
+        try {
+            const response = await adminApi.verifyTranslations(entityType, entityId, {
+                lang: activeLang,
+                fields: fieldsToVerify,
+                verificationNotes: 'Verified in TranslationTabs',
+            });
+
+            if (!response.success) {
+                throw new Error(response.error || 'Weryfikacja tłumaczeń nie powiodła się');
+            }
+
+            setHumanVerifiedFlags((prev) => ({
+                ...prev,
+                [activeLang]: {
+                    ...(prev[activeLang] || {}),
+                    ...Object.fromEntries(fieldsToVerify.map((field) => [field, true])),
+                },
+            }));
+        } catch (error) {
+            console.error('Verification failed:', error);
+            const message =
+                error instanceof Error ? error.message : 'Weryfikacja tłumaczeń nie powiodła się';
+            alert(message);
+        } finally {
+            setVerifying(false);
         }
     };
 
@@ -205,6 +269,11 @@ export default function TranslationTabs({
     };
 
     const targetLangs = LANGUAGES.filter((l) => l.code !== sourceLang);
+    const unverifiedAutoCount = fields.filter(
+        (field) =>
+            autoTranslatedFlags[activeLang]?.[field.key] &&
+            !humanVerifiedFlags[activeLang]?.[field.key]
+    ).length;
     const hasAnyTranslation = Object.values(translations).some((langFields) =>
         Object.values(langFields).some((v) => v && v.trim())
     );
@@ -240,6 +309,23 @@ export default function TranslationTabs({
                                 <Wand2 size={14} />
                             )}
                             {translating ? 'Tłumaczenie...' : 'Auto-tłumacz (Hugging Face)'}
+                        </button>
+                    )}
+                    {entityId && unverifiedAutoCount > 0 && (
+                        <button
+                            type="button"
+                            onClick={handleVerifyAutoTranslations}
+                            disabled={verifying}
+                            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#EAF6EF] text-[#0F7A52] rounded-lg border border-[#BEE6D0] hover:bg-[#DDF2E7] disabled:opacity-50"
+                        >
+                            {verifying ? (
+                                <Loader2 size={14} className="animate-spin" />
+                            ) : (
+                                <Check size={14} />
+                            )}
+                            {verifying
+                                ? 'Weryfikacja...'
+                                : `Zweryfikuj auto (${unverifiedAutoCount})`}
                         </button>
                     )}
                     {entityId && hasAnyTranslation && (
@@ -327,6 +413,8 @@ export default function TranslationTabs({
                             const value = translations[activeLang]?.[field.key] || '';
                             const isAutoTranslated =
                                 autoTranslatedFlags[activeLang]?.[field.key] || false;
+                            const isHumanVerified =
+                                humanVerifiedFlags[activeLang]?.[field.key] || false;
                             const sourceValue = sourceValues[field.key] || '';
 
                             return (
@@ -337,6 +425,11 @@ export default function TranslationTabs({
                                             {isAutoTranslated && (
                                                 <span className="ml-1.5 text-xs text-[#1D5394] font-normal">
                                                     (auto)
+                                                </span>
+                                            )}
+                                            {isHumanVerified && (
+                                                <span className="ml-1.5 text-xs text-[#0F7A52] font-normal">
+                                                    (zweryfikowano)
                                                 </span>
                                             )}
                                         </label>
