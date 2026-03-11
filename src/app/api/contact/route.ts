@@ -17,27 +17,6 @@ export const POST = withErrorHandling(
     async (request: NextRequest) => {
         const requestId = request.headers.get('x-request-id') ?? 'unknown';
         const clientIp = getClientIp(request);
-        const rateLimit = checkRateLimit({
-            key: `contact:${clientIp}`,
-            limit: 5,
-            windowMs: 10 * 60_000,
-        });
-
-        if (!rateLimit.allowed) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: 'Too many requests. Please try again later.',
-                    code: 'rate_limited',
-                },
-                {
-                    status: 429,
-                    headers: {
-                        'Retry-After': String(rateLimit.retryAfterSeconds),
-                    },
-                }
-            );
-        }
 
         const parsed = submitContactMessageSchema.safeParse(await request.json());
 

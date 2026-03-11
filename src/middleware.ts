@@ -1,6 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from './app/i18n/routing';
+import { rateLimitMiddleware } from './middleware/rateLimiting';
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -91,6 +92,11 @@ export default function middleware(request: NextRequest): NextResponse {
     }
 
     if (pathname.startsWith('/api') || pathname.startsWith('/media-proxy')) {
+        const rateLimitResponse = rateLimitMiddleware(request);
+        if (rateLimitResponse) {
+            return rateLimitResponse;
+        }
+
         const apiResponse = NextResponse.next({
             request: {
                 headers: requestHeaders,

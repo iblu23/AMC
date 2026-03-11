@@ -99,17 +99,6 @@ export async function GET(request: NextRequest) {
     const route = '/api/optimize-image';
 
     try {
-        const clientIp = getClientIp(request);
-        const rateLimit = checkRateLimit({
-            key: `optimize-image:${clientIp}`,
-            limit: 120,
-            windowMs: 60_000,
-        });
-
-        if (!rateLimit.allowed) {
-            return buildError('Rate limit exceeded', 429, requestId);
-        }
-
         const parsed = querySchema.safeParse({
             src: request.nextUrl.searchParams.get('src') ?? '',
             width: request.nextUrl.searchParams.get('width') ?? undefined,

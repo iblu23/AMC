@@ -493,28 +493,6 @@ async function getClinicContext(message: string): Promise<string> {
 }
 
 export async function POST(request: NextRequest) {
-    const clientIp = getClientIp(request);
-    const rateLimit = checkRateLimit({
-        key: `chatbot-message:${clientIp}`,
-        limit: 20,
-        windowMs: 60_000,
-    });
-
-    if (!rateLimit.allowed) {
-        return Response.json(
-            {
-                success: false,
-                error: 'Too many requests. Please try again later.',
-            },
-            {
-                status: 429,
-                headers: {
-                    'Retry-After': String(rateLimit.retryAfterSeconds),
-                },
-            }
-        );
-    }
-
     try {
         const body = (await request.json()) as {
             message?: string;
