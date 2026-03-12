@@ -12,7 +12,8 @@ interface LiquidClinicalIconProps {
 }
 
 const LiquidClinicalIcon = memo(({ image, labelKey, index }: LiquidClinicalIconProps) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const locale = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const controls = useAnimationControls();
     const wrapperRef = useRef<HTMLDivElement>(null);
     const shellRef = useRef<HTMLDivElement>(null);
@@ -80,7 +81,7 @@ const LiquidClinicalIcon = memo(({ image, labelKey, index }: LiquidClinicalIconP
             }
             animate={controls}
         >
-            <TransitionLink to="/zabiegi" className="block">
+            <TransitionLink to={`/${locale}/procedures`} className="block">
                 <div
                     ref={ghostContainerRef}
                     className="absolute inset-0 pointer-events-none z-0 flex items-center justify-center"

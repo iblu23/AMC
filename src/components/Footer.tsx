@@ -12,12 +12,14 @@ interface FooterProps {
 }
 
 const Footer = memo(({ year }: FooterProps) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const currentYear = year ?? new Date().getFullYear();
+    const locale = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+    const proceduresPath = `/${locale}/procedures`;
 
     const navigationLinks = [
         { to: '/nasze-centrum', labelKey: 'nav.about' },
-        { to: '/zabiegi', labelKey: 'nav.procedures' },
+        { to: proceduresPath, labelKey: 'nav.procedures' },
         { to: '/dla-pacjentow', labelKey: 'nav.patients' },
         { to: '/cennik', labelKey: 'nav.pricing' },
         { to: '/kontakt', labelKey: 'nav.contact' },
@@ -96,7 +98,7 @@ const Footer = memo(({ year }: FooterProps) => {
                             {popularProcedures.map((key) => (
                                 <li key={key}>
                                     <TransitionLink
-                                        to="/zabiegi"
+                                        to={proceduresPath}
                                         className="text-slate-600 dark:text-slate-400 hover:text-primary transition-colors font-medium"
                                     >
                                         {t(`home.recommended.procedures.${key}.title`)}

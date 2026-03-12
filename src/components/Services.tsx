@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { TransitionLink } from './TransitionLink';
 
 const Services = memo(() => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const locale = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const sectionRef = useRef<HTMLElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
@@ -120,7 +121,7 @@ const Services = memo(() => {
                                 <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300" />
                             </TransitionLink>
                             <TransitionLink
-                                to="/zabiegi"
+                                to={`/${locale}/procedures`}
                                 className="group/btn relative px-8 py-3 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300"
                             >
                                 <span className="relative z-10">
