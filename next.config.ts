@@ -281,6 +281,10 @@ const nextConfig: NextConfig = {
     async rewrites() {
         return [
             {
+                source: '/:locale(pl|en|de)/third-party/gtag/js/:path*',
+                destination: 'https://www.googletagmanager.com/gtag/js/:path*',
+            },
+            {
                 source: '/third-party/gtag/js/:path*',
                 destination: 'https://www.googletagmanager.com/gtag/js/:path*',
             },

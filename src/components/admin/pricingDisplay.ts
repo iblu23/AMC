@@ -40,12 +40,10 @@ export function convertFromPlnForDisplay(
         return null;
     }
 
-    const settings = rates.settings[currency];
-    const rounded = roundAmount(
-        amountPln * rate,
-        settings.roundingMode,
-        settings.roundingIncrement
-    );
+    const currencySettings = rates.settings?.[currency];
+    const roundingMode = currencySettings?.roundingMode ?? 'HALF_UP';
+    const roundingIncrement = currencySettings?.roundingIncrement ?? 0.01;
+    const rounded = roundAmount(amountPln * rate, roundingMode, roundingIncrement);
     return Math.round(rounded * 100) / 100;
 }
 

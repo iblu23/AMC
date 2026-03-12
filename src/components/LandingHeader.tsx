@@ -333,7 +333,6 @@ const LandingHeader = memo(() => {
                                             src={logo}
                                             alt="Art Medical Center"
                                             fill
-                                            priority
                                             sizes="(max-width: 640px) 168px, 224px"
                                             className="object-contain"
                                         />

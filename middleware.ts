@@ -157,6 +157,10 @@ function isPublicSemiDynamicPath(pathname: string): boolean {
     );
 }
 
+function isThirdPartyProxyPath(pathname: string): boolean {
+    return pathname === '/third-party' || pathname.startsWith('/third-party/');
+}
+
 function isAdminPage(pathname: string): boolean {
     return ADMIN_PAGE_PATTERN.test(pathname) && !ADMIN_LOGIN_PATTERN.test(pathname);
 }
@@ -554,6 +558,16 @@ export default async function middleware(request: NextRequest): Promise<NextResp
         });
 
         return finalizeResponse(marketResponse, request, requestId, startedAt);
+    }
+
+    if (isThirdPartyProxyPath(pathname)) {
+        const proxyResponse = NextResponse.next({
+            request: {
+                headers: requestHeaders,
+            },
+        });
+
+        return finalizeResponse(proxyResponse, request, requestId, startedAt);
     }
 
     const hasLocalePrefix = routing.locales.some(

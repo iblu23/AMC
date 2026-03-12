@@ -581,7 +581,7 @@ export function AnalyticsTracker({
             {gaMeasurementId ? (
                 <>
                     <Script
-                        src={`/third-party/gtag/js?id=${gaMeasurementId}`}
+                        src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
                         strategy="lazyOnload"
                     />
                     <Script id="ga-init" strategy="lazyOnload">
