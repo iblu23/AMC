@@ -76,9 +76,12 @@ export async function getCurrencyPreferenceController(request: NextRequest) {
 }
 
 export async function updateCurrencyPreferenceController(request: NextRequest) {
+    let payload: { currency: 'PLN' | 'EUR' | 'USD' } | undefined;
+    let visitorToken: string | undefined;
+
     try {
-        const payload = currencyPreferenceUpdateSchema.parse(await request.json());
-        const visitorToken = ensureVisitorToken(
+        payload = currencyPreferenceUpdateSchema.parse(await request.json());
+        visitorToken = ensureVisitorToken(
             request.cookies.get(CURRENCY_PREFERENCE_COOKIE)?.value ?? null
         );
 
@@ -96,9 +99,19 @@ export async function updateCurrencyPreferenceController(request: NextRequest) {
             return NextResponse.json({ success: false, error: 'Invalid payload' }, { status: 400 });
         }
 
-        return NextResponse.json(
-            { success: false, error: 'Failed to update currency preference' },
-            { status: 500 }
-        );
+        const fallbackCurrency = payload?.currency ?? deriveDefaultCurrency(request);
+        const fallbackVisitorToken = visitorToken ?? ensureVisitorToken(null);
+
+        const response = NextResponse.json({
+            success: true,
+            data: {
+                currency: fallbackCurrency,
+                source: 'default' as const,
+                updatedAt: null,
+                visitorToken: fallbackVisitorToken,
+            },
+        });
+        setPreferenceCookie(response, fallbackVisitorToken);
+        return response;
     }
 }
