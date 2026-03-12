@@ -57,6 +57,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
     const { t, i18n } = useTranslation();
     const [mounted, setMounted] = useState(false);
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
+    const [selectedDoctorId, setSelectedDoctorId] = useState<number | null>(null);
     const [pricingData, setPricingData] = useState<ProcedurePricingResponse | null>(null);
     const [pricingSelections, setPricingSelections] = useState<
         Record<string, ProcedurePricingSelectionValue>
@@ -81,7 +82,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
     }, []);
 
     const loadPricing = useCallback(
-        async (currency: DisplayCurrency) => {
+        async (currency: DisplayCurrency, staffId?: number | null) => {
             if (!selectedItem?.slug) {
                 setPricingData(null);
                 setPricingSelections({});
@@ -95,6 +96,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                 const response = await adminApi.getProcedurePricing(selectedItem.slug, {
                     lang: resolvedLang,
                     currency,
+                    staffId: staffId ?? undefined,
                 });
                 if (!response.data) {
                     setPricingData(null);
@@ -161,11 +163,25 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
             setPricingData(null);
             setPricingSelections({});
             setPricingError(null);
+            setSelectedDoctorId(null);
             return;
         }
 
-        void loadPricing(selectedCurrency);
-    }, [loadPricing, selectedCurrency, selectedItem]);
+        const availableDoctors = selectedItem.assignedStaff || [];
+        if (availableDoctors.length === 0) {
+            setSelectedDoctorId(null);
+        } else {
+            const hasSelectedDoctor = selectedDoctorId
+                ? availableDoctors.some((doctor) => doctor.id === selectedDoctorId)
+                : false;
+
+            if (!hasSelectedDoctor) {
+                setSelectedDoctorId(null);
+            }
+        }
+
+        void loadPricing(selectedCurrency, selectedDoctorId);
+    }, [loadPricing, selectedCurrency, selectedDoctorId, selectedItem]);
 
     useEffect(() => {
         if (!selectedItem?.slug || pricingData == null) {
@@ -187,6 +203,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                     {
                         lang: resolvedLang,
                         currency: selectedCurrency,
+                        staffId: selectedDoctorId ?? undefined,
                         selections: pricingSelections,
                     }
                 );
@@ -215,7 +232,15 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
         return () => {
             cancelled = true;
         };
-    }, [pricingSelections, pricingData, resolvedLang, selectedCurrency, selectedItem?.slug, t]);
+    }, [
+        pricingSelections,
+        pricingData,
+        resolvedLang,
+        selectedCurrency,
+        selectedDoctorId,
+        selectedItem?.slug,
+        t,
+    ]);
 
     useEffect(() => {
         if (selectedItem) {
@@ -533,7 +558,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                             <div className="space-y-8">
                                 {pricingData && (
                                     <div className="rounded-[1.35rem] p-5 sm:p-6 border bg-white shadow-[0_12px_26px_rgba(15,23,42,0.08)] dark:shadow-[0_10px_24px_rgba(0,0,0,0.35)] border-[#d7c2a1]/55 dark:border-[#8f6942]/45">
-                                        <div className="mb-4 flex items-center justify-between gap-3">
+                                        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                             <div>
                                                 <h3 className="text-base font-semibold text-black dark:text-[#ddb98e]">
                                                     {t('procedureModal.priceManagerTitle', {
@@ -547,20 +572,69 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                                     })}
                                                 </p>
                                             </div>
-                                            <select
-                                                value={selectedCurrency}
-                                                onChange={(event) =>
-                                                    handleCurrencyChange(
-                                                        event.target.value as DisplayCurrency
-                                                    )
-                                                }
-                                                className="rounded-xl border border-[#d9c7ad]/70 bg-white/70 px-3 py-2 text-sm text-black dark:border-[#8f6942]/55 dark:bg-[#2d221d] dark:text-[#efd5ae]"
-                                            >
-                                                <option value="PLN">PLN</option>
-                                                <option value="EUR">EUR</option>
-                                                <option value="USD">USD</option>
-                                            </select>
+                                            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                                                {(selectedItem.assignedStaff || []).length > 0 && (
+                                                    <select
+                                                        value={selectedDoctorId ?? ''}
+                                                        onChange={(event) => {
+                                                            const value = event.target.value;
+                                                            setSelectedDoctorId(
+                                                                value ? Number(value) : null
+                                                            );
+                                                        }}
+                                                        className="rounded-xl border border-[#d9c7ad]/70 bg-white/70 px-3 py-2 text-sm text-black dark:border-[#8f6942]/55 dark:bg-[#2d221d] dark:text-[#efd5ae]"
+                                                        aria-label={t(
+                                                            'procedureModal.doctorSelectLabel',
+                                                            {
+                                                                defaultValue: 'Select doctor',
+                                                            }
+                                                        )}
+                                                    >
+                                                        <option value="">
+                                                            {t(
+                                                                'procedureModal.doctorSelectDefault',
+                                                                {
+                                                                    defaultValue:
+                                                                        'All doctors (default price)',
+                                                                }
+                                                            )}
+                                                        </option>
+                                                        {(selectedItem.assignedStaff || []).map(
+                                                            (staffMember) => (
+                                                                <option
+                                                                    key={staffMember.id}
+                                                                    value={staffMember.id}
+                                                                >
+                                                                    {staffMember.name}
+                                                                </option>
+                                                            )
+                                                        )}
+                                                    </select>
+                                                )}
+                                                <select
+                                                    value={selectedCurrency}
+                                                    onChange={(event) =>
+                                                        handleCurrencyChange(
+                                                            event.target.value as DisplayCurrency
+                                                        )
+                                                    }
+                                                    className="rounded-xl border border-[#d9c7ad]/70 bg-white/70 px-3 py-2 text-sm text-black dark:border-[#8f6942]/55 dark:bg-[#2d221d] dark:text-[#efd5ae]"
+                                                >
+                                                    <option value="PLN">PLN</option>
+                                                    <option value="EUR">EUR</option>
+                                                    <option value="USD">USD</option>
+                                                </select>
+                                            </div>
                                         </div>
+
+                                        {pricingData.meta.staffName && (
+                                            <p className="mb-3 text-xs text-black/60 dark:text-[#e4cfb4]/70">
+                                                {t('procedureModal.pricingDoctorApplied', {
+                                                    defaultValue: 'Pricing for doctor: {{doctor}}',
+                                                    doctor: pricingData.meta.staffName,
+                                                })}
+                                            </p>
+                                        )}
 
                                         {pricingLoading && (
                                             <p className="mb-3 text-sm text-black/60 dark:text-[#e4cfb4]/70">

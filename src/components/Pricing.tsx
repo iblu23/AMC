@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { usePriceList } from '../hooks/useApi';
 import { apiService } from '@/services/api';
+import { adminApi, type Staff } from '@/services/adminApi';
 import SectionIntroBackground from './SectionIntroBackground';
 import {
     detectPreferredCurrencyFromBrowser,
@@ -17,9 +18,35 @@ import {
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 
 const Pricing = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
-    const { data: prices, loading, error } = usePriceList(selectedCurrency);
+    const [availableDoctors, setAvailableDoctors] = useState<Staff[]>([]);
+    const [selectedDoctorId, setSelectedDoctorId] = useState<number | undefined>(undefined);
+    const { data: prices, loading, error } = usePriceList(selectedCurrency, selectedDoctorId);
+    const resolvedLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const loadDoctors = async () => {
+            try {
+                const response = await adminApi.getStaff(true, resolvedLang);
+                if (!cancelled) {
+                    setAvailableDoctors(response.data || []);
+                }
+            } catch {
+                if (!cancelled) {
+                    setAvailableDoctors([]);
+                }
+            }
+        };
+
+        void loadDoctors();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [resolvedLang]);
 
     useEffect(() => {
         const loadPreference = async () => {
@@ -249,6 +276,30 @@ const Pricing = () => {
 
                 <div data-bp="pricing-list" className="space-y-8 mt-20">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
+                        <label htmlFor="doctor-select" className="text-sm text-foreground/70">
+                            {t('pricing.doctorLabel', { defaultValue: 'Doctor' })}
+                        </label>
+                        <select
+                            id="doctor-select"
+                            value={selectedDoctorId ?? ''}
+                            onChange={(event) => {
+                                const value = event.target.value;
+                                setSelectedDoctorId(value ? Number(value) : undefined);
+                            }}
+                            className="w-full sm:w-[260px] rounded-xl border border-white/30 bg-white/25 px-4 py-2 text-sm text-foreground backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-primary/40"
+                        >
+                            <option value="">
+                                {t('pricing.doctorAllOption', {
+                                    defaultValue: 'All doctors (default prices)',
+                                })}
+                            </option>
+                            {availableDoctors.map((doctor) => (
+                                <option key={doctor.id} value={doctor.id}>
+                                    {doctor.name}
+                                </option>
+                            ))}
+                        </select>
+
                         <label
                             htmlFor="currency-select"
                             className="text-sm text-foreground/70 sm:mr-2"

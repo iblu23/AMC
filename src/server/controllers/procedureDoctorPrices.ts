@@ -45,8 +45,12 @@ export async function listProcedureDoctorPrices(request: Request) {
     try {
         const url = new URL(request.url);
         const filters = procedureDoctorPriceFiltersSchema.parse({
-            staff_id: url.searchParams.get('staff_id') ?? undefined,
-            procedure_id: url.searchParams.get('procedure_id') ?? undefined,
+            staff_id:
+                url.searchParams.get('staff_id') ?? url.searchParams.get('staffId') ?? undefined,
+            procedure_id:
+                url.searchParams.get('procedure_id') ??
+                url.searchParams.get('procedureId') ??
+                undefined,
         });
 
         const rows = await listProcedureDoctorPricesInService({

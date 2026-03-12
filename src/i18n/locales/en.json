@@ -287,6 +287,8 @@
         "title": "Treatment",
         "titleHighlight": "Price List",
         "subtitle": "Review our procedure range and estimated treatment costs.",
+        "doctorLabel": "Doctor",
+        "doctorAllOption": "All doctors (default prices)",
         "currencyLabel": "Display currency",
         "currencyFallbackNotice": "Exchange rates are currently unavailable. Showing prices in PLN.",
         "currencyOptions": {
@@ -367,6 +369,9 @@
         "pricingCalcError": "Failed to calculate pricing.",
         "priceManagerTitle": "Price calculator",
         "priceManagerSubtitle": "Configure add-ons, anesthesia, stay and supplementary procedures.",
+        "doctorSelectLabel": "Select doctor",
+        "doctorSelectDefault": "All doctors (default price)",
+        "pricingDoctorApplied": "Pricing for doctor: {{doctor}}",
         "priceLoading": "Updating calculation…",
         "priceIncluded": "included",
         "priceAdditional": "additional",

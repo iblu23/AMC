@@ -287,6 +287,8 @@
         "title": "Behandlung",
         "titleHighlight": "Preisliste",
         "subtitle": "Entdecken Sie unser Leistungsspektrum und die voraussichtlichen Behandlungskosten.",
+        "doctorLabel": "Arzt",
+        "doctorAllOption": "Alle Ärzte (Standardpreise)",
         "currencyLabel": "Anzeigewährung",
         "currencyFallbackNotice": "Wechselkurse sind derzeit nicht verfügbar. Preise werden in PLN angezeigt.",
         "currencyOptions": {
@@ -367,6 +369,9 @@
         "pricingCalcError": "Die Preisberechnung ist fehlgeschlagen.",
         "priceManagerTitle": "Preisrechner",
         "priceManagerSubtitle": "Konfigurieren Sie Zusatzleistungen, Anästhesie, Aufenthalt und ergänzende Verfahren.",
+        "doctorSelectLabel": "Arzt auswählen",
+        "doctorSelectDefault": "Alle Ärzte (Standardpreis)",
+        "pricingDoctorApplied": "Preisberechnung für Arzt: {{doctor}}",
         "priceLoading": "Berechnung wird aktualisiert…",
         "priceIncluded": "inklusive",
         "priceAdditional": "zusätzlich",

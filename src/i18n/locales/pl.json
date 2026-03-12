@@ -287,6 +287,8 @@
         "title": "Cennik",
         "titleHighlight": "Zabiegów",
         "subtitle": "Poznaj zakres zabiegów i orientacyjne koszty leczenia.",
+        "doctorLabel": "Lekarz",
+        "doctorAllOption": "Wszyscy lekarze (ceny domyślne)",
         "currencyLabel": "Waluta wyświetlania",
         "currencyFallbackNotice": "Nie udało się pobrać kursów walut. Wyświetlamy ceny w PLN.",
         "currencyOptions": {
@@ -367,6 +369,9 @@
         "pricingCalcError": "Nie udało się przeliczyć ceny.",
         "priceManagerTitle": "Kalkulator ceny",
         "priceManagerSubtitle": "Skonfiguruj dodatki, znieczulenie, pobyt i procedury uzupełniające.",
+        "doctorSelectLabel": "Wybierz lekarza",
+        "doctorSelectDefault": "Wszyscy lekarze (cena domyślna)",
+        "pricingDoctorApplied": "Wycena dla lekarza: {{doctor}}",
         "priceLoading": "Aktualizowanie kalkulacji…",
         "priceIncluded": "w cenie",
         "priceAdditional": "dopłata",
