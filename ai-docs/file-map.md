@@ -254,6 +254,11 @@ export default async function MarketingLayout({
 - `src/app/api/ai/generate-location-content/route.ts` - AI content generation
 - `src/app/api/sitemap/procedures/route.ts` - Updated to include location URLs
 
+### Pricing & Currency APIs
+
+- `src/app/api/procedures/price-list/route.ts` - Public procedure pricing list (PLN base data + formatted display)
+- `src/app/api/exchange-rates/route.ts` - PLN base exchange rates for EUR/USD (public GET, admin PUT)
+
 ## Database Schema (`src/db/schema.ts`)
 
 ### Location-Based Tables

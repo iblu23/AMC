@@ -37,6 +37,8 @@ import {
     reorderStepsSchema,
 } from '@/server/validators/procedures';
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
+import { formatCurrencyValue, normalizeDisplayCurrency } from '@/lib/currency';
+import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
 
 function getPgCode(error: unknown): string | undefined {
     if (typeof error === 'object' && error !== null && 'code' in error) {
@@ -493,9 +495,30 @@ export async function listProcedurePriceList(request: NextRequest) {
     try {
         const url = new URL(request.url);
         const lang = url.searchParams.get('lang') ?? undefined;
+        const requestedCurrency =
+            normalizeDisplayCurrency(url.searchParams.get('currency')) ?? 'PLN';
         const procedures = (await listPriceListInService(lang)) as Array<Record<string, unknown>>;
 
-        const grouped: Record<string, Array<{ name: string; price: string }>> = {};
+        const rates =
+            requestedCurrency === 'PLN'
+                ? null
+                : await getCurrentExchangeRates({ allowExternalRefresh: true });
+
+        const effectiveCurrency =
+            requestedCurrency !== 'PLN' && rates?.rates[requestedCurrency] == null
+                ? 'PLN'
+                : requestedCurrency;
+
+        const grouped: Record<
+            string,
+            Array<{
+                name: string;
+                price: string;
+                pricePln: number | null;
+                currency: 'PLN' | 'EUR' | 'USD';
+                priceText: string | null;
+            }>
+        > = {};
         for (const proc of procedures) {
             const category = (proc.category as string) || 'Inne';
             if (!grouped[category]) grouped[category] = [];
@@ -504,15 +527,26 @@ export async function listProcedurePriceList(request: NextRequest) {
             const rawPrice = proc.price as number | null | undefined;
             let formattedPrice = '—';
 
-            if (priceText && priceText.trim()) {
+            if (rawPrice != null && !Number.isNaN(Number(rawPrice))) {
+                const convertedAmount =
+                    effectiveCurrency === 'PLN' || !rates
+                        ? Number(rawPrice)
+                        : convertFromPln(Number(rawPrice), effectiveCurrency, rates);
+
+                if (convertedAmount != null) {
+                    formattedPrice = formatCurrencyValue(convertedAmount, effectiveCurrency);
+                }
+            } else if (priceText && priceText.trim()) {
                 formattedPrice = priceText.trim();
-            } else if (rawPrice != null && !Number.isNaN(Number(rawPrice))) {
-                formattedPrice = `${Number(rawPrice).toLocaleString('pl-PL')} zł`;
             }
 
             grouped[category].push({
                 name: String(proc.name),
                 price: formattedPrice,
+                pricePln:
+                    rawPrice != null && !Number.isNaN(Number(rawPrice)) ? Number(rawPrice) : null,
+                currency: effectiveCurrency,
+                priceText,
             });
         }
 

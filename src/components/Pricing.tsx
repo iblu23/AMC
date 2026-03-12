@@ -1,14 +1,113 @@
 'use client';
 
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { usePriceList } from '../hooks/useApi';
 import SectionIntroBackground from './SectionIntroBackground';
+import {
+    convertPlnAmount,
+    detectPreferredCurrencyFromBrowser,
+    formatCurrencyValue,
+    normalizeDisplayCurrency,
+    type DisplayCurrency,
+    type ExchangeRatesMap,
+} from '@/lib/currency';
+
+const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 
 const Pricing = () => {
     const { t } = useTranslation();
     const { data: prices, loading, error } = usePriceList();
+    const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
+    const [exchangeRates, setExchangeRates] = useState<ExchangeRatesMap>({
+        PLN: 1,
+        EUR: null,
+        USD: null,
+    });
+    const [ratesError, setRatesError] = useState(false);
+
+    useEffect(() => {
+        const storedCurrency =
+            typeof window !== 'undefined'
+                ? normalizeDisplayCurrency(window.localStorage.getItem(PREFERRED_CURRENCY_KEY))
+                : null;
+
+        setSelectedCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser());
+    }, []);
+
+    useEffect(() => {
+        const fetchExchangeRates = async () => {
+            try {
+                const response = await fetch('/api/exchange-rates', { cache: 'no-store' });
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch exchange rates: ${response.status}`);
+                }
+
+                const payload = (await response.json()) as {
+                    success?: boolean;
+                    data?: {
+                        rates?: {
+                            PLN?: number;
+                            EUR?: number | null;
+                            USD?: number | null;
+                        };
+                    };
+                };
+
+                const rates = payload.data?.rates;
+                if (!payload.success || !rates) {
+                    throw new Error('Missing rates payload');
+                }
+
+                setExchangeRates({
+                    PLN: 1,
+                    EUR: typeof rates.EUR === 'number' ? rates.EUR : null,
+                    USD: typeof rates.USD === 'number' ? rates.USD : null,
+                });
+                setRatesError(false);
+            } catch {
+                setExchangeRates({ PLN: 1, EUR: null, USD: null });
+                setRatesError(true);
+            }
+        };
+
+        fetchExchangeRates();
+    }, []);
+
+    const effectiveCurrency = useMemo<DisplayCurrency>(() => {
+        if (selectedCurrency === 'PLN') return 'PLN';
+        return exchangeRates[selectedCurrency] == null ? 'PLN' : selectedCurrency;
+    }, [selectedCurrency, exchangeRates]);
+
+    const usingFallbackCurrency = selectedCurrency !== effectiveCurrency;
+
+    const handleCurrencyChange = (currency: DisplayCurrency) => {
+        setSelectedCurrency(currency);
+        if (typeof window !== 'undefined') {
+            window.localStorage.setItem(PREFERRED_CURRENCY_KEY, currency);
+        }
+    };
+
+    const formatDisplayedPrice = (item: {
+        price: string;
+        pricePln: number | null;
+        currency: DisplayCurrency;
+    }): string => {
+        if (item.pricePln != null) {
+            const converted = convertPlnAmount(item.pricePln, effectiveCurrency, exchangeRates);
+            if (converted != null) {
+                return formatCurrencyValue(converted, effectiveCurrency);
+            }
+        }
+
+        if (item.currency !== effectiveCurrency && item.pricePln != null) {
+            return formatCurrencyValue(item.pricePln, 'PLN');
+        }
+
+        return item.price;
+    };
 
     return (
         <section id="cennik" className="py-6 bg-transparent relative">
@@ -176,6 +275,33 @@ const Pricing = () => {
                 </section>
 
                 <div data-bp="pricing-list" className="space-y-8 mt-20">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
+                        <label
+                            htmlFor="currency-select"
+                            className="text-sm text-foreground/70 sm:mr-2"
+                        >
+                            {t('pricing.currencyLabel')}
+                        </label>
+                        <select
+                            id="currency-select"
+                            value={selectedCurrency}
+                            onChange={(event) =>
+                                handleCurrencyChange(event.target.value as DisplayCurrency)
+                            }
+                            className="w-full sm:w-[220px] rounded-xl border border-white/30 bg-white/25 px-4 py-2 text-sm text-foreground backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-primary/40"
+                        >
+                            <option value="PLN">{t('pricing.currencyOptions.PLN')}</option>
+                            <option value="EUR">{t('pricing.currencyOptions.EUR')}</option>
+                            <option value="USD">{t('pricing.currencyOptions.USD')}</option>
+                        </select>
+                    </div>
+
+                    {(usingFallbackCurrency || ratesError) && (
+                        <div className="text-right text-xs text-foreground/60">
+                            {t('pricing.currencyFallbackNotice')}
+                        </div>
+                    )}
+
                     {loading && (
                         <div className="text-center py-16">
                             <motion.div
@@ -319,7 +445,7 @@ const Pricing = () => {
 
                                                             {/* Price with enhanced typography */}
                                                             <span className="text-lg lg:text-xl font-medium text-primary group-hover/item:text-primary/80 transition-colors duration-300 flex-shrink-0 relative z-10 tracking-wide">
-                                                                {item.price}
+                                                                {formatDisplayedPrice(item)}
                                                             </span>
                                                         </div>
                                                     </motion.div>

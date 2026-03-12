@@ -946,6 +946,28 @@ export const priceHistory = pgTable(
     })
 );
 
+export const exchangeRates = pgTable(
+    'exchange_rates',
+    {
+        id: serial('id').primaryKey(),
+        baseCurrency: varchar('base_currency', { length: 3 }).default('PLN').notNull(),
+        targetCurrency: varchar('target_currency', { length: 3 }).notNull(),
+        rateValue: decimal('rate_value', { precision: 14, scale: 6 }).notNull(),
+        source: text('source').default('manual').notNull(),
+        updatedBy: integer('updated_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        fetchedAt: timestamp('fetched_at').defaultNow().notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        pairIdx: uniqueIndex('exchange_rates_pair_idx').on(
+            table.baseCurrency,
+            table.targetCurrency
+        ),
+        fetchedIdx: index('exchange_rates_fetched_idx').on(table.fetchedAt),
+    })
+);
+
 // Staff Blocked Times Table
 export const staffBlockedTimes = pgTable(
     'staff_blocked_times',

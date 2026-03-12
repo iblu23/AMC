@@ -119,6 +119,12 @@ export const DELETE = withErrorHandling(
 - `payments/create-intent` - create payment intent.
 - `payments/refund` - refund operations.
 
+### Exchange Rates (`exchange-rates/*`)
+
+- `exchange-rates/` - Current PLN base conversion rates for EUR and USD.
+    - `GET` public: returns current rates with freshness metadata.
+    - `PUT` admin-only: updates PLN→EUR/USD rates manually.
+
 ### Patients (`patients/*`)
 
 - `patients/` - CRUD operations.

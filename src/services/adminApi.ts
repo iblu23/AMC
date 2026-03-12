@@ -239,6 +239,18 @@ export interface PriceHistory {
     changed_at: string;
 }
 
+export interface ExchangeRatesSnapshot {
+    baseCurrency: 'PLN';
+    rates: {
+        PLN: number;
+        EUR: number | null;
+        USD: number | null;
+    };
+    fetchedAt: string | null;
+    source: string;
+    stale: boolean;
+}
+
 export interface Patient {
     id: number;
     first_name: string;
@@ -2006,6 +2018,18 @@ class AdminApiService {
         return this.request<void>('/procedures/bulk-price-update', {
             method: 'PATCH',
             body: JSON.stringify({ updates }),
+        });
+    }
+
+    async getExchangeRates(refresh = false) {
+        const query = refresh ? '?refresh=true' : '';
+        return this.request<ExchangeRatesSnapshot>(`/exchange-rates${query}`);
+    }
+
+    async updateExchangeRates(data: { eur: number; usd: number; source?: string }) {
+        return this.request<ExchangeRatesSnapshot>('/exchange-rates', {
+            method: 'PUT',
+            body: JSON.stringify(data),
         });
     }
 

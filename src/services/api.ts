@@ -35,6 +35,9 @@ interface DataItem {
 interface PriceItem {
     name: string;
     price: string;
+    pricePln: number | null;
+    currency: 'PLN' | 'EUR' | 'USD';
+    priceText?: string | null;
 }
 
 interface PriceCategory {
@@ -155,9 +158,16 @@ class ApiService {
     }
 
     // Price list
-    async getPriceList(lang?: string): Promise<ApiResponse<PriceCategory[]>> {
-        const params = lang && lang !== 'pl' ? `?lang=${lang}` : '';
-        return this.request(`/procedures/price-list${params}`);
+    async getPriceList(
+        lang?: string,
+        currency?: 'PLN' | 'EUR' | 'USD'
+    ): Promise<ApiResponse<PriceCategory[]>> {
+        const searchParams = new URLSearchParams();
+        if (lang && lang !== 'pl') searchParams.append('lang', lang);
+        if (currency && currency !== 'PLN') searchParams.append('currency', currency);
+
+        const query = searchParams.toString();
+        return this.request(`/procedures/price-list${query ? `?${query}` : ''}`);
     }
 }
 

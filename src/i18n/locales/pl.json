@@ -287,6 +287,13 @@
         "title": "Cennik",
         "titleHighlight": "Zabiegów",
         "subtitle": "Poznaj zakres zabiegów i orientacyjne koszty leczenia.",
+        "currencyLabel": "Waluta wyświetlania",
+        "currencyFallbackNotice": "Nie udało się pobrać kursów walut. Wyświetlamy ceny w PLN.",
+        "currencyOptions": {
+            "PLN": "PLN (Polski Złoty)",
+            "EUR": "EUR (Euro)",
+            "USD": "USD (Dolar amerykański)"
+        },
         "disclaimer": "Podane ceny są orientacyjne i mogą ulec zmianie po konsultacji.",
         "downloadButton": "Pobierz Pełny Cennik PDF",
         "categories": {

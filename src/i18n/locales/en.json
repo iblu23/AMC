@@ -287,6 +287,13 @@
         "title": "Treatment",
         "titleHighlight": "Price List",
         "subtitle": "Review our procedure range and estimated treatment costs.",
+        "currencyLabel": "Display currency",
+        "currencyFallbackNotice": "Exchange rates are currently unavailable. Showing prices in PLN.",
+        "currencyOptions": {
+            "PLN": "PLN (Polish Złoty)",
+            "EUR": "EUR (Euro)",
+            "USD": "USD (US Dollar)"
+        },
         "disclaimer": "Prices are indicative and may change after consultation.",
         "downloadButton": "Download Full Price List PDF",
         "categories": {

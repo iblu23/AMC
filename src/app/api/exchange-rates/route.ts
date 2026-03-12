@@ -1,0 +1,24 @@
+import { NextRequest } from 'next/server';
+import { methodNotAllowed } from '../_lib/methodNotAllowed';
+import { applyCacheControl, CACHE_CONTROL } from '@/lib/cache/policies';
+import { getExchangeRates, updateExchangeRates } from '@/server/controllers/exchangeRates';
+import { requireExchangeRatesManage } from './auth';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+export async function GET(request: NextRequest) {
+    const response = await getExchangeRates(request);
+    applyCacheControl(response.headers, CACHE_CONTROL.SEMI_DYNAMIC_SWR);
+    return response;
+}
+
+export async function PUT(request: NextRequest) {
+    const auth = await requireExchangeRatesManage(request);
+    if (!auth.allowed) return auth.response;
+
+    return updateExchangeRates(request, auth.user);
+}
+
+export const POST = methodNotAllowed('POST');
+export const DELETE = methodNotAllowed('DELETE');

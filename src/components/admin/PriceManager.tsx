@@ -1,6 +1,12 @@
 import { useState, useEffect, useDeferredValue } from 'react';
 import Image from 'next/image';
-import { adminApi, type Procedure, type PriceHistory, type Staff } from '../../services/adminApi';
+import {
+    adminApi,
+    type Procedure,
+    type PriceHistory,
+    type Staff,
+    type ExchangeRatesSnapshot,
+} from '../../services/adminApi';
 import { generateSeoSlug } from '../../lib/procedureSeo';
 import {
     Plus,
@@ -32,6 +38,17 @@ export default function PriceManager() {
     const [categoryFilter, setCategoryFilter] = useState('');
     const [categories, setCategories] = useState<string[]>([]);
     const [bulkPrices, setBulkPrices] = useState<{ id: number; price: number; name: string }[]>([]);
+    const [rateForm, setRateForm] = useState({ eur: '', usd: '' });
+    const [ratesMeta, setRatesMeta] = useState<{
+        source: string;
+        fetchedAt: string | null;
+        stale: boolean;
+    }>({
+        source: 'manual',
+        fetchedAt: null,
+        stale: false,
+    });
+    const [savingRates, setSavingRates] = useState(false);
 
     const [formData, setFormData] = useState({
         name: '',
@@ -57,12 +74,26 @@ export default function PriceManager() {
 
     const loadData = async () => {
         try {
-            const [proceduresRes, staffRes] = await Promise.all([
+            const [proceduresRes, staffRes, ratesRes] = await Promise.all([
                 adminApi.getProcedures({ activeOnly: true }),
                 adminApi.getStaff(false),
+                adminApi.getExchangeRates(),
             ]);
             setProcedures(proceduresRes.data || []);
             setStaff(staffRes.data || []);
+
+            const ratesData = ratesRes.data as ExchangeRatesSnapshot | undefined;
+            if (ratesData) {
+                setRateForm({
+                    eur: ratesData.rates.EUR != null ? String(ratesData.rates.EUR) : '',
+                    usd: ratesData.rates.USD != null ? String(ratesData.rates.USD) : '',
+                });
+                setRatesMeta({
+                    source: ratesData.source,
+                    fetchedAt: ratesData.fetchedAt,
+                    stale: ratesData.stale,
+                });
+            }
 
             const uniqueCategories = [
                 ...new Set((proceduresRes.data || []).map((p) => p.category).filter(Boolean)),
@@ -223,6 +254,39 @@ export default function PriceManager() {
         }
     };
 
+    const handleSaveExchangeRates = async () => {
+        const eur = Number.parseFloat(rateForm.eur);
+        const usd = Number.parseFloat(rateForm.usd);
+
+        if (!Number.isFinite(eur) || eur <= 0 || !Number.isFinite(usd) || usd <= 0) {
+            alert('Podaj poprawne dodatnie kursy EUR i USD');
+            return;
+        }
+
+        setSavingRates(true);
+        try {
+            const response = await adminApi.updateExchangeRates({
+                eur,
+                usd,
+                source: 'admin-manual',
+            });
+
+            const ratesData = response.data;
+            if (ratesData) {
+                setRatesMeta({
+                    source: ratesData.source,
+                    fetchedAt: ratesData.fetchedAt,
+                    stale: ratesData.stale,
+                });
+            }
+        } catch (error) {
+            console.error('Failed to update exchange rates:', error);
+            alert('Nie udało się zapisać kursów walut');
+        } finally {
+            setSavingRates(false);
+        }
+    };
+
     const filteredProcedures = procedures.filter((p) => {
         const matchesSearch =
             !deferredSearchQuery ||
@@ -271,6 +335,61 @@ export default function PriceManager() {
             </div>
 
             {/* Search and Filter */}
+            <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4 mb-6">
+                <div className="flex flex-col lg:flex-row lg:items-end gap-4">
+                    <div>
+                        <h3 className="text-sm font-semibold text-[#1A2332]">
+                            Kursy walut (1 PLN)
+                        </h3>
+                        <p className="text-xs text-[#5A6A7E] mt-1">
+                            Źródło: {ratesMeta.source} •{' '}
+                            {ratesMeta.fetchedAt
+                                ? new Date(ratesMeta.fetchedAt).toLocaleString('pl-PL')
+                                : 'brak danych'}
+                            {ratesMeta.stale ? ' • dane mogą być nieaktualne' : ''}
+                        </p>
+                    </div>
+
+                    <div className="flex items-end gap-3">
+                        <label className="text-xs text-[#5A6A7E]">
+                            EUR
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.000001"
+                                value={rateForm.eur}
+                                onChange={(e) =>
+                                    setRateForm((prev) => ({ ...prev, eur: e.target.value }))
+                                }
+                                className="mt-1 w-36 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                            />
+                        </label>
+
+                        <label className="text-xs text-[#5A6A7E]">
+                            USD
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.000001"
+                                value={rateForm.usd}
+                                onChange={(e) =>
+                                    setRateForm((prev) => ({ ...prev, usd: e.target.value }))
+                                }
+                                className="mt-1 w-36 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                            />
+                        </label>
+
+                        <button
+                            onClick={handleSaveExchangeRates}
+                            disabled={savingRates}
+                            className="h-10 px-4 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50 text-sm"
+                        >
+                            {savingRates ? 'Zapisywanie...' : 'Zapisz kursy'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
             <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4 mb-6 flex gap-4">
                 <div className="flex-1 relative">
                     <Search
