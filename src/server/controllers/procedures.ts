@@ -499,13 +499,17 @@ export async function listProcedurePriceList(request: NextRequest) {
             normalizeDisplayCurrency(url.searchParams.get('currency')) ?? 'PLN';
         const procedures = (await listPriceListInService(lang)) as Array<Record<string, unknown>>;
 
-        const rates =
-            requestedCurrency === 'PLN'
-                ? null
-                : await getCurrentExchangeRates({ allowExternalRefresh: true });
+        let rates: Awaited<ReturnType<typeof getCurrentExchangeRates>> | null = null;
+        if (requestedCurrency !== 'PLN') {
+            try {
+                rates = await getCurrentExchangeRates({ allowExternalRefresh: true });
+            } catch {
+                rates = null;
+            }
+        }
 
         const effectiveCurrency =
-            requestedCurrency !== 'PLN' && rates?.rates[requestedCurrency] == null
+            requestedCurrency !== 'PLN' && (rates == null || rates.rates[requestedCurrency] == null)
                 ? 'PLN'
                 : requestedCurrency;
 

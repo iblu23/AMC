@@ -45,25 +45,33 @@ function deriveDefaultCurrency(request: NextRequest) {
 }
 
 export async function getCurrencyPreferenceController(request: NextRequest) {
-    try {
-        const visitorToken = ensureVisitorToken(
-            request.cookies.get(CURRENCY_PREFERENCE_COOKIE)?.value ?? null
-        );
+    const visitorToken = ensureVisitorToken(
+        request.cookies.get(CURRENCY_PREFERENCE_COOKIE)?.value ?? null
+    );
+    const defaultCurrency = deriveDefaultCurrency(request);
 
+    try {
         const snapshot = await getCurrencyPreference({
             adminUserId: getAdminUserId(request),
             visitorToken,
-            defaultCurrency: deriveDefaultCurrency(request),
+            defaultCurrency,
         });
 
         const response = NextResponse.json({ success: true, data: snapshot });
         setPreferenceCookie(response, visitorToken);
         return response;
     } catch {
-        return NextResponse.json(
-            { success: false, error: 'Failed to fetch currency preference' },
-            { status: 500 }
-        );
+        const response = NextResponse.json({
+            success: true,
+            data: {
+                currency: defaultCurrency,
+                source: 'default' as const,
+                updatedAt: null,
+                visitorToken,
+            },
+        });
+        setPreferenceCookie(response, visitorToken);
+        return response;
     }
 }
 
