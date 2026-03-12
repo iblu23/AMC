@@ -234,7 +234,6 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
         };
     }, [
         pricingSelections,
-        pricingData,
         resolvedLang,
         selectedCurrency,
         selectedDoctorId,
