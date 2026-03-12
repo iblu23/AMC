@@ -44,6 +44,17 @@ const setCarouselPosition = (
     container.scrollLeft = left;
 };
 
+const normalizeFeaturedProcedures = (items: Procedure[]): Procedure[] => {
+    return items.filter((item) => {
+        if (!item) return false;
+        if (typeof item.id !== 'number' || !Number.isFinite(item.id)) return false;
+        if (typeof item.slug !== 'string' || item.slug.trim().length === 0) return false;
+        if (typeof item.name !== 'string' || item.name.trim().length === 0) return false;
+        if (item.is_active === false) return false;
+        return true;
+    });
+};
+
 const ProcedureSkeletonCard = () => (
     <div className="relative animate-pulse">
         <div className="absolute inset-0 rounded-[2rem] p-px">
@@ -86,6 +97,7 @@ const FeaturedProcedures = () => {
     const [procedures, setProcedures] = useState<Procedure[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
+    const requestSequenceRef = useRef(0);
     const carouselRef = useRef<HTMLDivElement | null>(null);
     const [carouselState, setCarouselState] = useState({
         activeIndex: 0,
@@ -226,18 +238,32 @@ const FeaturedProcedures = () => {
     }, [procedures, syncCarouselState]);
 
     const loadFeaturedProcedures = async () => {
+        const requestId = requestSequenceRef.current + 1;
+        requestSequenceRef.current = requestId;
+
         setLoadError(false);
         setLoading(true);
         try {
             const response = await fetchWithRetry(() =>
                 adminApi.getFeaturedProcedures(undefined, currentLang)
             );
-            setProcedures(response.data || []);
+
+            if (requestSequenceRef.current !== requestId) {
+                return;
+            }
+
+            const payload = Array.isArray(response.data) ? response.data : [];
+            setProcedures(normalizeFeaturedProcedures(payload));
         } catch (error) {
+            if (requestSequenceRef.current !== requestId) {
+                return;
+            }
             console.error('Failed to load featured procedures:', error);
             setLoadError(true);
         } finally {
-            setLoading(false);
+            if (requestSequenceRef.current === requestId) {
+                setLoading(false);
+            }
         }
     };
 

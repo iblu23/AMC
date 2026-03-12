@@ -64,6 +64,7 @@ export function MedicalModel({ type = 'sphere', color = '#4f46e5', autoRotate = 
     const [hovered, setHovered] = useState(false);
     const { isMobile, shouldReduceAnimations } = usePerformanceMode();
     const { lodDistances, tier } = useThreeQuality();
+    const targetScale = useMemo(() => new THREE.Vector3(1, 1, 1), []);
 
     const segments = useMemo(() => {
         const base = tier === 'high' ? 72 : tier === 'mid' ? 54 : 38;
@@ -78,9 +79,22 @@ export function MedicalModel({ type = 'sphere', color = '#4f46e5', autoRotate = 
     useEffect(() => {
         lodRef.current = lodObject;
         return () => {
+            lodRef.current = undefined;
             lodObject.levels.forEach((level) => {
-                level.object.geometry.dispose();
-                level.object.material.dispose();
+                if (level.object.geometry && typeof level.object.geometry.dispose === 'function') {
+                    level.object.geometry.dispose();
+                }
+
+                const material = level.object.material;
+                if (Array.isArray(material)) {
+                    material.forEach((entry) => {
+                        if (entry && typeof entry.dispose === 'function') {
+                            entry.dispose();
+                        }
+                    });
+                } else if (material && typeof material.dispose === 'function') {
+                    material.dispose();
+                }
             });
         };
     }, [lodObject]);
@@ -102,7 +116,7 @@ export function MedicalModel({ type = 'sphere', color = '#4f46e5', autoRotate = 
             const scale = 1 + Math.sin(elapsed * 2) * 0.08;
             groupRef.current.scale.setScalar(scale);
         } else {
-            groupRef.current.scale.lerp(new THREE.Vector3(1, 1, 1), 0.08);
+            groupRef.current.scale.lerp(targetScale, 0.08);
         }
 
         lodRef.current.update(state.camera);

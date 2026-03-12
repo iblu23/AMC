@@ -224,4 +224,38 @@ describe('FeaturedProcedures', () => {
         const carouselContent = within(carousel);
         expect(carouselContent.getAllByText(/Description/)).toHaveLength(5);
     });
+
+    it('filters invalid and inactive featured procedures before rendering cards', async () => {
+        getFeaturedProceduresMock.mockResolvedValue({
+            data: [
+                procedures[0],
+                {
+                    ...procedures[1],
+                    slug: '',
+                },
+                {
+                    ...procedures[2],
+                    is_active: false,
+                },
+                {
+                    ...procedures[3],
+                    name: '',
+                },
+            ],
+        });
+
+        render(<FeaturedProcedures />);
+
+        await waitFor(() => {
+            expect(screen.getByText('Procedure 1')).toBeInTheDocument();
+        });
+
+        const links = screen.getAllByRole('link', { name: /Procedure/i });
+        expect(links).toHaveLength(1);
+        expect(links[0]).toHaveAttribute('href', '/pl/procedures/procedure-1');
+        expect(screen.getByText('1 polecanych zabiegów')).toBeInTheDocument();
+        expect(screen.queryByText('Procedure 2')).not.toBeInTheDocument();
+        expect(screen.queryByText('Procedure 3')).not.toBeInTheDocument();
+        expect(screen.queryByText('Procedure 4')).not.toBeInTheDocument();
+    });
 });

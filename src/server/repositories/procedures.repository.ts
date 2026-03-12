@@ -992,6 +992,9 @@ export async function listFeaturedProcedures(limit?: number) {
          FROM procedures p
          LEFT JOIN services s ON p.service_id = s.id
          WHERE p.is_featured = 1
+           AND p.is_active = 1
+           AND p.slug IS NOT NULL
+           AND BTRIM(p.slug) <> ''
          ORDER BY p.order_index ASC, p.name ASC
          ${limitClause}`,
         params
