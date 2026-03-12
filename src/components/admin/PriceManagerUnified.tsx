@@ -392,18 +392,34 @@ export default function PriceManagerUnified() {
     const handleSaveExchangeRates = async () => {
         setSavingRates(true);
         try {
-            const ratesData = getFixedExchangeRatesSnapshot();
-            setExchangeRatesSnapshot(ratesData);
-            setRateForm({
-                eur: String(ratesData.rates.EUR),
-                usd: String(ratesData.rates.USD),
+            const eurRate = parseFloat(rateForm.eur);
+            const usdRate = parseFloat(rateForm.usd);
+
+            if (isNaN(eurRate) || isNaN(usdRate) || eurRate <= 0 || usdRate <= 0) {
+                alert('Podaj poprawne kursy walut (liczby dodatnie)');
+                setSavingRates(false);
+                return;
+            }
+
+            const result = await adminApi.updateExchangeRates({
+                eur: eurRate,
+                usd: usdRate,
             });
-            setRatesMeta({
-                source: ratesData.source,
-                fetchedAt: ratesData.fetchedAt,
-                stale: ratesData.stale,
-            });
-            alert('Kursy walut są ustawione na stałe (hardcoded) i nie są pobierane live.');
+
+            if (result.success && result.data) {
+                setExchangeRatesSnapshot(result.data);
+                setRatesMeta({
+                    source: result.data.source,
+                    fetchedAt: result.data.fetchedAt,
+                    stale: result.data.stale,
+                });
+                alert('Kursy walut zostały zaktualizowane');
+            } else {
+                alert('Błąd: ' + (result.error || 'Nie udało się zapisać kursów'));
+            }
+        } catch (error) {
+            console.error('Failed to update exchange rates:', error);
+            alert('Nie udało się zapisać kursów walut');
         } finally {
             setSavingRates(false);
         }

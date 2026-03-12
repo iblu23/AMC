@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
-import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { applyCacheControl, CACHE_CONTROL } from '@/lib/cache/policies';
-import { getExchangeRates } from '@/server/controllers/exchangeRates';
+import { getExchangeRates, updateExchangeRates } from '@/server/controllers/exchangeRates';
+import { requireExchangeRatesManage } from './auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,7 +12,14 @@ export async function GET(request: NextRequest) {
     return response;
 }
 
-export const PUT = methodNotAllowed('PUT');
+export async function PUT(request: NextRequest) {
+    // Require admin authentication
+    const authResult = await requireExchangeRatesManage(request);
+    if (authResult) {
+        return authResult;
+    }
 
-export const POST = methodNotAllowed('POST');
-export const DELETE = methodNotAllowed('DELETE');
+    const response = await updateExchangeRates(request);
+    applyCacheControl(response.headers, CACHE_CONTROL.PRIVATE_SHORT_LIVED);
+    return response;
+}

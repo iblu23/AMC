@@ -1,11 +1,6 @@
-import {
-    insertExchangeRateAuditLog,
-    listExchangeRateSettings,
-    upsertExchangeRateSetting,
-    type ExchangeRateRoundingMode,
-    type ExchangeRateSettingRow,
-} from '@/server/repositories/exchangeRateSettings.repository';
-import { listExchangeRates } from '@/server/repositories/exchangeRates.repository';
+import { getFixedExchangeRatesSnapshot } from '@/lib/fixedExchangeRates';
+
+export type ExchangeRateRoundingMode = 'HALF_UP' | 'UP' | 'DOWN';
 
 export interface ExchangeRateDisplaySetting {
     marginBps: number;
@@ -36,97 +31,43 @@ const DEFAULT_SETTING: ExchangeRateDisplaySetting = {
     isActive: true,
 };
 
-function toSetting(row: ExchangeRateSettingRow | undefined): ExchangeRateDisplaySetting {
-    if (!row) return { ...DEFAULT_SETTING };
-
-    return {
-        marginBps: row.margin_bps,
-        roundingMode: row.rounding_mode,
-        roundingIncrement: row.rounding_increment,
-        isActive: row.is_active === 1,
-    };
-}
-
+/**
+ * Get exchange rate settings - returns fixed settings
+ */
 export async function getExchangeRateSettings(): Promise<ExchangeRateSettingsSnapshot> {
-    const rows = await listExchangeRateSettings('PLN');
-
-    const eur = rows.find((row) => row.target_currency === 'EUR');
-    const usd = rows.find((row) => row.target_currency === 'USD');
-
-    const updatedAt =
-        rows
-            .map((row) => Date.parse(row.updated_at))
-            .filter((value) => Number.isFinite(value))
-            .sort((left, right) => right - left)[0] ?? null;
+    const rates = getFixedExchangeRatesSnapshot();
 
     return {
         baseCurrency: 'PLN',
         settings: {
-            EUR: toSetting(eur),
-            USD: toSetting(usd),
+            EUR: {
+                ...DEFAULT_SETTING,
+                marginBps: rates.settings.EUR?.marginBps ?? 0,
+                roundingMode: rates.settings.EUR?.roundingMode ?? 'HALF_UP',
+                roundingIncrement: rates.settings.EUR?.roundingIncrement ?? 0.01,
+            },
+            USD: {
+                ...DEFAULT_SETTING,
+                marginBps: rates.settings.USD?.marginBps ?? 0,
+                roundingMode: rates.settings.USD?.roundingMode ?? 'HALF_UP',
+                roundingIncrement: rates.settings.USD?.roundingIncrement ?? 0.01,
+            },
         },
-        updatedAt: updatedAt != null ? new Date(updatedAt).toISOString() : null,
+        updatedAt: rates.fetchedAt,
     };
 }
 
-export async function updateExchangeRateSettings(input: {
+/**
+ * Update exchange rate settings - no-op, returns current settings
+ * Exchange rates are now fixed and cannot be modified
+ */
+export async function updateExchangeRateSettings(_input: {
     eur: ExchangeRateDisplaySettingInput;
     usd: ExchangeRateDisplaySettingInput;
     updatedBy?: number | null;
     source?: string;
     reason?: string;
 }): Promise<ExchangeRateSettingsSnapshot> {
-    const source = input.source?.trim() || 'admin-manual';
-    const reason = input.reason?.trim() || null;
-
-    const [currentSettings, currentRates] = await Promise.all([
-        getExchangeRateSettings(),
-        listExchangeRates('PLN'),
-    ]);
-
-    const currentRateByCurrency = new Map(
-        currentRates.map((rate) => [rate.target_currency, rate.rate_value])
-    );
-
-    await Promise.all([
-        upsertExchangeRateSetting({
-            targetCurrency: 'EUR',
-            marginBps: input.eur.marginBps,
-            roundingMode: input.eur.roundingMode,
-            roundingIncrement: input.eur.roundingIncrement,
-            updatedBy: input.updatedBy ?? null,
-        }),
-        upsertExchangeRateSetting({
-            targetCurrency: 'USD',
-            marginBps: input.usd.marginBps,
-            roundingMode: input.usd.roundingMode,
-            roundingIncrement: input.usd.roundingIncrement,
-            updatedBy: input.updatedBy ?? null,
-        }),
-    ]);
-
-    await Promise.all([
-        insertExchangeRateAuditLog({
-            targetCurrency: 'EUR',
-            previousRate: currentRateByCurrency.get('EUR') ?? null,
-            nextRate: currentRateByCurrency.get('EUR') ?? null,
-            previousMarginBps: currentSettings.settings.EUR.marginBps,
-            nextMarginBps: input.eur.marginBps,
-            source,
-            reason,
-            updatedBy: input.updatedBy ?? null,
-        }),
-        insertExchangeRateAuditLog({
-            targetCurrency: 'USD',
-            previousRate: currentRateByCurrency.get('USD') ?? null,
-            nextRate: currentRateByCurrency.get('USD') ?? null,
-            previousMarginBps: currentSettings.settings.USD.marginBps,
-            nextMarginBps: input.usd.marginBps,
-            source,
-            reason,
-            updatedBy: input.updatedBy ?? null,
-        }),
-    ]);
-
+    // Settings are now fixed - return current settings
     return getExchangeRateSettings();
 }

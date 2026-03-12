@@ -1,47 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ZodError } from 'zod';
-import {
-    getExchangeRateSettings,
-    updateExchangeRateSettings,
-} from '@/server/services/exchangeRateSettingsService';
-import { exchangeRateSettingsUpdateSchema } from '@/server/validators/exchangeRateSettings';
+import { getExchangeRateSettings } from '@/server/services/exchangeRateSettingsService';
 
-function handleError(error: unknown, fallbackMessage: string): NextResponse {
-    if (error instanceof ZodError) {
-        return NextResponse.json({ success: false, error: 'Invalid payload' }, { status: 400 });
-    }
-
-    return NextResponse.json({ success: false, error: fallbackMessage }, { status: 500 });
-}
-
+/**
+ * Get exchange rate settings - returns fixed settings
+ */
 export async function getExchangeRateSettingsController() {
     try {
         const data = await getExchangeRateSettings();
         return NextResponse.json({ success: true, data });
-    } catch (error) {
-        return handleError(error, 'Failed to fetch exchange rate settings');
+    } catch {
+        return NextResponse.json(
+            { success: false, error: 'Failed to fetch exchange rate settings' },
+            { status: 500 }
+        );
     }
 }
 
+/**
+ * Update exchange rate settings - disabled, settings are now fixed
+ * @deprecated This function is no longer operational
+ */
 export async function updateExchangeRateSettingsController(
-    request: NextRequest,
-    actor?: {
+    _request: NextRequest,
+    _actor?: {
         id?: number;
     }
 ) {
-    try {
-        const payload = exchangeRateSettingsUpdateSchema.parse(await request.json());
-
-        const data = await updateExchangeRateSettings({
-            eur: payload.eur,
-            usd: payload.usd,
-            source: payload.source,
-            reason: payload.reason,
-            updatedBy: actor?.id ?? null,
-        });
-
-        return NextResponse.json({ success: true, data });
-    } catch (error) {
-        return handleError(error, 'Failed to update exchange rate settings');
-    }
+    return NextResponse.json(
+        { success: false, error: 'Exchange rate settings are now fixed and cannot be modified' },
+        { status: 403 }
+    );
 }

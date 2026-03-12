@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ZodError } from 'zod';
-import {
-    getCurrentExchangeRates,
-    updateExchangeRatesManually,
-} from '@/server/services/exchangeRatesService';
+import { getCurrentExchangeRates, saveExchangeRates } from '@/server/services/exchangeRatesService';
 import { exchangeRatesUpdateSchema } from '@/server/validators/exchangeRates';
 
 function handleError(error: unknown, fallbackMessage: string): NextResponse {
@@ -14,12 +11,19 @@ function handleError(error: unknown, fallbackMessage: string): NextResponse {
     return NextResponse.json({ success: false, error: fallbackMessage }, { status: 500 });
 }
 
+/**
+ * Get exchange rates - reads from database first, falls back to hardcoded
+ */
 export async function getExchangeRates(request: NextRequest) {
     try {
         const refresh = request.nextUrl.searchParams.get('refresh') === 'true';
+
+        // Refresh parameter is ignored - rates are either from DB or hardcoded
+        void refresh;
+
         const data = await getCurrentExchangeRates({
-            forceExternalRefresh: refresh,
-            allowExternalRefresh: true,
+            forceExternalRefresh: false,
+            allowExternalRefresh: false,
         });
 
         return NextResponse.json({ success: true, data });
@@ -28,6 +32,10 @@ export async function getExchangeRates(request: NextRequest) {
     }
 }
 
+/**
+ * Save exchange rates (admin function)
+ * Requires admin authentication
+ */
 export async function updateExchangeRates(
     request: NextRequest,
     actor?: {
@@ -37,10 +45,9 @@ export async function updateExchangeRates(
     try {
         const payload = exchangeRatesUpdateSchema.parse(await request.json());
 
-        const data = await updateExchangeRatesManually({
+        const data = await saveExchangeRates({
             eur: payload.eur,
             usd: payload.usd,
-            source: payload.source,
             updatedBy: actor?.id ?? null,
         });
 

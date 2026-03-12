@@ -1,96 +1,182 @@
+import { query } from '@/db/drizzle';
 import {
-    listExchangeRates,
-    upsertExchangeRate,
-    type ExchangeRateRow,
-} from '@/server/repositories/exchangeRates.repository';
-import { type ExchangeRatesMap } from '@/lib/currency';
-import {
-    insertExchangeRateAuditLog,
-    listExchangeRatesWithSettings,
-    type ExchangeRateRoundingMode,
-} from '@/server/repositories/exchangeRateSettings.repository';
-import { getFixedExchangeRatesSnapshot } from '@/lib/fixedExchangeRates';
-
-const MEMORY_TTL_MS = 5 * 60 * 1000;
-const STALE_AFTER_MS = 12 * 60 * 60 * 1000;
-const EXTERNAL_REFRESH_COOLDOWN_MS = 60 * 60 * 1000;
+    getFixedExchangeRatesSnapshot,
+    type FixedExchangeRatesSnapshot,
+} from '@/lib/fixedExchangeRates';
 
 type TargetCurrency = 'EUR' | 'USD';
 
-type RateSettings = {
-    marginBps: number;
-    roundingMode: ExchangeRateRoundingMode;
-    roundingIncrement: number;
-};
+/**
+ * Exchange rates service that reads from database first, falls back to hardcoded values.
+ * Admin can update rates via the admin dashboard.
+ */
 
-export interface ExchangeRatesSnapshot {
-    baseCurrency: 'PLN';
-    rates: ExchangeRatesMap;
-    effectiveRates: ExchangeRatesMap;
-    settings: Record<TargetCurrency, RateSettings>;
-    fetchedAt: string | null;
-    source: string;
-    stale: boolean;
+// In-memory cache for database rates
+let _dbRatesCache: {
+    expiresAt: number;
+    data: { eur: number; usd: number; updatedAt: string } | null;
+} | null = null;
+const CACHE_TTL_MS = 60 * 1000; // 1 minute cache
+
+interface DbExchangeRateRow {
+    target_currency: string;
+    rate_value: number;
+    updated_at: string;
 }
 
-let _ratesCache: { expiresAt: number; snapshot: ExchangeRatesSnapshot } | null = null;
-let refreshInFlight: Promise<void> | null = null;
-let lastExternalRefreshAttemptAt = 0;
-
-function roundToSix(value: number): number {
-    return Math.round(value * 1_000_000) / 1_000_000;
-}
-
-function parseFreshestTimestamp(rows: ExchangeRateRow[]): number | null {
-    if (rows.length === 0) return null;
-
-    let oldest = Number.POSITIVE_INFINITY;
-
-    for (const row of rows) {
-        const timestamp = Date.parse(row.fetched_at);
-        if (Number.isNaN(timestamp)) continue;
-        if (timestamp < oldest) oldest = timestamp;
+async function fetchRatesFromDatabase(): Promise<{
+    eur: number;
+    usd: number;
+    updatedAt: string;
+} | null> {
+    // Check cache first
+    if (_dbRatesCache && Date.now() < _dbRatesCache.expiresAt) {
+        return _dbRatesCache.data;
     }
 
-    return Number.isFinite(oldest) ? oldest : null;
+    try {
+        const { rows } = await query<DbExchangeRateRow>(
+            `SELECT target_currency, rate_value::float8 as rate_value, updated_at 
+             FROM exchange_rates 
+             WHERE base_currency = 'PLN' 
+             AND target_currency IN ('EUR', 'USD')
+             ORDER BY target_currency`
+        );
+
+        if (rows.length < 2) {
+            _dbRatesCache = { expiresAt: Date.now() + CACHE_TTL_MS, data: null };
+            return null;
+        }
+
+        const eurRow = rows.find((r) => r.target_currency === 'EUR');
+        const usdRow = rows.find((r) => r.target_currency === 'USD');
+
+        if (!eurRow || !usdRow) {
+            _dbRatesCache = { expiresAt: Date.now() + CACHE_TTL_MS, data: null };
+            return null;
+        }
+
+        const result = {
+            eur: eurRow.rate_value,
+            usd: usdRow.rate_value,
+            updatedAt:
+                eurRow.updated_at > usdRow.updated_at ? eurRow.updated_at : usdRow.updated_at,
+        };
+
+        _dbRatesCache = { expiresAt: Date.now() + CACHE_TTL_MS, data: result };
+        return result;
+    } catch {
+        // Database not available or table doesn't exist
+        return null;
+    }
 }
 
-function defaultSettings(): Record<TargetCurrency, RateSettings> {
-    return {
-        EUR: {
-            marginBps: 0,
-            roundingMode: 'HALF_UP',
-            roundingIncrement: 0.01,
-        },
-        USD: {
-            marginBps: 0,
-            roundingMode: 'HALF_UP',
-            roundingIncrement: 0.01,
-        },
-    };
+function clearDbCache() {
+    _dbRatesCache = null;
 }
 
-function applyMargin(rate: number, marginBps: number): number {
-    if (!Number.isFinite(rate) || rate <= 0) return rate;
-    const clampedMarginBps = Math.min(Math.max(marginBps, 0), 5000);
-    const adjusted = rate * (1 - clampedMarginBps / 10_000);
-    return roundToSix(adjusted);
-}
+export interface ExchangeRatesSnapshot extends FixedExchangeRatesSnapshot {}
 
-function normalizeRoundingIncrement(roundingIncrement: number): number {
-    if (!Number.isFinite(roundingIncrement) || roundingIncrement <= 0) {
-        return 0.01;
+/**
+ * Get current exchange rates - reads from database first, falls back to hardcoded
+ */
+export async function getCurrentExchangeRates(_options?: {
+    forceExternalRefresh?: boolean;
+    allowExternalRefresh?: boolean;
+}): Promise<ExchangeRatesSnapshot> {
+    // Try database first
+    const dbRates = await fetchRatesFromDatabase();
+
+    const fixedRates = getFixedExchangeRatesSnapshot();
+
+    if (dbRates) {
+        return {
+            baseCurrency: 'PLN',
+            rates: {
+                PLN: 1,
+                EUR: dbRates.eur,
+                USD: dbRates.usd,
+            },
+            effectiveRates: {
+                PLN: 1,
+                EUR: dbRates.eur,
+                USD: dbRates.usd,
+            },
+            settings: fixedRates.settings,
+            fetchedAt: dbRates.updatedAt,
+            source: 'database-admin',
+            stale: false,
+        };
     }
 
-    return roundingIncrement;
+    // Fall back to hardcoded
+    return fixedRates;
+}
+
+/**
+ * Save exchange rates to database (admin function)
+ */
+export async function saveExchangeRates(input: {
+    eur: number;
+    usd: number;
+    updatedBy?: number | null;
+}): Promise<ExchangeRatesSnapshot> {
+    const timestamp = new Date().toISOString();
+
+    // Save EUR rate
+    await query(
+        `INSERT INTO exchange_rates (base_currency, target_currency, rate_value, source, updated_by, fetched_at, created_at, updated_at)
+         VALUES ('PLN', 'EUR', $1, 'admin-manual', $2, $3, $3, $3)
+         ON CONFLICT (base_currency, target_currency)
+         DO UPDATE SET rate_value = EXCLUDED.rate_value, source = EXCLUDED.source, updated_by = EXCLUDED.updated_by, fetched_at = EXCLUDED.fetched_at, updated_at = EXCLUDED.updated_at`,
+        [input.eur, input.updatedBy ?? null, timestamp]
+    );
+
+    // Save USD rate
+    await query(
+        `INSERT INTO exchange_rates (base_currency, target_currency, rate_value, source, updated_by, fetched_at, created_at, updated_at)
+         VALUES ('PLN', 'USD', $1, 'admin-manual', $2, $3, $3, $3)
+         ON CONFLICT (base_currency, target_currency)
+         DO UPDATE SET rate_value = EXCLUDED.rate_value, source = EXCLUDED.source, updated_by = EXCLUDED.updated_by, fetched_at = EXCLUDED.fetched_at, updated_at = EXCLUDED.updated_at`,
+        [input.usd, input.updatedBy ?? null, timestamp]
+    );
+
+    // Clear cache and return new values
+    clearDbCache();
+
+    return getCurrentExchangeRates();
+}
+
+/**
+ * Convert PLN amount to target currency using fixed rates
+ */
+export function convertFromPln(
+    amountPln: number,
+    currency: 'PLN' | TargetCurrency,
+    _rates: ExchangeRatesSnapshot
+): number | null {
+    if (currency === 'PLN') return amountPln;
+
+    const rates = getFixedExchangeRatesSnapshot();
+    const rate = rates.effectiveRates[currency];
+
+    if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
+        return null;
+    }
+
+    const currencySettings = rates.settings?.[currency];
+    const roundingMode = currencySettings?.roundingMode ?? 'HALF_UP';
+    const roundingIncrement = currencySettings?.roundingIncrement ?? 0.01;
+
+    return roundAmount(amountPln * rate, roundingMode, roundingIncrement);
 }
 
 function roundAmount(
     amount: number,
-    roundingMode: ExchangeRateRoundingMode,
+    roundingMode: 'HALF_UP' | 'UP' | 'DOWN',
     roundingIncrement: number
 ): number {
-    const increment = normalizeRoundingIncrement(roundingIncrement);
+    const increment = roundingIncrement > 0 ? roundingIncrement : 0.01;
     const scaled = amount / increment;
 
     if (!Number.isFinite(scaled)) {
@@ -106,248 +192,4 @@ function roundAmount(
     }
 
     return Math.round(scaled) * increment;
-}
-
-function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
-    const rates: ExchangeRatesMap = {
-        PLN: 1,
-        EUR: null,
-        USD: null,
-    };
-
-    const settings = defaultSettings();
-
-    const effectiveRates: ExchangeRatesMap = {
-        PLN: 1,
-        EUR: null,
-        USD: null,
-    };
-
-    let source = 'manual';
-
-    for (const row of rows) {
-        if (row.target_currency === 'EUR' || row.target_currency === 'USD') {
-            rates[row.target_currency] = row.rate_value;
-
-            const rowWithOptionalSettings = row as ExchangeRateRow & {
-                margin_bps?: number;
-                rounding_mode?: ExchangeRateRoundingMode;
-                rounding_increment?: number;
-            };
-
-            settings[row.target_currency] = {
-                marginBps: rowWithOptionalSettings.margin_bps ?? 0,
-                roundingMode: rowWithOptionalSettings.rounding_mode ?? 'HALF_UP',
-                roundingIncrement: rowWithOptionalSettings.rounding_increment ?? 0.01,
-            };
-
-            effectiveRates[row.target_currency] = applyMargin(
-                row.rate_value,
-                settings[row.target_currency].marginBps
-            );
-        }
-        if (row.source) {
-            source = row.source;
-        }
-    }
-
-    const oldestTimestamp = parseFreshestTimestamp(rows);
-    const fetchedAt = oldestTimestamp != null ? new Date(oldestTimestamp).toISOString() : null;
-    const staleByTime = oldestTimestamp == null || Date.now() - oldestTimestamp > STALE_AFTER_MS;
-    const missingRates = rates.EUR == null || rates.USD == null;
-
-    return {
-        baseCurrency: 'PLN',
-        rates,
-        effectiveRates,
-        settings,
-        fetchedAt,
-        source,
-        stale: staleByTime || missingRates,
-    };
-}
-
-function _setCache(snapshot: ExchangeRatesSnapshot) {
-    _ratesCache = {
-        expiresAt: Date.now() + MEMORY_TTL_MS,
-        snapshot,
-    };
-}
-
-function clearCache() {
-    _ratesCache = null;
-}
-
-async function _fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
-    const rows = await listExchangeRatesWithSettings('PLN');
-
-    if (rows.length === 0) {
-        const fallbackRows = await listExchangeRates('PLN');
-        return mapRowsToSnapshot(fallbackRows);
-    }
-
-    return mapRowsToSnapshot(rows as Array<ExchangeRateRow>);
-}
-
-async function fetchExternalRatesFromNbp(): Promise<{ eur: number; usd: number }> {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => {
-        controller.abort();
-    }, 7000);
-
-    try {
-        const response = await fetch('https://api.nbp.pl/api/exchangerates/tables/A?format=json', {
-            cache: 'no-store',
-            signal: controller.signal,
-        });
-
-        if (!response.ok) {
-            throw new Error(`NBP API error: ${response.status}`);
-        }
-
-        const data = (await response.json()) as Array<{
-            rates: Array<{ code: string; mid: number }>;
-        }>;
-
-        const table = data[0];
-        if (!table || !Array.isArray(table.rates)) {
-            throw new Error('NBP API payload missing rates table');
-        }
-
-        const eurMid = table.rates.find((rate) => rate.code === 'EUR')?.mid;
-        const usdMid = table.rates.find((rate) => rate.code === 'USD')?.mid;
-
-        if (
-            typeof eurMid !== 'number' ||
-            !Number.isFinite(eurMid) ||
-            eurMid <= 0 ||
-            typeof usdMid !== 'number' ||
-            !Number.isFinite(usdMid) ||
-            usdMid <= 0
-        ) {
-            throw new Error('NBP API payload missing EUR or USD midpoint values');
-        }
-
-        return {
-            eur: roundToSix(1 / eurMid),
-            usd: roundToSix(1 / usdMid),
-        };
-    } finally {
-        clearTimeout(timeout);
-    }
-}
-
-export async function refreshExchangeRatesFromExternal() {
-    const now = Date.now();
-    if (now - lastExternalRefreshAttemptAt < EXTERNAL_REFRESH_COOLDOWN_MS) {
-        return;
-    }
-
-    lastExternalRefreshAttemptAt = now;
-
-    if (!refreshInFlight) {
-        refreshInFlight = (async () => {
-            const rates = await fetchExternalRatesFromNbp();
-
-            await Promise.all([
-                upsertExchangeRate({
-                    targetCurrency: 'EUR',
-                    rateValue: rates.eur,
-                    source: 'nbp',
-                    updatedBy: null,
-                }),
-                upsertExchangeRate({
-                    targetCurrency: 'USD',
-                    rateValue: rates.usd,
-                    source: 'nbp',
-                    updatedBy: null,
-                }),
-            ]);
-
-            clearCache();
-        })().finally(() => {
-            refreshInFlight = null;
-        });
-    }
-
-    await refreshInFlight;
-}
-
-export async function getCurrentExchangeRates(options?: {
-    forceExternalRefresh?: boolean;
-    allowExternalRefresh?: boolean;
-}): Promise<ExchangeRatesSnapshot> {
-    void options;
-    return getFixedExchangeRatesSnapshot();
-}
-
-export async function updateExchangeRatesManually(input: {
-    eur: number;
-    usd: number;
-    source?: string;
-    updatedBy?: number | null;
-}): Promise<ExchangeRatesSnapshot> {
-    const source = input.source?.trim() || 'admin-manual';
-    const previousSnapshot = await getCurrentExchangeRates({ allowExternalRefresh: false });
-
-    await Promise.all([
-        upsertExchangeRate({
-            targetCurrency: 'EUR',
-            rateValue: roundToSix(input.eur),
-            source,
-            updatedBy: input.updatedBy ?? null,
-        }),
-        upsertExchangeRate({
-            targetCurrency: 'USD',
-            rateValue: roundToSix(input.usd),
-            source,
-            updatedBy: input.updatedBy ?? null,
-        }),
-    ]);
-
-    await Promise.all([
-        insertExchangeRateAuditLog({
-            targetCurrency: 'EUR',
-            previousRate: previousSnapshot.rates.EUR,
-            nextRate: roundToSix(input.eur),
-            previousMarginBps: previousSnapshot.settings.EUR.marginBps,
-            nextMarginBps: previousSnapshot.settings.EUR.marginBps,
-            source,
-            reason: 'manual-rate-update',
-            updatedBy: input.updatedBy ?? null,
-        }),
-        insertExchangeRateAuditLog({
-            targetCurrency: 'USD',
-            previousRate: previousSnapshot.rates.USD,
-            nextRate: roundToSix(input.usd),
-            previousMarginBps: previousSnapshot.settings.USD.marginBps,
-            nextMarginBps: previousSnapshot.settings.USD.marginBps,
-            source,
-            reason: 'manual-rate-update',
-            updatedBy: input.updatedBy ?? null,
-        }),
-    ]);
-
-    clearCache();
-
-    return getCurrentExchangeRates({ allowExternalRefresh: false });
-}
-
-export function convertFromPln(
-    amountPln: number,
-    currency: 'PLN' | TargetCurrency,
-    rates: ExchangeRatesSnapshot
-): number | null {
-    if (currency === 'PLN') return amountPln;
-
-    const rate = rates.effectiveRates[currency] ?? rates.rates[currency];
-    if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
-        return null;
-    }
-
-    const currencySettings = rates.settings?.[currency];
-    const roundingMode = currencySettings?.roundingMode ?? 'HALF_UP';
-    const roundingIncrement = currencySettings?.roundingIncrement ?? 0.01;
-    const rounded = roundAmount(amountPln * rate, roundingMode, roundingIncrement);
-    return Math.round(rounded * 100) / 100;
 }
