@@ -23,7 +23,10 @@ function toErrorResponse(error: unknown, fallbackMessage: string) {
     }
 
     if (error instanceof PriceManagementError) {
-        return NextResponse.json({ success: false, error: error.message }, { status: error.statusCode });
+        return NextResponse.json(
+            { success: false, error: error.message },
+            { status: error.statusCode }
+        );
     }
 
     const message = error instanceof Error ? error.message : fallbackMessage;
