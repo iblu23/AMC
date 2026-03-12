@@ -67,6 +67,7 @@ const PERSONALIZED_API_PREFIXES = [
     '/api/patients',
     '/api/bookings',
     '/api/payments',
+    '/api/user/preferences',
 ];
 const SEMI_DYNAMIC_API_PREFIXES = [
     '/api/news',

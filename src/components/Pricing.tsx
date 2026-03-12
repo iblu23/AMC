@@ -5,88 +5,64 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { usePriceList } from '../hooks/useApi';
+import { apiService } from '@/services/api';
 import SectionIntroBackground from './SectionIntroBackground';
 import {
-    convertPlnAmount,
     detectPreferredCurrencyFromBrowser,
     formatCurrencyValue,
     normalizeDisplayCurrency,
     type DisplayCurrency,
-    type ExchangeRatesMap,
 } from '@/lib/currency';
 
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 
 const Pricing = () => {
     const { t } = useTranslation();
-    const { data: prices, loading, error } = usePriceList();
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
-    const [exchangeRates, setExchangeRates] = useState<ExchangeRatesMap>({
-        PLN: 1,
-        EUR: null,
-        USD: null,
-    });
-    const [ratesError, setRatesError] = useState(false);
+    const { data: prices, loading, error } = usePriceList(selectedCurrency);
 
     useEffect(() => {
-        const storedCurrency =
-            typeof window !== 'undefined'
-                ? normalizeDisplayCurrency(window.localStorage.getItem(PREFERRED_CURRENCY_KEY))
-                : null;
+        const loadPreference = async () => {
+            const storedCurrency =
+                typeof window !== 'undefined'
+                    ? normalizeDisplayCurrency(window.localStorage.getItem(PREFERRED_CURRENCY_KEY))
+                    : null;
 
-        setSelectedCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser());
-    }, []);
-
-    useEffect(() => {
-        const fetchExchangeRates = async () => {
             try {
-                const response = await fetch('/api/exchange-rates', { cache: 'no-store' });
-                if (!response.ok) {
-                    throw new Error(`Failed to fetch exchange rates: ${response.status}`);
-                }
-
-                const payload = (await response.json()) as {
-                    success?: boolean;
-                    data?: {
-                        rates?: {
-                            PLN?: number;
-                            EUR?: number | null;
-                            USD?: number | null;
-                        };
-                    };
-                };
-
-                const rates = payload.data?.rates;
-                if (!payload.success || !rates) {
-                    throw new Error('Missing rates payload');
-                }
-
-                setExchangeRates({
-                    PLN: 1,
-                    EUR: typeof rates.EUR === 'number' ? rates.EUR : null,
-                    USD: typeof rates.USD === 'number' ? rates.USD : null,
-                });
-                setRatesError(false);
+                const response = await apiService.getCurrencyPreference();
+                const apiCurrency = normalizeDisplayCurrency(response.data?.currency);
+                const resolvedCurrency =
+                    apiCurrency ?? storedCurrency ?? detectPreferredCurrencyFromBrowser();
+                setSelectedCurrency(resolvedCurrency);
             } catch {
-                setExchangeRates({ PLN: 1, EUR: null, USD: null });
-                setRatesError(true);
+                setSelectedCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser());
             }
         };
 
-        fetchExchangeRates();
+        void loadPreference();
     }, []);
 
     const effectiveCurrency = useMemo<DisplayCurrency>(() => {
-        if (selectedCurrency === 'PLN') return 'PLN';
-        return exchangeRates[selectedCurrency] == null ? 'PLN' : selectedCurrency;
-    }, [selectedCurrency, exchangeRates]);
+        if (!prices || prices.length === 0) {
+            return selectedCurrency;
+        }
+
+        const firstCurrency = prices[0]?.items?.[0]?.currency;
+        return normalizeDisplayCurrency(firstCurrency) ?? selectedCurrency;
+    }, [prices, selectedCurrency]);
 
     const usingFallbackCurrency = selectedCurrency !== effectiveCurrency;
 
-    const handleCurrencyChange = (currency: DisplayCurrency) => {
+    const handleCurrencyChange = async (currency: DisplayCurrency) => {
         setSelectedCurrency(currency);
         if (typeof window !== 'undefined') {
             window.localStorage.setItem(PREFERRED_CURRENCY_KEY, currency);
+        }
+
+        try {
+            await apiService.updateCurrencyPreference(currency);
+        } catch {
+            void 0;
         }
     };
 
@@ -95,18 +71,15 @@ const Pricing = () => {
         pricePln: number | null;
         currency: DisplayCurrency;
     }): string => {
-        if (item.pricePln != null) {
-            const converted = convertPlnAmount(item.pricePln, effectiveCurrency, exchangeRates);
-            if (converted != null) {
-                return formatCurrencyValue(converted, effectiveCurrency);
-            }
+        if (item.price && item.price.trim().length > 0) {
+            return item.price;
         }
 
-        if (item.currency !== effectiveCurrency && item.pricePln != null) {
+        if (item.pricePln != null) {
             return formatCurrencyValue(item.pricePln, 'PLN');
         }
 
-        return item.price;
+        return '—';
     };
 
     return (
@@ -296,7 +269,7 @@ const Pricing = () => {
                         </select>
                     </div>
 
-                    {(usingFallbackCurrency || ratesError) && (
+                    {usingFallbackCurrency && (
                         <div className="text-right text-xs text-foreground/60">
                             {t('pricing.currencyFallbackNotice')}
                         </div>

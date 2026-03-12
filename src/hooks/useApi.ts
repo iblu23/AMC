@@ -139,7 +139,7 @@ export function useHealthCheck() {
     return { healthy, checking, checkHealth };
 }
 
-export function usePriceList() {
+export function usePriceList(currency?: 'PLN' | 'EUR' | 'USD') {
     const [state, setState] = useState<UseApiState<PriceCategory[]>>({
         data: null,
         loading: false,
@@ -152,7 +152,7 @@ export function usePriceList() {
         setState((prev) => ({ ...prev, loading: true, error: null }));
 
         try {
-            const response = await getPriceList(lang);
+            const response = await getPriceList(lang, currency);
             setState({
                 data: response.data || null,
                 loading: false,
@@ -165,7 +165,7 @@ export function usePriceList() {
             setState((prev) => ({ ...prev, loading: false, error: errorMessage }));
             throw error;
         }
-    }, [lang]);
+    }, [currency, lang]);
 
     // Auto-fetch on mount and when language changes
     useEffect(() => {

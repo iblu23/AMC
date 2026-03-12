@@ -6,6 +6,7 @@ import {
     type PriceHistory,
     type Staff,
     type ExchangeRatesSnapshot,
+    type ExchangeRateSettingsSnapshot,
 } from '../../services/adminApi';
 import { generateSeoSlug } from '../../lib/procedureSeo';
 import {
@@ -49,6 +50,11 @@ export default function PriceManager() {
         stale: false,
     });
     const [savingRates, setSavingRates] = useState(false);
+    const [rateSettingsForm, setRateSettingsForm] = useState({
+        eurMarginBps: '0',
+        usdMarginBps: '0',
+    });
+    const [savingRateSettings, setSavingRateSettings] = useState(false);
 
     const [formData, setFormData] = useState({
         name: '',
@@ -74,10 +80,11 @@ export default function PriceManager() {
 
     const loadData = async () => {
         try {
-            const [proceduresRes, staffRes, ratesRes] = await Promise.all([
+            const [proceduresRes, staffRes, ratesRes, rateSettingsRes] = await Promise.all([
                 adminApi.getProcedures({ activeOnly: true }),
                 adminApi.getStaff(false),
                 adminApi.getExchangeRates(),
+                adminApi.getExchangeRateSettings(),
             ]);
             setProcedures(proceduresRes.data || []);
             setStaff(staffRes.data || []);
@@ -92,6 +99,16 @@ export default function PriceManager() {
                     source: ratesData.source,
                     fetchedAt: ratesData.fetchedAt,
                     stale: ratesData.stale,
+                });
+            }
+
+            const rateSettingsData = rateSettingsRes.data as
+                | ExchangeRateSettingsSnapshot
+                | undefined;
+            if (rateSettingsData) {
+                setRateSettingsForm({
+                    eurMarginBps: String(rateSettingsData.settings.EUR.marginBps),
+                    usdMarginBps: String(rateSettingsData.settings.USD.marginBps),
                 });
             }
 
@@ -287,6 +304,46 @@ export default function PriceManager() {
         }
     };
 
+    const handleSaveRateSettings = async () => {
+        const eurMarginBps = Number.parseInt(rateSettingsForm.eurMarginBps, 10);
+        const usdMarginBps = Number.parseInt(rateSettingsForm.usdMarginBps, 10);
+
+        if (
+            !Number.isInteger(eurMarginBps) ||
+            eurMarginBps < 0 ||
+            eurMarginBps > 5000 ||
+            !Number.isInteger(usdMarginBps) ||
+            usdMarginBps < 0 ||
+            usdMarginBps > 5000
+        ) {
+            alert('Podaj poprawną marżę w punktach bazowych (0-5000)');
+            return;
+        }
+
+        setSavingRateSettings(true);
+        try {
+            await adminApi.updateExchangeRateSettings({
+                eur: {
+                    marginBps: eurMarginBps,
+                    roundingMode: 'HALF_UP',
+                    roundingIncrement: 0.01,
+                },
+                usd: {
+                    marginBps: usdMarginBps,
+                    roundingMode: 'HALF_UP',
+                    roundingIncrement: 0.01,
+                },
+                source: 'admin-manual',
+                reason: 'price-manager-update',
+            });
+        } catch (error) {
+            console.error('Failed to update exchange rate settings:', error);
+            alert('Nie udało się zapisać ustawień marży kursowej');
+        } finally {
+            setSavingRateSettings(false);
+        }
+    };
+
     const filteredProcedures = procedures.filter((p) => {
         const matchesSearch =
             !deferredSearchQuery ||
@@ -385,6 +442,52 @@ export default function PriceManager() {
                             className="h-10 px-4 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50 text-sm"
                         >
                             {savingRates ? 'Zapisywanie...' : 'Zapisz kursy'}
+                        </button>
+                    </div>
+
+                    <div className="flex items-end gap-3">
+                        <label className="text-xs text-[#5A6A7E]">
+                            Marża EUR (bps)
+                            <input
+                                type="number"
+                                min="0"
+                                max="5000"
+                                step="1"
+                                value={rateSettingsForm.eurMarginBps}
+                                onChange={(e) =>
+                                    setRateSettingsForm((prev) => ({
+                                        ...prev,
+                                        eurMarginBps: e.target.value,
+                                    }))
+                                }
+                                className="mt-1 w-36 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                            />
+                        </label>
+
+                        <label className="text-xs text-[#5A6A7E]">
+                            Marża USD (bps)
+                            <input
+                                type="number"
+                                min="0"
+                                max="5000"
+                                step="1"
+                                value={rateSettingsForm.usdMarginBps}
+                                onChange={(e) =>
+                                    setRateSettingsForm((prev) => ({
+                                        ...prev,
+                                        usdMarginBps: e.target.value,
+                                    }))
+                                }
+                                className="mt-1 w-36 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                            />
+                        </label>
+
+                        <button
+                            onClick={handleSaveRateSettings}
+                            disabled={savingRateSettings}
+                            className="h-10 px-4 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50 text-sm"
+                        >
+                            {savingRateSettings ? 'Zapisywanie...' : 'Zapisz marże'}
                         </button>
                     </div>
                 </div>

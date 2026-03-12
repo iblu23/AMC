@@ -258,6 +258,8 @@ export default async function MarketingLayout({
 
 - `src/app/api/procedures/price-list/route.ts` - Public procedure pricing list (PLN base data + formatted display)
 - `src/app/api/exchange-rates/route.ts` - PLN base exchange rates for EUR/USD (public GET, admin PUT)
+- `src/app/api/exchange-rates/settings/route.ts` - Margin/rounding settings for commercial FX display (GET, admin PUT)
+- `src/app/api/user/preferences/currency/route.ts` - User/visitor preferred display currency endpoint
 
 ## Database Schema (`src/db/schema.ts`)
 

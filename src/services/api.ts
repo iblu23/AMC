@@ -38,11 +38,24 @@ interface PriceItem {
     pricePln: number | null;
     currency: 'PLN' | 'EUR' | 'USD';
     priceText?: string | null;
+    requestedCurrency?: 'PLN' | 'EUR' | 'USD';
+    convertedPrice?: number | null;
+    conversionRateUsed?: number | null;
+    conversionSource?: string | null;
+    conversionFetchedAt?: string | null;
+    fallbackApplied?: boolean;
 }
 
 interface PriceCategory {
     category: string;
     items: PriceItem[];
+}
+
+interface CurrencyPreferenceSnapshot {
+    currency: 'PLN' | 'EUR' | 'USD';
+    source: 'admin-user' | 'visitor-token' | 'default';
+    updatedAt: string | null;
+    visitorToken: string;
 }
 
 class ApiService {
@@ -168,6 +181,19 @@ class ApiService {
 
         const query = searchParams.toString();
         return this.request(`/procedures/price-list${query ? `?${query}` : ''}`);
+    }
+
+    async getCurrencyPreference(): Promise<ApiResponse<CurrencyPreferenceSnapshot>> {
+        return this.request('/user/preferences/currency');
+    }
+
+    async updateCurrencyPreference(
+        currency: 'PLN' | 'EUR' | 'USD'
+    ): Promise<ApiResponse<CurrencyPreferenceSnapshot>> {
+        return this.request('/user/preferences/currency', {
+            method: 'PUT',
+            body: JSON.stringify({ currency }),
+        });
     }
 }
 

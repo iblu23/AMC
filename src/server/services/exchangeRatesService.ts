@@ -4,6 +4,11 @@ import {
     type ExchangeRateRow,
 } from '@/server/repositories/exchangeRates.repository';
 import { type ExchangeRatesMap } from '@/lib/currency';
+import {
+    insertExchangeRateAuditLog,
+    listExchangeRatesWithSettings,
+    type ExchangeRateRoundingMode,
+} from '@/server/repositories/exchangeRateSettings.repository';
 
 const MEMORY_TTL_MS = 5 * 60 * 1000;
 const STALE_AFTER_MS = 12 * 60 * 60 * 1000;
@@ -11,9 +16,17 @@ const EXTERNAL_REFRESH_COOLDOWN_MS = 60 * 60 * 1000;
 
 type TargetCurrency = 'EUR' | 'USD';
 
+type RateSettings = {
+    marginBps: number;
+    roundingMode: ExchangeRateRoundingMode;
+    roundingIncrement: number;
+};
+
 export interface ExchangeRatesSnapshot {
     baseCurrency: 'PLN';
     rates: ExchangeRatesMap;
+    effectiveRates: ExchangeRatesMap;
+    settings: Record<TargetCurrency, RateSettings>;
     fetchedAt: string | null;
     source: string;
     stale: boolean;
@@ -41,8 +54,69 @@ function parseFreshestTimestamp(rows: ExchangeRateRow[]): number | null {
     return Number.isFinite(oldest) ? oldest : null;
 }
 
+function defaultSettings(): Record<TargetCurrency, RateSettings> {
+    return {
+        EUR: {
+            marginBps: 0,
+            roundingMode: 'HALF_UP',
+            roundingIncrement: 0.01,
+        },
+        USD: {
+            marginBps: 0,
+            roundingMode: 'HALF_UP',
+            roundingIncrement: 0.01,
+        },
+    };
+}
+
+function applyMargin(rate: number, marginBps: number): number {
+    if (!Number.isFinite(rate) || rate <= 0) return rate;
+    const clampedMarginBps = Math.min(Math.max(marginBps, 0), 5000);
+    const adjusted = rate * (1 - clampedMarginBps / 10_000);
+    return roundToSix(adjusted);
+}
+
+function normalizeRoundingIncrement(roundingIncrement: number): number {
+    if (!Number.isFinite(roundingIncrement) || roundingIncrement <= 0) {
+        return 0.01;
+    }
+
+    return roundingIncrement;
+}
+
+function roundAmount(
+    amount: number,
+    roundingMode: ExchangeRateRoundingMode,
+    roundingIncrement: number
+): number {
+    const increment = normalizeRoundingIncrement(roundingIncrement);
+    const scaled = amount / increment;
+
+    if (!Number.isFinite(scaled)) {
+        return amount;
+    }
+
+    if (roundingMode === 'UP') {
+        return Math.ceil(scaled) * increment;
+    }
+
+    if (roundingMode === 'DOWN') {
+        return Math.floor(scaled) * increment;
+    }
+
+    return Math.round(scaled) * increment;
+}
+
 function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
     const rates: ExchangeRatesMap = {
+        PLN: 1,
+        EUR: null,
+        USD: null,
+    };
+
+    const settings = defaultSettings();
+
+    const effectiveRates: ExchangeRatesMap = {
         PLN: 1,
         EUR: null,
         USD: null,
@@ -53,6 +127,23 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
     for (const row of rows) {
         if (row.target_currency === 'EUR' || row.target_currency === 'USD') {
             rates[row.target_currency] = row.rate_value;
+
+            const rowWithOptionalSettings = row as ExchangeRateRow & {
+                margin_bps?: number;
+                rounding_mode?: ExchangeRateRoundingMode;
+                rounding_increment?: number;
+            };
+
+            settings[row.target_currency] = {
+                marginBps: rowWithOptionalSettings.margin_bps ?? 0,
+                roundingMode: rowWithOptionalSettings.rounding_mode ?? 'HALF_UP',
+                roundingIncrement: rowWithOptionalSettings.rounding_increment ?? 0.01,
+            };
+
+            effectiveRates[row.target_currency] = applyMargin(
+                row.rate_value,
+                settings[row.target_currency].marginBps
+            );
         }
         if (row.source) {
             source = row.source;
@@ -67,6 +158,8 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
     return {
         baseCurrency: 'PLN',
         rates,
+        effectiveRates,
+        settings,
         fetchedAt,
         source,
         stale: staleByTime || missingRates,
@@ -85,8 +178,14 @@ function clearCache() {
 }
 
 async function fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
-    const rows = await listExchangeRates('PLN');
-    return mapRowsToSnapshot(rows);
+    const rows = await listExchangeRatesWithSettings('PLN');
+
+    if (rows.length === 0) {
+        const fallbackRows = await listExchangeRates('PLN');
+        return mapRowsToSnapshot(fallbackRows);
+    }
+
+    return mapRowsToSnapshot(rows as Array<ExchangeRateRow>);
 }
 
 async function fetchExternalRatesFromNbp(): Promise<{ eur: number; usd: number }> {
@@ -213,6 +312,7 @@ export async function updateExchangeRatesManually(input: {
     updatedBy?: number | null;
 }): Promise<ExchangeRatesSnapshot> {
     const source = input.source?.trim() || 'admin-manual';
+    const previousSnapshot = await getCurrentExchangeRates({ allowExternalRefresh: false });
 
     await Promise.all([
         upsertExchangeRate({
@@ -229,6 +329,29 @@ export async function updateExchangeRatesManually(input: {
         }),
     ]);
 
+    await Promise.all([
+        insertExchangeRateAuditLog({
+            targetCurrency: 'EUR',
+            previousRate: previousSnapshot.rates.EUR,
+            nextRate: roundToSix(input.eur),
+            previousMarginBps: previousSnapshot.settings.EUR.marginBps,
+            nextMarginBps: previousSnapshot.settings.EUR.marginBps,
+            source,
+            reason: 'manual-rate-update',
+            updatedBy: input.updatedBy ?? null,
+        }),
+        insertExchangeRateAuditLog({
+            targetCurrency: 'USD',
+            previousRate: previousSnapshot.rates.USD,
+            nextRate: roundToSix(input.usd),
+            previousMarginBps: previousSnapshot.settings.USD.marginBps,
+            nextMarginBps: previousSnapshot.settings.USD.marginBps,
+            source,
+            reason: 'manual-rate-update',
+            updatedBy: input.updatedBy ?? null,
+        }),
+    ]);
+
     clearCache();
 
     return getCurrentExchangeRates({ allowExternalRefresh: false });
@@ -241,10 +364,16 @@ export function convertFromPln(
 ): number | null {
     if (currency === 'PLN') return amountPln;
 
-    const rate = rates.rates[currency];
+    const rate = rates.effectiveRates[currency] ?? rates.rates[currency];
     if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
         return null;
     }
 
-    return amountPln * rate;
+    const settings = rates.settings[currency];
+    const rounded = roundAmount(
+        amountPln * rate,
+        settings.roundingMode,
+        settings.roundingIncrement
+    );
+    return Math.round(rounded * 100) / 100;
 }

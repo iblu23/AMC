@@ -124,6 +124,15 @@ export const DELETE = withErrorHandling(
 - `exchange-rates/` - Current PLN base conversion rates for EUR and USD.
     - `GET` public: returns current rates with freshness metadata.
     - `PUT` admin-only: updates PLN→EUR/USD rates manually.
+- `exchange-rates/settings` - Commercial display settings for FX conversion.
+    - `GET` returns margin/rounding settings per target currency.
+    - `PUT` admin-only updates margin and rounding settings.
+
+### User Preferences (`user/preferences/*`)
+
+- `user/preferences/currency` - Currency display preference management.
+    - `GET` resolves preferred currency (admin user or visitor token fallback).
+    - `PUT` stores preferred display currency (PLN/EUR/USD).
 
 ### Patients (`patients/*`)
 

@@ -968,6 +968,78 @@ export const exchangeRates = pgTable(
     })
 );
 
+export const currencyDisplayPreferences = pgTable(
+    'currency_display_preferences',
+    {
+        id: serial('id').primaryKey(),
+        adminUserId: integer('admin_user_id').references(() => adminUsers.id, {
+            onDelete: 'cascade',
+        }),
+        visitorToken: text('visitor_token'),
+        preferredCurrency: varchar('preferred_currency', { length: 3 }).default('PLN').notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        adminUserIdx: uniqueIndex('currency_display_preferences_admin_user_idx').on(
+            table.adminUserId
+        ),
+        visitorTokenIdx: uniqueIndex('currency_display_preferences_visitor_token_idx').on(
+            table.visitorToken
+        ),
+        currencyIdx: index('currency_display_preferences_currency_idx').on(table.preferredCurrency),
+    })
+);
+
+export const exchangeRateSettings = pgTable(
+    'exchange_rate_settings',
+    {
+        id: serial('id').primaryKey(),
+        baseCurrency: varchar('base_currency', { length: 3 }).default('PLN').notNull(),
+        targetCurrency: varchar('target_currency', { length: 3 }).notNull(),
+        marginBps: integer('margin_bps').default(0).notNull(),
+        roundingMode: text('rounding_mode').default('HALF_UP').notNull(),
+        roundingIncrement: decimal('rounding_increment', { precision: 10, scale: 4 })
+            .default('0.01')
+            .notNull(),
+        isActive: integer('is_active').default(1).notNull(),
+        updatedBy: integer('updated_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        pairIdx: uniqueIndex('exchange_rate_settings_pair_idx').on(
+            table.baseCurrency,
+            table.targetCurrency
+        ),
+        activeIdx: index('exchange_rate_settings_active_idx').on(table.isActive),
+    })
+);
+
+export const exchangeRateAuditLog = pgTable(
+    'exchange_rate_audit_log',
+    {
+        id: serial('id').primaryKey(),
+        baseCurrency: varchar('base_currency', { length: 3 }).default('PLN').notNull(),
+        targetCurrency: varchar('target_currency', { length: 3 }).notNull(),
+        previousRate: decimal('previous_rate', { precision: 14, scale: 6 }),
+        nextRate: decimal('next_rate', { precision: 14, scale: 6 }),
+        previousMarginBps: integer('previous_margin_bps'),
+        nextMarginBps: integer('next_margin_bps'),
+        source: text('source').default('manual').notNull(),
+        reason: text('reason'),
+        updatedBy: integer('updated_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        pairIdx: index('exchange_rate_audit_log_pair_idx').on(
+            table.baseCurrency,
+            table.targetCurrency
+        ),
+        createdIdx: index('exchange_rate_audit_log_created_idx').on(table.createdAt),
+    })
+);
+
 // Staff Blocked Times Table
 export const staffBlockedTimes = pgTable(
     'staff_blocked_times',

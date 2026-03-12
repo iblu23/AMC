@@ -517,6 +517,12 @@ export async function listProcedurePriceList(request: NextRequest) {
                 pricePln: number | null;
                 currency: 'PLN' | 'EUR' | 'USD';
                 priceText: string | null;
+                requestedCurrency: 'PLN' | 'EUR' | 'USD';
+                convertedPrice: number | null;
+                conversionRateUsed: number | null;
+                conversionSource: string | null;
+                conversionFetchedAt: string | null;
+                fallbackApplied: boolean;
             }>
         > = {};
         for (const proc of procedures) {
@@ -526,6 +532,9 @@ export async function listProcedurePriceList(request: NextRequest) {
             const priceText = (proc.price_text as string | null) ?? null;
             const rawPrice = proc.price as number | null | undefined;
             let formattedPrice = '—';
+            let convertedPrice: number | null = null;
+            let conversionRateUsed: number | null = null;
+            let fallbackApplied = requestedCurrency !== effectiveCurrency;
 
             if (rawPrice != null && !Number.isNaN(Number(rawPrice))) {
                 const convertedAmount =
@@ -534,10 +543,20 @@ export async function listProcedurePriceList(request: NextRequest) {
                         : convertFromPln(Number(rawPrice), effectiveCurrency, rates);
 
                 if (convertedAmount != null) {
+                    convertedPrice = convertedAmount;
+                    conversionRateUsed =
+                        effectiveCurrency === 'PLN'
+                            ? 1
+                            : (rates?.effectiveRates[effectiveCurrency] ??
+                              rates?.rates[effectiveCurrency] ??
+                              null);
                     formattedPrice = formatCurrencyValue(convertedAmount, effectiveCurrency);
+                } else {
+                    fallbackApplied = requestedCurrency !== 'PLN';
                 }
             } else if (priceText && priceText.trim()) {
                 formattedPrice = priceText.trim();
+                fallbackApplied = requestedCurrency !== effectiveCurrency;
             }
 
             grouped[category].push({
@@ -547,6 +566,15 @@ export async function listProcedurePriceList(request: NextRequest) {
                     rawPrice != null && !Number.isNaN(Number(rawPrice)) ? Number(rawPrice) : null,
                 currency: effectiveCurrency,
                 priceText,
+                requestedCurrency,
+                convertedPrice,
+                conversionRateUsed:
+                    typeof conversionRateUsed === 'number' && Number.isFinite(conversionRateUsed)
+                        ? conversionRateUsed
+                        : null,
+                conversionSource: rates?.source ?? null,
+                conversionFetchedAt: rates?.fetchedAt ?? null,
+                fallbackApplied,
             });
         }
 
@@ -555,7 +583,23 @@ export async function listProcedurePriceList(request: NextRequest) {
             items,
         }));
 
-        return NextResponse.json({ success: true, data: priceList });
+        return NextResponse.json({
+            success: true,
+            data: priceList,
+            meta: {
+                baseCurrency: 'PLN',
+                requestedCurrency,
+                effectiveCurrency,
+                rateSource: rates?.source ?? null,
+                ratesFetchedAt: rates?.fetchedAt ?? null,
+                ratesStale: rates?.stale ?? false,
+                fallbackApplied: requestedCurrency !== effectiveCurrency,
+                marginBps:
+                    effectiveCurrency === 'PLN' || !rates
+                        ? 0
+                        : rates.settings[effectiveCurrency].marginBps,
+            },
+        });
     } catch (error) {
         return handleError(error, 'Failed to fetch price list');
     }

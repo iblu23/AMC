@@ -246,9 +246,45 @@ export interface ExchangeRatesSnapshot {
         EUR: number | null;
         USD: number | null;
     };
+    effectiveRates: {
+        PLN: number;
+        EUR: number | null;
+        USD: number | null;
+    };
+    settings: {
+        EUR: {
+            marginBps: number;
+            roundingMode: 'HALF_UP' | 'UP' | 'DOWN';
+            roundingIncrement: number;
+        };
+        USD: {
+            marginBps: number;
+            roundingMode: 'HALF_UP' | 'UP' | 'DOWN';
+            roundingIncrement: number;
+        };
+    };
     fetchedAt: string | null;
     source: string;
     stale: boolean;
+}
+
+export interface ExchangeRateSettingsSnapshot {
+    baseCurrency: 'PLN';
+    settings: {
+        EUR: {
+            marginBps: number;
+            roundingMode: 'HALF_UP' | 'UP' | 'DOWN';
+            roundingIncrement: number;
+            isActive: boolean;
+        };
+        USD: {
+            marginBps: number;
+            roundingMode: 'HALF_UP' | 'UP' | 'DOWN';
+            roundingIncrement: number;
+            isActive: boolean;
+        };
+    };
+    updatedAt: string | null;
 }
 
 export interface Patient {
@@ -2028,6 +2064,30 @@ class AdminApiService {
 
     async updateExchangeRates(data: { eur: number; usd: number; source?: string }) {
         return this.request<ExchangeRatesSnapshot>('/exchange-rates', {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async getExchangeRateSettings() {
+        return this.request<ExchangeRateSettingsSnapshot>('/exchange-rates/settings');
+    }
+
+    async updateExchangeRateSettings(data: {
+        eur: {
+            marginBps: number;
+            roundingMode: 'HALF_UP' | 'UP' | 'DOWN';
+            roundingIncrement: number;
+        };
+        usd: {
+            marginBps: number;
+            roundingMode: 'HALF_UP' | 'UP' | 'DOWN';
+            roundingIncrement: number;
+        };
+        source?: string;
+        reason?: string;
+    }) {
+        return this.request<ExchangeRateSettingsSnapshot>('/exchange-rates/settings', {
             method: 'PUT',
             body: JSON.stringify(data),
         });
