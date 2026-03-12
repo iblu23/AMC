@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -69,10 +69,20 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
     const closeButtonRef = useRef<HTMLButtonElement>(null);
     const previousFocusRef = useRef<Element | null>(null);
     const skipPricingRecalcRef = useRef(false);
+    const translationRef = useRef(t);
     const resolvedLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0] as
         | 'pl'
         | 'en'
         | 'de';
+    const selectedSlug = selectedItem?.slug;
+    const availableDoctors = useMemo(
+        () => selectedItem?.assignedStaff || [],
+        [selectedItem?.assignedStaff]
+    );
+    const assignedStaffSignature = useMemo(
+        () => availableDoctors.map((staffMember) => staffMember.id).join(','),
+        [availableDoctors]
+    );
 
     useFocusTrap(modalRef, !!selectedItem);
 
@@ -81,9 +91,13 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
         setPricingSelections(response.calculation.selections || {});
     }, []);
 
+    useEffect(() => {
+        translationRef.current = t;
+    }, [t]);
+
     const loadPricing = useCallback(
         async (currency: DisplayCurrency, staffId?: number | null) => {
-            if (!selectedItem?.slug) {
+            if (!selectedSlug) {
                 setPricingData(null);
                 setPricingSelections({});
                 return;
@@ -93,7 +107,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
             setPricingError(null);
 
             try {
-                const response = await adminApi.getProcedurePricing(selectedItem.slug, {
+                const response = await adminApi.getProcedurePricing(selectedSlug, {
                     lang: resolvedLang,
                     currency,
                     staffId: staffId ?? undefined,
@@ -109,7 +123,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                 setPricingError(
                     error instanceof Error
                         ? error.message
-                        : t('procedureModal.pricingLoadError', {
+                        : translationRef.current('procedureModal.pricingLoadError', {
                               defaultValue: 'Failed to load procedure pricing.',
                           })
                 );
@@ -117,7 +131,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                 setPricingLoading(false);
             }
         },
-        [resolvedLang, selectedItem?.slug, syncSelectionsFromPricing, t]
+        [resolvedLang, selectedSlug, syncSelectionsFromPricing]
     );
 
     useEffect(() => {
@@ -159,7 +173,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
     }, []);
 
     useEffect(() => {
-        if (!selectedItem) {
+        if (!selectedSlug) {
             setPricingData(null);
             setPricingSelections({});
             setPricingError(null);
@@ -167,7 +181,6 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
             return;
         }
 
-        const availableDoctors = selectedItem.assignedStaff || [];
         if (availableDoctors.length === 0) {
             setSelectedDoctorId(null);
         } else {
@@ -181,7 +194,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
         }
 
         void loadPricing(selectedCurrency, selectedDoctorId);
-    }, [loadPricing, selectedCurrency, selectedDoctorId, selectedItem]);
+    }, [assignedStaffSignature, loadPricing, selectedCurrency, selectedDoctorId, selectedSlug]);
 
     useEffect(() => {
         if (!selectedItem?.slug || pricingData == null) {
@@ -215,7 +228,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                     setPricingError(
                         error instanceof Error
                             ? error.message
-                            : t('procedureModal.pricingCalcError', {
+                            : translationRef.current('procedureModal.pricingCalcError', {
                                   defaultValue: 'Failed to calculate pricing.',
                               })
                     );
@@ -232,14 +245,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
         return () => {
             cancelled = true;
         };
-    }, [
-        pricingSelections,
-        resolvedLang,
-        selectedCurrency,
-        selectedDoctorId,
-        selectedItem?.slug,
-        t,
-    ]);
+    }, [pricingSelections, resolvedLang, selectedCurrency, selectedDoctorId, selectedItem?.slug]);
 
     useEffect(() => {
         if (selectedItem) {
