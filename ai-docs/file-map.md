@@ -80,6 +80,7 @@
 - `scripts/add-patient-content-table.sql`: Creates patient_content table with indexes.
 - `scripts/add-location-tables.sql`: Creates location-based SEO tables (locations, content_locations, location_faqs, location_testimonials).
 - `scripts/add-ai-content-queue.sql`: Creates AI content generation queue tables.
+- `scripts/add-price-catalog-tables.sql`: Creates dedicated price catalog tables and backfills them from procedures plus legacy doctor overrides.
 - `scripts/add-doctor-procedure-pricing.sql`: Creates doctor-specific procedure pricing overrides with `(staff_id, procedure_id)` uniqueness.
 - `scripts/validate-drizzle-migration.ts`: Validates Drizzle schema against database.
 - `scripts/fix-procedure-deletion.js`: Fixes procedure deletion cascading issues.

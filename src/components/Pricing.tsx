@@ -84,6 +84,18 @@ const Pricing = () => {
     const usingFallbackCurrency =
         priceListMeta?.fallbackApplied ?? selectedCurrency !== effectiveCurrency;
 
+    const selectedDoctor = useMemo(
+        () => availableDoctors.find((doctor) => doctor.id === selectedDoctorId) ?? null,
+        [availableDoctors, selectedDoctorId]
+    );
+
+    const visibleProcedureCount = useMemo(
+        () => prices?.reduce((total, category) => total + category.items.length, 0) ?? 0,
+        [prices]
+    );
+
+    const visibleCategoryCount = prices?.length ?? 0;
+
     const handleCurrencyChange = async (currency: DisplayCurrency) => {
         setSelectedCurrency(currency);
         if (typeof window !== 'undefined') {
@@ -110,7 +122,7 @@ const Pricing = () => {
             return formatCurrencyValue(item.pricePln, 'PLN');
         }
 
-        return '—';
+        return formatCurrencyValue(0, item.currency);
     };
 
     return (
@@ -279,53 +291,79 @@ const Pricing = () => {
                 </section>
 
                 <div data-bp="pricing-list" className="space-y-8 mt-20">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-2">
-                        <label htmlFor="doctor-select" className="text-sm text-foreground/70">
-                            {t('pricing.doctorLabel', { defaultValue: 'Doctor' })}
-                        </label>
-                        <select
-                            id="doctor-select"
-                            value={selectedDoctorId ?? ''}
-                            onChange={(event) => {
-                                const value = event.target.value;
-                                setSelectedDoctorId(value ? Number(value) : undefined);
-                            }}
-                            className="w-full sm:w-[260px] rounded-xl border border-white/30 bg-white/25 px-4 py-2 text-sm text-foreground backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-primary/40"
-                        >
-                            <option value="">
-                                {t('pricing.doctorAllOption', {
-                                    defaultValue: 'All doctors (default prices)',
-                                })}
-                            </option>
-                            {availableDoctors.map((doctor) => (
-                                <option key={doctor.id} value={doctor.id}>
-                                    {doctor.override_count && doctor.override_count > 0
-                                        ? doctor.name
-                                        : `${doctor.name} (${t('pricing.defaultPricesLabel', {
-                                              defaultValue: 'default prices',
-                                          })})`}
-                                </option>
-                            ))}
-                        </select>
+                    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+                        <div className="rounded-[1.5rem] border border-white/20 bg-white/15 p-5 backdrop-blur-2xl shadow-[0_16px_40px_-28px_rgba(45,32,44,0.5)]">
+                            <div className="flex flex-wrap items-center gap-3">
+                                <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-primary">
+                                    {t('pricing.menuBadge')}
+                                </span>
+                                <span className="rounded-full border border-white/25 bg-white/20 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/70">
+                                    {t('pricing.visibleItems', { count: visibleProcedureCount })}
+                                </span>
+                                <span className="rounded-full border border-white/25 bg-white/20 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/70">
+                                    {t('pricing.visibleCategories', {
+                                        count: visibleCategoryCount,
+                                    })}
+                                </span>
+                            </div>
+                            <p className="mt-4 text-sm leading-7 text-foreground/70">
+                                {selectedDoctor
+                                    ? t('pricing.selectedDoctorSummary', {
+                                          doctor: selectedDoctor.name,
+                                      })
+                                    : t('pricing.defaultDoctorSummary')}
+                            </p>
+                        </div>
 
-                        <label
-                            htmlFor="currency-select"
-                            className="text-sm text-foreground/70 sm:mr-2"
-                        >
-                            {t('pricing.currencyLabel')}
-                        </label>
-                        <select
-                            id="currency-select"
-                            value={selectedCurrency}
-                            onChange={(event) =>
-                                handleCurrencyChange(event.target.value as DisplayCurrency)
-                            }
-                            className="w-full sm:w-[220px] rounded-xl border border-white/30 bg-white/25 px-4 py-2 text-sm text-foreground backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-primary/40"
-                        >
-                            <option value="PLN">{t('pricing.currencyOptions.PLN')}</option>
-                            <option value="EUR">{t('pricing.currencyOptions.EUR')}</option>
-                            <option value="USD">{t('pricing.currencyOptions.USD')}</option>
-                        </select>
+                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                            <div>
+                                <label
+                                    htmlFor="doctor-select"
+                                    className="mb-2 block text-sm text-foreground/70"
+                                >
+                                    {t('pricing.doctorLabel')}
+                                </label>
+                                <select
+                                    id="doctor-select"
+                                    value={selectedDoctorId ?? ''}
+                                    onChange={(event) => {
+                                        const value = event.target.value;
+                                        setSelectedDoctorId(value ? Number(value) : undefined);
+                                    }}
+                                    className="w-full rounded-xl border border-white/30 bg-white/25 px-4 py-3 text-sm text-foreground backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-primary/40"
+                                >
+                                    <option value="">{t('pricing.doctorAllOption')}</option>
+                                    {availableDoctors.map((doctor) => (
+                                        <option key={doctor.id} value={doctor.id}>
+                                            {doctor.override_count && doctor.override_count > 0
+                                                ? `${doctor.name}${doctor.procedure_count ? ` • ${doctor.procedure_count}` : ''}`
+                                                : `${doctor.name} (${t('pricing.defaultPricesLabel')})`}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="currency-select"
+                                    className="mb-2 block text-sm text-foreground/70"
+                                >
+                                    {t('pricing.currencyLabel')}
+                                </label>
+                                <select
+                                    id="currency-select"
+                                    value={selectedCurrency}
+                                    onChange={(event) =>
+                                        handleCurrencyChange(event.target.value as DisplayCurrency)
+                                    }
+                                    className="w-full rounded-xl border border-white/30 bg-white/25 px-4 py-3 text-sm text-foreground backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-primary/40"
+                                >
+                                    <option value="PLN">{t('pricing.currencyOptions.PLN')}</option>
+                                    <option value="EUR">{t('pricing.currencyOptions.EUR')}</option>
+                                    <option value="USD">{t('pricing.currencyOptions.USD')}</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
 
                     {usingFallbackCurrency && (
@@ -338,21 +376,14 @@ const Pricing = () => {
                         <div className="text-right text-xs text-foreground/60 space-y-1">
                             <div>
                                 {t('pricing.rateMeta', {
-                                    defaultValue:
-                                        'Rate source: {{source}} • Margin: {{margin}}% • Effective currency: {{currency}}',
-                                    source: priceListMeta.rateSource ?? 'n/a',
+                                    source:
+                                        priceListMeta.rateSource ??
+                                        t('pricing.rateSourceUnavailable'),
                                     margin: (priceListMeta.marginBps / 100).toFixed(2),
                                     currency: priceListMeta.effectiveCurrency,
                                 })}
                             </div>
-                            {priceListMeta.ratesStale && (
-                                <div>
-                                    {t('pricing.staleRateWarning', {
-                                        defaultValue:
-                                            'Exchange rates may be stale. Display values are informational.',
-                                    })}
-                                </div>
-                            )}
+                            {priceListMeta.ratesStale && <div>{t('pricing.staleRateWarning')}</div>}
                         </div>
                     )}
 
@@ -376,6 +407,17 @@ const Pricing = () => {
                             <div className="inline-block px-6 py-4 bg-red-50/80 backdrop-blur-xl border border-red-200/50 rounded-2xl text-red-600">
                                 {error}
                             </div>
+                        </div>
+                    )}
+                    {!loading && !error && visibleProcedureCount === 0 && (
+                        <div className="rounded-[1.75rem] border border-white/20 bg-white/15 px-8 py-12 text-center backdrop-blur-2xl shadow-[0_20px_48px_-30px_rgba(45,32,44,0.45)]">
+                            <p className="text-lg font-light text-foreground/85">
+                                {selectedDoctor
+                                    ? t('pricing.emptyDoctorState', {
+                                          doctor: selectedDoctor.name,
+                                      })
+                                    : t('pricing.emptyState')}
+                            </p>
                         </div>
                     )}
                     {prices &&
@@ -498,9 +540,22 @@ const Pricing = () => {
                                                             </div>
 
                                                             {/* Price with enhanced typography */}
-                                                            <span className="text-lg lg:text-xl font-medium text-primary group-hover/item:text-primary/80 transition-colors duration-300 flex-shrink-0 relative z-10 tracking-wide">
-                                                                {formatDisplayedPrice(item)}
-                                                            </span>
+                                                            <div className="relative z-10 flex shrink-0 flex-col items-end gap-2">
+                                                                <span className="text-lg lg:text-xl font-medium text-primary group-hover/item:text-primary/80 transition-colors duration-300 tracking-wide">
+                                                                    {formatDisplayedPrice(item)}
+                                                                </span>
+                                                                <span
+                                                                    className={`rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] ${item.priceSource === 'doctor' ? 'bg-primary/10 text-primary' : 'bg-white/45 text-foreground/65'}`}
+                                                                >
+                                                                    {item.priceSource === 'doctor'
+                                                                        ? t(
+                                                                              'pricing.priceSourceDoctor'
+                                                                          )
+                                                                        : t(
+                                                                              'pricing.priceSourceDefault'
+                                                                          )}
+                                                                </span>
+                                                            </div>
                                                         </div>
 
                                                         {item.pricingSummary &&
@@ -516,11 +571,7 @@ const Pricing = () => {
                                                                             .hasAdditionalOptions && (
                                                                             <span className="rounded-full bg-white/45 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-foreground/75 backdrop-blur-md">
                                                                                 {t(
-                                                                                    'pricing.badges.additionalOptions',
-                                                                                    {
-                                                                                        defaultValue:
-                                                                                            'additional options available',
-                                                                                    }
+                                                                                    'pricing.badges.additionalOptions'
                                                                                 )}
                                                                             </span>
                                                                         )}
@@ -528,11 +579,7 @@ const Pricing = () => {
                                                                             .hasRecurringCharges && (
                                                                             <span className="rounded-full bg-white/45 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-foreground/75 backdrop-blur-md">
                                                                                 {t(
-                                                                                    'pricing.badges.recurringCharges',
-                                                                                    {
-                                                                                        defaultValue:
-                                                                                            'includes recurring stay charges',
-                                                                                    }
+                                                                                    'pricing.badges.recurringCharges'
                                                                                 )}
                                                                             </span>
                                                                         )}
@@ -542,8 +589,6 @@ const Pricing = () => {
                                                                                 {t(
                                                                                     'pricing.badges.startingAt',
                                                                                     {
-                                                                                        defaultValue:
-                                                                                            'from {{price}}',
                                                                                         price: item
                                                                                             .pricingSummary
                                                                                             .startingAt,

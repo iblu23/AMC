@@ -1,6 +1,7 @@
 import type { PoolClient } from 'pg';
 import { pool, query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
+import { ensurePriceCatalogReady } from '@/server/repositories/priceCatalog.repository';
 
 type TranslationRow = {
     entity_id: number;
@@ -1015,16 +1016,29 @@ export async function updateProcedureOrder(id: number, orderIndex: number) {
 }
 
 export async function listPriceList() {
+    await ensurePriceCatalogReady();
+
     const { rows } = await query(`
         SELECT 
             p.*,
-            p.price::float8 as price,
+            pce.price::float8 as price,
+            pce.price_text,
+            pce.pricing_config,
+            pce.is_active,
+            pce.is_archived,
+            COALESCE(
+                (SELECT json_agg(sp.staff_id) FROM staff_procedures sp WHERE sp.procedure_id = p.id),
+                '[]'::json
+            ) as assigned_staff_ids_arr,
             s.name as service_name,
             s.slug as service_slug
-        FROM procedures p
+        FROM price_catalog_entries pce
+        INNER JOIN procedures p ON p.id = pce.procedure_id
         LEFT JOIN services s ON p.service_id = s.id
-        WHERE p.is_active = 1
-        ORDER BY s.name ASC, p.category ASC, p.name ASC
+        WHERE pce.is_active = 1
+          AND pce.is_archived = 0
+          AND p.is_active = 1
+        ORDER BY COALESCE(pce.display_order, p.order_index, 0) ASC, s.name ASC, p.category ASC, p.name ASC
     `);
     return rows;
 }

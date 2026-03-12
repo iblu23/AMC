@@ -109,6 +109,7 @@ export const DELETE = withErrorHandling(
 - `procedures/bulk` - bulk operations.
 - `procedures/bulk-price-update` - bulk price updates.
 - `procedures/price-list` - price list.
+    - Reads from `price_catalog_entries` and `price_catalog_doctor_overrides`, with procedure associations controlling doctor-specific filtering and legacy pricing mirrored for compatibility.
 
 ### Procedure Categories (`procedure-categories/*`)
 

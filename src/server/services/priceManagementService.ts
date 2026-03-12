@@ -13,12 +13,18 @@ import { formatCurrencyValue } from '@/lib/currency';
 import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
 import { recordPriceAuditEntry } from '@/server/services/priceAuditService';
 import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
+import {
+    ensurePriceCatalogReady,
+    mirrorPriceCatalogEntryToLegacyProcedure,
+} from '@/server/repositories/priceCatalog.repository';
 
 // ─── Price Entries (Procedures with pricing) ─────────────
 
 export async function listPriceEntries(
     filters: PriceEntryFiltersInput
 ): Promise<PaginatedResponse<PriceEntry>> {
+    await ensurePriceCatalogReady();
+
     const page = filters.page ?? 1;
     const limit = filters.limit ?? 50;
     const offset = (page - 1) * limit;
@@ -31,7 +37,7 @@ export async function listPriceEntries(
 
     if (filters.search) {
         conditions.push(
-            `(LOWER(p.name) LIKE $${paramIndex} OR LOWER(p.description) LIKE $${paramIndex} OR LOWER(p.category) LIKE $${paramIndex})`
+            `(LOWER(p.name) LIKE $${paramIndex} OR LOWER(COALESCE(p.description, '')) LIKE $${paramIndex} OR LOWER(COALESCE(p.category, '')) LIKE $${paramIndex})`
         );
         params.push(`%${filters.search.toLowerCase()}%`);
         paramIndex++;
@@ -44,21 +50,21 @@ export async function listPriceEntries(
     }
 
     if (filters.status === 'active') {
-        conditions.push('p.is_active = 1 AND p.is_archived = 0');
+        conditions.push('pc.is_active = 1 AND pc.is_archived = 0 AND p.is_active = 1');
     } else if (filters.status === 'inactive') {
-        conditions.push('p.is_active = 0 AND p.is_archived = 0');
+        conditions.push('(pc.is_active = 0 OR p.is_active = 0) AND pc.is_archived = 0');
     } else if (filters.status === 'archived') {
-        conditions.push('p.is_archived = 1');
+        conditions.push('pc.is_archived = 1');
     }
 
     if (filters.minPrice != null) {
-        conditions.push(`CAST(p.price AS numeric) >= $${paramIndex}`);
+        conditions.push(`CAST(COALESCE(pc.price, 0) AS numeric) >= $${paramIndex}`);
         params.push(filters.minPrice);
         paramIndex++;
     }
 
     if (filters.maxPrice != null) {
-        conditions.push(`CAST(p.price AS numeric) <= $${paramIndex}`);
+        conditions.push(`CAST(COALESCE(pc.price, 0) AS numeric) <= $${paramIndex}`);
         params.push(filters.maxPrice);
         paramIndex++;
     }
@@ -67,15 +73,18 @@ export async function listPriceEntries(
 
     const sortColumn: Record<string, string> = {
         name: 'p.name',
-        price: 'CAST(p.price AS numeric)',
+        price: 'CAST(COALESCE(pc.price, 0) AS numeric)',
         category: 'p.category',
-        updated_at: 'p.updated_at',
-        created_at: 'p.created_at',
+        updated_at: 'pc.updated_at',
+        created_at: 'pc.created_at',
     };
     const orderBy = `${sortColumn[sortBy] ?? 'p.name'} ${sortOrder === 'desc' ? 'DESC' : 'ASC'}`;
 
     const countResult = await query(
-        `SELECT COUNT(*) as total FROM procedures p ${whereClause}`,
+        `SELECT COUNT(*) as total
+         FROM price_catalog_entries pc
+         INNER JOIN procedures p ON p.id = pc.procedure_id
+         ${whereClause}`,
         params
     );
     const total = Number(countResult.rows[0]?.total ?? 0);
@@ -84,10 +93,10 @@ export async function listPriceEntries(
     const dataResult = await query(
         `SELECT 
             p.id, p.name, p.slug, p.category, p.subcategory, p.description,
-            p.price, p.price_text, p.pricing_config, p.duration_minutes,
-            p.image_url, p.is_active, p.is_archived, p.is_featured,
+            pc.price, pc.price_text, pc.pricing_config, p.duration_minutes,
+            p.image_url, pc.is_active, pc.is_archived, p.is_featured,
             p.service_id, s.name as service_name,
-            p.staff_ids, p.created_at, p.updated_at,
+            p.staff_ids, pc.created_at, pc.updated_at,
             COALESCE(
                 (SELECT COUNT(*) FROM staff_procedures sp WHERE sp.procedure_id = p.id),
                 0
@@ -97,10 +106,11 @@ export async function listPriceEntries(
                 '[]'::json
             ) as assigned_staff_ids_arr,
             COALESCE(
-                (SELECT COUNT(*) FROM doctor_procedure_prices dp WHERE dp.procedure_id = p.id),
+                (SELECT COUNT(*) FROM price_catalog_doctor_overrides dp WHERE dp.procedure_id = p.id),
                 0
             ) as doctor_override_count
-        FROM procedures p
+        FROM price_catalog_entries pc
+        INNER JOIN procedures p ON p.id = pc.procedure_id
         LEFT JOIN services s ON p.service_id = s.id
         ${whereClause}
         ORDER BY ${orderBy}
@@ -115,7 +125,7 @@ export async function listPriceEntries(
         category: (row.category as string) ?? null,
         subcategory: (row.subcategory as string) ?? null,
         description: (row.description as string) ?? null,
-        price: Number(row.price) || 0,
+        price: row.price != null ? Number(row.price) || 0 : 0,
         price_text: (row.price_text as string) ?? null,
         pricing_config: row.pricing_config ?? null,
         duration_minutes: (row.duration_minutes as number) ?? 0,
@@ -146,19 +156,24 @@ export async function listPriceEntries(
 // ─── Dashboard Stats ─────────────
 
 export async function getPriceManagerStats(): Promise<PriceManagerStats> {
+    await ensurePriceCatalogReady();
+
     const result = await query(`
         SELECT
             COUNT(*) as total_procedures,
-            COUNT(*) FILTER (WHERE is_active = 1 AND is_archived = 0) as active_procedures,
-            COUNT(*) FILTER (WHERE is_archived = 1) as archived_procedures,
+            COUNT(*) FILTER (WHERE pc.is_active = 1 AND pc.is_archived = 0 AND p.is_active = 1) as active_procedures,
+            COUNT(*) FILTER (WHERE pc.is_archived = 1) as archived_procedures,
             COUNT(DISTINCT category) FILTER (WHERE category IS NOT NULL) as categories_count,
-            COALESCE(AVG(CAST(price AS numeric)) FILTER (WHERE is_active = 1), 0) as average_price,
-            COALESCE(MIN(CAST(price AS numeric)) FILTER (WHERE is_active = 1 AND CAST(price AS numeric) > 0), 0) as min_price,
-            COALESCE(MAX(CAST(price AS numeric)) FILTER (WHERE is_active = 1), 0) as max_price
-        FROM procedures
+            COALESCE(AVG(CAST(pc.price AS numeric)) FILTER (WHERE pc.is_active = 1), 0) as average_price,
+            COALESCE(MIN(CAST(pc.price AS numeric)) FILTER (WHERE pc.is_active = 1 AND CAST(pc.price AS numeric) > 0), 0) as min_price,
+            COALESCE(MAX(CAST(pc.price AS numeric)) FILTER (WHERE pc.is_active = 1), 0) as max_price
+        FROM price_catalog_entries pc
+        INNER JOIN procedures p ON p.id = pc.procedure_id
     `);
 
-    const overridesResult = await query('SELECT COUNT(*) as count FROM doctor_procedure_prices');
+    const overridesResult = await query(
+        'SELECT COUNT(*) as count FROM price_catalog_doctor_overrides'
+    );
 
     const recentResult = await query(
         "SELECT COUNT(*) as count FROM price_audit_log WHERE created_at > NOW() - INTERVAL '30 days'"
@@ -183,13 +198,16 @@ export async function getPriceManagerStats(): Promise<PriceManagerStats> {
 export async function listPriceCategories(): Promise<
     { category: string; count: number; avgPrice: number }[]
 > {
+    await ensurePriceCatalogReady();
+
     const result = await query(`
         SELECT 
             COALESCE(category, 'Inne') as category,
             COUNT(*) as count,
-            COALESCE(AVG(CAST(price AS numeric)), 0) as avg_price
-        FROM procedures
-        WHERE is_archived = 0
+            COALESCE(AVG(CAST(pc.price AS numeric)), 0) as avg_price
+        FROM price_catalog_entries pc
+        INNER JOIN procedures p ON p.id = pc.procedure_id
+        WHERE pc.is_archived = 0
         GROUP BY category
         ORDER BY category ASC
     `);
@@ -212,8 +230,10 @@ export async function updatePriceEntry(
     userName: string | null,
     ipAddress: string | null
 ): Promise<void> {
+    await ensurePriceCatalogReady();
+
     const current = await query(
-        'SELECT price, price_text, pricing_config FROM procedures WHERE id = $1',
+        'SELECT price, price_text, pricing_config FROM price_catalog_entries WHERE procedure_id = $1',
         [procedureId]
     );
 
@@ -221,13 +241,13 @@ export async function updatePriceEntry(
         throw new PriceManagementError('Procedure not found', 404);
     }
 
-    const oldPrice = Number(current.rows[0].price) || 0;
+    const oldPrice = current.rows[0].price != null ? Number(current.rows[0].price) || 0 : null;
     const oldPriceText = current.rows[0].price_text as string | null;
     const oldPricingConfig = current.rows[0].pricing_config;
 
     const nextPricing = syncProcedurePricingFields({
         existing: {
-            price: oldPrice,
+            price: oldPrice ?? 0,
             priceText: oldPriceText,
             pricingConfig: oldPricingConfig,
         },
@@ -240,7 +260,7 @@ export async function updatePriceEntry(
     });
 
     await query(
-        'UPDATE procedures SET price = $1, price_text = $2, pricing_config = $3, updated_at = NOW() WHERE id = $4',
+        'UPDATE price_catalog_entries SET price = $1, price_text = $2, pricing_config = $3, updated_at = NOW() WHERE procedure_id = $4',
         [
             nextPricing.price,
             nextPricing.priceText,
@@ -248,6 +268,13 @@ export async function updatePriceEntry(
             procedureId,
         ]
     );
+
+    await mirrorPriceCatalogEntryToLegacyProcedure({
+        procedureId,
+        price: nextPricing.price,
+        priceText: nextPricing.priceText,
+        pricingConfig: nextPricing.pricingConfig,
+    });
 
     // Record in legacy price_history for backward compatibility
     await query(
@@ -282,23 +309,25 @@ export async function bulkUpdatePriceEntries(
     userName: string | null,
     ipAddress: string | null
 ): Promise<{ updated: number }> {
+    await ensurePriceCatalogReady();
+
     const bulkUpdateId = crypto.randomUUID();
 
     for (const update of updates) {
         const current = await query(
-            'SELECT price, price_text, pricing_config FROM procedures WHERE id = $1',
+            'SELECT price, price_text, pricing_config FROM price_catalog_entries WHERE procedure_id = $1',
             [update.id]
         );
 
         if (current.rows.length === 0) continue;
 
-        const oldPrice = Number(current.rows[0].price) || 0;
+        const oldPrice = current.rows[0].price != null ? Number(current.rows[0].price) || 0 : null;
         const oldPriceText = current.rows[0].price_text as string | null;
         const oldPricingConfig = current.rows[0].pricing_config;
 
         const nextPricing = syncProcedurePricingFields({
             existing: {
-                price: oldPrice,
+                price: oldPrice ?? 0,
                 priceText: oldPriceText,
                 pricingConfig: oldPricingConfig,
             },
@@ -310,7 +339,7 @@ export async function bulkUpdatePriceEntries(
         });
 
         await query(
-            'UPDATE procedures SET price = $1, price_text = $2, pricing_config = $3, updated_at = NOW() WHERE id = $4',
+            'UPDATE price_catalog_entries SET price = $1, price_text = $2, pricing_config = $3, updated_at = NOW() WHERE procedure_id = $4',
             [
                 nextPricing.price,
                 nextPricing.priceText,
@@ -318,6 +347,13 @@ export async function bulkUpdatePriceEntries(
                 update.id,
             ]
         );
+
+        await mirrorPriceCatalogEntryToLegacyProcedure({
+            procedureId: update.id,
+            price: nextPricing.price,
+            priceText: nextPricing.priceText,
+            pricingConfig: nextPricing.pricingConfig,
+        });
 
         await query(
             'INSERT INTO price_history (procedure_id, old_price, new_price, changed_by, changed_at) VALUES ($1, $2, $3, $4, NOW())',
@@ -354,6 +390,13 @@ export async function archivePriceEntries(
     userName: string | null,
     ipAddress: string | null
 ): Promise<{ archived: number }> {
+    await ensurePriceCatalogReady();
+
+    await query(
+        'UPDATE price_catalog_entries SET is_archived = 1, is_active = 0, updated_at = NOW() WHERE procedure_id = ANY($1)',
+        [ids]
+    );
+
     await query(
         'UPDATE procedures SET is_archived = 1, is_active = 0, updated_at = NOW() WHERE id = ANY($1)',
         [ids]
@@ -387,6 +430,13 @@ export async function restorePriceEntries(
     userName: string | null,
     ipAddress: string | null
 ): Promise<{ restored: number }> {
+    await ensurePriceCatalogReady();
+
+    await query(
+        'UPDATE price_catalog_entries SET is_archived = 0, is_active = 1, updated_at = NOW() WHERE procedure_id = ANY($1)',
+        [ids]
+    );
+
     await query(
         'UPDATE procedures SET is_archived = 0, is_active = 1, updated_at = NOW() WHERE id = ANY($1)',
         [ids]
@@ -425,16 +475,28 @@ export async function duplicatePriceEntry(
     userName: string | null,
     ipAddress: string | null
 ): Promise<{ id: number }> {
-    const source = await query('SELECT * FROM procedures WHERE id = $1', [sourceId]);
+    await ensurePriceCatalogReady();
+
+    const source = await query(
+        `SELECT
+            p.*, 
+            pc.price AS catalog_price,
+            pc.price_text AS catalog_price_text,
+            pc.pricing_config AS catalog_pricing_config
+         FROM procedures p
+         INNER JOIN price_catalog_entries pc ON pc.procedure_id = p.id
+         WHERE p.id = $1`,
+        [sourceId]
+    );
 
     if (source.rows.length === 0) {
         throw new PriceManagementError('Source procedure not found', 404);
     }
 
     const src = source.rows[0];
-    const oldPrice = Number(src.price) || 0;
-    const oldPriceText = (src.price_text as string | null) ?? null;
-    const oldPricingConfig = src.pricing_config;
+    const oldPrice = src.catalog_price != null ? Number(src.catalog_price) || 0 : 0;
+    const oldPriceText = (src.catalog_price_text as string | null) ?? null;
+    const oldPricingConfig = src.catalog_pricing_config;
     const newPrice = Math.round(oldPrice * priceMultiplier * 100) / 100;
     const nextPricing = syncProcedurePricingFields({
         existing: {
@@ -480,6 +542,8 @@ export async function duplicatePriceEntry(
 
     const newId = insertResult.rows[0].id as number;
 
+    await ensurePriceCatalogReady();
+
     await recordPriceAuditEntry({
         procedureId: newId,
         staffId: null,
@@ -505,6 +569,8 @@ export async function duplicatePriceEntry(
 export async function listPriceAuditLog(
     filters: PriceAuditFiltersInput
 ): Promise<PaginatedResponse<PriceAuditEntry>> {
+    await ensurePriceCatalogReady();
+
     const page = filters.page ?? 1;
     const limit = filters.limit ?? 50;
     const offset = (page - 1) * limit;
@@ -602,6 +668,8 @@ export async function exportPriceData(
     status: string | undefined,
     currency: 'PLN' | 'EUR' | 'USD'
 ): Promise<PriceExportRow[]> {
+    await ensurePriceCatalogReady();
+
     const conditions: string[] = [];
     const params: unknown[] = [];
     let paramIndex = 1;
@@ -612,9 +680,9 @@ export async function exportPriceData(
         paramIndex++;
     }
 
-    if (status === 'active') conditions.push('p.is_active = 1 AND p.is_archived = 0');
-    else if (status === 'inactive') conditions.push('p.is_active = 0 AND p.is_archived = 0');
-    else if (status === 'archived') conditions.push('p.is_archived = 1');
+    if (status === 'active') conditions.push('pc.is_active = 1 AND pc.is_archived = 0');
+    else if (status === 'inactive') conditions.push('pc.is_active = 0 AND pc.is_archived = 0');
+    else if (status === 'archived') conditions.push('pc.is_archived = 1');
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
@@ -622,11 +690,12 @@ export async function exportPriceData(
         `SELECT 
             p.id, p.name, COALESCE(p.category, 'Inne') as category,
             COALESCE(p.subcategory, '') as subcategory,
-            p.price, p.price_text, p.is_active, p.is_archived,
-            p.duration_minutes, p.updated_at,
-            COALESCE((SELECT COUNT(*) FROM doctor_procedure_prices dp WHERE dp.procedure_id = p.id), 0) as doctor_overrides,
+            pc.price, pc.price_text, pc.is_active, pc.is_archived,
+            p.duration_minutes, pc.updated_at,
+            COALESCE((SELECT COUNT(*) FROM price_catalog_doctor_overrides dp WHERE dp.procedure_id = p.id), 0) as doctor_overrides,
             (SELECT au.name FROM price_history ph LEFT JOIN admin_users au ON ph.changed_by = au.id WHERE ph.procedure_id = p.id ORDER BY ph.changed_at DESC LIMIT 1) as last_changed_by
-        FROM procedures p
+        FROM price_catalog_entries pc
+        INNER JOIN procedures p ON p.id = pc.procedure_id
         ${whereClause}
         ORDER BY p.category ASC, p.name ASC`,
         params

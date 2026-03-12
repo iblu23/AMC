@@ -731,6 +731,25 @@ export async function listProcedurePriceList(request: NextRequest) {
             requestedCurrency !== 'PLN' && (rates == null || rates.rates[requestedCurrency] == null)
                 ? 'PLN'
                 : requestedCurrency;
+        const visibleProcedures = procedures.filter((procedure) => {
+            if (staffId == null) {
+                return true;
+            }
+
+            const assignedStaffIdsSource = Array.isArray(procedure.assigned_staff_ids_arr)
+                ? procedure.assigned_staff_ids_arr
+                : Array.isArray(procedure.staff_ids)
+                  ? procedure.staff_ids
+                  : [];
+
+            const assignedStaffIds = assignedStaffIdsSource
+                .map((value) => Number(value))
+                .filter((value) => Number.isInteger(value) && value > 0);
+
+            return (
+                assignedStaffIds.includes(staffId) || doctorOverrideMap.has(Number(procedure.id))
+            );
+        });
 
         const grouped: Record<
             string,
@@ -753,7 +772,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                 doctorPriceId: number | null;
             }>
         > = {};
-        for (const proc of procedures) {
+        for (const proc of visibleProcedures) {
             const resolvedProcedure =
                 staffId != null
                     ? applyProcedureDoctorPriceOverride(
@@ -780,13 +799,65 @@ export async function listProcedurePriceList(request: NextRequest) {
                 price_text: priceText,
                 pricing_config: effectiveProcedure.pricing_config,
             });
-            let formattedPrice = '—';
-            let convertedPrice: number | null = null;
+            let baseDisplayPricePln = rawPrice ?? 0;
+            let formattedPrice = formatCurrencyValue(
+                convertPriceValue(baseDisplayPricePln, effectiveCurrency, rates) ??
+                    baseDisplayPricePln,
+                effectiveCurrency
+            );
+            let convertedPrice: number | null =
+                convertPriceValue(baseDisplayPricePln, effectiveCurrency, rates) ??
+                baseDisplayPricePln;
             let conversionRateUsed: number | null = null;
             let fallbackApplied = requestedCurrency !== effectiveCurrency;
             let pricingSummary: Record<string, unknown> | null = null;
 
-            if (rawPrice != null && !Number.isNaN(Number(rawPrice))) {
+            if (resolvedPricingConfig) {
+                const calculation = calculateProcedurePricing({
+                    config: resolvedPricingConfig,
+                    locale: lang === 'en' || lang === 'de' ? lang : 'pl',
+                });
+                baseDisplayPricePln = calculation.summary.startingAtPln ?? rawPrice ?? 0;
+                const convertedStartingAt =
+                    convertPriceValue(baseDisplayPricePln, effectiveCurrency, rates) ??
+                    baseDisplayPricePln;
+                convertedPrice = convertedStartingAt;
+                formattedPrice = formatCurrencyValue(convertedStartingAt, effectiveCurrency);
+                pricingSummary = {
+                    ...calculation.summary,
+                    startingAt: formatCurrencyValue(convertedStartingAt, effectiveCurrency),
+                    included: formatCurrencyValue(
+                        convertPriceValue(
+                            calculation.summary.includedPln,
+                            effectiveCurrency,
+                            rates
+                        ) ?? calculation.summary.includedPln,
+                        effectiveCurrency
+                    ),
+                    additional: formatCurrencyValue(
+                        convertPriceValue(
+                            calculation.summary.additionalPln,
+                            effectiveCurrency,
+                            rates
+                        ) ?? calculation.summary.additionalPln,
+                        effectiveCurrency
+                    ),
+                    totalDefault: formatCurrencyValue(
+                        convertPriceValue(
+                            calculation.summary.totalDefaultPln,
+                            effectiveCurrency,
+                            rates
+                        ) ?? calculation.summary.totalDefaultPln,
+                        effectiveCurrency
+                    ),
+                    pricingNote:
+                        getLocalizedPricingText(
+                            resolvedPricingConfig.notes,
+                            lang === 'en' || lang === 'de' ? lang : 'pl'
+                        ) || null,
+                    currency: effectiveCurrency,
+                };
+            } else if (rawPrice != null && !Number.isNaN(Number(rawPrice))) {
                 const convertedAmount =
                     effectiveCurrency === 'PLN' || !rates
                         ? Number(rawPrice)
@@ -809,59 +880,15 @@ export async function listProcedurePriceList(request: NextRequest) {
                 fallbackApplied = requestedCurrency !== effectiveCurrency;
             }
 
-            if (resolvedPricingConfig) {
-                const calculation = calculateProcedurePricing({
-                    config: resolvedPricingConfig,
-                    locale: lang === 'en' || lang === 'de' ? lang : 'pl',
-                });
-                pricingSummary = {
-                    ...calculation.summary,
-                    startingAt: formatCurrencyValue(
-                        convertPriceValue(
-                            calculation.summary.startingAtPln,
-                            effectiveCurrency,
-                            rates
-                        ) ?? calculation.summary.startingAtPln,
-                        effectiveCurrency
-                    ),
-                    included: formatCurrencyValue(
-                        convertPriceValue(
-                            calculation.summary.includedPln,
-                            effectiveCurrency,
-                            rates
-                        ) ?? calculation.summary.includedPln,
-                        effectiveCurrency
-                    ),
-                    additional: formatCurrencyValue(
-                        convertPriceValue(
-                            calculation.summary.additionalPln,
-                            effectiveCurrency,
-                            rates
-                        ) ?? calculation.summary.additionalPln,
-                        effectiveCurrency
-                    ),
-                    pricingNote:
-                        getLocalizedPricingText(
-                            resolvedPricingConfig.notes,
-                            lang === 'en' || lang === 'de' ? lang : 'pl'
-                        ) || null,
-                    currency: effectiveCurrency,
-                };
-            }
-
             grouped[category].push({
                 name: String(effectiveProcedure.name),
                 price: formattedPrice,
-                pricePln:
-                    rawPrice != null && !Number.isNaN(Number(rawPrice)) ? Number(rawPrice) : null,
+                pricePln: baseDisplayPricePln,
                 currency: effectiveCurrency,
                 priceText,
                 requestedCurrency,
                 convertedPrice,
-                conversionRateUsed:
-                    typeof conversionRateUsed === 'number' && Number.isFinite(conversionRateUsed)
-                        ? conversionRateUsed
-                        : null,
+                conversionRateUsed,
                 conversionSource: rates?.source ?? null,
                 conversionFetchedAt: rates?.fetchedAt ?? null,
                 fallbackApplied,
@@ -873,14 +900,12 @@ export async function listProcedurePriceList(request: NextRequest) {
             });
         }
 
-        const priceList = Object.entries(grouped).map(([category, items]) => ({
-            category,
-            items,
-        }));
-
         return NextResponse.json({
             success: true,
-            data: priceList,
+            data: Object.entries(grouped).map(([category, items]) => ({
+                category,
+                items,
+            })),
             meta: {
                 baseCurrency: 'PLN',
                 requestedCurrency,
@@ -890,9 +915,9 @@ export async function listProcedurePriceList(request: NextRequest) {
                 ratesStale: rates?.stale ?? false,
                 fallbackApplied: requestedCurrency !== effectiveCurrency,
                 marginBps:
-                    effectiveCurrency === 'PLN' || !rates
+                    effectiveCurrency === 'PLN'
                         ? 0
-                        : rates.settings[effectiveCurrency].marginBps,
+                        : (rates?.settings[effectiveCurrency]?.marginBps ?? 0),
             },
         });
     } catch (error) {

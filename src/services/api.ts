@@ -89,6 +89,7 @@ interface PricingDoctor {
     specialization?: string | null;
     image_url?: string | null;
     override_count?: number;
+    procedure_count?: number;
 }
 
 interface CurrencyPreferenceSnapshot {

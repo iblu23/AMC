@@ -992,6 +992,58 @@ export const priceAuditLog = pgTable(
     })
 );
 
+export const priceCatalogEntries = pgTable(
+    'price_catalog_entries',
+    {
+        id: serial('id').primaryKey(),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        price: decimal('price', { precision: 10, scale: 2 }),
+        priceText: text('price_text'),
+        pricingConfig: json('pricing_config'),
+        isActive: integer('is_active').default(1).notNull(),
+        isArchived: integer('is_archived').default(0).notNull(),
+        displayOrder: integer('display_order').default(0).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        uniqueProcedureIdx: uniqueIndex('price_catalog_entries_procedure_unique_idx').on(
+            table.procedureId
+        ),
+        activeIdx: index('price_catalog_entries_active_idx').on(table.isActive),
+        archivedIdx: index('price_catalog_entries_archived_idx').on(table.isArchived),
+        orderIdx: index('price_catalog_entries_display_order_idx').on(table.displayOrder),
+    })
+);
+
+export const priceCatalogDoctorOverrides = pgTable(
+    'price_catalog_doctor_overrides',
+    {
+        id: serial('id').primaryKey(),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        staffId: integer('staff_id')
+            .references(() => staff.id, { onDelete: 'cascade' })
+            .notNull(),
+        price: decimal('price', { precision: 10, scale: 2 }).notNull(),
+        priceText: text('price_text'),
+        pricingConfig: json('pricing_config'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        uniqueDoctorProcedureIdx: uniqueIndex('price_catalog_doctor_overrides_unique_idx').on(
+            table.staffId,
+            table.procedureId
+        ),
+        procedureIdx: index('price_catalog_doctor_overrides_procedure_idx').on(table.procedureId),
+        staffIdx: index('price_catalog_doctor_overrides_staff_idx').on(table.staffId),
+    })
+);
+
 export const doctorProcedurePrices = pgTable(
     'doctor_procedure_prices',
     {

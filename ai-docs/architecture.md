@@ -36,7 +36,9 @@ The platform now supports dynamic location-procedure intersection pages for enha
     - `ai_content_queue` - AI generation job queue
     - `indexation_status` - Google index monitoring
     - `duplicate_content_groups` - Duplicate detection
-    - `doctor_procedure_prices` - Doctor-specific procedure pricing overrides linked to `staff`
+    - `price_catalog_entries` - Dedicated default pricing records for the admin/editor and public price list
+    - `price_catalog_doctor_overrides` - Doctor-specific pricing overrides for the dedicated price catalog
+    - `doctor_procedure_prices` - Legacy mirrored override table kept in sync for backward compatibility
 
 2. **API Layer** (`src/app/api/`)
     - `/api/locations/*` - Location CRUD operations
