@@ -95,6 +95,45 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
         translationRef.current = t;
     }, [t]);
 
+    const loadPricing = useCallback(
+        async (currency: DisplayCurrency, staffId?: number | null) => {
+            if (!selectedSlug) {
+                setPricingData(null);
+                setPricingSelections({});
+                return;
+            }
+
+            setPricingLoading(true);
+            setPricingError(null);
+
+            try {
+                const response = await adminApi.getProcedurePricing(selectedSlug, {
+                    lang: resolvedLang,
+                    currency,
+                    staffId: staffId ?? undefined,
+                });
+                if (!response.data) {
+                    setPricingData(null);
+                    return;
+                }
+
+                setPricingData(response.data);
+                syncSelectionsFromPricing(response.data);
+            } catch (error) {
+                setPricingError(
+                    error instanceof Error
+                        ? error.message
+                        : translationRef.current('procedureModal.pricingLoadError', {
+                              defaultValue: 'Failed to load procedure pricing.',
+                          })
+                );
+            } finally {
+                setPricingLoading(false);
+            }
+        },
+        [resolvedLang, selectedSlug, syncSelectionsFromPricing]
+    );
+
     useEffect(() => {
         setMounted(true);
     }, []);
@@ -134,8 +173,6 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
     }, []);
 
     useEffect(() => {
-        let cancelled = false;
-
         if (!selectedSlug) {
             setPricingData(null);
             setPricingSelections({});
@@ -144,70 +181,20 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
             return;
         }
 
-        // Validate doctor selection against available staff
-        let effectiveDoctorId = selectedDoctorId;
         if (availableDoctors.length === 0) {
-            effectiveDoctorId = null;
-        } else if (
-            selectedDoctorId &&
-            !availableDoctors.some((doctor) => doctor.id === selectedDoctorId)
-        ) {
-            effectiveDoctorId = null;
-        }
+            setSelectedDoctorId(null);
+        } else {
+            const hasSelectedDoctor = selectedDoctorId
+                ? availableDoctors.some((doctor) => doctor.id === selectedDoctorId)
+                : false;
 
-        // If doctor needs resetting, update state and skip fetch;
-        // the effect will re-run with the corrected doctorId.
-        if (effectiveDoctorId !== selectedDoctorId) {
-            setSelectedDoctorId(effectiveDoctorId);
-            return () => {
-                cancelled = true;
-            };
-        }
-
-        (async () => {
-            setPricingLoading(true);
-            setPricingError(null);
-
-            try {
-                const response = await adminApi.getProcedurePricing(selectedSlug, {
-                    lang: resolvedLang,
-                    currency: selectedCurrency,
-                    staffId: effectiveDoctorId ?? undefined,
-                });
-                if (cancelled) return;
-                if (!response.data) {
-                    setPricingData(null);
-                    return;
-                }
-
-                setPricingData(response.data);
-                syncSelectionsFromPricing(response.data);
-            } catch (error) {
-                if (cancelled) return;
-                setPricingError(
-                    error instanceof Error
-                        ? error.message
-                        : translationRef.current('procedureModal.pricingLoadError', {
-                              defaultValue: 'Failed to load procedure pricing.',
-                          })
-                );
-            } finally {
-                if (!cancelled) setPricingLoading(false);
+            if (!hasSelectedDoctor) {
+                setSelectedDoctorId(null);
             }
-        })();
+        }
 
-        return () => {
-            cancelled = true;
-        };
-    }, [
-        assignedStaffSignature,
-        availableDoctors,
-        resolvedLang,
-        selectedCurrency,
-        selectedDoctorId,
-        selectedSlug,
-        syncSelectionsFromPricing,
-    ]);
+        void loadPricing(selectedCurrency, selectedDoctorId);
+    }, [assignedStaffSignature, loadPricing, selectedCurrency, selectedDoctorId, selectedSlug]);
 
     useEffect(() => {
         if (!selectedItem?.slug || pricingData == null) {
