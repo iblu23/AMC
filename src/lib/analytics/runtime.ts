@@ -8,6 +8,8 @@ type PosthogInstance = {
     capture: (event: string, properties?: Record<string, unknown>) => void;
 };
 
+let posthogInitPromise: Promise<PosthogInstance | null> | null = null;
+
 declare global {
     interface Window {
         hj?: (...args: unknown[]) => void;
@@ -68,15 +70,28 @@ export async function initPosthog(
     posthogKey: string,
     posthogHost?: string
 ): Promise<PosthogInstance | null> {
+    if (posthogInitPromise) {
+        return posthogInitPromise;
+    }
+
+    posthogInitPromise = (async () => {
+        try {
+            const posthogModule = await import('posthog-js');
+            const posthog = posthogModule.default as unknown as PosthogInstance;
+            posthog.init(posthogKey, {
+                api_host: posthogHost || 'https://eu.i.posthog.com',
+                capture_pageview: false,
+            });
+            return posthog;
+        } catch {
+            return null;
+        }
+    })();
+
     try {
-        const posthogModule = await import('posthog-js');
-        const posthog = posthogModule.default as unknown as PosthogInstance;
-        posthog.init(posthogKey, {
-            api_host: posthogHost || 'https://eu.i.posthog.com',
-            capture_pageview: false,
-        });
-        return posthog;
+        return await posthogInitPromise;
     } catch {
+        posthogInitPromise = null;
         return null;
     }
 }

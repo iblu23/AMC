@@ -2348,8 +2348,15 @@ class AdminApiService {
         if (params?.pricingDate) searchParams.append('pricingDate', params.pricingDate);
         if (params?.staffId) searchParams.append('staffId', String(params.staffId));
         const query = searchParams.toString();
-        return this.request<ProcedurePricingResponse>(
-            `/procedures/${slugOrId}/pricing${query ? `?${query}` : ''}`
+        const endpoint = `/procedures/${slugOrId}/pricing${query ? `?${query}` : ''}`;
+        return this.requestWithSWRCache<ProcedurePricingResponse>(
+            `procedure-pricing:${slugOrId}:${query}`,
+            endpoint,
+            {},
+            {
+                ttlMs: 15_000,
+                swrMs: 30_000,
+            }
         );
     }
 

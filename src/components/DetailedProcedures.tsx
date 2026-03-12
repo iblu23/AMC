@@ -234,6 +234,24 @@ const DetailedProcedures = memo(
             return Array.from(categoryMap.values());
         };
 
+        const knownProcedureSlugs = useMemo(() => {
+            const slugs = new Set<string>();
+
+            categories.forEach((category) => {
+                category.items?.forEach((item) => {
+                    if (item.key) slugs.add(item.key);
+                });
+
+                category.subcategories?.forEach((subcategory) => {
+                    subcategory.items.forEach((item) => {
+                        if (item.key) slugs.add(item.key);
+                    });
+                });
+            });
+
+            return slugs;
+        }, [categories]);
+
         const openProcedureBySlug = useCallback(
             async (
                 procedureSlug: string,
@@ -335,7 +353,7 @@ const DetailedProcedures = memo(
                 extractProcedureSlugFromPath(
                     typeof window !== 'undefined' ? window.location.pathname : pathname
                 ),
-            [pathname, selectedProcedure]
+            [pathname]
         );
 
         useEffect(() => {
@@ -343,6 +361,14 @@ const DetailedProcedures = memo(
                 if (selectedProcedure) {
                     setSelectedProcedure(null);
                 }
+                return;
+            }
+
+            if (!loading && !knownProcedureSlugs.has(routeProcedureSlug)) {
+                if (selectedProcedure) {
+                    setSelectedProcedure(null);
+                }
+                updateBrowserPath(buildProceduresBasePath(pathname, currentLang), true);
                 return;
             }
 
@@ -355,7 +381,17 @@ const DetailedProcedures = memo(
             }
 
             void openProcedureBySlug(routeProcedureSlug);
-        }, [openProcedureBySlug, routeProcedureSlug, selectedProcedure, setSelectedProcedure]);
+        }, [
+            currentLang,
+            knownProcedureSlugs,
+            loading,
+            openProcedureBySlug,
+            pathname,
+            routeProcedureSlug,
+            selectedProcedure,
+            setSelectedProcedure,
+            updateBrowserPath,
+        ]);
 
         useEffect(() => {
             if (initialSlugHandledRef.current || !initialProcedureSlug) {
