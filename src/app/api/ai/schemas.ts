@@ -130,6 +130,11 @@ export const FORM_SCHEMAS: Record<string, FormSchema> = {
             name: { type: 'string', description: 'Price list entry name' },
             category: { type: 'string', description: 'Price list category' },
             subcategory: { type: 'string', description: 'Price list subcategory' },
+            subcategory_candidates: {
+                type: 'string',
+                description:
+                    'Comma-separated subcategory suggestions based on the input, e.g. Twarz, Konsultacje, Rekonstrukcja',
+            },
             description: { type: 'string', description: 'Price list row description' },
             duration_minutes: { type: 'number', description: 'Estimated duration in minutes' },
             price: { type: 'number', description: 'Base price in PLN' },
@@ -137,15 +142,23 @@ export const FORM_SCHEMAS: Record<string, FormSchema> = {
                 type: 'string',
                 description: 'Display price text, e.g. od 3900 zł lub 39.000 zł + klej tkankowy',
             },
+            section_blueprint_json: {
+                type: 'string',
+                description:
+                    'JSON array describing detailed pricing sections and items. Example: [{"name":"Znieczulenie","selectionMode":"single","components":[{"name":"Ogólne","amountPln":1200,"type":"anesthesia"}]}]',
+            },
         },
         example: {
             name: 'Konsultacja premium',
             category: 'Konsultacje',
             subcategory: 'Chirurgia plastyczna',
+            subcategory_candidates: 'Konsultacje, Chirurgia plastyczna, Twarz',
             description: 'Indywidualna konsultacja specjalistyczna z planem leczenia.',
             duration_minutes: 45,
             price: 450,
             price_text: '450 zł',
+            section_blueprint_json:
+                '[{"name":"Opcje dodatkowe","selectionMode":"multiple","components":[{"name":"Klej tkankowy","amountPln":600,"type":"addon"}]},{"name":"Znieczulenie","selectionMode":"single","components":[{"name":"Znieczulenie ogólne","amountPln":1500,"type":"anesthesia"}]}]',
         },
     },
     patient_content: {

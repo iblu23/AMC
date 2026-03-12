@@ -22,31 +22,49 @@ export default function AIFormFillButton({
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [mode, setMode] = useState<'single' | 'multilingual'>('single');
+    const [priceSectionHints, setPriceSectionHints] = useState('');
+    const [priceGenerateDetailedSections, setPriceGenerateDetailedSections] = useState(true);
     const isProcedureForm = formType === 'procedure';
     const isPriceManagementForm = formType === 'price_management';
     const isAutoFillMode = typeof autoFillText === 'string';
 
+    const buildAIPayload = (rawPayload: string): string => {
+        if (!isPriceManagementForm) {
+            return rawPayload;
+        }
+
+        const sectionHints = priceSectionHints.trim() || 'auto';
+        const detailedSectionsFlag = priceGenerateDetailedSections ? 'yes' : 'no';
+
+        return `${rawPayload.trim()}\n\n[PRICE_MANAGEMENT_AI_SETTINGS]\nGENERATE_DETAILED_SECTIONS: ${detailedSectionsFlag}\nSECTION_HINTS: ${sectionHints}\nRETURN_FIELD: section_blueprint_json as valid JSON array string\nRETURN_FIELD: subcategory_candidates as comma-separated list`;
+    };
+
     const handleFill = async (sourceText?: string) => {
         const payload = sourceText ?? text;
-        if (!payload.trim()) return;
+        const aiPayload = buildAIPayload(payload);
+        if (!aiPayload.trim()) return;
 
         setLoading(true);
         setError(null);
 
         try {
             if (mode === 'multilingual' && onFillMultilingual) {
-                const response = await adminApi.fillFormMultilingual(formType, payload.trim());
+                const response = await adminApi.fillFormMultilingual(formType, aiPayload.trim());
                 if (response.data) {
                     onFillMultilingual(response.data);
                     setShowModal(false);
                     setText('');
+                    setPriceSectionHints('');
+                    setPriceGenerateDetailedSections(true);
                 }
             } else {
-                const response = await adminApi.fillFormWithAI(formType, payload.trim());
+                const response = await adminApi.fillFormWithAI(formType, aiPayload.trim());
                 if (response.data) {
                     onFill(response.data);
                     setShowModal(false);
                     setText('');
+                    setPriceSectionHints('');
+                    setPriceGenerateDetailedSections(true);
                 }
             }
         } catch (err) {
@@ -69,7 +87,7 @@ export default function AIFormFillButton({
         service:
             'Opisz usługę, np.:\n\nKonsultacja chirurgiczna — indywidualna konsultacja z chirurgiem plastycznym. Czas trwania 30 minut. Cena do ustalenia indywidualnie. Kategoria: Konsultacje.',
         price_management:
-            'Opisz pozycję cennika, np.:\n\nPlastyka powiek górnych premium. Kategoria: Chirurgia Plastyczna, podkategoria: Twarz. Czas trwania 90 minut. Cena bazowa 12000 PLN. Cena wyświetlana: od 12 000 zł.',
+            'Opisz pozycję cennika, np.:\n\nPlastyka powiek górnych premium. Kategoria: Chirurgia Plastyczna, podkategoria: Twarz. Czas trwania 90 minut. Cena bazowa 12000 PLN. Cena wyświetlana: od 12 000 zł. Dodaj sekcje szczegółowe: Znieczulenie, Pobyt, Opcje dodatkowe.',
         patient_content:
             'Opisz treść dla pacjenta, np.:\n\nPrzygotowanie do zabiegu rinoplastyki — pacjent powinien odstawić leki przeciwkrzepliwe 7 dni przed zabiegiem, wykonać badania krwi, przyjść na czczo w dniu zabiegu. Kategoria: przygotowanie do wizyty.',
     };
@@ -167,16 +185,55 @@ export default function AIFormFillButton({
                                     </p>
                                 </div>
                             ) : (
-                                <textarea
-                                    value={text}
-                                    onChange={(e) => setText(e.target.value)}
-                                    placeholder={
-                                        placeholders[formType] || 'Wklej tekst do analizy...'
-                                    }
-                                    rows={16}
-                                    className="w-full px-4 py-3 text-sm border border-[#DDE2E8] rounded-xl focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
-                                    autoFocus
-                                />
+                                <div className="space-y-3">
+                                    <textarea
+                                        value={text}
+                                        onChange={(e) => setText(e.target.value)}
+                                        placeholder={
+                                            placeholders[formType] || 'Wklej tekst do analizy...'
+                                        }
+                                        rows={16}
+                                        className="w-full px-4 py-3 text-sm border border-[#DDE2E8] rounded-xl focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
+                                        autoFocus
+                                    />
+
+                                    {isPriceManagementForm && (
+                                        <>
+                                            <label className="inline-flex items-center gap-2 rounded-lg bg-[#F7F9FB] px-3 py-2 text-sm text-[#5A6A7E]">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={priceGenerateDetailedSections}
+                                                    onChange={(e) =>
+                                                        setPriceGenerateDetailedSections(
+                                                            e.target.checked
+                                                        )
+                                                    }
+                                                    className="w-4 h-4 rounded text-[#1D5394]"
+                                                />
+                                                Generuj pełne sekcje szczegółowe cennika
+                                            </label>
+
+                                            <div>
+                                                <label className="block text-sm font-medium text-[#1A2332] mb-1">
+                                                    Wskazówki sekcji/subkategorii (opcjonalnie)
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={priceSectionHints}
+                                                    onChange={(e) =>
+                                                        setPriceSectionHints(e.target.value)
+                                                    }
+                                                    placeholder="np. Twarz, Znieczulenie, Pobyt, Procedury uzupełniające"
+                                                    className="w-full px-3 py-2 text-sm border border-[#DDE2E8] rounded-xl focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                                />
+                                                <p className="text-xs text-[#5A6A7E] mt-1">
+                                                    AI uzupełni pola główne oraz wygeneruje sekcje i
+                                                    pozycje w edytorze szczegółowym.
+                                                </p>
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
                             )}
 
                             {error && (
@@ -212,7 +269,9 @@ export default function AIFormFillButton({
                                           ? 'Wypełnij w 3 językach'
                                           : isProcedureForm
                                             ? 'Generuj treść zabiegu'
-                                            : 'Wypełnij formularz'}
+                                            : isPriceManagementForm
+                                              ? 'Generuj kompletny cennik'
+                                              : 'Wypełnij formularz'}
                                 </button>
                             </div>
                         </div>

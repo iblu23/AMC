@@ -9,6 +9,9 @@ import {
     type PriceAuditLogEntry,
     type ExchangeRatesSnapshot,
     type ExchangeRateSettingsSnapshot,
+    type ProcedurePriceComponent,
+    type ProcedurePriceGroup,
+    type ProcedurePricingConfig,
     type Procedure,
 } from '../../services/adminApi';
 import { formatCurrencyValue } from '../../lib/currency';
@@ -54,6 +57,180 @@ const TAB_LABELS: Record<PriceTab, string> = {
     'doctor-overrides': 'Cennik lekarzy',
     audit: 'Historia zmian',
     'exchange-rates': 'Kursy walut',
+};
+
+type AiSectionComponent = {
+    name: string;
+    amountPln: number;
+    type: ProcedurePriceComponent['type'];
+    chargeType: ProcedurePriceComponent['chargeType'];
+    recurrence: ProcedurePriceComponent['recurrence'];
+};
+
+type AiSectionGroup = {
+    name: string;
+    selectionMode: ProcedurePriceGroup['selectionMode'];
+    components: AiSectionComponent[];
+};
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+    typeof value === 'object' && value !== null;
+
+const buildAiPricingId = (prefix: string): string =>
+    `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+const normalizeComponentType = (value: unknown): ProcedurePriceComponent['type'] => {
+    if (typeof value !== 'string') return 'custom';
+    if (value === 'base') return 'base';
+    if (value === 'addon') return 'addon';
+    if (value === 'anesthesia') return 'anesthesia';
+    if (value === 'accommodation') return 'accommodation';
+    if (value === 'supplementary') return 'supplementary';
+    return 'custom';
+};
+
+const normalizeChargeType = (value: unknown): ProcedurePriceComponent['chargeType'] => {
+    if (value === 'included') return 'included';
+    return 'additional';
+};
+
+const normalizeRecurrence = (value: unknown): ProcedurePriceComponent['recurrence'] => {
+    if (value === 'per_day') return 'per_day';
+    if (value === 'per_unit') return 'per_unit';
+    return 'one_time';
+};
+
+const normalizeSelectionMode = (value: unknown): ProcedurePriceGroup['selectionMode'] => {
+    if (value === 'single') return 'single';
+    return 'multiple';
+};
+
+const parseCsvSuggestions = (value: unknown): string[] => {
+    if (typeof value !== 'string') return [];
+    return value
+        .split(',')
+        .map((part) => part.trim())
+        .filter((part) => part.length > 0);
+};
+
+const parseAiSectionBlueprint = (value: unknown): AiSectionGroup[] => {
+    if (typeof value !== 'string' || value.trim().length === 0) {
+        return [];
+    }
+
+    try {
+        const parsed = JSON.parse(value) as unknown;
+        if (!Array.isArray(parsed)) {
+            return [];
+        }
+
+        return parsed
+            .map((section): AiSectionGroup | null => {
+                if (!isObject(section)) return null;
+
+                const sectionName =
+                    typeof section.name === 'string'
+                        ? section.name.trim()
+                        : String(section.name || '').trim();
+                if (!sectionName) return null;
+
+                const componentsRaw = Array.isArray(section.components) ? section.components : [];
+                const components = componentsRaw
+                    .map((component): AiSectionComponent | null => {
+                        if (!isObject(component)) return null;
+
+                        const componentName =
+                            typeof component.name === 'string'
+                                ? component.name.trim()
+                                : String(component.name || '').trim();
+                        if (!componentName) return null;
+
+                        const amount =
+                            typeof component.amountPln === 'number'
+                                ? component.amountPln
+                                : Number.parseFloat(String(component.amountPln || '')) || 0;
+
+                        return {
+                            name: componentName,
+                            amountPln: Number.isFinite(amount) ? Math.max(0, amount) : 0,
+                            type: normalizeComponentType(component.type),
+                            chargeType: normalizeChargeType(component.chargeType),
+                            recurrence: normalizeRecurrence(component.recurrence),
+                        };
+                    })
+                    .filter((component): component is AiSectionComponent => component !== null);
+
+                return {
+                    name: sectionName,
+                    selectionMode: normalizeSelectionMode(section.selectionMode),
+                    components:
+                        components.length > 0
+                            ? components
+                            : [
+                                  {
+                                      name: sectionName,
+                                      amountPln: 0,
+                                      type: 'custom',
+                                      chargeType: 'additional',
+                                      recurrence: 'one_time',
+                                  },
+                              ],
+                };
+            })
+            .filter((section): section is AiSectionGroup => section !== null);
+    } catch {
+        return [];
+    }
+};
+
+const buildPricingConfigFromAiSections = (
+    currentConfig: ProcedurePricingConfig,
+    sections: AiSectionGroup[],
+    basePrice: number,
+    priceText: string
+): ProcedurePricingConfig => {
+    const syncedConfig = syncBasePricingConfig(currentConfig, basePrice, priceText);
+    if (sections.length === 0) {
+        return syncedConfig;
+    }
+
+    const baseGroup = syncedConfig.groups[0];
+    const aiGroups: ProcedurePriceGroup[] = sections.map((section, sectionIndex) => {
+        const groupId = buildAiPricingId('ai-group');
+
+        return {
+            id: groupId,
+            key: `ai-price-group-${groupId}`,
+            label: { pl: section.name, en: section.name, de: section.name },
+            selectionMode: section.selectionMode,
+            isCollapsible: true,
+            sortOrder: sectionIndex + 1,
+            components: section.components.map((component, componentIndex) => {
+                const componentId = buildAiPricingId('ai-component');
+                return {
+                    id: componentId,
+                    key: componentId,
+                    type: component.type,
+                    label: {
+                        pl: component.name,
+                        en: component.name,
+                        de: component.name,
+                    },
+                    amountPln: component.amountPln,
+                    chargeType: component.chargeType,
+                    recurrence: component.recurrence,
+                    defaultSelected: false,
+                    required: false,
+                    sortOrder: componentIndex,
+                };
+            }),
+        };
+    });
+
+    return {
+        ...syncedConfig,
+        groups: baseGroup ? [baseGroup, ...aiGroups] : aiGroups,
+    };
 };
 
 // ─── Component ─────────────
@@ -279,6 +456,8 @@ export default function PriceManagerUnified() {
     const handleAiFillCreateForm = (data: Record<string, string | number>) => {
         const aiPriceTextRaw = typeof data.price_text === 'string' ? data.price_text.trim() : '';
         const shouldSyncWithRates = aiPriceTextRaw.length === 0;
+        const sectionBlueprint = parseAiSectionBlueprint(data.section_blueprint_json);
+        const subcategorySuggestions = parseCsvSuggestions(data.subcategory_candidates);
         setSyncPriceTextWithRates(shouldSyncWithRates);
 
         setCreateForm((prev) => {
@@ -312,7 +491,7 @@ export default function PriceManagerUnified() {
                 subcategory:
                     typeof data.subcategory === 'string' && data.subcategory.trim().length > 0
                         ? data.subcategory
-                        : prev.subcategory,
+                        : subcategorySuggestions[0] || prev.subcategory,
                 description:
                     typeof data.description === 'string' && data.description.trim().length > 0
                         ? data.description
@@ -320,8 +499,9 @@ export default function PriceManagerUnified() {
                 duration_minutes: nextDuration,
                 price: nextPrice,
                 price_text: nextPriceText,
-                pricing_config: syncBasePricingConfig(
+                pricing_config: buildPricingConfigFromAiSections(
                     prev.pricing_config,
+                    sectionBlueprint,
                     nextPrice,
                     nextPriceText
                 ),
@@ -332,6 +512,7 @@ export default function PriceManagerUnified() {
     const handleAiFillEditForm = (data: Record<string, string | number>) => {
         const aiPriceTextRaw = typeof data.price_text === 'string' ? data.price_text.trim() : '';
         const shouldSyncWithRates = aiPriceTextRaw.length === 0;
+        const sectionBlueprint = parseAiSectionBlueprint(data.section_blueprint_json);
         setSyncPriceTextWithRates(shouldSyncWithRates);
 
         setEditForm((prev) => {
@@ -348,8 +529,9 @@ export default function PriceManagerUnified() {
                 ...prev,
                 price: nextPrice,
                 price_text: nextPriceText,
-                pricing_config: syncBasePricingConfig(
+                pricing_config: buildPricingConfigFromAiSections(
                     prev.pricing_config,
+                    sectionBlueprint,
                     nextPrice,
                     nextPriceText
                 ),
