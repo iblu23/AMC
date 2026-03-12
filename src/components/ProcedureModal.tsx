@@ -69,6 +69,8 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
     const closeButtonRef = useRef<HTMLButtonElement>(null);
     const previousFocusRef = useRef<Element | null>(null);
     const skipPricingRecalcRef = useRef(false);
+    const pricingLoadRequestRef = useRef(0);
+    const pricingRecalcRequestRef = useRef(0);
     const translationRef = useRef(t);
     const resolvedLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0] as
         | 'pl'
@@ -97,6 +99,8 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
 
     const loadPricing = useCallback(
         async (currency: DisplayCurrency, staffId?: number | null) => {
+            const requestId = ++pricingLoadRequestRef.current;
+
             if (!selectedSlug) {
                 setPricingData(null);
                 setPricingSelections({});
@@ -112,6 +116,9 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                     currency,
                     staffId: staffId ?? undefined,
                 });
+                if (requestId !== pricingLoadRequestRef.current) {
+                    return;
+                }
                 if (!response.data) {
                     setPricingData(null);
                     return;
@@ -120,6 +127,9 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                 setPricingData(response.data);
                 syncSelectionsFromPricing(response.data);
             } catch (error) {
+                if (requestId !== pricingLoadRequestRef.current) {
+                    return;
+                }
                 setPricingError(
                     error instanceof Error
                         ? error.message
@@ -128,7 +138,9 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                           })
                 );
             } finally {
-                setPricingLoading(false);
+                if (requestId === pricingLoadRequestRef.current) {
+                    setPricingLoading(false);
+                }
             }
         },
         [resolvedLang, selectedSlug, syncSelectionsFromPricing]
@@ -173,6 +185,9 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
     }, []);
 
     useEffect(() => {
+        pricingLoadRequestRef.current += 1;
+        pricingRecalcRequestRef.current += 1;
+
         if (!selectedSlug) {
             setPricingData(null);
             setPricingSelections({});
@@ -181,19 +196,16 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
             return;
         }
 
-        if (availableDoctors.length === 0) {
-            setSelectedDoctorId(null);
-        } else {
-            const hasSelectedDoctor = selectedDoctorId
-                ? availableDoctors.some((doctor) => doctor.id === selectedDoctorId)
-                : false;
+        const nextDoctorId =
+            selectedDoctorId && availableDoctors.some((doctor) => doctor.id === selectedDoctorId)
+                ? selectedDoctorId
+                : null;
 
-            if (!hasSelectedDoctor) {
-                setSelectedDoctorId(null);
-            }
+        if (nextDoctorId !== selectedDoctorId) {
+            setSelectedDoctorId(nextDoctorId);
         }
 
-        void loadPricing(selectedCurrency, selectedDoctorId);
+        void loadPricing(selectedCurrency, nextDoctorId);
     }, [assignedStaffSignature, loadPricing, selectedCurrency, selectedDoctorId, selectedSlug]);
 
     useEffect(() => {
@@ -209,6 +221,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
         let cancelled = false;
 
         const recalculate = async () => {
+            const requestId = ++pricingRecalcRequestRef.current;
             setPricingLoading(true);
             try {
                 const response = await adminApi.calculateProcedurePricing(
@@ -220,11 +233,11 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                         selections: pricingSelections,
                     }
                 );
-                if (!cancelled && response.data) {
+                if (!cancelled && requestId === pricingRecalcRequestRef.current && response.data) {
                     setPricingData(response.data);
                 }
             } catch (error) {
-                if (!cancelled) {
+                if (!cancelled && requestId === pricingRecalcRequestRef.current) {
                     setPricingError(
                         error instanceof Error
                             ? error.message
@@ -234,7 +247,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                     );
                 }
             } finally {
-                if (!cancelled) {
+                if (!cancelled && requestId === pricingRecalcRequestRef.current) {
                     setPricingLoading(false);
                 }
             }
