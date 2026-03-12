@@ -1471,6 +1471,16 @@ class AdminApiService {
         }
 
         if (!response.ok) {
+            if (response.status === 429 && allowRetry) {
+                const retryAfterSec = parseInt(response.headers.get('Retry-After') || '2', 10);
+                const delayMs = Math.min(
+                    (Number.isFinite(retryAfterSec) ? retryAfterSec : 2) * 1000,
+                    5000
+                );
+                await new Promise((resolve) => setTimeout(resolve, delayMs));
+                return this.request<T>(endpoint, options, false);
+            }
+
             if (response.status === 401) {
                 const canRefresh =
                     allowRetry &&
