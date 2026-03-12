@@ -32,7 +32,7 @@ const Footer = memo(({ year }: FooterProps) => {
                     {/* Brand */}
                     <div className="space-y-6">
                         <TransitionLink to="/" className="flex items-center">
-                            <SharedElement layoutId="brand-mark">
+                            <SharedElement layoutId="brand-mark-footer">
                                 <Image
                                     src="/Kwiatek.png"
                                     alt="Art Medical Center"

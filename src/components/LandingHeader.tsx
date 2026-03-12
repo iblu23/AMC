@@ -320,7 +320,7 @@ const LandingHeader = memo(() => {
                             </div>
 
                             <TransitionLink to="/" className="flex items-center group">
-                                <SharedElement layoutId="brand-mark">
+                                <SharedElement layoutId="brand-mark-header">
                                     <motion.span
                                         className={`relative block transition-all duration-700 ${scrolled ? 'h-9 sm:h-10 w-[150px] sm:w-[168px]' : 'h-11 sm:h-14 w-[184px] sm:w-[224px]'}`}
                                         whileHover={{ scale: 1.03 }}

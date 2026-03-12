@@ -281,8 +281,8 @@ const nextConfig: NextConfig = {
     async rewrites() {
         return [
             {
-                source: '/third-party/gtag/js',
-                destination: 'https://www.googletagmanager.com/gtag/js',
+                source: '/third-party/gtag/js/:path*',
+                destination: 'https://www.googletagmanager.com/gtag/js/:path*',
             },
             {
                 source: '/third-party/posthog/:path*',
