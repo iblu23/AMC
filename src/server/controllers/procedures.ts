@@ -271,6 +271,11 @@ async function buildProcedurePricingResponse(input: {
             })),
             totals: {
                 ...calculation.totals,
+                subtotal: formatCurrencyValue(
+                    convertPriceValue(calculation.totals.subtotalPln, effectiveCurrency, rates) ??
+                        calculation.totals.subtotalPln,
+                    effectiveCurrency
+                ),
                 included: formatCurrencyValue(
                     convertPriceValue(calculation.totals.includedPln, effectiveCurrency, rates) ??
                         calculation.totals.includedPln,
@@ -281,6 +286,34 @@ async function buildProcedurePricingResponse(input: {
                         calculation.totals.additionalPln,
                     effectiveCurrency
                 ),
+                discounts: formatCurrencyValue(
+                    convertPriceValue(calculation.totals.discountsPln, effectiveCurrency, rates) ??
+                        calculation.totals.discountsPln,
+                    effectiveCurrency
+                ),
+                dynamicAdjustments: formatCurrencyValue(
+                    convertPriceValue(
+                        calculation.totals.dynamicAdjustmentsPln,
+                        effectiveCurrency,
+                        rates
+                    ) ?? calculation.totals.dynamicAdjustmentsPln,
+                    effectiveCurrency
+                ),
+                tax: formatCurrencyValue(
+                    convertPriceValue(calculation.totals.taxAmountPln, effectiveCurrency, rates) ??
+                        calculation.totals.taxAmountPln,
+                    effectiveCurrency
+                ),
+                netTotal: formatCurrencyValue(
+                    convertPriceValue(calculation.totals.netTotalPln, effectiveCurrency, rates) ??
+                        calculation.totals.netTotalPln,
+                    effectiveCurrency
+                ),
+                grossTotal: formatCurrencyValue(
+                    convertPriceValue(calculation.totals.grossTotalPln, effectiveCurrency, rates) ??
+                        calculation.totals.grossTotalPln,
+                    effectiveCurrency
+                ),
                 recurring: formatCurrencyValue(
                     convertPriceValue(calculation.totals.recurringPln, effectiveCurrency, rates) ??
                         calculation.totals.recurringPln,
@@ -289,6 +322,11 @@ async function buildProcedurePricingResponse(input: {
                 grandTotal: formatCurrencyValue(
                     convertPriceValue(calculation.totals.grandTotalPln, effectiveCurrency, rates) ??
                         calculation.totals.grandTotalPln,
+                    effectiveCurrency
+                ),
+                costTotal: formatCurrencyValue(
+                    convertPriceValue(calculation.totals.costTotalPln, effectiveCurrency, rates) ??
+                        calculation.totals.costTotalPln,
                     effectiveCurrency
                 ),
                 currency: effectiveCurrency,

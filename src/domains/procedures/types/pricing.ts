@@ -32,6 +32,57 @@ export interface ProcedurePricingValidity {
     validUntil?: string | null;
 }
 
+export interface ProcedurePricingTier {
+    id: string;
+    minQuantity: number;
+    maxQuantity?: number;
+    unitAmountPln: number;
+}
+
+export interface ProcedurePricingPromotion {
+    id: string;
+    label: ProcedurePricingLocalizedText;
+    discountType: 'percentage' | 'fixed';
+    value: number;
+    appliesTo?: 'grand_total' | 'included' | 'additional';
+    stackable?: boolean;
+    validity?: ProcedurePricingValidity;
+}
+
+export interface ProcedurePricingDynamicRule {
+    id: string;
+    label?: ProcedurePricingLocalizedText;
+    ruleType: 'weekday' | 'weekend' | 'date_range' | 'quantity_threshold';
+    adjustmentType: 'percentage' | 'fixed';
+    value: number;
+    applyOn?: 'grand_total' | 'additional';
+    validity?: ProcedurePricingValidity;
+    conditions?: {
+        weekdays?: number[];
+        minQuantity?: number;
+    };
+}
+
+export interface ProcedurePricingTaxConfig {
+    enabled: boolean;
+    rate: number;
+    mode: 'exclusive' | 'inclusive';
+    label?: string;
+}
+
+export interface ProcedurePricingCostConfig {
+    baseCostPln?: number;
+    overheadCostPln?: number;
+    targetMarginPercent?: number;
+}
+
+export interface ProcedurePricingAdvancedConfig {
+    promotions?: ProcedurePricingPromotion[];
+    dynamicRules?: ProcedurePricingDynamicRule[];
+    tax?: ProcedurePricingTaxConfig;
+    cost?: ProcedurePricingCostConfig;
+}
+
 export interface ProcedurePriceComponent {
     id: string;
     key: string;
@@ -45,6 +96,7 @@ export interface ProcedurePriceComponent {
     defaultSelected?: boolean;
     required?: boolean;
     quantity?: ProcedurePricingQuantityConfig | null;
+    tiers?: ProcedurePricingTier[];
     validity?: ProcedurePricingValidity;
     sortOrder?: number;
     metadata?: Record<string, unknown>;
@@ -70,6 +122,7 @@ export interface ProcedurePricingConfig {
     validity?: ProcedurePricingValidity;
     notes?: ProcedurePricingLocalizedText;
     groups: ProcedurePriceGroup[];
+    advanced?: ProcedurePricingAdvancedConfig;
     metadata?: Record<string, unknown>;
 }
 
@@ -102,10 +155,19 @@ export interface ProcedurePricingLineItem {
 }
 
 export interface ProcedurePricingCalculationTotals {
+    subtotalPln: number;
     includedPln: number;
     additionalPln: number;
     recurringPln: number;
+    discountsPln: number;
+    dynamicAdjustmentsPln: number;
+    taxAmountPln: number;
+    netTotalPln: number;
+    grossTotalPln: number;
     grandTotalPln: number;
+    costTotalPln: number;
+    marginAmountPln: number;
+    marginPercent: number | null;
 }
 
 export interface ProcedurePricingCalculationSummary {
@@ -113,8 +175,14 @@ export interface ProcedurePricingCalculationSummary {
     totalDefaultPln: number;
     includedPln: number;
     additionalPln: number;
+    discountsPln?: number;
+    taxAmountPln?: number;
+    netTotalPln?: number;
+    grossTotalPln?: number;
+    marginPercent?: number | null;
     hasAdditionalOptions: boolean;
     hasRecurringCharges: boolean;
+    hasPromotions?: boolean;
     validFrom?: string | null;
     validUntil?: string | null;
 }

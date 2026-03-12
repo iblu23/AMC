@@ -189,6 +189,12 @@ export interface ProcedurePriceComponent {
         max?: number;
         step?: number;
     } | null;
+    tiers?: Array<{
+        id: string;
+        minQuantity: number;
+        maxQuantity?: number;
+        unitAmountPln: number;
+    }>;
     validity?: {
         validFrom?: string | null;
         validUntil?: string | null;
@@ -220,6 +226,47 @@ export interface ProcedurePricingConfig {
     };
     notes?: ProcedurePricingLocalizedText;
     groups: ProcedurePriceGroup[];
+    advanced?: {
+        promotions?: Array<{
+            id: string;
+            label: ProcedurePricingLocalizedText;
+            discountType: 'percentage' | 'fixed';
+            value: number;
+            appliesTo?: 'grand_total' | 'included' | 'additional';
+            stackable?: boolean;
+            validity?: {
+                validFrom?: string | null;
+                validUntil?: string | null;
+            };
+        }>;
+        dynamicRules?: Array<{
+            id: string;
+            label?: ProcedurePricingLocalizedText;
+            ruleType: 'weekday' | 'weekend' | 'date_range' | 'quantity_threshold';
+            adjustmentType: 'percentage' | 'fixed';
+            value: number;
+            applyOn?: 'grand_total' | 'additional';
+            validity?: {
+                validFrom?: string | null;
+                validUntil?: string | null;
+            };
+            conditions?: {
+                weekdays?: number[];
+                minQuantity?: number;
+            };
+        }>;
+        tax?: {
+            enabled: boolean;
+            rate: number;
+            mode: 'exclusive' | 'inclusive';
+            label?: string;
+        };
+        cost?: {
+            baseCostPln?: number;
+            overheadCostPln?: number;
+            targetMarginPercent?: number;
+        };
+    };
     metadata?: Record<string, unknown>;
 }
 
@@ -228,8 +275,14 @@ export interface ProcedurePricingSummary {
     totalDefaultPln: number;
     includedPln: number;
     additionalPln: number;
+    discountsPln?: number;
+    taxAmountPln?: number;
+    netTotalPln?: number;
+    grossTotalPln?: number;
+    marginPercent?: number | null;
     hasAdditionalOptions: boolean;
     hasRecurringCharges: boolean;
+    hasPromotions?: boolean;
     validFrom?: string | null;
     validUntil?: string | null;
     startingAt?: string;
@@ -282,14 +335,30 @@ export interface ProcedurePricingResponse {
         }>;
         lineItems: ProcedurePricingLineItem[];
         totals: {
+            subtotalPln: number;
             includedPln: number;
             additionalPln: number;
             recurringPln: number;
+            discountsPln: number;
+            dynamicAdjustmentsPln: number;
+            taxAmountPln: number;
+            netTotalPln: number;
+            grossTotalPln: number;
             grandTotalPln: number;
+            costTotalPln: number;
+            marginAmountPln: number;
+            marginPercent: number | null;
+            subtotal: string;
             included: string;
             additional: string;
+            discounts: string;
+            dynamicAdjustments: string;
+            tax: string;
+            netTotal: string;
+            grossTotal: string;
             recurring: string;
             grandTotal: string;
+            costTotal: string;
             currency: 'PLN' | 'EUR' | 'USD';
         };
         summary: ProcedurePricingSummary;
@@ -2547,9 +2616,39 @@ class AdminApiService {
             }
         }
         const query = searchParams.toString();
-        return this.request<PriceAuditLogEntry[]>(
+        const response = await this.request<PriceAuditLogEntry[]>(
             `/price-management/audit${query ? `?${query}` : ''}`
         );
+
+        if (response.pagination) {
+            return response;
+        }
+
+        const normalizedResponse = response as ApiResponse<PriceAuditLogEntry[]> & {
+            page?: number;
+            limit?: number;
+            total?: number;
+            totalPages?: number;
+        };
+
+        if (
+            typeof normalizedResponse.page === 'number' &&
+            typeof normalizedResponse.limit === 'number' &&
+            typeof normalizedResponse.total === 'number' &&
+            typeof normalizedResponse.totalPages === 'number'
+        ) {
+            return {
+                ...normalizedResponse,
+                pagination: {
+                    page: normalizedResponse.page,
+                    limit: normalizedResponse.limit,
+                    total: normalizedResponse.total,
+                    totalPages: normalizedResponse.totalPages,
+                },
+            };
+        }
+
+        return response;
     }
 
     async exportPriceData(params?: {

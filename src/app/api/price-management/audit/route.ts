@@ -20,7 +20,20 @@ export async function GET(request: NextRequest) {
 
         const filters = priceAuditFiltersSchema.parse(rawFilters);
         const result = await listPriceAuditLog(filters);
-        return NextResponse.json({ success: true, ...result });
+        return NextResponse.json({
+            success: true,
+            data: result.data,
+            pagination: {
+                page: result.page,
+                limit: result.limit,
+                total: result.total,
+                totalPages: result.totalPages,
+            },
+            page: result.page,
+            limit: result.limit,
+            total: result.total,
+            totalPages: result.totalPages,
+        });
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Failed to fetch audit log';
         return NextResponse.json({ success: false, error: message }, { status: 400 });

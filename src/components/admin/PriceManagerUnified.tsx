@@ -204,8 +204,8 @@ export default function PriceManagerUnified() {
         try {
             const res = await adminApi.getPriceAuditLog({ page, limit: 25 });
             setAuditLog(res.data || []);
-            setAuditTotal((res as unknown as { total: number }).total || 0);
-            setAuditPage(page);
+            setAuditTotal(res.pagination?.total ?? res.data?.length ?? 0);
+            setAuditPage(res.pagination?.page ?? page);
         } catch {
             // silent
         }
@@ -496,6 +496,62 @@ export default function PriceManagerUnified() {
         [entries]
     );
 
+    const pricingHealth = useMemo(() => {
+        const total = procedures.length;
+        if (total === 0) {
+            return {
+                total: 0,
+                missingConfig: 0,
+                missingTax: 0,
+                missingCost: 0,
+                missingPromotions: 0,
+                fullyConfigured: 0,
+                coveragePercent: 0,
+            };
+        }
+
+        let missingConfig = 0;
+        let missingTax = 0;
+        let missingCost = 0;
+        let missingPromotions = 0;
+        let fullyConfigured = 0;
+
+        for (const procedure of procedures) {
+            const config = procedure.pricing_config;
+            if (!config) {
+                missingConfig += 1;
+                missingTax += 1;
+                missingCost += 1;
+                missingPromotions += 1;
+                continue;
+            }
+
+            const taxEnabled = config.advanced?.tax?.enabled === true;
+            const hasCost =
+                (config.advanced?.cost?.baseCostPln ?? 0) > 0 ||
+                (config.advanced?.cost?.overheadCostPln ?? 0) > 0;
+            const hasPromotions = (config.advanced?.promotions?.length ?? 0) > 0;
+
+            if (!taxEnabled) missingTax += 1;
+            if (!hasCost) missingCost += 1;
+            if (!hasPromotions) missingPromotions += 1;
+
+            if (taxEnabled && hasCost && hasPromotions) {
+                fullyConfigured += 1;
+            }
+        }
+
+        return {
+            total,
+            missingConfig,
+            missingTax,
+            missingCost,
+            missingPromotions,
+            fullyConfigured,
+            coveragePercent: Math.round((fullyConfigured / total) * 100),
+        };
+    }, [procedures]);
+
     const bulkVirtualWindow = useMemo(() => {
         const startIndex = Math.max(0, Math.floor(bulkScrollTop / BULK_ROW_HEIGHT) - BULK_OVERSCAN);
         const visibleCount = Math.ceil(BULK_CONTAINER_HEIGHT / BULK_ROW_HEIGHT) + BULK_OVERSCAN * 2;
@@ -621,6 +677,55 @@ export default function PriceManagerUnified() {
                             <p className="text-2xl font-bold text-[#1A2332]">
                                 {stats.recent_changes_count}
                             </p>
+                        </div>
+                    </div>
+
+                    <div className="bg-white border border-[#E8ECF0] rounded-xl p-5">
+                        <div className="flex items-center justify-between gap-3 mb-4">
+                            <div>
+                                <p className="text-xs text-[#5A6A7E] uppercase tracking-wider mb-1">
+                                    Pricing Health
+                                </p>
+                                <p className="text-lg font-semibold text-[#1A2332]">
+                                    Pokrycie rozszerzonych opcji: {pricingHealth.coveragePercent}%
+                                </p>
+                            </div>
+                            <span className="inline-flex items-center justify-center rounded-lg bg-[#EAF6EF] p-2 text-[#0F7A52]">
+                                <Shield size={18} />
+                            </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+                            <div className="rounded-lg bg-[#F7F9FB] p-3">
+                                <p className="text-xs text-[#5A6A7E]">Zabiegi ogółem</p>
+                                <p className="text-xl font-bold text-[#1A2332]">
+                                    {pricingHealth.total}
+                                </p>
+                            </div>
+                            <div className="rounded-lg bg-[#FFF7ED] p-3">
+                                <p className="text-xs text-[#9A5B13]">Brak konfiguracji</p>
+                                <p className="text-xl font-bold text-[#B45309]">
+                                    {pricingHealth.missingConfig}
+                                </p>
+                            </div>
+                            <div className="rounded-lg bg-[#FFF7ED] p-3">
+                                <p className="text-xs text-[#9A5B13]">Brak podatku</p>
+                                <p className="text-xl font-bold text-[#B45309]">
+                                    {pricingHealth.missingTax}
+                                </p>
+                            </div>
+                            <div className="rounded-lg bg-[#FFF7ED] p-3">
+                                <p className="text-xs text-[#9A5B13]">Brak kosztu/marży</p>
+                                <p className="text-xl font-bold text-[#B45309]">
+                                    {pricingHealth.missingCost}
+                                </p>
+                            </div>
+                            <div className="rounded-lg bg-[#EFF6FF] p-3">
+                                <p className="text-xs text-[#1D4ED8]">Pełna konfiguracja</p>
+                                <p className="text-xl font-bold text-[#1E40AF]">
+                                    {pricingHealth.fullyConfigured}
+                                </p>
+                            </div>
                         </div>
                     </div>
 

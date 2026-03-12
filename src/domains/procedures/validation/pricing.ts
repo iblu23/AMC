@@ -41,6 +41,64 @@ export const procedurePricingQuantityConfigSchema = z.object({
     step: z.coerce.number().int().min(1).optional(),
 });
 
+export const procedurePricingTierSchema = z
+    .object({
+        id: z.string().trim().min(1),
+        minQuantity: z.coerce.number().int().min(1),
+        maxQuantity: z.coerce.number().int().min(1).optional(),
+        unitAmountPln: z.coerce.number().finite().min(0),
+    })
+    .refine((value) => value.maxQuantity == null || value.maxQuantity >= value.minQuantity, {
+        message: 'maxQuantity must be greater than or equal to minQuantity',
+        path: ['maxQuantity'],
+    });
+
+const procedurePricingPromotionSchema = z.object({
+    id: z.string().trim().min(1),
+    label: procedurePricingLocalizedTextSchema,
+    discountType: z.enum(['percentage', 'fixed']),
+    value: z.coerce.number().finite().min(0),
+    appliesTo: z.enum(['grand_total', 'included', 'additional']).optional(),
+    stackable: z.boolean().optional(),
+    validity: procedurePricingValiditySchema.optional(),
+});
+
+const procedurePricingDynamicRuleSchema = z.object({
+    id: z.string().trim().min(1),
+    label: procedurePricingLocalizedTextSchema.optional(),
+    ruleType: z.enum(['weekday', 'weekend', 'date_range', 'quantity_threshold']),
+    adjustmentType: z.enum(['percentage', 'fixed']),
+    value: z.coerce.number().finite(),
+    applyOn: z.enum(['grand_total', 'additional']).optional(),
+    validity: procedurePricingValiditySchema.optional(),
+    conditions: z
+        .object({
+            weekdays: z.array(z.coerce.number().int().min(0).max(6)).max(7).optional(),
+            minQuantity: z.coerce.number().int().min(1).optional(),
+        })
+        .optional(),
+});
+
+const procedurePricingTaxConfigSchema = z.object({
+    enabled: z.boolean(),
+    rate: z.coerce.number().finite().min(0).max(100),
+    mode: z.enum(['exclusive', 'inclusive']),
+    label: z.string().trim().max(120).optional(),
+});
+
+const procedurePricingCostConfigSchema = z.object({
+    baseCostPln: z.coerce.number().finite().min(0).optional(),
+    overheadCostPln: z.coerce.number().finite().min(0).optional(),
+    targetMarginPercent: z.coerce.number().finite().min(0).max(100).optional(),
+});
+
+const procedurePricingAdvancedConfigSchema = z.object({
+    promotions: z.array(procedurePricingPromotionSchema).max(50).optional(),
+    dynamicRules: z.array(procedurePricingDynamicRuleSchema).max(50).optional(),
+    tax: procedurePricingTaxConfigSchema.optional(),
+    cost: procedurePricingCostConfigSchema.optional(),
+});
+
 export const procedurePriceComponentSchema = z
     .object({
         id: z.string().trim().min(1),
@@ -55,6 +113,7 @@ export const procedurePriceComponentSchema = z
         defaultSelected: z.boolean().optional(),
         required: z.boolean().optional(),
         quantity: procedurePricingQuantityConfigSchema.nullish(),
+        tiers: z.array(procedurePricingTierSchema).max(20).optional(),
         validity: procedurePricingValiditySchema.optional(),
         sortOrder: z.coerce.number().int().optional(),
         metadata: z.record(z.string(), z.unknown()).optional(),
@@ -101,6 +160,7 @@ export const procedurePricingConfigSchema = z
         validity: procedurePricingValiditySchema.optional(),
         notes: procedurePricingLocalizedTextSchema.optional(),
         groups: z.array(procedurePriceGroupSchema).min(1),
+        advanced: procedurePricingAdvancedConfigSchema.optional(),
         metadata: z.record(z.string(), z.unknown()).optional(),
     })
     .refine(

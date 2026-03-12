@@ -1,13 +1,17 @@
 import type {
+    ProcedurePricingAdvancedConfig,
     ProcedurePriceComponent,
     ProcedurePriceGroup,
     ProcedurePricingCalculation,
     ProcedurePricingCalculationSummary,
     ProcedurePricingConfig,
+    ProcedurePricingDynamicRule,
     ProcedurePricingLineItem,
     ProcedurePricingLocale,
     ProcedurePricingLocalizedText,
+    ProcedurePricingPromotion,
     ProcedurePricingSelections,
+    ProcedurePricingTier,
 } from '@/domains/procedures/types/pricing';
 import { procedurePricingConfigSchema } from '@/domains/procedures/validation/pricing';
 
@@ -66,6 +70,31 @@ function normalizeQuantity(component: ProcedurePriceComponent, quantity?: number
     return Math.min(Math.max(resolved, min), max);
 }
 
+function resolveUnitPricePln(
+    component: ProcedurePriceComponent,
+    quantity: number,
+    selected: boolean
+): number {
+    if (!selected || !Array.isArray(component.tiers) || component.tiers.length === 0) {
+        return component.amountPln;
+    }
+
+    const sortedTiers = [...component.tiers].sort(
+        (left: ProcedurePricingTier, right: ProcedurePricingTier) =>
+            left.minQuantity - right.minQuantity
+    );
+
+    for (const tier of sortedTiers) {
+        const inLowerBound = quantity >= tier.minQuantity;
+        const inUpperBound = tier.maxQuantity == null || quantity <= tier.maxQuantity;
+        if (inLowerBound && inUpperBound) {
+            return tier.unitAmountPln;
+        }
+    }
+
+    return component.amountPln;
+}
+
 function buildLineItem(input: {
     component: ProcedurePriceComponent;
     group: ProcedurePriceGroup;
@@ -78,8 +107,9 @@ function buildLineItem(input: {
             ? 1
             : Math.max(input.quantity, 0)
         : 0;
+    const unitPricePln = resolveUnitPricePln(input.component, quantity, input.selected);
     const totalPricePln = input.selected
-        ? Math.round(input.component.amountPln * Math.max(quantity, 1) * 100) / 100
+        ? Math.round(unitPricePln * Math.max(quantity, 1) * 100) / 100
         : 0;
 
     return {
@@ -99,11 +129,70 @@ function buildLineItem(input: {
         required: Boolean(input.component.required),
         defaultSelected: Boolean(input.component.defaultSelected),
         quantity,
-        unitPricePln: input.component.amountPln,
+        unitPricePln,
         totalPricePln,
         validFrom: input.component.validity?.validFrom ?? null,
         validUntil: input.component.validity?.validUntil ?? null,
     };
+}
+
+function resolveAdjustment(
+    baseAmount: number,
+    adjustmentType: 'percentage' | 'fixed',
+    value: number
+) {
+    if (!Number.isFinite(baseAmount) || !Number.isFinite(value)) return 0;
+    if (adjustmentType === 'fixed') return value;
+    return (baseAmount * value) / 100;
+}
+
+function isWithinValidityWindow(
+    validity: { validFrom?: string | null; validUntil?: string | null } | undefined,
+    dateIso: string
+) {
+    return isActiveForDate(validity, dateIso);
+}
+
+function isDynamicRuleApplicable(
+    rule: ProcedurePricingDynamicRule,
+    dateIso: string,
+    selectedItemsCount: number
+) {
+    if (!isWithinValidityWindow(rule.validity, dateIso)) return false;
+
+    const weekday = new Date(dateIso).getUTCDay();
+    if (rule.ruleType === 'weekday') {
+        const weekdays = rule.conditions?.weekdays;
+        if (Array.isArray(weekdays) && weekdays.length > 0) {
+            return weekdays.includes(weekday);
+        }
+        return weekday >= 1 && weekday <= 5;
+    }
+
+    if (rule.ruleType === 'weekend') {
+        return weekday === 0 || weekday === 6;
+    }
+
+    if (rule.ruleType === 'quantity_threshold') {
+        const minQuantity = rule.conditions?.minQuantity ?? 1;
+        return selectedItemsCount >= minQuantity;
+    }
+
+    if (rule.ruleType === 'date_range') {
+        return isWithinValidityWindow(rule.validity, dateIso);
+    }
+
+    return false;
+}
+
+function isPromotionApplicable(promotion: ProcedurePricingPromotion, dateIso: string) {
+    return isWithinValidityWindow(promotion.validity, dateIso);
+}
+
+function computeCostTotal(advanced: ProcedurePricingAdvancedConfig | undefined) {
+    const baseCost = advanced?.cost?.baseCostPln ?? 0;
+    const overhead = advanced?.cost?.overheadCostPln ?? 0;
+    return Math.max(0, Math.round((baseCost + overhead) * 100) / 100);
 }
 
 export function parseProcedurePricingConfig(value: unknown): ProcedurePricingConfig | null {
@@ -269,7 +358,72 @@ export function calculateProcedurePricing(input: {
                 .filter((item) => item.recurrence !== 'one_time')
                 .reduce((sum, item) => sum + item.totalPricePln, 0) * 100
         ) / 100;
-    const grandTotalPln = Math.round((includedPln + additionalPln) * 100) / 100;
+    const subtotalPln = Math.round((includedPln + additionalPln) * 100) / 100;
+
+    const dynamicAdjustmentsPln =
+        Math.round(
+            (input.config.advanced?.dynamicRules ?? [])
+                .filter((rule) => isDynamicRuleApplicable(rule, date, selectedItems.length))
+                .reduce((sum, rule) => {
+                    const base = rule.applyOn === 'additional' ? additionalPln : subtotalPln;
+                    return sum + resolveAdjustment(base, rule.adjustmentType, rule.value);
+                }, 0) * 100
+        ) / 100;
+
+    const promotions = input.config.advanced?.promotions ?? [];
+    const nonStackableApplied = new Set<string>();
+    const discountsPln =
+        Math.round(
+            promotions
+                .filter((promotion) => isPromotionApplicable(promotion, date))
+                .reduce((sum, promotion) => {
+                    if (promotion.stackable === false) {
+                        if (nonStackableApplied.size > 0) {
+                            return sum;
+                        }
+                        nonStackableApplied.add(promotion.id);
+                    }
+
+                    const applyOn = promotion.appliesTo ?? 'grand_total';
+                    const base =
+                        applyOn === 'included'
+                            ? includedPln
+                            : applyOn === 'additional'
+                              ? additionalPln
+                              : subtotalPln + dynamicAdjustmentsPln;
+
+                    const rawAdjustment = resolveAdjustment(
+                        base,
+                        promotion.discountType,
+                        promotion.value
+                    );
+                    return sum + Math.max(0, rawAdjustment);
+                }, 0) * 100
+        ) / 100;
+
+    const netTotalPln = Math.max(
+        0,
+        Math.round((subtotalPln + dynamicAdjustmentsPln - discountsPln) * 100) / 100
+    );
+
+    const taxConfig = input.config.advanced?.tax;
+    const effectiveTaxRate = taxConfig?.enabled ? Math.max(0, taxConfig.rate) : 0;
+    const taxAmountPln = taxConfig?.enabled
+        ? taxConfig.mode === 'inclusive'
+            ? Math.round((netTotalPln - netTotalPln / (1 + effectiveTaxRate / 100)) * 100) / 100
+            : Math.round(netTotalPln * (effectiveTaxRate / 100) * 100) / 100
+        : 0;
+
+    const grossTotalPln =
+        taxConfig?.enabled && taxConfig.mode === 'exclusive'
+            ? Math.round((netTotalPln + taxAmountPln) * 100) / 100
+            : netTotalPln;
+
+    const costTotalPln = computeCostTotal(input.config.advanced);
+    const marginAmountPln = Math.round((netTotalPln - costTotalPln) * 100) / 100;
+    const marginPercent =
+        netTotalPln > 0 ? Math.round((marginAmountPln / netTotalPln) * 10000) / 100 : null;
+    const grandTotalPln = grossTotalPln;
 
     const startingAtPln =
         Math.round(
@@ -283,12 +437,18 @@ export function calculateProcedurePricing(input: {
         totalDefaultPln: grandTotalPln,
         includedPln,
         additionalPln,
+        discountsPln,
+        taxAmountPln,
+        netTotalPln,
+        grossTotalPln,
+        marginPercent,
         hasAdditionalOptions: lineItems.some(
             (item) => item.chargeType === 'additional' && item.unitPricePln > 0
         ),
         hasRecurringCharges: lineItems.some(
             (item) => item.selected && item.recurrence !== 'one_time'
         ),
+        hasPromotions: promotions.some((promotion) => isPromotionApplicable(promotion, date)),
         validFrom: input.config.validity?.validFrom ?? null,
         validUntil: input.config.validity?.validUntil ?? null,
     };
@@ -300,10 +460,19 @@ export function calculateProcedurePricing(input: {
         groups,
         lineItems,
         totals: {
+            subtotalPln,
             includedPln,
             additionalPln,
             recurringPln,
+            discountsPln,
+            dynamicAdjustmentsPln,
+            taxAmountPln,
+            netTotalPln,
+            grossTotalPln,
             grandTotalPln,
+            costTotalPln,
+            marginAmountPln,
+            marginPercent,
         },
         summary,
     };

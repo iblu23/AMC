@@ -1,10 +1,11 @@
 import { z } from 'zod';
+import { procedurePricingConfigSchema } from '@/domains/procedures/validation/pricing';
 
 /** Validate a single price update */
 export const priceUpdateSchema = z.object({
     price: z.coerce.number().finite().min(0, 'Price must be non-negative'),
     price_text: z.string().trim().max(500).nullish(),
-    pricing_config: z.unknown().nullish(),
+    pricing_config: procedurePricingConfigSchema.nullish(),
     reason: z.string().trim().max(500).optional(),
 });
 
