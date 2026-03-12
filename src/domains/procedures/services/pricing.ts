@@ -171,6 +171,30 @@ export function resolveProcedurePricingConfig(
     );
 }
 
+export function syncBaseProcedurePricingConfig(
+    config: ProcedurePricingConfig,
+    price: number,
+    priceText: string
+): ProcedurePricingConfig {
+    return {
+        ...config,
+        notes: priceText ? { ...(config.notes || {}), pl: priceText } : config.notes,
+        groups: config.groups.map((group, groupIndex) => ({
+            ...group,
+            components: group.components.map((component, componentIndex) => {
+                if (groupIndex === 0 && componentIndex === 0 && component.type === 'base') {
+                    return {
+                        ...component,
+                        amountPln: price,
+                    };
+                }
+
+                return component;
+            }),
+        })),
+    };
+}
+
 export function calculateProcedurePricing(input: {
     config: ProcedurePricingConfig;
     locale?: ProcedurePricingLocale;

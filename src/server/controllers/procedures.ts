@@ -45,6 +45,11 @@ import {
     resolveProcedurePricingConfig,
 } from '@/domains/procedures/services/pricing';
 import { procedurePricingRequestSchema } from '@/domains/procedures/validation/pricing';
+import {
+    applyProcedureDoctorPriceOverride,
+    getProcedureDoctorPriceForStaffInService,
+    listProcedureDoctorPricesInService,
+} from '@/server/services/procedureDoctorPricesService';
 
 function getPgCode(error: unknown): string | undefined {
     if (typeof error === 'object' && error !== null && 'code' in error) {
@@ -194,16 +199,35 @@ async function buildProcedurePricingResponse(input: {
     lang?: string;
     requestedCurrency: 'PLN' | 'EUR' | 'USD';
     pricingDate?: string;
+    staffId?: number;
     selections?: Record<string, { selected?: boolean; quantity?: number }>;
 }) {
     const locale = (input.lang === 'en' || input.lang === 'de' ? input.lang : 'pl') as
         | 'pl'
         | 'en'
         | 'de';
+    const resolvedProcedure =
+        input.staffId != null
+            ? applyProcedureDoctorPriceOverride(
+                  input.procedure,
+                  await getProcedureDoctorPriceForStaffInService(
+                      Number(input.procedure.id),
+                      input.staffId
+                  )
+              )
+            : {
+                  procedure: input.procedure,
+                  meta: {
+                      priceSource: 'default' as const,
+                      staffId: null,
+                      staffName: null,
+                      doctorPriceId: null,
+                  },
+              };
     const config = resolveProcedurePricingConfig({
-        price: input.procedure.price as number | null,
-        price_text: input.procedure.price_text as string | null,
-        pricing_config: input.procedure.pricing_config,
+        price: resolvedProcedure.procedure.price as number | null,
+        price_text: resolvedProcedure.procedure.price_text as string | null,
+        pricing_config: resolvedProcedure.procedure.pricing_config,
     });
 
     if (!config) {
@@ -311,6 +335,10 @@ async function buildProcedurePricingResponse(input: {
             fallbackApplied: input.requestedCurrency !== effectiveCurrency,
             rateSource: rates?.source ?? null,
             ratesFetchedAt: rates?.fetchedAt ?? null,
+            priceSource: resolvedProcedure.meta.priceSource,
+            staffId: resolvedProcedure.meta.staffId,
+            staffName: resolvedProcedure.meta.staffName,
+            doctorPriceId: resolvedProcedure.meta.doctorPriceId,
         },
     };
 }
@@ -668,9 +696,30 @@ export async function listProcedurePriceList(request: NextRequest) {
     try {
         const url = new URL(request.url);
         const lang = url.searchParams.get('lang') ?? undefined;
+        const rawStaffId = url.searchParams.get('staffId');
+        const parsedStaffId = rawStaffId ? Number.parseInt(rawStaffId, 10) : null;
+        if (
+            rawStaffId &&
+            (parsedStaffId == null || !Number.isInteger(parsedStaffId) || parsedStaffId <= 0)
+        ) {
+            return NextResponse.json(
+                { success: false, error: 'Invalid staffId parameter' },
+                { status: 400 }
+            );
+        }
+        const staffId = parsedStaffId ?? undefined;
         const requestedCurrency =
             normalizeDisplayCurrency(url.searchParams.get('currency')) ?? 'PLN';
         const procedures = (await listPriceListInService(lang)) as Array<Record<string, unknown>>;
+        const doctorOverrideMap = new Map(
+            staffId
+                ? (
+                      await listProcedureDoctorPricesInService({
+                          staffId,
+                      })
+                  ).map((override) => [override.procedure_id, override])
+                : []
+        );
 
         const rates = await getRequestedExchangeRates(requestedCurrency);
 
@@ -694,18 +743,38 @@ export async function listProcedurePriceList(request: NextRequest) {
                 conversionFetchedAt: string | null;
                 fallbackApplied: boolean;
                 pricingSummary: Record<string, unknown> | null;
+                priceSource: 'default' | 'doctor';
+                staffId: number | null;
+                staffName: string | null;
+                doctorPriceId: number | null;
             }>
         > = {};
         for (const proc of procedures) {
-            const category = (proc.category as string) || 'Inne';
+            const resolvedProcedure =
+                staffId != null
+                    ? applyProcedureDoctorPriceOverride(
+                          proc,
+                          doctorOverrideMap.get(Number(proc.id)) ?? null
+                      )
+                    : {
+                          procedure: proc,
+                          meta: {
+                              priceSource: 'default' as const,
+                              staffId: null,
+                              staffName: null,
+                              doctorPriceId: null,
+                          },
+                      };
+            const effectiveProcedure = resolvedProcedure.procedure as Record<string, unknown>;
+            const category = (effectiveProcedure.category as string) || 'Inne';
             if (!grouped[category]) grouped[category] = [];
 
-            const priceText = (proc.price_text as string | null) ?? null;
-            const rawPrice = proc.price as number | null | undefined;
+            const priceText = (effectiveProcedure.price_text as string | null) ?? null;
+            const rawPrice = effectiveProcedure.price as number | null | undefined;
             const resolvedPricingConfig = resolveProcedurePricingConfig({
                 price: rawPrice,
                 price_text: priceText,
-                pricing_config: proc.pricing_config,
+                pricing_config: effectiveProcedure.pricing_config,
             });
             let formattedPrice = '—';
             let convertedPrice: number | null = null;
@@ -777,7 +846,7 @@ export async function listProcedurePriceList(request: NextRequest) {
             }
 
             grouped[category].push({
-                name: String(proc.name),
+                name: String(effectiveProcedure.name),
                 price: formattedPrice,
                 pricePln:
                     rawPrice != null && !Number.isNaN(Number(rawPrice)) ? Number(rawPrice) : null,
@@ -793,6 +862,10 @@ export async function listProcedurePriceList(request: NextRequest) {
                 conversionFetchedAt: rates?.fetchedAt ?? null,
                 fallbackApplied,
                 pricingSummary,
+                priceSource: resolvedProcedure.meta.priceSource,
+                staffId: resolvedProcedure.meta.staffId,
+                staffName: resolvedProcedure.meta.staffName,
+                doctorPriceId: resolvedProcedure.meta.doctorPriceId,
             });
         }
 
@@ -830,6 +903,7 @@ export async function getProcedurePricing(request: NextRequest, slugOrId: string
             currency: normalizeDisplayCurrency(url.searchParams.get('currency')) ?? 'PLN',
             lang: url.searchParams.get('lang') ?? undefined,
             pricingDate: url.searchParams.get('pricingDate') ?? undefined,
+            staffId: url.searchParams.get('staffId') ?? undefined,
         });
         const procedure = (await getProcedureInService(slugOrId, payload.lang)) as Record<
             string,
@@ -840,6 +914,7 @@ export async function getProcedurePricing(request: NextRequest, slugOrId: string
             lang: payload.lang,
             requestedCurrency: payload.currency ?? 'PLN',
             pricingDate: payload.pricingDate,
+            staffId: payload.staffId,
         });
         return NextResponse.json({ success: true, data: response });
     } catch (error) {
@@ -859,6 +934,7 @@ export async function calculateProcedurePricingController(request: NextRequest, 
             lang: payload.lang,
             requestedCurrency: payload.currency ?? 'PLN',
             pricingDate: payload.pricingDate,
+            staffId: payload.staffId,
             selections: payload.selections,
         });
         return NextResponse.json({ success: true, data: response });

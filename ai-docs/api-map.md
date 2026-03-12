@@ -101,6 +101,9 @@ export const DELETE = withErrorHandling(
 - `procedures/[slugOrId]/steps` - procedure steps management.
 - `procedures/[slugOrId]/assign-staff` - staff assignment.
 - `procedures/[slugOrId]/price-history` - price history.
+- `procedures/doctors` - active doctor list for doctor-specific pricing management.
+- `procedures/doctor-prices` - list and create doctor-specific procedure price overrides.
+- `procedures/doctor-prices/[id]` - update and delete doctor-specific procedure price overrides.
 - `procedures/categories` - procedure categories.
 - `procedures/featured` - featured procedures.
 - `procedures/bulk` - bulk operations.

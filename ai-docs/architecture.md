@@ -36,6 +36,7 @@ The platform now supports dynamic location-procedure intersection pages for enha
     - `ai_content_queue` - AI generation job queue
     - `indexation_status` - Google index monitoring
     - `duplicate_content_groups` - Duplicate detection
+    - `doctor_procedure_prices` - Doctor-specific procedure pricing overrides linked to `staff`
 
 2. **API Layer** (`src/app/api/`)
     - `/api/locations/*` - Location CRUD operations

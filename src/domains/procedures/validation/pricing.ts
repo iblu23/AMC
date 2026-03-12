@@ -125,5 +125,6 @@ export const procedurePricingRequestSchema = z.object({
     currency: z.enum(['PLN', 'EUR', 'USD']).optional(),
     lang: z.enum(['pl', 'en', 'de']).optional(),
     pricingDate: isoDateSchema.optional(),
+    staffId: z.coerce.number().int().positive().optional(),
     selections: procedurePricingSelectionsSchema.optional(),
 });

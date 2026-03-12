@@ -9,6 +9,10 @@ export async function getFeaturedProcedures(limit?: number, lang?: string) {
     return adminApi.getFeaturedProcedures(limit, lang);
 }
 
-export async function getPriceList(lang?: string, currency?: 'PLN' | 'EUR' | 'USD') {
-    return apiService.getPriceList(lang, currency);
+export async function getPriceList(
+    lang?: string,
+    currency?: 'PLN' | 'EUR' | 'USD',
+    staffId?: number
+) {
+    return apiService.getPriceList(lang, currency, staffId);
 }

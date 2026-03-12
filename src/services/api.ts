@@ -44,6 +44,10 @@ interface PriceItem {
     conversionSource?: string | null;
     conversionFetchedAt?: string | null;
     fallbackApplied?: boolean;
+    priceSource?: 'default' | 'doctor';
+    staffId?: number | null;
+    staffName?: string | null;
+    doctorPriceId?: number | null;
     pricingSummary?: {
         startingAtPln: number;
         totalDefaultPln: number;
@@ -188,11 +192,13 @@ class ApiService {
     // Price list
     async getPriceList(
         lang?: string,
-        currency?: 'PLN' | 'EUR' | 'USD'
+        currency?: 'PLN' | 'EUR' | 'USD',
+        staffId?: number
     ): Promise<ApiResponse<PriceCategory[]>> {
         const searchParams = new URLSearchParams();
         if (lang && lang !== 'pl') searchParams.append('lang', lang);
         if (currency && currency !== 'PLN') searchParams.append('currency', currency);
+        if (staffId) searchParams.append('staffId', String(staffId));
 
         const query = searchParams.toString();
         return this.request(`/procedures/price-list${query ? `?${query}` : ''}`);

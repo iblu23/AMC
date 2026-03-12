@@ -14,6 +14,7 @@ import ProcedurePricingConfigEditor, {
     createDefaultPricingConfig,
     syncBasePricingConfig,
 } from './ProcedurePricingConfigEditor';
+import DoctorPriceOverridesManager from './DoctorPriceOverridesManager';
 import {
     Plus,
     Edit2,
@@ -649,6 +650,11 @@ export default function PriceManager() {
                     </select>
                 </div>
             </div>
+
+            <DoctorPriceOverridesManager
+                procedures={procedures}
+                exchangeRatesSnapshot={exchangeRatesSnapshot}
+            />
 
             {/* Procedures by Category */}
             {Object.entries(groupedProcedures).map(([category, categoryProcedures]) => (

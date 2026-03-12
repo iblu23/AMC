@@ -301,6 +301,10 @@ export interface ProcedurePricingResponse {
         fallbackApplied: boolean;
         rateSource: string | null;
         ratesFetchedAt: string | null;
+        priceSource?: 'default' | 'doctor';
+        staffId?: number | null;
+        staffName?: string | null;
+        doctorPriceId?: number | null;
     };
 }
 
@@ -378,6 +382,25 @@ export interface PriceHistory {
     changed_by?: number;
     changed_by_name?: string;
     changed_at: string;
+}
+
+export interface ProcedureDoctorPriceOverride {
+    id: number;
+    procedure_id: number;
+    procedure_name: string;
+    procedure_slug?: string | null;
+    procedure_category?: string | null;
+    staff_id: number;
+    staff_name: string;
+    staff_title?: string | null;
+    price: number;
+    price_text?: string | null;
+    pricing_config?: ProcedurePricingConfig | null;
+    default_price: number | null;
+    default_price_text?: string | null;
+    default_pricing_config?: ProcedurePricingConfig | null;
+    created_at: string;
+    updated_at: string;
 }
 
 export interface ExchangeRatesSnapshot {
@@ -2183,18 +2206,70 @@ class AdminApiService {
         return this.request<PriceHistory[]>(`/procedures/${procedureId}/price-history`);
     }
 
+    async getPricingDoctors() {
+        return this.request<Staff[]>('/procedures/doctors');
+    }
+
+    async getProcedureDoctorPrices(params?: { staffId?: number; procedureId?: number }) {
+        const searchParams = new URLSearchParams();
+        if (params?.staffId) searchParams.append('staff_id', String(params.staffId));
+        if (params?.procedureId) searchParams.append('procedure_id', String(params.procedureId));
+
+        const query = searchParams.toString();
+        return this.request<ProcedureDoctorPriceOverride[]>(
+            `/procedures/doctor-prices${query ? `?${query}` : ''}`
+        );
+    }
+
+    async createProcedureDoctorPrice(payload: {
+        procedure_id: number;
+        staff_id: number;
+        price: number;
+        price_text?: string | null;
+        pricing_config?: ProcedurePricingConfig | null;
+    }) {
+        return this.request<ProcedureDoctorPriceOverride>('/procedures/doctor-prices', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
+    }
+
+    async updateProcedureDoctorPrice(
+        id: number,
+        payload: {
+            procedure_id?: number;
+            staff_id?: number;
+            price?: number;
+            price_text?: string | null;
+            pricing_config?: ProcedurePricingConfig | null;
+        }
+    ) {
+        return this.request<ProcedureDoctorPriceOverride>(`/procedures/doctor-prices/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+        });
+    }
+
+    async deleteProcedureDoctorPrice(id: number) {
+        return this.request<void>(`/procedures/doctor-prices/${id}`, {
+            method: 'DELETE',
+        });
+    }
+
     async getProcedurePricing(
         slugOrId: string | number,
         params?: {
             lang?: string;
             currency?: 'PLN' | 'EUR' | 'USD';
             pricingDate?: string;
+            staffId?: number;
         }
     ) {
         const searchParams = new URLSearchParams();
         if (params?.lang && params.lang !== 'pl') searchParams.append('lang', params.lang);
         if (params?.currency) searchParams.append('currency', params.currency);
         if (params?.pricingDate) searchParams.append('pricingDate', params.pricingDate);
+        if (params?.staffId) searchParams.append('staffId', String(params.staffId));
         const query = searchParams.toString();
         return this.request<ProcedurePricingResponse>(
             `/procedures/${slugOrId}/pricing${query ? `?${query}` : ''}`
@@ -2207,6 +2282,7 @@ class AdminApiService {
             lang?: string;
             currency?: 'PLN' | 'EUR' | 'USD';
             pricingDate?: string;
+            staffId?: number;
             selections?: Record<string, ProcedurePricingSelectionValue>;
         }
     ) {

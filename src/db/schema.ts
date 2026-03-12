@@ -947,6 +947,32 @@ export const priceHistory = pgTable(
     })
 );
 
+export const doctorProcedurePrices = pgTable(
+    'doctor_procedure_prices',
+    {
+        id: serial('id').primaryKey(),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        staffId: integer('staff_id')
+            .references(() => staff.id, { onDelete: 'cascade' })
+            .notNull(),
+        price: decimal('price', { precision: 10, scale: 2 }).notNull(),
+        priceText: text('price_text'),
+        pricingConfig: json('pricing_config'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        uniqueDoctorProcedureIdx: uniqueIndex('doctor_procedure_prices_unique_idx').on(
+            table.staffId,
+            table.procedureId
+        ),
+        procedureIdx: index('doctor_procedure_prices_procedure_idx').on(table.procedureId),
+        staffIdx: index('doctor_procedure_prices_staff_idx').on(table.staffId),
+    })
+);
+
 export const exchangeRates = pgTable(
     'exchange_rates',
     {
@@ -1857,6 +1883,7 @@ export const staffRelations = relations(staff, ({ many }) => ({
     patientBookings: many(patientBookings),
     blockedTimes: many(staffBlockedTimes),
     calendar: many(staffCalendar),
+    doctorProcedurePrices: many(doctorProcedurePrices),
     staffLocations: many(staffLocations),
 }));
 
@@ -1878,6 +1905,7 @@ export const proceduresRelations = relations(procedures, ({ one, many }) => ({
         references: [services.id],
     }),
     staffProcedures: many(staffProcedures),
+    doctorProcedurePrices: many(doctorProcedurePrices),
     procedureSteps: many(procedureSteps),
     seoMetadata: one(procedureSeoMetadata),
     slugRedirects: many(procedureSlugRedirects),
@@ -1996,6 +2024,17 @@ export const priceHistoryRelations = relations(priceHistory, ({ one }) => ({
     changedByAdmin: one(adminUsers, {
         fields: [priceHistory.changedBy],
         references: [adminUsers.id],
+    }),
+}));
+
+export const doctorProcedurePricesRelations = relations(doctorProcedurePrices, ({ one }) => ({
+    procedure: one(procedures, {
+        fields: [doctorProcedurePrices.procedureId],
+        references: [procedures.id],
+    }),
+    staff: one(staff, {
+        fields: [doctorProcedurePrices.staffId],
+        references: [staff.id],
     }),
 }));
 

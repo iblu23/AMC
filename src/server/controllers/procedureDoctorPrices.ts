@@ -1,0 +1,93 @@
+import { NextResponse } from 'next/server';
+import { ZodError } from 'zod';
+import {
+    createProcedureDoctorPriceInService,
+    deleteProcedureDoctorPriceInService,
+    listPricingDoctorsInService,
+    listProcedureDoctorPricesInService,
+    ProcedureDoctorPricesDomainError,
+    updateProcedureDoctorPriceInService,
+} from '@/server/services/procedureDoctorPricesService';
+import {
+    procedureDoctorPriceCreateSchema,
+    procedureDoctorPriceFiltersSchema,
+    procedureDoctorPriceUpdateSchema,
+} from '@/server/validators/procedureDoctorPrices';
+
+function handleProcedureDoctorPriceError(error: unknown, fallbackMessage: string) {
+    if (error instanceof ZodError) {
+        return NextResponse.json({ success: false, error: 'Invalid payload' }, { status: 400 });
+    }
+
+    if (error instanceof ProcedureDoctorPricesDomainError) {
+        return NextResponse.json(
+            {
+                success: false,
+                error: error.message,
+            },
+            { status: error.statusCode }
+        );
+    }
+
+    return NextResponse.json({ success: false, error: fallbackMessage }, { status: 500 });
+}
+
+export async function listPricingDoctors() {
+    try {
+        const doctors = await listPricingDoctorsInService();
+        return NextResponse.json({ success: true, data: doctors });
+    } catch (error) {
+        return handleProcedureDoctorPriceError(error, 'Failed to fetch pricing doctors');
+    }
+}
+
+export async function listProcedureDoctorPrices(request: Request) {
+    try {
+        const url = new URL(request.url);
+        const filters = procedureDoctorPriceFiltersSchema.parse({
+            staff_id: url.searchParams.get('staff_id') ?? undefined,
+            procedure_id: url.searchParams.get('procedure_id') ?? undefined,
+        });
+
+        const rows = await listProcedureDoctorPricesInService({
+            staffId: filters.staff_id,
+            procedureId: filters.procedure_id,
+        });
+
+        return NextResponse.json({ success: true, data: rows });
+    } catch (error) {
+        return handleProcedureDoctorPriceError(error, 'Failed to fetch doctor prices');
+    }
+}
+
+export async function createProcedureDoctorPrice(request: Request) {
+    try {
+        const payload = procedureDoctorPriceCreateSchema.parse(await request.json());
+        const created = await createProcedureDoctorPriceInService(payload);
+        return NextResponse.json({ success: true, data: created }, { status: 201 });
+    } catch (error) {
+        return handleProcedureDoctorPriceError(error, 'Failed to create doctor price');
+    }
+}
+
+export async function updateProcedureDoctorPrice(request: Request, id: number) {
+    try {
+        const payload = procedureDoctorPriceUpdateSchema.parse(await request.json());
+        const updated = await updateProcedureDoctorPriceInService(id, payload);
+        return NextResponse.json({ success: true, data: updated });
+    } catch (error) {
+        return handleProcedureDoctorPriceError(error, 'Failed to update doctor price');
+    }
+}
+
+export async function removeProcedureDoctorPrice(id: number) {
+    try {
+        await deleteProcedureDoctorPriceInService(id);
+        return NextResponse.json({
+            success: true,
+            data: { message: 'Doctor price deleted successfully' },
+        });
+    } catch (error) {
+        return handleProcedureDoctorPriceError(error, 'Failed to delete doctor price');
+    }
+}
