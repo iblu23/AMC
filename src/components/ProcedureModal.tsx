@@ -1,17 +1,7 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import {
-    X,
-    Clock,
-    Banknote,
-    ClipboardList,
-    Users,
-    Layers,
-    Info,
-    AlertTriangle,
-    Shield,
-} from 'lucide-react';
+import { X, ClipboardList, Users, Layers, Info, AlertTriangle, Shield } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -26,7 +16,6 @@ import {
 import { apiService } from '@/services/api';
 import {
     detectPreferredCurrencyFromBrowser,
-    formatCurrencyValue,
     normalizeDisplayCurrency,
     type DisplayCurrency,
 } from '@/lib/currency';
@@ -71,6 +60,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
     const skipPricingRecalcRef = useRef(false);
     const pricingLoadRequestRef = useRef(0);
     const pricingRecalcRequestRef = useRef(0);
+    const pricingRequestEpochRef = useRef(0);
     const translationRef = useRef(t);
     const resolvedLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0] as
         | 'pl'
@@ -100,6 +90,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
     const loadPricing = useCallback(
         async (currency: DisplayCurrency, staffId?: number | null) => {
             const requestId = ++pricingLoadRequestRef.current;
+            const requestEpoch = ++pricingRequestEpochRef.current;
 
             if (!selectedSlug) {
                 setPricingData(null);
@@ -116,7 +107,10 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                     currency,
                     staffId: staffId ?? undefined,
                 });
-                if (requestId !== pricingLoadRequestRef.current) {
+                if (
+                    requestId !== pricingLoadRequestRef.current ||
+                    requestEpoch !== pricingRequestEpochRef.current
+                ) {
                     return;
                 }
                 if (!response.data) {
@@ -127,7 +121,10 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                 setPricingData(response.data);
                 syncSelectionsFromPricing(response.data);
             } catch (error) {
-                if (requestId !== pricingLoadRequestRef.current) {
+                if (
+                    requestId !== pricingLoadRequestRef.current ||
+                    requestEpoch !== pricingRequestEpochRef.current
+                ) {
                     return;
                 }
                 setPricingError(
@@ -138,7 +135,10 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                           })
                 );
             } finally {
-                if (requestId === pricingLoadRequestRef.current) {
+                if (
+                    requestId === pricingLoadRequestRef.current &&
+                    requestEpoch === pricingRequestEpochRef.current
+                ) {
                     setPricingLoading(false);
                 }
             }
@@ -187,6 +187,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
     useEffect(() => {
         pricingLoadRequestRef.current += 1;
         pricingRecalcRequestRef.current += 1;
+        pricingRequestEpochRef.current += 1;
 
         if (!selectedSlug) {
             setPricingData(null);
@@ -209,7 +210,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
     }, [assignedStaffSignature, loadPricing, selectedCurrency, selectedDoctorId, selectedSlug]);
 
     useEffect(() => {
-        if (!selectedItem?.slug || pricingData == null) {
+        if (!selectedSlug || pricingData == null) {
             return;
         }
 
@@ -222,22 +223,30 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
 
         const recalculate = async () => {
             const requestId = ++pricingRecalcRequestRef.current;
+            const requestEpoch = ++pricingRequestEpochRef.current;
             setPricingLoading(true);
             try {
-                const response = await adminApi.calculateProcedurePricing(
-                    selectedItem.slug as string,
-                    {
-                        lang: resolvedLang,
-                        currency: selectedCurrency,
-                        staffId: selectedDoctorId ?? undefined,
-                        selections: pricingSelections,
-                    }
-                );
-                if (!cancelled && requestId === pricingRecalcRequestRef.current && response.data) {
+                const response = await adminApi.calculateProcedurePricing(selectedSlug, {
+                    lang: resolvedLang,
+                    currency: selectedCurrency,
+                    staffId: selectedDoctorId ?? undefined,
+                    selections: pricingSelections,
+                });
+                if (
+                    !cancelled &&
+                    requestId === pricingRecalcRequestRef.current &&
+                    requestEpoch === pricingRequestEpochRef.current &&
+                    response.data
+                ) {
+                    setPricingError(null);
                     setPricingData(response.data);
                 }
             } catch (error) {
-                if (!cancelled && requestId === pricingRecalcRequestRef.current) {
+                if (
+                    !cancelled &&
+                    requestId === pricingRecalcRequestRef.current &&
+                    requestEpoch === pricingRequestEpochRef.current
+                ) {
                     setPricingError(
                         error instanceof Error
                             ? error.message
@@ -247,7 +256,11 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                     );
                 }
             } finally {
-                if (!cancelled && requestId === pricingRecalcRequestRef.current) {
+                if (
+                    !cancelled &&
+                    requestId === pricingRecalcRequestRef.current &&
+                    requestEpoch === pricingRequestEpochRef.current
+                ) {
                     setPricingLoading(false);
                 }
             }
@@ -258,7 +271,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
         return () => {
             cancelled = true;
         };
-    }, [pricingSelections, resolvedLang, selectedCurrency, selectedDoctorId, selectedItem?.slug]);
+    }, [pricingSelections, resolvedLang, selectedCurrency, selectedDoctorId, selectedSlug]);
 
     useEffect(() => {
         if (selectedItem) {
@@ -293,8 +306,6 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
     }, [selectedItem, handleEscapeKey]);
 
     if (!selectedItem || !mounted) return null;
-
-    const displayedHeaderPrice = pricingData?.calculation.summary?.startingAt;
 
     const handleCurrencyChange = (currency: DisplayCurrency) => {
         setSelectedCurrency(currency);
@@ -441,32 +452,6 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                             </SharedElement>
                             <div className="mt-5 h-px w-28 bg-gradient-to-r from-[#a97a45]/90 via-[#cfab78]/70 to-transparent dark:from-[#d6a46a]/80 dark:via-[#ba8851]/60 dark:to-transparent" />
                         </header>
-
-                        <div className="mb-8 flex flex-wrap gap-3 text-sm text-black dark:text-[#e4cfb3]">
-                            {selectedItem.duration && (
-                                <motion.div
-                                    whileHover={prefersReducedMotion ? undefined : { y: -1.5 }}
-                                    className="flex items-center gap-2 rounded-full border border-[#d1d1d1] bg-white px-3.5 py-1.5"
-                                >
-                                    <Clock size={16} />
-                                    <span>
-                                        {selectedItem.duration} {t('procedureModal.minutes')}
-                                    </span>
-                                </motion.div>
-                            )}
-                            {selectedItem.price !== undefined && selectedItem.price > 0 && (
-                                <motion.div
-                                    whileHover={prefersReducedMotion ? undefined : { y: -1.5 }}
-                                    className="flex items-center gap-2 rounded-full border border-[#e0e0e0] bg-white px-3.5 py-1.5 text-black dark:border-[#986536] dark:bg-gradient-to-r dark:from-[#3b2a1d] dark:to-[#2e2218] dark:text-[#efd5ae]"
-                                >
-                                    <Banknote size={16} />
-                                    <span>
-                                        {displayedHeaderPrice ||
-                                            formatCurrencyValue(selectedItem.price, 'PLN')}
-                                    </span>
-                                </motion.div>
-                            )}
-                        </div>
 
                         {selectedItem.image && (
                             <div className="relative mb-10 overflow-hidden rounded-[1.65rem] border border-[#d0b084]/55 dark:border-[#8f6942]/55 aspect-[16/10] md:aspect-[21/9] shadow-[0_18px_46px_rgba(79,48,20,0.24)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.5)]">
