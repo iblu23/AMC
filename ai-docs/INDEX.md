@@ -1,7 +1,7 @@
 # AMC Platform - AI Documentation Index
 
-**Version:** 2026.03.11  
-**Last Updated:** 2026-03-11
+**Version:** 2026.03.12  
+**Last Updated:** 2026-03-12
 
 ---
 
@@ -97,25 +97,48 @@
 
 ### ✅ Completed Features
 
-1. **SEO Management System** (2026-03-04)
+1. **Pricing & Currency System** (2026-03-12)
+    - Price catalog with dedicated tables
+    - Doctor-specific pricing overrides
+    - Multi-currency display (PLN, EUR, USD, GBP)
+    - Exchange rate management with admin controls
+    - Currency preference persistence
+
+2. **International Markets Expansion** (2026-03-11)
+    - Plastic surgery landing pages for USA, UK, Germany
+    - Country-specific pricing comparisons
+    - Patient journey timelines
+    - International FAQ sections
+    - Sitemap entries for all markets
+
+3. **Middleware Enhancements** (2026-03-10)
+    - Third-party proxy path handling for GTM
+    - Locale detection for international paths
+    - Enhanced rewrite rules
+
+4. **LandingHeader International Menu** (2026-03-09)
+    - Dropdown functionality with click outside detection
+    - International market navigation
+
+5. **SEO Management System** (2026-03-04)
     - Procedure SEO with Polish transliteration
     - Staff SEO with Schema.org Physician support
     - Unified slug check API
     - Real-time SEO scoring
 
-2. **Patient Content Management** (2026-03-03)
+6. **Patient Content Management** (2026-03-03)
     - Content types: guide, preparation, faq, resource
     - Multi-language support
     - File attachments with download tracking
     - Admin interface with TranslationTabs
 
-3. **News Block Editor** (2026-03-02)
+7. **News Block Editor** (2026-03-02)
     - Block-based editing with @dnd-kit
     - 12 block types supported
     - Undo/redo with keyboard shortcuts
     - Inline formatting toolbar
 
-4. **Glassmorphism Design System** (2026-02-28)
+8. **Glassmorphism Design System** (2026-02-28)
     - Multi-layer glassmorphism components
     - Warm beige color palette
     - Scroll-triggered animations
@@ -251,6 +274,7 @@ When working with `src/domains/{domain}/`:
 
 ---
 
-**Document Status:** Active  
+### Document Status:\*\* Active
+
 **Next Review:** 2026-03-18  
 **Owner:** AMC AGENT

@@ -9,10 +9,7 @@ import {
     type ExchangeRatesSnapshot,
 } from '../../services/adminApi';
 import { generateSeoSlug } from '../../lib/procedureSeo';
-import ProcedurePricingConfigEditor, {
-    createDefaultPricingConfig,
-    syncBasePricingConfig,
-} from './ProcedurePricingConfigEditor';
+import { createDefaultPricingConfig, syncBasePricingConfig } from './ProcedurePricingConfigEditor';
 import { buildDisplayPriceText } from './pricingDisplay';
 import {
     ArrowLeft,
@@ -816,15 +813,24 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                     </div>
                 </div>
 
-                <ProcedurePricingConfigEditor
-                    value={formData.pricing_config}
-                    onChange={(pricing_config) =>
-                        setFormData((prev) => ({
-                            ...prev,
-                            pricing_config,
-                        }))
-                    }
-                />
+                {/* Detailed pricing config is managed on the Prices tab */}
+                <div className="bg-[#F7F9FB] border border-[#E8ECF0] rounded-xl p-4">
+                    <p className="text-sm text-[#5A6A7E]">
+                        Szczegółowa konfiguracja cenowa (grupy cenowe, dodatki, znieczulenie)
+                        dostępna jest w zakładce{' '}
+                        <button
+                            type="button"
+                            onClick={() => {
+                                window.location.hash = 'prices';
+                                window.dispatchEvent(new HashChangeEvent('hashchange'));
+                            }}
+                            className="text-[#1D5394] font-medium hover:underline"
+                        >
+                            Cennik
+                        </button>
+                        .
+                    </p>
+                </div>
 
                 {/* Staff Assignment Card */}
                 <div className="bg-white rounded-lg shadow-sm p-6">

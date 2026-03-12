@@ -497,6 +497,41 @@ export default function DeferredHomeSections() {
 
 ---
 
+## Pricing & Currency System
+
+### Overview
+
+The platform supports multi-currency pricing with doctor-specific overrides and real-time exchange rate management.
+
+### Database Layer
+
+**Tables:**
+
+- `price_catalog_entries` - Default procedure pricing in PLN
+- `price_catalog_doctor_overrides` - Doctor-specific pricing overrides
+- `doctor_procedure_prices` - Legacy mirrored table for backward compatibility
+- `exchange_rates` - Currency exchange rates (PLN base)
+- `exchange_rate_settings` - Commercial margin and rounding configuration
+
+### API Layer
+
+| Endpoint                         | Method  | Description                              |
+| -------------------------------- | ------- | ---------------------------------------- |
+| `/api/procedures/price-list`     | GET     | Public pricing list with currency format |
+| `/api/exchange-rates`            | GET     | Public exchange rates (PLN base)         |
+| `/api/exchange-rates/settings`   | GET/PUT | Admin margin/rounding settings           |
+| `/api/user/preferences/currency` | GET/PUT | User currency preference                 |
+
+### Currency Features
+
+1. **Multi-Currency Display**: PLN, EUR, USD, GBP
+2. **Real-Time Conversion**: Base PLN rates with configurable margins
+3. **User Preferences**: LocalStorage persistence per visitor
+4. **Admin Controls**: Margin adjustment, rounding rules
+5. **Doctor Overrides**: Individual pricing per doctor/procedure combination
+
+---
+
 ## Component Boundary Decisions
 
 ### Marketing Page Component Tree

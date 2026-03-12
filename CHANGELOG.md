@@ -4,6 +4,104 @@ All notable changes to the AMC luxury medical platform are documented here.
 
 ## [Unreleased]
 
+### Pricing & Currency System (2026-03-12)
+
+#### Price Catalog Database
+
+**New Tables:**
+
+- `price_catalog_entries` - Dedicated default pricing records for the price list
+- `price_catalog_doctor_overrides` - Doctor-specific pricing overrides
+- `doctor_procedure_prices` - Legacy mirrored table for backward compatibility
+
+**Database Migration:**
+
+- `scripts/add-price-catalog-tables.sql` - Creates dedicated price catalog tables and backfills from procedures
+
+#### Exchange Rate System
+
+**New Tables:**
+
+- `exchange_rates` - Currency exchange rates with PLN as base
+- `exchange_rate_settings` - Commercial margin and rounding configuration
+
+**Features:**
+
+- Real-time exchange rates for EUR, USD, GBP
+- Configurable commercial margin per currency
+- Rounding precision settings
+- User currency preference persistence
+
+#### Pricing API Endpoints
+
+- `GET /api/procedures/price-list` - Public pricing list with currency formatting
+- `GET /api/exchange-rates` - Public exchange rates
+- `PUT /api/exchange-rates` - Admin exchange rate management
+- `GET /api/exchange-rates/settings` - Get margin/rounding settings
+- `PUT /api/exchange-rates/settings` - Admin margin configuration
+- `GET /api/user/preferences/currency` - User currency preference
+- `PUT /api/user/preferences/currency` - Set user currency preference
+
+#### Pricing Components
+
+- `PriceCatalogManager` - Admin interface for managing price catalog
+- `DoctorPricingPanel` - Doctor-specific pricing overrides
+- `CurrencySelector` - User currency selection component
+- `PriceDisplay` - Currency-formatted price display
+
+---
+
+### International Markets Expansion (2026-03-11)
+
+#### Satellite Landing Pages
+
+**New Routes:**
+
+- `/plastic-surgery-usa-patients` - American patients landing page
+- `/plastic-surgery-uk-patients` - British patients landing page
+- `/plastic-surgery-germany-patients` - German patients landing page
+- `/international-plastic-surgery-poland` - General international page
+
+**Features:**
+
+- Country-specific hero sections
+- Pricing comparison by country
+- Patient journey timelines
+- Accommodation and recovery information
+- Country-specific FAQ sections
+
+#### Sitemap Updates
+
+- Dynamic sitemap entries for all international markets
+- Locale-aware URL generation
+
+---
+
+### Middleware Enhancements (2026-03-10)
+
+#### Third-Party Proxy Handling
+
+- Google Tag Manager path rewrites
+- Enhanced locale detection for international paths
+- Improved rewrite rules for tracking scripts
+
+---
+
+### LandingHeader International Menu (2026-03-09)
+
+#### New Features
+
+- Dropdown menu with international market links
+- Click-outside detection for menu dismissal
+- Responsive design for mobile devices
+
+#### Components
+
+- `InternationalMenu` - Dropdown menu component
+- `useClickOutside` - Custom hook for click detection
+
+---
+
 ### SEO Management System (2026-03-04)
 
 #### Procedure SEO (`src/lib/procedureSeo.ts`, `src/components/admin/ProcedureSeoFields.tsx`)

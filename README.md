@@ -1,5 +1,8 @@
 # AMC-VISION - Luxury Medical Platform
 
+**Version:** 2026.03.12  
+**Last Updated:** 2026-03-12
+
 Production Next.js 15 platform for Art Medical Center — a luxury medical website with comprehensive admin dashboard, booking system, and AI-powered content management.
 
 ## Overview
@@ -13,6 +16,8 @@ AMC-VISION is a production-grade luxury medical platform serving Art Medical Cen
 - **Booking System**: Complete appointment flow with real-time availability, payments, and automated notifications
 - **AI Integration**: Chatbot with medical-grade safety guardrails, content generation, and form auto-fill
 - **Multi-language**: Full i18n support for Polish, English, and German
+- **International Markets**: Dedicated landing pages for USA, UK, and Germany patients
+- **Multi-Currency**: Dynamic pricing in PLN, EUR, USD, GBP with real-time exchange rates
 
 ## Tech Stack
 
@@ -29,6 +34,7 @@ AMC-VISION is a production-grade luxury medical platform serving Art Medical Cen
 | State       | React Query + Zustand           | 5.90.20 / 5.0.11 |
 | Testing     | Vitest + Playwright             | 4.0.18 / 1.58.2  |
 | Payments    | Stripe                          | 16.12.0          |
+| Currency    | Exchange Rates API              | Real-time        |
 
 ## Architecture
 
@@ -90,12 +96,34 @@ src/
 - **Booking Manager**: Calendar view, status management, bulk operations
 - **Staff Manager**: Profiles, certifications, availability, calendar
 - **Procedures Manager**: SEO scoring, price history, staff assignment
+- **Price Catalog Manager**: Doctor-specific pricing, multi-currency display, exchange rate management
 - **Patient Content**: "Dla Pacjentów" guides, preparation instructions, FAQs
 - **News Manager**: Block editor with AI-assisted writing
 - **Gallery Manager**: Section organization, photo uploads, reordering
 - **SEO Tools**: Per-entity scoring, duplicate detection, indexation tracking
 - **Chatbot Manager**: Prompt configuration, conversation history
 - **Translation Manager**: Multi-language content management
+
+### International Patient Pages (Medical Tourism)
+
+The platform includes dedicated landing pages for international patients:
+
+| Route                                   | Target Market         |
+| --------------------------------------- | --------------------- |
+| `/plastic-surgery-usa-patients`         | American patients     |
+| `/plastic-surgery-uk-patients`          | British patients      |
+| `/plastic-surgery-germany-patients`     | German patients       |
+| `/international-plastic-surgery-poland` | General international |
+
+Features include country-specific pricing comparisons, patient journey timelines, accommodation information, and FAQs.
+
+### Pricing & Currency System
+
+- **Price Catalog**: Dedicated tables for procedure pricing with doctor-specific overrides
+- **Multi-Currency Display**: PLN, EUR, USD, GBP with real-time exchange rates
+- **Currency Preferences**: User-selectable display currency with local storage persistence
+- **Exchange Rate Management**: Admin-configurable margins and rounding rules
+- **Doctor-Specific Pricing**: Individual doctors can have custom pricing per procedure
 
 ### API Highlights
 
@@ -193,6 +221,14 @@ See: `SECURITY_AUDIT_REPORT_2026-03-05.md`, `ai-docs/SECURITY_REMEDIATION_GUIDE.
 - `patients` - Patient records and communications
 - `news` - Articles with block-based content
 - `testimonials` - Patient reviews with translations
+
+### Pricing Tables
+
+- `price_catalog_entries` - Default pricing records for procedures
+- `price_catalog_doctor_overrides` - Doctor-specific pricing overrides
+- `doctor_procedure_prices` - Legacy mirrored override table (backward compatibility)
+- `exchange_rates` - Currency exchange rates (PLN base)
+- `exchange_rate_settings` - Margin and rounding configuration
 
 ### SEO Tables
 

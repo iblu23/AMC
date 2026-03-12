@@ -35,7 +35,7 @@ import AIFormFillButton from '../../components/admin/AIFormFillButton';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 import CategoryEditor from '../../components/admin/CategoryEditor';
 import ProcedureSeoFields, { type SeoFormData } from '../../components/admin/ProcedureSeoFields';
-import ProcedurePricingConfigEditor, {
+import {
     createDefaultPricingConfig,
     syncBasePricingConfig,
 } from '../../components/admin/ProcedurePricingConfigEditor';
@@ -1421,15 +1421,24 @@ export default function ProceduresManager() {
                                 </div>
                             </div>
 
-                            <ProcedurePricingConfigEditor
-                                value={formData.pricing_config}
-                                onChange={(pricing_config) =>
-                                    setFormData((prev) => ({
-                                        ...prev,
-                                        pricing_config,
-                                    }))
-                                }
-                            />
+                            {/* Detailed pricing config is managed on the Prices tab */}
+                            <div className="bg-[#F7F9FB] border border-[#E8ECF0] rounded-xl p-4">
+                                <p className="text-sm text-[#5A6A7E]">
+                                    Szczegółowa konfiguracja cenowa (grupy cenowe, dodatki,
+                                    znieczulenie) dostępna jest w zakładce{' '}
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            window.location.hash = 'prices';
+                                            window.dispatchEvent(new HashChangeEvent('hashchange'));
+                                        }}
+                                        className="text-[#1D5394] font-medium hover:underline"
+                                    >
+                                        Cennik
+                                    </button>
+                                    .
+                                </p>
+                            </div>
 
                             <div>
                                 <label className="block text-sm font-medium text-[#5A6A7E] mb-1">

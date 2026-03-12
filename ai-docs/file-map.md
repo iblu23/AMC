@@ -51,6 +51,15 @@
 - `src/lib/visitTracking.ts`: Visit analytics tracking.
 - `src/lib/transliterate.ts`: Polish character transliteration (ą→a, ć→c, ę→e, ł→l, ń→n, ó→o, ś→s, ź→z, ż→z).
 
+### Pricing & Currency
+
+- `src/domains/pricing/`: Price management domain module
+    - `types/index.ts` - Pricing types and interfaces
+    - `validation/index.ts` - Price validation logic
+    - `services/index.ts` - Price calculation and currency conversion
+- `src/lib/currencyUtils.ts`: Currency formatting and conversion utilities
+- `src/lib/priceFormatters.ts`: Price display formatting by currency
+
 ### Performance & Caching
 
 - `src/lib/cache/policies.ts`: Cache-Control policy constants and helper.
@@ -280,6 +289,19 @@ export default async function MarketingLayout({
 - `location_type_enum` - city, region, country, metro_area, district
 - `content_entity_type_enum` - procedure, staff, news, patient_content, service
 - `ai_content_status_enum` - pending, generating, review_required, approved, published, rejected
+
+### Pricing Tables
+
+- `price_catalog_entries` - Dedicated default pricing records for procedures
+    - Fields: `procedure_id`, `base_price_pln`, `currency`, `is_active`, `valid_from`, `valid_until`
+- `price_catalog_doctor_overrides` - Doctor-specific pricing overrides
+    - Fields: `doctor_id`, `procedure_id`, `override_price_pln`, `notes`, `created_at`, `updated_at`
+    - Unique constraint on `(doctor_id, procedure_id)`
+- `doctor_procedure_prices` - Legacy mirrored override table (backward compatibility)
+- `exchange_rates` - Currency exchange rates with PLN as base
+    - Fields: `currency_code`, `rate`, `updated_at`
+- `exchange_rate_settings` - Commercial FX display settings
+    - Fields: `currency_code`, `margin_percentage`, `rounding_precision`, `updated_at`
 
 ### Patient Content Tables
 
