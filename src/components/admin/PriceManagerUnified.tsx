@@ -232,7 +232,13 @@ export default function PriceManagerUnified() {
                 entry.pricing_config ||
                 createDefaultPricingConfig(entry.price, entry.price_text || ''),
         });
+        setActiveTab('list');
         setShowEditModal(true);
+    };
+
+    const handleClosePriceEditor = () => {
+        setShowEditModal(false);
+        setEditingEntry(null);
     };
 
     const handleSavePrice = async () => {
@@ -781,6 +787,144 @@ export default function PriceManagerUnified() {
             {/* Price List Tab */}
             {activeTab === 'list' && (
                 <div className="space-y-4">
+                    <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
+                        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                            <div>
+                                <h3 className="text-lg font-semibold text-[#1A2332]">
+                                    Szczegółowy edytor cen
+                                </h3>
+                                <p className="text-sm text-[#5A6A7E] mt-1">
+                                    Zaawansowana konfiguracja cenowa jest dostępna wyłącznie w
+                                    zakładce Cennik, aby oddzielić cennik od listy zabiegów.
+                                </p>
+                            </div>
+                            {showEditModal && editingEntry ? (
+                                <button
+                                    onClick={handleClosePriceEditor}
+                                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#F0F4F8] text-[#5A6A7E] rounded-lg hover:bg-[#E8ECF0] transition-colors text-sm"
+                                >
+                                    <X size={16} /> Zamknij edytor
+                                </button>
+                            ) : (
+                                <span className="text-sm text-[#1D5394] font-medium">
+                                    Wybierz „Edytuj cenę” przy pozycji z listy.
+                                </span>
+                            )}
+                        </div>
+                    </div>
+
+                    {showEditModal && editingEntry && (
+                        <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] overflow-hidden">
+                            <div className="p-6 border-b bg-white z-10">
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                    <div>
+                                        <h3 className="text-xl font-bold">
+                                            Szczegółowy edytor cen
+                                        </h3>
+                                        <p className="text-sm text-[#5A6A7E]">
+                                            {editingEntry.name}
+                                        </p>
+                                    </div>
+                                    <button
+                                        onClick={handleClosePriceEditor}
+                                        className="self-start p-2 hover:bg-[#F0F4F8] rounded-lg"
+                                        aria-label="Zamknij szczegółowy edytor cen"
+                                    >
+                                        <X size={20} />
+                                    </button>
+                                </div>
+                            </div>
+                            <div className="p-6 space-y-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                            Cena (PLN)
+                                        </label>
+                                        <input
+                                            type="number"
+                                            value={editForm.price}
+                                            onChange={(e) => {
+                                                const nextPrice = parseFloat(e.target.value) || 0;
+                                                setEditForm((prev) => ({
+                                                    ...prev,
+                                                    price: nextPrice,
+                                                    price_text: syncPriceTextWithRates
+                                                        ? buildDisplayPriceText(
+                                                              nextPrice,
+                                                              exchangeRatesSnapshot
+                                                          )
+                                                        : prev.price_text,
+                                                    pricing_config: syncBasePricingConfig(
+                                                        prev.pricing_config,
+                                                        nextPrice,
+                                                        syncPriceTextWithRates
+                                                            ? buildDisplayPriceText(
+                                                                  nextPrice,
+                                                                  exchangeRatesSnapshot
+                                                              )
+                                                            : prev.price_text
+                                                    ),
+                                                }));
+                                            }}
+                                            min="0"
+                                            step="0.01"
+                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                            Cena (tekst wyświetlany)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={editForm.price_text}
+                                            onChange={(e) => {
+                                                const nextValue = e.target.value;
+                                                setSyncPriceTextWithRates(
+                                                    nextValue.trim().length === 0
+                                                );
+                                                setEditForm((prev) => ({
+                                                    ...prev,
+                                                    price_text: nextValue,
+                                                    pricing_config: syncBasePricingConfig(
+                                                        prev.pricing_config,
+                                                        prev.price,
+                                                        nextValue
+                                                    ),
+                                                }));
+                                            }}
+                                            placeholder="np. 39.000 zł + klej tkankowy"
+                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                        />
+                                    </div>
+                                </div>
+
+                                <ProcedurePricingConfigEditor
+                                    value={editForm.pricing_config}
+                                    onChange={(pricing_config) =>
+                                        setEditForm((prev) => ({ ...prev, pricing_config }))
+                                    }
+                                />
+
+                                <div className="flex justify-end gap-3 pt-4">
+                                    <button
+                                        onClick={handleClosePriceEditor}
+                                        className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
+                                    >
+                                        Anuluj
+                                    </button>
+                                    <button
+                                        onClick={handleSavePrice}
+                                        disabled={saving}
+                                        className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
+                                    >
+                                        <Save size={18} /> {saving ? 'Zapisywanie...' : 'Zapisz'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
                     {/* Filters */}
                     <div className="bg-white border border-[#E8ECF0] rounded-xl p-4 flex flex-col lg:flex-row gap-4">
                         <div className="flex-1 relative">
@@ -1441,114 +1585,6 @@ export default function PriceManagerUnified() {
                                 za konsultacje. Zmiany kursów walut wpływają wyłącznie na
                                 wyświetlanie cennika, nie na przetwarzanie płatności.
                             </p>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Edit Price Modal */}
-            {showEditModal && editingEntry && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-3xl max-h-[90vh] overflow-y-auto">
-                        <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white z-10">
-                            <div>
-                                <h3 className="text-xl font-bold">Edytuj cenę</h3>
-                                <p className="text-sm text-[#5A6A7E]">{editingEntry.name}</p>
-                            </div>
-                            <button
-                                onClick={() => setShowEditModal(false)}
-                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
-                        <div className="p-6 space-y-4">
-                            <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Cena (PLN)
-                                    </label>
-                                    <input
-                                        type="number"
-                                        value={editForm.price}
-                                        onChange={(e) => {
-                                            const nextPrice = parseFloat(e.target.value) || 0;
-                                            setEditForm((prev) => ({
-                                                ...prev,
-                                                price: nextPrice,
-                                                price_text: syncPriceTextWithRates
-                                                    ? buildDisplayPriceText(
-                                                          nextPrice,
-                                                          exchangeRatesSnapshot
-                                                      )
-                                                    : prev.price_text,
-                                                pricing_config: syncBasePricingConfig(
-                                                    prev.pricing_config,
-                                                    nextPrice,
-                                                    syncPriceTextWithRates
-                                                        ? buildDisplayPriceText(
-                                                              nextPrice,
-                                                              exchangeRatesSnapshot
-                                                          )
-                                                        : prev.price_text
-                                                ),
-                                            }));
-                                        }}
-                                        min="0"
-                                        step="0.01"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Cena (tekst wyświetlany)
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={editForm.price_text}
-                                        onChange={(e) => {
-                                            const nextValue = e.target.value;
-                                            setSyncPriceTextWithRates(
-                                                nextValue.trim().length === 0
-                                            );
-                                            setEditForm((prev) => ({
-                                                ...prev,
-                                                price_text: nextValue,
-                                                pricing_config: syncBasePricingConfig(
-                                                    prev.pricing_config,
-                                                    prev.price,
-                                                    nextValue
-                                                ),
-                                            }));
-                                        }}
-                                        placeholder="np. 39.000 zł + klej tkankowy"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
-                                </div>
-                            </div>
-
-                            <ProcedurePricingConfigEditor
-                                value={editForm.pricing_config}
-                                onChange={(pricing_config) =>
-                                    setEditForm((prev) => ({ ...prev, pricing_config }))
-                                }
-                            />
-
-                            <div className="flex justify-end gap-3 pt-4">
-                                <button
-                                    onClick={() => setShowEditModal(false)}
-                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
-                                >
-                                    Anuluj
-                                </button>
-                                <button
-                                    onClick={handleSavePrice}
-                                    disabled={saving}
-                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
-                                >
-                                    <Save size={18} /> {saving ? 'Zapisywanie...' : 'Zapisz'}
-                                </button>
-                            </div>
                         </div>
                     </div>
                 </div>
