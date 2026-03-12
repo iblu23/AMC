@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ZodError } from 'zod';
+import { log } from '@/lib/logger';
 import { verifyTokenFromRequest } from '@/server/services/authService';
 import { verifyAdminToken } from '@/app/api/_lib/adminAuth';
 import { normalizeDisplayCurrency, resolveCurrencyFromGeo } from '@/lib/currency';
@@ -10,6 +11,16 @@ import {
     setCurrencyPreference,
 } from '@/server/services/currencyPreferencesService';
 import { currencyPreferenceUpdateSchema } from '@/server/validators/currencyPreference';
+
+type FallbackEventType = 'get' | 'put';
+
+const FALLBACK_ALERT_WINDOW_MS = 5 * 60 * 1000;
+const FALLBACK_ALERT_THRESHOLD = 5;
+
+const fallbackState: Record<FallbackEventType, { events: number[]; lastAlertAt: number | null }> = {
+    get: { events: [], lastAlertAt: null },
+    put: { events: [], lastAlertAt: null },
+};
 
 function getAdminUserId(request: NextRequest): number | null {
     const authPayload = verifyTokenFromRequest(request);
@@ -44,7 +55,42 @@ function deriveDefaultCurrency(request: NextRequest) {
     return resolveCurrencyFromGeo({ locale, region, timeZone: null });
 }
 
+function getRequestId(request: NextRequest): string {
+    return request.headers.get('x-request-id') ?? 'unknown';
+}
+
+function recordFallbackAndMaybeEscalate(
+    eventType: FallbackEventType,
+    request: NextRequest,
+    metadata: Record<string, unknown>
+): void {
+    const now = Date.now();
+    const state = fallbackState[eventType];
+    state.events = state.events.filter((timestamp) => now - timestamp <= FALLBACK_ALERT_WINDOW_MS);
+    state.events.push(now);
+
+    const shouldAlert =
+        state.events.length >= FALLBACK_ALERT_THRESHOLD &&
+        (state.lastAlertAt === null || now - state.lastAlertAt > FALLBACK_ALERT_WINDOW_MS);
+
+    if (!shouldAlert) {
+        return;
+    }
+
+    state.lastAlertAt = now;
+
+    log.error('Currency preference fallback threshold reached', {
+        route: '/api/user/preferences/currency',
+        requestId: getRequestId(request),
+        eventType,
+        fallbackCountInWindow: state.events.length,
+        fallbackWindowMs: FALLBACK_ALERT_WINDOW_MS,
+        ...metadata,
+    });
+}
+
 export async function getCurrencyPreferenceController(request: NextRequest) {
+    const adminUserId = getAdminUserId(request);
     const visitorToken = ensureVisitorToken(
         request.cookies.get(CURRENCY_PREFERENCE_COOKIE)?.value ?? null
     );
@@ -52,7 +98,7 @@ export async function getCurrencyPreferenceController(request: NextRequest) {
 
     try {
         const snapshot = await getCurrencyPreference({
-            adminUserId: getAdminUserId(request),
+            adminUserId,
             visitorToken,
             defaultCurrency,
         });
@@ -60,7 +106,21 @@ export async function getCurrencyPreferenceController(request: NextRequest) {
         const response = NextResponse.json({ success: true, data: snapshot });
         setPreferenceCookie(response, visitorToken);
         return response;
-    } catch {
+    } catch (error) {
+        log.warn('Currency preference GET fallback activated', {
+            route: '/api/user/preferences/currency',
+            requestId: getRequestId(request),
+            error,
+            adminUserId,
+            hasVisitorToken: visitorToken.length > 0,
+            fallbackCurrency: defaultCurrency,
+        });
+
+        recordFallbackAndMaybeEscalate('get', request, {
+            adminUserId,
+            fallbackCurrency: defaultCurrency,
+        });
+
         const response = NextResponse.json({
             success: true,
             data: {
@@ -78,6 +138,7 @@ export async function getCurrencyPreferenceController(request: NextRequest) {
 export async function updateCurrencyPreferenceController(request: NextRequest) {
     let payload: { currency: 'PLN' | 'EUR' | 'USD' } | undefined;
     let visitorToken: string | undefined;
+    const adminUserId = getAdminUserId(request);
 
     try {
         payload = currencyPreferenceUpdateSchema.parse(await request.json());
@@ -87,7 +148,7 @@ export async function updateCurrencyPreferenceController(request: NextRequest) {
 
         const snapshot = await setCurrencyPreference({
             currency: payload.currency,
-            adminUserId: getAdminUserId(request),
+            adminUserId,
             visitorToken,
         });
 
@@ -101,6 +162,22 @@ export async function updateCurrencyPreferenceController(request: NextRequest) {
 
         const fallbackCurrency = payload?.currency ?? deriveDefaultCurrency(request);
         const fallbackVisitorToken = visitorToken ?? ensureVisitorToken(null);
+
+        log.warn('Currency preference PUT fallback activated', {
+            route: '/api/user/preferences/currency',
+            requestId: getRequestId(request),
+            error,
+            adminUserId,
+            requestedCurrency: payload?.currency ?? null,
+            fallbackCurrency,
+            hasVisitorToken: fallbackVisitorToken.length > 0,
+        });
+
+        recordFallbackAndMaybeEscalate('put', request, {
+            adminUserId,
+            requestedCurrency: payload?.currency ?? null,
+            fallbackCurrency,
+        });
 
         const response = NextResponse.json({
             success: true,
