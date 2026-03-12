@@ -236,6 +236,18 @@ export interface InternationalSitemapEntry {
 export function getInternationalSitemapEntries(): InternationalSitemapEntry[] {
     const entries: InternationalSitemapEntry[] = [
         { path: '/international', priority: '0.98', changefreq: 'daily' },
+        {
+            path: '/international-plastic-surgery-poland',
+            priority: '0.97',
+            changefreq: 'weekly',
+        },
+        { path: '/plastic-surgery-uk-patients', priority: '0.97', changefreq: 'weekly' },
+        {
+            path: '/plastic-surgery-germany-patients',
+            priority: '0.97',
+            changefreq: 'weekly',
+        },
+        { path: '/plastic-surgery-usa-patients', priority: '0.97', changefreq: 'weekly' },
     ];
 
     for (const marketSlug of MARKET_ORDER) {
