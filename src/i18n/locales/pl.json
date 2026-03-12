@@ -294,6 +294,11 @@
             "EUR": "EUR (Euro)",
             "USD": "USD (Dolar amerykański)"
         },
+        "badges": {
+            "additionalOptions": "dostępne opcje dodatkowe",
+            "recurringCharges": "zawiera opłaty cykliczne za pobyt",
+            "startingAt": "od {{price}}"
+        },
         "disclaimer": "Podane ceny są orientacyjne i mogą ulec zmianie po konsultacji.",
         "downloadButton": "Pobierz Pełny Cennik PDF",
         "categories": {
@@ -357,7 +362,21 @@
         "contraindicationsTitle": "Przeciwwskazania do zabiegu",
         "adverseEventsTitle": "Zdarzenia niepożądane",
         "specialistsTitle": "Specjaliści",
-        "stepFallback": "Krok"
+        "stepFallback": "Krok",
+        "pricingLoadError": "Nie udało się wczytać kalkulatora cen.",
+        "pricingCalcError": "Nie udało się przeliczyć ceny.",
+        "priceManagerTitle": "Kalkulator ceny",
+        "priceManagerSubtitle": "Skonfiguruj dodatki, znieczulenie, pobyt i procedury uzupełniające.",
+        "priceLoading": "Aktualizowanie kalkulacji…",
+        "priceIncluded": "w cenie",
+        "priceAdditional": "dopłata",
+        "perDay": "za dzień",
+        "perUnit": "za jednostkę",
+        "quantity": "Ilość",
+        "includedTotal": "Łącznie w cenie",
+        "additionalTotal": "Łączne dopłaty",
+        "grandTotal": "Szacunkowa suma",
+        "validUntil": "Ważne do {{date}}"
     },
     "contact": {
         "title": "Bądźmy w",

@@ -421,6 +421,67 @@ const Pricing = () => {
                                                                 {formatDisplayedPrice(item)}
                                                             </span>
                                                         </div>
+
+                                                        {item.pricingSummary &&
+                                                            (item.pricingSummary
+                                                                .hasAdditionalOptions ||
+                                                                item.pricingSummary
+                                                                    .hasRecurringCharges ||
+                                                                item.pricingSummary
+                                                                    .pricingNote) && (
+                                                                <div className="px-6 pb-2 pt-1">
+                                                                    <div className="flex flex-wrap items-center gap-2">
+                                                                        {item.pricingSummary
+                                                                            .hasAdditionalOptions && (
+                                                                            <span className="rounded-full bg-white/45 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-foreground/75 backdrop-blur-md">
+                                                                                {t(
+                                                                                    'pricing.badges.additionalOptions',
+                                                                                    {
+                                                                                        defaultValue:
+                                                                                            'additional options available',
+                                                                                    }
+                                                                                )}
+                                                                            </span>
+                                                                        )}
+                                                                        {item.pricingSummary
+                                                                            .hasRecurringCharges && (
+                                                                            <span className="rounded-full bg-white/45 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-foreground/75 backdrop-blur-md">
+                                                                                {t(
+                                                                                    'pricing.badges.recurringCharges',
+                                                                                    {
+                                                                                        defaultValue:
+                                                                                            'includes recurring stay charges',
+                                                                                    }
+                                                                                )}
+                                                                            </span>
+                                                                        )}
+                                                                        {item.pricingSummary
+                                                                            .startingAt && (
+                                                                            <span className="rounded-full bg-primary/10 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-primary">
+                                                                                {t(
+                                                                                    'pricing.badges.startingAt',
+                                                                                    {
+                                                                                        defaultValue:
+                                                                                            'from {{price}}',
+                                                                                        price: item
+                                                                                            .pricingSummary
+                                                                                            .startingAt,
+                                                                                    }
+                                                                                )}
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
+                                                                    {item.pricingSummary
+                                                                        .pricingNote && (
+                                                                        <p className="mt-2 text-xs leading-relaxed text-foreground/60">
+                                                                            {
+                                                                                item.pricingSummary
+                                                                                    .pricingNote
+                                                                            }
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                            )}
                                                     </motion.div>
                                                 ))}
                                             </div>

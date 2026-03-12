@@ -294,6 +294,11 @@
             "EUR": "EUR (Euro)",
             "USD": "USD (US-Dollar)"
         },
+        "badges": {
+            "additionalOptions": "zusätzliche Optionen verfügbar",
+            "recurringCharges": "enthält wiederkehrende Aufenthaltskosten",
+            "startingAt": "ab {{price}}"
+        },
         "disclaimer": "Die Preise sind Richtwerte und können sich nach der Beratung ändern.",
         "downloadButton": "Vollständige Preisliste als PDF laden",
         "categories": {
@@ -357,7 +362,21 @@
         "contraindicationsTitle": "Kontraindikationen",
         "adverseEventsTitle": "Mögliche Nebenwirkungen",
         "specialistsTitle": "Spezialisten",
-        "stepFallback": "Schritt"
+        "stepFallback": "Schritt",
+        "pricingLoadError": "Der Preisrechner konnte nicht geladen werden.",
+        "pricingCalcError": "Die Preisberechnung ist fehlgeschlagen.",
+        "priceManagerTitle": "Preisrechner",
+        "priceManagerSubtitle": "Konfigurieren Sie Zusatzleistungen, Anästhesie, Aufenthalt und ergänzende Verfahren.",
+        "priceLoading": "Berechnung wird aktualisiert…",
+        "priceIncluded": "inklusive",
+        "priceAdditional": "zusätzlich",
+        "perDay": "pro Tag",
+        "perUnit": "pro Einheit",
+        "quantity": "Menge",
+        "includedTotal": "Inklusive gesamt",
+        "additionalTotal": "Zusätzliche Kosten",
+        "grandTotal": "Geschätzte Summe",
+        "validUntil": "Gültig bis {{date}}"
     },
     "contact": {
         "title": "Bleiben wir in",

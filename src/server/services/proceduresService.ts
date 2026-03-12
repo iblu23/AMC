@@ -38,6 +38,7 @@ import {
 } from '@/server/repositories/procedures.repository';
 import { JwtPayload } from '@/server/services/authService';
 import { generateSeoSlug } from '@/lib/procedureSeo';
+import { resolveProcedurePricingConfig } from '@/domains/procedures/services/pricing';
 
 export class ProceduresDomainError extends Error {
     statusCode: number;
@@ -73,14 +74,24 @@ export async function listFeaturedProceduresInService(limit?: number, lang?: str
 export async function listPriceListInService(lang?: string) {
     const rows = (await repoListPriceList()) as Array<Record<string, unknown> & { id: number }>;
 
+    const mapPricingConfig = (items: Array<Record<string, unknown> & { id: number }>) =>
+        items.map((row) => ({
+            ...row,
+            pricing_config: resolveProcedurePricingConfig({
+                price: row.price as number | null,
+                price_text: row.price_text as string | null,
+                pricing_config: row.pricing_config,
+            }),
+        }));
+
     if (lang && lang !== 'pl' && rows.length > 0) {
         const translations = await listProcedureTranslations(
             lang,
             rows.map((row) => row.id)
         );
-        return applyTranslations(rows, translations);
+        return mapPricingConfig(applyTranslations(rows, translations));
     }
-    return rows;
+    return mapPricingConfig(rows);
 }
 
 export async function listCategoriesInService() {
@@ -404,6 +415,7 @@ export async function createProcedureInService(
         adverse_events?: string | null;
         price?: number;
         price_text?: string | null;
+        pricing_config?: unknown;
         duration_minutes?: number;
         image_url?: string | null;
         service_id?: number | null;
@@ -451,6 +463,7 @@ export async function createProcedureInService(
         adverseEvents: input.adverse_events ?? null,
         price: input.price ?? 0,
         priceText: input.price_text ?? null,
+        pricingConfig: input.pricing_config ?? null,
         durationMinutes: input.duration_minutes ?? 60,
         imageUrl: input.image_url ?? null,
         isActive: toBool(input.is_active, true),
@@ -503,6 +516,11 @@ export async function getProcedureInService(slugOrId: string, lang?: string) {
 
     let result = {
         ...procedure,
+        pricing_config: resolveProcedurePricingConfig({
+            price: procedure.price as number | null,
+            price_text: procedure.price_text as string | null,
+            pricing_config: procedure.pricing_config,
+        }),
         assigned_staff_ids: assignedStaffIds,
         staff_ids: staffIds,
         assigned_staff: assignedStaff,
@@ -545,6 +563,7 @@ export async function updateProcedureInService(
         adverse_events?: string | null;
         price?: number;
         price_text?: string | null;
+        pricing_config?: unknown;
         duration_minutes?: number;
         image_url?: string | null;
         service_id?: number | null;
@@ -639,6 +658,10 @@ export async function updateProcedureInService(
             input.price_text !== undefined
                 ? input.price_text
                 : (existing.price_text as string | null),
+        pricingConfig:
+            input.pricing_config !== undefined
+                ? input.pricing_config
+                : ((existing.pricing_config as unknown) ?? null),
         durationMinutes: input.duration_minutes ?? (existing.duration_minutes as number),
         imageUrl:
             input.image_url !== undefined ? input.image_url : (existing.image_url as string | null),

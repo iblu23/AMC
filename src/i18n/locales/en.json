@@ -294,6 +294,11 @@
             "EUR": "EUR (Euro)",
             "USD": "USD (US Dollar)"
         },
+        "badges": {
+            "additionalOptions": "additional options available",
+            "recurringCharges": "includes recurring stay charges",
+            "startingAt": "from {{price}}"
+        },
         "disclaimer": "Prices are indicative and may change after consultation.",
         "downloadButton": "Download Full Price List PDF",
         "categories": {
@@ -357,7 +362,21 @@
         "contraindicationsTitle": "Contraindications",
         "adverseEventsTitle": "Adverse events",
         "specialistsTitle": "Specialists",
-        "stepFallback": "Step"
+        "stepFallback": "Step",
+        "pricingLoadError": "Failed to load the price calculator.",
+        "pricingCalcError": "Failed to calculate pricing.",
+        "priceManagerTitle": "Price calculator",
+        "priceManagerSubtitle": "Configure add-ons, anesthesia, stay and supplementary procedures.",
+        "priceLoading": "Updating calculation…",
+        "priceIncluded": "included",
+        "priceAdditional": "additional",
+        "perDay": "per day",
+        "perUnit": "per unit",
+        "quantity": "Quantity",
+        "includedTotal": "Included total",
+        "additionalTotal": "Additional charges",
+        "grandTotal": "Estimated total",
+        "validUntil": "Valid until {{date}}"
     },
     "contact": {
         "title": "Let's be in",

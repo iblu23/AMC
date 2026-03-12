@@ -5,3 +5,5 @@ export interface ProcedureTranslation {
 }
 
 export type ProceduresLang = 'pl' | 'en' | 'de';
+
+export * from './pricing';

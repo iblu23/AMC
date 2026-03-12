@@ -6,8 +6,14 @@ import {
     type ProcedureStep,
     type Service,
     type Staff,
+    type ExchangeRatesSnapshot,
 } from '../../services/adminApi';
 import { generateSeoSlug } from '../../lib/procedureSeo';
+import { formatCurrencyValue } from '../../lib/currency';
+import ProcedurePricingConfigEditor, {
+    createDefaultPricingConfig,
+    syncBasePricingConfig,
+} from './ProcedurePricingConfigEditor';
 import {
     ArrowLeft,
     Plus,
@@ -23,6 +29,81 @@ import {
     AlertCircle,
     CheckCircle,
 } from 'lucide-react';
+
+type SupportedForeignCurrency = 'EUR' | 'USD';
+
+function normalizeRoundingIncrement(roundingIncrement: number): number {
+    if (!Number.isFinite(roundingIncrement) || roundingIncrement <= 0) {
+        return 0.01;
+    }
+
+    return roundingIncrement;
+}
+
+function roundAmount(
+    amount: number,
+    roundingMode: 'HALF_UP' | 'UP' | 'DOWN',
+    roundingIncrement: number
+): number {
+    const increment = normalizeRoundingIncrement(roundingIncrement);
+    const scaled = amount / increment;
+
+    if (roundingMode === 'UP') {
+        return Math.ceil(scaled) * increment;
+    }
+
+    if (roundingMode === 'DOWN') {
+        return Math.floor(scaled) * increment;
+    }
+
+    return Math.round(scaled) * increment;
+}
+
+function convertFromPlnForDisplay(
+    amountPln: number,
+    currency: SupportedForeignCurrency,
+    rates: ExchangeRatesSnapshot
+): number | null {
+    const rate = rates.effectiveRates[currency] ?? rates.rates[currency];
+    if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
+        return null;
+    }
+
+    const settings = rates.settings[currency];
+    const rounded = roundAmount(
+        amountPln * rate,
+        settings.roundingMode,
+        settings.roundingIncrement
+    );
+    return Math.round(rounded * 100) / 100;
+}
+
+function buildDisplayPriceText(
+    pricePln: number,
+    ratesSnapshot: ExchangeRatesSnapshot | null
+): string {
+    if (!Number.isFinite(pricePln) || pricePln <= 0) {
+        return '';
+    }
+
+    const parts: string[] = [formatCurrencyValue(pricePln, 'PLN')];
+
+    if (!ratesSnapshot) {
+        return parts.join(' • ');
+    }
+
+    const eurPrice = convertFromPlnForDisplay(pricePln, 'EUR', ratesSnapshot);
+    if (eurPrice != null) {
+        parts.push(formatCurrencyValue(eurPrice, 'EUR'));
+    }
+
+    const usdPrice = convertFromPlnForDisplay(pricePln, 'USD', ratesSnapshot);
+    if (usdPrice != null) {
+        parts.push(formatCurrencyValue(usdPrice, 'USD'));
+    }
+
+    return parts.join(' • ');
+}
 
 interface ProcedureEditorProps {
     procedureId?: number;
@@ -53,6 +134,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
     const [staff, setStaff] = useState<Staff[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
+    const [exchangeRatesSnapshot, setExchangeRatesSnapshot] =
+        useState<ExchangeRatesSnapshot | null>(null);
+    const [syncPriceTextWithRates, setSyncPriceTextWithRates] = useState(true);
     const [deleteConfirm, setDeleteConfirm] = useState<{
         stepId: string;
         hasImage: boolean;
@@ -70,6 +154,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         adverse_events: '',
         price: 0,
         price_text: '',
+        pricing_config: createDefaultPricingConfig(0, ''),
         duration_minutes: 60,
         service_id: '',
         staff_ids: [] as number[],
@@ -87,18 +172,43 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         loadData();
     }, [procedureId]);
 
+    useEffect(() => {
+        if (!syncPriceTextWithRates) {
+            return;
+        }
+
+        setFormData((prev) => {
+            const nextPriceText = buildDisplayPriceText(prev.price, exchangeRatesSnapshot);
+            if (prev.price_text === nextPriceText) {
+                return prev;
+            }
+
+            return {
+                ...prev,
+                price_text: nextPriceText,
+                pricing_config: syncBasePricingConfig(
+                    prev.pricing_config,
+                    prev.price,
+                    nextPriceText
+                ),
+            };
+        });
+    }, [exchangeRatesSnapshot, syncPriceTextWithRates, formData.price]);
+
     const loadData = async () => {
         try {
             setLoading(true);
 
             // Load services (Cennik) and staff in parallel
-            const [servicesRes, staffRes] = await Promise.all([
+            const [servicesRes, staffRes, ratesRes] = await Promise.all([
                 adminApi.getServices(undefined, false),
                 adminApi.getStaff(false),
+                adminApi.getExchangeRates(),
             ]);
 
             setServices(servicesRes.data || []);
             setStaff(staffRes.data || []);
+            setExchangeRatesSnapshot(ratesRes.data || null);
 
             if (procedureId) {
                 // Load existing procedure
@@ -121,12 +231,16 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         adverse_events: proc.adverse_events || '',
                         price: proc.price,
                         price_text: proc.price_text || '',
+                        pricing_config:
+                            proc.pricing_config ||
+                            createDefaultPricingConfig(proc.price, proc.price_text || ''),
                         duration_minutes: proc.duration_minutes,
                         service_id: proc.service_id?.toString() || '',
                         staff_ids: proc.assigned_staff_ids || proc.staff_ids || [],
                         is_active: Boolean(proc.is_active),
                         is_featured: Boolean(proc.is_featured),
                     });
+                    setSyncPriceTextWithRates(false);
                     setMainImagePreview(proc.image_url || null);
                 }
 
@@ -224,17 +338,25 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         if (serviceId) {
             const service = services.find((s) => s.id.toString() === serviceId);
             if (service) {
-                setFormData({
-                    ...formData,
+                setFormData((prev) => ({
+                    ...prev,
                     service_id: serviceId,
                     price: service.price,
-                    category: service.category || formData.category, // Auto-fill category if present
-                    // subcategory: '', // Keep subcategory manual or map it if we had mapping
-                    // name: service.name, // Usually we want to keep procedure name custom or sync it? User request says "Display the price and category... as read-only metadata"
-                });
+                    category: service.category || prev.category,
+                    price_text: syncPriceTextWithRates
+                        ? buildDisplayPriceText(service.price, exchangeRatesSnapshot)
+                        : prev.price_text,
+                    pricing_config: syncBasePricingConfig(
+                        prev.pricing_config,
+                        service.price,
+                        syncPriceTextWithRates
+                            ? buildDisplayPriceText(service.price, exchangeRatesSnapshot)
+                            : prev.price_text
+                    ),
+                }));
             }
         } else {
-            setFormData({ ...formData, service_id: '' });
+            setFormData((prev) => ({ ...prev, service_id: '' }));
         }
     };
 
@@ -319,6 +441,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             procedureFormData.append('adverse_events', formData.adverse_events);
             procedureFormData.append('price', String(formData.price));
             procedureFormData.append('price_text', formData.price_text);
+            procedureFormData.append('pricing_config', JSON.stringify(formData.pricing_config));
             procedureFormData.append('duration_minutes', String(formData.duration_minutes));
             procedureFormData.append('staff_ids', JSON.stringify(formData.staff_ids));
             procedureFormData.append('is_active', formData.is_active ? 'true' : 'false');
@@ -666,9 +789,28 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                 type="number"
                                 value={formData.price}
                                 onChange={(e) =>
-                                    setFormData({
-                                        ...formData,
-                                        price: parseFloat(e.target.value) || 0,
+                                    setFormData((prev) => {
+                                        const nextPrice = parseFloat(e.target.value) || 0;
+                                        return {
+                                            ...prev,
+                                            price: nextPrice,
+                                            price_text: syncPriceTextWithRates
+                                                ? buildDisplayPriceText(
+                                                      nextPrice,
+                                                      exchangeRatesSnapshot
+                                                  )
+                                                : prev.price_text,
+                                            pricing_config: syncBasePricingConfig(
+                                                prev.pricing_config,
+                                                nextPrice,
+                                                syncPriceTextWithRates
+                                                    ? buildDisplayPriceText(
+                                                          nextPrice,
+                                                          exchangeRatesSnapshot
+                                                      )
+                                                    : prev.price_text
+                                            ),
+                                        };
                                     })
                                 }
                                 min="0"
@@ -684,12 +826,20 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             <input
                                 type="text"
                                 value={formData.price_text}
-                                onChange={(e) =>
-                                    setFormData({
-                                        ...formData,
-                                        price_text: e.target.value,
-                                    })
-                                }
+                                onChange={(e) => {
+                                    const nextValue = e.target.value;
+                                    const shouldAutoSync = nextValue.trim().length === 0;
+                                    setSyncPriceTextWithRates(shouldAutoSync);
+                                    setFormData((prev) => ({
+                                        ...prev,
+                                        price_text: nextValue,
+                                        pricing_config: syncBasePricingConfig(
+                                            prev.pricing_config,
+                                            prev.price,
+                                            nextValue
+                                        ),
+                                    }));
+                                }}
                                 placeholder="np. 39.000 zł + klej tkankowy"
                                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                             />
@@ -740,6 +890,16 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         </div>
                     </div>
                 </div>
+
+                <ProcedurePricingConfigEditor
+                    value={formData.pricing_config}
+                    onChange={(pricing_config) =>
+                        setFormData((prev) => ({
+                            ...prev,
+                            pricing_config,
+                        }))
+                    }
+                />
 
                 {/* Staff Assignment Card */}
                 <div className="bg-white rounded-lg shadow-sm p-6">

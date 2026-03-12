@@ -165,6 +165,145 @@ export interface ProcedureStep {
     updated_at?: string;
 }
 
+export interface ProcedurePricingLocalizedText {
+    pl?: string;
+    en?: string;
+    de?: string;
+}
+
+export interface ProcedurePriceComponent {
+    id: string;
+    key: string;
+    type: 'base' | 'addon' | 'anesthesia' | 'accommodation' | 'supplementary' | 'custom';
+    label: ProcedurePricingLocalizedText;
+    description?: ProcedurePricingLocalizedText;
+    amountPln: number;
+    chargeType: 'included' | 'additional';
+    recurrence: 'one_time' | 'per_day' | 'per_unit';
+    billingUnitLabel?: ProcedurePricingLocalizedText;
+    defaultSelected?: boolean;
+    required?: boolean;
+    quantity?: {
+        default?: number;
+        min?: number;
+        max?: number;
+        step?: number;
+    } | null;
+    validity?: {
+        validFrom?: string | null;
+        validUntil?: string | null;
+    };
+    sortOrder?: number;
+    metadata?: Record<string, unknown>;
+}
+
+export interface ProcedurePriceGroup {
+    id: string;
+    key: string;
+    label: ProcedurePricingLocalizedText;
+    description?: ProcedurePricingLocalizedText;
+    selectionMode: 'single' | 'multiple';
+    isCollapsible?: boolean;
+    sortOrder?: number;
+    components: ProcedurePriceComponent[];
+}
+
+export interface ProcedurePricingConfig {
+    version: 1;
+    baseCurrency: 'PLN';
+    title?: ProcedurePricingLocalizedText;
+    description?: ProcedurePricingLocalizedText;
+    displayMode?: 'from' | 'exact';
+    validity?: {
+        validFrom?: string | null;
+        validUntil?: string | null;
+    };
+    notes?: ProcedurePricingLocalizedText;
+    groups: ProcedurePriceGroup[];
+    metadata?: Record<string, unknown>;
+}
+
+export interface ProcedurePricingSummary {
+    startingAtPln: number;
+    totalDefaultPln: number;
+    includedPln: number;
+    additionalPln: number;
+    hasAdditionalOptions: boolean;
+    hasRecurringCharges: boolean;
+    validFrom?: string | null;
+    validUntil?: string | null;
+    startingAt?: string;
+    included?: string;
+    additional?: string;
+    pricingNote?: string | null;
+    currency?: 'PLN' | 'EUR' | 'USD';
+}
+
+export interface ProcedurePricingSelectionValue {
+    selected?: boolean;
+    quantity?: number;
+}
+
+export interface ProcedurePricingLineItem {
+    componentId: string;
+    componentKey: string;
+    groupKey: string;
+    groupLabel: string;
+    label: string;
+    description?: string;
+    componentType: 'base' | 'addon' | 'anesthesia' | 'accommodation' | 'supplementary' | 'custom';
+    chargeType: 'included' | 'additional';
+    recurrence: 'one_time' | 'per_day' | 'per_unit';
+    billingUnitLabel?: string;
+    selected: boolean;
+    required: boolean;
+    defaultSelected: boolean;
+    quantity: number;
+    unitPricePln: number;
+    totalPricePln: number;
+    validFrom?: string | null;
+    validUntil?: string | null;
+    unitPrice?: string | null;
+    totalPrice?: string | null;
+    currency?: 'PLN' | 'EUR' | 'USD';
+}
+
+export interface ProcedurePricingResponse {
+    config: ProcedurePricingConfig;
+    calculation: {
+        locale: 'pl' | 'en' | 'de';
+        date: string;
+        selections: Record<string, ProcedurePricingSelectionValue>;
+        groups: Array<{
+            groupKey: string;
+            groupLabel: string;
+            selectionMode: 'single' | 'multiple';
+            items: ProcedurePricingLineItem[];
+        }>;
+        lineItems: ProcedurePricingLineItem[];
+        totals: {
+            includedPln: number;
+            additionalPln: number;
+            recurringPln: number;
+            grandTotalPln: number;
+            included: string;
+            additional: string;
+            recurring: string;
+            grandTotal: string;
+            currency: 'PLN' | 'EUR' | 'USD';
+        };
+        summary: ProcedurePricingSummary;
+    };
+    meta: {
+        baseCurrency: 'PLN';
+        requestedCurrency: 'PLN' | 'EUR' | 'USD';
+        effectiveCurrency: 'PLN' | 'EUR' | 'USD';
+        fallbackApplied: boolean;
+        rateSource: string | null;
+        ratesFetchedAt: string | null;
+    };
+}
+
 export interface Procedure {
     id: number;
     name: string;
@@ -179,6 +318,8 @@ export interface Procedure {
     adverse_events?: string;
     price: number;
     price_text?: string;
+    pricing_config?: ProcedurePricingConfig | null;
+    pricing_summary?: ProcedurePricingSummary | null;
     duration_minutes: number;
     image_url?: string;
     staff_ids?: number[];
@@ -2040,6 +2181,39 @@ class AdminApiService {
 
     async getPriceHistory(procedureId: number) {
         return this.request<PriceHistory[]>(`/procedures/${procedureId}/price-history`);
+    }
+
+    async getProcedurePricing(
+        slugOrId: string | number,
+        params?: {
+            lang?: string;
+            currency?: 'PLN' | 'EUR' | 'USD';
+            pricingDate?: string;
+        }
+    ) {
+        const searchParams = new URLSearchParams();
+        if (params?.lang && params.lang !== 'pl') searchParams.append('lang', params.lang);
+        if (params?.currency) searchParams.append('currency', params.currency);
+        if (params?.pricingDate) searchParams.append('pricingDate', params.pricingDate);
+        const query = searchParams.toString();
+        return this.request<ProcedurePricingResponse>(
+            `/procedures/${slugOrId}/pricing${query ? `?${query}` : ''}`
+        );
+    }
+
+    async calculateProcedurePricing(
+        slugOrId: string | number,
+        payload: {
+            lang?: string;
+            currency?: 'PLN' | 'EUR' | 'USD';
+            pricingDate?: string;
+            selections?: Record<string, ProcedurePricingSelectionValue>;
+        }
+    ) {
+        return this.request<ProcedurePricingResponse>(`/procedures/${slugOrId}/pricing`, {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
     }
 
     async createProcedure(data: FormData) {

@@ -214,6 +214,7 @@ export const procedures = pgTable(
         price: decimal('price', { precision: 10, scale: 2 }),
         priceRange: text('price_range'),
         priceText: text('price_text'),
+        pricingConfig: json('pricing_config'),
         imageUrl: text('image_url'),
         beforeAfterImages: json('before_after_images'),
         isActive: integer('is_active').default(1).notNull(),

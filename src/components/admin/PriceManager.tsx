@@ -9,6 +9,11 @@ import {
     type ExchangeRateSettingsSnapshot,
 } from '../../services/adminApi';
 import { generateSeoSlug } from '../../lib/procedureSeo';
+import { formatCurrencyValue } from '../../lib/currency';
+import ProcedurePricingConfigEditor, {
+    createDefaultPricingConfig,
+    syncBasePricingConfig,
+} from './ProcedurePricingConfigEditor';
 import {
     Plus,
     Edit2,
@@ -23,6 +28,81 @@ import {
     Search,
     Filter,
 } from 'lucide-react';
+
+type SupportedForeignCurrency = 'EUR' | 'USD';
+
+function normalizeRoundingIncrement(roundingIncrement: number): number {
+    if (!Number.isFinite(roundingIncrement) || roundingIncrement <= 0) {
+        return 0.01;
+    }
+
+    return roundingIncrement;
+}
+
+function roundAmount(
+    amount: number,
+    roundingMode: 'HALF_UP' | 'UP' | 'DOWN',
+    roundingIncrement: number
+): number {
+    const increment = normalizeRoundingIncrement(roundingIncrement);
+    const scaled = amount / increment;
+
+    if (roundingMode === 'UP') {
+        return Math.ceil(scaled) * increment;
+    }
+
+    if (roundingMode === 'DOWN') {
+        return Math.floor(scaled) * increment;
+    }
+
+    return Math.round(scaled) * increment;
+}
+
+function convertFromPlnForDisplay(
+    amountPln: number,
+    currency: SupportedForeignCurrency,
+    rates: ExchangeRatesSnapshot
+): number | null {
+    const rate = rates.effectiveRates[currency] ?? rates.rates[currency];
+    if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
+        return null;
+    }
+
+    const settings = rates.settings[currency];
+    const rounded = roundAmount(
+        amountPln * rate,
+        settings.roundingMode,
+        settings.roundingIncrement
+    );
+    return Math.round(rounded * 100) / 100;
+}
+
+function buildDisplayPriceText(
+    pricePln: number,
+    ratesSnapshot: ExchangeRatesSnapshot | null
+): string {
+    if (!Number.isFinite(pricePln) || pricePln <= 0) {
+        return '';
+    }
+
+    const parts: string[] = [formatCurrencyValue(pricePln, 'PLN')];
+
+    if (!ratesSnapshot) {
+        return parts.join(' • ');
+    }
+
+    const eurPrice = convertFromPlnForDisplay(pricePln, 'EUR', ratesSnapshot);
+    if (eurPrice != null) {
+        parts.push(formatCurrencyValue(eurPrice, 'EUR'));
+    }
+
+    const usdPrice = convertFromPlnForDisplay(pricePln, 'USD', ratesSnapshot);
+    if (usdPrice != null) {
+        parts.push(formatCurrencyValue(usdPrice, 'USD'));
+    }
+
+    return parts.join(' • ');
+}
 
 export default function PriceManager() {
     const [procedures, setProcedures] = useState<Procedure[]>([]);
@@ -55,6 +135,9 @@ export default function PriceManager() {
         usdMarginBps: '0',
     });
     const [savingRateSettings, setSavingRateSettings] = useState(false);
+    const [exchangeRatesSnapshot, setExchangeRatesSnapshot] =
+        useState<ExchangeRatesSnapshot | null>(null);
+    const [syncPriceTextWithRates, setSyncPriceTextWithRates] = useState(true);
 
     const [formData, setFormData] = useState({
         name: '',
@@ -67,6 +150,7 @@ export default function PriceManager() {
         adverse_events: '',
         price: 0,
         price_text: '',
+        pricing_config: createDefaultPricingConfig(0, ''),
         duration_minutes: 60,
         staff_ids: [] as number[],
     });
@@ -77,6 +161,29 @@ export default function PriceManager() {
     useEffect(() => {
         loadData();
     }, []);
+
+    useEffect(() => {
+        if (!syncPriceTextWithRates) {
+            return;
+        }
+
+        setFormData((prev) => {
+            const nextPriceText = buildDisplayPriceText(prev.price, exchangeRatesSnapshot);
+            if (prev.price_text === nextPriceText) {
+                return prev;
+            }
+
+            return {
+                ...prev,
+                price_text: nextPriceText,
+                pricing_config: syncBasePricingConfig(
+                    prev.pricing_config,
+                    prev.price,
+                    nextPriceText
+                ),
+            };
+        });
+    }, [exchangeRatesSnapshot, syncPriceTextWithRates, formData.price]);
 
     const loadData = async () => {
         try {
@@ -91,6 +198,7 @@ export default function PriceManager() {
 
             const ratesData = ratesRes.data as ExchangeRatesSnapshot | undefined;
             if (ratesData) {
+                setExchangeRatesSnapshot(ratesData);
                 setRateForm({
                     eur: ratesData.rates.EUR != null ? String(ratesData.rates.EUR) : '',
                     usd: ratesData.rates.USD != null ? String(ratesData.rates.USD) : '',
@@ -100,6 +208,8 @@ export default function PriceManager() {
                     fetchedAt: ratesData.fetchedAt,
                     stale: ratesData.stale,
                 });
+            } else {
+                setExchangeRatesSnapshot(null);
             }
 
             const rateSettingsData = rateSettingsRes.data as
@@ -124,6 +234,7 @@ export default function PriceManager() {
     };
 
     const handleEdit = (procedure: Procedure) => {
+        setSyncPriceTextWithRates(false);
         setEditingProcedure(procedure);
         setFormData({
             name: procedure.name,
@@ -136,6 +247,9 @@ export default function PriceManager() {
             adverse_events: procedure.adverse_events || '',
             price: procedure.price,
             price_text: procedure.price_text || '',
+            pricing_config:
+                procedure.pricing_config ||
+                createDefaultPricingConfig(procedure.price, procedure.price_text || ''),
             duration_minutes: procedure.duration_minutes,
             staff_ids: procedure.assigned_staff_ids || procedure.staff_ids || [],
         });
@@ -144,6 +258,7 @@ export default function PriceManager() {
     };
 
     const handleNew = () => {
+        setSyncPriceTextWithRates(true);
         setEditingProcedure(null);
         setFormData({
             name: '',
@@ -156,6 +271,7 @@ export default function PriceManager() {
             adverse_events: '',
             price: 0,
             price_text: '',
+            pricing_config: createDefaultPricingConfig(0, ''),
             duration_minutes: 60,
             staff_ids: [],
         });
@@ -199,6 +315,7 @@ export default function PriceManager() {
             data.append('adverse_events', formData.adverse_events);
             data.append('price', String(formData.price));
             data.append('price_text', formData.price_text);
+            data.append('pricing_config', JSON.stringify(formData.pricing_config));
             data.append('duration_minutes', String(formData.duration_minutes));
             data.append('staff_ids', JSON.stringify(formData.staff_ids));
             const resolvedSlug = editingProcedure?.slug || generateSeoSlug(formData.name);
@@ -290,6 +407,7 @@ export default function PriceManager() {
 
             const ratesData = response.data;
             if (ratesData) {
+                setExchangeRatesSnapshot(ratesData);
                 setRatesMeta({
                     source: ratesData.source,
                     fetchedAt: ratesData.fetchedAt,
@@ -336,6 +454,11 @@ export default function PriceManager() {
                 source: 'admin-manual',
                 reason: 'price-manager-update',
             });
+
+            const ratesResponse = await adminApi.getExchangeRates();
+            if (ratesResponse.data) {
+                setExchangeRatesSnapshot(ratesResponse.data);
+            }
         } catch (error) {
             console.error('Failed to update exchange rate settings:', error);
             alert('Nie udało się zapisać ustawień marży kursowej');
@@ -836,9 +959,28 @@ export default function PriceManager() {
                                         type="number"
                                         value={formData.price}
                                         onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                price: parseFloat(e.target.value) || 0,
+                                            setFormData((prev) => {
+                                                const nextPrice = parseFloat(e.target.value) || 0;
+                                                return {
+                                                    ...prev,
+                                                    price: nextPrice,
+                                                    price_text: syncPriceTextWithRates
+                                                        ? buildDisplayPriceText(
+                                                              nextPrice,
+                                                              exchangeRatesSnapshot
+                                                          )
+                                                        : prev.price_text,
+                                                    pricing_config: syncBasePricingConfig(
+                                                        prev.pricing_config,
+                                                        nextPrice,
+                                                        syncPriceTextWithRates
+                                                            ? buildDisplayPriceText(
+                                                                  nextPrice,
+                                                                  exchangeRatesSnapshot
+                                                              )
+                                                            : prev.price_text
+                                                    ),
+                                                };
                                             })
                                         }
                                         min="0"
@@ -854,12 +996,20 @@ export default function PriceManager() {
                                     <input
                                         type="text"
                                         value={formData.price_text}
-                                        onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                price_text: e.target.value,
-                                            })
-                                        }
+                                        onChange={(e) => {
+                                            const nextValue = e.target.value;
+                                            const shouldAutoSync = nextValue.trim().length === 0;
+                                            setSyncPriceTextWithRates(shouldAutoSync);
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                price_text: nextValue,
+                                                pricing_config: syncBasePricingConfig(
+                                                    prev.pricing_config,
+                                                    prev.price,
+                                                    nextValue
+                                                ),
+                                            }));
+                                        }}
                                         placeholder="np. 39.000 zł + klej tkankowy"
                                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
@@ -884,6 +1034,16 @@ export default function PriceManager() {
                                     />
                                 </div>
                             </div>
+
+                            <ProcedurePricingConfigEditor
+                                value={formData.pricing_config}
+                                onChange={(pricing_config) =>
+                                    setFormData((prev) => ({
+                                        ...prev,
+                                        pricing_config,
+                                    }))
+                                }
+                            />
 
                             <div>
                                 <label className="block text-sm font-medium text-[#5A6A7E] mb-1">

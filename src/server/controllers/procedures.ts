@@ -39,6 +39,12 @@ import {
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 import { formatCurrencyValue, normalizeDisplayCurrency } from '@/lib/currency';
 import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
+import {
+    calculateProcedurePricing,
+    getLocalizedPricingText,
+    resolveProcedurePricingConfig,
+} from '@/domains/procedures/services/pricing';
+import { procedurePricingRequestSchema } from '@/domains/procedures/validation/pricing';
 
 function getPgCode(error: unknown): string | undefined {
     if (typeof error === 'object' && error !== null && 'code' in error) {
@@ -144,6 +150,171 @@ function parseJsonNumberArray(input: string): number[] {
     }
 }
 
+function parseJsonFormValue(form: FormData, key: string): unknown {
+    if (!form.has(key)) return undefined;
+    const raw = form.get(key);
+    if (raw == null) return undefined;
+
+    const normalized = String(raw).trim();
+    if (!normalized) return null;
+
+    try {
+        return JSON.parse(normalized);
+    } catch {
+        throw new ProceduresDomainError(`Invalid ${key} JSON payload`, 400);
+    }
+}
+
+async function getRequestedExchangeRates(currency: 'PLN' | 'EUR' | 'USD') {
+    if (currency === 'PLN') {
+        return null;
+    }
+
+    try {
+        return await getCurrentExchangeRates({ allowExternalRefresh: true });
+    } catch {
+        return null;
+    }
+}
+
+function convertPriceValue(
+    amountPln: number,
+    currency: 'PLN' | 'EUR' | 'USD',
+    rates: Awaited<ReturnType<typeof getCurrentExchangeRates>> | null
+) {
+    if (currency === 'PLN' || !rates) {
+        return amountPln;
+    }
+
+    return convertFromPln(amountPln, currency, rates);
+}
+
+async function buildProcedurePricingResponse(input: {
+    procedure: Record<string, unknown>;
+    lang?: string;
+    requestedCurrency: 'PLN' | 'EUR' | 'USD';
+    pricingDate?: string;
+    selections?: Record<string, { selected?: boolean; quantity?: number }>;
+}) {
+    const locale = (input.lang === 'en' || input.lang === 'de' ? input.lang : 'pl') as
+        | 'pl'
+        | 'en'
+        | 'de';
+    const config = resolveProcedurePricingConfig({
+        price: input.procedure.price as number | null,
+        price_text: input.procedure.price_text as string | null,
+        pricing_config: input.procedure.pricing_config,
+    });
+
+    if (!config) {
+        throw new ProceduresDomainError('Pricing configuration is unavailable', 404);
+    }
+
+    const rates = await getRequestedExchangeRates(input.requestedCurrency);
+    const effectiveCurrency =
+        input.requestedCurrency !== 'PLN' &&
+        (rates == null || rates.rates[input.requestedCurrency] == null)
+            ? 'PLN'
+            : input.requestedCurrency;
+
+    const calculation = calculateProcedurePricing({
+        config,
+        locale,
+        pricingDate: input.pricingDate,
+        selections: input.selections,
+    });
+
+    return {
+        config,
+        calculation: {
+            ...calculation,
+            groups: calculation.groups.map((group) => ({
+                ...group,
+                items: group.items.map((item) => ({
+                    ...item,
+                    unitPrice: formatCurrencyValue(
+                        convertPriceValue(item.unitPricePln, effectiveCurrency, rates) ??
+                            item.unitPricePln,
+                        effectiveCurrency
+                    ),
+                    totalPrice: formatCurrencyValue(
+                        convertPriceValue(item.totalPricePln, effectiveCurrency, rates) ??
+                            item.totalPricePln,
+                        effectiveCurrency
+                    ),
+                    currency: effectiveCurrency,
+                })),
+            })),
+            totals: {
+                ...calculation.totals,
+                included: formatCurrencyValue(
+                    convertPriceValue(calculation.totals.includedPln, effectiveCurrency, rates) ??
+                        calculation.totals.includedPln,
+                    effectiveCurrency
+                ),
+                additional: formatCurrencyValue(
+                    convertPriceValue(calculation.totals.additionalPln, effectiveCurrency, rates) ??
+                        calculation.totals.additionalPln,
+                    effectiveCurrency
+                ),
+                recurring: formatCurrencyValue(
+                    convertPriceValue(calculation.totals.recurringPln, effectiveCurrency, rates) ??
+                        calculation.totals.recurringPln,
+                    effectiveCurrency
+                ),
+                grandTotal: formatCurrencyValue(
+                    convertPriceValue(calculation.totals.grandTotalPln, effectiveCurrency, rates) ??
+                        calculation.totals.grandTotalPln,
+                    effectiveCurrency
+                ),
+                currency: effectiveCurrency,
+            },
+            summary: {
+                ...calculation.summary,
+                startingAt: formatCurrencyValue(
+                    convertPriceValue(
+                        calculation.summary.startingAtPln,
+                        effectiveCurrency,
+                        rates
+                    ) ?? calculation.summary.startingAtPln,
+                    effectiveCurrency
+                ),
+                totalDefault: formatCurrencyValue(
+                    convertPriceValue(
+                        calculation.summary.totalDefaultPln,
+                        effectiveCurrency,
+                        rates
+                    ) ?? calculation.summary.totalDefaultPln,
+                    effectiveCurrency
+                ),
+                included: formatCurrencyValue(
+                    convertPriceValue(calculation.summary.includedPln, effectiveCurrency, rates) ??
+                        calculation.summary.includedPln,
+                    effectiveCurrency
+                ),
+                additional: formatCurrencyValue(
+                    convertPriceValue(
+                        calculation.summary.additionalPln,
+                        effectiveCurrency,
+                        rates
+                    ) ?? calculation.summary.additionalPln,
+                    effectiveCurrency
+                ),
+                pricingNote: getLocalizedPricingText(config.notes, locale) || null,
+                currency: effectiveCurrency,
+            },
+        },
+        meta: {
+            baseCurrency: 'PLN',
+            requestedCurrency: input.requestedCurrency,
+            effectiveCurrency,
+            fallbackApplied: input.requestedCurrency !== effectiveCurrency,
+            rateSource: rates?.source ?? null,
+            ratesFetchedAt: rates?.fetchedAt ?? null,
+        },
+    };
+}
+
 function handleError(error: unknown, fallbackMessage: string): NextResponse {
     const pgCode = getPgCode(error);
     const pgConstraint = getPgConstraint(error);
@@ -230,6 +401,7 @@ async function parseUpdatePayload(request: NextRequest) {
             adverse_events: parseFormValue(form.get('adverse_events')),
             price: parseFormValue(form.get('price')),
             price_text: parseFormValue(form.get('price_text')),
+            pricing_config: parseJsonFormValue(form, 'pricing_config'),
             duration_minutes: parseFormValue(form.get('duration_minutes')),
             image_url: imageUrl ?? parseFormValue(form.get('image_url')),
             service_id: parseFormValue(form.get('service_id')),
@@ -315,6 +487,7 @@ async function parseCreatePayload(request: NextRequest) {
             adverse_events: parseFormValue(form.get('adverse_events')),
             price: parseFormValue(form.get('price')),
             price_text: parseFormValue(form.get('price_text')),
+            pricing_config: parseJsonFormValue(form, 'pricing_config'),
             duration_minutes: parseFormValue(form.get('duration_minutes')),
             image_url: imageUrl ?? parseFormValue(form.get('image_url')),
             service_id: parseFormValue(form.get('service_id')),
@@ -499,14 +672,7 @@ export async function listProcedurePriceList(request: NextRequest) {
             normalizeDisplayCurrency(url.searchParams.get('currency')) ?? 'PLN';
         const procedures = (await listPriceListInService(lang)) as Array<Record<string, unknown>>;
 
-        let rates: Awaited<ReturnType<typeof getCurrentExchangeRates>> | null = null;
-        if (requestedCurrency !== 'PLN') {
-            try {
-                rates = await getCurrentExchangeRates({ allowExternalRefresh: true });
-            } catch {
-                rates = null;
-            }
-        }
+        const rates = await getRequestedExchangeRates(requestedCurrency);
 
         const effectiveCurrency =
             requestedCurrency !== 'PLN' && (rates == null || rates.rates[requestedCurrency] == null)
@@ -527,6 +693,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                 conversionSource: string | null;
                 conversionFetchedAt: string | null;
                 fallbackApplied: boolean;
+                pricingSummary: Record<string, unknown> | null;
             }>
         > = {};
         for (const proc of procedures) {
@@ -535,10 +702,16 @@ export async function listProcedurePriceList(request: NextRequest) {
 
             const priceText = (proc.price_text as string | null) ?? null;
             const rawPrice = proc.price as number | null | undefined;
+            const resolvedPricingConfig = resolveProcedurePricingConfig({
+                price: rawPrice,
+                price_text: priceText,
+                pricing_config: proc.pricing_config,
+            });
             let formattedPrice = '—';
             let convertedPrice: number | null = null;
             let conversionRateUsed: number | null = null;
             let fallbackApplied = requestedCurrency !== effectiveCurrency;
+            let pricingSummary: Record<string, unknown> | null = null;
 
             if (rawPrice != null && !Number.isNaN(Number(rawPrice))) {
                 const convertedAmount =
@@ -563,6 +736,46 @@ export async function listProcedurePriceList(request: NextRequest) {
                 fallbackApplied = requestedCurrency !== effectiveCurrency;
             }
 
+            if (resolvedPricingConfig) {
+                const calculation = calculateProcedurePricing({
+                    config: resolvedPricingConfig,
+                    locale: lang === 'en' || lang === 'de' ? lang : 'pl',
+                });
+                pricingSummary = {
+                    ...calculation.summary,
+                    startingAt: formatCurrencyValue(
+                        convertPriceValue(
+                            calculation.summary.startingAtPln,
+                            effectiveCurrency,
+                            rates
+                        ) ?? calculation.summary.startingAtPln,
+                        effectiveCurrency
+                    ),
+                    included: formatCurrencyValue(
+                        convertPriceValue(
+                            calculation.summary.includedPln,
+                            effectiveCurrency,
+                            rates
+                        ) ?? calculation.summary.includedPln,
+                        effectiveCurrency
+                    ),
+                    additional: formatCurrencyValue(
+                        convertPriceValue(
+                            calculation.summary.additionalPln,
+                            effectiveCurrency,
+                            rates
+                        ) ?? calculation.summary.additionalPln,
+                        effectiveCurrency
+                    ),
+                    pricingNote:
+                        getLocalizedPricingText(
+                            resolvedPricingConfig.notes,
+                            lang === 'en' || lang === 'de' ? lang : 'pl'
+                        ) || null,
+                    currency: effectiveCurrency,
+                };
+            }
+
             grouped[category].push({
                 name: String(proc.name),
                 price: formattedPrice,
@@ -579,6 +792,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                 conversionSource: rates?.source ?? null,
                 conversionFetchedAt: rates?.fetchedAt ?? null,
                 fallbackApplied,
+                pricingSummary,
             });
         }
 
@@ -606,6 +820,50 @@ export async function listProcedurePriceList(request: NextRequest) {
         });
     } catch (error) {
         return handleError(error, 'Failed to fetch price list');
+    }
+}
+
+export async function getProcedurePricing(request: NextRequest, slugOrId: string) {
+    try {
+        const url = new URL(request.url);
+        const payload = procedurePricingRequestSchema.parse({
+            currency: normalizeDisplayCurrency(url.searchParams.get('currency')) ?? 'PLN',
+            lang: url.searchParams.get('lang') ?? undefined,
+            pricingDate: url.searchParams.get('pricingDate') ?? undefined,
+        });
+        const procedure = (await getProcedureInService(slugOrId, payload.lang)) as Record<
+            string,
+            unknown
+        >;
+        const response = await buildProcedurePricingResponse({
+            procedure,
+            lang: payload.lang,
+            requestedCurrency: payload.currency ?? 'PLN',
+            pricingDate: payload.pricingDate,
+        });
+        return NextResponse.json({ success: true, data: response });
+    } catch (error) {
+        return handleError(error, 'Failed to fetch procedure pricing');
+    }
+}
+
+export async function calculateProcedurePricingController(request: NextRequest, slugOrId: string) {
+    try {
+        const payload = procedurePricingRequestSchema.parse(await request.json());
+        const procedure = (await getProcedureInService(slugOrId, payload.lang)) as Record<
+            string,
+            unknown
+        >;
+        const response = await buildProcedurePricingResponse({
+            procedure,
+            lang: payload.lang,
+            requestedCurrency: payload.currency ?? 'PLN',
+            pricingDate: payload.pricingDate,
+            selections: payload.selections,
+        });
+        return NextResponse.json({ success: true, data: response });
+    } catch (error) {
+        return handleError(error, 'Failed to calculate procedure pricing');
     }
 }
 

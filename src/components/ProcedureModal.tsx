@@ -16,7 +16,20 @@ import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { SharedElement } from './motion/SharedElement';
-import type { Staff, ProcedureStep } from '../services/adminApi';
+import {
+    adminApi,
+    type ProcedurePricingResponse,
+    type ProcedurePricingSelectionValue,
+    type Staff,
+    type ProcedureStep,
+} from '../services/adminApi';
+import { apiService } from '@/services/api';
+import {
+    detectPreferredCurrencyFromBrowser,
+    formatCurrencyValue,
+    normalizeDisplayCurrency,
+    type DisplayCurrency,
+} from '@/lib/currency';
 
 export interface ProcedureItem {
     slug?: string;
@@ -41,18 +54,168 @@ interface ProcedureModalProps {
 }
 
 export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [mounted, setMounted] = useState(false);
+    const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
+    const [pricingData, setPricingData] = useState<ProcedurePricingResponse | null>(null);
+    const [pricingSelections, setPricingSelections] = useState<
+        Record<string, ProcedurePricingSelectionValue>
+    >({});
+    const [pricingLoading, setPricingLoading] = useState(false);
+    const [pricingError, setPricingError] = useState<string | null>(null);
     const prefersReducedMotion = useReducedMotion();
     const modalRef = useRef<HTMLDivElement>(null);
     const closeButtonRef = useRef<HTMLButtonElement>(null);
     const previousFocusRef = useRef<Element | null>(null);
+    const skipPricingRecalcRef = useRef(false);
+    const resolvedLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0] as
+        | 'pl'
+        | 'en'
+        | 'de';
 
     useFocusTrap(modalRef, !!selectedItem);
+
+    const syncSelectionsFromPricing = useCallback((response: ProcedurePricingResponse) => {
+        skipPricingRecalcRef.current = true;
+        setPricingSelections(response.calculation.selections || {});
+    }, []);
+
+    const loadPricing = useCallback(
+        async (currency: DisplayCurrency) => {
+            if (!selectedItem?.slug) {
+                setPricingData(null);
+                setPricingSelections({});
+                return;
+            }
+
+            setPricingLoading(true);
+            setPricingError(null);
+
+            try {
+                const response = await adminApi.getProcedurePricing(selectedItem.slug, {
+                    lang: resolvedLang,
+                    currency,
+                });
+                if (!response.data) {
+                    setPricingData(null);
+                    return;
+                }
+
+                setPricingData(response.data);
+                syncSelectionsFromPricing(response.data);
+            } catch (error) {
+                setPricingError(
+                    error instanceof Error
+                        ? error.message
+                        : t('procedureModal.pricingLoadError', {
+                              defaultValue: 'Failed to load procedure pricing.',
+                          })
+                );
+            } finally {
+                setPricingLoading(false);
+            }
+        },
+        [resolvedLang, selectedItem?.slug, syncSelectionsFromPricing, t]
+    );
 
     useEffect(() => {
         setMounted(true);
     }, []);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const resolveCurrencyPreference = async () => {
+            const storedCurrency =
+                typeof window !== 'undefined'
+                    ? normalizeDisplayCurrency(
+                          window.localStorage.getItem('amc-preferred-currency')
+                      )
+                    : null;
+
+            try {
+                const response = await apiService.getCurrencyPreference();
+                const preferredCurrency =
+                    normalizeDisplayCurrency(response.data?.currency) ??
+                    storedCurrency ??
+                    detectPreferredCurrencyFromBrowser();
+                if (!cancelled) {
+                    setSelectedCurrency(preferredCurrency);
+                }
+            } catch {
+                if (!cancelled) {
+                    setSelectedCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser());
+                }
+            }
+        };
+
+        void resolveCurrencyPreference();
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    useEffect(() => {
+        if (!selectedItem) {
+            setPricingData(null);
+            setPricingSelections({});
+            setPricingError(null);
+            return;
+        }
+
+        void loadPricing(selectedCurrency);
+    }, [loadPricing, selectedCurrency, selectedItem]);
+
+    useEffect(() => {
+        if (!selectedItem?.slug || pricingData == null) {
+            return;
+        }
+
+        if (skipPricingRecalcRef.current) {
+            skipPricingRecalcRef.current = false;
+            return;
+        }
+
+        let cancelled = false;
+
+        const recalculate = async () => {
+            setPricingLoading(true);
+            try {
+                const response = await adminApi.calculateProcedurePricing(
+                    selectedItem.slug as string,
+                    {
+                        lang: resolvedLang,
+                        currency: selectedCurrency,
+                        selections: pricingSelections,
+                    }
+                );
+                if (!cancelled && response.data) {
+                    setPricingData(response.data);
+                }
+            } catch (error) {
+                if (!cancelled) {
+                    setPricingError(
+                        error instanceof Error
+                            ? error.message
+                            : t('procedureModal.pricingCalcError', {
+                                  defaultValue: 'Failed to calculate pricing.',
+                              })
+                    );
+                }
+            } finally {
+                if (!cancelled) {
+                    setPricingLoading(false);
+                }
+            }
+        };
+
+        void recalculate();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [pricingSelections, pricingData, resolvedLang, selectedCurrency, selectedItem?.slug, t]);
 
     useEffect(() => {
         if (selectedItem) {
@@ -87,6 +250,57 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
     }, [selectedItem, handleEscapeKey]);
 
     if (!selectedItem || !mounted) return null;
+
+    const displayedHeaderPrice = pricingData?.calculation.summary?.startingAt;
+
+    const handleCurrencyChange = (currency: DisplayCurrency) => {
+        setSelectedCurrency(currency);
+        if (typeof window !== 'undefined') {
+            window.localStorage.setItem('amc-preferred-currency', currency);
+        }
+        void apiService.updateCurrencyPreference(currency).catch(() => undefined);
+    };
+
+    const updateMultiSelection = (componentKey: string, selected: boolean) => {
+        setPricingSelections((prev) => ({
+            ...prev,
+            [componentKey]: {
+                ...prev[componentKey],
+                selected,
+                quantity: prev[componentKey]?.quantity ?? (selected ? 1 : 0),
+            },
+        }));
+    };
+
+    const updateSingleSelection = (groupKey: string, componentKey: string) => {
+        const group = pricingData?.calculation.groups.find((item) => item.groupKey === groupKey);
+        if (!group) return;
+
+        setPricingSelections((prev) => {
+            const next = { ...prev };
+            for (const item of group.items) {
+                next[item.componentKey] = {
+                    ...next[item.componentKey],
+                    selected: item.componentKey === componentKey,
+                    quantity:
+                        next[item.componentKey]?.quantity ??
+                        (item.componentKey === componentKey ? Math.max(item.quantity || 1, 1) : 0),
+                };
+            }
+            return next;
+        });
+    };
+
+    const updateQuantity = (componentKey: string, quantity: number) => {
+        setPricingSelections((prev) => ({
+            ...prev,
+            [componentKey]: {
+                ...prev[componentKey],
+                selected: true,
+                quantity: Math.max(quantity, 0),
+            },
+        }));
+    };
 
     const detailsBlocks = [
         {
@@ -204,8 +418,8 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                 >
                                     <Banknote size={16} />
                                     <span>
-                                        {selectedItem.price.toLocaleString('pl-PL')}{' '}
-                                        {t('procedureModal.currency')}
+                                        {displayedHeaderPrice ||
+                                            formatCurrencyValue(selectedItem.price, 'PLN')}
                                     </span>
                                 </motion.div>
                             )}
@@ -317,6 +531,277 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                             </div>
 
                             <div className="space-y-8">
+                                {pricingData && (
+                                    <div className="rounded-[1.35rem] p-5 sm:p-6 border bg-white shadow-[0_12px_26px_rgba(15,23,42,0.08)] dark:shadow-[0_10px_24px_rgba(0,0,0,0.35)] border-[#d7c2a1]/55 dark:border-[#8f6942]/45">
+                                        <div className="mb-4 flex items-center justify-between gap-3">
+                                            <div>
+                                                <h3 className="text-base font-semibold text-black dark:text-[#ddb98e]">
+                                                    {t('procedureModal.priceManagerTitle', {
+                                                        defaultValue: 'Price calculator',
+                                                    })}
+                                                </h3>
+                                                <p className="text-xs text-black/60 dark:text-[#e4cfb4]/70">
+                                                    {t('procedureModal.priceManagerSubtitle', {
+                                                        defaultValue:
+                                                            'Configure add-ons, anesthesia, stay and supplementary procedures.',
+                                                    })}
+                                                </p>
+                                            </div>
+                                            <select
+                                                value={selectedCurrency}
+                                                onChange={(event) =>
+                                                    handleCurrencyChange(
+                                                        event.target.value as DisplayCurrency
+                                                    )
+                                                }
+                                                className="rounded-xl border border-[#d9c7ad]/70 bg-white/70 px-3 py-2 text-sm text-black dark:border-[#8f6942]/55 dark:bg-[#2d221d] dark:text-[#efd5ae]"
+                                            >
+                                                <option value="PLN">PLN</option>
+                                                <option value="EUR">EUR</option>
+                                                <option value="USD">USD</option>
+                                            </select>
+                                        </div>
+
+                                        {pricingLoading && (
+                                            <p className="mb-3 text-sm text-black/60 dark:text-[#e4cfb4]/70">
+                                                {t('procedureModal.priceLoading', {
+                                                    defaultValue: 'Updating calculation…',
+                                                })}
+                                            </p>
+                                        )}
+                                        {pricingError && (
+                                            <p className="mb-3 text-sm text-red-600 dark:text-red-300">
+                                                {pricingError}
+                                            </p>
+                                        )}
+
+                                        <div className="space-y-4">
+                                            {pricingData.calculation.groups.map((group) => (
+                                                <div
+                                                    key={group.groupKey}
+                                                    className="rounded-2xl border border-[#ead8bc]/60 bg-[#fffaf3]/70 p-4 dark:border-[#8f6942]/40 dark:bg-[#241a16]/80"
+                                                >
+                                                    <div className="mb-3">
+                                                        <h4 className="text-sm font-semibold uppercase tracking-[0.14em] text-black dark:text-[#ddb98e]">
+                                                            {group.groupLabel}
+                                                        </h4>
+                                                    </div>
+
+                                                    <div className="space-y-3">
+                                                        {group.items.map((item) => {
+                                                            const quantityStep =
+                                                                item.recurrence === 'one_time'
+                                                                    ? 1
+                                                                    : 1;
+                                                            return (
+                                                                <div
+                                                                    key={item.componentKey}
+                                                                    className="rounded-xl border border-white/70 bg-white/80 p-3 dark:border-white/10 dark:bg-[#2d221d]/80"
+                                                                >
+                                                                    <div className="flex items-start gap-3">
+                                                                        <div className="pt-0.5">
+                                                                            {group.selectionMode ===
+                                                                            'single' ? (
+                                                                                <input
+                                                                                    type="radio"
+                                                                                    name={`pricing-group-${group.groupKey}`}
+                                                                                    checked={
+                                                                                        item.selected
+                                                                                    }
+                                                                                    onChange={() =>
+                                                                                        updateSingleSelection(
+                                                                                            group.groupKey,
+                                                                                            item.componentKey
+                                                                                        )
+                                                                                    }
+                                                                                    disabled={
+                                                                                        item.required
+                                                                                    }
+                                                                                />
+                                                                            ) : (
+                                                                                <input
+                                                                                    type="checkbox"
+                                                                                    checked={
+                                                                                        item.selected
+                                                                                    }
+                                                                                    onChange={(
+                                                                                        event
+                                                                                    ) =>
+                                                                                        updateMultiSelection(
+                                                                                            item.componentKey,
+                                                                                            event
+                                                                                                .target
+                                                                                                .checked
+                                                                                        )
+                                                                                    }
+                                                                                    disabled={
+                                                                                        item.required
+                                                                                    }
+                                                                                />
+                                                                            )}
+                                                                        </div>
+                                                                        <div className="min-w-0 flex-1">
+                                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                                <span className="font-medium text-black dark:text-[#f1dcc1]">
+                                                                                    {item.label}
+                                                                                </span>
+                                                                                <span className="rounded-full bg-[#f3e4cf] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8a5e30] dark:bg-[#3a2a1d] dark:text-[#ddb98e]">
+                                                                                    {item.chargeType ===
+                                                                                    'included'
+                                                                                        ? t(
+                                                                                              'procedureModal.priceIncluded',
+                                                                                              {
+                                                                                                  defaultValue:
+                                                                                                      'included',
+                                                                                              }
+                                                                                          )
+                                                                                        : t(
+                                                                                              'procedureModal.priceAdditional',
+                                                                                              {
+                                                                                                  defaultValue:
+                                                                                                      'additional',
+                                                                                              }
+                                                                                          )}
+                                                                                </span>
+                                                                                {item.recurrence !==
+                                                                                    'one_time' && (
+                                                                                    <span className="rounded-full bg-[#efe8ff] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6b4acc] dark:bg-[#2f264d] dark:text-[#cabaff]">
+                                                                                        {item.recurrence ===
+                                                                                        'per_day'
+                                                                                            ? t(
+                                                                                                  'procedureModal.perDay',
+                                                                                                  {
+                                                                                                      defaultValue:
+                                                                                                          'per day',
+                                                                                                  }
+                                                                                              )
+                                                                                            : t(
+                                                                                                  'procedureModal.perUnit',
+                                                                                                  {
+                                                                                                      defaultValue:
+                                                                                                          'per unit',
+                                                                                                  }
+                                                                                              )}
+                                                                                    </span>
+                                                                                )}
+                                                                            </div>
+                                                                            {item.description && (
+                                                                                <p className="mt-1 text-xs leading-relaxed text-black/65 dark:text-[#e4cfb4]/70">
+                                                                                    {
+                                                                                        item.description
+                                                                                    }
+                                                                                </p>
+                                                                            )}
+                                                                            <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-black dark:text-[#efd5ae]">
+                                                                                <span>
+                                                                                    {item.totalPrice ||
+                                                                                        '—'}
+                                                                                </span>
+                                                                                {item.validUntil && (
+                                                                                    <span className="text-xs text-black/55 dark:text-[#e4cfb4]/60">
+                                                                                        {t(
+                                                                                            'procedureModal.validUntil',
+                                                                                            {
+                                                                                                defaultValue:
+                                                                                                    'Valid until {{date}}',
+                                                                                                date: item.validUntil,
+                                                                                            }
+                                                                                        )}
+                                                                                    </span>
+                                                                                )}
+                                                                            </div>
+
+                                                                            {item.recurrence !==
+                                                                                'one_time' &&
+                                                                                item.selected && (
+                                                                                    <div className="mt-3 flex items-center gap-2">
+                                                                                        <label className="text-xs text-black/65 dark:text-[#e4cfb4]/70">
+                                                                                            {item.billingUnitLabel ||
+                                                                                                t(
+                                                                                                    'procedureModal.quantity',
+                                                                                                    {
+                                                                                                        defaultValue:
+                                                                                                            'Quantity',
+                                                                                                    }
+                                                                                                )}
+                                                                                        </label>
+                                                                                        <input
+                                                                                            type="number"
+                                                                                            min="0"
+                                                                                            step={
+                                                                                                quantityStep
+                                                                                            }
+                                                                                            value={
+                                                                                                item.quantity
+                                                                                            }
+                                                                                            onChange={(
+                                                                                                event
+                                                                                            ) =>
+                                                                                                updateQuantity(
+                                                                                                    item.componentKey,
+                                                                                                    Number(
+                                                                                                        event
+                                                                                                            .target
+                                                                                                            .value
+                                                                                                    ) ||
+                                                                                                        0
+                                                                                                )
+                                                                                            }
+                                                                                            className="w-24 rounded-lg border border-[#d9c7ad]/70 bg-white/80 px-3 py-1.5 text-sm text-black dark:border-[#8f6942]/55 dark:bg-[#2d221d] dark:text-[#efd5ae]"
+                                                                                        />
+                                                                                    </div>
+                                                                                )}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                                            <div className="rounded-xl border border-[#d7c2a1]/60 bg-[#fff8ef]/75 p-3 dark:border-[#8f6942]/45 dark:bg-[#231915]/80">
+                                                <div className="text-[11px] uppercase tracking-[0.14em] text-black/55 dark:text-[#e4cfb4]/60">
+                                                    {t('procedureModal.includedTotal', {
+                                                        defaultValue: 'Included total',
+                                                    })}
+                                                </div>
+                                                <div className="mt-1 text-lg font-semibold text-black dark:text-[#f1dcc1]">
+                                                    {pricingData.calculation.totals.included}
+                                                </div>
+                                            </div>
+                                            <div className="rounded-xl border border-[#d7c2a1]/60 bg-[#fff8ef]/75 p-3 dark:border-[#8f6942]/45 dark:bg-[#231915]/80">
+                                                <div className="text-[11px] uppercase tracking-[0.14em] text-black/55 dark:text-[#e4cfb4]/60">
+                                                    {t('procedureModal.additionalTotal', {
+                                                        defaultValue: 'Additional charges',
+                                                    })}
+                                                </div>
+                                                <div className="mt-1 text-lg font-semibold text-black dark:text-[#f1dcc1]">
+                                                    {pricingData.calculation.totals.additional}
+                                                </div>
+                                            </div>
+                                            <div className="rounded-xl border border-[#caa170]/65 bg-[#fdf1de]/90 p-3 dark:border-[#b07b46]/50 dark:bg-[#34241b]/85">
+                                                <div className="text-[11px] uppercase tracking-[0.14em] text-black/55 dark:text-[#e4cfb4]/60">
+                                                    {t('procedureModal.grandTotal', {
+                                                        defaultValue: 'Estimated total',
+                                                    })}
+                                                </div>
+                                                <div className="mt-1 text-lg font-semibold text-[#7b4e22] dark:text-[#f1dcc1]">
+                                                    {pricingData.calculation.totals.grandTotal}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {pricingData.calculation.summary.pricingNote && (
+                                            <p className="mt-4 text-xs leading-relaxed text-black/60 dark:text-[#e4cfb4]/70">
+                                                {pricingData.calculation.summary.pricingNote}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
+
                                 {detailsBlocks.map((block) => {
                                     const Icon = block.icon;
                                     return (

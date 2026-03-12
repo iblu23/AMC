@@ -44,6 +44,21 @@ interface PriceItem {
     conversionSource?: string | null;
     conversionFetchedAt?: string | null;
     fallbackApplied?: boolean;
+    pricingSummary?: {
+        startingAtPln: number;
+        totalDefaultPln: number;
+        includedPln: number;
+        additionalPln: number;
+        hasAdditionalOptions: boolean;
+        hasRecurringCharges: boolean;
+        validFrom?: string | null;
+        validUntil?: string | null;
+        startingAt?: string;
+        included?: string;
+        additional?: string;
+        pricingNote?: string | null;
+        currency?: 'PLN' | 'EUR' | 'USD';
+    } | null;
 }
 
 interface PriceCategory {

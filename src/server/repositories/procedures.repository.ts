@@ -72,7 +72,8 @@ export async function deleteProcedureSlugRedirects(procedureId: number) {
 async function ensureProcedureAtomicUpdateColumns(client: PoolClient) {
     await client.query(
         `ALTER TABLE procedures
-         ADD COLUMN IF NOT EXISTS detailed_description TEXT`
+         ADD COLUMN IF NOT EXISTS detailed_description TEXT,
+         ADD COLUMN IF NOT EXISTS pricing_config JSONB`
     );
 }
 
@@ -91,6 +92,7 @@ export async function updateProcedureAtomic(input: {
     adverseEvents: string | null;
     price: number;
     priceText: string | null;
+    pricingConfig: unknown;
     durationMinutes: number;
     imageUrl: string | null;
     isActive: boolean;
@@ -159,25 +161,26 @@ export async function updateProcedureAtomic(input: {
                 adverse_events = $10,
                 price = $11,
                 price_text = $12,
-                duration_minutes = $13,
-                image_url = $14,
-                is_active = $15,
-                is_featured = $16,
-                staff_ids = $17,
-                service_id = $18,
-                seo_title = $19,
-                seo_description = $20,
-                seo_keywords = $21,
-                canonical_url = $22,
-                og_title = $23,
-                og_description = $24,
-                og_image_url = $25,
-                og_image_alt = $26,
-                image_alt = $27,
-                seo_score = $28,
-                seo_data = $29,
-                updated_at = CURRENT_TIMESTAMP
-             WHERE id = $30`,
+                     pricing_config = $13,
+                     duration_minutes = $14,
+                     image_url = $15,
+                     is_active = $16,
+                     is_featured = $17,
+                     staff_ids = $18,
+                     service_id = $19,
+                     seo_title = $20,
+                     seo_description = $21,
+                     seo_keywords = $22,
+                     canonical_url = $23,
+                     og_title = $24,
+                     og_description = $25,
+                     og_image_url = $26,
+                     og_image_alt = $27,
+                     image_alt = $28,
+                     seo_score = $29,
+                     seo_data = $30,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = $31`,
             [
                 input.name,
                 input.slug,
@@ -191,6 +194,7 @@ export async function updateProcedureAtomic(input: {
                 input.adverseEvents,
                 input.price,
                 input.priceText,
+                input.pricingConfig ? JSON.stringify(input.pricingConfig) : null,
                 input.durationMinutes,
                 input.imageUrl,
                 input.isActive ? 1 : 0,
@@ -316,7 +320,13 @@ async function ensureProcedureMedicalDetailColumns() {
     log.warn('Auto-adding missing procedure medical detail columns', {
         route: 'procedures.repository',
         table: 'procedures',
-        columns: ['preparations', 'contraindications', 'adverse_events', 'is_featured'],
+        columns: [
+            'preparations',
+            'contraindications',
+            'adverse_events',
+            'is_featured',
+            'pricing_config',
+        ],
     });
 
     await query(
@@ -324,7 +334,8 @@ async function ensureProcedureMedicalDetailColumns() {
          ADD COLUMN IF NOT EXISTS preparations TEXT,
          ADD COLUMN IF NOT EXISTS contraindications TEXT,
          ADD COLUMN IF NOT EXISTS adverse_events TEXT,
-         ADD COLUMN IF NOT EXISTS is_featured INTEGER DEFAULT 0`
+         ADD COLUMN IF NOT EXISTS is_featured INTEGER DEFAULT 0,
+         ADD COLUMN IF NOT EXISTS pricing_config JSONB`
     );
 }
 
@@ -338,7 +349,8 @@ function isMissingMedicalDetailColumnError(error: unknown): boolean {
         message.includes('preparations') ||
         message.includes('contraindications') ||
         message.includes('adverse_events') ||
-        message.includes('is_featured')
+        message.includes('is_featured') ||
+        message.includes('pricing_config')
     );
 }
 
@@ -355,6 +367,7 @@ export async function createProcedure(input: {
     adverseEvents: string | null;
     price: number;
     priceText: string | null;
+    pricingConfig: unknown;
     durationMinutes: number;
     imageUrl: string | null;
     isActive: boolean;
@@ -400,6 +413,7 @@ export async function createProcedure(input: {
         input.adverseEvents,
         input.price,
         input.priceText,
+        input.pricingConfig ? JSON.stringify(input.pricingConfig) : null,
         input.durationMinutes,
         input.imageUrl,
         input.isActive ? 1 : 0,
@@ -426,12 +440,12 @@ export async function createProcedure(input: {
             `INSERT INTO procedures (
                 name, slug, category, subcategory, description, detailed_description,
                 requirements, preparations, contraindications, adverse_events, price,
-                price_text, duration_minutes, image_url, is_active, is_featured,
+                price_text, pricing_config, duration_minutes, image_url, is_active, is_featured,
                 staff_ids, service_id,
                 seo_title, seo_description, seo_keywords, canonical_url,
                 og_title, og_description, og_image_url, og_image_alt, image_alt, seo_score,
                 created_at, updated_at
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
             RETURNING id`,
             [...insertValues, ...seoValues]
         );
@@ -668,6 +682,7 @@ export async function updateProcedure(input: {
     adverseEvents: string | null;
     price: number;
     priceText: string | null;
+    pricingConfig: unknown;
     durationMinutes: number;
     imageUrl: string | null;
     isActive: boolean;
@@ -690,13 +705,13 @@ export async function updateProcedure(input: {
             `UPDATE procedures SET
                 name = $1, category = $2, subcategory = $3, description = $4, detailed_description = $5,
                 requirements = $6, preparations = $7, contraindications = $8, adverse_events = $9,
-                price = $10, price_text = $11, duration_minutes = $12, image_url = $13, is_active = $14,
-                is_featured = $15, staff_ids = $16, service_id = $17,
-                seo_title = $18, seo_description = $19, seo_keywords = $20, canonical_url = $21,
-                og_title = $22, og_description = $23, og_image_url = $24, og_image_alt = $25,
-                image_alt = $26, seo_score = $27,
-                updated_at = CURRENT_TIMESTAMP
-             WHERE id = $28`,
+                     price = $10, price_text = $11, pricing_config = $12, duration_minutes = $13, image_url = $14, is_active = $15,
+                     is_featured = $16, staff_ids = $17, service_id = $18,
+                     seo_title = $19, seo_description = $20, seo_keywords = $21, canonical_url = $22,
+                     og_title = $23, og_description = $24, og_image_url = $25, og_image_alt = $26,
+                     image_alt = $27, seo_score = $28,
+                     updated_at = CURRENT_TIMESTAMP
+                 WHERE id = $29`,
             [
                 input.name,
                 input.category,
@@ -709,6 +724,7 @@ export async function updateProcedure(input: {
                 input.adverseEvents,
                 input.price,
                 input.priceText,
+                input.pricingConfig ? JSON.stringify(input.pricingConfig) : null,
                 input.durationMinutes,
                 input.imageUrl,
                 input.isActive ? 1 : 0,

@@ -6,6 +6,7 @@ import {
     type Procedure,
     type Staff,
     type ProcedureCategory,
+    type ExchangeRatesSnapshot,
 } from '../../services/adminApi';
 import {
     Plus,
@@ -34,7 +35,87 @@ import AIFormFillButton from '../../components/admin/AIFormFillButton';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 import CategoryEditor from '../../components/admin/CategoryEditor';
 import ProcedureSeoFields, { type SeoFormData } from '../../components/admin/ProcedureSeoFields';
+import ProcedurePricingConfigEditor, {
+    createDefaultPricingConfig,
+    syncBasePricingConfig,
+} from '../../components/admin/ProcedurePricingConfigEditor';
 import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
+import { formatCurrencyValue } from '../../lib/currency';
+
+type SupportedForeignCurrency = 'EUR' | 'USD';
+
+function normalizeRoundingIncrement(roundingIncrement: number): number {
+    if (!Number.isFinite(roundingIncrement) || roundingIncrement <= 0) {
+        return 0.01;
+    }
+
+    return roundingIncrement;
+}
+
+function roundAmount(
+    amount: number,
+    roundingMode: 'HALF_UP' | 'UP' | 'DOWN',
+    roundingIncrement: number
+): number {
+    const increment = normalizeRoundingIncrement(roundingIncrement);
+    const scaled = amount / increment;
+
+    if (roundingMode === 'UP') {
+        return Math.ceil(scaled) * increment;
+    }
+
+    if (roundingMode === 'DOWN') {
+        return Math.floor(scaled) * increment;
+    }
+
+    return Math.round(scaled) * increment;
+}
+
+function convertFromPlnForDisplay(
+    amountPln: number,
+    currency: SupportedForeignCurrency,
+    rates: ExchangeRatesSnapshot
+): number | null {
+    const rate = rates.effectiveRates[currency] ?? rates.rates[currency];
+    if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) {
+        return null;
+    }
+
+    const settings = rates.settings[currency];
+    const rounded = roundAmount(
+        amountPln * rate,
+        settings.roundingMode,
+        settings.roundingIncrement
+    );
+    return Math.round(rounded * 100) / 100;
+}
+
+function buildDisplayPriceText(
+    pricePln: number,
+    ratesSnapshot: ExchangeRatesSnapshot | null
+): string {
+    if (!Number.isFinite(pricePln) || pricePln <= 0) {
+        return '';
+    }
+
+    const parts: string[] = [formatCurrencyValue(pricePln, 'PLN')];
+
+    if (!ratesSnapshot) {
+        return parts.join(' • ');
+    }
+
+    const eurPrice = convertFromPlnForDisplay(pricePln, 'EUR', ratesSnapshot);
+    if (eurPrice != null) {
+        parts.push(formatCurrencyValue(eurPrice, 'EUR'));
+    }
+
+    const usdPrice = convertFromPlnForDisplay(pricePln, 'USD', ratesSnapshot);
+    if (usdPrice != null) {
+        parts.push(formatCurrencyValue(usdPrice, 'USD'));
+    }
+
+    return parts.join(' • ');
+}
 
 const ensureArray = (val: unknown): number[] => {
     const normalize = (input: unknown[]): number[] =>
@@ -78,6 +159,9 @@ export default function ProceduresManager() {
         []
     );
     const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
+    const [exchangeRatesSnapshot, setExchangeRatesSnapshot] =
+        useState<ExchangeRatesSnapshot | null>(null);
+    const [syncPriceTextWithRates, setSyncPriceTextWithRates] = useState(true);
 
     const [formData, setFormData] = useState({
         name: '',
@@ -90,6 +174,7 @@ export default function ProceduresManager() {
         adverse_events: '',
         price: 0,
         price_text: '',
+        pricing_config: createDefaultPricingConfig(0, ''),
         duration_minutes: 60,
         staff_ids: [] as number[],
         is_active: true,
@@ -135,6 +220,29 @@ export default function ProceduresManager() {
         loadData();
     }, []);
 
+    useEffect(() => {
+        if (!syncPriceTextWithRates) {
+            return;
+        }
+
+        setFormData((prev) => {
+            const nextPriceText = buildDisplayPriceText(prev.price, exchangeRatesSnapshot);
+            if (prev.price_text === nextPriceText) {
+                return prev;
+            }
+
+            return {
+                ...prev,
+                price_text: nextPriceText,
+                pricing_config: syncBasePricingConfig(
+                    prev.pricing_config,
+                    prev.price,
+                    nextPriceText
+                ),
+            };
+        });
+    }, [exchangeRatesSnapshot, syncPriceTextWithRates, formData.price]);
+
     const loadData = async () => {
         try {
             logger.debug('[ProceduresManager] Loading data...');
@@ -153,6 +261,13 @@ export default function ProceduresManager() {
             setProcedures(proceduresRes.data || []);
             setStaff(staffRes.data || []);
             setCategories(categoriesRes.data || []);
+
+            try {
+                const exchangeRatesRes = await adminApi.getExchangeRates();
+                setExchangeRatesSnapshot(exchangeRatesRes.data || null);
+            } catch {
+                setExchangeRatesSnapshot(null);
+            }
 
             // Load managed categories (optional - don't block if table doesn't exist)
             try {
@@ -189,6 +304,7 @@ export default function ProceduresManager() {
     };
 
     const handleEdit = (procedure: Procedure) => {
+        setSyncPriceTextWithRates(false);
         setEditingProcedure(procedure);
         setFormData({
             name: procedure.name,
@@ -201,6 +317,9 @@ export default function ProceduresManager() {
             adverse_events: procedure.adverse_events || '',
             price: procedure.price,
             price_text: procedure.price_text || '',
+            pricing_config:
+                procedure.pricing_config ||
+                createDefaultPricingConfig(procedure.price, procedure.price_text || ''),
             duration_minutes: procedure.duration_minutes,
             staff_ids: ensureArray(procedure.assigned_staff_ids ?? procedure.staff_ids),
             is_active: Boolean(procedure.is_active),
@@ -222,6 +341,7 @@ export default function ProceduresManager() {
     };
 
     const handleNew = () => {
+        setSyncPriceTextWithRates(true);
         setEditingProcedure(null);
         setFormData({
             name: '',
@@ -234,6 +354,7 @@ export default function ProceduresManager() {
             adverse_events: '',
             price: 0,
             price_text: '',
+            pricing_config: createDefaultPricingConfig(0, ''),
             duration_minutes: 60,
             staff_ids: [],
             is_active: true,
@@ -301,6 +422,7 @@ export default function ProceduresManager() {
             data.append('adverse_events', formData.adverse_events);
             data.append('price', String(formData.price));
             data.append('price_text', formData.price_text);
+            data.append('pricing_config', JSON.stringify(formData.pricing_config));
             data.append('duration_minutes', String(formData.duration_minutes));
             data.append('staff_ids', JSON.stringify(formData.staff_ids));
             data.append('is_active', formData.is_active ? 'true' : 'false');
@@ -998,6 +1120,9 @@ export default function ProceduresManager() {
                                     formType="procedure"
                                     onFill={(data) => {
                                         const newName = String(data.name || '');
+                                        const aiPriceText = String(data.price_text || '').trim();
+                                        const hasAiPriceText = aiPriceText.length > 0;
+                                        setSyncPriceTextWithRates(!hasAiPriceText);
                                         setFormData((prev) => ({
                                             ...prev,
                                             name: String(data.name || prev.name),
@@ -1021,7 +1146,22 @@ export default function ProceduresManager() {
                                                 data.adverse_events || prev.adverse_events
                                             ),
                                             price: Number(data.price) || prev.price,
-                                            price_text: String(data.price_text || prev.price_text),
+                                            price_text: hasAiPriceText
+                                                ? aiPriceText
+                                                : buildDisplayPriceText(
+                                                      Number(data.price) || prev.price,
+                                                      exchangeRatesSnapshot
+                                                  ),
+                                            pricing_config: syncBasePricingConfig(
+                                                prev.pricing_config,
+                                                Number(data.price) || prev.price,
+                                                hasAiPriceText
+                                                    ? aiPriceText
+                                                    : buildDisplayPriceText(
+                                                          Number(data.price) || prev.price,
+                                                          exchangeRatesSnapshot
+                                                      )
+                                            ),
                                             duration_minutes:
                                                 Number(data.duration_minutes) ||
                                                 prev.duration_minutes,
@@ -1247,9 +1387,28 @@ export default function ProceduresManager() {
                                         type="number"
                                         value={formData.price}
                                         onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                price: parseFloat(e.target.value) || 0,
+                                            setFormData((prev) => {
+                                                const nextPrice = parseFloat(e.target.value) || 0;
+                                                return {
+                                                    ...prev,
+                                                    price: nextPrice,
+                                                    price_text: syncPriceTextWithRates
+                                                        ? buildDisplayPriceText(
+                                                              nextPrice,
+                                                              exchangeRatesSnapshot
+                                                          )
+                                                        : prev.price_text,
+                                                    pricing_config: syncBasePricingConfig(
+                                                        prev.pricing_config,
+                                                        nextPrice,
+                                                        syncPriceTextWithRates
+                                                            ? buildDisplayPriceText(
+                                                                  nextPrice,
+                                                                  exchangeRatesSnapshot
+                                                              )
+                                                            : prev.price_text
+                                                    ),
+                                                };
                                             })
                                         }
                                         min="0"
@@ -1265,12 +1424,20 @@ export default function ProceduresManager() {
                                     <input
                                         type="text"
                                         value={formData.price_text}
-                                        onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                price_text: e.target.value,
-                                            })
-                                        }
+                                        onChange={(e) => {
+                                            const nextValue = e.target.value;
+                                            const shouldAutoSync = nextValue.trim().length === 0;
+                                            setSyncPriceTextWithRates(shouldAutoSync);
+                                            setFormData((prev) => ({
+                                                ...prev,
+                                                price_text: nextValue,
+                                                pricing_config: syncBasePricingConfig(
+                                                    prev.pricing_config,
+                                                    prev.price,
+                                                    nextValue
+                                                ),
+                                            }));
+                                        }}
                                         placeholder="np. 39.000 zł + klej tkankowy"
                                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
@@ -1328,6 +1495,16 @@ export default function ProceduresManager() {
                                     </label>
                                 </div>
                             </div>
+
+                            <ProcedurePricingConfigEditor
+                                value={formData.pricing_config}
+                                onChange={(pricing_config) =>
+                                    setFormData((prev) => ({
+                                        ...prev,
+                                        pricing_config,
+                                    }))
+                                }
+                            />
 
                             <div>
                                 <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
