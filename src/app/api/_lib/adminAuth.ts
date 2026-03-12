@@ -9,10 +9,6 @@ const DEFAULT_ALLOWED_ROLES: readonly AdminRole[] = ['admin', 'superadmin'];
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const JWT_SECRET = process.env.JWT_SECRET;
 
-if (IS_PRODUCTION && !JWT_SECRET) {
-    throw new Error('JWT_SECRET environment variable is required in production');
-}
-
 const EFFECTIVE_JWT_SECRET =
     JWT_SECRET || (IS_PRODUCTION ? null : 'dev-only-insecure-fallback-do-not-use-in-production');
 
@@ -55,6 +51,19 @@ export async function requireAdminRole(
     request: NextRequest,
     allowedRoles: readonly AdminRole[] = DEFAULT_ALLOWED_ROLES
 ) {
+    if (IS_PRODUCTION && !JWT_SECRET) {
+        return {
+            allowed: false as const,
+            response: NextResponse.json(
+                {
+                    success: false,
+                    error: 'Server misconfiguration: JWT_SECRET is required in production',
+                },
+                { status: 503 }
+            ),
+        };
+    }
+
     const token = getAuthToken(request);
     if (!token) {
         return {

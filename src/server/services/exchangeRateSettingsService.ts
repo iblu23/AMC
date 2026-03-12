@@ -36,6 +36,12 @@ const DEFAULT_SETTING: ExchangeRateDisplaySetting = {
     isActive: true,
 };
 
+function isPgUndefinedTableError(error: unknown): boolean {
+    if (!error || typeof error !== 'object') return false;
+    const code = 'code' in error ? String((error as { code?: unknown }).code ?? '') : '';
+    return code === '42P01';
+}
+
 function toSetting(row: ExchangeRateSettingRow | undefined): ExchangeRateDisplaySetting {
     if (!row) return { ...DEFAULT_SETTING };
 
@@ -48,7 +54,24 @@ function toSetting(row: ExchangeRateSettingRow | undefined): ExchangeRateDisplay
 }
 
 export async function getExchangeRateSettings(): Promise<ExchangeRateSettingsSnapshot> {
-    const rows = await listExchangeRateSettings('PLN');
+    let rows: ExchangeRateSettingRow[] = [];
+
+    try {
+        rows = await listExchangeRateSettings('PLN');
+    } catch (error) {
+        if (!isPgUndefinedTableError(error)) {
+            throw error;
+        }
+
+        return {
+            baseCurrency: 'PLN',
+            settings: {
+                EUR: { ...DEFAULT_SETTING },
+                USD: { ...DEFAULT_SETTING },
+            },
+            updatedAt: null,
+        };
+    }
 
     const eur = rows.find((row) => row.target_currency === 'EUR');
     const usd = rows.find((row) => row.target_currency === 'USD');

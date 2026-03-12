@@ -19,6 +19,57 @@ vi.mock('../ProcedurePricingConfigEditor', () => ({
     })),
 }));
 
+vi.mock('../AIFormFillButton', () => ({
+    default: ({ onFill }: { onFill: (data: Record<string, string | number>) => void }) => (
+        <button
+            type="button"
+            aria-label="AI fill mock"
+            onClick={() => {
+                onFill({
+                    name: 'AI Pakiet Premium',
+                    category: 'Chirurgia plastyczna',
+                    subcategory: '',
+                    subcategory_candidates: 'Twarz, Rekonstrukcja',
+                    description: 'Automatycznie wygenerowany opis AI.',
+                    duration_minutes: 120,
+                    price: 12900,
+                    price_text: 'od 12 900 zł',
+                    section_blueprint_json: JSON.stringify([
+                        {
+                            name: 'Znieczulenie',
+                            selectionMode: 'single',
+                            components: [
+                                {
+                                    name: 'Znieczulenie ogólne',
+                                    amountPln: 1500,
+                                    type: 'anesthesia',
+                                    chargeType: 'additional',
+                                    recurrence: 'one_time',
+                                },
+                            ],
+                        },
+                        {
+                            name: 'Pobyt',
+                            selectionMode: 'multiple',
+                            components: [
+                                {
+                                    name: 'Dodatkowa doba',
+                                    amountPln: 450,
+                                    type: 'accommodation',
+                                    chargeType: 'additional',
+                                    recurrence: 'per_day',
+                                },
+                            ],
+                        },
+                    ]),
+                });
+            }}
+        >
+            AI fill mock
+        </button>
+    ),
+}));
+
 function jsonResponse(body: unknown, init?: { ok?: boolean; status?: number }) {
     return {
         ok: init?.ok ?? true,
@@ -48,6 +99,29 @@ describe('PriceManagerUnified', () => {
 
                 if (url.endsWith('/api/price-management') && method === 'POST') {
                     return jsonResponse({ success: true, data: { id: 77 } }, { status: 201 });
+                }
+
+                if (url.includes('/api/dashboard/prerequisites')) {
+                    return jsonResponse({
+                        success: true,
+                        data: {
+                            ready: true,
+                            missingPrerequisites: [],
+                            checks: {
+                                jwtSecret: { ok: true, configured: true, requiredInProduction: false },
+                                database: { ok: true },
+                                fxTables: {
+                                    ok: true,
+                                    missing: [],
+                                    present: [
+                                        'exchange_rates',
+                                        'exchange_rate_settings',
+                                        'exchange_rate_audit_log',
+                                    ],
+                                },
+                            },
+                        },
+                    });
                 }
 
                 if (url.includes('/api/price-management?action=stats')) {
@@ -215,6 +289,47 @@ describe('PriceManagerUnified', () => {
                 expect.stringContaining('/api/price-management'),
                 expect.objectContaining({ method: 'POST' })
             );
+        });
+    });
+
+    it('applies AI section blueprint into pricing config when creating a price entry', async () => {
+        const user = userEvent.setup();
+        const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
+
+        render(<PriceManagerUnified />);
+
+        await waitFor(() => {
+            expect(global.fetch).toHaveBeenCalled();
+        });
+
+        await user.click(screen.getAllByRole('button', { name: 'Dodaj pozycję cennika' })[0]);
+
+        await user.click(screen.getByRole('button', { name: 'AI fill mock' }));
+
+        expect(screen.getByLabelText('Podkategoria')).toHaveValue('Twarz');
+        expect(screen.getByLabelText('Nazwa pozycji *')).toHaveValue('AI Pakiet Premium');
+
+        await user.click(screen.getByRole('button', { name: 'Utwórz pozycję' }));
+
+        await waitFor(() => {
+            const calls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls;
+            const postCall = calls.find(
+                ([url, init]) =>
+                    String(url).includes('/api/price-management') &&
+                    (init as RequestInit | undefined)?.method === 'POST'
+            );
+
+            expect(postCall).toBeTruthy();
+
+            const init = postCall?.[1] as RequestInit;
+            const payload = JSON.parse(String(init.body));
+
+            expect(payload.subcategory).toBe('Twarz');
+            expect(payload.pricing_config.groups).toHaveLength(2);
+            expect(payload.pricing_config.groups[0].label.pl).toBe('Znieczulenie');
+            expect(payload.pricing_config.groups[0].components[0].type).toBe('anesthesia');
+            expect(payload.pricing_config.groups[1].label.pl).toBe('Pobyt');
+            expect(payload.pricing_config.groups[1].components[0].recurrence).toBe('per_day');
         });
     });
 });

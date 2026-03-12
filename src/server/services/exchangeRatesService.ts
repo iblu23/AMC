@@ -36,6 +36,12 @@ let ratesCache: { expiresAt: number; snapshot: ExchangeRatesSnapshot } | null = 
 let refreshInFlight: Promise<void> | null = null;
 let lastExternalRefreshAttemptAt = 0;
 
+function isPgUndefinedTableError(error: unknown): boolean {
+    if (!error || typeof error !== 'object') return false;
+    const code = 'code' in error ? String((error as { code?: unknown }).code ?? '') : '';
+    return code === '42P01';
+}
+
 function roundToSix(value: number): number {
     return Math.round(value * 1_000_000) / 1_000_000;
 }
@@ -178,10 +184,45 @@ function clearCache() {
 }
 
 async function fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
-    const rows = await listExchangeRatesWithSettings('PLN');
+    let rows: ExchangeRateRow[] = [];
+
+    try {
+        rows = await listExchangeRatesWithSettings('PLN');
+    } catch (error) {
+        if (!isPgUndefinedTableError(error)) {
+            throw error;
+        }
+
+        return {
+            baseCurrency: 'PLN',
+            rates: { PLN: 1, EUR: null, USD: null },
+            effectiveRates: { PLN: 1, EUR: null, USD: null },
+            settings: defaultSettings(),
+            fetchedAt: null,
+            source: 'unavailable',
+            stale: true,
+        };
+    }
 
     if (rows.length === 0) {
-        const fallbackRows = await listExchangeRates('PLN');
+        let fallbackRows: ExchangeRateRow[] = [];
+        try {
+            fallbackRows = await listExchangeRates('PLN');
+        } catch (error) {
+            if (!isPgUndefinedTableError(error)) {
+                throw error;
+            }
+
+            return {
+                baseCurrency: 'PLN',
+                rates: { PLN: 1, EUR: null, USD: null },
+                effectiveRates: { PLN: 1, EUR: null, USD: null },
+                settings: defaultSettings(),
+                fetchedAt: null,
+                source: 'unavailable',
+                stale: true,
+            };
+        }
         return mapRowsToSnapshot(fallbackRows);
     }
 

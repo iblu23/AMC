@@ -73,6 +73,13 @@ type AiSectionGroup = {
     components: AiSectionComponent[];
 };
 
+type PrerequisitesCheckState = {
+    loading: boolean;
+    ready: boolean | null;
+    missing: string[];
+    error: string | null;
+};
+
 const isObject = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null;
 
@@ -253,6 +260,12 @@ export default function PriceManagerUnified() {
     const [auditTotal, setAuditTotal] = useState(0);
     const [auditPage, setAuditPage] = useState(1);
     const [procedures, setProcedures] = useState<Procedure[]>([]);
+    const [prerequisitesCheck, setPrerequisitesCheck] = useState<PrerequisitesCheckState>({
+        loading: true,
+        ready: null,
+        missing: [],
+        error: null,
+    });
 
     // Filters
     const [searchQuery, setSearchQuery] = useState('');
@@ -322,55 +335,92 @@ export default function PriceManagerUnified() {
     const loadData = useCallback(async () => {
         setLoading(true);
         try {
+            const results = await Promise.allSettled([
+                adminApi.getPriceEntries({
+                    search: deferredSearch || undefined,
+                    category: categoryFilter || undefined,
+                    status: statusFilter || undefined,
+                    sortBy,
+                    sortOrder,
+                    page: entriesPage,
+                    limit: entriesLimit,
+                }),
+                adminApi.getPriceManagerStats(),
+                adminApi.getPriceCategories(),
+                adminApi.getExchangeRates(),
+                adminApi.getExchangeRateSettings(),
+                adminApi.getProcedures(),
+            ]);
+
             const [entriesRes, statsRes, categoriesRes, ratesRes, rateSettingsRes, proceduresRes] =
-                await Promise.all([
-                    adminApi.getPriceEntries({
-                        search: deferredSearch || undefined,
-                        category: categoryFilter || undefined,
-                        status: statusFilter || undefined,
-                        sortBy,
-                        sortOrder,
-                        page: entriesPage,
-                        limit: entriesLimit,
-                    }),
-                    adminApi.getPriceManagerStats(),
-                    adminApi.getPriceCategories(),
-                    adminApi.getExchangeRates(),
-                    adminApi.getExchangeRateSettings(),
-                    adminApi.getProcedures(),
-                ]);
+                results;
 
-            setEntries(entriesRes.data || []);
-            setEntriesTotal(entriesRes.pagination?.total ?? entriesRes.data?.length ?? 0);
-            setEntriesPage(entriesRes.pagination?.page ?? entriesPage);
-            setEntriesLimit(entriesRes.pagination?.limit ?? entriesLimit);
-            setEntriesTotalPages(entriesRes.pagination?.totalPages ?? 1);
-            setProcedures(proceduresRes.data || []);
-            setStats(statsRes.data || null);
-            setCategories(categoriesRes.data || []);
-
-            const ratesData = ratesRes.data as ExchangeRatesSnapshot | undefined;
-            if (ratesData) {
-                setExchangeRatesSnapshot(ratesData);
-                setRateForm({
-                    eur: ratesData.rates.EUR != null ? String(ratesData.rates.EUR) : '',
-                    usd: ratesData.rates.USD != null ? String(ratesData.rates.USD) : '',
-                });
-                setRatesMeta({
-                    source: ratesData.source,
-                    fetchedAt: ratesData.fetchedAt,
-                    stale: ratesData.stale,
-                });
+            if (entriesRes.status === 'fulfilled') {
+                setEntries(entriesRes.value.data || []);
+                setEntriesTotal(
+                    entriesRes.value.pagination?.total ?? entriesRes.value.data?.length ?? 0
+                );
+                setEntriesPage(entriesRes.value.pagination?.page ?? entriesPage);
+                setEntriesLimit(entriesRes.value.pagination?.limit ?? entriesLimit);
+                setEntriesTotalPages(entriesRes.value.pagination?.totalPages ?? 1);
+            } else {
+                console.error('Failed to load price entries:', entriesRes.reason);
+                setEntries([]);
+                setEntriesTotal(0);
+                setEntriesTotalPages(1);
             }
 
-            const rateSettingsData = rateSettingsRes.data as
-                | ExchangeRateSettingsSnapshot
-                | undefined;
-            if (rateSettingsData) {
-                setRateSettingsForm({
-                    eurMarginBps: String(rateSettingsData.settings.EUR.marginBps),
-                    usdMarginBps: String(rateSettingsData.settings.USD.marginBps),
-                });
+            if (proceduresRes.status === 'fulfilled') {
+                setProcedures(proceduresRes.value.data || []);
+            } else {
+                console.error('Failed to load procedures:', proceduresRes.reason);
+                setProcedures([]);
+            }
+
+            if (statsRes.status === 'fulfilled') {
+                setStats(statsRes.value.data || null);
+            } else {
+                console.error('Failed to load price stats:', statsRes.reason);
+                setStats(null);
+            }
+
+            if (categoriesRes.status === 'fulfilled') {
+                setCategories(categoriesRes.value.data || []);
+            } else {
+                console.error('Failed to load price categories:', categoriesRes.reason);
+                setCategories([]);
+            }
+
+            if (ratesRes.status === 'fulfilled') {
+                const ratesData = ratesRes.value.data as ExchangeRatesSnapshot | undefined;
+                if (ratesData) {
+                    setExchangeRatesSnapshot(ratesData);
+                    setRateForm({
+                        eur: ratesData.rates.EUR != null ? String(ratesData.rates.EUR) : '',
+                        usd: ratesData.rates.USD != null ? String(ratesData.rates.USD) : '',
+                    });
+                    setRatesMeta({
+                        source: ratesData.source,
+                        fetchedAt: ratesData.fetchedAt,
+                        stale: ratesData.stale,
+                    });
+                }
+            } else {
+                console.error('Failed to load exchange rates:', ratesRes.reason);
+            }
+
+            if (rateSettingsRes.status === 'fulfilled') {
+                const rateSettingsData = rateSettingsRes.value.data as
+                    | ExchangeRateSettingsSnapshot
+                    | undefined;
+                if (rateSettingsData) {
+                    setRateSettingsForm({
+                        eurMarginBps: String(rateSettingsData.settings.EUR.marginBps),
+                        usdMarginBps: String(rateSettingsData.settings.USD.marginBps),
+                    });
+                }
+            } else {
+                console.error('Failed to load exchange rate settings:', rateSettingsRes.reason);
             }
         } catch (error) {
             console.error('Failed to load price data:', error);
@@ -390,6 +440,51 @@ export default function PriceManagerUnified() {
     useEffect(() => {
         loadData();
     }, [loadData]);
+
+    const loadPrerequisites = useCallback(async () => {
+        setPrerequisitesCheck((prev) => ({ ...prev, loading: true, error: null }));
+        try {
+            const response = await fetch('/api/dashboard/prerequisites', {
+                method: 'GET',
+                credentials: 'include',
+                headers: {
+                    Accept: 'application/json',
+                },
+            });
+
+            const payload = (await response.json()) as {
+                success?: boolean;
+                error?: string;
+                data?: {
+                    ready?: boolean;
+                    missingPrerequisites?: string[];
+                };
+            };
+
+            const missing = Array.isArray(payload.data?.missingPrerequisites)
+                ? payload.data?.missingPrerequisites
+                : [];
+
+            setPrerequisitesCheck({
+                loading: false,
+                ready: Boolean(payload.data?.ready),
+                missing,
+                error: response.ok ? null : (payload.error ?? 'Failed to verify prerequisites'),
+            });
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Failed to verify prerequisites';
+            setPrerequisitesCheck({
+                loading: false,
+                ready: false,
+                missing: [],
+                error: message,
+            });
+        }
+    }, []);
+
+    useEffect(() => {
+        loadPrerequisites();
+    }, [loadPrerequisites]);
 
     const loadAuditLog = useCallback(async (page = 1) => {
         try {
@@ -918,6 +1013,38 @@ export default function PriceManagerUnified() {
                         <p className="text-sm text-[#5A6A7E] mt-1">
                             Centralny moduł zarządzania cenami zabiegów, lekarzy i kursów walut
                         </p>
+                        <div className="mt-2 flex items-center gap-2">
+                            <span
+                                className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${
+                                    prerequisitesCheck.loading
+                                        ? 'bg-[#F0F4F8] text-[#5A6A7E]'
+                                        : prerequisitesCheck.ready
+                                          ? 'bg-green-100 text-green-700'
+                                          : 'bg-amber-100 text-amber-700'
+                                }`}
+                            >
+                                {prerequisitesCheck.loading
+                                    ? 'Sprawdzanie prerequisites...'
+                                    : prerequisitesCheck.ready
+                                      ? 'Prerequisites OK'
+                                      : 'Brak wymaganych prerequisites'}
+                            </span>
+                            {!prerequisitesCheck.loading && !prerequisitesCheck.ready && (
+                                <button
+                                    onClick={loadPrerequisites}
+                                    className="text-xs text-[#1D5394] hover:underline"
+                                >
+                                    Odśwież check
+                                </button>
+                            )}
+                        </div>
+                        {!prerequisitesCheck.loading && !prerequisitesCheck.ready && (
+                            <p className="text-xs text-amber-700 mt-1">
+                                {prerequisitesCheck.missing.length > 0
+                                    ? `Braki: ${prerequisitesCheck.missing.join(', ')}`
+                                    : prerequisitesCheck.error || 'Nie udało się zweryfikować wymagań środowiska.'}
+                            </p>
+                        )}
                     </div>
                     <div className="flex gap-2">
                         <button
