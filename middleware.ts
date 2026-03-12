@@ -6,6 +6,31 @@ import { routing } from './src/app/i18n/routing';
 import { evaluateWafRequest } from './src/server/security/waf';
 import { getMarketFromGeoCountry, isCountryMarketPath } from './src/lib/internationalMarkets';
 
+type Locale = 'pl' | 'en' | 'de';
+type LegacyInternationalLanding = {
+    locale: Locale;
+    pathname: string;
+};
+
+const MARKET_TO_LEGACY_LANDING: Record<string, LegacyInternationalLanding> = {
+    poland: {
+        locale: 'pl',
+        pathname: '/international-plastic-surgery-poland',
+    },
+    uk: {
+        locale: 'en',
+        pathname: '/plastic-surgery-uk-patients',
+    },
+    germany: {
+        locale: 'de',
+        pathname: '/plastic-surgery-germany-patients',
+    },
+    usa: {
+        locale: 'en',
+        pathname: '/plastic-surgery-usa-patients',
+    },
+};
+
 const intlMiddleware = createMiddleware(routing);
 
 function detectLocale(request: NextRequest): 'pl' | 'en' | 'de' {
@@ -270,6 +295,19 @@ function getLegacySectionRedirect(pathname: string): string | null {
     return `/${locale}${target}${suffix}`;
 }
 
+function getLegacyInternationalLandingPath(marketSlug: string | null): string | null {
+    if (!marketSlug) {
+        return null;
+    }
+
+    const landing = MARKET_TO_LEGACY_LANDING[marketSlug];
+    if (!landing) {
+        return null;
+    }
+
+    return `/${landing.locale}${landing.pathname}`;
+}
+
 export default async function middleware(request: NextRequest): Promise<NextResponse> {
     const pathname = request.nextUrl.pathname;
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
@@ -456,14 +494,27 @@ export default async function middleware(request: NextRequest): Promise<NextResp
     if (pathname === '/international') {
         const forceCountrySelection = request.nextUrl.searchParams.get('select') === '1';
         const marketSlug = getMarketFromGeoCountry(geoCountry);
+        const legacyLandingPath = getLegacyInternationalLandingPath(marketSlug);
 
-        if (!forceCountrySelection && marketSlug) {
+        if (!forceCountrySelection && legacyLandingPath) {
             const redirectUrl = request.nextUrl.clone();
-            redirectUrl.pathname = `/${marketSlug}`;
+            redirectUrl.pathname = legacyLandingPath;
             const redirectResponse = NextResponse.redirect(redirectUrl, 307);
             appendRequestOverrideHeaders(redirectResponse, requestId);
             return finalizeResponse(redirectResponse, request, requestId, startedAt);
         }
+    }
+
+    const countrySegments = pathname.split('/').filter(Boolean);
+    const directMarketSlug = countrySegments.length === 1 ? countrySegments[0] : null;
+    const directMarketLandingPath = getLegacyInternationalLandingPath(directMarketSlug);
+
+    if (directMarketLandingPath) {
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.pathname = directMarketLandingPath;
+        const redirectResponse = NextResponse.redirect(redirectUrl, 308);
+        appendRequestOverrideHeaders(redirectResponse, requestId);
+        return finalizeResponse(redirectResponse, request, requestId, startedAt);
     }
 
     if (isCountryMarketPath(pathname)) {

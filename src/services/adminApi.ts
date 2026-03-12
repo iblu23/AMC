@@ -2440,7 +2440,38 @@ class AdminApiService {
             }
         }
         const query = searchParams.toString();
-        return this.request<PriceManagerEntry[]>(`/price-management${query ? `?${query}` : ''}`);
+        const response = await this.request<PriceManagerEntry[]>(
+            `/price-management${query ? `?${query}` : ''}`
+        );
+        if (response.pagination) {
+            return response;
+        }
+
+        const normalizedResponse = response as ApiResponse<PriceManagerEntry[]> & {
+            page?: number;
+            limit?: number;
+            total?: number;
+            totalPages?: number;
+        };
+
+        if (
+            typeof normalizedResponse.page === 'number' &&
+            typeof normalizedResponse.limit === 'number' &&
+            typeof normalizedResponse.total === 'number' &&
+            typeof normalizedResponse.totalPages === 'number'
+        ) {
+            return {
+                ...normalizedResponse,
+                pagination: {
+                    page: normalizedResponse.page,
+                    limit: normalizedResponse.limit,
+                    total: normalizedResponse.total,
+                    totalPages: normalizedResponse.totalPages,
+                },
+            };
+        }
+
+        return response;
     }
 
     async getPriceManagerStats() {

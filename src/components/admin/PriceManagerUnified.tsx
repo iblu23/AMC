@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useDeferredValue, useCallback } from 'react';
+import { useState, useEffect, useDeferredValue, useCallback, useMemo, useRef } from 'react';
 import {
     adminApi,
     type PriceManagerEntry,
@@ -57,9 +57,17 @@ const TAB_LABELS: Record<PriceTab, string> = {
 // ─── Component ─────────────
 
 export default function PriceManagerUnified() {
+    const BULK_ROW_HEIGHT = 64;
+    const BULK_OVERSCAN = 8;
+    const BULK_CONTAINER_HEIGHT = 560;
+
     const [activeTab, setActiveTab] = useState<PriceTab>('dashboard');
     const [loading, setLoading] = useState(true);
     const [entries, setEntries] = useState<PriceManagerEntry[]>([]);
+    const [entriesTotal, setEntriesTotal] = useState(0);
+    const [entriesPage, setEntriesPage] = useState(1);
+    const [entriesLimit, setEntriesLimit] = useState(50);
+    const [entriesTotalPages, setEntriesTotalPages] = useState(1);
     const [stats, setStats] = useState<PriceManagerStatsData | null>(null);
     const [categories, setCategories] = useState<PriceCategoryInfo[]>([]);
     const [auditLog, setAuditLog] = useState<PriceAuditLogEntry[]>([]);
@@ -109,6 +117,8 @@ export default function PriceManagerUnified() {
     const [bulkPrices, setBulkPrices] = useState<{ id: number; price: number; name: string }[]>([]);
     const [bulkReason, setBulkReason] = useState('');
     const [savingBulk, setSavingBulk] = useState(false);
+    const [bulkScrollTop, setBulkScrollTop] = useState(0);
+    const bulkScrollContainerRef = useRef<HTMLDivElement | null>(null);
 
     // Selection for archive/restore
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
@@ -129,7 +139,8 @@ export default function PriceManagerUnified() {
                         status: statusFilter || undefined,
                         sortBy,
                         sortOrder,
-                        limit: 200,
+                        page: entriesPage,
+                        limit: entriesLimit,
                     }),
                     adminApi.getPriceManagerStats(),
                     adminApi.getPriceCategories(),
@@ -139,6 +150,10 @@ export default function PriceManagerUnified() {
                 ]);
 
             setEntries(entriesRes.data || []);
+            setEntriesTotal(entriesRes.pagination?.total ?? entriesRes.data?.length ?? 0);
+            setEntriesPage(entriesRes.pagination?.page ?? entriesPage);
+            setEntriesLimit(entriesRes.pagination?.limit ?? entriesLimit);
+            setEntriesTotalPages(entriesRes.pagination?.totalPages ?? 1);
             setProcedures(proceduresRes.data || []);
             setStats(statsRes.data || null);
             setCategories(categoriesRes.data || []);
@@ -171,7 +186,15 @@ export default function PriceManagerUnified() {
         } finally {
             setLoading(false);
         }
-    }, [deferredSearch, categoryFilter, statusFilter, sortBy, sortOrder]);
+    }, [
+        deferredSearch,
+        categoryFilter,
+        statusFilter,
+        sortBy,
+        sortOrder,
+        entriesPage,
+        entriesLimit,
+    ]);
 
     useEffect(() => {
         loadData();
@@ -191,6 +214,11 @@ export default function PriceManagerUnified() {
     useEffect(() => {
         if (activeTab === 'audit') loadAuditLog(1);
     }, [activeTab, loadAuditLog]);
+
+    useEffect(() => {
+        setEntriesPage(1);
+        setSelectedIds(new Set());
+    }, [deferredSearch, categoryFilter, statusFilter, sortBy, sortOrder, entriesLimit]);
 
     // ─── Edit Price ─────────────
 
@@ -235,6 +263,7 @@ export default function PriceManagerUnified() {
                 .filter((e) => !e.is_archived)
                 .map((e) => ({ id: e.id, price: e.price, name: e.name }))
         );
+        setBulkScrollTop(0);
         setBulkReason('');
         setActiveTab('bulk');
     };
@@ -453,15 +482,35 @@ export default function PriceManagerUnified() {
 
     // ─── Grouped entries ─────────────
 
-    const groupedEntries = entries.reduce(
-        (acc, entry) => {
-            const cat = entry.category || 'Inne';
-            if (!acc[cat]) acc[cat] = [];
-            acc[cat].push(entry);
-            return acc;
-        },
-        {} as Record<string, PriceManagerEntry[]>
+    const groupedEntries = useMemo(
+        () =>
+            entries.reduce(
+                (acc, entry) => {
+                    const cat = entry.category || 'Inne';
+                    if (!acc[cat]) acc[cat] = [];
+                    acc[cat].push(entry);
+                    return acc;
+                },
+                {} as Record<string, PriceManagerEntry[]>
+            ),
+        [entries]
     );
+
+    const bulkVirtualWindow = useMemo(() => {
+        const startIndex = Math.max(
+            0,
+            Math.floor(bulkScrollTop / BULK_ROW_HEIGHT) - BULK_OVERSCAN
+        );
+        const visibleCount = Math.ceil(BULK_CONTAINER_HEIGHT / BULK_ROW_HEIGHT) + BULK_OVERSCAN * 2;
+        const endIndex = Math.min(bulkPrices.length, startIndex + visibleCount);
+        return {
+            startIndex,
+            endIndex,
+            items: bulkPrices.slice(startIndex, endIndex),
+            topSpacerHeight: startIndex * BULK_ROW_HEIGHT,
+            bottomSpacerHeight: Math.max(0, (bulkPrices.length - endIndex) * BULK_ROW_HEIGHT),
+        };
+    }, [bulkPrices, bulkScrollTop]);
 
     // ─── Render ─────────────
 
@@ -692,6 +741,19 @@ export default function PriceManagerUnified() {
                             <option value="updated_at:desc">Ostatnio zmienione</option>
                             <option value="category:asc">Kategoria A-Z</option>
                         </select>
+                        <select
+                            value={entriesLimit}
+                            onChange={(e) => {
+                                setEntriesLimit(Number(e.target.value));
+                                setEntriesPage(1);
+                            }}
+                            className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent appearance-none bg-white"
+                        >
+                            <option value={25}>25 / strona</option>
+                            <option value={50}>50 / strona</option>
+                            <option value={100}>100 / strona</option>
+                            <option value={200}>200 / strona</option>
+                        </select>
                     </div>
 
                     {/* Bulk Actions Bar */}
@@ -917,6 +979,38 @@ export default function PriceManagerUnified() {
                                 : 'Brak zabiegów w systemie'}
                         </div>
                     )}
+
+                    {entriesTotal > 0 && (
+                        <div className="bg-white border border-[#E8ECF0] rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                            <span className="text-sm text-[#5A6A7E]">
+                                Wyniki {(entriesPage - 1) * entriesLimit + 1}–
+                                {Math.min(entriesPage * entriesLimit, entriesTotal)} z {entriesTotal}
+                            </span>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => setEntriesPage((prev) => Math.max(1, prev - 1))}
+                                    disabled={entriesPage <= 1 || loading}
+                                    className="px-3 py-1.5 text-sm rounded-lg bg-[#F0F4F8] hover:bg-[#E8ECF0] disabled:opacity-40 transition-colors"
+                                >
+                                    Poprzednia
+                                </button>
+                                <span className="px-2 text-sm text-[#5A6A7E]">
+                                    Strona {entriesPage} / {Math.max(entriesTotalPages, 1)}
+                                </span>
+                                <button
+                                    onClick={() =>
+                                        setEntriesPage((prev) =>
+                                            Math.min(Math.max(entriesTotalPages, 1), prev + 1)
+                                        )
+                                    }
+                                    disabled={entriesPage >= entriesTotalPages || loading}
+                                    className="px-3 py-1.5 text-sm rounded-lg bg-[#F0F4F8] hover:bg-[#E8ECF0] disabled:opacity-40 transition-colors"
+                                >
+                                    Następna
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </div>
             )}
 
@@ -938,8 +1032,19 @@ export default function PriceManagerUnified() {
                                 />
                             </div>
                         </div>
-                        <div className="space-y-2 max-h-[60vh] overflow-y-auto">
-                            {bulkPrices.map((bp) => {
+                        <div className="text-xs text-[#8FA0B4] mb-2">
+                            Wirtualizacja aktywna: renderowanych {bulkVirtualWindow.items.length} z{' '}
+                            {bulkPrices.length} pozycji
+                        </div>
+                        <div
+                            ref={bulkScrollContainerRef}
+                            onScroll={(event) => setBulkScrollTop(event.currentTarget.scrollTop)}
+                            className="overflow-y-auto"
+                            style={{ height: `${BULK_CONTAINER_HEIGHT}px` }}
+                        >
+                            <div style={{ height: `${bulkVirtualWindow.topSpacerHeight}px` }} />
+                            <div className="space-y-2">
+                                {bulkVirtualWindow.items.map((bp) => {
                                 const original = entries.find((e) => e.id === bp.id);
                                 const hasChanged = original && original.price !== bp.price;
                                 return (
@@ -971,7 +1076,9 @@ export default function PriceManagerUnified() {
                                         </div>
                                     </div>
                                 );
-                            })}
+                                })}
+                            </div>
+                            <div style={{ height: `${bulkVirtualWindow.bottomSpacerHeight}px` }} />
                         </div>
                         <div className="flex justify-end gap-3 mt-4 pt-4 border-t">
                             <button
