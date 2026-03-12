@@ -158,7 +158,11 @@ function isPublicSemiDynamicPath(pathname: string): boolean {
 }
 
 function isThirdPartyProxyPath(pathname: string): boolean {
-    return pathname === '/third-party' || pathname.startsWith('/third-party/');
+    if (pathname === '/third-party' || pathname.startsWith('/third-party/')) {
+        return true;
+    }
+
+    return /^\/(pl|en|de)\/third-party(?:\/|$)/.test(pathname);
 }
 
 function isAdminPage(pathname: string): boolean {
