@@ -1,13 +1,16 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
 import {
     apiService,
     type ContactFormData,
     type DataItem,
     type ApiResponse,
     type PriceCategory,
+    type PriceListMeta,
 } from '../services/api';
 import { getPriceList } from '@/domains/procedures/services/client';
+import { STALE } from '@/lib/queryClient';
 
 interface UseApiState<T> {
     data: T | null;
@@ -140,40 +143,32 @@ export function useHealthCheck() {
 }
 
 export function usePriceList(currency?: 'PLN' | 'EUR' | 'USD', staffId?: number) {
-    const [state, setState] = useState<UseApiState<PriceCategory[]>>({
-        data: null,
-        loading: false,
-        error: null,
-    });
     const { i18n } = useTranslation();
     const lang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
-    const fetchPriceList = useCallback(async () => {
-        setState((prev) => ({ ...prev, loading: true, error: null }));
+    const query = useQuery({
+        queryKey: ['price-list', lang, currency ?? 'PLN', staffId ?? null],
+        queryFn: () => getPriceList(lang, currency, staffId),
+        staleTime: STALE.content,
+    });
 
-        try {
-            const response = await getPriceList(lang, currency, staffId);
-            setState({
-                data: response.data || null,
-                loading: false,
-                error: null,
-            });
-            return response;
-        } catch (error) {
-            const errorMessage =
-                error instanceof Error ? error.message : 'Failed to fetch price list';
-            setState((prev) => ({ ...prev, loading: false, error: errorMessage }));
-            throw error;
+    const errorMessage =
+        query.error instanceof Error ? query.error.message : query.error ? 'Failed to fetch' : null;
+
+    const refetch = useCallback(async () => {
+        const result = await query.refetch();
+        if (result.error) {
+            throw result.error;
         }
-    }, [currency, lang, staffId]);
 
-    // Auto-fetch on mount and when language changes
-    useEffect(() => {
-        fetchPriceList();
-    }, [fetchPriceList]);
+        return result.data;
+    }, [query]);
 
     return {
-        ...state,
-        refetch: fetchPriceList,
+        data: (query.data?.data as PriceCategory[] | undefined) ?? null,
+        meta: (query.data?.meta as PriceListMeta | undefined) ?? null,
+        loading: query.isLoading || query.isFetching,
+        error: errorMessage,
+        refetch,
     };
 }

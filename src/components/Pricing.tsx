@@ -5,8 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { usePriceList } from '../hooks/useApi';
-import { apiService } from '@/services/api';
-import { adminApi, type Staff } from '@/services/adminApi';
+import { apiService, type PricingDoctor } from '@/services/api';
 import SectionIntroBackground from './SectionIntroBackground';
 import {
     detectPreferredCurrencyFromBrowser,
@@ -18,19 +17,23 @@ import {
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 
 const Pricing = () => {
-    const { t, i18n } = useTranslation();
+    const { t } = useTranslation();
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
-    const [availableDoctors, setAvailableDoctors] = useState<Staff[]>([]);
+    const [availableDoctors, setAvailableDoctors] = useState<PricingDoctor[]>([]);
     const [selectedDoctorId, setSelectedDoctorId] = useState<number | undefined>(undefined);
-    const { data: prices, loading, error } = usePriceList(selectedCurrency, selectedDoctorId);
-    const resolvedLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+    const {
+        data: prices,
+        meta: priceListMeta,
+        loading,
+        error,
+    } = usePriceList(selectedCurrency, selectedDoctorId);
 
     useEffect(() => {
         let cancelled = false;
 
         const loadDoctors = async () => {
             try {
-                const response = await adminApi.getStaff(true, resolvedLang);
+                const response = await apiService.getPricingDoctors();
                 if (!cancelled) {
                     setAvailableDoctors(response.data || []);
                 }
@@ -46,7 +49,7 @@ const Pricing = () => {
         return () => {
             cancelled = true;
         };
-    }, [resolvedLang]);
+    }, []);
 
     useEffect(() => {
         const loadPreference = async () => {
@@ -78,7 +81,8 @@ const Pricing = () => {
         return normalizeDisplayCurrency(firstCurrency) ?? selectedCurrency;
     }, [prices, selectedCurrency]);
 
-    const usingFallbackCurrency = selectedCurrency !== effectiveCurrency;
+    const usingFallbackCurrency =
+        priceListMeta?.fallbackApplied ?? selectedCurrency !== effectiveCurrency;
 
     const handleCurrencyChange = async (currency: DisplayCurrency) => {
         setSelectedCurrency(currency);
@@ -295,7 +299,11 @@ const Pricing = () => {
                             </option>
                             {availableDoctors.map((doctor) => (
                                 <option key={doctor.id} value={doctor.id}>
-                                    {doctor.name}
+                                    {doctor.override_count && doctor.override_count > 0
+                                        ? doctor.name
+                                        : `${doctor.name} (${t('pricing.defaultPricesLabel', {
+                                              defaultValue: 'default prices',
+                                          })})`}
                                 </option>
                             ))}
                         </select>
@@ -323,6 +331,28 @@ const Pricing = () => {
                     {usingFallbackCurrency && (
                         <div className="text-right text-xs text-foreground/60">
                             {t('pricing.currencyFallbackNotice')}
+                        </div>
+                    )}
+
+                    {priceListMeta && (
+                        <div className="text-right text-xs text-foreground/60 space-y-1">
+                            <div>
+                                {t('pricing.rateMeta', {
+                                    defaultValue:
+                                        'Rate source: {{source}} • Margin: {{margin}}% • Effective currency: {{currency}}',
+                                    source: priceListMeta.rateSource ?? 'n/a',
+                                    margin: (priceListMeta.marginBps / 100).toFixed(2),
+                                    currency: priceListMeta.effectiveCurrency,
+                                })}
+                            </div>
+                            {priceListMeta.ratesStale && (
+                                <div>
+                                    {t('pricing.staleRateWarning', {
+                                        defaultValue:
+                                            'Exchange rates may be stale. Display values are informational.',
+                                    })}
+                                </div>
+                            )}
                         </div>
                     )}
 

@@ -14,6 +14,8 @@ import {
     resolveProcedurePricingConfig,
     syncBaseProcedurePricingConfig,
 } from '@/domains/procedures/services/pricing';
+import { recordPriceAuditEntry, type PriceAuditActor } from '@/server/services/priceAuditService';
+import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
 
 export class ProcedureDoctorPricesDomainError extends Error {
     statusCode: number;
@@ -193,13 +195,16 @@ export async function getProcedureDoctorPriceForStaffInService(
         : null;
 }
 
-export async function createProcedureDoctorPriceInService(input: {
-    procedure_id: number;
-    staff_id: number;
-    price: number;
-    price_text?: string | null;
-    pricing_config?: unknown;
-}) {
+export async function createProcedureDoctorPriceInService(
+    input: {
+        procedure_id: number;
+        staff_id: number;
+        price: number;
+        price_text?: string | null;
+        pricing_config?: unknown;
+    },
+    auditContext?: PriceAuditActor
+) {
     const [procedureRecord, staffRecord, existing] = await Promise.all([
         findProcedureById(input.procedure_id),
         findStaffById(input.staff_id),
@@ -220,6 +225,24 @@ export async function createProcedureDoctorPriceInService(input: {
     }
 
     const overridePriceText = normalizeOptionalText(input.price_text);
+    const syncedPricing = syncProcedurePricingFields({
+        existing: {
+            price: normalizeNumber((procedureRecord as Record<string, unknown>).price) ?? 0,
+            priceText: normalizeOptionalText(
+                ((procedureRecord as Record<string, unknown>).price_text as
+                    | string
+                    | null
+                    | undefined) ?? null
+            ),
+            pricingConfig: (procedureRecord as Record<string, unknown>).pricing_config,
+        },
+        updates: {
+            price: input.price,
+            priceText: overridePriceText,
+            pricingConfig: input.pricing_config,
+        },
+        priceTextPolicy: 'preserve',
+    });
     const pricingConfig = buildProcedureDoctorPricingConfig({
         defaultPrice: normalizeNumber((procedureRecord as Record<string, unknown>).price),
         defaultPriceText: normalizeOptionalText(
@@ -229,16 +252,16 @@ export async function createProcedureDoctorPriceInService(input: {
                 | undefined) ?? null
         ),
         defaultPricingConfig: (procedureRecord as Record<string, unknown>).pricing_config,
-        overridePrice: input.price,
-        overridePriceText,
-        overridePricingConfig: input.pricing_config,
+        overridePrice: syncedPricing.price,
+        overridePriceText: syncedPricing.priceText,
+        overridePricingConfig: syncedPricing.pricingConfig,
     });
 
     const createdId = await createProcedureDoctorPrice({
         procedureId: input.procedure_id,
         staffId: input.staff_id,
-        price: input.price,
-        priceText: overridePriceText,
+        price: syncedPricing.price,
+        priceText: syncedPricing.priceText,
         pricingConfig,
     });
 
@@ -251,9 +274,28 @@ export async function createProcedureDoctorPriceInService(input: {
         throw new ProcedureDoctorPricesDomainError('Doctor price not found after creation', 500);
     }
 
+    await recordPriceAuditEntry({
+        procedureId: input.procedure_id,
+        staffId: input.staff_id,
+        changeType: 'doctor_override_create',
+        oldPrice: null,
+        newPrice: syncedPricing.price,
+        oldPriceText: null,
+        newPriceText: syncedPricing.priceText,
+        oldPricingConfig: null,
+        newPricingConfig: pricingConfig,
+        changedBy: auditContext?.changedBy ?? null,
+        changedByName: auditContext?.changedByName ?? null,
+        ipAddress: auditContext?.ipAddress ?? null,
+        userAgent: auditContext?.userAgent ?? null,
+        metadata: {
+            path: 'doctor-override.create',
+        },
+    });
+
     return {
         ...created,
-        price_text: overridePriceText,
+        price_text: syncedPricing.priceText,
         pricing_config: pricingConfig,
         default_pricing_config: resolveProcedurePricingConfig({
             price: created.default_price,
@@ -271,7 +313,8 @@ export async function updateProcedureDoctorPriceInService(
         price?: number;
         price_text?: string | null;
         pricing_config?: unknown;
-    }
+    },
+    auditContext?: PriceAuditActor
 ) {
     const existing = await findProcedureDoctorPriceById(id);
 
@@ -301,11 +344,23 @@ export async function updateProcedureDoctorPriceInService(
         );
     }
 
-    const nextPrice = input.price ?? existing.price;
-    const nextPriceText =
-        input.price_text !== undefined
-            ? normalizeOptionalText(input.price_text)
-            : normalizeOptionalText(existing.price_text);
+    const oldPrice = existing.price;
+    const oldPriceText = normalizeOptionalText(existing.price_text);
+    const oldPricingConfig = existing.pricing_config;
+
+    const syncedPricing = syncProcedurePricingFields({
+        existing: {
+            price: oldPrice,
+            priceText: oldPriceText,
+            pricingConfig: oldPricingConfig,
+        },
+        updates: {
+            price: input.price,
+            priceText: input.price_text,
+            pricingConfig: input.pricing_config,
+        },
+        priceTextPolicy: 'preserve',
+    });
 
     const pricingConfig = buildProcedureDoctorPricingConfig({
         defaultPrice: normalizeNumber((procedureRecord as Record<string, unknown>).price),
@@ -316,17 +371,16 @@ export async function updateProcedureDoctorPriceInService(
                 | undefined) ?? null
         ),
         defaultPricingConfig: (procedureRecord as Record<string, unknown>).pricing_config,
-        overridePrice: nextPrice,
-        overridePriceText: nextPriceText,
-        overridePricingConfig:
-            input.pricing_config !== undefined ? input.pricing_config : existing.pricing_config,
+        overridePrice: syncedPricing.price,
+        overridePriceText: syncedPricing.priceText,
+        overridePricingConfig: syncedPricing.pricingConfig,
     });
 
     await updateProcedureDoctorPrice(id, {
         procedureId: nextProcedureId,
         staffId: nextStaffId,
-        price: nextPrice,
-        priceText: nextPriceText,
+        price: syncedPricing.price,
+        priceText: syncedPricing.priceText,
         pricingConfig,
     });
 
@@ -335,10 +389,30 @@ export async function updateProcedureDoctorPriceInService(
         throw new ProcedureDoctorPricesDomainError('Doctor price not found after update', 500);
     }
 
+    await recordPriceAuditEntry({
+        procedureId: nextProcedureId,
+        staffId: nextStaffId,
+        changeType: 'doctor_override_update',
+        oldPrice,
+        newPrice: syncedPricing.price,
+        oldPriceText,
+        newPriceText: syncedPricing.priceText,
+        oldPricingConfig,
+        newPricingConfig: pricingConfig,
+        changedBy: auditContext?.changedBy ?? null,
+        changedByName: auditContext?.changedByName ?? null,
+        ipAddress: auditContext?.ipAddress ?? null,
+        userAgent: auditContext?.userAgent ?? null,
+        metadata: {
+            path: 'doctor-override.update',
+            overrideId: id,
+        },
+    });
+
     return {
         ...updated,
-        price: nextPrice,
-        price_text: nextPriceText,
+        price: syncedPricing.price,
+        price_text: syncedPricing.priceText,
         pricing_config: pricingConfig,
         default_pricing_config: resolveProcedurePricingConfig({
             price: updated.default_price,
@@ -348,7 +422,10 @@ export async function updateProcedureDoctorPriceInService(
     };
 }
 
-export async function deleteProcedureDoctorPriceInService(id: number) {
+export async function deleteProcedureDoctorPriceInService(
+    id: number,
+    auditContext?: PriceAuditActor
+) {
     const existing = await findProcedureDoctorPriceById(id);
 
     if (!existing) {
@@ -356,4 +433,24 @@ export async function deleteProcedureDoctorPriceInService(id: number) {
     }
 
     await deleteProcedureDoctorPrice(id);
+
+    await recordPriceAuditEntry({
+        procedureId: existing.procedure_id,
+        staffId: existing.staff_id,
+        changeType: 'doctor_override_delete',
+        oldPrice: existing.price,
+        newPrice: null,
+        oldPriceText: normalizeOptionalText(existing.price_text),
+        newPriceText: null,
+        oldPricingConfig: existing.pricing_config,
+        newPricingConfig: null,
+        changedBy: auditContext?.changedBy ?? null,
+        changedByName: auditContext?.changedByName ?? null,
+        ipAddress: auditContext?.ipAddress ?? null,
+        userAgent: auditContext?.userAgent ?? null,
+        metadata: {
+            path: 'doctor-override.delete',
+            overrideId: id,
+        },
+    });
 }

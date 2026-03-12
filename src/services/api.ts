@@ -8,6 +8,7 @@ interface ApiResponse<T> {
     data?: T;
     error?: string;
     message?: string;
+    meta?: unknown;
     pagination?: {
         page: number;
         limit: number;
@@ -68,6 +69,26 @@ interface PriceItem {
 interface PriceCategory {
     category: string;
     items: PriceItem[];
+}
+
+interface PriceListMeta {
+    baseCurrency: 'PLN';
+    requestedCurrency: 'PLN' | 'EUR' | 'USD';
+    effectiveCurrency: 'PLN' | 'EUR' | 'USD';
+    rateSource: string | null;
+    ratesFetchedAt: string | null;
+    ratesStale: boolean;
+    fallbackApplied: boolean;
+    marginBps: number;
+}
+
+interface PricingDoctor {
+    id: number;
+    name: string;
+    title?: string | null;
+    specialization?: string | null;
+    image_url?: string | null;
+    override_count?: number;
 }
 
 interface CurrencyPreferenceSnapshot {
@@ -194,14 +215,21 @@ class ApiService {
         lang?: string,
         currency?: 'PLN' | 'EUR' | 'USD',
         staffId?: number
-    ): Promise<ApiResponse<PriceCategory[]>> {
+    ): Promise<ApiResponse<PriceCategory[]> & { meta?: PriceListMeta }> {
         const searchParams = new URLSearchParams();
         if (lang && lang !== 'pl') searchParams.append('lang', lang);
         if (currency && currency !== 'PLN') searchParams.append('currency', currency);
         if (staffId) searchParams.append('staffId', String(staffId));
 
         const query = searchParams.toString();
-        return this.request(`/procedures/price-list${query ? `?${query}` : ''}`);
+        const response = await this.request<PriceCategory[]>(
+            `/procedures/price-list${query ? `?${query}` : ''}`
+        );
+        return response as ApiResponse<PriceCategory[]> & { meta?: PriceListMeta };
+    }
+
+    async getPricingDoctors(): Promise<ApiResponse<PricingDoctor[]>> {
+        return this.request('/procedures/doctors');
     }
 
     async getCurrencyPreference(): Promise<ApiResponse<CurrencyPreferenceSnapshot>> {
@@ -219,4 +247,12 @@ class ApiService {
 }
 
 export const apiService = new ApiService();
-export type { ContactFormData, DataItem, ApiResponse, PriceCategory, PriceItem };
+export type {
+    ContactFormData,
+    DataItem,
+    ApiResponse,
+    PriceCategory,
+    PriceItem,
+    PriceListMeta,
+    PricingDoctor,
+};

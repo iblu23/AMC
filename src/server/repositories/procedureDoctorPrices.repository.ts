@@ -30,9 +30,12 @@ export async function listPricingDoctors() {
             s.is_active,
             s.order_index,
             s.created_at,
-            s.updated_at
+            s.updated_at,
+            COALESCE(COUNT(dpp.id), 0)::int AS override_count
          FROM staff s
+         LEFT JOIN doctor_procedure_prices dpp ON dpp.staff_id = s.id
          WHERE s.is_active = 1
+         GROUP BY s.id
          ORDER BY s.order_index ASC, s.name ASC`
     );
 

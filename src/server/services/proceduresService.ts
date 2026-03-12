@@ -39,6 +39,8 @@ import {
 import { JwtPayload } from '@/server/services/authService';
 import { generateSeoSlug } from '@/lib/procedureSeo';
 import { resolveProcedurePricingConfig } from '@/domains/procedures/services/pricing';
+import { recordPriceAuditEntry, type PriceAuditActor } from '@/server/services/priceAuditService';
+import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
 
 export class ProceduresDomainError extends Error {
     statusCode: number;
@@ -433,7 +435,8 @@ export async function createProcedureInService(
         image_alt?: string | null;
         seo_score?: number;
     },
-    _user: JwtPayload | null
+    user: JwtPayload | null,
+    auditContext?: Omit<PriceAuditActor, 'changedBy' | 'changedByName'>
 ) {
     const staffIdsJson = input.staff_ids ? JSON.stringify(input.staff_ids) : '[]';
 
@@ -450,6 +453,20 @@ export async function createProcedureInService(
         ? input.canonical_url
         : buildProcedureCanonicalUrl(resolvedSlug);
 
+    const syncedPricing = syncProcedurePricingFields({
+        existing: {
+            price: null,
+            priceText: null,
+            pricingConfig: null,
+        },
+        updates: {
+            price: input.price ?? 0,
+            priceText: input.price_text,
+            pricingConfig: input.pricing_config,
+        },
+        priceTextPolicy: 'preserve',
+    });
+
     const procedureId = await createProcedure({
         name: input.name,
         slug: resolvedSlug,
@@ -461,9 +478,9 @@ export async function createProcedureInService(
         preparations: input.preparations ?? null,
         contraindications: input.contraindications ?? null,
         adverseEvents: input.adverse_events ?? null,
-        price: input.price ?? 0,
-        priceText: input.price_text ?? null,
-        pricingConfig: input.pricing_config ?? null,
+        price: syncedPricing.price,
+        priceText: syncedPricing.priceText,
+        pricingConfig: syncedPricing.pricingConfig,
         durationMinutes: input.duration_minutes ?? 60,
         imageUrl: input.image_url ?? null,
         isActive: toBool(input.is_active, true),
@@ -491,6 +508,25 @@ export async function createProcedureInService(
             await assignStaffToProcedure(sid, procedureId);
         }
     }
+
+    await recordPriceAuditEntry({
+        procedureId,
+        staffId: null,
+        changeType: 'create',
+        oldPrice: null,
+        newPrice: syncedPricing.price,
+        oldPriceText: null,
+        newPriceText: syncedPricing.priceText,
+        oldPricingConfig: null,
+        newPricingConfig: syncedPricing.pricingConfig,
+        changedBy: user?.id ?? null,
+        changedByName: user?.email ?? null,
+        ipAddress: auditContext?.ipAddress ?? null,
+        userAgent: auditContext?.userAgent ?? null,
+        metadata: {
+            path: 'procedures.create',
+        },
+    });
 
     return findProcedureById(procedureId);
 }
@@ -591,7 +627,19 @@ export async function updateProcedureInService(
         throw new ProceduresDomainError('Procedure not found', 404);
     }
 
-    const newPrice = input.price ?? existing.price;
+    const syncedPricing = syncProcedurePricingFields({
+        existing: {
+            price: Number(existing.price ?? 0),
+            priceText: (existing.price_text as string | null) ?? null,
+            pricingConfig: (existing.pricing_config as unknown) ?? null,
+        },
+        updates: {
+            price: input.price,
+            priceText: input.price_text,
+            pricingConfig: input.pricing_config,
+        },
+        priceTextPolicy: 'preserve',
+    });
 
     const staffIdsJson =
         input.staff_ids !== undefined
@@ -653,15 +701,9 @@ export async function updateProcedureInService(
             input.adverse_events !== undefined
                 ? input.adverse_events
                 : (existing.adverse_events as string | null),
-        price: newPrice,
-        priceText:
-            input.price_text !== undefined
-                ? input.price_text
-                : (existing.price_text as string | null),
-        pricingConfig:
-            input.pricing_config !== undefined
-                ? input.pricing_config
-                : ((existing.pricing_config as unknown) ?? null),
+        price: syncedPricing.price,
+        priceText: syncedPricing.priceText,
+        pricingConfig: syncedPricing.pricingConfig,
         durationMinutes: input.duration_minutes ?? (existing.duration_minutes as number),
         imageUrl:
             input.image_url !== undefined ? input.image_url : (existing.image_url as string | null),
@@ -703,10 +745,10 @@ export async function updateProcedureInService(
         seoData: (existing.seo_data as unknown) ?? null,
         staffIds: input.staff_ids,
         priceChange:
-            input.price !== undefined && newPrice !== existing.price
+            syncedPricing.price !== Number(existing.price)
                 ? {
-                      oldPrice: existing.price,
-                      newPrice,
+                      oldPrice: Number(existing.price),
+                      newPrice: syncedPricing.price,
                       changedBy: user?.id ?? null,
                   }
                 : undefined,

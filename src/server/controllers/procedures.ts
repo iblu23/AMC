@@ -474,7 +474,11 @@ export async function createProcedure(request: NextRequest) {
     try {
         const user = verifyTokenFromRequest(request);
         const payload = await parseCreatePayload(request);
-        const result = await createProcedureInService(payload, user);
+        const result = await createProcedureInService(payload, user, {
+            ipAddress:
+                request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip') ?? null,
+            userAgent: request.headers.get('user-agent') ?? null,
+        });
         invalidateProceduresContent();
         return NextResponse.json({ success: true, data: result });
     } catch (error) {

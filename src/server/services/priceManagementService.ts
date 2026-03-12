@@ -11,6 +11,8 @@ import type {
 import type { PriceEntryFiltersInput, PriceAuditFiltersInput } from '@/domains/price-management';
 import { formatCurrencyValue } from '@/lib/currency';
 import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
+import { recordPriceAuditEntry } from '@/server/services/priceAuditService';
+import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
 
 // ─── Price Entries (Procedures with pricing) ─────────────
 
@@ -159,7 +161,7 @@ export async function getPriceManagerStats(): Promise<PriceManagerStats> {
     const overridesResult = await query('SELECT COUNT(*) as count FROM doctor_procedure_prices');
 
     const recentResult = await query(
-        'SELECT COUNT(*) as count FROM price_audit_log WHERE created_at > NOW() - INTERVAL \'30 days\''
+        "SELECT COUNT(*) as count FROM price_audit_log WHERE created_at > NOW() - INTERVAL '30 days'"
     );
 
     const row = result.rows[0] ?? {};
@@ -223,12 +225,26 @@ export async function updatePriceEntry(
     const oldPriceText = current.rows[0].price_text as string | null;
     const oldPricingConfig = current.rows[0].pricing_config;
 
+    const nextPricing = syncProcedurePricingFields({
+        existing: {
+            price: oldPrice,
+            priceText: oldPriceText,
+            pricingConfig: oldPricingConfig,
+        },
+        updates: {
+            price,
+            priceText,
+            pricingConfig,
+        },
+        priceTextPolicy: 'preserve',
+    });
+
     await query(
         'UPDATE procedures SET price = $1, price_text = $2, pricing_config = $3, updated_at = NOW() WHERE id = $4',
         [
-            price,
-            priceText ?? null,
-            pricingConfig ? JSON.stringify(pricingConfig) : null,
+            nextPricing.price,
+            nextPricing.priceText,
+            nextPricing.pricingConfig ? JSON.stringify(nextPricing.pricingConfig) : null,
             procedureId,
         ]
     );
@@ -236,23 +252,23 @@ export async function updatePriceEntry(
     // Record in legacy price_history for backward compatibility
     await query(
         'INSERT INTO price_history (procedure_id, old_price, new_price, changed_by, changed_at) VALUES ($1, $2, $3, $4, NOW())',
-        [procedureId, oldPrice, price, userId]
+        [procedureId, oldPrice, nextPricing.price, userId]
     );
 
-    // Record in price_audit_log
-    await recordAuditEntry({
+    await recordPriceAuditEntry({
         procedureId,
         staffId: null,
         changeType: 'update',
         oldPrice,
-        newPrice: price,
+        newPrice: nextPricing.price,
         oldPriceText,
-        newPriceText: priceText ?? null,
+        newPriceText: nextPricing.priceText,
         oldPricingConfig,
-        newPricingConfig: pricingConfig,
+        newPricingConfig: nextPricing.pricingConfig,
         changedBy: userId,
         changedByName: userName,
         ipAddress,
+        userAgent: null,
         metadata: null,
     });
 }
@@ -278,30 +294,50 @@ export async function bulkUpdatePriceEntries(
 
         const oldPrice = Number(current.rows[0].price) || 0;
         const oldPriceText = current.rows[0].price_text as string | null;
+        const oldPricingConfig = current.rows[0].pricing_config;
+
+        const nextPricing = syncProcedurePricingFields({
+            existing: {
+                price: oldPrice,
+                priceText: oldPriceText,
+                pricingConfig: oldPricingConfig,
+            },
+            updates: {
+                price: update.price,
+                priceText: update.price_text,
+            },
+            priceTextPolicy: 'preserve',
+        });
 
         await query(
-            'UPDATE procedures SET price = $1, price_text = COALESCE($2, price_text), updated_at = NOW() WHERE id = $3',
-            [update.price, update.price_text ?? null, update.id]
+            'UPDATE procedures SET price = $1, price_text = $2, pricing_config = $3, updated_at = NOW() WHERE id = $4',
+            [
+                nextPricing.price,
+                nextPricing.priceText,
+                nextPricing.pricingConfig ? JSON.stringify(nextPricing.pricingConfig) : null,
+                update.id,
+            ]
         );
 
         await query(
             'INSERT INTO price_history (procedure_id, old_price, new_price, changed_by, changed_at) VALUES ($1, $2, $3, $4, NOW())',
-            [update.id, oldPrice, update.price, userId]
+            [update.id, oldPrice, nextPricing.price, userId]
         );
 
-        await recordAuditEntry({
+        await recordPriceAuditEntry({
             procedureId: update.id,
             staffId: null,
             changeType: 'bulk_update',
             oldPrice,
-            newPrice: update.price,
+            newPrice: nextPricing.price,
             oldPriceText,
-            newPriceText: update.price_text ?? null,
-            oldPricingConfig: current.rows[0].pricing_config,
-            newPricingConfig: null,
+            newPriceText: nextPricing.priceText,
+            oldPricingConfig,
+            newPricingConfig: nextPricing.pricingConfig,
             changedBy: userId,
             changedByName: userName,
             ipAddress,
+            userAgent: null,
             metadata: { reason, bulk_update_id: bulkUpdateId, affected_count: updates.length },
         });
     }
@@ -324,7 +360,7 @@ export async function archivePriceEntries(
     );
 
     for (const id of ids) {
-        await recordAuditEntry({
+        await recordPriceAuditEntry({
             procedureId: id,
             staffId: null,
             changeType: 'archive',
@@ -337,6 +373,7 @@ export async function archivePriceEntries(
             changedBy: userId,
             changedByName: userName,
             ipAddress,
+            userAgent: null,
             metadata: { reason },
         });
     }
@@ -356,7 +393,7 @@ export async function restorePriceEntries(
     );
 
     for (const id of ids) {
-        await recordAuditEntry({
+        await recordPriceAuditEntry({
             procedureId: id,
             staffId: null,
             changeType: 'restore',
@@ -369,6 +406,7 @@ export async function restorePriceEntries(
             changedBy: userId,
             changedByName: userName,
             ipAddress,
+            userAgent: null,
             metadata: null,
         });
     }
@@ -394,7 +432,22 @@ export async function duplicatePriceEntry(
     }
 
     const src = source.rows[0];
-    const newPrice = Math.round(Number(src.price) * priceMultiplier * 100) / 100;
+    const oldPrice = Number(src.price) || 0;
+    const oldPriceText = (src.price_text as string | null) ?? null;
+    const oldPricingConfig = src.pricing_config;
+    const newPrice = Math.round(oldPrice * priceMultiplier * 100) / 100;
+    const nextPricing = syncProcedurePricingFields({
+        existing: {
+            price: oldPrice,
+            priceText: oldPriceText,
+            pricingConfig: oldPricingConfig,
+        },
+        updates: {
+            price: newPrice,
+            pricingConfig: oldPricingConfig,
+        },
+        priceTextPolicy: 'preserve',
+    });
 
     const insertResult = await query(
         `INSERT INTO procedures (name, slug, category, subcategory, description, detailed_description,
@@ -415,9 +468,9 @@ export async function duplicatePriceEntry(
             src.preparations,
             src.contraindications,
             src.adverse_events,
-            newPrice,
-            src.price_text,
-            src.pricing_config ? JSON.stringify(src.pricing_config) : null,
+            nextPricing.price,
+            nextPricing.priceText,
+            nextPricing.pricingConfig ? JSON.stringify(nextPricing.pricingConfig) : null,
             src.duration_minutes,
             src.image_url,
             src.service_id,
@@ -427,19 +480,20 @@ export async function duplicatePriceEntry(
 
     const newId = insertResult.rows[0].id as number;
 
-    await recordAuditEntry({
+    await recordPriceAuditEntry({
         procedureId: newId,
         staffId: null,
         changeType: 'duplicate',
         oldPrice: null,
-        newPrice,
+        newPrice: nextPricing.price,
         oldPriceText: null,
-        newPriceText: src.price_text,
+        newPriceText: nextPricing.priceText,
         oldPricingConfig: null,
-        newPricingConfig: src.pricing_config,
+        newPricingConfig: nextPricing.pricingConfig,
         changedBy: userId,
         changedByName: userName,
         ipAddress,
+        userAgent: null,
         metadata: { source_id: sourceId, price_multiplier: priceMultiplier },
     });
 
@@ -628,51 +682,6 @@ export async function exportPriceData(
             last_changed_by: (row.last_changed_by as string) || 'System',
         };
     });
-}
-
-// ─── Audit Helper ─────────────
-
-async function recordAuditEntry(entry: {
-    procedureId: number | null;
-    staffId: number | null;
-    changeType: PriceChangeType;
-    oldPrice: number | null;
-    newPrice: number | null;
-    oldPriceText: string | null;
-    newPriceText: string | null;
-    oldPricingConfig: unknown;
-    newPricingConfig: unknown;
-    changedBy: number | null;
-    changedByName: string | null;
-    ipAddress: string | null;
-    metadata: PriceAuditMetadata | null;
-}): Promise<void> {
-    try {
-        await query(
-            `INSERT INTO price_audit_log
-                (procedure_id, staff_id, change_type, old_price, new_price,
-                 old_price_text, new_price_text, old_pricing_config, new_pricing_config,
-                 metadata, changed_by, changed_by_name, ip_address, created_at)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, NOW())`,
-            [
-                entry.procedureId,
-                entry.staffId,
-                entry.changeType,
-                entry.oldPrice,
-                entry.newPrice,
-                entry.oldPriceText,
-                entry.newPriceText,
-                entry.oldPricingConfig ? JSON.stringify(entry.oldPricingConfig) : null,
-                entry.newPricingConfig ? JSON.stringify(entry.newPricingConfig) : null,
-                entry.metadata ? JSON.stringify(entry.metadata) : null,
-                entry.changedBy,
-                entry.changedByName,
-                entry.ipAddress,
-            ]
-        );
-    } catch {
-        // Audit log failures must not block the main operation
-    }
 }
 
 // ─── Error class ─────────────

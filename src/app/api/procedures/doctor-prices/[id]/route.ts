@@ -44,7 +44,7 @@ export async function DELETE(
         return Response.json({ success: false, error: 'Invalid doctor price id' }, { status: 400 });
     }
 
-    return removeProcedureDoctorPrice(parsedId);
+    return removeProcedureDoctorPrice(parsedId, request);
 }
 
 export const POST = methodNotAllowed('POST');
