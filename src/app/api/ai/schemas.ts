@@ -125,6 +125,29 @@ export const FORM_SCHEMAS: Record<string, FormSchema> = {
             price: 0,
         },
     },
+    price_management: {
+        fields: {
+            name: { type: 'string', description: 'Price list entry name' },
+            category: { type: 'string', description: 'Price list category' },
+            subcategory: { type: 'string', description: 'Price list subcategory' },
+            description: { type: 'string', description: 'Price list row description' },
+            duration_minutes: { type: 'number', description: 'Estimated duration in minutes' },
+            price: { type: 'number', description: 'Base price in PLN' },
+            price_text: {
+                type: 'string',
+                description: 'Display price text, e.g. od 3900 zł lub 39.000 zł + klej tkankowy',
+            },
+        },
+        example: {
+            name: 'Konsultacja premium',
+            category: 'Konsultacje',
+            subcategory: 'Chirurgia plastyczna',
+            description: 'Indywidualna konsultacja specjalistyczna z planem leczenia.',
+            duration_minutes: 45,
+            price: 450,
+            price_text: '450 zł',
+        },
+    },
     patient_content: {
         fields: {
             title: { type: 'string', description: 'Title of the patient content item (in Polish)' },

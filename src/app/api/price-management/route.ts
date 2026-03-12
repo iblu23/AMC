@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ZodError } from 'zod';
 import { requirePriceManage } from './auth';
 import {
     priceCreateRequestSchema,
     priceEntryFiltersSchema,
 } from '@/domains/price-management/validation';
 import {
+    PriceManagementError,
     listPriceEntries,
     getPriceManagerStats,
     listPriceCategories,
@@ -14,6 +16,19 @@ import { methodNotAllowed } from '../_lib/methodNotAllowed';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+function toErrorResponse(error: unknown, fallbackMessage: string) {
+    if (error instanceof ZodError) {
+        return NextResponse.json({ success: false, error: 'Invalid payload' }, { status: 400 });
+    }
+
+    if (error instanceof PriceManagementError) {
+        return NextResponse.json({ success: false, error: error.message }, { status: error.statusCode });
+    }
+
+    const message = error instanceof Error ? error.message : fallbackMessage;
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
+}
 
 export async function GET(request: NextRequest) {
     const auth = await requirePriceManage(request);
@@ -56,8 +71,7 @@ export async function GET(request: NextRequest) {
             totalPages: result.totalPages,
         });
     } catch (error) {
-        const message = error instanceof Error ? error.message : 'Failed to fetch price data';
-        return NextResponse.json({ success: false, error: message }, { status: 400 });
+        return toErrorResponse(error, 'Failed to fetch price data');
     }
 }
 
@@ -74,8 +88,7 @@ export async function POST(request: NextRequest) {
         const result = await createPriceEntry(validated, auth.user, ipAddress);
         return NextResponse.json({ success: true, data: result }, { status: 201 });
     } catch (error) {
-        const message = error instanceof Error ? error.message : 'Failed to create price entry';
-        return NextResponse.json({ success: false, error: message }, { status: 400 });
+        return toErrorResponse(error, 'Failed to create price entry');
     }
 }
 

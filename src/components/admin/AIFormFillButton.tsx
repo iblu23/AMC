@@ -3,7 +3,7 @@ import { adminApi } from '../../services/adminApi';
 import { Wand2, Loader2, X, Sparkles } from 'lucide-react';
 
 interface AIFormFillButtonProps {
-    formType: 'staff' | 'procedure' | 'news' | 'service' | 'patient_content';
+    formType: 'staff' | 'procedure' | 'news' | 'service' | 'patient_content' | 'price_management';
     onFill: (data: Record<string, string | number>) => void;
     onFillMultilingual?: (data: Record<string, Record<string, string | number>>) => void;
     disabled?: boolean;
@@ -23,6 +23,7 @@ export default function AIFormFillButton({
     const [error, setError] = useState<string | null>(null);
     const [mode, setMode] = useState<'single' | 'multilingual'>('single');
     const isProcedureForm = formType === 'procedure';
+    const isPriceManagementForm = formType === 'price_management';
     const isAutoFillMode = typeof autoFillText === 'string';
 
     const handleFill = async (sourceText?: string) => {
@@ -67,6 +68,8 @@ export default function AIFormFillButton({
         news: 'Wklej treść artykułu lub opisz temat:\n\nArt Medical Center wprowadza innowacyjną technikę Deep Plane Face Lift, która zapewnia naturalnie wyglądające rezultaty odmłodzenia twarzy z krótszym czasem rekonwalescencji.',
         service:
             'Opisz usługę, np.:\n\nKonsultacja chirurgiczna — indywidualna konsultacja z chirurgiem plastycznym. Czas trwania 30 minut. Cena do ustalenia indywidualnie. Kategoria: Konsultacje.',
+        price_management:
+            'Opisz pozycję cennika, np.:\n\nPlastyka powiek górnych premium. Kategoria: Chirurgia Plastyczna, podkategoria: Twarz. Czas trwania 90 minut. Cena bazowa 12000 PLN. Cena wyświetlana: od 12 000 zł.',
         patient_content:
             'Opisz treść dla pacjenta, np.:\n\nPrzygotowanie do zabiegu rinoplastyki — pacjent powinien odstawić leki przeciwkrzepliwe 7 dni przed zabiegiem, wykonać badania krwi, przyjść na czczo w dniu zabiegu. Kategoria: przygotowanie do wizyty.',
     };
@@ -102,7 +105,9 @@ export default function AIFormFillButton({
                                     <p className="text-xs text-[#5A6A7E]">
                                         {isProcedureForm
                                             ? 'Podaj nazwę zabiegu, a AI wygeneruje komplet treści medycznych.'
-                                            : 'Hugging Face AI wyodrębni dane z tekstu i wypełni formularz.'}
+                                            : isPriceManagementForm
+                                              ? 'Hugging Face AI zaproponuje pola cennika: nazwa, kategoria, opis, czas oraz ceny.'
+                                              : 'Hugging Face AI wyodrębni dane z tekstu i wypełni formularz.'}
                                     </p>
                                 </div>
                             </div>

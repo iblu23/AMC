@@ -17,6 +17,7 @@ import ProcedurePricingConfigEditor, {
     createDefaultPricingConfig,
     syncBasePricingConfig,
 } from './ProcedurePricingConfigEditor';
+import AIFormFillButton from './AIFormFillButton';
 import { buildDisplayPriceText } from './pricingDisplay';
 import {
     Plus,
@@ -273,6 +274,87 @@ export default function PriceManagerUnified() {
         setShowEditModal(false);
         setShowCreatePanel(false);
         setEditingEntry(null);
+    };
+
+    const handleAiFillCreateForm = (data: Record<string, string | number>) => {
+        const aiPriceTextRaw = typeof data.price_text === 'string' ? data.price_text.trim() : '';
+        const shouldSyncWithRates = aiPriceTextRaw.length === 0;
+        setSyncPriceTextWithRates(shouldSyncWithRates);
+
+        setCreateForm((prev) => {
+            const nextPrice =
+                typeof data.price === 'number'
+                    ? data.price
+                    : Number.parseFloat(String(data.price ?? '')) || prev.price;
+            const nextDurationRaw =
+                typeof data.duration_minutes === 'number'
+                    ? data.duration_minutes
+                    : Number.parseInt(String(data.duration_minutes ?? ''), 10) ||
+                      prev.duration_minutes;
+            const nextDuration = Number.isFinite(nextDurationRaw)
+                ? Math.max(15, Math.round(nextDurationRaw))
+                : prev.duration_minutes;
+
+            const nextPriceText = shouldSyncWithRates
+                ? buildDisplayPriceText(nextPrice, exchangeRatesSnapshot)
+                : aiPriceTextRaw;
+
+            return {
+                ...prev,
+                name:
+                    typeof data.name === 'string' && data.name.trim().length > 0
+                        ? data.name
+                        : prev.name,
+                category:
+                    typeof data.category === 'string' && data.category.trim().length > 0
+                        ? data.category
+                        : prev.category,
+                subcategory:
+                    typeof data.subcategory === 'string' && data.subcategory.trim().length > 0
+                        ? data.subcategory
+                        : prev.subcategory,
+                description:
+                    typeof data.description === 'string' && data.description.trim().length > 0
+                        ? data.description
+                        : prev.description,
+                duration_minutes: nextDuration,
+                price: nextPrice,
+                price_text: nextPriceText,
+                pricing_config: syncBasePricingConfig(
+                    prev.pricing_config,
+                    nextPrice,
+                    nextPriceText
+                ),
+            };
+        });
+    };
+
+    const handleAiFillEditForm = (data: Record<string, string | number>) => {
+        const aiPriceTextRaw = typeof data.price_text === 'string' ? data.price_text.trim() : '';
+        const shouldSyncWithRates = aiPriceTextRaw.length === 0;
+        setSyncPriceTextWithRates(shouldSyncWithRates);
+
+        setEditForm((prev) => {
+            const nextPrice =
+                typeof data.price === 'number'
+                    ? data.price
+                    : Number.parseFloat(String(data.price ?? '')) || prev.price;
+
+            const nextPriceText = shouldSyncWithRates
+                ? buildDisplayPriceText(nextPrice, exchangeRatesSnapshot)
+                : aiPriceTextRaw;
+
+            return {
+                ...prev,
+                price: nextPrice,
+                price_text: nextPriceText,
+                pricing_config: syncBasePricingConfig(
+                    prev.pricing_config,
+                    nextPrice,
+                    nextPriceText
+                ),
+            };
+        });
     };
 
     const handleSavePrice = async () => {
@@ -920,17 +1002,28 @@ export default function PriceManagerUnified() {
                                                 : editingEntry?.name}
                                         </p>
                                     </div>
-                                    <button
-                                        onClick={handleClosePriceEditor}
-                                        className="self-start p-2 hover:bg-[#F0F4F8] rounded-lg"
-                                        aria-label={
-                                            showCreatePanel
-                                                ? 'Zamknij formularz nowej pozycji cennika'
-                                                : 'Zamknij szczegółowy edytor cen'
-                                        }
-                                    >
-                                        <X size={20} />
-                                    </button>
+                                    <div className="flex items-center gap-2">
+                                        <AIFormFillButton
+                                            formType="price_management"
+                                            onFill={
+                                                showCreatePanel
+                                                    ? handleAiFillCreateForm
+                                                    : handleAiFillEditForm
+                                            }
+                                            disabled={saving}
+                                        />
+                                        <button
+                                            onClick={handleClosePriceEditor}
+                                            className="self-start p-2 hover:bg-[#F0F4F8] rounded-lg"
+                                            aria-label={
+                                                showCreatePanel
+                                                    ? 'Zamknij formularz nowej pozycji cennika'
+                                                    : 'Zamknij szczegółowy edytor cen'
+                                            }
+                                        >
+                                            <X size={20} />
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             <div className="p-6 space-y-4">
