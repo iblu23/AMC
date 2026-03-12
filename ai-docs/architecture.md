@@ -36,7 +36,7 @@ The platform now supports dynamic location-procedure intersection pages for enha
     - `ai_content_queue` - AI generation job queue
     - `indexation_status` - Google index monitoring
     - `duplicate_content_groups` - Duplicate detection
-    - `price_catalog_entries` - Dedicated default pricing records for the admin/editor and public price list
+    - `price_catalog_entries` - Dedicated default pricing records for the admin/editor and public price list, including `is_price_list_only` support for entries hidden from the procedures manager but visible in the price list
     - `price_catalog_doctor_overrides` - Doctor-specific pricing overrides for the dedicated price catalog
     - `doctor_procedure_prices` - Legacy mirrored override table kept in sync for backward compatibility
 

@@ -67,6 +67,20 @@ export const priceDuplicateRequestSchema = z.object({
     price_multiplier: z.coerce.number().finite().min(0.01).max(100).optional(),
 });
 
+/** Validate standalone price entry creation */
+export const priceCreateRequestSchema = z.object({
+    name: z.string().trim().min(1, 'Name is required').max(500),
+    slug: z.string().trim().max(200).optional(),
+    category: z.string().trim().max(200).optional().nullable(),
+    subcategory: z.string().trim().max(200).optional().nullable(),
+    description: z.string().trim().max(5000).optional().nullable(),
+    price: z.coerce.number().finite().min(0, 'Price must be non-negative'),
+    price_text: z.string().trim().max(500).nullish(),
+    pricing_config: procedurePricingConfigSchema.nullish(),
+    duration_minutes: z.coerce.number().int().positive().default(60),
+    is_active: z.boolean().optional().default(true),
+});
+
 /** Validate archive/restore request */
 export const priceArchiveRequestSchema = z.object({
     ids: z.array(z.coerce.number().int().positive()).min(1).max(500),
@@ -86,5 +100,6 @@ export type BulkPriceUpdateInput = z.infer<typeof bulkPriceUpdateRequestSchema>;
 export type PriceEntryFiltersInput = z.infer<typeof priceEntryFiltersSchema>;
 export type PriceAuditFiltersInput = z.infer<typeof priceAuditFiltersSchema>;
 export type PriceDuplicateInput = z.infer<typeof priceDuplicateRequestSchema>;
+export type PriceCreateInput = z.infer<typeof priceCreateRequestSchema>;
 export type PriceArchiveInput = z.infer<typeof priceArchiveRequestSchema>;
 export type PriceExportInput = z.infer<typeof priceExportRequestSchema>;

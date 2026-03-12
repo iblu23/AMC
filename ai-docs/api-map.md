@@ -110,6 +110,16 @@ export const DELETE = withErrorHandling(
 - `procedures/bulk-price-update` - bulk price updates.
 - `procedures/price-list` - price list.
     - Reads from `price_catalog_entries` and `price_catalog_doctor_overrides`, with procedure associations controlling doctor-specific filtering and legacy pricing mirrored for compatibility.
+    - Supports standalone `is_price_list_only` entries that remain hidden from the procedures manager while staying visible in the admin/public price list.
+
+### Price Management (`price-management/*`)
+
+- `price-management` - Admin price catalog management.
+    - `GET` list entries, stats, and categories via `action` query params.
+    - `POST` create standalone price-list-only entries backed by hidden procedures.
+- `price-management/[id]` - `PATCH` update price, display text, and detailed pricing config.
+- `price-management/duplicate` - Duplicate an entry into a standalone price-list-only draft.
+- `price-management/archive` - Archive or restore price catalog entries.
 
 ### Procedure Categories (`procedure-categories/*`)
 

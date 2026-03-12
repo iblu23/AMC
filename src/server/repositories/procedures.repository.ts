@@ -1037,7 +1037,7 @@ export async function listPriceList() {
         LEFT JOIN services s ON p.service_id = s.id
         WHERE pce.is_active = 1
           AND pce.is_archived = 0
-          AND p.is_active = 1
+                    AND (p.is_active = 1 OR COALESCE(pce.is_price_list_only, 0) = 1)
         ORDER BY COALESCE(pce.display_order, p.order_index, 0) ASC, s.name ASC, p.category ASC, p.name ASC
     `);
     return rows;

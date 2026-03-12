@@ -536,6 +536,7 @@ export interface PriceManagerEntry {
     image_url: string | null;
     is_active: boolean;
     is_archived: boolean;
+    is_price_list_only: boolean;
     is_featured: boolean;
     service_id: number | null;
     service_name: string | null;
@@ -2549,6 +2550,24 @@ class AdminApiService {
 
     async getPriceCategories() {
         return this.request<PriceCategoryInfo[]>('/price-management?action=categories');
+    }
+
+    async createPriceEntry(data: {
+        name: string;
+        slug?: string;
+        category?: string | null;
+        subcategory?: string | null;
+        description?: string | null;
+        price: number;
+        price_text?: string | null;
+        pricing_config?: unknown;
+        duration_minutes?: number;
+        is_active?: boolean;
+    }) {
+        return this.request<{ id: number }>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
     }
 
     async updatePriceEntry(

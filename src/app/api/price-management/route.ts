@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requirePriceManage } from './auth';
-import { priceEntryFiltersSchema } from '@/domains/price-management/validation';
+import {
+    priceCreateRequestSchema,
+    priceEntryFiltersSchema,
+} from '@/domains/price-management/validation';
 import {
     listPriceEntries,
     getPriceManagerStats,
     listPriceCategories,
+    createPriceEntry,
 } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 
@@ -57,6 +61,23 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export const POST = methodNotAllowed('POST');
+export async function POST(request: NextRequest) {
+    const auth = await requirePriceManage(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const body = await request.json();
+        const validated = priceCreateRequestSchema.parse(body);
+        const ipAddress =
+            request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip') ?? null;
+
+        const result = await createPriceEntry(validated, auth.user, ipAddress);
+        return NextResponse.json({ success: true, data: result }, { status: 201 });
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Failed to create price entry';
+        return NextResponse.json({ success: false, error: message }, { status: 400 });
+    }
+}
+
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');

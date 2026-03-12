@@ -1004,6 +1004,7 @@ export const priceCatalogEntries = pgTable(
         pricingConfig: json('pricing_config'),
         isActive: integer('is_active').default(1).notNull(),
         isArchived: integer('is_archived').default(0).notNull(),
+        isPriceListOnly: integer('is_price_list_only').default(0).notNull(),
         displayOrder: integer('display_order').default(0).notNull(),
         createdAt: timestamp('created_at').defaultNow().notNull(),
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
@@ -1014,6 +1015,9 @@ export const priceCatalogEntries = pgTable(
         ),
         activeIdx: index('price_catalog_entries_active_idx').on(table.isActive),
         archivedIdx: index('price_catalog_entries_archived_idx').on(table.isArchived),
+        priceListOnlyIdx: index('price_catalog_entries_price_list_only_idx').on(
+            table.isPriceListOnly
+        ),
         orderIdx: index('price_catalog_entries_display_order_idx').on(table.displayOrder),
     })
 );

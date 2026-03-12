@@ -19,6 +19,7 @@ import ProcedurePricingConfigEditor, {
 } from './ProcedurePricingConfigEditor';
 import { buildDisplayPriceText } from './pricingDisplay';
 import {
+    Plus,
     Search,
     Filter,
     Edit2,
@@ -101,11 +102,23 @@ export default function PriceManagerUnified() {
 
     // Modals
     const [showEditModal, setShowEditModal] = useState(false);
+    const [showCreatePanel, setShowCreatePanel] = useState(false);
     const [editingEntry, setEditingEntry] = useState<PriceManagerEntry | null>(null);
     const [editForm, setEditForm] = useState({
         price: 0,
         price_text: '',
         pricing_config: createDefaultPricingConfig(0, ''),
+    });
+    const [createForm, setCreateForm] = useState({
+        name: '',
+        category: '',
+        subcategory: '',
+        description: '',
+        duration_minutes: 60,
+        price: 0,
+        price_text: '',
+        pricing_config: createDefaultPricingConfig(0, ''),
+        is_active: true,
     });
     const [saving, setSaving] = useState(false);
     const [syncPriceTextWithRates, setSyncPriceTextWithRates] = useState(true);
@@ -224,6 +237,7 @@ export default function PriceManagerUnified() {
 
     const handleEditPrice = (entry: PriceManagerEntry) => {
         setSyncPriceTextWithRates(false);
+        setShowCreatePanel(false);
         setEditingEntry(entry);
         setEditForm({
             price: entry.price,
@@ -236,8 +250,28 @@ export default function PriceManagerUnified() {
         setShowEditModal(true);
     };
 
+    const handleOpenCreateEntry = () => {
+        setSyncPriceTextWithRates(true);
+        setEditingEntry(null);
+        setShowEditModal(false);
+        setCreateForm({
+            name: '',
+            category: categoryFilter || '',
+            subcategory: '',
+            description: '',
+            duration_minutes: 60,
+            price: 0,
+            price_text: '',
+            pricing_config: createDefaultPricingConfig(0, ''),
+            is_active: true,
+        });
+        setActiveTab('list');
+        setShowCreatePanel(true);
+    };
+
     const handleClosePriceEditor = () => {
         setShowEditModal(false);
+        setShowCreatePanel(false);
         setEditingEntry(null);
     };
 
@@ -255,6 +289,35 @@ export default function PriceManagerUnified() {
             loadData();
         } catch (error) {
             const message = error instanceof Error ? error.message : 'Nie udało się zapisać';
+            alert(message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleCreatePriceEntry = async () => {
+        if (!createForm.name.trim()) {
+            alert('Nazwa pozycji cennika jest wymagana');
+            return;
+        }
+
+        setSaving(true);
+        try {
+            await adminApi.createPriceEntry({
+                name: createForm.name.trim(),
+                category: createForm.category.trim() || null,
+                subcategory: createForm.subcategory.trim() || null,
+                description: createForm.description.trim() || null,
+                duration_minutes: createForm.duration_minutes,
+                price: createForm.price,
+                price_text: createForm.price_text.trim() || null,
+                pricing_config: createForm.pricing_config,
+                is_active: createForm.is_active,
+            });
+            handleClosePriceEditor();
+            await loadData();
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Nie udało się utworzyć';
             alert(message);
         } finally {
             setSaving(false);
@@ -594,6 +657,12 @@ export default function PriceManagerUnified() {
                     </div>
                     <div className="flex gap-2">
                         <button
+                            onClick={handleOpenCreateEntry}
+                            className="flex items-center gap-2 px-3 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors text-sm"
+                        >
+                            <Plus size={16} /> Dodaj pozycję cennika
+                        </button>
+                        <button
                             onClick={() => handleExport('csv')}
                             className="flex items-center gap-2 px-3 py-2 bg-[#F0F4F8] text-[#5A6A7E] rounded-lg hover:bg-[#E8ECF0] transition-colors text-sm"
                         >
@@ -769,6 +838,12 @@ export default function PriceManagerUnified() {
                             <DollarSign size={18} /> Przeglądaj cennik
                         </button>
                         <button
+                            onClick={handleOpenCreateEntry}
+                            className="flex items-center gap-2 px-4 py-3 bg-[#EAF1FB] text-[#1D5394] rounded-lg hover:bg-[#D6E5F8] transition-colors"
+                        >
+                            <Plus size={18} /> Dodaj pozycję cennika
+                        </button>
+                        <button
                             onClick={handleOpenBulk}
                             className="flex items-center gap-2 px-4 py-3 bg-[#F0F4F8] text-[#5A6A7E] rounded-lg hover:bg-[#E8ECF0] transition-colors"
                         >
@@ -805,36 +880,172 @@ export default function PriceManagerUnified() {
                                 >
                                     <X size={16} /> Zamknij edytor
                                 </button>
+                            ) : showCreatePanel ? (
+                                <button
+                                    onClick={handleClosePriceEditor}
+                                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#F0F4F8] text-[#5A6A7E] rounded-lg hover:bg-[#E8ECF0] transition-colors text-sm"
+                                >
+                                    <X size={16} /> Zamknij formularz
+                                </button>
                             ) : (
-                                <span className="text-sm text-[#1D5394] font-medium">
-                                    Wybierz „Edytuj cenę” przy pozycji z listy.
-                                </span>
+                                <div className="flex items-center gap-3">
+                                    <span className="text-sm text-[#1D5394] font-medium">
+                                        Wybierz „Edytuj cenę” przy pozycji z listy lub dodaj nową
+                                        pozycję tylko do cennika.
+                                    </span>
+                                    <button
+                                        onClick={handleOpenCreateEntry}
+                                        className="inline-flex items-center gap-2 px-4 py-2 bg-[#EAF1FB] text-[#1D5394] rounded-lg hover:bg-[#D6E5F8] transition-colors text-sm"
+                                    >
+                                        <Plus size={16} /> Dodaj pozycję
+                                    </button>
+                                </div>
                             )}
                         </div>
                     </div>
 
-                    {showEditModal && editingEntry && (
+                    {(showCreatePanel || (showEditModal && editingEntry)) && (
                         <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] overflow-hidden">
                             <div className="p-6 border-b bg-white z-10">
                                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                     <div>
                                         <h3 className="text-xl font-bold">
-                                            Szczegółowy edytor cen
+                                            {showCreatePanel
+                                                ? 'Nowa pozycja cennika'
+                                                : 'Szczegółowy edytor cen'}
                                         </h3>
                                         <p className="text-sm text-[#5A6A7E]">
-                                            {editingEntry.name}
+                                            {showCreatePanel
+                                                ? 'Ta pozycja będzie widoczna w cenniku bez dodawania jej do listy zabiegów.'
+                                                : editingEntry?.name}
                                         </p>
                                     </div>
                                     <button
                                         onClick={handleClosePriceEditor}
                                         className="self-start p-2 hover:bg-[#F0F4F8] rounded-lg"
-                                        aria-label="Zamknij szczegółowy edytor cen"
+                                        aria-label={
+                                            showCreatePanel
+                                                ? 'Zamknij formularz nowej pozycji cennika'
+                                                : 'Zamknij szczegółowy edytor cen'
+                                        }
                                     >
                                         <X size={20} />
                                     </button>
                                 </div>
                             </div>
                             <div className="p-6 space-y-4">
+                                {showCreatePanel && (
+                                    <>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                                    Nazwa pozycji *
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={createForm.name}
+                                                    aria-label="Nazwa pozycji *"
+                                                    onChange={(e) =>
+                                                        setCreateForm((prev) => ({
+                                                            ...prev,
+                                                            name: e.target.value,
+                                                        }))
+                                                    }
+                                                    placeholder="np. Konsultacja premium"
+                                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                                    Czas trwania (min)
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    value={createForm.duration_minutes}
+                                                    aria-label="Czas trwania (min)"
+                                                    onChange={(e) =>
+                                                        setCreateForm((prev) => ({
+                                                            ...prev,
+                                                            duration_minutes:
+                                                                parseInt(e.target.value, 10) || 60,
+                                                        }))
+                                                    }
+                                                    min="15"
+                                                    step="15"
+                                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                                    Kategoria
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={createForm.category}
+                                                    aria-label="Kategoria"
+                                                    onChange={(e) =>
+                                                        setCreateForm((prev) => ({
+                                                            ...prev,
+                                                            category: e.target.value,
+                                                        }))
+                                                    }
+                                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                                    Podkategoria
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={createForm.subcategory}
+                                                    aria-label="Podkategoria"
+                                                    onChange={(e) =>
+                                                        setCreateForm((prev) => ({
+                                                            ...prev,
+                                                            subcategory: e.target.value,
+                                                        }))
+                                                    }
+                                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                                Opis wiersza cennika
+                                            </label>
+                                            <textarea
+                                                value={createForm.description}
+                                                aria-label="Opis wiersza cennika"
+                                                onChange={(e) =>
+                                                    setCreateForm((prev) => ({
+                                                        ...prev,
+                                                        description: e.target.value,
+                                                    }))
+                                                }
+                                                rows={3}
+                                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
+                                            />
+                                        </div>
+
+                                        <label className="inline-flex items-center gap-2 rounded-lg bg-[#F7F9FB] px-3 py-2 text-sm text-[#5A6A7E]">
+                                            <input
+                                                type="checkbox"
+                                                checked={createForm.is_active}
+                                                onChange={(e) =>
+                                                    setCreateForm((prev) => ({
+                                                        ...prev,
+                                                        is_active: e.target.checked,
+                                                    }))
+                                                }
+                                                className="w-4 h-4 rounded text-[#1D5394]"
+                                            />
+                                            Aktywna pozycja w cenniku
+                                        </label>
+                                    </>
+                                )}
+
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
                                         <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
@@ -842,9 +1053,36 @@ export default function PriceManagerUnified() {
                                         </label>
                                         <input
                                             type="number"
-                                            value={editForm.price}
+                                            value={
+                                                showCreatePanel ? createForm.price : editForm.price
+                                            }
+                                            aria-label="Cena (PLN)"
                                             onChange={(e) => {
                                                 const nextPrice = parseFloat(e.target.value) || 0;
+                                                if (showCreatePanel) {
+                                                    setCreateForm((prev) => ({
+                                                        ...prev,
+                                                        price: nextPrice,
+                                                        price_text: syncPriceTextWithRates
+                                                            ? buildDisplayPriceText(
+                                                                  nextPrice,
+                                                                  exchangeRatesSnapshot
+                                                              )
+                                                            : prev.price_text,
+                                                        pricing_config: syncBasePricingConfig(
+                                                            prev.pricing_config,
+                                                            nextPrice,
+                                                            syncPriceTextWithRates
+                                                                ? buildDisplayPriceText(
+                                                                      nextPrice,
+                                                                      exchangeRatesSnapshot
+                                                                  )
+                                                                : prev.price_text
+                                                        ),
+                                                    }));
+                                                    return;
+                                                }
+
                                                 setEditForm((prev) => ({
                                                     ...prev,
                                                     price: nextPrice,
@@ -877,12 +1115,30 @@ export default function PriceManagerUnified() {
                                         </label>
                                         <input
                                             type="text"
-                                            value={editForm.price_text}
+                                            value={
+                                                showCreatePanel
+                                                    ? createForm.price_text
+                                                    : editForm.price_text
+                                            }
+                                            aria-label="Cena (tekst wyświetlany)"
                                             onChange={(e) => {
                                                 const nextValue = e.target.value;
                                                 setSyncPriceTextWithRates(
                                                     nextValue.trim().length === 0
                                                 );
+                                                if (showCreatePanel) {
+                                                    setCreateForm((prev) => ({
+                                                        ...prev,
+                                                        price_text: nextValue,
+                                                        pricing_config: syncBasePricingConfig(
+                                                            prev.pricing_config,
+                                                            prev.price,
+                                                            nextValue
+                                                        ),
+                                                    }));
+                                                    return;
+                                                }
+
                                                 setEditForm((prev) => ({
                                                     ...prev,
                                                     price_text: nextValue,
@@ -900,9 +1156,18 @@ export default function PriceManagerUnified() {
                                 </div>
 
                                 <ProcedurePricingConfigEditor
-                                    value={editForm.pricing_config}
+                                    value={
+                                        showCreatePanel
+                                            ? createForm.pricing_config
+                                            : editForm.pricing_config
+                                    }
                                     onChange={(pricing_config) =>
-                                        setEditForm((prev) => ({ ...prev, pricing_config }))
+                                        showCreatePanel
+                                            ? setCreateForm((prev) => ({
+                                                  ...prev,
+                                                  pricing_config,
+                                              }))
+                                            : setEditForm((prev) => ({ ...prev, pricing_config }))
                                     }
                                 />
 
@@ -914,11 +1179,20 @@ export default function PriceManagerUnified() {
                                         Anuluj
                                     </button>
                                     <button
-                                        onClick={handleSavePrice}
+                                        onClick={
+                                            showCreatePanel
+                                                ? handleCreatePriceEntry
+                                                : handleSavePrice
+                                        }
                                         disabled={saving}
                                         className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                                     >
-                                        <Save size={18} /> {saving ? 'Zapisywanie...' : 'Zapisz'}
+                                        <Save size={18} />{' '}
+                                        {saving
+                                            ? 'Zapisywanie...'
+                                            : showCreatePanel
+                                              ? 'Utwórz pozycję'
+                                              : 'Zapisz'}
                                     </button>
                                 </div>
                             </div>
@@ -1127,6 +1401,11 @@ export default function PriceManagerUnified() {
                                                                 <span className="font-medium text-[#1A2332] text-sm">
                                                                     {entry.name}
                                                                 </span>
+                                                                {entry.is_price_list_only && (
+                                                                    <span className="ml-2 inline-flex rounded-full bg-[#EAF1FB] px-2 py-0.5 text-[11px] font-medium text-[#1D5394]">
+                                                                        Tylko cennik
+                                                                    </span>
+                                                                )}
                                                                 {entry.subcategory && (
                                                                     <span className="block text-xs text-[#8FA0B4]">
                                                                         {entry.subcategory}

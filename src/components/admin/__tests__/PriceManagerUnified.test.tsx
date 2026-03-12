@@ -33,7 +33,7 @@ describe('PriceManagerUnified', () => {
 
         vi.stubGlobal(
             'fetch',
-            vi.fn(async (input: string | URL | Request) => {
+            vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
                 const url = String(
                     typeof input === 'string'
                         ? input
@@ -41,6 +41,14 @@ describe('PriceManagerUnified', () => {
                           ? input.toString()
                           : input.url
                 );
+                const method =
+                    input instanceof Request
+                        ? input.method
+                        : (init?.method?.toUpperCase() ?? 'GET');
+
+                if (url.endsWith('/api/price-management') && method === 'POST') {
+                    return jsonResponse({ success: true, data: { id: 77 } }, { status: 201 });
+                }
 
                 if (url.includes('/api/price-management?action=stats')) {
                     return jsonResponse({
@@ -125,6 +133,7 @@ describe('PriceManagerUnified', () => {
                                 image_url: null,
                                 is_active: true,
                                 is_archived: false,
+                                is_price_list_only: false,
                                 is_featured: false,
                                 service_id: null,
                                 service_name: null,
@@ -179,5 +188,33 @@ describe('PriceManagerUnified', () => {
         expect(
             screen.getByRole('button', { name: 'Zamknij szczegółowy edytor cen' })
         ).toBeInTheDocument();
+    });
+
+    it('creates a standalone price list entry from the prices page', async () => {
+        const user = userEvent.setup();
+        const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
+
+        render(<PriceManagerUnified />);
+
+        await waitFor(() => {
+            expect(global.fetch).toHaveBeenCalled();
+        });
+
+        await user.click(screen.getAllByRole('button', { name: 'Dodaj pozycję cennika' })[0]);
+
+        expect(screen.getByText('Nowa pozycja cennika')).toBeInTheDocument();
+
+        await user.type(screen.getByLabelText('Nazwa pozycji *'), 'Pakiet VIP');
+        await user.type(screen.getByLabelText('Kategoria'), 'Pakiety');
+        await user.type(screen.getByLabelText('Cena (PLN)'), '2500');
+
+        await user.click(screen.getByRole('button', { name: 'Utwórz pozycję' }));
+
+        await waitFor(() => {
+            expect(global.fetch).toHaveBeenCalledWith(
+                expect.stringContaining('/api/price-management'),
+                expect.objectContaining({ method: 'POST' })
+            );
+        });
     });
 });

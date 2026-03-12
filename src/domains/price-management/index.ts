@@ -14,6 +14,7 @@ export type {
     PriceAuditFilters,
     PaginatedResponse,
     PriceDuplicateRequest,
+    PriceCreateRequest,
     PriceArchiveRequest,
     TaxConfig,
     InsuranceBillingInfo,
@@ -26,6 +27,7 @@ export {
     priceEntryFiltersSchema,
     priceAuditFiltersSchema,
     priceDuplicateRequestSchema,
+    priceCreateRequestSchema,
     priceArchiveRequestSchema,
     priceExportRequestSchema,
 } from './validation';
@@ -36,6 +38,7 @@ export type {
     PriceEntryFiltersInput,
     PriceAuditFiltersInput,
     PriceDuplicateInput,
+    PriceCreateInput,
     PriceArchiveInput,
     PriceExportInput,
 } from './validation';

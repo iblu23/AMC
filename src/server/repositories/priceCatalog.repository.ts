@@ -14,10 +14,15 @@ export async function ensurePriceCatalogStorage() {
                     pricing_config JSONB,
                     is_active INTEGER NOT NULL DEFAULT 1,
                     is_archived INTEGER NOT NULL DEFAULT 0,
+                    is_price_list_only INTEGER NOT NULL DEFAULT 0,
                     display_order INTEGER NOT NULL DEFAULT 0,
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
                 )
+            `);
+            await query(`
+                ALTER TABLE price_catalog_entries
+                ADD COLUMN IF NOT EXISTS is_price_list_only INTEGER NOT NULL DEFAULT 0
             `);
             await query(`
                 CREATE UNIQUE INDEX IF NOT EXISTS price_catalog_entries_procedure_unique_idx
@@ -30,6 +35,10 @@ export async function ensurePriceCatalogStorage() {
             await query(`
                 CREATE INDEX IF NOT EXISTS price_catalog_entries_archived_idx
                     ON price_catalog_entries (is_archived)
+            `);
+            await query(`
+                CREATE INDEX IF NOT EXISTS price_catalog_entries_price_list_only_idx
+                    ON price_catalog_entries (is_price_list_only)
             `);
             await query(`
                 CREATE INDEX IF NOT EXISTS price_catalog_entries_display_order_idx
@@ -80,6 +89,7 @@ export async function syncPriceCatalogEntriesFromProcedures() {
             pricing_config,
             is_active,
             is_archived,
+            is_price_list_only,
             display_order,
             created_at,
             updated_at
@@ -91,6 +101,7 @@ export async function syncPriceCatalogEntriesFromProcedures() {
             p.pricing_config,
             p.is_active,
             COALESCE(p.is_archived, 0),
+            0,
             COALESCE(p.order_index, 0),
             CURRENT_TIMESTAMP,
             CURRENT_TIMESTAMP
@@ -104,7 +115,10 @@ export async function syncPriceCatalogEntriesFromProcedures() {
         SET price = p.price,
             price_text = p.price_text,
             pricing_config = p.pricing_config,
-            is_active = p.is_active,
+            is_active = CASE
+                WHEN COALESCE(pce.is_price_list_only, 0) = 1 THEN pce.is_active
+                ELSE p.is_active
+            END,
             is_archived = COALESCE(p.is_archived, 0),
             display_order = COALESCE(p.order_index, 0),
             updated_at = CURRENT_TIMESTAMP
@@ -114,7 +128,10 @@ export async function syncPriceCatalogEntriesFromProcedures() {
               pce.price IS DISTINCT FROM p.price
               OR pce.price_text IS DISTINCT FROM p.price_text
               OR pce.pricing_config IS DISTINCT FROM p.pricing_config
-              OR pce.is_active IS DISTINCT FROM p.is_active
+              OR (
+                  COALESCE(pce.is_price_list_only, 0) <> 1
+                  AND pce.is_active IS DISTINCT FROM p.is_active
+              )
               OR pce.is_archived IS DISTINCT FROM COALESCE(p.is_archived, 0)
               OR pce.display_order IS DISTINCT FROM COALESCE(p.order_index, 0)
           )

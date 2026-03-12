@@ -13,6 +13,9 @@ import { formatCurrencyValue } from '@/lib/currency';
 import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
 import { recordPriceAuditEntry } from '@/server/services/priceAuditService';
 import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
+import { createProcedureInService } from '@/server/services/proceduresService';
+import type { JwtPayload } from '@/server/services/authService';
+import { generateSeoSlug } from '@/lib/procedureSeo';
 import {
     ensurePriceCatalogReady,
     mirrorPriceCatalogEntryToLegacyProcedure,
@@ -50,9 +53,9 @@ export async function listPriceEntries(
     }
 
     if (filters.status === 'active') {
-        conditions.push('pc.is_active = 1 AND pc.is_archived = 0 AND p.is_active = 1');
+        conditions.push('pc.is_active = 1 AND pc.is_archived = 0');
     } else if (filters.status === 'inactive') {
-        conditions.push('(pc.is_active = 0 OR p.is_active = 0) AND pc.is_archived = 0');
+        conditions.push('pc.is_active = 0 AND pc.is_archived = 0');
     } else if (filters.status === 'archived') {
         conditions.push('pc.is_archived = 1');
     }
@@ -94,7 +97,7 @@ export async function listPriceEntries(
         `SELECT 
             p.id, p.name, p.slug, p.category, p.subcategory, p.description,
             pc.price, pc.price_text, pc.pricing_config, p.duration_minutes,
-            p.image_url, pc.is_active, pc.is_archived, p.is_featured,
+            p.image_url, pc.is_active, pc.is_archived, COALESCE(pc.is_price_list_only, 0) as is_price_list_only, p.is_featured,
             p.service_id, s.name as service_name,
             p.staff_ids, pc.created_at, pc.updated_at,
             COALESCE(
@@ -132,6 +135,7 @@ export async function listPriceEntries(
         image_url: (row.image_url as string) ?? null,
         is_active: row.is_active === 1,
         is_archived: row.is_archived === 1,
+        is_price_list_only: row.is_price_list_only === 1,
         is_featured: row.is_featured === 1,
         service_id: (row.service_id as number) ?? null,
         service_name: (row.service_name as string) ?? null,
@@ -161,7 +165,7 @@ export async function getPriceManagerStats(): Promise<PriceManagerStats> {
     const result = await query(`
         SELECT
             COUNT(*) as total_procedures,
-            COUNT(*) FILTER (WHERE pc.is_active = 1 AND pc.is_archived = 0 AND p.is_active = 1) as active_procedures,
+            COUNT(*) FILTER (WHERE pc.is_active = 1 AND pc.is_archived = 0) as active_procedures,
             COUNT(*) FILTER (WHERE pc.is_archived = 1) as archived_procedures,
             COUNT(DISTINCT category) FILTER (WHERE category IS NOT NULL) as categories_count,
             COALESCE(AVG(CAST(pc.price AS numeric)) FILTER (WHERE pc.is_active = 1), 0) as average_price,
@@ -217,6 +221,86 @@ export async function listPriceCategories(): Promise<
         count: Number(row.count) || 0,
         avgPrice: Math.round((Number(row.avg_price) || 0) * 100) / 100,
     }));
+}
+
+// ─── Create standalone price-list entry ─────────────
+
+export async function createPriceEntry(
+    input: {
+        name: string;
+        slug?: string;
+        category?: string | null;
+        subcategory?: string | null;
+        description?: string | null;
+        price: number;
+        price_text?: string | null;
+        pricing_config?: unknown;
+        duration_minutes?: number;
+        is_active?: boolean;
+    },
+    user: JwtPayload | null,
+    ipAddress: string | null
+): Promise<{ id: number }> {
+    const created = await createProcedureInService(
+        {
+            name: input.name,
+            slug: input.slug || generateSeoSlug(input.name),
+            category: input.category ?? null,
+            subcategory: input.subcategory ?? null,
+            description: input.description ?? null,
+            price: input.price,
+            price_text: input.price_text ?? null,
+            pricing_config: input.pricing_config ?? null,
+            duration_minutes: input.duration_minutes ?? 60,
+            is_active: false,
+            is_featured: false,
+            staff_ids: [],
+        },
+        user,
+        { ipAddress, userAgent: null }
+    );
+
+    const procedureId = Number(created?.id);
+    if (!Number.isInteger(procedureId)) {
+        throw new PriceManagementError('Failed to create price entry', 500);
+    }
+
+    const syncedPricing = syncProcedurePricingFields({
+        existing: {
+            price: input.price,
+            priceText: input.price_text ?? null,
+            pricingConfig: input.pricing_config ?? null,
+        },
+        updates: {
+            price: input.price,
+            priceText: input.price_text ?? null,
+            pricingConfig: input.pricing_config ?? null,
+        },
+        priceTextPolicy: 'preserve',
+    });
+
+    await ensurePriceCatalogReady();
+
+    await query(
+        `UPDATE price_catalog_entries
+         SET price = $1,
+             price_text = $2,
+             pricing_config = $3,
+             is_active = $4,
+             is_archived = 0,
+             is_price_list_only = 1,
+             updated_at = NOW()
+         WHERE procedure_id = $5`,
+        [
+            syncedPricing.price,
+            syncedPricing.priceText,
+            syncedPricing.pricingConfig ? JSON.stringify(syncedPricing.pricingConfig) : null,
+            input.is_active === false ? 0 : 1,
+            procedureId,
+        ]
+    );
+
+    return { id: procedureId };
 }
 
 // ─── Single Price Update ─────────────
@@ -438,7 +522,13 @@ export async function restorePriceEntries(
     );
 
     await query(
-        'UPDATE procedures SET is_archived = 0, is_active = 1, updated_at = NOW() WHERE id = ANY($1)',
+        `UPDATE procedures p
+         SET is_archived = 0,
+             is_active = CASE WHEN COALESCE(pc.is_price_list_only, 0) = 1 THEN 0 ELSE 1 END,
+             updated_at = NOW()
+         FROM price_catalog_entries pc
+         WHERE p.id = pc.procedure_id
+           AND p.id = ANY($1)`,
         [ids]
     );
 
@@ -543,6 +633,16 @@ export async function duplicatePriceEntry(
     const newId = insertResult.rows[0].id as number;
 
     await ensurePriceCatalogReady();
+
+    await query(
+        `UPDATE price_catalog_entries
+         SET is_active = 1,
+             is_archived = 0,
+             is_price_list_only = 1,
+             updated_at = NOW()
+         WHERE procedure_id = $1`,
+        [newId]
+    );
 
     await recordPriceAuditEntry({
         procedureId: newId,

@@ -67,6 +67,7 @@ export interface PriceEntry {
     image_url: string | null;
     is_active: boolean;
     is_archived: boolean;
+    is_price_list_only: boolean;
     is_featured: boolean;
     service_id: number | null;
     service_name: string | null;
@@ -160,6 +161,20 @@ export interface PriceDuplicateRequest {
     name: string;
     slug?: string;
     price_multiplier?: number;
+}
+
+/** Price-list-only entry creation request */
+export interface PriceCreateRequest {
+    name: string;
+    slug?: string;
+    category?: string | null;
+    subcategory?: string | null;
+    description?: string | null;
+    price: number;
+    price_text?: string | null;
+    pricing_config?: ProcedurePricingConfig | null;
+    duration_minutes?: number;
+    is_active?: boolean;
 }
 
 /** Archive/restore request */
