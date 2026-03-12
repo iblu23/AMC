@@ -9,6 +9,7 @@ type PosthogInstance = {
 };
 
 let posthogInitPromise: Promise<PosthogInstance | null> | null = null;
+let mixpanelInitPromise: Promise<void> | null = null;
 
 declare global {
     interface Window {
@@ -97,20 +98,37 @@ export async function initPosthog(
 }
 
 export async function initMixpanel(token: string, apiHost?: string): Promise<void> {
-    try {
-        const mixpanelModule = await import('mixpanel-browser');
-        const mixpanel = mixpanelModule.default as unknown as MixpanelInstance;
-        mixpanel.init(token, {
-            autocapture: true,
-            record_sessions_percent: 100,
-            api_host: apiHost || 'https://api-eu.mixpanel.com',
-        });
-        if (typeof window !== 'undefined') {
-            window.mixpanel = mixpanel;
-        }
-    } catch {
-        // no-op
+    if (mixpanelInitPromise) {
+        return mixpanelInitPromise;
     }
+
+    mixpanelInitPromise = (async () => {
+        try {
+            const replayPercentRaw = Number(
+                process.env.NEXT_PUBLIC_MIXPANEL_RECORD_SESSIONS_PERCENT ||
+                    process.env.VITE_MIXPANEL_RECORD_SESSIONS_PERCENT ||
+                    '0'
+            );
+            const replayPercent = Number.isFinite(replayPercentRaw)
+                ? Math.max(0, Math.min(100, replayPercentRaw))
+                : 0;
+
+            const mixpanelModule = await import('mixpanel-browser');
+            const mixpanel = mixpanelModule.default as unknown as MixpanelInstance;
+            mixpanel.init(token, {
+                autocapture: true,
+                record_sessions_percent: replayPercent,
+                api_host: apiHost || 'https://api-eu.mixpanel.com',
+            });
+            if (typeof window !== 'undefined') {
+                window.mixpanel = mixpanel;
+            }
+        } catch {
+            mixpanelInitPromise = null;
+        }
+    })();
+
+    return mixpanelInitPromise;
 }
 
 export function initHotjar(siteId: string, snippetVersion = '6'): void {

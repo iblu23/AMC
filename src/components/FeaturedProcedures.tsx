@@ -12,6 +12,16 @@ import { TransitionLink } from './TransitionLink';
 const HERO_SECTION_DIVIDER_BACKGROUND =
     'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.4) 30%, rgba(206, 162, 119, 0.4) 70%, transparent 100%)';
 
+const SUPPORTED_LOCALES = ['pl', 'en', 'de'] as const;
+
+const resolveLocale = (locale: string): (typeof SUPPORTED_LOCALES)[number] => {
+    if (SUPPORTED_LOCALES.includes(locale as (typeof SUPPORTED_LOCALES)[number])) {
+        return locale as (typeof SUPPORTED_LOCALES)[number];
+    }
+
+    return 'pl';
+};
+
 const getItemsPerView = (width: number) => {
     if (width >= 1536) return 4;
     if (width >= 1024) return 3;
@@ -70,7 +80,9 @@ const ProcedureSkeletonCard = () => (
 const FeaturedProcedures = () => {
     const { t, i18n } = useTranslation();
     const prefersReducedMotion = useReducedMotion();
-    const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+    const currentLang = resolveLocale(
+        (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0]
+    );
     const [procedures, setProcedures] = useState<Procedure[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
@@ -464,7 +476,7 @@ const FeaturedProcedures = () => {
                                     transition={{ delay: index * 0.08 }}
                                 >
                                     <TransitionLink
-                                        to={`/zabiegi/${procedure.slug}`}
+                                        to={`/${currentLang}/procedures/${procedure.slug}`}
                                         className="group relative block h-full transition-transform duration-300 active:scale-[0.98] sm:hover:scale-[1.02]"
                                     >
                                         {/* Layer 0: Ambient glow */}
