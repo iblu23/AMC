@@ -43,7 +43,7 @@ const ImageManager = lazy(() => import('./ImageManager'));
 const BookingManager = lazy(() => import('./BookingManager'));
 const ClientMessagesManager = lazy(() => import('./ClientMessagesManager'));
 const ServiceManager = lazy(() => import('./ServiceManager'));
-const PriceManager = lazy(() => import('./PriceManager'));
+const PriceManager = lazy(() => import('./PriceManagerUnified'));
 const ProceduresManager = lazy(() => import('./ProceduresManager'));
 const PatientsManager = dynamic(() => import('./PatientsManager'), {
     ssr: false,

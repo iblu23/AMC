@@ -1,0 +1,1550 @@
+'use client';
+
+import { useState, useEffect, useDeferredValue, useCallback } from 'react';
+import {
+    adminApi,
+    type PriceManagerEntry,
+    type PriceManagerStatsData,
+    type PriceCategoryInfo,
+    type PriceAuditLogEntry,
+    type ExchangeRatesSnapshot,
+    type ExchangeRateSettingsSnapshot,
+    type Procedure,
+} from '../../services/adminApi';
+import { formatCurrencyValue } from '../../lib/currency';
+import DoctorPriceOverridesManager from './DoctorPriceOverridesManager';
+import ProcedurePricingConfigEditor, {
+    createDefaultPricingConfig,
+    syncBasePricingConfig,
+} from './ProcedurePricingConfigEditor';
+import {
+    Search,
+    Filter,
+    Edit2,
+    X,
+    Save,
+    Clock,
+    DollarSign,
+    History,
+    RefreshCw,
+    Archive,
+    ArchiveRestore,
+    Copy,
+    Download,
+    ChevronDown,
+    ChevronRight,
+    BarChart3,
+    TrendingUp,
+    Users,
+    FileText,
+    Shield,
+} from 'lucide-react';
+
+// ─── Currency helpers (same as existing PriceManager) ─────────────
+
+type SupportedForeignCurrency = 'EUR' | 'USD';
+
+function normalizeRoundingIncrement(roundingIncrement: number): number {
+    if (!Number.isFinite(roundingIncrement) || roundingIncrement <= 0) return 0.01;
+    return roundingIncrement;
+}
+
+function roundAmount(
+    amount: number,
+    roundingMode: 'HALF_UP' | 'UP' | 'DOWN',
+    roundingIncrement: number
+): number {
+    const increment = normalizeRoundingIncrement(roundingIncrement);
+    const scaled = amount / increment;
+    if (roundingMode === 'UP') return Math.ceil(scaled) * increment;
+    if (roundingMode === 'DOWN') return Math.floor(scaled) * increment;
+    return Math.round(scaled) * increment;
+}
+
+function convertFromPlnForDisplay(
+    amountPln: number,
+    currency: SupportedForeignCurrency,
+    rates: ExchangeRatesSnapshot
+): number | null {
+    const rate = rates.effectiveRates[currency] ?? rates.rates[currency];
+    if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0) return null;
+    const settings = rates.settings[currency];
+    const rounded = roundAmount(
+        amountPln * rate,
+        settings.roundingMode,
+        settings.roundingIncrement
+    );
+    return Math.round(rounded * 100) / 100;
+}
+
+function buildDisplayPriceText(
+    pricePln: number,
+    ratesSnapshot: ExchangeRatesSnapshot | null
+): string {
+    if (!Number.isFinite(pricePln) || pricePln <= 0) return '';
+    const parts: string[] = [formatCurrencyValue(pricePln, 'PLN')];
+    if (ratesSnapshot) {
+        const eurPrice = convertFromPlnForDisplay(pricePln, 'EUR', ratesSnapshot);
+        if (eurPrice != null) parts.push(formatCurrencyValue(eurPrice, 'EUR'));
+        const usdPrice = convertFromPlnForDisplay(pricePln, 'USD', ratesSnapshot);
+        if (usdPrice != null) parts.push(formatCurrencyValue(usdPrice, 'USD'));
+    }
+    return parts.join(' • ');
+}
+
+// ─── Tab type ─────────────
+
+type PriceTab = 'dashboard' | 'list' | 'bulk' | 'doctor-overrides' | 'audit' | 'exchange-rates';
+
+const TAB_LABELS: Record<PriceTab, string> = {
+    dashboard: 'Dashboard',
+    list: 'Cennik',
+    bulk: 'Zbiorcza aktualizacja',
+    'doctor-overrides': 'Cennik lekarzy',
+    audit: 'Historia zmian',
+    'exchange-rates': 'Kursy walut',
+};
+
+// ─── Component ─────────────
+
+export default function PriceManagerUnified() {
+    const [activeTab, setActiveTab] = useState<PriceTab>('dashboard');
+    const [loading, setLoading] = useState(true);
+    const [entries, setEntries] = useState<PriceManagerEntry[]>([]);
+    const [stats, setStats] = useState<PriceManagerStatsData | null>(null);
+    const [categories, setCategories] = useState<PriceCategoryInfo[]>([]);
+    const [auditLog, setAuditLog] = useState<PriceAuditLogEntry[]>([]);
+    const [auditTotal, setAuditTotal] = useState(0);
+    const [auditPage, setAuditPage] = useState(1);
+    const [procedures, setProcedures] = useState<Procedure[]>([]);
+
+    // Filters
+    const [searchQuery, setSearchQuery] = useState('');
+    const deferredSearch = useDeferredValue(searchQuery);
+    const [categoryFilter, setCategoryFilter] = useState('');
+    const [statusFilter, setStatusFilter] = useState<'active' | 'inactive' | 'archived' | ''>('');
+    const [sortBy, setSortBy] = useState<'name' | 'price' | 'category' | 'updated_at'>('name');
+    const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+
+    // Exchange rates
+    const [exchangeRatesSnapshot, setExchangeRatesSnapshot] =
+        useState<ExchangeRatesSnapshot | null>(null);
+    const [rateForm, setRateForm] = useState({ eur: '', usd: '' });
+    const [ratesMeta, setRatesMeta] = useState({
+        source: 'manual',
+        fetchedAt: null as string | null,
+        stale: false,
+    });
+    const [savingRates, setSavingRates] = useState(false);
+    const [rateSettingsForm, setRateSettingsForm] = useState({
+        eurMarginBps: '0',
+        usdMarginBps: '0',
+    });
+    const [savingRateSettings, setSavingRateSettings] = useState(false);
+
+    // Modals
+    const [showEditModal, setShowEditModal] = useState(false);
+    const [editingEntry, setEditingEntry] = useState<PriceManagerEntry | null>(null);
+    const [editForm, setEditForm] = useState({
+        price: 0,
+        price_text: '',
+        pricing_config: createDefaultPricingConfig(0, ''),
+    });
+    const [saving, setSaving] = useState(false);
+    const [syncPriceTextWithRates, setSyncPriceTextWithRates] = useState(true);
+    const [showDuplicateModal, setShowDuplicateModal] = useState(false);
+    const [duplicateForm, setDuplicateForm] = useState({ name: '', price_multiplier: 1 });
+    const [duplicateSource, setDuplicateSource] = useState<PriceManagerEntry | null>(null);
+
+    // Bulk
+    const [bulkPrices, setBulkPrices] = useState<{ id: number; price: number; name: string }[]>([]);
+    const [bulkReason, setBulkReason] = useState('');
+    const [savingBulk, setSavingBulk] = useState(false);
+
+    // Selection for archive/restore
+    const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+
+    // Collapsed categories
+    const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
+
+    // ─── Data Loading ─────────────
+
+    const loadData = useCallback(async () => {
+        setLoading(true);
+        try {
+            const [entriesRes, statsRes, categoriesRes, ratesRes, rateSettingsRes, proceduresRes] =
+                await Promise.all([
+                    adminApi.getPriceEntries({
+                        search: deferredSearch || undefined,
+                        category: categoryFilter || undefined,
+                        status: statusFilter || undefined,
+                        sortBy,
+                        sortOrder,
+                        limit: 200,
+                    }),
+                    adminApi.getPriceManagerStats(),
+                    adminApi.getPriceCategories(),
+                    adminApi.getExchangeRates(),
+                    adminApi.getExchangeRateSettings(),
+                    adminApi.getProcedures(),
+                ]);
+
+            setEntries(entriesRes.data || []);
+            setProcedures(proceduresRes.data || []);
+            setStats(statsRes.data || null);
+            setCategories(categoriesRes.data || []);
+
+            const ratesData = ratesRes.data as ExchangeRatesSnapshot | undefined;
+            if (ratesData) {
+                setExchangeRatesSnapshot(ratesData);
+                setRateForm({
+                    eur: ratesData.rates.EUR != null ? String(ratesData.rates.EUR) : '',
+                    usd: ratesData.rates.USD != null ? String(ratesData.rates.USD) : '',
+                });
+                setRatesMeta({
+                    source: ratesData.source,
+                    fetchedAt: ratesData.fetchedAt,
+                    stale: ratesData.stale,
+                });
+            }
+
+            const rateSettingsData = rateSettingsRes.data as
+                | ExchangeRateSettingsSnapshot
+                | undefined;
+            if (rateSettingsData) {
+                setRateSettingsForm({
+                    eurMarginBps: String(rateSettingsData.settings.EUR.marginBps),
+                    usdMarginBps: String(rateSettingsData.settings.USD.marginBps),
+                });
+            }
+        } catch (error) {
+            console.error('Failed to load price data:', error);
+        } finally {
+            setLoading(false);
+        }
+    }, [deferredSearch, categoryFilter, statusFilter, sortBy, sortOrder]);
+
+    useEffect(() => {
+        loadData();
+    }, [loadData]);
+
+    const loadAuditLog = useCallback(async (page = 1) => {
+        try {
+            const res = await adminApi.getPriceAuditLog({ page, limit: 25 });
+            setAuditLog(res.data || []);
+            setAuditTotal((res as unknown as { total: number }).total || 0);
+            setAuditPage(page);
+        } catch {
+            // silent
+        }
+    }, []);
+
+    useEffect(() => {
+        if (activeTab === 'audit') loadAuditLog(1);
+    }, [activeTab, loadAuditLog]);
+
+    // ─── Edit Price ─────────────
+
+    const handleEditPrice = (entry: PriceManagerEntry) => {
+        setSyncPriceTextWithRates(false);
+        setEditingEntry(entry);
+        setEditForm({
+            price: entry.price,
+            price_text: entry.price_text || '',
+            pricing_config:
+                entry.pricing_config ||
+                createDefaultPricingConfig(entry.price, entry.price_text || ''),
+        });
+        setShowEditModal(true);
+    };
+
+    const handleSavePrice = async () => {
+        if (!editingEntry) return;
+        setSaving(true);
+        try {
+            await adminApi.updatePriceEntry(editingEntry.id, {
+                price: editForm.price,
+                price_text: editForm.price_text || null,
+                pricing_config: editForm.pricing_config,
+            });
+            setShowEditModal(false);
+            setEditingEntry(null);
+            loadData();
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Nie udało się zapisać';
+            alert(message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    // ─── Bulk Update ─────────────
+
+    const handleOpenBulk = () => {
+        setBulkPrices(
+            entries
+                .filter((e) => !e.is_archived)
+                .map((e) => ({ id: e.id, price: e.price, name: e.name }))
+        );
+        setBulkReason('');
+        setActiveTab('bulk');
+    };
+
+    const handleBulkPriceChange = (id: number, newPrice: number) => {
+        setBulkPrices((prev) => prev.map((p) => (p.id === id ? { ...p, price: newPrice } : p)));
+    };
+
+    const handleSaveBulk = async () => {
+        const updates = bulkPrices
+            .filter((bp) => {
+                const original = entries.find((e) => e.id === bp.id);
+                return original && original.price !== bp.price;
+            })
+            .map((bp) => ({ id: bp.id, price: bp.price }));
+
+        if (updates.length === 0) {
+            alert('Brak zmian do zapisania');
+            return;
+        }
+
+        setSavingBulk(true);
+        try {
+            await adminApi.bulkUpdatePriceEntries({ updates, reason: bulkReason || undefined });
+            setActiveTab('list');
+            loadData();
+        } catch {
+            alert('Nie udało się zaktualizować cen');
+        } finally {
+            setSavingBulk(false);
+        }
+    };
+
+    // ─── Archive / Restore ─────────────
+
+    const handleArchiveSelected = async () => {
+        if (selectedIds.size === 0) return;
+        if (!confirm(`Czy na pewno chcesz zarchiwizować ${selectedIds.size} pozycji?`)) return;
+
+        try {
+            await adminApi.archivePriceEntries({ ids: [...selectedIds] });
+            setSelectedIds(new Set());
+            loadData();
+        } catch {
+            alert('Nie udało się zarchiwizować');
+        }
+    };
+
+    const handleRestoreSelected = async () => {
+        if (selectedIds.size === 0) return;
+        try {
+            await adminApi.archivePriceEntries({ ids: [...selectedIds], action: 'restore' });
+            setSelectedIds(new Set());
+            loadData();
+        } catch {
+            alert('Nie udało się przywrócić');
+        }
+    };
+
+    // ─── Duplicate ─────────────
+
+    const handleOpenDuplicate = (entry: PriceManagerEntry) => {
+        setDuplicateSource(entry);
+        setDuplicateForm({ name: `${entry.name} (kopia)`, price_multiplier: 1 });
+        setShowDuplicateModal(true);
+    };
+
+    const handleSaveDuplicate = async () => {
+        if (!duplicateSource) return;
+        setSaving(true);
+        try {
+            await adminApi.duplicatePriceEntry({
+                source_id: duplicateSource.id,
+                name: duplicateForm.name,
+                price_multiplier: duplicateForm.price_multiplier,
+            });
+            setShowDuplicateModal(false);
+            setDuplicateSource(null);
+            loadData();
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Nie udało się zduplikować';
+            alert(message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    // ─── Export ─────────────
+
+    const handleExport = async (format: 'csv' | 'json') => {
+        try {
+            const res = await adminApi.exportPriceData({ format: 'json' });
+            const rows = (res.data || []) as unknown as Record<string, unknown>[];
+            if (rows.length === 0) {
+                alert('Brak danych do eksportu');
+                return;
+            }
+            if (format === 'csv') {
+                const headers = Object.keys(rows[0]);
+                const csvRows = [
+                    headers.join(','),
+                    ...rows.map((row) =>
+                        headers
+                            .map((h) => {
+                                const val = row[h];
+                                const str = val == null ? '' : String(val);
+                                return str.includes(',') || str.includes('"')
+                                    ? `"${str.replace(/"/g, '""')}"`
+                                    : str;
+                            })
+                            .join(',')
+                    ),
+                ];
+                const blob = new Blob([csvRows.join('\n')], {
+                    type: 'text/csv;charset=utf-8;',
+                });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `price-export-${new Date().toISOString().split('T')[0]}.csv`;
+                link.click();
+                return;
+            }
+            const blob = new Blob([JSON.stringify(rows, null, 2)], {
+                type: 'application/json',
+            });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `price-export-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+        } catch {
+            alert('Nie udało się wyeksportować danych');
+        }
+    };
+
+    // ─── Exchange Rates ─────────────
+
+    const handleSaveExchangeRates = async () => {
+        const eur = Number.parseFloat(rateForm.eur);
+        const usd = Number.parseFloat(rateForm.usd);
+        if (!Number.isFinite(eur) || eur <= 0 || !Number.isFinite(usd) || usd <= 0) {
+            alert('Podaj poprawne dodatnie kursy EUR i USD');
+            return;
+        }
+        setSavingRates(true);
+        try {
+            const response = await adminApi.updateExchangeRates({
+                eur,
+                usd,
+                source: 'admin-manual',
+            });
+            if (response.data) {
+                setExchangeRatesSnapshot(response.data);
+                setRatesMeta({
+                    source: response.data.source,
+                    fetchedAt: response.data.fetchedAt,
+                    stale: response.data.stale,
+                });
+            }
+        } catch {
+            alert('Nie udało się zapisać kursów walut');
+        } finally {
+            setSavingRates(false);
+        }
+    };
+
+    const handleSaveRateSettings = async () => {
+        const eurMarginBps = Number.parseInt(rateSettingsForm.eurMarginBps, 10);
+        const usdMarginBps = Number.parseInt(rateSettingsForm.usdMarginBps, 10);
+        if (
+            !Number.isInteger(eurMarginBps) ||
+            eurMarginBps < 0 ||
+            eurMarginBps > 5000 ||
+            !Number.isInteger(usdMarginBps) ||
+            usdMarginBps < 0 ||
+            usdMarginBps > 5000
+        ) {
+            alert('Podaj poprawną marżę w punktach bazowych (0-5000)');
+            return;
+        }
+        setSavingRateSettings(true);
+        try {
+            await adminApi.updateExchangeRateSettings({
+                eur: { marginBps: eurMarginBps, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
+                usd: { marginBps: usdMarginBps, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
+                source: 'admin-manual',
+                reason: 'price-manager-update',
+            });
+            const ratesResponse = await adminApi.getExchangeRates();
+            if (ratesResponse.data) setExchangeRatesSnapshot(ratesResponse.data);
+        } catch {
+            alert('Nie udało się zapisać ustawień marży kursowej');
+        } finally {
+            setSavingRateSettings(false);
+        }
+    };
+
+    // ─── Selection helpers ─────────────
+
+    const toggleSelection = (id: number) => {
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+        });
+    };
+
+    const toggleCategory = (cat: string) => {
+        setCollapsedCategories((prev) => {
+            const next = new Set(prev);
+            if (next.has(cat)) next.delete(cat);
+            else next.add(cat);
+            return next;
+        });
+    };
+
+    // ─── Grouped entries ─────────────
+
+    const groupedEntries = entries.reduce(
+        (acc, entry) => {
+            const cat = entry.category || 'Inne';
+            if (!acc[cat]) acc[cat] = [];
+            acc[cat].push(entry);
+            return acc;
+        },
+        {} as Record<string, PriceManagerEntry[]>
+    );
+
+    // ─── Render ─────────────
+
+    if (loading && !entries.length) {
+        return (
+            <div className="flex justify-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]" />
+            </div>
+        );
+    }
+
+    return (
+        <div>
+            {/* Header */}
+            <div className="flex flex-col gap-4 mb-6">
+                <div className="flex justify-between items-center">
+                    <div>
+                        <h2 className="text-2xl font-bold text-[#1A2332]">Zarządzanie cenami</h2>
+                        <p className="text-sm text-[#5A6A7E] mt-1">
+                            Centralny moduł zarządzania cenami zabiegów, lekarzy i kursów walut
+                        </p>
+                    </div>
+                    <div className="flex gap-2">
+                        <button
+                            onClick={() => handleExport('csv')}
+                            className="flex items-center gap-2 px-3 py-2 bg-[#F0F4F8] text-[#5A6A7E] rounded-lg hover:bg-[#E8ECF0] transition-colors text-sm"
+                        >
+                            <Download size={16} /> CSV
+                        </button>
+                        <button
+                            onClick={() => handleExport('json')}
+                            className="flex items-center gap-2 px-3 py-2 bg-[#F0F4F8] text-[#5A6A7E] rounded-lg hover:bg-[#E8ECF0] transition-colors text-sm"
+                        >
+                            <FileText size={16} /> JSON
+                        </button>
+                    </div>
+                </div>
+
+                {/* Tab Navigation */}
+                <div className="flex gap-1 bg-[#F0F4F8] rounded-xl p-1">
+                    {(Object.keys(TAB_LABELS) as PriceTab[]).map((tab) => (
+                        <button
+                            key={tab}
+                            onClick={() => setActiveTab(tab)}
+                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                                activeTab === tab
+                                    ? 'bg-white text-[#1D5394] shadow-sm'
+                                    : 'text-[#5A6A7E] hover:text-[#1A2332]'
+                            }`}
+                        >
+                            {TAB_LABELS[tab]}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            {/* Dashboard Tab */}
+            {activeTab === 'dashboard' && stats && (
+                <div className="space-y-6">
+                    {/* Stats Cards */}
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <StatCard
+                            icon={BarChart3}
+                            label="Łącznie zabiegów"
+                            value={stats.total_procedures}
+                            color="blue"
+                        />
+                        <StatCard
+                            icon={TrendingUp}
+                            label="Aktywne"
+                            value={stats.active_procedures}
+                            color="green"
+                        />
+                        <StatCard
+                            icon={Archive}
+                            label="Zarchiwizowane"
+                            value={stats.archived_procedures}
+                            color="amber"
+                        />
+                        <StatCard
+                            icon={Users}
+                            label="Nadpisania lekarzy"
+                            value={stats.doctor_overrides_count}
+                            color="purple"
+                        />
+                    </div>
+
+                    {/* Price Stats */}
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <div className="bg-white border border-[#E8ECF0] rounded-xl p-5">
+                            <p className="text-xs text-[#5A6A7E] uppercase tracking-wider mb-1">
+                                Średnia cena
+                            </p>
+                            <p className="text-2xl font-bold text-[#1A2332]">
+                                {formatCurrencyValue(stats.average_price, 'PLN')}
+                            </p>
+                        </div>
+                        <div className="bg-white border border-[#E8ECF0] rounded-xl p-5">
+                            <p className="text-xs text-[#5A6A7E] uppercase tracking-wider mb-1">
+                                Min / Max
+                            </p>
+                            <p className="text-2xl font-bold text-[#1A2332]">
+                                {formatCurrencyValue(stats.min_price, 'PLN')} —{' '}
+                                {formatCurrencyValue(stats.max_price, 'PLN')}
+                            </p>
+                        </div>
+                        <div className="bg-white border border-[#E8ECF0] rounded-xl p-5">
+                            <p className="text-xs text-[#5A6A7E] uppercase tracking-wider mb-1">
+                                Ostatnie 30 dni (zmiany)
+                            </p>
+                            <p className="text-2xl font-bold text-[#1A2332]">
+                                {stats.recent_changes_count}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Categories Overview */}
+                    <div className="bg-white border border-[#E8ECF0] rounded-xl p-5">
+                        <h3 className="text-lg font-semibold text-[#1A2332] mb-4">Kategorie</h3>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                            {categories.map((cat) => (
+                                <div
+                                    key={cat.category}
+                                    className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-lg"
+                                >
+                                    <div>
+                                        <span className="font-medium text-[#1A2332]">
+                                            {cat.category}
+                                        </span>
+                                        <span className="ml-2 text-sm text-[#5A6A7E]">
+                                            ({cat.count} zabiegów)
+                                        </span>
+                                    </div>
+                                    <span className="text-sm font-semibold text-[#1D5394]">
+                                        Śr. {formatCurrencyValue(cat.avgPrice, 'PLN')}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Quick Actions */}
+                    <div className="flex gap-3">
+                        <button
+                            onClick={() => setActiveTab('list')}
+                            className="flex items-center gap-2 px-4 py-3 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors"
+                        >
+                            <DollarSign size={18} /> Przeglądaj cennik
+                        </button>
+                        <button
+                            onClick={handleOpenBulk}
+                            className="flex items-center gap-2 px-4 py-3 bg-[#F0F4F8] text-[#5A6A7E] rounded-lg hover:bg-[#E8ECF0] transition-colors"
+                        >
+                            <RefreshCw size={18} /> Zbiorcza aktualizacja
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('audit')}
+                            className="flex items-center gap-2 px-4 py-3 bg-[#F0F4F8] text-[#5A6A7E] rounded-lg hover:bg-[#E8ECF0] transition-colors"
+                        >
+                            <History size={18} /> Historia zmian
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* Price List Tab */}
+            {activeTab === 'list' && (
+                <div className="space-y-4">
+                    {/* Filters */}
+                    <div className="bg-white border border-[#E8ECF0] rounded-xl p-4 flex flex-col lg:flex-row gap-4">
+                        <div className="flex-1 relative">
+                            <Search
+                                size={18}
+                                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8FA0B4]"
+                            />
+                            <input
+                                type="text"
+                                placeholder="Szukaj zabiegu..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            />
+                        </div>
+                        <div className="relative">
+                            <Filter
+                                size={18}
+                                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8FA0B4]"
+                            />
+                            <select
+                                value={categoryFilter}
+                                onChange={(e) => setCategoryFilter(e.target.value)}
+                                className="pl-10 pr-8 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent appearance-none bg-white"
+                            >
+                                <option value="">Wszystkie kategorie</option>
+                                {categories.map((cat) => (
+                                    <option key={cat.category} value={cat.category}>
+                                        {cat.category}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        <select
+                            value={statusFilter}
+                            onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
+                            className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent appearance-none bg-white"
+                        >
+                            <option value="">Wszystkie statusy</option>
+                            <option value="active">Aktywne</option>
+                            <option value="inactive">Nieaktywne</option>
+                            <option value="archived">Zarchiwizowane</option>
+                        </select>
+                        <select
+                            value={`${sortBy}:${sortOrder}`}
+                            onChange={(e) => {
+                                const [newSortBy, newSortOrder] = e.target.value.split(':') as [
+                                    typeof sortBy,
+                                    typeof sortOrder,
+                                ];
+                                setSortBy(newSortBy);
+                                setSortOrder(newSortOrder);
+                            }}
+                            className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent appearance-none bg-white"
+                        >
+                            <option value="name:asc">Nazwa A-Z</option>
+                            <option value="name:desc">Nazwa Z-A</option>
+                            <option value="price:asc">Cena rosnąco</option>
+                            <option value="price:desc">Cena malejąco</option>
+                            <option value="updated_at:desc">Ostatnio zmienione</option>
+                            <option value="category:asc">Kategoria A-Z</option>
+                        </select>
+                    </div>
+
+                    {/* Bulk Actions Bar */}
+                    {selectedIds.size > 0 && (
+                        <div className="bg-[#EAF1FB] border border-[#1D5394]/20 rounded-xl p-3 flex items-center gap-3">
+                            <span className="text-sm font-medium text-[#1D5394]">
+                                Zaznaczono: {selectedIds.size}
+                            </span>
+                            <button
+                                onClick={handleArchiveSelected}
+                                className="flex items-center gap-1 px-3 py-1.5 bg-amber-100 text-amber-700 rounded-lg text-sm hover:bg-amber-200 transition-colors"
+                            >
+                                <Archive size={14} /> Archiwizuj
+                            </button>
+                            {statusFilter === 'archived' && (
+                                <button
+                                    onClick={handleRestoreSelected}
+                                    className="flex items-center gap-1 px-3 py-1.5 bg-green-100 text-green-700 rounded-lg text-sm hover:bg-green-200 transition-colors"
+                                >
+                                    <ArchiveRestore size={14} /> Przywróć
+                                </button>
+                            )}
+                            <button
+                                onClick={() => setSelectedIds(new Set())}
+                                className="ml-auto text-sm text-[#5A6A7E] hover:text-[#1A2332]"
+                            >
+                                Odznacz wszystko
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Price List by Category */}
+                    {Object.entries(groupedEntries).map(([category, categoryEntries]) => (
+                        <div key={category} className="mb-4">
+                            <button
+                                onClick={() => toggleCategory(category)}
+                                className="flex items-center gap-2 text-lg font-semibold text-[#5A6A7E] mb-3 hover:text-[#1A2332] transition-colors"
+                            >
+                                {collapsedCategories.has(category) ? (
+                                    <ChevronRight size={20} />
+                                ) : (
+                                    <ChevronDown size={20} />
+                                )}
+                                {category}
+                                <span className="text-xs font-normal bg-[#F0F4F8] px-2 py-0.5 rounded-full">
+                                    {categoryEntries.length}
+                                </span>
+                            </button>
+
+                            {!collapsedCategories.has(category) && (
+                                <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] overflow-hidden">
+                                    <table className="w-full">
+                                        <thead className="bg-[#F7F9FB]">
+                                            <tr>
+                                                <th className="w-10 px-3 py-3">
+                                                    <input
+                                                        type="checkbox"
+                                                        onChange={(e) => {
+                                                            if (e.target.checked) {
+                                                                setSelectedIds((prev) => {
+                                                                    const next = new Set(prev);
+                                                                    categoryEntries.forEach((en) =>
+                                                                        next.add(en.id)
+                                                                    );
+                                                                    return next;
+                                                                });
+                                                            } else {
+                                                                setSelectedIds((prev) => {
+                                                                    const next = new Set(prev);
+                                                                    categoryEntries.forEach((en) =>
+                                                                        next.delete(en.id)
+                                                                    );
+                                                                    return next;
+                                                                });
+                                                            }
+                                                        }}
+                                                        checked={categoryEntries.every((en) =>
+                                                            selectedIds.has(en.id)
+                                                        )}
+                                                        className="w-4 h-4 rounded text-[#1D5394]"
+                                                    />
+                                                </th>
+                                                <th className="px-4 py-3 text-left text-sm font-medium text-[#5A6A7E]">
+                                                    Nazwa
+                                                </th>
+                                                <th className="px-4 py-3 text-center text-sm font-medium text-[#5A6A7E]">
+                                                    Czas
+                                                </th>
+                                                <th className="px-4 py-3 text-right text-sm font-medium text-[#5A6A7E]">
+                                                    Cena (PLN)
+                                                </th>
+                                                <th className="px-4 py-3 text-center text-sm font-medium text-[#5A6A7E]">
+                                                    Lekarze
+                                                </th>
+                                                <th className="px-4 py-3 text-center text-sm font-medium text-[#5A6A7E]">
+                                                    Status
+                                                </th>
+                                                <th className="px-4 py-3 text-right text-sm font-medium text-[#5A6A7E]">
+                                                    Akcje
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-[#E8ECF0]">
+                                            {categoryEntries.map((entry) => (
+                                                <tr
+                                                    key={entry.id}
+                                                    className={`hover:bg-[#F7F9FB] ${entry.is_archived ? 'opacity-60' : ''}`}
+                                                >
+                                                    <td className="px-3 py-3">
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={selectedIds.has(entry.id)}
+                                                            onChange={() =>
+                                                                toggleSelection(entry.id)
+                                                            }
+                                                            className="w-4 h-4 rounded text-[#1D5394]"
+                                                        />
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                        <div className="flex items-center gap-3">
+                                                            <div className="w-8 h-8 rounded-lg bg-[#EAF1FB] flex items-center justify-center text-[#1D5394] font-bold text-xs flex-shrink-0">
+                                                                {entry.name.charAt(0)}
+                                                            </div>
+                                                            <div>
+                                                                <span className="font-medium text-[#1A2332] text-sm">
+                                                                    {entry.name}
+                                                                </span>
+                                                                {entry.subcategory && (
+                                                                    <span className="block text-xs text-[#8FA0B4]">
+                                                                        {entry.subcategory}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-center">
+                                                        <span className="flex items-center justify-center gap-1 text-sm text-[#5A6A7E]">
+                                                            <Clock size={14} />{' '}
+                                                            {entry.duration_minutes} min
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-right">
+                                                        <span className="text-[#1D5394] font-semibold text-sm">
+                                                            {entry.price_text ||
+                                                                formatCurrencyValue(
+                                                                    entry.price,
+                                                                    'PLN'
+                                                                )}
+                                                        </span>
+                                                        {exchangeRatesSnapshot &&
+                                                            entry.price > 0 && (
+                                                                <span className="block text-xs text-[#8FA0B4]">
+                                                                    {buildDisplayPriceText(
+                                                                        entry.price,
+                                                                        exchangeRatesSnapshot
+                                                                    )}
+                                                                </span>
+                                                            )}
+                                                    </td>
+                                                    <td className="px-4 py-3 text-center">
+                                                        <span className="text-sm text-[#5A6A7E]">
+                                                            {entry.assigned_staff_count}
+                                                            {entry.doctor_override_count > 0 && (
+                                                                <span
+                                                                    className="ml-1 text-amber-600"
+                                                                    title="Nadpisania"
+                                                                >
+                                                                    +{entry.doctor_override_count}
+                                                                </span>
+                                                            )}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-4 py-3 text-center">
+                                                        {entry.is_archived ? (
+                                                            <span className="px-2 py-1 text-xs rounded-full bg-amber-100 text-amber-700">
+                                                                Archiwum
+                                                            </span>
+                                                        ) : entry.is_active ? (
+                                                            <span className="px-2 py-1 text-xs rounded-full bg-[#EAF6EF] text-[#0F7A52]">
+                                                                Aktywny
+                                                            </span>
+                                                        ) : (
+                                                            <span className="px-2 py-1 text-xs rounded-full bg-[#F0F4F8] text-[#5A6A7E]">
+                                                                Nieaktywny
+                                                            </span>
+                                                        )}
+                                                    </td>
+                                                    <td className="px-4 py-3">
+                                                        <div className="flex items-center justify-end gap-1">
+                                                            <button
+                                                                onClick={() =>
+                                                                    handleEditPrice(entry)
+                                                                }
+                                                                className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
+                                                                title="Edytuj cenę"
+                                                            >
+                                                                <Edit2 size={16} />
+                                                            </button>
+                                                            <button
+                                                                onClick={() =>
+                                                                    handleOpenDuplicate(entry)
+                                                                }
+                                                                className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
+                                                                title="Duplikuj"
+                                                            >
+                                                                <Copy size={16} />
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            )}
+                        </div>
+                    ))}
+
+                    {entries.length === 0 && (
+                        <div className="text-center py-12 text-[#5A6A7E]">
+                            {searchQuery || categoryFilter || statusFilter
+                                ? 'Brak wyników dla podanych filtrów'
+                                : 'Brak zabiegów w systemie'}
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Bulk Update Tab */}
+            {activeTab === 'bulk' && (
+                <div className="space-y-4">
+                    <div className="bg-white border border-[#E8ECF0] rounded-xl p-5">
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-lg font-semibold text-[#1A2332]">
+                                Zbiorcza aktualizacja cen
+                            </h3>
+                            <div className="flex items-center gap-3">
+                                <input
+                                    type="text"
+                                    placeholder="Powód zmian (opcjonalnie)"
+                                    value={bulkReason}
+                                    onChange={(e) => setBulkReason(e.target.value)}
+                                    className="px-3 py-2 border rounded-lg text-sm w-64"
+                                />
+                            </div>
+                        </div>
+                        <div className="space-y-2 max-h-[60vh] overflow-y-auto">
+                            {bulkPrices.map((bp) => {
+                                const original = entries.find((e) => e.id === bp.id);
+                                const hasChanged = original && original.price !== bp.price;
+                                return (
+                                    <div
+                                        key={bp.id}
+                                        className={`flex items-center justify-between p-3 rounded-lg ${hasChanged ? 'bg-yellow-50 border border-yellow-200' : 'bg-[#F7F9FB]'}`}
+                                    >
+                                        <span className="font-medium text-sm">{bp.name}</span>
+                                        <div className="flex items-center gap-2">
+                                            {hasChanged && (
+                                                <span className="text-sm text-[#5A6A7E] line-through">
+                                                    {original?.price.toFixed(2)}
+                                                </span>
+                                            )}
+                                            <input
+                                                type="number"
+                                                value={bp.price}
+                                                onChange={(e) =>
+                                                    handleBulkPriceChange(
+                                                        bp.id,
+                                                        parseFloat(e.target.value) || 0
+                                                    )
+                                                }
+                                                min="0"
+                                                step="0.01"
+                                                className="w-32 px-3 py-1 border rounded-lg text-right focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                                            />
+                                            <span className="text-sm text-[#5A6A7E]">PLN</span>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        <div className="flex justify-end gap-3 mt-4 pt-4 border-t">
+                            <button
+                                onClick={() => setActiveTab('list')}
+                                className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
+                            >
+                                Anuluj
+                            </button>
+                            <button
+                                onClick={handleSaveBulk}
+                                disabled={savingBulk}
+                                className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
+                            >
+                                <Save size={18} /> {savingBulk ? 'Zapisywanie...' : 'Zapisz zmiany'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Doctor Overrides Tab */}
+            {activeTab === 'doctor-overrides' && (
+                <DoctorPriceOverridesManager
+                    procedures={procedures}
+                    exchangeRatesSnapshot={exchangeRatesSnapshot}
+                />
+            )}
+
+            {/* Audit Trail Tab */}
+            {activeTab === 'audit' && (
+                <div className="space-y-4">
+                    <div className="bg-white border border-[#E8ECF0] rounded-xl p-5">
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="text-lg font-semibold text-[#1A2332]">
+                                Historia zmian cen
+                            </h3>
+                            <span className="text-sm text-[#5A6A7E]">
+                                {auditTotal} wpisów łącznie
+                            </span>
+                        </div>
+
+                        {auditLog.length === 0 ? (
+                            <p className="text-center text-[#5A6A7E] py-8">Brak historii zmian</p>
+                        ) : (
+                            <div className="space-y-3">
+                                {auditLog.map((entry) => (
+                                    <div
+                                        key={entry.id}
+                                        className="flex items-start justify-between p-3 bg-[#F7F9FB] rounded-lg"
+                                    >
+                                        <div className="flex-1">
+                                            <div className="flex items-center gap-2 flex-wrap">
+                                                <AuditBadge type={entry.change_type} />
+                                                <span className="font-medium text-sm text-[#1A2332]">
+                                                    {entry.procedure_name ||
+                                                        `#${entry.procedure_id}`}
+                                                </span>
+                                                {entry.staff_name && (
+                                                    <span className="text-xs text-[#5A6A7E] bg-[#EAF1FB] px-2 py-0.5 rounded-full">
+                                                        Dr. {entry.staff_name}
+                                                    </span>
+                                                )}
+                                            </div>
+                                            {(entry.old_price != null ||
+                                                entry.new_price != null) && (
+                                                <div className="flex items-center gap-2 mt-1">
+                                                    {entry.old_price != null && (
+                                                        <span className="text-red-500 line-through text-sm">
+                                                            {formatCurrencyValue(
+                                                                entry.old_price,
+                                                                'PLN'
+                                                            )}
+                                                        </span>
+                                                    )}
+                                                    {entry.old_price != null &&
+                                                        entry.new_price != null && (
+                                                            <span className="text-[#8FA0B4]">
+                                                                →
+                                                            </span>
+                                                        )}
+                                                    {entry.new_price != null && (
+                                                        <span className="text-green-600 font-semibold text-sm">
+                                                            {formatCurrencyValue(
+                                                                entry.new_price,
+                                                                'PLN'
+                                                            )}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            )}
+                                            <p className="text-xs text-[#8FA0B4] mt-1">
+                                                {entry.changed_by_name || 'System'} •{' '}
+                                                {new Date(entry.created_at).toLocaleDateString(
+                                                    'pl-PL',
+                                                    {
+                                                        day: 'numeric',
+                                                        month: 'short',
+                                                        year: 'numeric',
+                                                        hour: '2-digit',
+                                                        minute: '2-digit',
+                                                    }
+                                                )}
+                                            </p>
+                                        </div>
+                                        {entry.old_price != null &&
+                                            entry.new_price != null &&
+                                            entry.old_price > 0 && (
+                                                <div
+                                                    className={`text-sm font-medium ${entry.new_price > entry.old_price ? 'text-green-600' : 'text-red-600'}`}
+                                                >
+                                                    {entry.new_price > entry.old_price ? '+' : ''}
+                                                    {(
+                                                        ((entry.new_price - entry.old_price) /
+                                                            entry.old_price) *
+                                                        100
+                                                    ).toFixed(1)}
+                                                    %
+                                                </div>
+                                            )}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {/* Pagination */}
+                        {auditTotal > 25 && (
+                            <div className="flex justify-center gap-2 mt-4 pt-4 border-t">
+                                <button
+                                    onClick={() => loadAuditLog(auditPage - 1)}
+                                    disabled={auditPage <= 1}
+                                    className="px-3 py-1 text-sm rounded-lg bg-[#F0F4F8] hover:bg-[#E8ECF0] disabled:opacity-40 transition-colors"
+                                >
+                                    Poprzednia
+                                </button>
+                                <span className="px-3 py-1 text-sm text-[#5A6A7E]">
+                                    Strona {auditPage} / {Math.ceil(auditTotal / 25)}
+                                </span>
+                                <button
+                                    onClick={() => loadAuditLog(auditPage + 1)}
+                                    disabled={auditPage >= Math.ceil(auditTotal / 25)}
+                                    className="px-3 py-1 text-sm rounded-lg bg-[#F0F4F8] hover:bg-[#E8ECF0] disabled:opacity-40 transition-colors"
+                                >
+                                    Następna
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
+
+            {/* Exchange Rates Tab */}
+            {activeTab === 'exchange-rates' && (
+                <div className="space-y-4">
+                    <div className="bg-white border border-[#E8ECF0] rounded-xl p-5">
+                        <h3 className="text-lg font-semibold text-[#1A2332] mb-2">
+                            Kursy walut (1 PLN)
+                        </h3>
+                        <p className="text-sm text-[#5A6A7E] mb-4">
+                            Źródło: {ratesMeta.source} •{' '}
+                            {ratesMeta.fetchedAt
+                                ? new Date(ratesMeta.fetchedAt).toLocaleString('pl-PL')
+                                : 'brak danych'}
+                            {ratesMeta.stale ? ' • dane mogą być nieaktualne' : ''}
+                        </p>
+                        <div className="flex flex-wrap items-end gap-4">
+                            <label className="text-sm text-[#5A6A7E]">
+                                EUR
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="0.000001"
+                                    value={rateForm.eur}
+                                    onChange={(e) =>
+                                        setRateForm((prev) => ({ ...prev, eur: e.target.value }))
+                                    }
+                                    className="mt-1 block w-40 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                                />
+                            </label>
+                            <label className="text-sm text-[#5A6A7E]">
+                                USD
+                                <input
+                                    type="number"
+                                    min="0"
+                                    step="0.000001"
+                                    value={rateForm.usd}
+                                    onChange={(e) =>
+                                        setRateForm((prev) => ({ ...prev, usd: e.target.value }))
+                                    }
+                                    className="mt-1 block w-40 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                                />
+                            </label>
+                            <button
+                                onClick={handleSaveExchangeRates}
+                                disabled={savingRates}
+                                className="h-10 px-4 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50 text-sm"
+                            >
+                                {savingRates ? 'Zapisywanie...' : 'Zapisz kursy'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="bg-white border border-[#E8ECF0] rounded-xl p-5">
+                        <h3 className="text-lg font-semibold text-[#1A2332] mb-4">Marże kursowe</h3>
+                        <div className="flex flex-wrap items-end gap-4">
+                            <label className="text-sm text-[#5A6A7E]">
+                                Marża EUR (bps)
+                                <input
+                                    type="number"
+                                    min="0"
+                                    max="5000"
+                                    step="1"
+                                    value={rateSettingsForm.eurMarginBps}
+                                    onChange={(e) =>
+                                        setRateSettingsForm((prev) => ({
+                                            ...prev,
+                                            eurMarginBps: e.target.value,
+                                        }))
+                                    }
+                                    className="mt-1 block w-40 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                                />
+                            </label>
+                            <label className="text-sm text-[#5A6A7E]">
+                                Marża USD (bps)
+                                <input
+                                    type="number"
+                                    min="0"
+                                    max="5000"
+                                    step="1"
+                                    value={rateSettingsForm.usdMarginBps}
+                                    onChange={(e) =>
+                                        setRateSettingsForm((prev) => ({
+                                            ...prev,
+                                            usdMarginBps: e.target.value,
+                                        }))
+                                    }
+                                    className="mt-1 block w-40 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                                />
+                            </label>
+                            <button
+                                onClick={handleSaveRateSettings}
+                                disabled={savingRateSettings}
+                                className="h-10 px-4 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50 text-sm"
+                            >
+                                {savingRateSettings ? 'Zapisywanie...' : 'Zapisz marże'}
+                            </button>
+                        </div>
+                    </div>
+
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start gap-3">
+                        <Shield size={20} className="text-amber-600 flex-shrink-0 mt-0.5" />
+                        <div>
+                            <p className="text-sm font-medium text-amber-800">
+                                Oddzielenie od systemu płatności
+                            </p>
+                            <p className="text-xs text-amber-700 mt-1">
+                                Moduł zarządzania cenami jest oddzielony od konfiguracji płatności
+                                za konsultacje. Zmiany kursów walut wpływają wyłącznie na
+                                wyświetlanie cennika, nie na przetwarzanie płatności.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Edit Price Modal */}
+            {showEditModal && editingEntry && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+                        <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+                            <div>
+                                <h3 className="text-xl font-bold">Edytuj cenę</h3>
+                                <p className="text-sm text-[#5A6A7E]">{editingEntry.name}</p>
+                            </div>
+                            <button
+                                onClick={() => setShowEditModal(false)}
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-4">
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                        Cena (PLN)
+                                    </label>
+                                    <input
+                                        type="number"
+                                        value={editForm.price}
+                                        onChange={(e) => {
+                                            const nextPrice = parseFloat(e.target.value) || 0;
+                                            setEditForm((prev) => ({
+                                                ...prev,
+                                                price: nextPrice,
+                                                price_text: syncPriceTextWithRates
+                                                    ? buildDisplayPriceText(
+                                                          nextPrice,
+                                                          exchangeRatesSnapshot
+                                                      )
+                                                    : prev.price_text,
+                                                pricing_config: syncBasePricingConfig(
+                                                    prev.pricing_config,
+                                                    nextPrice,
+                                                    syncPriceTextWithRates
+                                                        ? buildDisplayPriceText(
+                                                              nextPrice,
+                                                              exchangeRatesSnapshot
+                                                          )
+                                                        : prev.price_text
+                                                ),
+                                            }));
+                                        }}
+                                        min="0"
+                                        step="0.01"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                        Cena (tekst wyświetlany)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={editForm.price_text}
+                                        onChange={(e) => {
+                                            const nextValue = e.target.value;
+                                            setSyncPriceTextWithRates(
+                                                nextValue.trim().length === 0
+                                            );
+                                            setEditForm((prev) => ({
+                                                ...prev,
+                                                price_text: nextValue,
+                                                pricing_config: syncBasePricingConfig(
+                                                    prev.pricing_config,
+                                                    prev.price,
+                                                    nextValue
+                                                ),
+                                            }));
+                                        }}
+                                        placeholder="np. 39.000 zł + klej tkankowy"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    />
+                                </div>
+                            </div>
+
+                            <ProcedurePricingConfigEditor
+                                value={editForm.pricing_config}
+                                onChange={(pricing_config) =>
+                                    setEditForm((prev) => ({ ...prev, pricing_config }))
+                                }
+                            />
+
+                            <div className="flex justify-end gap-3 pt-4">
+                                <button
+                                    onClick={() => setShowEditModal(false)}
+                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
+                                >
+                                    Anuluj
+                                </button>
+                                <button
+                                    onClick={handleSavePrice}
+                                    disabled={saving}
+                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
+                                >
+                                    <Save size={18} /> {saving ? 'Zapisywanie...' : 'Zapisz'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Duplicate Modal */}
+            {showDuplicateModal && duplicateSource && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-md">
+                        <div className="p-6 border-b flex justify-between items-center">
+                            <h3 className="text-xl font-bold">Duplikuj zabieg</h3>
+                            <button
+                                onClick={() => setShowDuplicateModal(false)}
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-4">
+                            <p className="text-sm text-[#5A6A7E]">
+                                Źródło: <strong>{duplicateSource.name}</strong> (
+                                {formatCurrencyValue(duplicateSource.price, 'PLN')})
+                            </p>
+                            <div>
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                    Nazwa nowego zabiegu
+                                </label>
+                                <input
+                                    type="text"
+                                    value={duplicateForm.name}
+                                    onChange={(e) =>
+                                        setDuplicateForm((prev) => ({
+                                            ...prev,
+                                            name: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                    Mnożnik ceny
+                                </label>
+                                <input
+                                    type="number"
+                                    value={duplicateForm.price_multiplier}
+                                    onChange={(e) =>
+                                        setDuplicateForm((prev) => ({
+                                            ...prev,
+                                            price_multiplier: parseFloat(e.target.value) || 1,
+                                        }))
+                                    }
+                                    min="0.01"
+                                    step="0.01"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                />
+                                <p className="text-xs text-[#8FA0B4] mt-1">
+                                    Wynikowa cena:{' '}
+                                    {formatCurrencyValue(
+                                        Math.round(
+                                            duplicateSource.price *
+                                                duplicateForm.price_multiplier *
+                                                100
+                                        ) / 100,
+                                        'PLN'
+                                    )}
+                                </p>
+                            </div>
+                            <div className="flex justify-end gap-3 pt-2">
+                                <button
+                                    onClick={() => setShowDuplicateModal(false)}
+                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
+                                >
+                                    Anuluj
+                                </button>
+                                <button
+                                    onClick={handleSaveDuplicate}
+                                    disabled={saving || !duplicateForm.name.trim()}
+                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
+                                >
+                                    <Copy size={18} /> {saving ? 'Tworzenie...' : 'Duplikuj'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+// ─── Sub-components ─────────────
+
+function StatCard({
+    icon: Icon,
+    label,
+    value,
+    color,
+}: {
+    icon: React.ComponentType<{ size?: number }>;
+    label: string;
+    value: number;
+    color: 'blue' | 'green' | 'amber' | 'purple';
+}) {
+    const colorClasses = {
+        blue: 'bg-[#EAF1FB] text-[#1D5394]',
+        green: 'bg-[#EAF6EF] text-[#0F7A52]',
+        amber: 'bg-amber-50 text-amber-600',
+        purple: 'bg-purple-50 text-purple-600',
+    };
+
+    return (
+        <div className="bg-white border border-[#E8ECF0] rounded-xl p-5">
+            <div className="flex items-center gap-3">
+                <div
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center ${colorClasses[color]}`}
+                >
+                    <Icon size={20} />
+                </div>
+                <div>
+                    <p className="text-xs text-[#5A6A7E] uppercase tracking-wider">{label}</p>
+                    <p className="text-xl font-bold text-[#1A2332]">{value}</p>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function AuditBadge({ type }: { type: string }) {
+    const config: Record<string, { label: string; className: string }> = {
+        create: { label: 'Utworzenie', className: 'bg-green-100 text-green-700' },
+        update: { label: 'Aktualizacja', className: 'bg-blue-100 text-blue-700' },
+        bulk_update: { label: 'Zbiorcza', className: 'bg-purple-100 text-purple-700' },
+        archive: { label: 'Archiwizacja', className: 'bg-amber-100 text-amber-700' },
+        restore: { label: 'Przywrócenie', className: 'bg-teal-100 text-teal-700' },
+        duplicate: { label: 'Duplikacja', className: 'bg-indigo-100 text-indigo-700' },
+        doctor_override_create: {
+            label: 'Nadpisanie (nowe)',
+            className: 'bg-cyan-100 text-cyan-700',
+        },
+        doctor_override_update: {
+            label: 'Nadpisanie (zmiana)',
+            className: 'bg-cyan-100 text-cyan-700',
+        },
+        doctor_override_delete: {
+            label: 'Nadpisanie (usunięcie)',
+            className: 'bg-red-100 text-red-700',
+        },
+    };
+
+    const entry = config[type] || { label: type, className: 'bg-gray-100 text-gray-700' };
+
+    return (
+        <span className={`px-2 py-0.5 text-xs font-medium rounded-full ${entry.className}`}>
+            {entry.label}
+        </span>
+    );
+}

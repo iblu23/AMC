@@ -451,6 +451,83 @@ export interface ExchangeRateSettingsSnapshot {
     updatedAt: string | null;
 }
 
+// ─── Unified Price Management Types ─────────────
+
+export interface PriceManagerEntry {
+    id: number;
+    name: string;
+    slug: string;
+    category: string | null;
+    subcategory: string | null;
+    description: string | null;
+    price: number;
+    price_text: string | null;
+    pricing_config: ProcedurePricingConfig | null;
+    duration_minutes: number;
+    image_url: string | null;
+    is_active: boolean;
+    is_archived: boolean;
+    is_featured: boolean;
+    service_id: number | null;
+    service_name: string | null;
+    assigned_staff_count: number;
+    assigned_staff_ids: number[];
+    doctor_override_count: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface PriceManagerStatsData {
+    total_procedures: number;
+    active_procedures: number;
+    archived_procedures: number;
+    categories_count: number;
+    average_price: number;
+    min_price: number;
+    max_price: number;
+    doctor_overrides_count: number;
+    recent_changes_count: number;
+}
+
+export interface PriceCategoryInfo {
+    category: string;
+    count: number;
+    avgPrice: number;
+}
+
+export interface PriceAuditLogEntry {
+    id: number;
+    procedure_id: number | null;
+    procedure_name?: string;
+    staff_id: number | null;
+    staff_name?: string;
+    change_type: string;
+    old_price: number | null;
+    new_price: number | null;
+    old_price_text: string | null;
+    new_price_text: string | null;
+    metadata: Record<string, unknown> | null;
+    changed_by: number | null;
+    changed_by_name: string | null;
+    created_at: string;
+}
+
+export interface PriceExportData {
+    procedure_id: number;
+    procedure_name: string;
+    category: string;
+    subcategory: string;
+    price_pln: number;
+    price_eur: number | null;
+    price_usd: number | null;
+    price_text: string;
+    status: 'active' | 'inactive' | 'archived';
+    duration_minutes: number;
+    doctor_overrides: number;
+    last_changed: string;
+    last_changed_by: string;
+}
+
 export interface Patient {
     id: number;
     first_name: string;
@@ -2341,6 +2418,125 @@ class AdminApiService {
             method: 'PUT',
             body: JSON.stringify(data),
         });
+    }
+
+    // ─── Unified Price Management ─────────────
+
+    async getPriceEntries(filters?: {
+        search?: string;
+        category?: string;
+        status?: 'active' | 'inactive' | 'archived';
+        minPrice?: number;
+        maxPrice?: number;
+        sortBy?: 'name' | 'price' | 'category' | 'updated_at' | 'created_at';
+        sortOrder?: 'asc' | 'desc';
+        page?: number;
+        limit?: number;
+    }) {
+        const searchParams = new URLSearchParams();
+        if (filters) {
+            for (const [key, value] of Object.entries(filters)) {
+                if (value != null) searchParams.append(key, String(value));
+            }
+        }
+        const query = searchParams.toString();
+        return this.request<PriceManagerEntry[]>(`/price-management${query ? `?${query}` : ''}`);
+    }
+
+    async getPriceManagerStats() {
+        return this.request<PriceManagerStatsData>('/price-management?action=stats');
+    }
+
+    async getPriceCategories() {
+        return this.request<PriceCategoryInfo[]>('/price-management?action=categories');
+    }
+
+    async updatePriceEntry(
+        id: number,
+        data: {
+            price: number;
+            price_text?: string | null;
+            pricing_config?: unknown;
+            reason?: string;
+        }
+    ) {
+        return this.request<void>(`/price-management/${id}`, {
+            method: 'PATCH',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async bulkUpdatePriceEntries(data: {
+        updates: { id: number; price: number; price_text?: string | null }[];
+        reason?: string;
+    }) {
+        return this.request<{ updated: number }>('/price-management/bulk-update', {
+            method: 'PATCH',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async archivePriceEntries(data: {
+        ids: number[];
+        reason?: string;
+        action?: 'archive' | 'restore';
+    }) {
+        return this.request<{ archived?: number; restored?: number }>('/price-management/archive', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async duplicatePriceEntry(data: {
+        source_id: number;
+        name: string;
+        slug?: string;
+        price_multiplier?: number;
+    }) {
+        return this.request<{ id: number }>('/price-management/duplicate', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async getPriceAuditLog(filters?: {
+        procedure_id?: number;
+        staff_id?: number;
+        change_type?: string;
+        changed_by?: number;
+        from_date?: string;
+        to_date?: string;
+        page?: number;
+        limit?: number;
+    }) {
+        const searchParams = new URLSearchParams();
+        if (filters) {
+            for (const [key, value] of Object.entries(filters)) {
+                if (value != null) searchParams.append(key, String(value));
+            }
+        }
+        const query = searchParams.toString();
+        return this.request<PriceAuditLogEntry[]>(
+            `/price-management/audit${query ? `?${query}` : ''}`
+        );
+    }
+
+    async exportPriceData(params?: {
+        format?: 'csv' | 'json';
+        category?: string;
+        status?: string;
+        currency?: 'PLN' | 'EUR' | 'USD';
+    }) {
+        const searchParams = new URLSearchParams();
+        if (params) {
+            for (const [key, value] of Object.entries(params)) {
+                if (value != null) searchParams.append(key, String(value));
+            }
+        }
+        const query = searchParams.toString();
+        return this.request<PriceExportData[]>(
+            `/price-management/export${query ? `?${query}` : ''}`
+        );
     }
 
     async assignStaffToProcedure(procedureId: number, staffIds: number[]) {

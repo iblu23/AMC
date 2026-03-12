@@ -95,6 +95,17 @@ export const contactMessageStatusEnum = pgEnum('contact_message_status', [
     'read',
     'archived',
 ]);
+export const priceChangeTypeEnum = pgEnum('price_change_type', [
+    'create',
+    'update',
+    'bulk_update',
+    'archive',
+    'restore',
+    'duplicate',
+    'doctor_override_create',
+    'doctor_override_update',
+    'doctor_override_delete',
+]);
 
 // Staff Table
 export const staff = pgTable(
@@ -232,6 +243,7 @@ export const procedures = pgTable(
         imageAlt: text('image_alt'),
         seoScore: integer('seo_score').default(0),
         seoData: json('seo_data'),
+        isArchived: integer('is_archived').default(0).notNull(),
         createdAt: timestamp('created_at').defaultNow().notNull(),
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
@@ -240,6 +252,7 @@ export const procedures = pgTable(
         categoryIdx: index('procedures_category_idx').on(table.category),
         featuredIdx: index('procedures_featured_idx').on(table.isFeatured),
         activeIdx: index('procedures_active_idx').on(table.isActive),
+        archivedIdx: index('procedures_archived_idx').on(table.isArchived),
     })
 );
 
@@ -944,6 +957,38 @@ export const priceHistory = pgTable(
     },
     (table) => ({
         procedureIdx: index('price_history_procedure_idx').on(table.procedureId),
+    })
+);
+
+// Price Audit Log Table — comprehensive price change tracking
+export const priceAuditLog = pgTable(
+    'price_audit_log',
+    {
+        id: serial('id').primaryKey(),
+        procedureId: integer('procedure_id').references(() => procedures.id, {
+            onDelete: 'set null',
+        }),
+        staffId: integer('staff_id').references(() => staff.id, { onDelete: 'set null' }),
+        changeType: priceChangeTypeEnum('change_type').notNull(),
+        oldPrice: decimal('old_price', { precision: 10, scale: 2 }),
+        newPrice: decimal('new_price', { precision: 10, scale: 2 }),
+        oldPriceText: text('old_price_text'),
+        newPriceText: text('new_price_text'),
+        oldPricingConfig: json('old_pricing_config'),
+        newPricingConfig: json('new_pricing_config'),
+        metadata: json('metadata'),
+        changedBy: integer('changed_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        changedByName: text('changed_by_name'),
+        ipAddress: text('ip_address'),
+        userAgent: text('user_agent'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        procedureIdx: index('price_audit_log_procedure_idx').on(table.procedureId),
+        staffIdx: index('price_audit_log_staff_idx').on(table.staffId),
+        changedByIdx: index('price_audit_log_changed_by_idx').on(table.changedBy),
+        changeTypeIdx: index('price_audit_log_change_type_idx').on(table.changeType),
+        createdAtIdx: index('price_audit_log_created_at_idx').on(table.createdAt),
     })
 );
 
