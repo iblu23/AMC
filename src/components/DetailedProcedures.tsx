@@ -262,7 +262,9 @@ const DetailedProcedures = memo(
 
                 try {
                     const response = await adminApi.getProcedure(procedureSlug, currentLang);
-                    if (!response.data) return;
+                    if (!response.data) {
+                        throw new Error('Missing procedure payload');
+                    }
 
                     const fullProcedure = response.data;
                     setSelectedProcedure({
@@ -342,9 +344,17 @@ const DetailedProcedures = memo(
             }
 
             if (procedureSummary?.key) {
-                await openProcedureBySlug(procedureSummary.key, procedureSummary, {
-                    updateUrl: true,
+                setSelectedProcedure({
+                    slug: procedureSummary.key,
+                    title: procedureSummary.name || '',
+                    description: procedureSummary.description || '',
+                    image: procedureSummary.image,
                 });
+
+                const nextPath = `${buildProceduresBasePath(pathname, currentLang)}/${procedureSummary.key}`;
+                updateBrowserPath(nextPath);
+
+                await openProcedureBySlug(procedureSummary.key, procedureSummary);
             }
         };
 
