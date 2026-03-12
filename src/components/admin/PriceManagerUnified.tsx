@@ -497,10 +497,7 @@ export default function PriceManagerUnified() {
     );
 
     const bulkVirtualWindow = useMemo(() => {
-        const startIndex = Math.max(
-            0,
-            Math.floor(bulkScrollTop / BULK_ROW_HEIGHT) - BULK_OVERSCAN
-        );
+        const startIndex = Math.max(0, Math.floor(bulkScrollTop / BULK_ROW_HEIGHT) - BULK_OVERSCAN);
         const visibleCount = Math.ceil(BULK_CONTAINER_HEIGHT / BULK_ROW_HEIGHT) + BULK_OVERSCAN * 2;
         const endIndex = Math.min(bulkPrices.length, startIndex + visibleCount);
         return {
@@ -984,7 +981,8 @@ export default function PriceManagerUnified() {
                         <div className="bg-white border border-[#E8ECF0] rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                             <span className="text-sm text-[#5A6A7E]">
                                 Wyniki {(entriesPage - 1) * entriesLimit + 1}–
-                                {Math.min(entriesPage * entriesLimit, entriesTotal)} z {entriesTotal}
+                                {Math.min(entriesPage * entriesLimit, entriesTotal)} z{' '}
+                                {entriesTotal}
                             </span>
                             <div className="flex items-center gap-2">
                                 <button
@@ -1045,37 +1043,37 @@ export default function PriceManagerUnified() {
                             <div style={{ height: `${bulkVirtualWindow.topSpacerHeight}px` }} />
                             <div className="space-y-2">
                                 {bulkVirtualWindow.items.map((bp) => {
-                                const original = entries.find((e) => e.id === bp.id);
-                                const hasChanged = original && original.price !== bp.price;
-                                return (
-                                    <div
-                                        key={bp.id}
-                                        className={`flex items-center justify-between p-3 rounded-lg ${hasChanged ? 'bg-yellow-50 border border-yellow-200' : 'bg-[#F7F9FB]'}`}
-                                    >
-                                        <span className="font-medium text-sm">{bp.name}</span>
-                                        <div className="flex items-center gap-2">
-                                            {hasChanged && (
-                                                <span className="text-sm text-[#5A6A7E] line-through">
-                                                    {original?.price.toFixed(2)}
-                                                </span>
-                                            )}
-                                            <input
-                                                type="number"
-                                                value={bp.price}
-                                                onChange={(e) =>
-                                                    handleBulkPriceChange(
-                                                        bp.id,
-                                                        parseFloat(e.target.value) || 0
-                                                    )
-                                                }
-                                                min="0"
-                                                step="0.01"
-                                                className="w-32 px-3 py-1 border rounded-lg text-right focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
-                                            />
-                                            <span className="text-sm text-[#5A6A7E]">PLN</span>
+                                    const original = entries.find((e) => e.id === bp.id);
+                                    const hasChanged = original && original.price !== bp.price;
+                                    return (
+                                        <div
+                                            key={bp.id}
+                                            className={`flex items-center justify-between p-3 rounded-lg ${hasChanged ? 'bg-yellow-50 border border-yellow-200' : 'bg-[#F7F9FB]'}`}
+                                        >
+                                            <span className="font-medium text-sm">{bp.name}</span>
+                                            <div className="flex items-center gap-2">
+                                                {hasChanged && (
+                                                    <span className="text-sm text-[#5A6A7E] line-through">
+                                                        {original?.price.toFixed(2)}
+                                                    </span>
+                                                )}
+                                                <input
+                                                    type="number"
+                                                    value={bp.price}
+                                                    onChange={(e) =>
+                                                        handleBulkPriceChange(
+                                                            bp.id,
+                                                            parseFloat(e.target.value) || 0
+                                                        )
+                                                    }
+                                                    min="0"
+                                                    step="0.01"
+                                                    className="w-32 px-3 py-1 border rounded-lg text-right focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                                                />
+                                                <span className="text-sm text-[#5A6A7E]">PLN</span>
+                                            </div>
                                         </div>
-                                    </div>
-                                );
+                                    );
                                 })}
                             </div>
                             <div style={{ height: `${bulkVirtualWindow.bottomSpacerHeight}px` }} />

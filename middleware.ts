@@ -308,6 +308,15 @@ function getLegacyInternationalLandingPath(marketSlug: string | null): string | 
     return `/${landing.locale}${landing.pathname}`;
 }
 
+function isLocaleInternationalPath(pathname: string): boolean {
+    const segments = pathname.split('/').filter(Boolean);
+    return (
+        segments.length === 2 &&
+        routing.locales.includes(segments[0] as Locale) &&
+        segments[1] === 'international'
+    );
+}
+
 export default async function middleware(request: NextRequest): Promise<NextResponse> {
     const pathname = request.nextUrl.pathname;
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
@@ -487,6 +496,26 @@ export default async function middleware(request: NextRequest): Promise<NextResp
         const redirectUrl = request.nextUrl.clone();
         redirectUrl.pathname = legacyRedirectPath;
         const redirectResponse = NextResponse.redirect(redirectUrl, 308);
+        appendRequestOverrideHeaders(redirectResponse, requestId);
+        return finalizeResponse(redirectResponse, request, requestId, startedAt);
+    }
+
+    if (isLocaleInternationalPath(pathname)) {
+        const forceCountrySelection = request.nextUrl.searchParams.get('select') === '1';
+        const marketSlug = getMarketFromGeoCountry(geoCountry);
+        const legacyLandingPath = getLegacyInternationalLandingPath(marketSlug);
+
+        if (!forceCountrySelection && legacyLandingPath) {
+            const redirectUrl = request.nextUrl.clone();
+            redirectUrl.pathname = legacyLandingPath;
+            const redirectResponse = NextResponse.redirect(redirectUrl, 307);
+            appendRequestOverrideHeaders(redirectResponse, requestId);
+            return finalizeResponse(redirectResponse, request, requestId, startedAt);
+        }
+
+        const redirectToInternational = request.nextUrl.clone();
+        redirectToInternational.pathname = '/international';
+        const redirectResponse = NextResponse.redirect(redirectToInternational, 308);
         appendRequestOverrideHeaders(redirectResponse, requestId);
         return finalizeResponse(redirectResponse, request, requestId, startedAt);
     }
