@@ -10,7 +10,8 @@ import type {
 } from '@/domains/price-management/types';
 import type { PriceEntryFiltersInput, PriceAuditFiltersInput } from '@/domains/price-management';
 import { formatCurrencyValue } from '@/lib/currency';
-import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
+import { convertFromPln } from '@/server/services/exchangeRatesService';
+import { getFixedExchangeRatesSnapshot } from '@/lib/fixedExchangeRates';
 import { recordPriceAuditEntry } from '@/server/services/priceAuditService';
 import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
 
@@ -632,10 +633,10 @@ export async function exportPriceData(
         params
     );
 
-    let rates: Awaited<ReturnType<typeof getCurrentExchangeRates>> | null = null;
+    let rates: ReturnType<typeof getFixedExchangeRatesSnapshot> | null = null;
     if (currency !== 'PLN') {
         try {
-            rates = await getCurrentExchangeRates({ allowExternalRefresh: true });
+            rates = getFixedExchangeRatesSnapshot();
         } catch {
             rates = null;
         }

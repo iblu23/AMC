@@ -14,6 +14,7 @@ import ProcedurePricingConfigEditor, {
     syncBasePricingConfig,
 } from './ProcedurePricingConfigEditor';
 import { buildDisplayPriceText } from './pricingDisplay';
+import { getFixedExchangeRatesSnapshot } from '@/lib/fixedExchangeRates';
 import {
     ArrowLeft,
     Plus,
@@ -125,15 +126,14 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             setLoading(true);
 
             // Load services (Cennik) and staff in parallel
-            const [servicesRes, staffRes, ratesRes] = await Promise.all([
+            const [servicesRes, staffRes] = await Promise.all([
                 adminApi.getServices(undefined, false),
                 adminApi.getStaff(false),
-                adminApi.getExchangeRates(),
             ]);
 
             setServices(servicesRes.data || []);
             setStaff(staffRes.data || []);
-            setExchangeRatesSnapshot(ratesRes.data || null);
+            setExchangeRatesSnapshot(getFixedExchangeRatesSnapshot());
 
             if (procedureId) {
                 // Load existing procedure

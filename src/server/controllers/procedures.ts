@@ -38,7 +38,8 @@ import {
 } from '@/server/validators/procedures';
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 import { formatCurrencyValue, normalizeDisplayCurrency } from '@/lib/currency';
-import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
+import { convertFromPln } from '@/server/services/exchangeRatesService';
+import { getFixedExchangeRatesSnapshot } from '@/lib/fixedExchangeRates';
 import {
     calculateProcedurePricing,
     getLocalizedPricingText,
@@ -176,7 +177,7 @@ async function getRequestedExchangeRates(currency: 'PLN' | 'EUR' | 'USD') {
     }
 
     try {
-        return await getCurrentExchangeRates({ allowExternalRefresh: true });
+        return getFixedExchangeRatesSnapshot();
     } catch {
         return null;
     }
@@ -185,7 +186,7 @@ async function getRequestedExchangeRates(currency: 'PLN' | 'EUR' | 'USD') {
 function convertPriceValue(
     amountPln: number,
     currency: 'PLN' | 'EUR' | 'USD',
-    rates: Awaited<ReturnType<typeof getCurrentExchangeRates>> | null
+    rates: ReturnType<typeof getFixedExchangeRatesSnapshot> | null
 ) {
     if (currency === 'PLN' || !rates) {
         return amountPln;

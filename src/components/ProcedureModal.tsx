@@ -391,7 +391,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                     }
                     onClick={(e) => e.stopPropagation()}
                     transition={springTransition}
-                    className="relative w-full max-w-6xl max-h-[96vh] overflow-hidden rounded-[2rem] sm:rounded-[2.65rem] border border-[#e2e2e2] dark:border-[#956f47]/45 bg-white dark:bg-[#1b1412] shadow-[0_30px_80px_rgba(15,23,42,0.18)] dark:shadow-[0_36px_86px_rgba(0,0,0,0.65)]"
+                    className="relative w-full max-w-7xl max-h-[97vh] overflow-hidden rounded-[2rem] sm:rounded-[2.65rem] border border-[#e2e2e2] dark:border-[#956f47]/45 bg-white dark:bg-[#1b1412] shadow-[0_30px_80px_rgba(15,23,42,0.18)] dark:shadow-[0_36px_86px_rgba(0,0,0,0.65)]"
                 >
                     <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(0,0,0,0.03),transparent_45%),radial-gradient(circle_at_85%_15%,rgba(212,163,115,0.18),transparent_38%),radial-gradient(circle_at_30%_100%,rgba(209,180,140,0.1),transparent_52%)] dark:bg-[radial-gradient(circle_at_top_left,rgba(255,240,220,0.05),transparent_45%),radial-gradient(circle_at_85%_15%,rgba(196,145,91,0.14),transparent_35%),radial-gradient(circle_at_30%_100%,rgba(150,96,58,0.1),transparent_52%)]" />
                     <div className="pointer-events-none absolute inset-[1px] rounded-[2rem] sm:rounded-[2.6rem] border border-white/60 dark:border-white/10" />
@@ -405,7 +405,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                         <X size={24} aria-hidden="true" />
                     </button>
 
-                    <div className="relative z-10 max-h-[96vh] overflow-y-auto p-5 sm:p-8 md:p-10 lg:p-12">
+                    <div className="relative z-10 max-h-[97vh] overflow-y-auto p-5 sm:p-8 md:p-10 lg:p-12 xl:px-14">
                         <header className="mb-8 sm:mb-10">
                             {selectedItem.subcategory && (
                                 <span className="mb-2 block text-[0.65rem] sm:text-xs font-semibold uppercase tracking-[0.26em] text-[#8b6948] dark:text-[#d1b182]">
@@ -468,14 +468,14 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                             </div>
                         )}
 
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                        <div className="grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-12">
                             <div className="lg:col-span-2 space-y-10 min-w-0">
                                 <section className="rounded-[1.7rem] border border-[#e5e5e5] dark:border-[#89633d]/45 bg-white dark:bg-[#2d221d] px-5 py-6 sm:px-7 sm:py-8">
                                     <div className="mb-4 flex items-center gap-2 text-black dark:text-[#dcbe95] font-semibold text-lg">
                                         <Info size={22} />
                                         <h3>{t('procedureModal.aboutTitle')}</h3>
                                     </div>
-                                    <div className="max-w-none space-y-4 text-black dark:text-[#e0c8aa]">
+                                    <div className="max-w-[78ch] space-y-4 text-black dark:text-[#e0c8aa]">
                                         <p className="text-base sm:text-lg font-normal leading-relaxed">
                                             {selectedItem.description}
                                         </p>
@@ -554,9 +554,9 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                 )}
                             </div>
 
-                            <div className="space-y-8">
+                            <div className="flex flex-col gap-8">
                                 {pricingData && (
-                                    <div className="rounded-[1.35rem] p-5 sm:p-6 border bg-white shadow-[0_12px_26px_rgba(15,23,42,0.08)] dark:shadow-[0_10px_24px_rgba(0,0,0,0.35)] border-[#d7c2a1]/55 dark:border-[#8f6942]/45">
+                                    <div className="order-3 rounded-[1.35rem] p-5 sm:p-6 border bg-white shadow-[0_12px_26px_rgba(15,23,42,0.08)] dark:shadow-[0_10px_24px_rgba(0,0,0,0.35)] border-[#d7c2a1]/55 dark:border-[#8f6942]/45">
                                         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                             <div>
                                                 <h3 className="text-base font-semibold text-black dark:text-[#ddb98e]">
@@ -880,7 +880,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                     return (
                                         <div
                                             key={block.key}
-                                            className={`rounded-[1.35rem] p-5 sm:p-6 border bg-white shadow-[0_12px_26px_rgba(15,23,42,0.08)] dark:shadow-[0_10px_24px_rgba(0,0,0,0.35)] ${block.styles}`}
+                                            className={`order-1 rounded-[1.35rem] p-5 sm:p-6 border bg-white shadow-[0_12px_26px_rgba(15,23,42,0.08)] dark:shadow-[0_10px_24px_rgba(0,0,0,0.35)] ${block.styles}`}
                                         >
                                             <div className="mb-3 flex items-center gap-2 text-black dark:text-[#ddb98e] font-semibold">
                                                 <Icon size={20} />
@@ -897,7 +897,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
 
                                 {selectedItem.assignedStaff &&
                                     selectedItem.assignedStaff.length > 0 && (
-                                        <div className="rounded-[1.5rem] p-6 border border-[#e5e5e5] dark:border-[#876039]/45 bg-white dark:from-[#30231d]/80 dark:via-[#2a1f1a]/70 dark:to-[#221915]/80 shadow-[0_12px_28px_rgba(15,23,42,0.08)] dark:shadow-[0_12px_26px_rgba(0,0,0,0.35)]">
+                                        <div className="order-2 rounded-[1.5rem] p-6 border border-[#e5e5e5] dark:border-[#876039]/45 bg-white dark:from-[#30231d]/80 dark:via-[#2a1f1a]/70 dark:to-[#221915]/80 shadow-[0_12px_28px_rgba(15,23,42,0.08)] dark:shadow-[0_12px_26px_rgba(0,0,0,0.35)]">
                                             <div className="mb-4 flex items-center gap-2 text-black dark:text-[#ddb98e] font-semibold">
                                                 <Users size={22} />
                                                 <h3>{t('procedureModal.specialistsTitle')}</h3>

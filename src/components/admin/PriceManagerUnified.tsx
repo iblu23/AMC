@@ -8,10 +8,10 @@ import {
     type PriceCategoryInfo,
     type PriceAuditLogEntry,
     type ExchangeRatesSnapshot,
-    type ExchangeRateSettingsSnapshot,
     type Procedure,
 } from '../../services/adminApi';
 import { formatCurrencyValue } from '../../lib/currency';
+import { getFixedExchangeRatesSnapshot } from '@/lib/fixedExchangeRates';
 import DoctorPriceOverridesManager from './DoctorPriceOverridesManager';
 import ProcedurePricingConfigEditor, {
     createDefaultPricingConfig,
@@ -131,23 +131,20 @@ export default function PriceManagerUnified() {
     const loadData = useCallback(async () => {
         setLoading(true);
         try {
-            const [entriesRes, statsRes, categoriesRes, ratesRes, rateSettingsRes, proceduresRes] =
-                await Promise.all([
-                    adminApi.getPriceEntries({
-                        search: deferredSearch || undefined,
-                        category: categoryFilter || undefined,
-                        status: statusFilter || undefined,
-                        sortBy,
-                        sortOrder,
-                        page: entriesPage,
-                        limit: entriesLimit,
-                    }),
-                    adminApi.getPriceManagerStats(),
-                    adminApi.getPriceCategories(),
-                    adminApi.getExchangeRates(),
-                    adminApi.getExchangeRateSettings(),
-                    adminApi.getProcedures(),
-                ]);
+            const [entriesRes, statsRes, categoriesRes, proceduresRes] = await Promise.all([
+                adminApi.getPriceEntries({
+                    search: deferredSearch || undefined,
+                    category: categoryFilter || undefined,
+                    status: statusFilter || undefined,
+                    sortBy,
+                    sortOrder,
+                    page: entriesPage,
+                    limit: entriesLimit,
+                }),
+                adminApi.getPriceManagerStats(),
+                adminApi.getPriceCategories(),
+                adminApi.getProcedures(),
+            ]);
 
             setEntries(entriesRes.data || []);
             setEntriesTotal(entriesRes.pagination?.total ?? entriesRes.data?.length ?? 0);
@@ -158,29 +155,21 @@ export default function PriceManagerUnified() {
             setStats(statsRes.data || null);
             setCategories(categoriesRes.data || []);
 
-            const ratesData = ratesRes.data as ExchangeRatesSnapshot | undefined;
-            if (ratesData) {
-                setExchangeRatesSnapshot(ratesData);
-                setRateForm({
-                    eur: ratesData.rates.EUR != null ? String(ratesData.rates.EUR) : '',
-                    usd: ratesData.rates.USD != null ? String(ratesData.rates.USD) : '',
-                });
-                setRatesMeta({
-                    source: ratesData.source,
-                    fetchedAt: ratesData.fetchedAt,
-                    stale: ratesData.stale,
-                });
-            }
-
-            const rateSettingsData = rateSettingsRes.data as
-                | ExchangeRateSettingsSnapshot
-                | undefined;
-            if (rateSettingsData) {
-                setRateSettingsForm({
-                    eurMarginBps: String(rateSettingsData.settings.EUR.marginBps),
-                    usdMarginBps: String(rateSettingsData.settings.USD.marginBps),
-                });
-            }
+            const ratesData = getFixedExchangeRatesSnapshot();
+            setExchangeRatesSnapshot(ratesData);
+            setRateForm({
+                eur: String(ratesData.rates.EUR),
+                usd: String(ratesData.rates.USD),
+            });
+            setRatesMeta({
+                source: ratesData.source,
+                fetchedAt: ratesData.fetchedAt,
+                stale: ratesData.stale,
+            });
+            setRateSettingsForm({
+                eurMarginBps: String(ratesData.settings.EUR.marginBps),
+                usdMarginBps: String(ratesData.settings.USD.marginBps),
+            });
         } catch (error) {
             console.error('Failed to load price data:', error);
         } finally {
@@ -401,60 +390,35 @@ export default function PriceManagerUnified() {
     // ─── Exchange Rates ─────────────
 
     const handleSaveExchangeRates = async () => {
-        const eur = Number.parseFloat(rateForm.eur);
-        const usd = Number.parseFloat(rateForm.usd);
-        if (!Number.isFinite(eur) || eur <= 0 || !Number.isFinite(usd) || usd <= 0) {
-            alert('Podaj poprawne dodatnie kursy EUR i USD');
-            return;
-        }
         setSavingRates(true);
         try {
-            const response = await adminApi.updateExchangeRates({
-                eur,
-                usd,
-                source: 'admin-manual',
+            const ratesData = getFixedExchangeRatesSnapshot();
+            setExchangeRatesSnapshot(ratesData);
+            setRateForm({
+                eur: String(ratesData.rates.EUR),
+                usd: String(ratesData.rates.USD),
             });
-            if (response.data) {
-                setExchangeRatesSnapshot(response.data);
-                setRatesMeta({
-                    source: response.data.source,
-                    fetchedAt: response.data.fetchedAt,
-                    stale: response.data.stale,
-                });
-            }
-        } catch {
-            alert('Nie udało się zapisać kursów walut');
+            setRatesMeta({
+                source: ratesData.source,
+                fetchedAt: ratesData.fetchedAt,
+                stale: ratesData.stale,
+            });
+            alert('Kursy walut są ustawione na stałe (hardcoded) i nie są pobierane live.');
         } finally {
             setSavingRates(false);
         }
     };
 
     const handleSaveRateSettings = async () => {
-        const eurMarginBps = Number.parseInt(rateSettingsForm.eurMarginBps, 10);
-        const usdMarginBps = Number.parseInt(rateSettingsForm.usdMarginBps, 10);
-        if (
-            !Number.isInteger(eurMarginBps) ||
-            eurMarginBps < 0 ||
-            eurMarginBps > 5000 ||
-            !Number.isInteger(usdMarginBps) ||
-            usdMarginBps < 0 ||
-            usdMarginBps > 5000
-        ) {
-            alert('Podaj poprawną marżę w punktach bazowych (0-5000)');
-            return;
-        }
         setSavingRateSettings(true);
         try {
-            await adminApi.updateExchangeRateSettings({
-                eur: { marginBps: eurMarginBps, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
-                usd: { marginBps: usdMarginBps, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
-                source: 'admin-manual',
-                reason: 'price-manager-update',
+            const ratesData = getFixedExchangeRatesSnapshot();
+            setExchangeRatesSnapshot(ratesData);
+            setRateSettingsForm({
+                eurMarginBps: String(ratesData.settings.EUR.marginBps),
+                usdMarginBps: String(ratesData.settings.USD.marginBps),
             });
-            const ratesResponse = await adminApi.getExchangeRates();
-            if (ratesResponse.data) setExchangeRatesSnapshot(ratesResponse.data);
-        } catch {
-            alert('Nie udało się zapisać ustawień marży kursowej');
+            alert('Marże kursowe są ustawione na stałe (hardcoded) i nie są pobierane live.');
         } finally {
             setSavingRateSettings(false);
         }

@@ -9,6 +9,7 @@ import {
     listExchangeRatesWithSettings,
     type ExchangeRateRoundingMode,
 } from '@/server/repositories/exchangeRateSettings.repository';
+import { getFixedExchangeRatesSnapshot } from '@/lib/fixedExchangeRates';
 
 const MEMORY_TTL_MS = 5 * 60 * 1000;
 const STALE_AFTER_MS = 12 * 60 * 60 * 1000;
@@ -32,7 +33,7 @@ export interface ExchangeRatesSnapshot {
     stale: boolean;
 }
 
-let ratesCache: { expiresAt: number; snapshot: ExchangeRatesSnapshot } | null = null;
+let _ratesCache: { expiresAt: number; snapshot: ExchangeRatesSnapshot } | null = null;
 let refreshInFlight: Promise<void> | null = null;
 let lastExternalRefreshAttemptAt = 0;
 
@@ -166,18 +167,18 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
     };
 }
 
-function setCache(snapshot: ExchangeRatesSnapshot) {
-    ratesCache = {
+function _setCache(snapshot: ExchangeRatesSnapshot) {
+    _ratesCache = {
         expiresAt: Date.now() + MEMORY_TTL_MS,
         snapshot,
     };
 }
 
 function clearCache() {
-    ratesCache = null;
+    _ratesCache = null;
 }
 
-async function fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
+async function _fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
     const rows = await listExchangeRatesWithSettings('PLN');
 
     if (rows.length === 0) {
@@ -276,33 +277,8 @@ export async function getCurrentExchangeRates(options?: {
     forceExternalRefresh?: boolean;
     allowExternalRefresh?: boolean;
 }): Promise<ExchangeRatesSnapshot> {
-    const now = Date.now();
-
-    if (!options?.forceExternalRefresh && ratesCache && ratesCache.expiresAt > now) {
-        return ratesCache.snapshot;
-    }
-
-    if (options?.forceExternalRefresh) {
-        try {
-            await refreshExchangeRatesFromExternal();
-        } catch (error) {
-            void error;
-        }
-    }
-
-    let snapshot = await fetchRatesFromDb();
-
-    if ((options?.allowExternalRefresh ?? true) && snapshot.stale) {
-        try {
-            await refreshExchangeRatesFromExternal();
-            snapshot = await fetchRatesFromDb();
-        } catch (error) {
-            void error;
-        }
-    }
-
-    setCache(snapshot);
-    return snapshot;
+    void options;
+    return getFixedExchangeRatesSnapshot();
 }
 
 export async function updateExchangeRatesManually(input: {

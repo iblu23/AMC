@@ -41,6 +41,7 @@ import ProcedurePricingConfigEditor, {
 } from '../../components/admin/ProcedurePricingConfigEditor';
 import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
 import { buildDisplayPriceText } from '../../components/admin/pricingDisplay';
+import { getFixedExchangeRatesSnapshot } from '@/lib/fixedExchangeRates';
 
 const ensureArray = (val: unknown): number[] => {
     const normalize = (input: unknown[]): number[] =>
@@ -187,12 +188,7 @@ export default function ProceduresManager() {
             setStaff(staffRes.data || []);
             setCategories(categoriesRes.data || []);
 
-            try {
-                const exchangeRatesRes = await adminApi.getExchangeRates();
-                setExchangeRatesSnapshot(exchangeRatesRes.data || null);
-            } catch {
-                setExchangeRatesSnapshot(null);
-            }
+            setExchangeRatesSnapshot(getFixedExchangeRatesSnapshot());
 
             // Load managed categories (optional - don't block if table doesn't exist)
             try {
