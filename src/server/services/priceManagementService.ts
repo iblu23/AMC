@@ -21,6 +21,19 @@ import {
     mirrorPriceCatalogEntryToLegacyProcedure,
 } from '@/server/repositories/priceCatalog.repository';
 
+function isUndefinedTableError(error: unknown, tableName: string): boolean {
+    if (!error || typeof error !== 'object') {
+        return false;
+    }
+
+    const candidate = error as { code?: unknown; message?: unknown };
+    return (
+        candidate.code === '42P01' &&
+        typeof candidate.message === 'string' &&
+        candidate.message.includes(`"${tableName}"`)
+    );
+}
+
 // ─── Price Entries (Procedures with pricing) ─────────────
 
 export async function listPriceEntries(
@@ -179,9 +192,17 @@ export async function getPriceManagerStats(): Promise<PriceManagerStats> {
         'SELECT COUNT(*) as count FROM price_catalog_doctor_overrides'
     );
 
-    const recentResult = await query(
-        "SELECT COUNT(*) as count FROM price_audit_log WHERE created_at > NOW() - INTERVAL '30 days'"
-    );
+    let recentChangesCount = 0;
+    try {
+        const recentResult = await query(
+            "SELECT COUNT(*) as count FROM price_audit_log WHERE created_at > NOW() - INTERVAL '30 days'"
+        );
+        recentChangesCount = Number(recentResult.rows[0]?.count) || 0;
+    } catch (error) {
+        if (!isUndefinedTableError(error, 'price_audit_log')) {
+            throw error;
+        }
+    }
 
     const row = result.rows[0] ?? {};
     return {
@@ -193,7 +214,7 @@ export async function getPriceManagerStats(): Promise<PriceManagerStats> {
         min_price: Number(row.min_price) || 0,
         max_price: Number(row.max_price) || 0,
         doctor_overrides_count: Number(overridesResult.rows[0]?.count) || 0,
-        recent_changes_count: Number(recentResult.rows[0]?.count) || 0,
+        recent_changes_count: recentChangesCount,
     };
 }
 
