@@ -940,16 +940,19 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
 
     const handleDeleteSelected = async () => {
         if (selectedIds.size === 0) return;
-        if (!confirm(`Czy na pewno chcesz trwale usunąć ${selectedIds.size} pozycji?`)) return;
+        if (!confirm(`Czy na pewno chcesz przenieść ${selectedIds.size} pozycji do archiwum?`))
+            return;
 
         setDeletingSelected(true);
         try {
-            await adminApi.bulkDeleteProcedures([...selectedIds]);
+            await adminApi.archivePriceEntries({ ids: [...selectedIds] });
             setSelectedIds(new Set());
             await loadData();
         } catch (error) {
             const message =
-                error instanceof Error ? error.message : 'Nie udało się usunąć wybranych pozycji';
+                error instanceof Error
+                    ? error.message
+                    : 'Nie udało się przenieść wybranych pozycji do archiwum';
             alert(message);
         } finally {
             setDeletingSelected(false);
@@ -995,14 +998,17 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
     };
 
     const handleDeleteEntry = async (entry: PriceManagerEntry) => {
-        if (!confirm(`Czy na pewno chcesz usunąć pozycję "${entry.name}"?`)) return;
+        if (!confirm(`Czy na pewno chcesz przenieść pozycję "${entry.name}" do archiwum?`)) return;
 
         setPendingRowAction({ id: entry.id, type: 'delete' });
         try {
-            await adminApi.deleteProcedure(entry.id);
+            await adminApi.archivePriceEntries({ ids: [entry.id] });
             await loadData();
         } catch (error) {
-            const message = error instanceof Error ? error.message : 'Nie udało się usunąć pozycji';
+            const message =
+                error instanceof Error
+                    ? error.message
+                    : 'Nie udało się przenieść pozycji do archiwum';
             alert(message);
         } finally {
             setPendingRowAction(null);
@@ -2105,10 +2111,11 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                             <button
                                 onClick={handleDeleteSelected}
                                 disabled={deletingSelected}
-                                aria-label="Usuń zaznaczone"
+                                aria-label="Przenieś zaznaczone do archiwum"
                                 className="flex items-center gap-1 px-3 py-1.5 bg-red-100 text-red-700 rounded-lg text-sm hover:bg-red-200 transition-colors disabled:opacity-60"
                             >
-                                <Trash2 size={14} /> {deletingSelected ? 'Usuwanie...' : 'Usuń'}
+                                <Trash2 size={14} />{' '}
+                                {deletingSelected ? 'Archiwizowanie...' : 'Do archiwum'}
                             </button>
                             <button
                                 onClick={() => setSelectedIds(new Set())}
@@ -2364,7 +2371,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                                                     entry.id
                                                                 }
                                                                 className="p-2 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-50"
-                                                                title="Usuń"
+                                                                title="Przenieś do archiwum"
                                                             >
                                                                 <Trash2 size={16} />
                                                             </button>

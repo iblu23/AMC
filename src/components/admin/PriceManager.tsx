@@ -271,14 +271,14 @@ export default function PriceManager() {
     };
 
     const handleDelete = async (id: number) => {
-        if (!confirm('Czy na pewno chcesz usunąć ten zabieg?')) return;
+        if (!confirm('Czy na pewno chcesz przenieść ten zabieg do archiwum?')) return;
 
         try {
-            await adminApi.deleteProcedure(id);
+            await adminApi.archivePriceEntries({ ids: [id] });
             loadData();
         } catch (error) {
             console.error('Failed to delete procedure:', error);
-            alert('Nie udało się usunąć');
+            alert('Nie udało się przenieść do archiwum');
         }
     };
 
