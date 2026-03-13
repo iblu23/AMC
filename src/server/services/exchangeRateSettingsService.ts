@@ -36,10 +36,10 @@ const DEFAULT_SETTING: ExchangeRateDisplaySetting = {
     isActive: true,
 };
 
-function isPgUndefinedTableError(error: unknown): boolean {
+function isPgSchemaCompatibilityError(error: unknown): boolean {
     if (!error || typeof error !== 'object') return false;
     const code = 'code' in error ? String((error as { code?: unknown }).code ?? '') : '';
-    return code === '42P01';
+    return code === '42P01' || code === '42703';
 }
 
 function toSetting(row: ExchangeRateSettingRow | undefined): ExchangeRateDisplaySetting {
@@ -59,7 +59,7 @@ export async function getExchangeRateSettings(): Promise<ExchangeRateSettingsSna
     try {
         rows = await listExchangeRateSettings('PLN');
     } catch (error) {
-        if (!isPgUndefinedTableError(error)) {
+        if (!isPgSchemaCompatibilityError(error)) {
             throw error;
         }
 

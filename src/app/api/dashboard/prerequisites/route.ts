@@ -41,7 +41,7 @@ export const GET = withErrorHandling(
                         checkedAt: new Date().toISOString(),
                     },
                 },
-                { status: 503 }
+                { status: 200 }
             );
         }
 
@@ -117,7 +117,7 @@ export const GET = withErrorHandling(
                 },
                 error: ready ? undefined : 'Missing prerequisites',
             },
-            { status: ready ? 200 : 503 }
+            { status: 200 }
         );
     },
     { route: '/api/dashboard/prerequisites' }

@@ -1,6 +1,28 @@
 import { query } from '@/db/drizzle';
 
 let storageReadyPromise: Promise<void> | null = null;
+let proceduresArchivedColumnPromise: Promise<boolean> | null = null;
+
+async function hasProceduresArchivedColumn(): Promise<boolean> {
+    if (!proceduresArchivedColumnPromise) {
+        proceduresArchivedColumnPromise = query<{ exists: boolean }>(
+            `SELECT EXISTS (
+                SELECT 1
+                FROM information_schema.columns
+                WHERE table_schema = 'public'
+                  AND table_name = 'procedures'
+                  AND column_name = 'is_archived'
+            ) as exists`
+        )
+            .then((result) => Boolean(result.rows[0]?.exists))
+            .catch((error) => {
+                proceduresArchivedColumnPromise = null;
+                throw error;
+            });
+    }
+
+    return proceduresArchivedColumnPromise;
+}
 
 export async function ensurePriceCatalogStorage() {
     if (!storageReadyPromise) {
@@ -81,6 +103,12 @@ export async function ensurePriceCatalogStorage() {
 export async function syncPriceCatalogEntriesFromProcedures() {
     await ensurePriceCatalogStorage();
 
+    const hasArchivedColumn = await hasProceduresArchivedColumn();
+    const archivedExpression = hasArchivedColumn ? 'COALESCE(p.is_archived, 0)' : '0';
+    const archivedDiffCondition = hasArchivedColumn
+        ? 'OR pce.is_archived IS DISTINCT FROM COALESCE(p.is_archived, 0)'
+        : '';
+
     await query(`
         INSERT INTO price_catalog_entries (
             procedure_id,
@@ -100,7 +128,7 @@ export async function syncPriceCatalogEntriesFromProcedures() {
             p.price_text,
             p.pricing_config,
             p.is_active,
-            COALESCE(p.is_archived, 0),
+            ${archivedExpression},
             0,
             COALESCE(p.order_index, 0),
             CURRENT_TIMESTAMP,
@@ -119,7 +147,7 @@ export async function syncPriceCatalogEntriesFromProcedures() {
                 WHEN COALESCE(pce.is_price_list_only, 0) = 1 THEN pce.is_active
                 ELSE p.is_active
             END,
-            is_archived = COALESCE(p.is_archived, 0),
+            is_archived = ${archivedExpression},
             display_order = COALESCE(p.order_index, 0),
             updated_at = CURRENT_TIMESTAMP
         FROM procedures p
@@ -132,7 +160,7 @@ export async function syncPriceCatalogEntriesFromProcedures() {
                   COALESCE(pce.is_price_list_only, 0) <> 1
                   AND pce.is_active IS DISTINCT FROM p.is_active
               )
-              OR pce.is_archived IS DISTINCT FROM COALESCE(p.is_archived, 0)
+              ${archivedDiffCondition}
               OR pce.display_order IS DISTINCT FROM COALESCE(p.order_index, 0)
           )
     `);

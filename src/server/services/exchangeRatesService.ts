@@ -36,10 +36,10 @@ let ratesCache: { expiresAt: number; snapshot: ExchangeRatesSnapshot } | null = 
 let refreshInFlight: Promise<void> | null = null;
 let lastExternalRefreshAttemptAt = 0;
 
-function isPgUndefinedTableError(error: unknown): boolean {
+function isPgSchemaCompatibilityError(error: unknown): boolean {
     if (!error || typeof error !== 'object') return false;
     const code = 'code' in error ? String((error as { code?: unknown }).code ?? '') : '';
-    return code === '42P01';
+    return code === '42P01' || code === '42703';
 }
 
 function roundToSix(value: number): number {
@@ -189,7 +189,7 @@ async function fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
     try {
         rows = await listExchangeRatesWithSettings('PLN');
     } catch (error) {
-        if (!isPgUndefinedTableError(error)) {
+        if (!isPgSchemaCompatibilityError(error)) {
             throw error;
         }
 
@@ -209,7 +209,7 @@ async function fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
         try {
             fallbackRows = await listExchangeRates('PLN');
         } catch (error) {
-            if (!isPgUndefinedTableError(error)) {
+            if (!isPgSchemaCompatibilityError(error)) {
                 throw error;
             }
 
