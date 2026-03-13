@@ -949,10 +949,23 @@ export async function deleteProcedure(id: number) {
     // First, clean up slug redirects that point to this procedure
     await deleteProcedureSlugRedirects(id);
 
+    await ensurePriceCatalogReady();
+
+    // Keep dedicated price catalog state aligned with procedure lifecycle.
+    await query(
+        `UPDATE price_catalog_entries
+         SET is_active = 0,
+             is_archived = 1,
+             updated_at = NOW()
+         WHERE procedure_id = $1`,
+        [id]
+    );
+
     // Then deactivate the procedure
     await query(
         `UPDATE procedures
          SET is_active = 0,
+             is_archived = 1,
              is_featured = 0,
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $1`,
@@ -966,10 +979,23 @@ export async function bulkDeleteProcedures(ids: number[]) {
     // Clean up slug redirects for all procedures being deleted
     await query('DELETE FROM procedure_slug_redirects WHERE procedure_id = ANY($1::int[])', [ids]);
 
+    await ensurePriceCatalogReady();
+
+    // Keep dedicated price catalog state aligned with procedure lifecycle.
+    await query(
+        `UPDATE price_catalog_entries
+         SET is_active = 0,
+             is_archived = 1,
+             updated_at = NOW()
+         WHERE procedure_id = ANY($1::int[])`,
+        [ids]
+    );
+
     // Then deactivate all procedures
     await query(
         `UPDATE procedures
          SET is_active = 0,
+             is_archived = 1,
              is_featured = 0,
              updated_at = CURRENT_TIMESTAMP
          WHERE id = ANY($1::int[])`,
