@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback as _useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { usePriceList } from '../hooks/useApi';
-import { apiService, type PricingDoctor } from '@/services/api';
+import { apiService, type PricingDoctor, type PriceItem } from '@/services/api';
 import SectionIntroBackground from './SectionIntroBackground';
+import PriceDetailModal from './PriceDetailModal';
 import {
     detectPreferredCurrencyFromBrowser,
     formatCurrencyValue,
@@ -17,7 +18,7 @@ import {
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 
 const Pricing = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
     const [availableDoctors, setAvailableDoctors] = useState<PricingDoctor[]>([]);
     const [selectedDoctorId, setSelectedDoctorId] = useState<number | undefined>(undefined);
@@ -95,6 +96,23 @@ const Pricing = () => {
     );
 
     const visibleCategoryCount = prices?.length ?? 0;
+
+    const [selectedProcedureId, setSelectedProcedureId] = useState<number | null>(null);
+    const [selectedProcedureName, setSelectedProcedureName] = useState('');
+    const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+
+    const handleItemClick = (item: PriceItem) => {
+        setSelectedProcedureId(item.id);
+        setSelectedProcedureName(item.name);
+        setIsDetailModalOpen(true);
+    };
+
+    const handleCloseDetailModal = () => {
+        setIsDetailModalOpen(false);
+        setSelectedProcedureId(null);
+    };
+
+    const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
     const handleCurrencyChange = async (currency: DisplayCurrency) => {
         setSelectedCurrency(currency);
@@ -500,7 +518,7 @@ const Pricing = () => {
                                             <div className="grid gap-4 lg:gap-5">
                                                 {cat.items.map((item, i) => (
                                                     <motion.div
-                                                        key={i}
+                                                        key={item.id ?? i}
                                                         initial={{ opacity: 0, x: 20 }}
                                                         whileInView={{ opacity: 1, x: 0 }}
                                                         viewport={{ once: true }}
@@ -510,8 +528,13 @@ const Pricing = () => {
                                                         }}
                                                         className="group/item relative"
                                                     >
-                                                        {/* Item Row with Hover Effects */}
-                                                        <div className="relative flex items-center justify-between py-4 px-6 rounded-xl transition-all duration-300 hover:bg-white/5 hover:backdrop-blur-xl">
+                                                        {/* Item Row — clickable for detail modal */}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleItemClick(item)}
+                                                            className="relative w-full flex items-center justify-between py-4 px-6 rounded-xl transition-all duration-300 hover:bg-white/8 hover:backdrop-blur-xl cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                                                            aria-label={`${item.name} — ${formatDisplayedPrice(item)}`}
+                                                        >
                                                             {/* Background hover effect */}
                                                             <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-transparent via-white/3 to-transparent opacity-0 group-hover/item:opacity-100 transition-opacity duration-300" />
 
@@ -556,7 +579,7 @@ const Pricing = () => {
                                                                           )}
                                                                 </span>
                                                             </div>
-                                                        </div>
+                                                        </button>
 
                                                         {item.pricingSummary &&
                                                             (item.pricingSummary
@@ -695,6 +718,15 @@ const Pricing = () => {
                     </div>
                 </motion.div>
             </div>
+
+            <PriceDetailModal
+                isOpen={isDetailModalOpen}
+                onClose={handleCloseDetailModal}
+                procedureId={selectedProcedureId}
+                procedureName={selectedProcedureName}
+                currency={selectedCurrency}
+                lang={activeLang}
+            />
         </section>
     );
 };

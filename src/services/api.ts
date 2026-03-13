@@ -34,7 +34,11 @@ interface DataItem {
 }
 
 interface PriceItem {
+    id: number;
+    slug: string | null;
     name: string;
+    description: string | null;
+    durationMinutes: number | null;
     price: string;
     pricePln: number | null;
     currency: 'PLN' | 'EUR' | 'USD';
@@ -45,6 +49,7 @@ interface PriceItem {
     conversionSource?: string | null;
     conversionFetchedAt?: string | null;
     fallbackApplied?: boolean;
+    hasDetailedPricing?: boolean;
     priceSource?: 'default' | 'doctor';
     staffId?: number | null;
     staffName?: string | null;
@@ -97,6 +102,83 @@ interface CurrencyPreferenceSnapshot {
     source: 'admin-user' | 'visitor-token' | 'default';
     updatedAt: string | null;
     visitorToken: string;
+}
+
+interface PriceCatalogDetailLineItem {
+    componentKey: string;
+    label: string;
+    description: string | null;
+    componentType: 'base' | 'addon' | 'anesthesia' | 'accommodation' | 'supplementary' | 'custom';
+    chargeType: 'included' | 'additional';
+    recurrence: 'one_time' | 'per_day' | 'per_unit';
+    billingUnitLabel: string | null;
+    selected: boolean;
+    required: boolean;
+    defaultSelected: boolean;
+    quantity: number;
+    unitPrice: string;
+    totalPrice: string;
+    unitPricePln: number;
+    totalPricePln: number;
+    currency: 'PLN' | 'EUR' | 'USD';
+}
+
+interface PriceCatalogDetailGroup {
+    groupKey: string;
+    groupLabel: string;
+    selectionMode: 'single' | 'multiple';
+    items: PriceCatalogDetailLineItem[];
+}
+
+interface PriceCatalogDetailPromotion {
+    id: string;
+    label: string;
+    discountType: 'percentage' | 'fixed';
+    value: number;
+    appliesTo: 'grand_total' | 'included' | 'additional';
+    validFrom: string | null;
+    validUntil: string | null;
+}
+
+interface PriceCatalogDetail {
+    id: number;
+    name: string;
+    slug: string | null;
+    category: string | null;
+    subcategory: string | null;
+    description: string | null;
+    durationMinutes: number | null;
+    imageUrl: string | null;
+    hasDetailedPricing: boolean;
+    currency: 'PLN' | 'EUR' | 'USD';
+    price: string;
+    pricePln: number;
+    priceText: string | null;
+    displayMode?: 'from' | 'exact';
+    groups: PriceCatalogDetailGroup[];
+    totals: {
+        subtotal: string;
+        included: string;
+        additional: string;
+        discounts: string;
+        tax?: string;
+        netTotal: string;
+        grossTotal: string;
+    };
+    summary?: {
+        startingAt: string;
+        included: string;
+        additional: string;
+        hasAdditionalOptions: boolean;
+        hasRecurringCharges: boolean;
+        hasPromotions: boolean;
+    };
+    promotions: PriceCatalogDetailPromotion[];
+    pricingNote: string | null;
+    validity?: {
+        validFrom?: string | null;
+        validUntil?: string | null;
+    } | null;
 }
 
 class ApiService {
@@ -245,6 +327,18 @@ class ApiService {
             body: JSON.stringify({ currency }),
         });
     }
+
+    async getPriceCatalogDetail(
+        id: number,
+        currency?: 'PLN' | 'EUR' | 'USD',
+        lang?: string
+    ): Promise<ApiResponse<PriceCatalogDetail>> {
+        const searchParams = new URLSearchParams();
+        if (currency && currency !== 'PLN') searchParams.append('currency', currency);
+        if (lang && lang !== 'pl') searchParams.append('lang', lang);
+        const qs = searchParams.toString();
+        return this.request(`/price-catalog/${id}/detail${qs ? `?${qs}` : ''}`);
+    }
 }
 
 export const apiService = new ApiService();
@@ -256,4 +350,8 @@ export type {
     PriceItem,
     PriceListMeta,
     PricingDoctor,
+    PriceCatalogDetail,
+    PriceCatalogDetailGroup,
+    PriceCatalogDetailLineItem,
+    PriceCatalogDetailPromotion,
 };

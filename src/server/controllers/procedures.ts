@@ -792,7 +792,11 @@ export async function listProcedurePriceList(request: NextRequest) {
         const grouped: Record<
             string,
             Array<{
+                id: number;
+                slug: string | null;
                 name: string;
+                description: string | null;
+                durationMinutes: number | null;
                 price: string;
                 pricePln: number | null;
                 currency: 'PLN' | 'EUR' | 'USD';
@@ -803,6 +807,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                 conversionSource: string | null;
                 conversionFetchedAt: string | null;
                 fallbackApplied: boolean;
+                hasDetailedPricing: boolean;
                 pricingSummary: Record<string, unknown> | null;
                 priceSource: 'default' | 'doctor';
                 staffId: number | null;
@@ -919,7 +924,11 @@ export async function listProcedurePriceList(request: NextRequest) {
             }
 
             grouped[category].push({
+                id: Number(effectiveProcedure.id),
+                slug: (effectiveProcedure.slug as string | null) ?? null,
                 name: String(effectiveProcedure.name),
+                description: (effectiveProcedure.description as string | null) ?? null,
+                durationMinutes: (effectiveProcedure.duration_minutes as number | null) ?? null,
                 price: formattedPrice,
                 pricePln: baseDisplayPricePln,
                 currency: effectiveCurrency,
@@ -930,6 +939,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                 conversionSource: rates?.source ?? null,
                 conversionFetchedAt: rates?.fetchedAt ?? null,
                 fallbackApplied,
+                hasDetailedPricing: resolvedPricingConfig != null,
                 pricingSummary,
                 priceSource: resolvedProcedure.meta.priceSource,
                 staffId: resolvedProcedure.meta.staffId,
