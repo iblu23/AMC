@@ -70,6 +70,7 @@ export async function ensurePriceCatalogStorage() {
             await query(`
                 CREATE TABLE IF NOT EXISTS price_catalog_doctor_overrides (
                     id SERIAL PRIMARY KEY,
+                    price_catalog_entry_id INTEGER REFERENCES price_catalog_entries(id) ON DELETE CASCADE,
                     procedure_id INTEGER NOT NULL REFERENCES procedures(id) ON DELETE CASCADE,
                     staff_id INTEGER NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
                     price DECIMAL(10, 2) NOT NULL,
@@ -80,8 +81,68 @@ export async function ensurePriceCatalogStorage() {
                 )
             `);
             await query(`
+                ALTER TABLE price_catalog_doctor_overrides
+                ADD COLUMN IF NOT EXISTS price_catalog_entry_id INTEGER
+            `);
+            await query(`
+                UPDATE price_catalog_doctor_overrides pcdo
+                SET price_catalog_entry_id = pce.id
+                FROM price_catalog_entries pce
+                WHERE pcdo.procedure_id = pce.procedure_id
+                  AND pcdo.price_catalog_entry_id IS NULL
+            `);
+            await query(`
+                DO $$
+                BEGIN
+                    IF NOT EXISTS (
+                        SELECT 1
+                        FROM pg_constraint
+                        WHERE conname = 'price_catalog_doctor_overrides_entry_fk'
+                    ) THEN
+                        ALTER TABLE price_catalog_doctor_overrides
+                        ADD CONSTRAINT price_catalog_doctor_overrides_entry_fk
+                        FOREIGN KEY (price_catalog_entry_id)
+                        REFERENCES price_catalog_entries(id)
+                        ON DELETE CASCADE;
+                    END IF;
+                END $$;
+            `);
+            await query(`
+                DO $$
+                BEGIN
+                    IF EXISTS (
+                        SELECT 1
+                        FROM information_schema.columns
+                        WHERE table_schema = 'public'
+                          AND table_name = 'price_catalog_doctor_overrides'
+                          AND column_name = 'price_catalog_entry_id'
+                          AND is_nullable = 'YES'
+                    )
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM price_catalog_doctor_overrides
+                        WHERE price_catalog_entry_id IS NULL
+                    ) THEN
+                        ALTER TABLE price_catalog_doctor_overrides
+                        ALTER COLUMN price_catalog_entry_id SET NOT NULL;
+                    END IF;
+                END $$;
+            `);
+            await query(`
+                CREATE UNIQUE INDEX IF NOT EXISTS price_catalog_doctor_overrides_staff_entry_unique_idx
+                    ON price_catalog_doctor_overrides (staff_id, price_catalog_entry_id)
+            `);
+            await query(`
+                CREATE INDEX IF NOT EXISTS price_catalog_doctor_overrides_entry_idx
+                    ON price_catalog_doctor_overrides (price_catalog_entry_id)
+            `);
+            await query(`
                 CREATE UNIQUE INDEX IF NOT EXISTS price_catalog_doctor_overrides_unique_idx
                     ON price_catalog_doctor_overrides (staff_id, procedure_id)
+            `);
+            await query(`
+                CREATE INDEX IF NOT EXISTS price_catalog_doctor_overrides_entry_procedure_idx
+                    ON price_catalog_doctor_overrides (price_catalog_entry_id, procedure_id)
             `);
             await query(`
                 CREATE INDEX IF NOT EXISTS price_catalog_doctor_overrides_procedure_idx
@@ -171,6 +232,7 @@ export async function syncPriceCatalogDoctorOverridesFromLegacy() {
 
     await query(`
         INSERT INTO price_catalog_doctor_overrides (
+            price_catalog_entry_id,
             procedure_id,
             staff_id,
             price,
@@ -180,6 +242,7 @@ export async function syncPriceCatalogDoctorOverridesFromLegacy() {
             updated_at
         )
         SELECT
+            pce.id,
             dpp.procedure_id,
             dpp.staff_id,
             dpp.price,
@@ -188,6 +251,7 @@ export async function syncPriceCatalogDoctorOverridesFromLegacy() {
             COALESCE(dpp.created_at, CURRENT_TIMESTAMP),
             COALESCE(dpp.updated_at, CURRENT_TIMESTAMP)
         FROM doctor_procedure_prices dpp
+        INNER JOIN price_catalog_entries pce ON pce.procedure_id = dpp.procedure_id
         LEFT JOIN price_catalog_doctor_overrides pcdo
             ON pcdo.staff_id = dpp.staff_id
            AND pcdo.procedure_id = dpp.procedure_id

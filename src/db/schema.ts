@@ -1028,6 +1028,9 @@ export const priceCatalogDoctorOverrides = pgTable(
     'price_catalog_doctor_overrides',
     {
         id: serial('id').primaryKey(),
+        priceCatalogEntryId: integer('price_catalog_entry_id')
+            .references(() => priceCatalogEntries.id, { onDelete: 'cascade' })
+            .notNull(),
         procedureId: integer('procedure_id')
             .references(() => procedures.id, { onDelete: 'cascade' })
             .notNull(),
@@ -1041,9 +1044,15 @@ export const priceCatalogDoctorOverrides = pgTable(
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
     (table) => ({
+        uniqueDoctorCatalogEntryIdx: uniqueIndex(
+            'price_catalog_doctor_overrides_staff_entry_unique_idx'
+        ).on(table.staffId, table.priceCatalogEntryId),
         uniqueDoctorProcedureIdx: uniqueIndex('price_catalog_doctor_overrides_unique_idx').on(
             table.staffId,
             table.procedureId
+        ),
+        priceCatalogEntryIdx: index('price_catalog_doctor_overrides_entry_idx').on(
+            table.priceCatalogEntryId
         ),
         procedureIdx: index('price_catalog_doctor_overrides_procedure_idx').on(table.procedureId),
         staffIdx: index('price_catalog_doctor_overrides_staff_idx').on(table.staffId),

@@ -20,6 +20,7 @@ interface PriceDetailModalProps {
     procedureName: string;
     currency: DisplayCurrency;
     lang: string;
+    staffId?: number;
 }
 
 const chargeTypeIcon: Record<string, string> = {
@@ -115,6 +116,7 @@ const PriceDetailModal = ({
     procedureName,
     currency,
     lang,
+    staffId,
 }: PriceDetailModalProps) => {
     const { t } = useTranslation();
     const [detail, setDetail] = useState<PriceCatalogDetail | null>(null);
@@ -126,14 +128,19 @@ const PriceDetailModal = ({
         setLoading(true);
         setError(null);
         try {
-            const response = await apiService.getPriceCatalogDetail(procedureId, currency, lang);
+            const response = await apiService.getPriceCatalogDetail(
+                procedureId,
+                currency,
+                lang,
+                staffId
+            );
             setDetail(response.data ?? null);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Failed to load pricing details');
         } finally {
             setLoading(false);
         }
-    }, [procedureId, currency, lang]);
+    }, [procedureId, currency, lang, staffId]);
 
     useEffect(() => {
         if (isOpen && procedureId) {
@@ -273,6 +280,13 @@ const PriceDetailModal = ({
                                                             )}
                                                         </span>
                                                     )}
+                                                    {detail.priceSource === 'doctor' &&
+                                                        detail.staffName && (
+                                                            <span className="inline-flex items-center gap-1 rounded-full bg-violet-500/10 px-3 py-1 text-[11px] font-medium tracking-wider text-violet-700">
+                                                                <Tag className="w-3 h-3" />
+                                                                {detail.staffName}
+                                                            </span>
+                                                        )}
                                                     {detail.summary?.hasPromotions && (
                                                         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-medium tracking-wider text-emerald-600">
                                                             <Sparkles className="w-3 h-3" />

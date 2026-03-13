@@ -456,6 +456,7 @@ export interface PriceHistory {
 
 export interface ProcedureDoctorPriceOverride {
     id: number;
+    price_catalog_entry_id: number;
     procedure_id: number;
     procedure_name: string;
     procedure_slug?: string | null;

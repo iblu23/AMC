@@ -82,7 +82,10 @@ function jsonResponse(body: unknown, init?: { ok?: boolean; status?: number }) {
 describe('PriceManagerUnified', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        vi.stubGlobal('confirm', vi.fn(() => true));
+        vi.stubGlobal(
+            'confirm',
+            vi.fn(() => true)
+        );
 
         vi.stubGlobal(
             'fetch',
@@ -110,7 +113,11 @@ describe('PriceManagerUnified', () => {
                             ready: true,
                             missingPrerequisites: [],
                             checks: {
-                                jwtSecret: { ok: true, configured: true, requiredInProduction: false },
+                                jwtSecret: {
+                                    ok: true,
+                                    configured: true,
+                                    requiredInProduction: false,
+                                },
                                 database: { ok: true },
                                 fxTables: {
                                     ok: true,
@@ -172,6 +179,68 @@ describe('PriceManagerUnified', () => {
 
                 if (url.includes('/api/exchange-rates')) {
                     return jsonResponse({ success: true, data: null });
+                }
+
+                if (url.includes('/api/procedures/doctors')) {
+                    return jsonResponse({
+                        success: true,
+                        data: [
+                            {
+                                id: 7,
+                                name: 'Dr Anna Kowalska',
+                                title: 'Chirurg plastyczny',
+                                specialization: 'Twarz',
+                            },
+                        ],
+                    });
+                }
+
+                if (
+                    url.includes('/api/procedures/doctor-prices') &&
+                    url.includes('staff_id=7') &&
+                    url.includes('procedure_id=11') &&
+                    method === 'GET'
+                ) {
+                    return jsonResponse({
+                        success: true,
+                        data: [
+                            {
+                                id: 101,
+                                price_catalog_entry_id: 11,
+                                procedure_id: 11,
+                                procedure_name: 'Plastyka powiek',
+                                procedure_slug: 'plastyka-powiek',
+                                procedure_category: 'Chirurgia plastyczna',
+                                staff_id: 7,
+                                staff_name: 'Dr Anna Kowalska',
+                                staff_title: 'Chirurg plastyczny',
+                                price: 4200,
+                                price_text: '4 200 zł',
+                                pricing_config: {
+                                    version: 1,
+                                    baseCurrency: 'PLN',
+                                    groups: [],
+                                },
+                                default_price: 3900,
+                                default_price_text: '3 900 zł',
+                                default_pricing_config: {
+                                    version: 1,
+                                    baseCurrency: 'PLN',
+                                    groups: [],
+                                },
+                                created_at: '2026-03-12T10:00:00.000Z',
+                                updated_at: '2026-03-12T10:00:00.000Z',
+                            },
+                        ],
+                    });
+                }
+
+                if (url.includes('/api/procedures/doctor-prices') && method === 'POST') {
+                    return jsonResponse({ success: true, data: { id: 101 } }, { status: 201 });
+                }
+
+                if (url.includes('/api/procedures/doctor-prices/101') && method === 'PUT') {
+                    return jsonResponse({ success: true, data: { id: 101 } });
                 }
 
                 if (url.includes('/api/procedures')) {
@@ -369,6 +438,85 @@ describe('PriceManagerUnified', () => {
             expect(payload.pricing_config.groups[0].components[0].type).toBe('anesthesia');
             expect(payload.pricing_config.groups[1].label.pl).toBe('Pobyt');
             expect(payload.pricing_config.groups[1].components[0].recurrence).toBe('per_day');
+        });
+    });
+
+    it('creates a doctor-specific override from the unified create form when a doctor is selected', async () => {
+        const user = userEvent.setup();
+        const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
+
+        render(<PriceManagerUnified />);
+
+        await waitFor(() => {
+            expect(global.fetch).toHaveBeenCalled();
+        });
+
+        await user.click(screen.getAllByRole('button', { name: 'Dodaj pozycję cennika' })[0]);
+
+        await user.type(screen.getByLabelText('Nazwa pozycji *'), 'Pakiet lekarza VIP');
+        await user.selectOptions(screen.getByLabelText('Zakres ceny'), '7');
+        await user.type(screen.getByLabelText('Cena (PLN)'), '5600');
+
+        await user.click(screen.getByRole('button', { name: 'Utwórz pozycję' }));
+
+        await waitFor(() => {
+            const calls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls;
+            const doctorCreateCall = calls.find(
+                ([url, init]) =>
+                    String(url).includes('/api/procedures/doctor-prices') &&
+                    (init as RequestInit | undefined)?.method === 'POST'
+            );
+
+            expect(doctorCreateCall).toBeTruthy();
+
+            const payload = JSON.parse(String((doctorCreateCall?.[1] as RequestInit).body));
+            expect(payload).toMatchObject({
+                procedure_id: 77,
+                staff_id: 7,
+            });
+        });
+    });
+
+    it('loads and saves doctor-specific pricing inside the inline editor', async () => {
+        const user = userEvent.setup();
+        const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
+
+        render(<PriceManagerUnified />);
+
+        await waitFor(() => {
+            expect(global.fetch).toHaveBeenCalled();
+        });
+
+        await user.click(screen.getByRole('button', { name: 'Cennik' }));
+        await user.click(screen.getAllByTitle('Edytuj cenę')[0]);
+        await user.selectOptions(screen.getByLabelText('Zakres ceny'), '7');
+
+        await waitFor(() => {
+            expect(screen.getByDisplayValue('4 200 zł')).toBeInTheDocument();
+        });
+
+        const priceInput = screen.getByLabelText('Cena (PLN)');
+        await user.clear(priceInput);
+        await user.type(priceInput, '4700');
+
+        await user.click(screen.getByRole('button', { name: 'Zapisz' }));
+
+        await waitFor(() => {
+            const calls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls;
+            const updateCall = calls.find(
+                ([url, init]) =>
+                    String(url).includes('/api/procedures/doctor-prices/101') &&
+                    (init as RequestInit | undefined)?.method === 'PUT'
+            );
+
+            expect(updateCall).toBeTruthy();
+
+            const payload = JSON.parse(String((updateCall?.[1] as RequestInit).body));
+            expect(payload).toMatchObject({
+                procedure_id: 11,
+                staff_id: 7,
+                price: 4700,
+            });
         });
     });
 

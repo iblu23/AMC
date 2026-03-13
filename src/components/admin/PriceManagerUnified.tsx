@@ -12,7 +12,9 @@ import {
     type ProcedurePriceComponent,
     type ProcedurePriceGroup,
     type ProcedurePricingConfig,
+    type ProcedureDoctorPriceOverride,
     type Procedure,
+    type Staff,
 } from '../../services/adminApi';
 import { formatCurrencyValue } from '../../lib/currency';
 import DoctorPriceOverridesManager from './DoctorPriceOverridesManager';
@@ -243,6 +245,20 @@ const buildPricingConfigFromAiSections = (
     };
 };
 
+const buildEditorPricingState = (
+    price: number,
+    priceText: string | null | undefined,
+    pricingConfig: ProcedurePricingConfig | null | undefined
+) => ({
+    price,
+    price_text: priceText ?? '',
+    pricing_config: syncBasePricingConfig(
+        pricingConfig ?? createDefaultPricingConfig(price, priceText ?? ''),
+        price,
+        priceText ?? ''
+    ),
+});
+
 // ─── Component ─────────────
 
 export default function PriceManagerUnified() {
@@ -263,6 +279,7 @@ export default function PriceManagerUnified() {
     const [auditTotal, setAuditTotal] = useState(0);
     const [auditPage, setAuditPage] = useState(1);
     const [procedures, setProcedures] = useState<Procedure[]>([]);
+    const [pricingDoctors, setPricingDoctors] = useState<Staff[]>([]);
     const [prerequisitesCheck, setPrerequisitesCheck] = useState<PrerequisitesCheckState>({
         loading: true,
         ready: null,
@@ -298,11 +315,7 @@ export default function PriceManagerUnified() {
     const [showEditModal, setShowEditModal] = useState(false);
     const [showCreatePanel, setShowCreatePanel] = useState(false);
     const [editingEntry, setEditingEntry] = useState<PriceManagerEntry | null>(null);
-    const [editForm, setEditForm] = useState({
-        price: 0,
-        price_text: '',
-        pricing_config: createDefaultPricingConfig(0, ''),
-    });
+    const [editForm, setEditForm] = useState(() => buildEditorPricingState(0, '', null));
     const [createForm, setCreateForm] = useState({
         name: '',
         category: '',
@@ -314,6 +327,11 @@ export default function PriceManagerUnified() {
         pricing_config: createDefaultPricingConfig(0, ''),
         is_active: true,
     });
+    const [selectedCreateDoctorId, setSelectedCreateDoctorId] = useState<number | null>(null);
+    const [selectedEditDoctorId, setSelectedEditDoctorId] = useState<number | null>(null);
+    const [editingDoctorOverride, setEditingDoctorOverride] =
+        useState<ProcedureDoctorPriceOverride | null>(null);
+    const [loadingScopedPricing, setLoadingScopedPricing] = useState(false);
     const [saving, setSaving] = useState(false);
     const [syncPriceTextWithRates, setSyncPriceTextWithRates] = useState(true);
     const [showDuplicateModal, setShowDuplicateModal] = useState(false);
@@ -358,10 +376,18 @@ export default function PriceManagerUnified() {
                 adminApi.getExchangeRates(),
                 adminApi.getExchangeRateSettings(),
                 adminApi.getProcedures(),
+                adminApi.getPricingDoctors(),
             ]);
 
-            const [entriesRes, statsRes, categoriesRes, ratesRes, rateSettingsRes, proceduresRes] =
-                results;
+            const [
+                entriesRes,
+                statsRes,
+                categoriesRes,
+                ratesRes,
+                rateSettingsRes,
+                proceduresRes,
+                pricingDoctorsRes,
+            ] = results;
 
             if (entriesRes.status === 'fulfilled') {
                 setEntries(entriesRes.value.data || []);
@@ -383,6 +409,13 @@ export default function PriceManagerUnified() {
             } else {
                 console.error('Failed to load procedures:', proceduresRes.reason);
                 setProcedures([]);
+            }
+
+            if (pricingDoctorsRes.status === 'fulfilled') {
+                setPricingDoctors(pricingDoctorsRes.value.data || []);
+            } else {
+                console.error('Failed to load pricing doctors:', pricingDoctorsRes.reason);
+                setPricingDoctors([]);
             }
 
             if (statsRes.status === 'fulfilled') {
@@ -480,7 +513,8 @@ export default function PriceManagerUnified() {
                 error: response.ok ? null : (payload.error ?? 'Failed to verify prerequisites'),
             });
         } catch (error) {
-            const message = error instanceof Error ? error.message : 'Failed to verify prerequisites';
+            const message =
+                error instanceof Error ? error.message : 'Failed to verify prerequisites';
             setPrerequisitesCheck({
                 loading: false,
                 ready: false,
@@ -520,13 +554,9 @@ export default function PriceManagerUnified() {
         setSyncPriceTextWithRates(false);
         setShowCreatePanel(false);
         setEditingEntry(entry);
-        setEditForm({
-            price: entry.price,
-            price_text: entry.price_text || '',
-            pricing_config:
-                entry.pricing_config ||
-                createDefaultPricingConfig(entry.price, entry.price_text || ''),
-        });
+        setSelectedEditDoctorId(null);
+        setEditingDoctorOverride(null);
+        setEditForm(buildEditorPricingState(entry.price, entry.price_text, entry.pricing_config));
         setActiveTab('list');
         setShowEditModal(true);
     };
@@ -535,6 +565,7 @@ export default function PriceManagerUnified() {
         setSyncPriceTextWithRates(true);
         setEditingEntry(null);
         setShowEditModal(false);
+        setSelectedCreateDoctorId(null);
         setCreateForm({
             name: '',
             category: categoryFilter || '',
@@ -554,7 +585,85 @@ export default function PriceManagerUnified() {
         setShowEditModal(false);
         setShowCreatePanel(false);
         setEditingEntry(null);
+        setSelectedCreateDoctorId(null);
+        setSelectedEditDoctorId(null);
+        setEditingDoctorOverride(null);
+        setLoadingScopedPricing(false);
     };
+
+    useEffect(() => {
+        if (!showEditModal || !editingEntry) {
+            return;
+        }
+
+        if (selectedEditDoctorId == null) {
+            setEditingDoctorOverride(null);
+            setLoadingScopedPricing(false);
+            setSyncPriceTextWithRates(!(editingEntry.price_text || '').trim());
+            setEditForm(
+                buildEditorPricingState(
+                    editingEntry.price,
+                    editingEntry.price_text,
+                    editingEntry.pricing_config
+                )
+            );
+            return;
+        }
+
+        let cancelled = false;
+
+        const loadScopedPricing = async () => {
+            setLoadingScopedPricing(true);
+
+            try {
+                const response = await adminApi.getProcedureDoctorPrices({
+                    staffId: selectedEditDoctorId,
+                    procedureId: editingEntry.id,
+                });
+
+                if (cancelled) {
+                    return;
+                }
+
+                const override = response.data?.[0] ?? null;
+                setEditingDoctorOverride(override);
+                setSyncPriceTextWithRates(
+                    !(override?.price_text ?? editingEntry.price_text ?? '').trim()
+                );
+                setEditForm(
+                    buildEditorPricingState(
+                        override?.price ?? editingEntry.price,
+                        override?.price_text ?? editingEntry.price_text,
+                        override?.pricing_config ?? editingEntry.pricing_config
+                    )
+                );
+            } catch (error) {
+                if (cancelled) {
+                    return;
+                }
+
+                console.error('Failed to load doctor-specific pricing:', error);
+                setEditingDoctorOverride(null);
+                setEditForm(
+                    buildEditorPricingState(
+                        editingEntry.price,
+                        editingEntry.price_text,
+                        editingEntry.pricing_config
+                    )
+                );
+            } finally {
+                if (!cancelled) {
+                    setLoadingScopedPricing(false);
+                }
+            }
+        };
+
+        void loadScopedPricing();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [editingEntry, selectedEditDoctorId, showEditModal]);
 
     const handleAiFillCreateForm = (data: Record<string, string | number>) => {
         const aiPriceTextRaw = typeof data.price_text === 'string' ? data.price_text.trim() : '';
@@ -646,13 +755,34 @@ export default function PriceManagerUnified() {
         if (!editingEntry) return;
         setSaving(true);
         try {
-            await adminApi.updatePriceEntry(editingEntry.id, {
-                price: editForm.price,
-                price_text: editForm.price_text || null,
-                pricing_config: editForm.pricing_config,
-            });
+            if (selectedEditDoctorId == null) {
+                await adminApi.updatePriceEntry(editingEntry.id, {
+                    price: editForm.price,
+                    price_text: editForm.price_text || null,
+                    pricing_config: editForm.pricing_config,
+                });
+            } else if (editingDoctorOverride) {
+                await adminApi.updateProcedureDoctorPrice(editingDoctorOverride.id, {
+                    procedure_id: editingEntry.id,
+                    staff_id: selectedEditDoctorId,
+                    price: editForm.price,
+                    price_text: editForm.price_text || null,
+                    pricing_config: editForm.pricing_config,
+                });
+            } else {
+                await adminApi.createProcedureDoctorPrice({
+                    procedure_id: editingEntry.id,
+                    staff_id: selectedEditDoctorId,
+                    price: editForm.price,
+                    price_text: editForm.price_text || null,
+                    pricing_config: editForm.pricing_config,
+                });
+            }
+
             setShowEditModal(false);
             setEditingEntry(null);
+            setSelectedEditDoctorId(null);
+            setEditingDoctorOverride(null);
             loadData();
         } catch (error) {
             const message = error instanceof Error ? error.message : 'Nie udało się zapisać';
@@ -670,7 +800,7 @@ export default function PriceManagerUnified() {
 
         setSaving(true);
         try {
-            await adminApi.createPriceEntry({
+            const response = await adminApi.createPriceEntry({
                 name: createForm.name.trim(),
                 category: createForm.category.trim() || null,
                 subcategory: createForm.subcategory.trim() || null,
@@ -681,6 +811,17 @@ export default function PriceManagerUnified() {
                 pricing_config: createForm.pricing_config,
                 is_active: createForm.is_active,
             });
+
+            if (selectedCreateDoctorId != null && response.data?.id) {
+                await adminApi.createProcedureDoctorPrice({
+                    procedure_id: response.data.id,
+                    staff_id: selectedCreateDoctorId,
+                    price: createForm.price,
+                    price_text: createForm.price_text.trim() || null,
+                    pricing_config: createForm.pricing_config,
+                });
+            }
+
             handleClosePriceEditor();
             await loadData();
         } catch (error) {
@@ -846,7 +987,12 @@ export default function PriceManagerUnified() {
 
         setPendingRowAction({ id: entry.id, type: 'translate' });
         try {
-            const response = await adminApi.autoTranslate('procedures', entry.id, 'pl', fieldsToTranslate);
+            const response = await adminApi.autoTranslate(
+                'procedures',
+                entry.id,
+                'pl',
+                fieldsToTranslate
+            );
 
             if (!response.success || !response.data) {
                 throw new Error(response.error || 'Automatyczne tłumaczenie nie powiodło się');
@@ -874,14 +1020,18 @@ export default function PriceManagerUnified() {
             }
 
             if (errors.length > 0) {
-                alert(`Przetłumaczono ${translatedCount} pól, ale część języków zwróciła błąd:\n\n${errors.join('\n')}`);
+                alert(
+                    `Przetłumaczono ${translatedCount} pól, ale część języków zwróciła błąd:\n\n${errors.join('\n')}`
+                );
                 return;
             }
 
             alert(`Automatycznie przetłumaczono ${translatedCount} pól.`);
         } catch (error) {
             const message =
-                error instanceof Error ? error.message : 'Automatyczne tłumaczenie nie powiodło się';
+                error instanceof Error
+                    ? error.message
+                    : 'Automatyczne tłumaczenie nie powiodło się';
             alert(`Automatyczne tłumaczenie nie powiodło się.\n\n${message}`);
         } finally {
             setPendingRowAction(null);
@@ -1179,7 +1329,8 @@ export default function PriceManagerUnified() {
                             <p className="text-xs text-amber-700 mt-1">
                                 {prerequisitesCheck.missing.length > 0
                                     ? `Braki: ${prerequisitesCheck.missing.join(', ')}`
-                                    : prerequisitesCheck.error || 'Nie udało się zweryfikować wymagań środowiska.'}
+                                    : prerequisitesCheck.error ||
+                                      'Nie udało się zweryfikować wymagań środowiska.'}
                             </p>
                         )}
                     </div>
@@ -1473,6 +1624,80 @@ export default function PriceManagerUnified() {
                                 </div>
                             </div>
                             <div className="p-6 space-y-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label
+                                            htmlFor="price-scope-select"
+                                            className="block text-sm font-medium text-[#5A6A7E] mb-1"
+                                        >
+                                            Zakres ceny
+                                        </label>
+                                        <select
+                                            id="price-scope-select"
+                                            value={
+                                                showCreatePanel
+                                                    ? (selectedCreateDoctorId ?? '')
+                                                    : (selectedEditDoctorId ?? '')
+                                            }
+                                            onChange={(event) => {
+                                                const value = event.target.value;
+                                                const nextDoctorId = value
+                                                    ? Number.parseInt(value, 10)
+                                                    : null;
+
+                                                if (showCreatePanel) {
+                                                    setSelectedCreateDoctorId(nextDoctorId);
+                                                    return;
+                                                }
+
+                                                setSelectedEditDoctorId(nextDoctorId);
+                                            }}
+                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white"
+                                        >
+                                            <option value="">Domyślna cena kliniki</option>
+                                            {pricingDoctors.map((doctor) => (
+                                                <option key={doctor.id} value={doctor.id}>
+                                                    {doctor.name}
+                                                    {doctor.title ? ` — ${doctor.title}` : ''}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+
+                                    <div className="rounded-lg border border-[#E8ECF0] bg-[#F7F9FB] px-4 py-3 text-sm text-[#5A6A7E]">
+                                        {showCreatePanel ? (
+                                            selectedCreateDoctorId != null ? (
+                                                <>
+                                                    Tworzysz pozycję z dodatkowym rekordem ceny dla
+                                                    wybranego lekarza. Frontend pokaże tę cenę po
+                                                    wyborze lekarza.
+                                                </>
+                                            ) : (
+                                                <>
+                                                    Pozostaw zakres domyślny, aby edytować ogólną
+                                                    cenę widoczną bez wyboru lekarza.
+                                                </>
+                                            )
+                                        ) : loadingScopedPricing ? (
+                                            <>Ładowanie ceny lekarza...</>
+                                        ) : selectedEditDoctorId != null ? (
+                                            editingDoctorOverride ? (
+                                                <>
+                                                    Edytujesz istniejącą cenę indywidualną dla
+                                                    wybranego lekarza.
+                                                </>
+                                            ) : (
+                                                <>
+                                                    Ten lekarz nie ma jeszcze nadpisania. Zapisanie
+                                                    formularza utworzy nowy rekord ceny lekarza.
+                                                </>
+                                            )
+                                        ) : (
+                                            <>Edytujesz domyślną cenę kliniki dla tej pozycji.</>
+                                        )}
+                                    </div>
+                                </div>
+
                                 {showCreatePanel && (
                                     <>
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1723,15 +1948,17 @@ export default function PriceManagerUnified() {
                                                 ? handleCreatePriceEntry
                                                 : handleSavePrice
                                         }
-                                        disabled={saving}
+                                        disabled={saving || loadingScopedPricing}
                                         className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                                     >
                                         <Save size={18} />{' '}
-                                        {saving
-                                            ? 'Zapisywanie...'
-                                            : showCreatePanel
-                                              ? 'Utwórz pozycję'
-                                              : 'Zapisz'}
+                                        {loadingScopedPricing
+                                            ? 'Ładowanie...'
+                                            : saving
+                                              ? 'Zapisywanie...'
+                                              : showCreatePanel
+                                                ? 'Utwórz pozycję'
+                                                : 'Zapisz'}
                                     </button>
                                 </div>
                             </div>
@@ -2023,7 +2250,10 @@ export default function PriceManagerUnified() {
                                                                     onClick={() =>
                                                                         handleRestoreEntry(entry)
                                                                     }
-                                                                    disabled={pendingRowAction?.id === entry.id}
+                                                                    disabled={
+                                                                        pendingRowAction?.id ===
+                                                                        entry.id
+                                                                    }
                                                                     className="p-2 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors disabled:opacity-50"
                                                                     title="Przywróć"
                                                                 >
@@ -2034,7 +2264,10 @@ export default function PriceManagerUnified() {
                                                                     onClick={() =>
                                                                         handleToggleActive(entry)
                                                                     }
-                                                                    disabled={pendingRowAction?.id === entry.id}
+                                                                    disabled={
+                                                                        pendingRowAction?.id ===
+                                                                        entry.id
+                                                                    }
                                                                     className={`p-2 rounded-lg transition-colors disabled:opacity-50 ${entry.is_active ? 'text-amber-600 hover:text-amber-700 hover:bg-amber-50' : 'text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50'}`}
                                                                     title={
                                                                         entry.is_active
@@ -2049,7 +2282,10 @@ export default function PriceManagerUnified() {
                                                                 onClick={() =>
                                                                     handleEditPrice(entry)
                                                                 }
-                                                                disabled={pendingRowAction?.id === entry.id}
+                                                                disabled={
+                                                                    pendingRowAction?.id ===
+                                                                    entry.id
+                                                                }
                                                                 className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                                                                 title="Edytuj cenę"
                                                             >
@@ -2059,7 +2295,10 @@ export default function PriceManagerUnified() {
                                                                 onClick={() =>
                                                                     handleOpenDuplicate(entry)
                                                                 }
-                                                                disabled={pendingRowAction?.id === entry.id}
+                                                                disabled={
+                                                                    pendingRowAction?.id ===
+                                                                    entry.id
+                                                                }
                                                                 className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                                                                 title="Duplikuj"
                                                             >
@@ -2069,15 +2308,23 @@ export default function PriceManagerUnified() {
                                                                 onClick={() =>
                                                                     handleAutoTranslateEntry(entry)
                                                                 }
-                                                                disabled={pendingRowAction?.id === entry.id}
+                                                                disabled={
+                                                                    pendingRowAction?.id ===
+                                                                    entry.id
+                                                                }
                                                                 className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors disabled:opacity-50"
                                                                 title="Auto-tłumacz"
                                                             >
                                                                 <Languages size={16} />
                                                             </button>
                                                             <button
-                                                                onClick={() => handleDeleteEntry(entry)}
-                                                                disabled={pendingRowAction?.id === entry.id}
+                                                                onClick={() =>
+                                                                    handleDeleteEntry(entry)
+                                                                }
+                                                                disabled={
+                                                                    pendingRowAction?.id ===
+                                                                    entry.id
+                                                                }
                                                                 className="p-2 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-50"
                                                                 title="Usuń"
                                                             >

@@ -154,6 +154,10 @@ interface PriceCatalogDetail {
     price: string;
     pricePln: number;
     priceText: string | null;
+    priceSource?: 'default' | 'doctor';
+    staffId?: number | null;
+    staffName?: string | null;
+    doctorPriceId?: number | null;
     displayMode?: 'from' | 'exact';
     groups: PriceCatalogDetailGroup[];
     totals: {
@@ -331,11 +335,13 @@ class ApiService {
     async getPriceCatalogDetail(
         id: number,
         currency?: 'PLN' | 'EUR' | 'USD',
-        lang?: string
+        lang?: string,
+        staffId?: number
     ): Promise<ApiResponse<PriceCatalogDetail>> {
         const searchParams = new URLSearchParams();
         if (currency && currency !== 'PLN') searchParams.append('currency', currency);
         if (lang && lang !== 'pl') searchParams.append('lang', lang);
+        if (staffId) searchParams.append('staffId', String(staffId));
         const qs = searchParams.toString();
         return this.request(`/price-catalog/${id}/detail${qs ? `?${qs}` : ''}`);
     }

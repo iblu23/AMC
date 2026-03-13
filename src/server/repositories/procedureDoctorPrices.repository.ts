@@ -7,6 +7,7 @@ import {
 
 export interface ProcedureDoctorPriceRecord {
     id: number;
+    price_catalog_entry_id: number;
     procedure_id: number;
     staff_id: number;
     price: number;
@@ -38,20 +39,51 @@ export async function listPricingDoctors() {
             s.order_index,
             s.created_at,
             s.updated_at,
-                COALESCE(COUNT(DISTINCT pcdo.id), 0)::int AS override_count,
-                COALESCE(COUNT(DISTINCT CASE WHEN pce.is_archived = 0 THEN sp.procedure_id END), 0)::int AS procedure_count
+            COALESCE(override_counts.override_count, 0)::int AS override_count,
+            COALESCE(visible_procedures.procedure_count, 0)::int AS procedure_count
          FROM staff s
-            LEFT JOIN staff_procedures sp ON sp.staff_id = s.id
-            LEFT JOIN price_catalog_entries pce ON pce.procedure_id = sp.procedure_id
-            LEFT JOIN price_catalog_doctor_overrides pcdo
-                ON pcdo.staff_id = s.id
-              AND pcdo.procedure_id = sp.procedure_id
+            LEFT JOIN LATERAL (
+                SELECT COUNT(*)::int AS override_count
+                FROM price_catalog_doctor_overrides pcdo
+                INNER JOIN price_catalog_entries pce ON pce.id = pcdo.price_catalog_entry_id
+                WHERE pcdo.staff_id = s.id
+                  AND pce.is_archived = 0
+            ) override_counts ON TRUE
+            LEFT JOIN LATERAL (
+                SELECT COUNT(DISTINCT visible.procedure_id)::int AS procedure_count
+                FROM (
+                    SELECT sp.procedure_id
+                    FROM staff_procedures sp
+                    INNER JOIN price_catalog_entries pce ON pce.procedure_id = sp.procedure_id
+                    WHERE sp.staff_id = s.id
+                      AND pce.is_archived = 0
+                    UNION
+                    SELECT pcdo.procedure_id
+                    FROM price_catalog_doctor_overrides pcdo
+                    INNER JOIN price_catalog_entries pce ON pce.id = pcdo.price_catalog_entry_id
+                    WHERE pcdo.staff_id = s.id
+                      AND pce.is_archived = 0
+                ) visible
+            ) visible_procedures ON TRUE
          WHERE s.is_active = 1 AND s.is_doctor = 1
-         GROUP BY s.id
          ORDER BY s.order_index ASC, s.name ASC`
     );
 
     return rows;
+}
+
+async function resolvePriceCatalogEntryIdForProcedure(procedureId: number) {
+    await ensurePriceCatalogReady();
+
+    const { rows } = await query<{ id: number }>(
+        `SELECT id
+         FROM price_catalog_entries
+         WHERE procedure_id = $1
+         LIMIT 1`,
+        [procedureId]
+    );
+
+    return rows[0]?.id ?? null;
 }
 
 export async function listProcedureDoctorPrices(filters?: {
@@ -78,6 +110,7 @@ export async function listProcedureDoctorPrices(filters?: {
     const { rows } = await query<ProcedureDoctorPriceRecord>(
         `SELECT
             pcdo.id,
+            pcdo.price_catalog_entry_id,
             pcdo.procedure_id,
             pcdo.staff_id,
             pcdo.price::float8 AS price,
@@ -95,7 +128,7 @@ export async function listProcedureDoctorPrices(filters?: {
             s.title AS staff_title
          FROM price_catalog_doctor_overrides pcdo
          INNER JOIN procedures p ON p.id = pcdo.procedure_id
-         INNER JOIN price_catalog_entries pce ON pce.procedure_id = p.id
+         INNER JOIN price_catalog_entries pce ON pce.id = pcdo.price_catalog_entry_id
          INNER JOIN staff s ON s.id = pcdo.staff_id
          ${whereClause}
          ORDER BY s.order_index ASC, s.name ASC, p.category ASC NULLS LAST, p.name ASC`,
@@ -111,6 +144,7 @@ export async function findProcedureDoctorPriceById(id: number) {
     const { rows } = await query<ProcedureDoctorPriceRecord>(
         `SELECT
             pcdo.id,
+            pcdo.price_catalog_entry_id,
             pcdo.procedure_id,
             pcdo.staff_id,
             pcdo.price::float8 AS price,
@@ -128,7 +162,7 @@ export async function findProcedureDoctorPriceById(id: number) {
             s.title AS staff_title
          FROM price_catalog_doctor_overrides pcdo
          INNER JOIN procedures p ON p.id = pcdo.procedure_id
-         INNER JOIN price_catalog_entries pce ON pce.procedure_id = p.id
+         INNER JOIN price_catalog_entries pce ON pce.id = pcdo.price_catalog_entry_id
          INNER JOIN staff s ON s.id = pcdo.staff_id
          WHERE pcdo.id = $1
          LIMIT 1`,
@@ -147,6 +181,7 @@ export async function findProcedureDoctorPriceForStaffAndProcedure(
     const { rows } = await query<ProcedureDoctorPriceRecord>(
         `SELECT
             pcdo.id,
+            pcdo.price_catalog_entry_id,
             pcdo.procedure_id,
             pcdo.staff_id,
             pcdo.price::float8 AS price,
@@ -164,7 +199,7 @@ export async function findProcedureDoctorPriceForStaffAndProcedure(
             s.title AS staff_title
          FROM price_catalog_doctor_overrides pcdo
          INNER JOIN procedures p ON p.id = pcdo.procedure_id
-         INNER JOIN price_catalog_entries pce ON pce.procedure_id = p.id
+         INNER JOIN price_catalog_entries pce ON pce.id = pcdo.price_catalog_entry_id
          INNER JOIN staff s ON s.id = pcdo.staff_id
          WHERE pcdo.staff_id = $1 AND pcdo.procedure_id = $2
          LIMIT 1`,
@@ -183,8 +218,11 @@ export async function createProcedureDoctorPrice(input: {
 }) {
     await ensurePriceCatalogReady();
 
+    const priceCatalogEntryId = await resolvePriceCatalogEntryIdForProcedure(input.procedureId);
+
     const { rows } = await query<{ id: number }>(
         `INSERT INTO price_catalog_doctor_overrides (
+            price_catalog_entry_id,
             procedure_id,
             staff_id,
             price,
@@ -193,9 +231,10 @@ export async function createProcedureDoctorPrice(input: {
             created_at,
             updated_at
          )
-         VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            VALUES ($1, $2, $3, $4, $5, $6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
          RETURNING id`,
         [
+            priceCatalogEntryId,
             input.procedureId,
             input.staffId,
             input.price,
@@ -221,16 +260,20 @@ export async function updateProcedureDoctorPrice(
 ) {
     await ensurePriceCatalogReady();
 
+    const priceCatalogEntryId = await resolvePriceCatalogEntryIdForProcedure(input.procedureId);
+
     await query(
         `UPDATE price_catalog_doctor_overrides
-         SET procedure_id = $1,
-             staff_id = $2,
-             price = $3,
-             price_text = $4,
-             pricing_config = $5,
+         SET price_catalog_entry_id = $1,
+             procedure_id = $2,
+             staff_id = $3,
+             price = $4,
+             price_text = $5,
+             pricing_config = $6,
              updated_at = CURRENT_TIMESTAMP
-         WHERE id = $6`,
+         WHERE id = $7`,
         [
+            priceCatalogEntryId,
             input.procedureId,
             input.staffId,
             input.price,

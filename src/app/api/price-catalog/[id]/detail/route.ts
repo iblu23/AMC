@@ -7,6 +7,10 @@ import {
     getLocalizedPricingText,
 } from '@/domains/procedures/services/pricing';
 import {
+    applyProcedureDoctorPriceOverride,
+    getProcedureDoctorPriceForStaffInService,
+} from '@/server/services/procedureDoctorPricesService';
+import {
     formatCurrencyValue,
     normalizeDisplayCurrency,
     type DisplayCurrency,
@@ -47,6 +51,20 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             normalizeDisplayCurrency(url.searchParams.get('currency')) ?? 'PLN';
         const lang = url.searchParams.get('lang') ?? 'pl';
         const locale = (lang === 'en' || lang === 'de' ? lang : 'pl') as 'pl' | 'en' | 'de';
+        const rawStaffId = url.searchParams.get('staffId');
+        const parsedStaffId = rawStaffId ? Number.parseInt(rawStaffId, 10) : null;
+
+        if (
+            rawStaffId &&
+            (parsedStaffId == null || !Number.isInteger(parsedStaffId) || parsedStaffId <= 0)
+        ) {
+            return NextResponse.json(
+                { success: false, error: 'Invalid staffId parameter' },
+                { status: 400 }
+            );
+        }
+
+        const staffId = parsedStaffId ?? undefined;
 
         const result = await query(
             `SELECT
@@ -70,14 +88,31 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             );
         }
 
-        const row = result.rows[0];
-        const rawPrice = row.price != null ? Number(row.price) : null;
-        const priceText = (row.price_text as string | null) ?? null;
+        const row = result.rows[0] as Record<string, unknown>;
+        const resolvedProcedure =
+            staffId != null
+                ? applyProcedureDoctorPriceOverride(
+                      row,
+                      await getProcedureDoctorPriceForStaffInService(procedureId, staffId)
+                  )
+                : {
+                      procedure: row,
+                      meta: {
+                          priceSource: 'default' as const,
+                          staffId: null,
+                          staffName: null,
+                          doctorPriceId: null,
+                      },
+                  };
+
+        const effectiveProcedure = resolvedProcedure.procedure as Record<string, unknown>;
+        const rawPrice = effectiveProcedure.price != null ? Number(effectiveProcedure.price) : null;
+        const priceText = (effectiveProcedure.price_text as string | null) ?? null;
 
         const config = resolveProcedurePricingConfig({
             price: rawPrice,
             price_text: priceText,
-            pricing_config: row.pricing_config,
+            pricing_config: effectiveProcedure.pricing_config,
         });
 
         const rates =
@@ -99,18 +134,22 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
                 success: true,
                 data: {
                     id: row.id as number,
-                    name: row.name as string,
-                    slug: (row.slug as string | null) ?? null,
-                    category: (row.category as string | null) ?? null,
-                    subcategory: (row.subcategory as string | null) ?? null,
-                    description: (row.description as string | null) ?? null,
-                    durationMinutes: (row.duration_minutes as number | null) ?? null,
-                    imageUrl: (row.image_url as string | null) ?? null,
+                    name: effectiveProcedure.name as string,
+                    slug: (effectiveProcedure.slug as string | null) ?? null,
+                    category: (effectiveProcedure.category as string | null) ?? null,
+                    subcategory: (effectiveProcedure.subcategory as string | null) ?? null,
+                    description: (effectiveProcedure.description as string | null) ?? null,
+                    durationMinutes: (effectiveProcedure.duration_minutes as number | null) ?? null,
+                    imageUrl: (effectiveProcedure.image_url as string | null) ?? null,
                     hasDetailedPricing: false,
                     currency: effectiveCurrency,
                     price: formatCurrencyValue(convertedPrice, effectiveCurrency),
                     pricePln: basePrice,
                     priceText,
+                    priceSource: resolvedProcedure.meta.priceSource,
+                    staffId: resolvedProcedure.meta.staffId,
+                    staffName: resolvedProcedure.meta.staffName,
+                    doctorPriceId: resolvedProcedure.meta.doctorPriceId,
                     groups: [],
                     totals: {
                         subtotal: formatCurrencyValue(convertedPrice, effectiveCurrency),
@@ -218,19 +257,23 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             convertPriceValue(startingAtPln, effectiveCurrency, rates) ?? startingAtPln;
 
         const responseData = {
-            id: row.id as number,
-            name: row.name as string,
-            slug: (row.slug as string | null) ?? null,
-            category: (row.category as string | null) ?? null,
-            subcategory: (row.subcategory as string | null) ?? null,
-            description: (row.description as string | null) ?? null,
-            durationMinutes: (row.duration_minutes as number | null) ?? null,
-            imageUrl: (row.image_url as string | null) ?? null,
+            id: effectiveProcedure.id as number,
+            name: effectiveProcedure.name as string,
+            slug: (effectiveProcedure.slug as string | null) ?? null,
+            category: (effectiveProcedure.category as string | null) ?? null,
+            subcategory: (effectiveProcedure.subcategory as string | null) ?? null,
+            description: (effectiveProcedure.description as string | null) ?? null,
+            durationMinutes: (effectiveProcedure.duration_minutes as number | null) ?? null,
+            imageUrl: (effectiveProcedure.image_url as string | null) ?? null,
             hasDetailedPricing: true,
             currency: effectiveCurrency,
             price: formatCurrencyValue(convertedStartingAt, effectiveCurrency),
             pricePln: startingAtPln,
             priceText,
+            priceSource: resolvedProcedure.meta.priceSource,
+            staffId: resolvedProcedure.meta.staffId,
+            staffName: resolvedProcedure.meta.staffName,
+            doctorPriceId: resolvedProcedure.meta.doctorPriceId,
             displayMode: config.displayMode ?? 'from',
             groups,
             totals,

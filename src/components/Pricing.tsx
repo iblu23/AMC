@@ -726,6 +726,7 @@ const Pricing = () => {
                 procedureName={selectedProcedureName}
                 currency={selectedCurrency}
                 lang={activeLang}
+                staffId={selectedDoctorId}
             />
         </section>
     );
