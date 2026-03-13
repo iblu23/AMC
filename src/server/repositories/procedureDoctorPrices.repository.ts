@@ -46,7 +46,7 @@ export async function listPricingDoctors() {
             LEFT JOIN price_catalog_doctor_overrides pcdo
                 ON pcdo.staff_id = s.id
               AND pcdo.procedure_id = sp.procedure_id
-         WHERE s.is_active = 1
+         WHERE s.is_active = 1 AND s.is_doctor = 1
          GROUP BY s.id
          ORDER BY s.order_index ASC, s.name ASC`
     );

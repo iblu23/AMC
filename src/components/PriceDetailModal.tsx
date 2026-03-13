@@ -520,7 +520,7 @@ const PriceDetailModal = ({
                                         {/* Footer CTA */}
                                         <div className="px-8 pb-8">
                                             <motion.a
-                                                href="/rezerwacja"
+                                                href="/konsultacja"
                                                 className="block w-full text-center py-4 rounded-2xl font-light text-sm tracking-wider uppercase transition-all duration-300 border border-primary/20 hover:border-primary/40"
                                                 style={{
                                                     background:

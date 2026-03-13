@@ -128,6 +128,7 @@ export const staff = pgTable(
         email: text('email'),
         phone: text('phone'),
         isActive: integer('is_active').default(1).notNull(),
+        isDoctor: integer('is_doctor').default(0).notNull(),
         consultationStatus: text('consultation_status').default('available'),
         consultationDurationMinutes: integer('consultation_duration_minutes').default(30),
         orderIndex: integer('order_index').default(0).notNull(),
@@ -149,6 +150,7 @@ export const staff = pgTable(
     (table) => ({
         orderIdx: index('staff_order_idx').on(table.orderIndex),
         activeIdx: index('staff_active_idx').on(table.isActive),
+        isDoctorIdx: index('staff_is_doctor_idx').on(table.isDoctor),
         slugIdx: uniqueIndex('staff_slug_idx').on(table.slug),
     })
 );

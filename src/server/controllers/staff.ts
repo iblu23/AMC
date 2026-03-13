@@ -116,6 +116,7 @@ export async function createStaff(request: Request) {
                 email: String(form.get('email') ?? '') || null,
                 phone: String(form.get('phone') ?? '') || null,
                 order_index: String(form.get('order_index') ?? '0'),
+                is_doctor: String(form.get('is_doctor') ?? '0'),
                 slug: String(form.get('slug') ?? '') || null,
                 seo_title: String(form.get('seo_title') ?? '') || null,
                 seo_description: String(form.get('seo_description') ?? '') || null,
@@ -188,6 +189,7 @@ export async function updateStaff(request: Request, staffId: number) {
                 phone: optionalValue('phone'),
                 order_index: form.get('order_index') ?? undefined,
                 is_active: form.get('is_active') ?? undefined,
+                is_doctor: form.get('is_doctor') ?? undefined,
                 consultation_status: form.get('consultation_status') ?? undefined,
                 slug: optionalValue('slug'),
                 seo_title: optionalValue('seo_title'),
@@ -242,9 +244,12 @@ export async function reorderStaff(request: Request) {
     }
 }
 
-export async function listAvailableStaff() {
+export async function listAvailableStaff(request?: Request) {
     try {
-        const result = await listAvailableStaffInService();
+        const doctorsOnly = request
+            ? new URL(request.url).searchParams.get('doctors_only') === 'true'
+            : false;
+        const result = await listAvailableStaffInService({ doctorsOnly });
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleStaffError(error, 'Failed to fetch available staff');

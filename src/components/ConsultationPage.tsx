@@ -75,7 +75,7 @@ export default function Consultation() {
     useEffect(() => {
         const fetchAvailableStaff = async () => {
             try {
-                const response = await adminApi.getAvailableStaff();
+                const response = await adminApi.getAvailableDoctors();
                 setAvailableStaff(response.data || []);
             } catch (err) {
                 console.error('Failed to load available staff:', err);

@@ -2,7 +2,17 @@ import { logger } from '../../lib/client-logger';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { adminApi, type Staff } from '../../services/adminApi';
-import { Plus, Edit2, Trash2, X, Save, Upload, Calendar, GripVertical } from 'lucide-react';
+import {
+    Plus,
+    Edit2,
+    Trash2,
+    X,
+    Save,
+    Upload,
+    Calendar,
+    GripVertical,
+    Stethoscope,
+} from 'lucide-react';
 import StaffCalendarModal from '../../components/admin/StaffCalendarModal';
 import TranslationTabs from '../../components/admin/TranslationTabs';
 import AIFormFillButton from '../../components/admin/AIFormFillButton';
@@ -79,6 +89,7 @@ export default function StaffManager() {
         phone: '',
         order_index: 0,
         consultation_status: 'available' as 'available' | 'unavailable',
+        is_doctor: false,
     });
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -186,6 +197,7 @@ export default function StaffManager() {
             phone: member.phone || '',
             order_index: member.order_index,
             consultation_status: member.consultation_status || 'available',
+            is_doctor: Boolean(member.is_doctor),
         });
         setImagePreview(member.image_url || null);
         setSeoData({
@@ -270,6 +282,7 @@ export default function StaffManager() {
             phone: '',
             order_index: 0,
             consultation_status: 'available',
+            is_doctor: false,
         });
         setImageFile(null);
         setImagePreview(null);
@@ -303,7 +316,11 @@ export default function StaffManager() {
         try {
             const data = new FormData();
             Object.entries(formData).forEach(([key, value]) => {
-                data.append(key, String(value));
+                if (key === 'is_doctor') {
+                    data.append(key, value ? '1' : '0');
+                } else {
+                    data.append(key, String(value));
+                }
             });
 
             if (imageFile) {
@@ -921,6 +938,34 @@ export default function StaffManager() {
 
                             <div>
                                 <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
+                                    Klasyfikacja personelu
+                                </label>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setFormData({ ...formData, is_doctor: !formData.is_doctor })
+                                    }
+                                    className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border-2 transition-all ${
+                                        formData.is_doctor
+                                            ? 'border-[#1D5394] bg-[#EAF1FB] text-[#1D5394] shadow-sm'
+                                            : 'border-[#DDE2E8] bg-white text-[#5A6A7E] hover:border-[#8FA0B4]'
+                                    }`}
+                                >
+                                    <Stethoscope size={18} />
+                                    <span className="text-sm font-medium">
+                                        {formData.is_doctor
+                                            ? 'Lekarz (Doctor)'
+                                            : 'Oznacz jako lekarza'}
+                                    </span>
+                                </button>
+                                <p className="text-xs text-[#8FA0B4] mt-1">
+                                    Lekarze są widoczni w kalendarzu konsultacji i cennikach
+                                    zabiegów
+                                </p>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                                     Dostępność do konsultacji
                                 </label>
                                 <div className="flex gap-4">
@@ -1117,6 +1162,18 @@ function SortableStaffItem({
                     }`}
                 >
                     {member.is_active ? 'Aktywny' : 'Nieaktywny'}
+                </button>
+                <button
+                    onClick={() => onInlineEdit(member.id, 'is_doctor', !member.is_doctor)}
+                    className={`flex items-center gap-1 px-2 py-1 text-xs rounded-full transition-colors ${
+                        member.is_doctor
+                            ? 'bg-[#EAF1FB] text-[#1D5394] hover:bg-blue-200 ring-1 ring-[#1D5394]/20'
+                            : 'bg-[#F0F4F8] text-[#8FA0B4] hover:bg-[#E8ECF0]'
+                    }`}
+                    title="Klasyfikacja: Lekarz"
+                >
+                    <Stethoscope size={12} />
+                    {member.is_doctor ? 'Lekarz' : 'Nie-lekarz'}
                 </button>
                 <button
                     onClick={() =>

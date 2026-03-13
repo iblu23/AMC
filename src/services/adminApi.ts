@@ -26,6 +26,7 @@ export interface Staff {
     phone?: string;
     order_index: number;
     is_active: boolean;
+    is_doctor: boolean;
     consultation_status: 'available' | 'unavailable';
     consultation_duration_minutes?: number;
     slug?: string;
@@ -1994,6 +1995,10 @@ class AdminApiService {
 
     async getAvailableStaff() {
         return this.request<Staff[]>('/staff/available');
+    }
+
+    async getAvailableDoctors() {
+        return this.request<Staff[]>('/staff/available?doctors_only=true');
     }
 
     async updateStaffConsultationStatus(id: number, status: 'available' | 'unavailable') {

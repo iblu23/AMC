@@ -18,6 +18,7 @@ const STAFF_OPTIONAL_COLUMN_DEFINITIONS: Record<string, string> = {
     email: 'TEXT',
     phone: 'TEXT',
     is_active: 'INTEGER DEFAULT 1 NOT NULL',
+    is_doctor: 'INTEGER DEFAULT 0 NOT NULL',
     consultation_status: "TEXT DEFAULT 'available'",
     order_index: 'INTEGER DEFAULT 0 NOT NULL',
     updated_at: 'TIMESTAMP DEFAULT NOW() NOT NULL',
@@ -128,6 +129,7 @@ export async function createStaff(input: {
     email: string | null;
     phone: string | null;
     order_index: number;
+    is_doctor?: number;
     slug?: string | null;
     seo_title?: string | null;
     seo_description?: string | null;
@@ -143,8 +145,8 @@ export async function createStaff(input: {
 }) {
     const { rows } = await query(
         `INSERT INTO staff
-            (name, title, specialization, specialties, top_skills, achievements, patient_style, groups_clubs, best_procedures, total_surgeries, happy_patients_percent, bio, image_url, email, phone, order_index, slug, seo_title, seo_description, seo_keywords, canonical_url, og_title, og_description, og_image_url, og_image_alt, image_alt, seo_score, seo_data)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28)
+            (name, title, specialization, specialties, top_skills, achievements, patient_style, groups_clubs, best_procedures, total_surgeries, happy_patients_percent, bio, image_url, email, phone, order_index, is_doctor, slug, seo_title, seo_description, seo_keywords, canonical_url, og_title, og_description, og_image_url, og_image_alt, image_alt, seo_score, seo_data)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29)
          RETURNING *`,
         [
             input.name,
@@ -163,6 +165,7 @@ export async function createStaff(input: {
             input.email,
             input.phone,
             input.order_index,
+            input.is_doctor ?? 0,
             input.slug ?? null,
             input.seo_title ?? null,
             input.seo_description ?? null,
@@ -199,6 +202,7 @@ export async function updateStaff(input: {
     phone: string | null;
     order_index: number;
     is_active: number;
+    is_doctor?: number;
     consultation_status: string;
     slug?: string | null;
     seo_title?: string | null;
@@ -233,6 +237,7 @@ export async function updateStaff(input: {
         { column: 'phone', value: input.phone },
         { column: 'order_index', value: input.order_index },
         { column: 'is_active', value: input.is_active },
+        { column: 'is_doctor', value: input.is_doctor },
         { column: 'consultation_status', value: input.consultation_status },
         { column: 'slug', value: input.slug },
         { column: 'seo_title', value: input.seo_title },
@@ -331,12 +336,14 @@ export async function reorderStaff(order: number[]) {
     }
 }
 
-export async function listAvailableStaff() {
-    const { rows } = await query(
-        `SELECT * FROM staff
-         WHERE is_active = 1 AND consultation_status = 'available'
-         ORDER BY order_index ASC, name ASC`
-    );
+export async function listAvailableStaff(options?: { doctorsOnly?: boolean }) {
+    let sql = `SELECT * FROM staff
+         WHERE is_active = 1 AND consultation_status = 'available'`;
+    if (options?.doctorsOnly) {
+        sql += ' AND is_doctor = 1';
+    }
+    sql += ' ORDER BY order_index ASC, name ASC';
+    const { rows } = await query(sql);
     return rows;
 }
 

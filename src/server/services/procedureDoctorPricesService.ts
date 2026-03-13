@@ -57,6 +57,13 @@ function assertActiveDoctor(staffRecord: Record<string, unknown> | null) {
     if (Number(staffRecord.is_active ?? 0) !== 1) {
         throw new ProcedureDoctorPricesDomainError('Doctor must be active', 400);
     }
+
+    if (Number(staffRecord.is_doctor ?? 0) !== 1) {
+        throw new ProcedureDoctorPricesDomainError(
+            'Staff member must be classified as a doctor to have price overrides',
+            400
+        );
+    }
 }
 
 export function buildProcedureDoctorPricingConfig(input: {

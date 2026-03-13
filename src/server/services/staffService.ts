@@ -130,6 +130,7 @@ export async function createStaffInService(payload: {
     email?: string | null;
     phone?: string | null;
     order_index?: number;
+    is_doctor?: unknown;
     slug?: string | null;
     seo_title?: string | null;
     seo_description?: string | null;
@@ -168,6 +169,7 @@ export async function createStaffInService(payload: {
         email: payload.email ?? null,
         phone: payload.phone ?? null,
         order_index: payload.order_index ?? 0,
+        is_doctor: toBool(payload.is_doctor, false) ? 1 : 0,
         slug: uniqueSlug,
         seo_title: payload.seo_title ?? null,
         seo_description: payload.seo_description ?? null,
@@ -225,6 +227,7 @@ export async function updateStaffInService(
         phone?: string | null;
         order_index?: number;
         is_active?: unknown;
+        is_doctor?: unknown;
         consultation_status?: string;
         slug?: string | null;
         seo_title?: string | null;
@@ -301,6 +304,12 @@ export async function updateStaffInService(
                     ? 1
                     : 0
                 : Number(existing.is_active ?? 1),
+        is_doctor:
+            payload.is_doctor !== undefined
+                ? toBool(payload.is_doctor, false)
+                    ? 1
+                    : 0
+                : Number(existing.is_doctor ?? 0),
         consultation_status:
             payload.consultation_status !== undefined
                 ? payload.consultation_status
@@ -339,8 +348,8 @@ export async function reorderStaffInService(order: number[]) {
     await reorderStaff(order);
 }
 
-export async function listAvailableStaffInService() {
-    return listAvailableStaff();
+export async function listAvailableStaffInService(options?: { doctorsOnly?: boolean }) {
+    return listAvailableStaff({ doctorsOnly: options?.doctorsOnly });
 }
 
 export async function listAvailableStaffAtInService(input: { date: string; time?: string }) {

@@ -41,10 +41,10 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Validate staff availability when provided
+        // Validate staff is an active doctor available for consultation
         if (staff_id) {
             const { rows: staffRows } = await query(
-                'SELECT id FROM staff WHERE id = $1 AND is_active = 1 AND consultation_status = $2',
+                'SELECT id FROM staff WHERE id = $1 AND is_active = 1 AND is_doctor = 1 AND consultation_status = $2',
                 [staff_id, 'available']
             );
             if (!staffRows[0]) {
