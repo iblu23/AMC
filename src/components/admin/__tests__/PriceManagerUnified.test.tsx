@@ -74,6 +74,7 @@ function jsonResponse(body: unknown, init?: { ok?: boolean; status?: number }) {
     return {
         ok: init?.ok ?? true,
         status: init?.status ?? 200,
+        json: async () => body,
         text: async () => JSON.stringify(body),
     };
 }
@@ -81,6 +82,7 @@ function jsonResponse(body: unknown, init?: { ok?: boolean; status?: number }) {
 describe('PriceManagerUnified', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        vi.stubGlobal('confirm', vi.fn(() => true));
 
         vi.stubGlobal(
             'fetch',
@@ -181,6 +183,11 @@ describe('PriceManagerUnified', () => {
                                 name: 'Plastyka powiek',
                                 pricing_config: { version: 1, baseCurrency: 'PLN', groups: [] },
                             },
+                            {
+                                id: 12,
+                                name: 'Konsultacja specjalistyczna',
+                                pricing_config: { version: 1, baseCurrency: 'PLN', groups: [] },
+                            },
                         ],
                     });
                 }
@@ -217,14 +224,46 @@ describe('PriceManagerUnified', () => {
                                 created_at: '2026-03-12T10:00:00.000Z',
                                 updated_at: '2026-03-12T10:00:00.000Z',
                             },
+                            {
+                                id: 12,
+                                name: 'Konsultacja specjalistyczna',
+                                slug: 'konsultacja-specjalistyczna',
+                                category: 'Chirurgia plastyczna',
+                                subcategory: 'Konsultacje',
+                                description: 'Opis 2',
+                                price: 450,
+                                price_text: '450 zł',
+                                pricing_config: {
+                                    version: 1,
+                                    baseCurrency: 'PLN',
+                                    groups: [],
+                                },
+                                duration_minutes: 30,
+                                image_url: null,
+                                is_active: true,
+                                is_archived: false,
+                                is_price_list_only: true,
+                                is_featured: false,
+                                service_id: null,
+                                service_name: null,
+                                assigned_staff_count: 0,
+                                assigned_staff_ids: [],
+                                doctor_override_count: 0,
+                                created_at: '2026-03-12T10:00:00.000Z',
+                                updated_at: '2026-03-12T10:00:00.000Z',
+                            },
                         ],
                         pagination: {
                             page: 1,
                             limit: 50,
-                            total: 1,
+                            total: 2,
                             totalPages: 1,
                         },
                     });
+                }
+
+                if (url.includes('/api/procedures/bulk') && method === 'DELETE') {
+                    return jsonResponse({ success: true });
                 }
 
                 if (url.includes('/api/price-management/11')) {
@@ -255,7 +294,7 @@ describe('PriceManagerUnified', () => {
             )
         ).toBeInTheDocument();
 
-        await user.click(screen.getByTitle('Edytuj cenę'));
+        await user.click(screen.getAllByTitle('Edytuj cenę')[0]);
 
         expect(screen.getAllByText('Plastyka powiek').length).toBeGreaterThan(0);
         expect(screen.getByTestId('pricing-config-editor')).toBeInTheDocument();
@@ -330,6 +369,41 @@ describe('PriceManagerUnified', () => {
             expect(payload.pricing_config.groups[0].components[0].type).toBe('anesthesia');
             expect(payload.pricing_config.groups[1].label.pl).toBe('Pobyt');
             expect(payload.pricing_config.groups[1].components[0].recurrence).toBe('per_day');
+        });
+    });
+
+    it('deletes multiple selected price entries from the bulk actions bar', async () => {
+        const user = userEvent.setup();
+        const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
+
+        render(<PriceManagerUnified />);
+
+        await waitFor(() => {
+            expect(global.fetch).toHaveBeenCalled();
+        });
+
+        await user.click(screen.getByRole('button', { name: 'Cennik' }));
+
+        const checkboxes = screen.getAllByRole('checkbox');
+        await user.click(checkboxes[1]);
+        await user.click(checkboxes[2]);
+
+        expect(screen.getByText('Zaznaczono: 2')).toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: 'Usuń zaznaczone' }));
+
+        await waitFor(() => {
+            const calls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls;
+            const deleteCall = calls.find(
+                ([url, init]) =>
+                    String(url).includes('/api/procedures/bulk') &&
+                    (init as RequestInit | undefined)?.method === 'DELETE'
+            );
+
+            expect(deleteCall).toBeTruthy();
+
+            const payload = JSON.parse(String((deleteCall?.[1] as RequestInit).body));
+            expect(payload.ids).toEqual(expect.arrayContaining([11, 12]));
         });
     });
 });

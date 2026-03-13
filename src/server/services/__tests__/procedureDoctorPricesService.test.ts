@@ -134,6 +134,7 @@ describe('procedureDoctorPricesService', () => {
         findStaffByIdMock.mockResolvedValue({
             id: 7,
             is_active: 1,
+            is_doctor: 1,
         });
         findProcedureDoctorPriceForStaffAndProcedureMock.mockResolvedValue({
             id: 99,
@@ -185,7 +186,7 @@ describe('procedureDoctorPricesService', () => {
                 ],
             },
         });
-        findStaffByIdMock.mockResolvedValue({ id: 7, is_active: 1 });
+        findStaffByIdMock.mockResolvedValue({ id: 7, is_active: 1, is_doctor: 1 });
         findProcedureDoctorPriceForStaffAndProcedureMock.mockResolvedValue(null);
         createProcedureDoctorPriceMock.mockResolvedValue(501);
         findProcedureDoctorPriceByIdMock.mockResolvedValue({

@@ -328,6 +328,7 @@ export default function PriceManagerUnified() {
     const [bulkPrices, setBulkPrices] = useState<{ id: number; price: number; name: string }[]>([]);
     const [bulkReason, setBulkReason] = useState('');
     const [savingBulk, setSavingBulk] = useState(false);
+    const [deletingSelected, setDeletingSelected] = useState(false);
     const [bulkScrollTop, setBulkScrollTop] = useState(0);
     const bulkScrollContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -755,6 +756,24 @@ export default function PriceManagerUnified() {
             loadData();
         } catch {
             alert('Nie udało się przywrócić');
+        }
+    };
+
+    const handleDeleteSelected = async () => {
+        if (selectedIds.size === 0) return;
+        if (!confirm(`Czy na pewno chcesz trwale usunąć ${selectedIds.size} pozycji?`)) return;
+
+        setDeletingSelected(true);
+        try {
+            await adminApi.bulkDeleteProcedures([...selectedIds]);
+            setSelectedIds(new Set());
+            await loadData();
+        } catch (error) {
+            const message =
+                error instanceof Error ? error.message : 'Nie udało się usunąć wybranych pozycji';
+            alert(message);
+        } finally {
+            setDeletingSelected(false);
         }
     };
 
@@ -1804,6 +1823,7 @@ export default function PriceManagerUnified() {
                             </span>
                             <button
                                 onClick={handleArchiveSelected}
+                                disabled={deletingSelected}
                                 className="flex items-center gap-1 px-3 py-1.5 bg-amber-100 text-amber-700 rounded-lg text-sm hover:bg-amber-200 transition-colors"
                             >
                                 <Archive size={14} /> Archiwizuj
@@ -1811,13 +1831,23 @@ export default function PriceManagerUnified() {
                             {statusFilter === 'archived' && (
                                 <button
                                     onClick={handleRestoreSelected}
+                                    disabled={deletingSelected}
                                     className="flex items-center gap-1 px-3 py-1.5 bg-green-100 text-green-700 rounded-lg text-sm hover:bg-green-200 transition-colors"
                                 >
                                     <ArchiveRestore size={14} /> Przywróć
                                 </button>
                             )}
                             <button
+                                onClick={handleDeleteSelected}
+                                disabled={deletingSelected}
+                                aria-label="Usuń zaznaczone"
+                                className="flex items-center gap-1 px-3 py-1.5 bg-red-100 text-red-700 rounded-lg text-sm hover:bg-red-200 transition-colors disabled:opacity-60"
+                            >
+                                <Trash2 size={14} /> {deletingSelected ? 'Usuwanie...' : 'Usuń'}
+                            </button>
+                            <button
                                 onClick={() => setSelectedIds(new Set())}
+                                disabled={deletingSelected}
                                 className="ml-auto text-sm text-[#5A6A7E] hover:text-[#1A2332]"
                             >
                                 Odznacz wszystko
