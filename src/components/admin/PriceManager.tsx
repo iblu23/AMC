@@ -3,7 +3,6 @@ import Image from 'next/image';
 import {
     adminApi,
     type Procedure,
-    type PriceHistory,
     type Staff,
     type ExchangeRatesSnapshot,
     type ExchangeRateSettingsSnapshot,
@@ -17,32 +16,15 @@ import DoctorPriceOverridesManager from './DoctorPriceOverridesManager';
 import { buildDisplayPriceText } from './pricingDisplay';
 import {
     Plus,
-    Edit2,
     Trash2,
     X,
     Save,
     Upload,
     Clock,
     DollarSign,
-    History,
     RefreshCw,
     Search,
     Filter,
-} from 'lucide-react';
-
-export default function PriceManager() {
-    const [procedures, setProcedures] = useState<Procedure[]>([]);
-    const [staff, setStaff] = useState<Staff[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [showForm, setShowForm] = useState(false);
-    const [showHistory, setShowHistory] = useState(false);
-    const [showBulkUpdate, setShowBulkUpdate] = useState(false);
-    const [editingProcedure, setEditingProcedure] = useState<Procedure | null>(null);
-    const [selectedProcedure, setSelectedProcedure] = useState<Procedure | null>(null);
-    const [priceHistory, setPriceHistory] = useState<PriceHistory[]>([]);
-    const [searchQuery, setSearchQuery] = useState('');
-    const deferredSearchQuery = useDeferredValue(searchQuery);
-    const [categoryFilter, setCategoryFilter] = useState('');
     const [categories, setCategories] = useState<string[]>([]);
     const [bulkPrices, setBulkPrices] = useState<{ id: number; price: number; name: string }[]>([]);
     const [rateForm, setRateForm] = useState({ eur: '', usd: '' });
@@ -159,29 +141,6 @@ export default function PriceManager() {
         }
     };
 
-    const handleEdit = (procedure: Procedure) => {
-        setSyncPriceTextWithRates(false);
-        setEditingProcedure(procedure);
-        setFormData({
-            name: procedure.name,
-            category: procedure.category || '',
-            subcategory: procedure.subcategory || '',
-            description: procedure.description || '',
-            requirements: procedure.requirements || '',
-            preparations: procedure.preparations || '',
-            contraindications: procedure.contraindications || '',
-            adverse_events: procedure.adverse_events || '',
-            price: procedure.price,
-            price_text: procedure.price_text || '',
-            pricing_config:
-                procedure.pricing_config ||
-                createDefaultPricingConfig(procedure.price, procedure.price_text || ''),
-            duration_minutes: procedure.duration_minutes,
-            staff_ids: procedure.assigned_staff_ids || procedure.staff_ids || [],
-        });
-        setImagePreview(procedure.image_url || null);
-        setShowForm(true);
-    };
 
     const handleNew = () => {
         setSyncPriceTextWithRates(true);
@@ -206,16 +165,6 @@ export default function PriceManager() {
         setShowForm(true);
     };
 
-    const handleViewHistory = async (procedure: Procedure) => {
-        setSelectedProcedure(procedure);
-        try {
-            const response = await adminApi.getPriceHistory(procedure.id);
-            setPriceHistory(response.data || []);
-            setShowHistory(true);
-        } catch (error) {
-            console.error('Failed to load price history:', error);
-        }
-    };
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
@@ -343,12 +292,14 @@ export default function PriceManager() {
             const response = await adminApi.updateExchangeRates({
                 eur,
                 usd,
-                source: 'admin-manual',
             });
-
-            const ratesData = response.data;
+            const ratesData = response.data as ExchangeRatesSnapshot | undefined;
             if (ratesData) {
                 setExchangeRatesSnapshot(ratesData);
+                setRateForm({
+                    eur: ratesData.rates.EUR != null ? String(ratesData.rates.EUR) : '',
+                    usd: ratesData.rates.USD != null ? String(ratesData.rates.USD) : '',
+                });
                 setRatesMeta({
                     source: ratesData.source,
                     fetchedAt: ratesData.fetchedAt,
@@ -679,32 +630,21 @@ export default function PriceManager() {
                                         <td className="px-4 py-3">
                                             <div className="flex items-center justify-end gap-1">
                                                 <button
-                                                    onClick={() => handleViewHistory(procedure)}
-                                                    className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-blue-50 rounded-lg transition-colors"
-                                                    title="Historia cen"
-                                                >
-                                                    <History size={18} />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleEdit(procedure)}
-                                                    className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
-                                                    title="Edytuj"
-                                                >
-                                                    <Edit2 size={18} />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleDelete(procedure.id)}
-                                                    className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                                    title="Przenieś do archiwum"
-                                                >
-                                                    <Trash2 size={18} />
-                                                </button>
-                                                <button
                                                     onClick={() =>
-                                                        handlePermanentDelete(procedure.id)
+                                                        procedure.is_archived
+                                                            ? handlePermanentDelete(procedure.id)
+                                                            : handleDelete(procedure.id)
                                                     }
-                                                    className="p-2 text-red-600 hover:text-red-700 hover:bg-red-100 rounded-lg transition-colors"
-                                                    title="Usuń trwale"
+                                                    className={
+                                                        procedure.is_archived
+                                                            ? 'p-2 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors'
+                                                            : 'p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors'
+                                                    }
+                                                    title={
+                                                        procedure.is_archived
+                                                            ? 'Usuń trwale'
+                                                            : 'Przenieś do archiwum'
+                                                    }
                                                 >
                                                     <Trash2 size={18} />
                                                 </button>
