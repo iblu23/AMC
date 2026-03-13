@@ -2447,6 +2447,13 @@ class AdminApiService {
         return this.request<Procedure>(`/procedures/${id}`, { method: 'PUT', body: data });
     }
 
+    async setProcedureActiveState(id: number, isActive: boolean) {
+        return this.request<Procedure>(`/procedures/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ is_active: isActive }),
+        });
+    }
+
     async bulkUpdatePrices(updates: { id: number; price: number }[]) {
         return this.request<void>('/procedures/bulk-price-update', {
             method: 'PATCH',

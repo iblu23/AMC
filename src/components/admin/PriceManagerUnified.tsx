@@ -44,6 +44,9 @@ import {
     Users,
     FileText,
     Shield,
+    Languages,
+    Trash2,
+    Power,
 } from 'lucide-react';
 
 // ─── Tab type ─────────────
@@ -316,6 +319,10 @@ export default function PriceManagerUnified() {
     const [showDuplicateModal, setShowDuplicateModal] = useState(false);
     const [duplicateForm, setDuplicateForm] = useState({ name: '', price_multiplier: 1 });
     const [duplicateSource, setDuplicateSource] = useState<PriceManagerEntry | null>(null);
+    const [pendingRowAction, setPendingRowAction] = useState<{
+        id: number;
+        type: 'toggle-active' | 'restore' | 'delete' | 'translate';
+    } | null>(null);
 
     // Bulk
     const [bulkPrices, setBulkPrices] = useState<{ id: number; price: number; name: string }[]>([]);
@@ -748,6 +755,117 @@ export default function PriceManagerUnified() {
             loadData();
         } catch {
             alert('Nie udało się przywrócić');
+        }
+    };
+
+    const handleToggleActive = async (entry: PriceManagerEntry) => {
+        if (entry.is_archived) {
+            alert('Aby zmienić aktywność, najpierw przywróć pozycję z archiwum.');
+            return;
+        }
+
+        const nextState = !entry.is_active;
+        const actionLabel = nextState ? 'aktywować' : 'dezaktywować';
+        if (!confirm(`Czy na pewno chcesz ${actionLabel} pozycję "${entry.name}"?`)) return;
+
+        setPendingRowAction({ id: entry.id, type: 'toggle-active' });
+        try {
+            await adminApi.setProcedureActiveState(entry.id, nextState);
+            await loadData();
+        } catch (error) {
+            const message =
+                error instanceof Error
+                    ? error.message
+                    : 'Nie udało się zaktualizować statusu aktywności';
+            alert(message);
+        } finally {
+            setPendingRowAction(null);
+        }
+    };
+
+    const handleRestoreEntry = async (entry: PriceManagerEntry) => {
+        setPendingRowAction({ id: entry.id, type: 'restore' });
+        try {
+            await adminApi.archivePriceEntries({ ids: [entry.id], action: 'restore' });
+            await loadData();
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Nie udało się przywrócić';
+            alert(message);
+        } finally {
+            setPendingRowAction(null);
+        }
+    };
+
+    const handleDeleteEntry = async (entry: PriceManagerEntry) => {
+        if (!confirm(`Czy na pewno chcesz usunąć pozycję "${entry.name}"?`)) return;
+
+        setPendingRowAction({ id: entry.id, type: 'delete' });
+        try {
+            await adminApi.deleteProcedure(entry.id);
+            await loadData();
+        } catch (error) {
+            const message = error instanceof Error ? error.message : 'Nie udało się usunąć pozycji';
+            alert(message);
+        } finally {
+            setPendingRowAction(null);
+        }
+    };
+
+    const handleAutoTranslateEntry = async (entry: PriceManagerEntry) => {
+        const fieldsToTranslate: Record<string, string> = {};
+
+        if (entry.name.trim()) fieldsToTranslate.name = entry.name.trim();
+        if (entry.category?.trim()) fieldsToTranslate.category = entry.category.trim();
+        if (entry.subcategory?.trim()) fieldsToTranslate.subcategory = entry.subcategory.trim();
+        if (entry.description?.trim()) fieldsToTranslate.description = entry.description.trim();
+        if (entry.price_text?.trim()) fieldsToTranslate.price_text = entry.price_text.trim();
+
+        if (Object.keys(fieldsToTranslate).length === 0) {
+            alert('Brak pól tekstowych do przetłumaczenia dla tej pozycji.');
+            return;
+        }
+
+        setPendingRowAction({ id: entry.id, type: 'translate' });
+        try {
+            const response = await adminApi.autoTranslate('procedures', entry.id, 'pl', fieldsToTranslate);
+
+            if (!response.success || !response.data) {
+                throw new Error(response.error || 'Automatyczne tłumaczenie nie powiodło się');
+            }
+
+            const errors: string[] = [];
+            let translatedCount = 0;
+
+            for (const [lang, fieldMap] of Object.entries(response.data)) {
+                const errorMessage = fieldMap._error;
+                if (errorMessage) {
+                    errors.push(`${lang.toUpperCase()}: ${errorMessage}`);
+                    continue;
+                }
+
+                translatedCount += Object.keys(fieldMap).filter((key) => key !== '_error').length;
+            }
+
+            if (translatedCount === 0) {
+                throw new Error(
+                    errors.length > 0
+                        ? errors.join('\n')
+                        : 'Nie wygenerowano tłumaczeń dla wybranych pól'
+                );
+            }
+
+            if (errors.length > 0) {
+                alert(`Przetłumaczono ${translatedCount} pól, ale część języków zwróciła błąd:\n\n${errors.join('\n')}`);
+                return;
+            }
+
+            alert(`Automatycznie przetłumaczono ${translatedCount} pól.`);
+        } catch (error) {
+            const message =
+                error instanceof Error ? error.message : 'Automatyczne tłumaczenie nie powiodło się';
+            alert(`Automatyczne tłumaczenie nie powiodło się.\n\n${message}`);
+        } finally {
+            setPendingRowAction(null);
         }
     };
 
@@ -1870,10 +1988,38 @@ export default function PriceManagerUnified() {
                                                     </td>
                                                     <td className="px-4 py-3">
                                                         <div className="flex items-center justify-end gap-1">
+                                                            {entry.is_archived ? (
+                                                                <button
+                                                                    onClick={() =>
+                                                                        handleRestoreEntry(entry)
+                                                                    }
+                                                                    disabled={pendingRowAction?.id === entry.id}
+                                                                    className="p-2 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors disabled:opacity-50"
+                                                                    title="Przywróć"
+                                                                >
+                                                                    <ArchiveRestore size={16} />
+                                                                </button>
+                                                            ) : (
+                                                                <button
+                                                                    onClick={() =>
+                                                                        handleToggleActive(entry)
+                                                                    }
+                                                                    disabled={pendingRowAction?.id === entry.id}
+                                                                    className={`p-2 rounded-lg transition-colors disabled:opacity-50 ${entry.is_active ? 'text-amber-600 hover:text-amber-700 hover:bg-amber-50' : 'text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50'}`}
+                                                                    title={
+                                                                        entry.is_active
+                                                                            ? 'Dezaktywuj'
+                                                                            : 'Aktywuj'
+                                                                    }
+                                                                >
+                                                                    <Power size={16} />
+                                                                </button>
+                                                            )}
                                                             <button
                                                                 onClick={() =>
                                                                     handleEditPrice(entry)
                                                                 }
+                                                                disabled={pendingRowAction?.id === entry.id}
                                                                 className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                                                                 title="Edytuj cenę"
                                                             >
@@ -1883,10 +2029,29 @@ export default function PriceManagerUnified() {
                                                                 onClick={() =>
                                                                     handleOpenDuplicate(entry)
                                                                 }
+                                                                disabled={pendingRowAction?.id === entry.id}
                                                                 className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                                                                 title="Duplikuj"
                                                             >
                                                                 <Copy size={16} />
+                                                            </button>
+                                                            <button
+                                                                onClick={() =>
+                                                                    handleAutoTranslateEntry(entry)
+                                                                }
+                                                                disabled={pendingRowAction?.id === entry.id}
+                                                                className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors disabled:opacity-50"
+                                                                title="Auto-tłumacz"
+                                                            >
+                                                                <Languages size={16} />
+                                                            </button>
+                                                            <button
+                                                                onClick={() => handleDeleteEntry(entry)}
+                                                                disabled={pendingRowAction?.id === entry.id}
+                                                                className="p-2 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-50"
+                                                                title="Usuń"
+                                                            >
+                                                                <Trash2 size={16} />
                                                             </button>
                                                         </div>
                                                     </td>
