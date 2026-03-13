@@ -155,21 +155,6 @@ function parseJsonNumberArray(input: string): number[] {
     }
 }
 
-function parseJsonFormValue(form: FormData, key: string): unknown {
-    if (!form.has(key)) return undefined;
-    const raw = form.get(key);
-    if (raw == null) return undefined;
-
-    const normalized = String(raw).trim();
-    if (!normalized) return null;
-
-    try {
-        return JSON.parse(normalized);
-    } catch {
-        throw new ProceduresDomainError(`Invalid ${key} JSON payload`, 400);
-    }
-}
-
 async function getRequestedExchangeRates(currency: 'PLN' | 'EUR' | 'USD') {
     if (currency === 'PLN') {
         return null;
@@ -465,9 +450,6 @@ async function parseUpdatePayload(request: NextRequest) {
             preparations: parseFormValue(form.get('preparations')),
             contraindications: parseFormValue(form.get('contraindications')),
             adverse_events: parseFormValue(form.get('adverse_events')),
-            price: parseFormValue(form.get('price')),
-            price_text: parseFormValue(form.get('price_text')),
-            pricing_config: parseJsonFormValue(form, 'pricing_config'),
             duration_minutes: parseFormValue(form.get('duration_minutes')),
             image_url: imageUrl ?? parseFormValue(form.get('image_url')),
             service_id: parseFormValue(form.get('service_id')),
@@ -555,9 +537,6 @@ async function parseCreatePayload(request: NextRequest) {
             preparations: parseFormValue(form.get('preparations')),
             contraindications: parseFormValue(form.get('contraindications')),
             adverse_events: parseFormValue(form.get('adverse_events')),
-            price: parseFormValue(form.get('price')),
-            price_text: parseFormValue(form.get('price_text')),
-            pricing_config: parseJsonFormValue(form, 'pricing_config'),
             duration_minutes: parseFormValue(form.get('duration_minutes')),
             image_url: imageUrl ?? parseFormValue(form.get('image_url')),
             service_id: parseFormValue(form.get('service_id')),
@@ -669,7 +648,8 @@ export async function bulkUpdateProcedurePrices(request: NextRequest) {
                 {
                     price: update.price,
                 },
-                user
+                user,
+                { allowPricingUpdates: true }
             );
         }
 

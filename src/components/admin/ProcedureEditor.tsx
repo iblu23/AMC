@@ -1,16 +1,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import {
-    adminApi,
-    type Procedure,
-    type ProcedureStep,
-    type Service,
-    type Staff,
-    type ExchangeRatesSnapshot,
-} from '../../services/adminApi';
+import { adminApi, type Procedure, type ProcedureStep, type Staff } from '../../services/adminApi';
 import { generateSeoSlug } from '../../lib/procedureSeo';
-import { createDefaultPricingConfig, syncBasePricingConfig } from './ProcedurePricingConfigEditor';
-import { buildDisplayPriceText } from './pricingDisplay';
 import {
     ArrowLeft,
     Plus,
@@ -20,7 +11,6 @@ import {
     Upload,
     X,
     Image as ImageIcon,
-    Link2,
     Clock,
     Users,
     AlertCircle,
@@ -52,13 +42,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
     const [saving, setSaving] = useState(false);
     const [_procedure, setProcedure] = useState<Procedure | null>(null);
     const [steps, setSteps] = useState<LocalStep[]>([]);
-    const [services, setServices] = useState<Service[]>([]);
     const [staff, setStaff] = useState<Staff[]>([]);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
-    const [exchangeRatesSnapshot, setExchangeRatesSnapshot] =
-        useState<ExchangeRatesSnapshot | null>(null);
-    const [syncPriceTextWithRates, setSyncPriceTextWithRates] = useState(true);
     const [deleteConfirm, setDeleteConfirm] = useState<{
         stepId: string;
         hasImage: boolean;
@@ -74,11 +60,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         preparations: '',
         contraindications: '',
         adverse_events: '',
-        price: 0,
-        price_text: '',
-        pricing_config: createDefaultPricingConfig(0, ''),
         duration_minutes: 60,
-        service_id: '',
         staff_ids: [] as number[],
         is_active: true,
         is_featured: false,
@@ -94,43 +76,12 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         loadData();
     }, [procedureId]);
 
-    useEffect(() => {
-        if (!syncPriceTextWithRates) {
-            return;
-        }
-
-        setFormData((prev) => {
-            const nextPriceText = buildDisplayPriceText(prev.price, exchangeRatesSnapshot);
-            if (prev.price_text === nextPriceText) {
-                return prev;
-            }
-
-            return {
-                ...prev,
-                price_text: nextPriceText,
-                pricing_config: syncBasePricingConfig(
-                    prev.pricing_config,
-                    prev.price,
-                    nextPriceText
-                ),
-            };
-        });
-    }, [exchangeRatesSnapshot, syncPriceTextWithRates, formData.price]);
-
     const loadData = async () => {
         try {
             setLoading(true);
 
-            // Load services (Cennik) and staff in parallel
-            const [servicesRes, staffRes, ratesRes] = await Promise.all([
-                adminApi.getServices(undefined, false),
-                adminApi.getStaff(false),
-                adminApi.getExchangeRates(),
-            ]);
-
-            setServices(servicesRes.data || []);
+            const staffRes = await adminApi.getStaff(false);
             setStaff(staffRes.data || []);
-            setExchangeRatesSnapshot(ratesRes.data || null);
 
             if (procedureId) {
                 // Load existing procedure
@@ -151,18 +102,11 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         preparations: proc.preparations || '',
                         contraindications: proc.contraindications || '',
                         adverse_events: proc.adverse_events || '',
-                        price: proc.price,
-                        price_text: proc.price_text || '',
-                        pricing_config:
-                            proc.pricing_config ||
-                            createDefaultPricingConfig(proc.price, proc.price_text || ''),
                         duration_minutes: proc.duration_minutes,
-                        service_id: proc.service_id?.toString() || '',
                         staff_ids: proc.assigned_staff_ids || proc.staff_ids || [],
                         is_active: Boolean(proc.is_active),
                         is_featured: Boolean(proc.is_featured),
                     });
-                    setSyncPriceTextWithRates(false);
                     setMainImagePreview(proc.image_url || null);
                 }
 
@@ -253,35 +197,6 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         setDeleteConfirm(null);
     };
 
-    // Sync with service
-    const handleServiceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        const serviceId = e.target.value;
-
-        if (serviceId) {
-            const service = services.find((s) => s.id.toString() === serviceId);
-            if (service) {
-                setFormData((prev) => ({
-                    ...prev,
-                    service_id: serviceId,
-                    price: service.price,
-                    category: service.category || prev.category,
-                    price_text: syncPriceTextWithRates
-                        ? buildDisplayPriceText(service.price, exchangeRatesSnapshot)
-                        : prev.price_text,
-                    pricing_config: syncBasePricingConfig(
-                        prev.pricing_config,
-                        service.price,
-                        syncPriceTextWithRates
-                            ? buildDisplayPriceText(service.price, exchangeRatesSnapshot)
-                            : prev.price_text
-                    ),
-                }));
-            }
-        } else {
-            setFormData((prev) => ({ ...prev, service_id: '' }));
-        }
-    };
-
     // Drag and drop handlers
     const handleDragStart = (tempId: string) => {
         setDraggedStep(tempId);
@@ -361,9 +276,6 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             procedureFormData.append('preparations', formData.preparations);
             procedureFormData.append('contraindications', formData.contraindications);
             procedureFormData.append('adverse_events', formData.adverse_events);
-            procedureFormData.append('price', String(formData.price));
-            procedureFormData.append('price_text', formData.price_text);
-            procedureFormData.append('pricing_config', JSON.stringify(formData.pricing_config));
             procedureFormData.append('duration_minutes', String(formData.duration_minutes));
             procedureFormData.append('staff_ids', JSON.stringify(formData.staff_ids));
             procedureFormData.append('is_active', formData.is_active ? 'true' : 'false');
@@ -371,9 +283,6 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             const resolvedSlug = _procedure?.slug || generateSeoSlug(formData.name);
             if (resolvedSlug) {
                 procedureFormData.append('slug', resolvedSlug);
-            }
-            if (formData.service_id) {
-                procedureFormData.append('service_id', formData.service_id);
             }
             if (mainImage) {
                 procedureFormData.append('image', mainImage);
@@ -453,8 +362,6 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
     };
 
     const activeSteps = steps.filter((s) => !s.isDeleted);
-    const isLinkedToService = !!formData.service_id;
-
     if (loading) {
         return (
             <div className="flex justify-center py-12">
@@ -500,45 +407,6 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             )}
 
             <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Cennik Connection Card (Moved UP for importance) */}
-                <div className="bg-white rounded-lg shadow-sm p-6 border border-[#E8ECF0]">
-                    <div className="flex items-center gap-2 mb-4">
-                        <Link2 size={20} className="text-[#1D5394]" />
-                        <h3 className="text-lg font-semibold text-[#1A2332]">
-                            Synchronizacja z Cennikiem
-                        </h3>
-                    </div>
-                    <p className="text-sm text-[#5A6A7E] mb-4">
-                        Wybierz usługę z cennika, aby automatycznie zsynchronizować cenę i
-                        kategorię.
-                    </p>
-                    <div className="flex gap-4">
-                        <div className="flex-1">
-                            <select
-                                value={formData.service_id}
-                                onChange={handleServiceChange}
-                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white"
-                            >
-                                <option value="">
-                                    -- Brak powiązania (wprowadzanie ręczne) --
-                                </option>
-                                {services.map((service) => (
-                                    <option key={service.id} value={service.id}>
-                                        {service.name} - {service.price.toFixed(2)} PLN (
-                                        {service.category || 'Bez kategorii'})
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-                    </div>
-                    {isLinkedToService && (
-                        <div className="mt-3 text-sm text-[#1D5394] bg-[#EAF1FB] p-3 rounded-lg flex items-center gap-2">
-                            <CheckCircle size={14} />
-                            <span>Cena i Kategoria są synchronizowane z wybraną usługą.</span>
-                        </div>
-                    )}
-                </div>
-
                 {/* Main Info Card */}
                 <div className="bg-white rounded-lg shadow-sm p-6">
                     <h3 className="text-lg font-semibold text-[#1A2332] mb-4">
@@ -605,8 +473,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                 onChange={(e) =>
                                     setFormData({ ...formData, category: e.target.value })
                                 }
-                                readOnly={isLinkedToService} // Lock if linked
-                                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent ${isLinkedToService ? 'bg-[#F0F4F8] text-[#5A6A7E] cursor-not-allowed' : ''}`}
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 placeholder="np. Chirurgia plastyczna"
                             />
                         </div>
@@ -702,70 +569,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         />
                     </div>
 
-                    <div className="grid grid-cols-3 gap-4 mt-4">
-                        <div>
-                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                Cena (PLN)
-                            </label>
-                            <input
-                                type="number"
-                                value={formData.price}
-                                onChange={(e) =>
-                                    setFormData((prev) => {
-                                        const nextPrice = parseFloat(e.target.value) || 0;
-                                        return {
-                                            ...prev,
-                                            price: nextPrice,
-                                            price_text: syncPriceTextWithRates
-                                                ? buildDisplayPriceText(
-                                                      nextPrice,
-                                                      exchangeRatesSnapshot
-                                                  )
-                                                : prev.price_text,
-                                            pricing_config: syncBasePricingConfig(
-                                                prev.pricing_config,
-                                                nextPrice,
-                                                syncPriceTextWithRates
-                                                    ? buildDisplayPriceText(
-                                                          nextPrice,
-                                                          exchangeRatesSnapshot
-                                                      )
-                                                    : prev.price_text
-                                            ),
-                                        };
-                                    })
-                                }
-                                min="0"
-                                step="0.01"
-                                readOnly={isLinkedToService} // Lock if linked
-                                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent ${isLinkedToService ? 'bg-[#F0F4F8] text-[#5A6A7E] cursor-not-allowed' : ''}`}
-                            />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                Cena (tekst)
-                            </label>
-                            <input
-                                type="text"
-                                value={formData.price_text}
-                                onChange={(e) => {
-                                    const nextValue = e.target.value;
-                                    const shouldAutoSync = nextValue.trim().length === 0;
-                                    setSyncPriceTextWithRates(shouldAutoSync);
-                                    setFormData((prev) => ({
-                                        ...prev,
-                                        price_text: nextValue,
-                                        pricing_config: syncBasePricingConfig(
-                                            prev.pricing_config,
-                                            prev.price,
-                                            nextValue
-                                        ),
-                                    }));
-                                }}
-                                placeholder="np. 39.000 zł + klej tkankowy"
-                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                            />
-                        </div>
+                    <div className="grid grid-cols-2 gap-4 mt-4">
                         <div>
                             <label className="block text-sm font-medium text-[#5A6A7E] mb-1 flex items-center gap-1">
                                 <Clock size={14} /> Czas trwania (min)
@@ -811,25 +615,6 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             </label>
                         </div>
                     </div>
-                </div>
-
-                {/* Detailed pricing config is managed on the Prices tab */}
-                <div className="bg-[#F7F9FB] border border-[#E8ECF0] rounded-xl p-4">
-                    <p className="text-sm text-[#5A6A7E]">
-                        Szczegółowa konfiguracja cenowa (grupy cenowe, dodatki, znieczulenie)
-                        dostępna jest w zakładce{' '}
-                        <button
-                            type="button"
-                            onClick={() => {
-                                window.location.hash = 'prices';
-                                window.dispatchEvent(new HashChangeEvent('hashchange'));
-                            }}
-                            className="text-[#1D5394] font-medium hover:underline"
-                        >
-                            Cennik
-                        </button>
-                        .
-                    </p>
                 </div>
 
                 {/* Staff Assignment Card */}

@@ -6,7 +6,6 @@ import {
     type Procedure,
     type Staff,
     type ProcedureCategory,
-    type ExchangeRatesSnapshot,
 } from '../../services/adminApi';
 import {
     Plus,
@@ -35,12 +34,7 @@ import AIFormFillButton from '../../components/admin/AIFormFillButton';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 import CategoryEditor from '../../components/admin/CategoryEditor';
 import ProcedureSeoFields, { type SeoFormData } from '../../components/admin/ProcedureSeoFields';
-import {
-    createDefaultPricingConfig,
-    syncBasePricingConfig,
-} from '../../components/admin/ProcedurePricingConfigEditor';
 import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
-import { buildDisplayPriceText } from '../../components/admin/pricingDisplay';
 
 const ensureArray = (val: unknown): number[] => {
     const normalize = (input: unknown[]): number[] =>
@@ -84,9 +78,6 @@ export default function ProceduresManager() {
         []
     );
     const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
-    const [exchangeRatesSnapshot, setExchangeRatesSnapshot] =
-        useState<ExchangeRatesSnapshot | null>(null);
-    const [syncPriceTextWithRates, setSyncPriceTextWithRates] = useState(true);
 
     const [formData, setFormData] = useState({
         name: '',
@@ -97,9 +88,6 @@ export default function ProceduresManager() {
         preparations: '',
         contraindications: '',
         adverse_events: '',
-        price: 0,
-        price_text: '',
-        pricing_config: createDefaultPricingConfig(0, ''),
         duration_minutes: 60,
         staff_ids: [] as number[],
         is_active: true,
@@ -145,29 +133,6 @@ export default function ProceduresManager() {
         loadData();
     }, []);
 
-    useEffect(() => {
-        if (!syncPriceTextWithRates) {
-            return;
-        }
-
-        setFormData((prev) => {
-            const nextPriceText = buildDisplayPriceText(prev.price, exchangeRatesSnapshot);
-            if (prev.price_text === nextPriceText) {
-                return prev;
-            }
-
-            return {
-                ...prev,
-                price_text: nextPriceText,
-                pricing_config: syncBasePricingConfig(
-                    prev.pricing_config,
-                    prev.price,
-                    nextPriceText
-                ),
-            };
-        });
-    }, [exchangeRatesSnapshot, syncPriceTextWithRates, formData.price]);
-
     const loadData = async () => {
         try {
             logger.debug('[ProceduresManager] Loading data...');
@@ -186,13 +151,6 @@ export default function ProceduresManager() {
             setProcedures(proceduresRes.data || []);
             setStaff(staffRes.data || []);
             setCategories(categoriesRes.data || []);
-
-            try {
-                const exchangeRatesRes = await adminApi.getExchangeRates();
-                setExchangeRatesSnapshot(exchangeRatesRes.data || null);
-            } catch {
-                setExchangeRatesSnapshot(null);
-            }
 
             // Load managed categories (optional - don't block if table doesn't exist)
             try {
@@ -229,7 +187,6 @@ export default function ProceduresManager() {
     };
 
     const handleEdit = (procedure: Procedure) => {
-        setSyncPriceTextWithRates(false);
         setEditingProcedure(procedure);
         setFormData({
             name: procedure.name,
@@ -240,11 +197,6 @@ export default function ProceduresManager() {
             preparations: procedure.preparations || '',
             contraindications: procedure.contraindications || '',
             adverse_events: procedure.adverse_events || '',
-            price: procedure.price,
-            price_text: procedure.price_text || '',
-            pricing_config:
-                procedure.pricing_config ||
-                createDefaultPricingConfig(procedure.price, procedure.price_text || ''),
             duration_minutes: procedure.duration_minutes,
             staff_ids: ensureArray(procedure.assigned_staff_ids ?? procedure.staff_ids),
             is_active: Boolean(procedure.is_active),
@@ -266,7 +218,6 @@ export default function ProceduresManager() {
     };
 
     const handleNew = () => {
-        setSyncPriceTextWithRates(true);
         setEditingProcedure(null);
         setFormData({
             name: '',
@@ -277,9 +228,6 @@ export default function ProceduresManager() {
             preparations: '',
             contraindications: '',
             adverse_events: '',
-            price: 0,
-            price_text: '',
-            pricing_config: createDefaultPricingConfig(0, ''),
             duration_minutes: 60,
             staff_ids: [],
             is_active: true,
@@ -345,9 +293,6 @@ export default function ProceduresManager() {
             data.append('preparations', formData.preparations);
             data.append('contraindications', formData.contraindications);
             data.append('adverse_events', formData.adverse_events);
-            data.append('price', String(formData.price));
-            data.append('price_text', formData.price_text);
-            data.append('pricing_config', JSON.stringify(formData.pricing_config));
             data.append('duration_minutes', String(formData.duration_minutes));
             data.append('staff_ids', JSON.stringify(formData.staff_ids));
             data.append('is_active', formData.is_active ? 'true' : 'false');
@@ -939,10 +884,6 @@ export default function ProceduresManager() {
                                                                     {procedure.duration_minutes} min
                                                                 </span>
                                                             </div>
-                                                            <span className="text-lg font-semibold text-[#1D5394]">
-                                                                {procedure.price_text ||
-                                                                    `${Number(procedure.price ?? 0).toLocaleString('pl-PL')} zł`}
-                                                            </span>
                                                         </div>
                                                     </div>
 
@@ -1045,9 +986,6 @@ export default function ProceduresManager() {
                                     formType="procedure"
                                     onFill={(data) => {
                                         const newName = String(data.name || '');
-                                        const aiPriceText = String(data.price_text || '').trim();
-                                        const hasAiPriceText = aiPriceText.length > 0;
-                                        setSyncPriceTextWithRates(!hasAiPriceText);
                                         setFormData((prev) => ({
                                             ...prev,
                                             name: String(data.name || prev.name),
@@ -1069,23 +1007,6 @@ export default function ProceduresManager() {
                                             ),
                                             adverse_events: String(
                                                 data.adverse_events || prev.adverse_events
-                                            ),
-                                            price: Number(data.price) || prev.price,
-                                            price_text: hasAiPriceText
-                                                ? aiPriceText
-                                                : buildDisplayPriceText(
-                                                      Number(data.price) || prev.price,
-                                                      exchangeRatesSnapshot
-                                                  ),
-                                            pricing_config: syncBasePricingConfig(
-                                                prev.pricing_config,
-                                                Number(data.price) || prev.price,
-                                                hasAiPriceText
-                                                    ? aiPriceText
-                                                    : buildDisplayPriceText(
-                                                          Number(data.price) || prev.price,
-                                                          exchangeRatesSnapshot
-                                                      )
                                             ),
                                             duration_minutes:
                                                 Number(data.duration_minutes) ||
@@ -1303,70 +1224,7 @@ export default function ProceduresManager() {
                                 />
                             </div>
 
-                            <div className="grid grid-cols-3 gap-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Cena (PLN) *
-                                    </label>
-                                    <input
-                                        type="number"
-                                        value={formData.price}
-                                        onChange={(e) =>
-                                            setFormData((prev) => {
-                                                const nextPrice = parseFloat(e.target.value) || 0;
-                                                return {
-                                                    ...prev,
-                                                    price: nextPrice,
-                                                    price_text: syncPriceTextWithRates
-                                                        ? buildDisplayPriceText(
-                                                              nextPrice,
-                                                              exchangeRatesSnapshot
-                                                          )
-                                                        : prev.price_text,
-                                                    pricing_config: syncBasePricingConfig(
-                                                        prev.pricing_config,
-                                                        nextPrice,
-                                                        syncPriceTextWithRates
-                                                            ? buildDisplayPriceText(
-                                                                  nextPrice,
-                                                                  exchangeRatesSnapshot
-                                                              )
-                                                            : prev.price_text
-                                                    ),
-                                                };
-                                            })
-                                        }
-                                        min="0"
-                                        step="0.01"
-                                        required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Cena (tekst wyświetlany)
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={formData.price_text}
-                                        onChange={(e) => {
-                                            const nextValue = e.target.value;
-                                            const shouldAutoSync = nextValue.trim().length === 0;
-                                            setSyncPriceTextWithRates(shouldAutoSync);
-                                            setFormData((prev) => ({
-                                                ...prev,
-                                                price_text: nextValue,
-                                                pricing_config: syncBasePricingConfig(
-                                                    prev.pricing_config,
-                                                    prev.price,
-                                                    nextValue
-                                                ),
-                                            }));
-                                        }}
-                                        placeholder="np. 39.000 zł + klej tkankowy"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
-                                </div>
+                            <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Czas trwania (min)
@@ -1419,25 +1277,6 @@ export default function ProceduresManager() {
                                         </span>
                                     </label>
                                 </div>
-                            </div>
-
-                            {/* Detailed pricing config is managed on the Prices tab */}
-                            <div className="bg-[#F7F9FB] border border-[#E8ECF0] rounded-xl p-4">
-                                <p className="text-sm text-[#5A6A7E]">
-                                    Szczegółowa konfiguracja cenowa (grupy cenowe, dodatki,
-                                    znieczulenie) dostępna jest w zakładce{' '}
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            window.location.hash = 'prices';
-                                            window.dispatchEvent(new HashChangeEvent('hashchange'));
-                                        }}
-                                        className="text-[#1D5394] font-medium hover:underline"
-                                    >
-                                        Cennik
-                                    </button>
-                                    .
-                                </p>
                             </div>
 
                             <div>
@@ -1522,7 +1361,6 @@ export default function ProceduresManager() {
                                         label: 'Zdarzenia niepożądane',
                                         type: 'textarea',
                                     },
-                                    { key: 'price_text', label: 'Cena (tekst)', type: 'text' },
                                 ]}
                                 sourceValues={{
                                     name: formData.name,
@@ -1533,7 +1371,6 @@ export default function ProceduresManager() {
                                     preparations: formData.preparations,
                                     contraindications: formData.contraindications,
                                     adverse_events: formData.adverse_events,
-                                    price_text: formData.price_text,
                                 }}
                             />
 

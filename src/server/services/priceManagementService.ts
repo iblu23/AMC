@@ -295,7 +295,8 @@ export async function createPriceEntry(
             staff_ids: [],
         },
         user,
-        { ipAddress, userAgent: null }
+        { ipAddress, userAgent: null },
+        { allowPricingUpdates: true }
     );
 
     const procedureId = Number(created?.id);

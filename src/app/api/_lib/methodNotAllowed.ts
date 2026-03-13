@@ -1,4 +1,4 @@
-const ALL_METHODS = ['GET', 'POST', 'PUT', 'DELETE'] as const;
+const ALL_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
 
 type HttpMethod = (typeof ALL_METHODS)[number];
 

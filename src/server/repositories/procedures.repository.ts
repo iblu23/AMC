@@ -104,7 +104,7 @@ export async function updateProcedureAtomic(input: {
     preparations: string | null;
     contraindications: string | null;
     adverseEvents: string | null;
-    price: number;
+    price: number | null;
     priceText: string | null;
     pricingConfig: unknown;
     durationMinutes: number;
@@ -379,7 +379,7 @@ export async function createProcedure(input: {
     preparations: string | null;
     contraindications: string | null;
     adverseEvents: string | null;
-    price: number;
+    price: number | null;
     priceText: string | null;
     pricingConfig: unknown;
     durationMinutes: number;
@@ -694,7 +694,7 @@ export async function updateProcedure(input: {
     preparations: string | null;
     contraindications: string | null;
     adverseEvents: string | null;
-    price: number;
+    price: number | null;
     priceText: string | null;
     pricingConfig: unknown;
     durationMinutes: number;

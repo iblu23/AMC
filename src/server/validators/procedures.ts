@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { procedurePricingConfigSchema } from '@/domains/procedures/validation/pricing';
 
 export const proceduresLangSchema = z.enum(['pl', 'en', 'de']);
 
@@ -16,9 +15,6 @@ export const procedureUpdateSchema = z.object({
     preparations: z.string().trim().optional().nullable(),
     contraindications: z.string().trim().optional().nullable(),
     adverse_events: z.string().trim().optional().nullable(),
-    price: z.coerce.number().finite().optional(),
-    price_text: z.string().trim().optional().nullable(),
-    pricing_config: procedurePricingConfigSchema.optional().nullable(),
     duration_minutes: z.coerce.number().int().positive().optional(),
     image_url: z.string().trim().optional().nullable(),
     service_id: z.coerce.number().int().optional().nullable(),
@@ -48,9 +44,6 @@ export const procedureCreateSchema = z.object({
     preparations: z.string().trim().optional().nullable(),
     contraindications: z.string().trim().optional().nullable(),
     adverse_events: z.string().trim().optional().nullable(),
-    price: z.coerce.number().finite().optional(),
-    price_text: z.string().trim().optional().nullable(),
-    pricing_config: procedurePricingConfigSchema.optional().nullable(),
     duration_minutes: z.coerce.number().int().positive().optional().default(60),
     image_url: z.string().trim().optional().nullable(),
     service_id: z.coerce.number().int().optional().nullable(),

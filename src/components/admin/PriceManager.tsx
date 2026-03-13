@@ -3,6 +3,7 @@ import Image from 'next/image';
 import {
     adminApi,
     type Procedure,
+    type PriceHistory,
     type Staff,
     type ExchangeRatesSnapshot,
     type ExchangeRateSettingsSnapshot,
@@ -25,6 +26,21 @@ import {
     RefreshCw,
     Search,
     Filter,
+} from 'lucide-react';
+
+export default function PriceManager() {
+    const [procedures, setProcedures] = useState<Procedure[]>([]);
+    const [staff, setStaff] = useState<Staff[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [showForm, setShowForm] = useState(false);
+    const [showHistory, setShowHistory] = useState(false);
+    const [showBulkUpdate, setShowBulkUpdate] = useState(false);
+    const [editingProcedure, setEditingProcedure] = useState<Procedure | null>(null);
+    const [selectedProcedure, _setSelectedProcedure] = useState<Procedure | null>(null);
+    const [priceHistory, _setPriceHistory] = useState<PriceHistory[]>([]);
+    const [searchQuery, setSearchQuery] = useState('');
+    const deferredSearchQuery = useDeferredValue(searchQuery);
+    const [categoryFilter, setCategoryFilter] = useState('');
     const [categories, setCategories] = useState<string[]>([]);
     const [bulkPrices, setBulkPrices] = useState<{ id: number; price: number; name: string }[]>([]);
     const [rateForm, setRateForm] = useState({ eur: '', usd: '' });
@@ -141,7 +157,6 @@ import {
         }
     };
 
-
     const handleNew = () => {
         setSyncPriceTextWithRates(true);
         setEditingProcedure(null);
@@ -164,7 +179,6 @@ import {
         setImagePreview(null);
         setShowForm(true);
     };
-
 
     const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];

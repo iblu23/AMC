@@ -436,8 +436,12 @@ export async function createProcedureInService(
         seo_score?: number;
     },
     user: JwtPayload | null,
-    auditContext?: Omit<PriceAuditActor, 'changedBy' | 'changedByName'>
+    auditContext?: Omit<PriceAuditActor, 'changedBy' | 'changedByName'>,
+    options?: {
+        allowPricingUpdates?: boolean;
+    }
 ) {
+    const allowPricingUpdates = options?.allowPricingUpdates === true;
     const staffIdsJson = input.staff_ids ? JSON.stringify(input.staff_ids) : '[]';
 
     const requestedSlug = normalizeSlug(input.slug);
@@ -453,19 +457,25 @@ export async function createProcedureInService(
         ? input.canonical_url
         : buildProcedureCanonicalUrl(resolvedSlug);
 
-    const syncedPricing = syncProcedurePricingFields({
-        existing: {
-            price: null,
-            priceText: null,
-            pricingConfig: null,
-        },
-        updates: {
-            price: input.price ?? 0,
-            priceText: input.price_text,
-            pricingConfig: input.pricing_config,
-        },
-        priceTextPolicy: 'preserve',
-    });
+    const syncedPricing = allowPricingUpdates
+        ? syncProcedurePricingFields({
+              existing: {
+                  price: null,
+                  priceText: null,
+                  pricingConfig: null,
+              },
+              updates: {
+                  price: input.price ?? 0,
+                  priceText: input.price_text,
+                  pricingConfig: input.pricing_config,
+              },
+              priceTextPolicy: 'preserve',
+          })
+        : {
+              price: null,
+              priceText: null,
+              pricingConfig: null,
+          };
 
     const procedureId = await createProcedure({
         name: input.name,
@@ -509,24 +519,26 @@ export async function createProcedureInService(
         }
     }
 
-    await recordPriceAuditEntry({
-        procedureId,
-        staffId: null,
-        changeType: 'create',
-        oldPrice: null,
-        newPrice: syncedPricing.price,
-        oldPriceText: null,
-        newPriceText: syncedPricing.priceText,
-        oldPricingConfig: null,
-        newPricingConfig: syncedPricing.pricingConfig,
-        changedBy: user?.id ?? null,
-        changedByName: user?.email ?? null,
-        ipAddress: auditContext?.ipAddress ?? null,
-        userAgent: auditContext?.userAgent ?? null,
-        metadata: {
-            path: 'procedures.create',
-        },
-    });
+    if (allowPricingUpdates) {
+        await recordPriceAuditEntry({
+            procedureId,
+            staffId: null,
+            changeType: 'create',
+            oldPrice: null,
+            newPrice: syncedPricing.price,
+            oldPriceText: null,
+            newPriceText: syncedPricing.priceText,
+            oldPricingConfig: null,
+            newPricingConfig: syncedPricing.pricingConfig,
+            changedBy: user?.id ?? null,
+            changedByName: user?.email ?? null,
+            ipAddress: auditContext?.ipAddress ?? null,
+            userAgent: auditContext?.userAgent ?? null,
+            metadata: {
+                path: 'procedures.create',
+            },
+        });
+    }
 
     return findProcedureById(procedureId);
 }
@@ -617,29 +629,39 @@ export async function updateProcedureInService(
         image_alt?: string | null;
         seo_score?: number;
     },
-    user: JwtPayload | null
+    user: JwtPayload | null,
+    options?: {
+        allowPricingUpdates?: boolean;
+    }
 ) {
+    const allowPricingUpdates = options?.allowPricingUpdates === true;
     const existing = (await findProcedureBySlugOrId(slugOrId, parseRouteId(slugOrId))) as
-        | (Record<string, unknown> & { id: number; price: number })
+        | (Record<string, unknown> & { id: number; price: number | null })
         | null;
 
     if (!existing) {
         throw new ProceduresDomainError('Procedure not found', 404);
     }
 
-    const syncedPricing = syncProcedurePricingFields({
-        existing: {
-            price: Number(existing.price ?? 0),
-            priceText: (existing.price_text as string | null) ?? null,
-            pricingConfig: (existing.pricing_config as unknown) ?? null,
-        },
-        updates: {
-            price: input.price,
-            priceText: input.price_text,
-            pricingConfig: input.pricing_config,
-        },
-        priceTextPolicy: 'preserve',
-    });
+    const syncedPricing = allowPricingUpdates
+        ? syncProcedurePricingFields({
+              existing: {
+                  price: Number(existing.price ?? 0),
+                  priceText: (existing.price_text as string | null) ?? null,
+                  pricingConfig: (existing.pricing_config as unknown) ?? null,
+              },
+              updates: {
+                  price: input.price,
+                  priceText: input.price_text,
+                  pricingConfig: input.pricing_config,
+              },
+              priceTextPolicy: 'preserve',
+          })
+        : {
+              price: (existing.price as number | null) ?? null,
+              priceText: (existing.price_text as string | null) ?? null,
+              pricingConfig: (existing.pricing_config as unknown) ?? null,
+          };
 
     const staffIdsJson =
         input.staff_ids !== undefined
@@ -745,6 +767,8 @@ export async function updateProcedureInService(
         seoData: (existing.seo_data as unknown) ?? null,
         staffIds: input.staff_ids,
         priceChange:
+            allowPricingUpdates &&
+            syncedPricing.price != null &&
             syncedPricing.price !== Number(existing.price)
                 ? {
                       oldPrice: Number(existing.price),

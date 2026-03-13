@@ -404,6 +404,7 @@ export interface Procedure {
     step_count?: number;
     steps?: ProcedureStep[];
     is_active: boolean;
+    is_archived?: boolean;
     is_featured?: boolean;
     seo_title?: string;
     seo_description?: string;

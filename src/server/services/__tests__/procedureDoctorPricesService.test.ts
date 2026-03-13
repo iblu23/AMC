@@ -96,6 +96,7 @@ describe('procedureDoctorPricesService', () => {
             },
             {
                 id: 88,
+                price_catalog_entry_id: 12,
                 procedure_id: 12,
                 staff_id: 7,
                 price: 23500,
