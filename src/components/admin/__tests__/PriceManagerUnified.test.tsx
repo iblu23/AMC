@@ -262,6 +262,48 @@ describe('PriceManagerUnified', () => {
                 }
 
                 if (url.includes('/api/price-management?')) {
+                    if (url.includes('status=archived')) {
+                        return jsonResponse({
+                            success: true,
+                            data: [
+                                {
+                                    id: 11,
+                                    name: 'Plastyka powiek',
+                                    slug: 'plastyka-powiek',
+                                    category: 'Chirurgia plastyczna',
+                                    subcategory: 'Twarz',
+                                    description: 'Opis',
+                                    price: 3900,
+                                    price_text: '3 900 zł',
+                                    pricing_config: {
+                                        version: 1,
+                                        baseCurrency: 'PLN',
+                                        groups: [],
+                                    },
+                                    duration_minutes: 90,
+                                    image_url: null,
+                                    is_active: false,
+                                    is_archived: true,
+                                    is_price_list_only: false,
+                                    is_featured: false,
+                                    service_id: null,
+                                    service_name: null,
+                                    assigned_staff_count: 0,
+                                    assigned_staff_ids: [],
+                                    doctor_override_count: 0,
+                                    created_at: '2026-03-12T10:00:00.000Z',
+                                    updated_at: '2026-03-12T10:00:00.000Z',
+                                },
+                            ],
+                            pagination: {
+                                page: 1,
+                                limit: 50,
+                                total: 1,
+                                totalPages: 1,
+                            },
+                        });
+                    }
+
                     return jsonResponse({
                         success: true,
                         data: [
@@ -333,6 +375,14 @@ describe('PriceManagerUnified', () => {
 
                 if (url.includes('/api/procedures/bulk') && method === 'DELETE') {
                     return jsonResponse({ success: true });
+                }
+
+                if (url.includes('/api/price-management/archive') && method === 'POST') {
+                    return jsonResponse({ success: true, data: { archived: 2 } });
+                }
+
+                if (url.includes('/api/price-management/delete') && method === 'POST') {
+                    return jsonResponse({ success: true, data: { deleted: 1 } });
                 }
 
                 if (url.includes('/api/price-management/11')) {
@@ -520,7 +570,7 @@ describe('PriceManagerUnified', () => {
         });
     });
 
-    it('deletes multiple selected price entries from the bulk actions bar', async () => {
+    it('archives multiple selected price entries from the bulk actions bar', async () => {
         const user = userEvent.setup();
         const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
 
@@ -538,20 +588,41 @@ describe('PriceManagerUnified', () => {
 
         expect(screen.getByText('Zaznaczono: 2')).toBeInTheDocument();
 
-        await user.click(screen.getByRole('button', { name: 'Usuń zaznaczone' }));
+        await user.click(screen.getByRole('button', { name: 'Do archiwum' }));
 
         await waitFor(() => {
             const calls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls;
-            const deleteCall = calls.find(
+            const archiveCall = calls.find(
                 ([url, init]) =>
-                    String(url).includes('/api/procedures/bulk') &&
-                    (init as RequestInit | undefined)?.method === 'DELETE'
+                    String(url).includes('/api/price-management/archive') &&
+                    (init as RequestInit | undefined)?.method === 'POST'
             );
 
-            expect(deleteCall).toBeTruthy();
+            expect(archiveCall).toBeTruthy();
 
-            const payload = JSON.parse(String((deleteCall?.[1] as RequestInit).body));
+            const payload = JSON.parse(String((archiveCall?.[1] as RequestInit).body));
             expect(payload.ids).toEqual(expect.arrayContaining([11, 12]));
+        });
+    });
+
+    it('shows permanent delete action for archived rows and archive action for active rows', async () => {
+        const user = userEvent.setup();
+        const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
+
+        render(<PriceManagerUnified />);
+
+        await waitFor(() => {
+            expect(global.fetch).toHaveBeenCalled();
+        });
+
+        await user.click(screen.getByRole('button', { name: 'Cennik' }));
+        expect(screen.getAllByTitle('Archiwizuj').length).toBeGreaterThan(0);
+
+        const comboboxes = screen.getAllByRole('combobox');
+        await user.selectOptions(comboboxes[1], 'archived');
+
+        await waitFor(() => {
+            expect(screen.getAllByTitle('Usuń trwale').length).toBeGreaterThan(0);
         });
     });
 });

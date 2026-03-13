@@ -343,7 +343,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
     const [duplicateSource, setDuplicateSource] = useState<PriceManagerEntry | null>(null);
     const [pendingRowAction, setPendingRowAction] = useState<{
         id: number;
-        type: 'toggle-active' | 'restore' | 'delete' | 'delete-permanent' | 'translate';
+        type: 'toggle-active' | 'restore' | 'archive' | 'delete-permanent' | 'translate';
     } | null>(null);
 
     // Bulk
@@ -918,12 +918,19 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         if (selectedIds.size === 0) return;
         if (!confirm(`Czy na pewno chcesz zarchiwizować ${selectedIds.size} pozycji?`)) return;
 
+        setDeletingSelected(true);
         try {
             await adminApi.archivePriceEntries({ ids: [...selectedIds] });
             setSelectedIds(new Set());
-            loadData();
-        } catch {
-            alert('Nie udało się zarchiwizować');
+            await loadData();
+        } catch (error) {
+            const message =
+                error instanceof Error
+                    ? error.message
+                    : 'Nie udało się zarchiwizować wybranych pozycji';
+            alert(message);
+        } finally {
+            setDeletingSelected(false);
         }
     };
 
@@ -935,27 +942,6 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
             loadData();
         } catch {
             alert('Nie udało się przywrócić');
-        }
-    };
-
-    const handleDeleteSelected = async () => {
-        if (selectedIds.size === 0) return;
-        if (!confirm(`Czy na pewno chcesz przenieść ${selectedIds.size} pozycji do archiwum?`))
-            return;
-
-        setDeletingSelected(true);
-        try {
-            await adminApi.archivePriceEntries({ ids: [...selectedIds] });
-            setSelectedIds(new Set());
-            await loadData();
-        } catch (error) {
-            const message =
-                error instanceof Error
-                    ? error.message
-                    : 'Nie udało się przenieść wybranych pozycji do archiwum';
-            alert(message);
-        } finally {
-            setDeletingSelected(false);
         }
     };
 
@@ -1026,7 +1012,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
     const handleDeleteEntry = async (entry: PriceManagerEntry) => {
         if (!confirm(`Czy na pewno chcesz przenieść pozycję "${entry.name}" do archiwum?`)) return;
 
-        setPendingRowAction({ id: entry.id, type: 'delete' });
+        setPendingRowAction({ id: entry.id, type: 'archive' });
         try {
             await adminApi.archivePriceEntries({ ids: [entry.id] });
             await loadData();
@@ -2140,13 +2126,16 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                             <span className="text-sm font-medium text-[#1D5394]">
                                 Zaznaczono: {selectedIds.size}
                             </span>
-                            <button
-                                onClick={handleArchiveSelected}
-                                disabled={deletingSelected}
-                                className="flex items-center gap-1 px-3 py-1.5 bg-amber-100 text-amber-700 rounded-lg text-sm hover:bg-amber-200 transition-colors"
-                            >
-                                <Archive size={14} /> Archiwizuj
-                            </button>
+                            {statusFilter !== 'archived' && (
+                                <button
+                                    onClick={handleArchiveSelected}
+                                    disabled={deletingSelected}
+                                    className="flex items-center gap-1 px-3 py-1.5 bg-amber-100 text-amber-700 rounded-lg text-sm hover:bg-amber-200 transition-colors"
+                                >
+                                    <Archive size={14} />{' '}
+                                    {deletingSelected ? 'Archiwizowanie...' : 'Do archiwum'}
+                                </button>
+                            )}
                             {statusFilter === 'archived' && (
                                 <button
                                     onClick={handleRestoreSelected}
@@ -2156,15 +2145,6 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                     <ArchiveRestore size={14} /> Przywróć
                                 </button>
                             )}
-                            <button
-                                onClick={handleDeleteSelected}
-                                disabled={deletingSelected}
-                                aria-label="Przenieś zaznaczone do archiwum"
-                                className="flex items-center gap-1 px-3 py-1.5 bg-red-100 text-red-700 rounded-lg text-sm hover:bg-red-200 transition-colors disabled:opacity-60"
-                            >
-                                <Trash2 size={14} />{' '}
-                                {deletingSelected ? 'Archiwizowanie...' : 'Do archiwum'}
-                            </button>
                             {statusFilter === 'archived' && (
                                 <button
                                     onClick={handlePermanentDeleteSelected}
@@ -2421,27 +2401,37 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                                             >
                                                                 <Languages size={16} />
                                                             </button>
-                                                            <button
-                                                                onClick={() =>
-                                                                    entry.is_archived
-                                                                        ? handlePermanentDeleteEntry(
-                                                                              entry
-                                                                          )
-                                                                        : handleDeleteEntry(entry)
-                                                                }
-                                                                disabled={
-                                                                    pendingRowAction?.id ===
-                                                                    entry.id
-                                                                }
-                                                                className="p-2 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-50"
-                                                                title={
-                                                                    entry.is_archived
-                                                                        ? 'Usuń trwale'
-                                                                        : 'Przenieś do archiwum'
-                                                                }
-                                                            >
-                                                                <Trash2 size={16} />
-                                                            </button>
+                                                            {entry.is_archived ? (
+                                                                <button
+                                                                    onClick={() =>
+                                                                        handlePermanentDeleteEntry(
+                                                                            entry
+                                                                        )
+                                                                    }
+                                                                    disabled={
+                                                                        pendingRowAction?.id ===
+                                                                        entry.id
+                                                                    }
+                                                                    className="p-2 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-50"
+                                                                    title="Usuń trwale"
+                                                                >
+                                                                    <Trash2 size={16} />
+                                                                </button>
+                                                            ) : (
+                                                                <button
+                                                                    onClick={() =>
+                                                                        handleDeleteEntry(entry)
+                                                                    }
+                                                                    disabled={
+                                                                        pendingRowAction?.id ===
+                                                                        entry.id
+                                                                    }
+                                                                    className="p-2 text-amber-600 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition-colors disabled:opacity-50"
+                                                                    title="Archiwizuj"
+                                                                >
+                                                                    <Archive size={16} />
+                                                                </button>
+                                                            )}
                                                         </div>
                                                     </td>
                                                 </tr>

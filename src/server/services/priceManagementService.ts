@@ -622,6 +622,25 @@ export async function restorePriceEntries(
 export async function permanentlyDeletePriceEntries(ids: number[]): Promise<{ deleted: number }> {
     await ensurePriceCatalogReady();
 
+    const catalogEntriesResult = await query(
+        `SELECT procedure_id, is_archived
+         FROM price_catalog_entries
+         WHERE procedure_id = ANY($1)`,
+        [ids]
+    );
+
+    const notArchivedIds = catalogEntriesResult.rows
+        .filter((row) => Number(row.is_archived) !== 1)
+        .map((row) => Number(row.procedure_id))
+        .filter((id) => Number.isFinite(id));
+
+    if (notArchivedIds.length > 0) {
+        throw new PriceManagementError(
+            'Trwałe usuwanie jest dostępne tylko dla pozycji znajdujących się w archiwum',
+            400
+        );
+    }
+
     const deleteByProcedureIds = async (sql: string) => {
         try {
             await query(sql, [ids]);
