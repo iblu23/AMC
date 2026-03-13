@@ -1009,7 +1009,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         }
     };
 
-    const handleDeleteEntry = async (entry: PriceManagerEntry) => {
+    const handleArchiveEntry = async (entry: PriceManagerEntry) => {
         if (!confirm(`Czy na pewno chcesz przenieść pozycję "${entry.name}" do archiwum?`)) return;
 
         setPendingRowAction({ id: entry.id, type: 'archive' });
@@ -1027,7 +1027,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         }
     };
 
-    const handlePermanentDeleteEntry = async (entry: PriceManagerEntry) => {
+    const handleDeleteEntry = async (entry: PriceManagerEntry) => {
         if (
             !confirm(
                 `Czy na pewno chcesz TRWALE usunąć pozycję "${entry.name}"? Tej operacji nie można cofnąć.`
@@ -1038,6 +1038,9 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
 
         setPendingRowAction({ id: entry.id, type: 'delete-permanent' });
         try {
+            if (!entry.is_archived) {
+                await adminApi.archivePriceEntries({ ids: [entry.id] });
+            }
             await adminApi.permanentlyDeletePriceEntries({ ids: [entry.id] });
             await loadData();
         } catch (error) {
@@ -2401,26 +2404,10 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                                             >
                                                                 <Languages size={16} />
                                                             </button>
-                                                            {entry.is_archived ? (
+                                                            {!entry.is_archived && (
                                                                 <button
                                                                     onClick={() =>
-                                                                        handlePermanentDeleteEntry(
-                                                                            entry
-                                                                        )
-                                                                    }
-                                                                    disabled={
-                                                                        pendingRowAction?.id ===
-                                                                        entry.id
-                                                                    }
-                                                                    className="p-2 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-50"
-                                                                    title="Usuń trwale"
-                                                                >
-                                                                    <Trash2 size={16} />
-                                                                </button>
-                                                            ) : (
-                                                                <button
-                                                                    onClick={() =>
-                                                                        handleDeleteEntry(entry)
+                                                                        handleArchiveEntry(entry)
                                                                     }
                                                                     disabled={
                                                                         pendingRowAction?.id ===
@@ -2432,6 +2419,19 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                                                     <Archive size={16} />
                                                                 </button>
                                                             )}
+                                                            <button
+                                                                onClick={() =>
+                                                                    handleDeleteEntry(entry)
+                                                                }
+                                                                disabled={
+                                                                    pendingRowAction?.id ===
+                                                                    entry.id
+                                                                }
+                                                                className="p-2 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-50"
+                                                                title="Usuń trwale"
+                                                            >
+                                                                <Trash2 size={16} />
+                                                            </button>
                                                         </div>
                                                     </td>
                                                 </tr>
