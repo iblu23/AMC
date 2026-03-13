@@ -261,7 +261,11 @@ const buildEditorPricingState = (
 
 // ─── Component ─────────────
 
-export default function PriceManagerUnified() {
+type PriceManagerUnifiedProps = {
+    userRole?: string | null;
+};
+
+export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedProps) {
     const BULK_ROW_HEIGHT = 64;
     const BULK_OVERSCAN = 8;
     const BULK_CONTAINER_HEIGHT = 560;
@@ -355,10 +359,23 @@ export default function PriceManagerUnified() {
 
     // Collapsed categories
     const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
+    const canManagePrices = userRole == null || userRole === 'admin' || userRole === 'superadmin';
 
     // ─── Data Loading ─────────────
 
     const loadData = useCallback(async () => {
+        if (!canManagePrices) {
+            setLoading(false);
+            setEntries([]);
+            setEntriesTotal(0);
+            setEntriesTotalPages(1);
+            setStats(null);
+            setCategories([]);
+            setProcedures([]);
+            setPricingDoctors([]);
+            return;
+        }
+
         setLoading(true);
         try {
             const results = await Promise.allSettled([
@@ -471,6 +488,7 @@ export default function PriceManagerUnified() {
     }, [
         deferredSearch,
         categoryFilter,
+        canManagePrices,
         statusFilter,
         sortBy,
         sortOrder,
@@ -483,6 +501,16 @@ export default function PriceManagerUnified() {
     }, [loadData]);
 
     const loadPrerequisites = useCallback(async () => {
+        if (!canManagePrices) {
+            setPrerequisitesCheck({
+                loading: false,
+                ready: false,
+                missing: [],
+                error: 'Brak uprawnień do modułu zarządzania cenami.',
+            });
+            return;
+        }
+
         setPrerequisitesCheck((prev) => ({ ...prev, loading: true, error: null }));
         try {
             const response = await fetch('/api/dashboard/prerequisites', {
@@ -522,22 +550,32 @@ export default function PriceManagerUnified() {
                 error: message,
             });
         }
-    }, []);
+    }, [canManagePrices]);
 
     useEffect(() => {
         loadPrerequisites();
     }, [loadPrerequisites]);
 
-    const loadAuditLog = useCallback(async (page = 1) => {
-        try {
-            const res = await adminApi.getPriceAuditLog({ page, limit: 25 });
-            setAuditLog(res.data || []);
-            setAuditTotal(res.pagination?.total ?? res.data?.length ?? 0);
-            setAuditPage(res.pagination?.page ?? page);
-        } catch {
-            // silent
-        }
-    }, []);
+    const loadAuditLog = useCallback(
+        async (page = 1) => {
+            if (!canManagePrices) {
+                setAuditLog([]);
+                setAuditTotal(0);
+                setAuditPage(1);
+                return;
+            }
+
+            try {
+                const res = await adminApi.getPriceAuditLog({ page, limit: 25 });
+                setAuditLog(res.data || []);
+                setAuditTotal(res.pagination?.total ?? res.data?.length ?? 0);
+                setAuditPage(res.pagination?.page ?? page);
+            } catch {
+                // silent
+            }
+        },
+        [canManagePrices]
+    );
 
     useEffect(() => {
         if (activeTab === 'audit') loadAuditLog(1);

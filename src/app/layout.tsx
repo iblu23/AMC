@@ -20,6 +20,7 @@ const headingFont = Playfair_Display({
     subsets: ['latin', 'latin-ext'],
     weight: ['400', '500', '600', '700'],
     display: 'swap',
+    preload: false,
     variable: '--font-playfair-display',
 });
 
@@ -27,6 +28,7 @@ const bodyFont = Lato({
     subsets: ['latin', 'latin-ext'],
     weight: ['100', '300', '400', '700', '900'],
     display: 'swap',
+    preload: false,
     variable: '--font-lato',
 });
 
@@ -34,6 +36,7 @@ const accentFont = Cormorant({
     subsets: ['latin', 'latin-ext'],
     weight: ['300', '400', '500', '600', '700'],
     display: 'swap',
+    preload: false,
     variable: '--font-cormorant',
 });
 

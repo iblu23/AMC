@@ -1,11 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ZodError } from 'zod';
 import { requirePriceManage } from '../auth';
 import { priceAuditFiltersSchema } from '@/domains/price-management/validation';
-import { listPriceAuditLog } from '@/server/services/priceManagementService';
+import { PriceManagementError, listPriceAuditLog } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+function toErrorResponse(error: unknown, fallbackMessage: string) {
+    if (error instanceof ZodError) {
+        return NextResponse.json(
+            { success: false, error: 'Invalid query parameters' },
+            { status: 400 }
+        );
+    }
+
+    if (error instanceof PriceManagementError) {
+        return NextResponse.json(
+            { success: false, error: error.message },
+            { status: error.statusCode }
+        );
+    }
+
+    const message = error instanceof Error ? error.message : fallbackMessage;
+    return NextResponse.json({ success: false, error: message }, { status: 500 });
+}
 
 export async function GET(request: NextRequest) {
     const auth = await requirePriceManage(request);
@@ -15,7 +35,10 @@ export async function GET(request: NextRequest) {
         const url = new URL(request.url);
         const rawFilters: Record<string, string> = {};
         for (const [key, value] of url.searchParams.entries()) {
-            rawFilters[key] = value;
+            const normalizedValue = value.trim();
+            if (normalizedValue.length > 0) {
+                rawFilters[key] = normalizedValue;
+            }
         }
 
         const filters = priceAuditFiltersSchema.parse(rawFilters);
@@ -35,8 +58,7 @@ export async function GET(request: NextRequest) {
             totalPages: result.totalPages,
         });
     } catch (error) {
-        const message = error instanceof Error ? error.message : 'Failed to fetch audit log';
-        return NextResponse.json({ success: false, error: message }, { status: 400 });
+        return toErrorResponse(error, 'Failed to fetch audit log');
     }
 }
 

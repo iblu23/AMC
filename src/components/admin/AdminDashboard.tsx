@@ -459,6 +459,11 @@ export default function AdminDashboard() {
     };
 
     const loadClientMessagesUnreadCount = async () => {
+        if (user?.role !== 'admin' && user?.role !== 'superadmin') {
+            setClientMessagesUnreadCount(0);
+            return;
+        }
+
         try {
             const response = await adminApi.getClientMessagesUnreadCount();
             setClientMessagesUnreadCount(response.data?.count ?? 0);
@@ -800,7 +805,7 @@ export default function AdminDashboard() {
                             />
                         )}
                         {activeTab === 'services' && <ServiceManager />}
-                        {activeTab === 'prices' && <PriceManager />}
+                        {activeTab === 'prices' && <PriceManager userRole={user?.role ?? null} />}
                         {activeTab === 'procedures' && <ProceduresManager />}
                         {activeTab === 'patients' && <PatientsManager />}
                         {activeTab === 'fonts' && <FontManager />}

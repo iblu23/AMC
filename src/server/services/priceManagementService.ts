@@ -738,28 +738,38 @@ export async function listPriceAuditLog(
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    const countResult = await query(
-        `SELECT COUNT(*) as total FROM price_audit_log a ${whereClause}`,
-        params
-    );
-    const total = Number(countResult.rows[0]?.total ?? 0);
+    let total = 0;
+    let dataRows: Array<Record<string, unknown>> = [];
 
-    const dataParams = [...params, limit, offset];
-    const dataResult = await query(
-        `SELECT 
-            a.*,
-            p.name as procedure_name,
-            st.name as staff_name_lookup
-        FROM price_audit_log a
-        LEFT JOIN procedures p ON a.procedure_id = p.id
-        LEFT JOIN staff st ON a.staff_id = st.id
-        ${whereClause}
-        ORDER BY a.created_at DESC
-        LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`,
-        dataParams
-    );
+    try {
+        const countResult = await query(
+            `SELECT COUNT(*) as total FROM price_audit_log a ${whereClause}`,
+            params
+        );
+        total = Number(countResult.rows[0]?.total ?? 0);
 
-    const data: PriceAuditEntry[] = dataResult.rows.map((row) => ({
+        const dataParams = [...params, limit, offset];
+        const dataResult = await query(
+            `SELECT 
+                a.*,
+                p.name as procedure_name,
+                st.name as staff_name_lookup
+            FROM price_audit_log a
+            LEFT JOIN procedures p ON a.procedure_id = p.id
+            LEFT JOIN staff st ON a.staff_id = st.id
+            ${whereClause}
+            ORDER BY a.created_at DESC
+            LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`,
+            dataParams
+        );
+        dataRows = dataResult.rows as Array<Record<string, unknown>>;
+    } catch (error) {
+        if (!isUndefinedTableError(error, 'price_audit_log')) {
+            throw error;
+        }
+    }
+
+    const data: PriceAuditEntry[] = dataRows.map((row) => ({
         id: row.id as number,
         procedure_id: row.procedure_id as number | null,
         procedure_name: (row.procedure_name as string) ?? undefined,
@@ -770,8 +780,10 @@ export async function listPriceAuditLog(
         new_price: row.new_price != null ? Number(row.new_price) : null,
         old_price_text: (row.old_price_text as string) ?? null,
         new_price_text: (row.new_price_text as string) ?? null,
-        old_pricing_config: row.old_pricing_config ?? null,
-        new_pricing_config: row.new_pricing_config ?? null,
+        old_pricing_config:
+            (row.old_pricing_config as PriceAuditEntry['old_pricing_config']) ?? null,
+        new_pricing_config:
+            (row.new_pricing_config as PriceAuditEntry['new_pricing_config']) ?? null,
         metadata: row.metadata as PriceAuditMetadata | null,
         changed_by: row.changed_by as number | null,
         changed_by_name: (row.changed_by_name as string) ?? null,
