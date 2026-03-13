@@ -1,6 +1,6 @@
 /**
  * Viewport-based route prefetching
- * 
+ *
  * After initial page load, prefetch likely next routes during idle time.
  * This makes navigation feel instant without blocking initial render.
  */
@@ -31,7 +31,7 @@ const ROUTE_IMPORTS: Record<string, () => Promise<unknown>> = {
     '/aktualnosci': () => import('../app/[locale]/(marketing)/aktualnosci/page'),
     '/galeria': () => import('../app/[locale]/(marketing)/galeria/page'),
     '/kontakt': () => import('../app/[locale]/(marketing)/kontakt/page'),
-    '/rezerwacja': () => import('../app/[locale]/(marketing)/rezerwacja/page'),
+    '/rezerwacja': () => import('../app/[locale]/booking/page'),
     '/konsultacja': () => import('../app/[locale]/(marketing)/konsultacja/page'),
 };
 
@@ -40,7 +40,7 @@ const prefetched = new Set<string>();
 /**
  * Prefetch adjacent routes for the given current path.
  * Uses requestIdleCallback to avoid blocking the main thread.
- * 
+ *
  * @example
  * // Call after page load
  * useEffect(() => {
@@ -74,7 +74,7 @@ export function prefetchAdjacentRoutes(currentPath: string): void {
 /**
  * Prefetch all public routes during idle time.
  * Call this after the app has fully loaded and is idle.
- * 
+ *
  * @example
  * // Call once after initial load completes
  * setTimeout(() => prefetchAllRoutes(), 5000);
