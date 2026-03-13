@@ -2627,6 +2627,13 @@ class AdminApiService {
         });
     }
 
+    async permanentlyDeletePriceEntries(data: { ids: number[]; reason?: string }) {
+        return this.request<{ deleted: number }>('/price-management/delete', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
     async duplicatePriceEntry(data: {
         source_id: number;
         name: string;

@@ -21,17 +21,21 @@ import {
     mirrorPriceCatalogEntryToLegacyProcedure,
 } from '@/server/repositories/priceCatalog.repository';
 
-function isUndefinedTableError(error: unknown, tableName: string): boolean {
+function isUndefinedTableError(error: unknown, tableName?: string): boolean {
     if (!error || typeof error !== 'object') {
         return false;
     }
 
     const candidate = error as { code?: unknown; message?: unknown };
-    return (
-        candidate.code === '42P01' &&
-        typeof candidate.message === 'string' &&
-        candidate.message.includes(`"${tableName}"`)
-    );
+    if (candidate.code !== '42P01') {
+        return false;
+    }
+
+    if (!tableName) {
+        return true;
+    }
+
+    return typeof candidate.message === 'string' && candidate.message.includes(`"${tableName}"`);
 }
 
 function isMissingColumnError(error: unknown, columnName: string): boolean {
@@ -612,6 +616,36 @@ export async function restorePriceEntries(
     }
 
     return { restored: ids.length };
+}
+
+export async function permanentlyDeletePriceEntries(ids: number[]): Promise<{ deleted: number }> {
+    await ensurePriceCatalogReady();
+
+    const deleteByProcedureIds = async (sql: string) => {
+        try {
+            await query(sql, [ids]);
+        } catch (error) {
+            if (!isUndefinedTableError(error)) {
+                throw error;
+            }
+        }
+    };
+
+    // Explicit clean-up keeps behavior stable even when some DB environments
+    // have drifted FK/cascade definitions.
+    await deleteByProcedureIds(
+        'DELETE FROM price_catalog_doctor_overrides WHERE procedure_id = ANY($1)'
+    );
+    await deleteByProcedureIds('DELETE FROM doctor_procedure_prices WHERE procedure_id = ANY($1)');
+    await deleteByProcedureIds('DELETE FROM price_catalog_entries WHERE procedure_id = ANY($1)');
+    await deleteByProcedureIds('DELETE FROM price_history WHERE procedure_id = ANY($1)');
+    await deleteByProcedureIds('DELETE FROM procedure_steps WHERE procedure_id = ANY($1)');
+    await deleteByProcedureIds('DELETE FROM staff_procedures WHERE procedure_id = ANY($1)');
+    await deleteByProcedureIds('DELETE FROM procedure_slug_redirects WHERE procedure_id = ANY($1)');
+    await deleteByProcedureIds('DELETE FROM procedure_seo_metadata WHERE procedure_id = ANY($1)');
+
+    const deleted = await query('DELETE FROM procedures WHERE id = ANY($1) RETURNING id', [ids]);
+    return { deleted: deleted.rows.length };
 }
 
 // ─── Duplicate ─────────────

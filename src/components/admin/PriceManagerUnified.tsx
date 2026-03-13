@@ -343,7 +343,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
     const [duplicateSource, setDuplicateSource] = useState<PriceManagerEntry | null>(null);
     const [pendingRowAction, setPendingRowAction] = useState<{
         id: number;
-        type: 'toggle-active' | 'restore' | 'delete' | 'translate';
+        type: 'toggle-active' | 'restore' | 'delete' | 'delete-permanent' | 'translate';
     } | null>(null);
 
     // Bulk
@@ -959,6 +959,32 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         }
     };
 
+    const handlePermanentDeleteSelected = async () => {
+        if (selectedIds.size === 0) return;
+        if (
+            !confirm(
+                `Czy na pewno chcesz trwale usunąć ${selectedIds.size} pozycji? Tej operacji nie można cofnąć.`
+            )
+        ) {
+            return;
+        }
+
+        setDeletingSelected(true);
+        try {
+            await adminApi.permanentlyDeletePriceEntries({ ids: [...selectedIds] });
+            setSelectedIds(new Set());
+            await loadData();
+        } catch (error) {
+            const message =
+                error instanceof Error
+                    ? error.message
+                    : 'Nie udało się trwale usunąć wybranych pozycji';
+            alert(message);
+        } finally {
+            setDeletingSelected(false);
+        }
+    };
+
     const handleToggleActive = async (entry: PriceManagerEntry) => {
         if (entry.is_archived) {
             alert('Aby zmienić aktywność, najpierw przywróć pozycję z archiwum.');
@@ -1009,6 +1035,28 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                 error instanceof Error
                     ? error.message
                     : 'Nie udało się przenieść pozycji do archiwum';
+            alert(message);
+        } finally {
+            setPendingRowAction(null);
+        }
+    };
+
+    const handlePermanentDeleteEntry = async (entry: PriceManagerEntry) => {
+        if (
+            !confirm(
+                `Czy na pewno chcesz TRWALE usunąć pozycję "${entry.name}"? Tej operacji nie można cofnąć.`
+            )
+        ) {
+            return;
+        }
+
+        setPendingRowAction({ id: entry.id, type: 'delete-permanent' });
+        try {
+            await adminApi.permanentlyDeletePriceEntries({ ids: [entry.id] });
+            await loadData();
+        } catch (error) {
+            const message =
+                error instanceof Error ? error.message : 'Nie udało się trwale usunąć pozycji';
             alert(message);
         } finally {
             setPendingRowAction(null);
@@ -2117,6 +2165,17 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                 <Trash2 size={14} />{' '}
                                 {deletingSelected ? 'Archiwizowanie...' : 'Do archiwum'}
                             </button>
+                            {statusFilter === 'archived' && (
+                                <button
+                                    onClick={handlePermanentDeleteSelected}
+                                    disabled={deletingSelected}
+                                    aria-label="Usuń trwale zaznaczone"
+                                    className="flex items-center gap-1 px-3 py-1.5 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700 transition-colors disabled:opacity-60"
+                                >
+                                    <Trash2 size={14} />{' '}
+                                    {deletingSelected ? 'Usuwanie...' : 'Usuń trwale'}
+                                </button>
+                            )}
                             <button
                                 onClick={() => setSelectedIds(new Set())}
                                 disabled={deletingSelected}
@@ -2364,14 +2423,22 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                                             </button>
                                                             <button
                                                                 onClick={() =>
-                                                                    handleDeleteEntry(entry)
+                                                                    entry.is_archived
+                                                                        ? handlePermanentDeleteEntry(
+                                                                              entry
+                                                                          )
+                                                                        : handleDeleteEntry(entry)
                                                                 }
                                                                 disabled={
                                                                     pendingRowAction?.id ===
                                                                     entry.id
                                                                 }
                                                                 className="p-2 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-50"
-                                                                title="Przenieś do archiwum"
+                                                                title={
+                                                                    entry.is_archived
+                                                                        ? 'Usuń trwale'
+                                                                        : 'Przenieś do archiwum'
+                                                                }
                                                             >
                                                                 <Trash2 size={16} />
                                                             </button>

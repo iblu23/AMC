@@ -282,6 +282,21 @@ export default function PriceManager() {
         }
     };
 
+    const handlePermanentDelete = async (id: number) => {
+        if (
+            !confirm('Czy na pewno chcesz TRWALE usunąć ten zabieg? Tej operacji nie można cofnąć.')
+        )
+            return;
+
+        try {
+            await adminApi.permanentlyDeletePriceEntries({ ids: [id] });
+            loadData();
+        } catch (error) {
+            console.error('Failed to permanently delete procedure:', error);
+            alert('Nie udało się trwale usunąć');
+        }
+    };
+
     const handleOpenBulkUpdate = () => {
         setBulkPrices(procedures.map((p) => ({ id: p.id, price: p.price, name: p.name })));
         setShowBulkUpdate(true);
@@ -680,7 +695,16 @@ export default function PriceManager() {
                                                 <button
                                                     onClick={() => handleDelete(procedure.id)}
                                                     className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                                    title="Usuń"
+                                                    title="Przenieś do archiwum"
+                                                >
+                                                    <Trash2 size={18} />
+                                                </button>
+                                                <button
+                                                    onClick={() =>
+                                                        handlePermanentDelete(procedure.id)
+                                                    }
+                                                    className="p-2 text-red-600 hover:text-red-700 hover:bg-red-100 rounded-lg transition-colors"
+                                                    title="Usuń trwale"
                                                 >
                                                     <Trash2 size={18} />
                                                 </button>
