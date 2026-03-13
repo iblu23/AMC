@@ -2652,7 +2652,15 @@ class AdminApiService {
         const searchParams = new URLSearchParams();
         if (filters) {
             for (const [key, value] of Object.entries(filters)) {
-                if (value != null) searchParams.append(key, String(value));
+                if (value == null) {
+                    continue;
+                }
+
+                if (typeof value === 'string' && value.trim().length === 0) {
+                    continue;
+                }
+
+                searchParams.append(key, String(value));
             }
         }
         const query = searchParams.toString();
