@@ -32,6 +32,19 @@ function generateSlug(name: string) {
         .substring(0, 100);
 }
 
+function isMissingArchivedColumnError(error: unknown): boolean {
+    if (!error || typeof error !== 'object') {
+        return false;
+    }
+
+    const candidate = error as { code?: unknown; message?: unknown };
+    return (
+        candidate.code === '42703' &&
+        typeof candidate.message === 'string' &&
+        candidate.message.includes('is_archived')
+    );
+}
+
 export async function findProcedureBySlug(slug: string, client?: PoolClient) {
     const runner = client ?? pool;
     const { rows } = await runner.query('SELECT * FROM procedures WHERE slug = $1 LIMIT 1', [slug]);
@@ -962,15 +975,30 @@ export async function deleteProcedure(id: number) {
     );
 
     // Then deactivate the procedure
-    await query(
-        `UPDATE procedures
-         SET is_active = 0,
-             is_archived = 1,
-             is_featured = 0,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [id]
-    );
+    try {
+        await query(
+            `UPDATE procedures
+             SET is_active = 0,
+                 is_archived = 1,
+                 is_featured = 0,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $1`,
+            [id]
+        );
+    } catch (error) {
+        if (!isMissingArchivedColumnError(error)) {
+            throw error;
+        }
+
+        await query(
+            `UPDATE procedures
+             SET is_active = 0,
+                 is_featured = 0,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $1`,
+            [id]
+        );
+    }
 }
 
 export async function bulkDeleteProcedures(ids: number[]) {
@@ -992,15 +1020,30 @@ export async function bulkDeleteProcedures(ids: number[]) {
     );
 
     // Then deactivate all procedures
-    await query(
-        `UPDATE procedures
-         SET is_active = 0,
-             is_archived = 1,
-             is_featured = 0,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = ANY($1::int[])`,
-        [ids]
-    );
+    try {
+        await query(
+            `UPDATE procedures
+             SET is_active = 0,
+                 is_archived = 1,
+                 is_featured = 0,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = ANY($1::int[])`,
+            [ids]
+        );
+    } catch (error) {
+        if (!isMissingArchivedColumnError(error)) {
+            throw error;
+        }
+
+        await query(
+            `UPDATE procedures
+             SET is_active = 0,
+                 is_featured = 0,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = ANY($1::int[])`,
+            [ids]
+        );
+    }
 }
 
 export async function listFeaturedProcedures(limit?: number) {

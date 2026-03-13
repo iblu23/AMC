@@ -34,6 +34,19 @@ function isUndefinedTableError(error: unknown, tableName: string): boolean {
     );
 }
 
+function isMissingColumnError(error: unknown, columnName: string): boolean {
+    if (!error || typeof error !== 'object') {
+        return false;
+    }
+
+    const candidate = error as { code?: unknown; message?: unknown };
+    return (
+        candidate.code === '42703' &&
+        typeof candidate.message === 'string' &&
+        candidate.message.includes(columnName)
+    );
+}
+
 // ─── Price Entries (Procedures with pricing) ─────────────
 
 export async function listPriceEntries(
@@ -502,10 +515,20 @@ export async function archivePriceEntries(
         [ids]
     );
 
-    await query(
-        'UPDATE procedures SET is_archived = 1, is_active = 0, updated_at = NOW() WHERE id = ANY($1)',
-        [ids]
-    );
+    try {
+        await query(
+            'UPDATE procedures SET is_archived = 1, is_active = 0, updated_at = NOW() WHERE id = ANY($1)',
+            [ids]
+        );
+    } catch (error) {
+        if (!isMissingColumnError(error, 'is_archived')) {
+            throw error;
+        }
+
+        await query('UPDATE procedures SET is_active = 0, updated_at = NOW() WHERE id = ANY($1)', [
+            ids,
+        ]);
+    }
 
     for (const id of ids) {
         await recordPriceAuditEntry({
@@ -542,16 +565,32 @@ export async function restorePriceEntries(
         [ids]
     );
 
-    await query(
-        `UPDATE procedures p
-         SET is_archived = 0,
-             is_active = CASE WHEN COALESCE(pc.is_price_list_only, 0) = 1 THEN 0 ELSE 1 END,
-             updated_at = NOW()
-         FROM price_catalog_entries pc
-         WHERE p.id = pc.procedure_id
-           AND p.id = ANY($1)`,
-        [ids]
-    );
+    try {
+        await query(
+            `UPDATE procedures p
+             SET is_archived = 0,
+                 is_active = CASE WHEN COALESCE(pc.is_price_list_only, 0) = 1 THEN 0 ELSE 1 END,
+                 updated_at = NOW()
+             FROM price_catalog_entries pc
+             WHERE p.id = pc.procedure_id
+               AND p.id = ANY($1)`,
+            [ids]
+        );
+    } catch (error) {
+        if (!isMissingColumnError(error, 'is_archived')) {
+            throw error;
+        }
+
+        await query(
+            `UPDATE procedures p
+             SET is_active = CASE WHEN COALESCE(pc.is_price_list_only, 0) = 1 THEN 0 ELSE 1 END,
+                 updated_at = NOW()
+             FROM price_catalog_entries pc
+             WHERE p.id = pc.procedure_id
+               AND p.id = ANY($1)`,
+            [ids]
+        );
+    }
 
     for (const id of ids) {
         await recordPriceAuditEntry({

@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requirePriceManage } from '../auth';
 import { priceArchiveRequestSchema } from '@/domains/price-management/validation';
-import { archivePriceEntries, restorePriceEntries } from '@/server/services/priceManagementService';
+import {
+    archivePriceEntries,
+    restorePriceEntries,
+    PriceManagementError,
+} from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 
 export const runtime = 'nodejs';
@@ -37,8 +41,15 @@ export async function POST(request: NextRequest) {
         );
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
+        if (error instanceof PriceManagementError) {
+            return NextResponse.json(
+                { success: false, error: error.message },
+                { status: error.statusCode }
+            );
+        }
+
         const message = error instanceof Error ? error.message : 'Archive operation failed';
-        return NextResponse.json({ success: false, error: message }, { status: 400 });
+        return NextResponse.json({ success: false, error: message }, { status: 500 });
     }
 }
 
