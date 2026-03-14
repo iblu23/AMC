@@ -814,7 +814,9 @@ export default function AdminDashboard() {
                         {activeTab === 'chatbot' && <ChatbotManager />}
                         {activeTab === 'testimonials' && <TestimonialsManager />}
                         {activeTab === 'patient-content' && <PatientContentManager />}
-                        {activeTab === 'local-seo' && <LocalSeoManager />}
+                        {activeTab === 'local-seo' && (
+                            <LocalSeoManager userRole={user?.role ?? null} />
+                        )}
                         {activeTab === 'medieval-travel' && <MedievalTravelAdminClient />}
                         {activeTab === 'settings' && <AccountSettings />}
                     </Suspense>

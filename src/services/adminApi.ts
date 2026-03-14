@@ -1253,6 +1253,11 @@ export interface LocalSeoGenerationReport {
     };
 }
 
+export interface LocalSeoDeleteAllReport {
+    deleted: number;
+    mode: 'soft' | 'permanent';
+}
+
 export interface GallerySection {
     id: number;
     section_key: string;
@@ -3263,6 +3268,13 @@ class AdminApiService {
     async generateAllLocalSeoPages() {
         return this.request<LocalSeoGenerationReport>('/content-locations/generate-all', {
             method: 'POST',
+        });
+    }
+
+    async deleteAllLocalSeoPages(options?: { permanent?: boolean }) {
+        const qs = options?.permanent ? '?permanent=1' : '';
+        return this.request<LocalSeoDeleteAllReport>(`/content-locations/generate-all${qs}`, {
+            method: 'DELETE',
         });
     }
 

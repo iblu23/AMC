@@ -145,7 +145,11 @@ function getSchemaTypesForEntity(entityType: string): string[] {
     return ['MedicalBusiness'];
 }
 
-export default function LocalSeoManager() {
+interface LocalSeoManagerProps {
+    userRole?: string | null;
+}
+
+export default function LocalSeoManager({ userRole = null }: LocalSeoManagerProps) {
     const schemaMarkupSectionRef = useRef<HTMLDivElement | null>(null);
 
     // Data
@@ -194,6 +198,8 @@ export default function LocalSeoManager() {
         message: string;
     } | null>(null);
     const [localSeoGenerating, setLocalSeoGenerating] = useState(false);
+    const [localSeoDeletingAll, setLocalSeoDeletingAll] = useState(false);
+    const [localSeoDeletingAllPermanent, setLocalSeoDeletingAllPermanent] = useState(false);
     const [localSeoGenerationReport, setLocalSeoGenerationReport] =
         useState<LocalSeoGenerationReport | null>(null);
     const [localSeoGenerationError, setLocalSeoGenerationError] = useState<string | null>(null);
@@ -1092,6 +1098,66 @@ export default function LocalSeoManager() {
         }
     };
 
+    const deleteAllLocalSeoPages = async () => {
+        if (!confirm('Move all generated Local SEO pages to trash?')) {
+            return;
+        }
+
+        try {
+            setLocalSeoDeletingAll(true);
+            setLocalSeoGenerationError(null);
+
+            const response = await adminApi.deleteAllLocalSeoPages();
+            const deleted = response.data?.deleted ?? 0;
+
+            setSaveStatus({
+                type: 'success',
+                message: `Moved ${deleted} generated Local SEO pages to trash`,
+            });
+            setLocalSeoGenerationReport(null);
+
+            await Promise.all([loadItems(), loadSeoQa(true)]);
+        } catch (deleteError) {
+            const message =
+                deleteError instanceof Error
+                    ? deleteError.message
+                    : 'Failed to delete generated local SEO pages';
+            setLocalSeoGenerationError(message);
+        } finally {
+            setLocalSeoDeletingAll(false);
+        }
+    };
+
+    const permanentlyDeleteAllLocalSeoPages = async () => {
+        if (!confirm('Permanently delete ALL generated Local SEO pages? This cannot be undone.')) {
+            return;
+        }
+
+        try {
+            setLocalSeoDeletingAllPermanent(true);
+            setLocalSeoGenerationError(null);
+
+            const response = await adminApi.deleteAllLocalSeoPages({ permanent: true });
+            const deleted = response.data?.deleted ?? 0;
+
+            setSaveStatus({
+                type: 'success',
+                message: `Permanently deleted ${deleted} generated Local SEO pages`,
+            });
+            setLocalSeoGenerationReport(null);
+
+            await Promise.all([loadItems(), loadSeoQa(true)]);
+        } catch (deleteError) {
+            const message =
+                deleteError instanceof Error
+                    ? deleteError.message
+                    : 'Failed to permanently delete generated local SEO pages';
+            setLocalSeoGenerationError(message);
+        } finally {
+            setLocalSeoDeletingAllPermanent(false);
+        }
+    };
+
     const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
 
     // KPIs
@@ -1149,12 +1215,51 @@ export default function LocalSeoManager() {
                     </button>
                     <button
                         onClick={() => void generateAllLocalSeoPages()}
-                        disabled={loading || localSeoGenerating}
+                        disabled={
+                            loading ||
+                            localSeoGenerating ||
+                            localSeoDeletingAll ||
+                            localSeoDeletingAllPermanent
+                        }
                         className="px-3.5 py-2 rounded-full border border-[#1D5394]/20 bg-[#1D5394]/5 text-sm text-[#1D5394] inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[#1D5394]/10 transition-colors"
                     >
                         <Globe className={`w-4 h-4 ${localSeoGenerating ? 'animate-spin' : ''}`} />
                         Generate all local SEO pages
                     </button>
+                    <button
+                        onClick={() => void deleteAllLocalSeoPages()}
+                        disabled={
+                            loading ||
+                            localSeoGenerating ||
+                            localSeoDeletingAll ||
+                            localSeoDeletingAllPermanent
+                        }
+                        className="px-3.5 py-2 rounded-full border border-red-200 bg-red-50 text-sm text-red-700 inline-flex items-center gap-2 disabled:opacity-60 hover:bg-red-100 transition-colors"
+                    >
+                        <Trash2
+                            className={`w-4 h-4 ${localSeoDeletingAll ? 'animate-pulse' : ''}`}
+                        />
+                        {localSeoDeletingAll ? 'Deleting all pages…' : 'Delete all generated pages'}
+                    </button>
+                    {userRole === 'superadmin' ? (
+                        <button
+                            onClick={() => void permanentlyDeleteAllLocalSeoPages()}
+                            disabled={
+                                loading ||
+                                localSeoGenerating ||
+                                localSeoDeletingAll ||
+                                localSeoDeletingAllPermanent
+                            }
+                            className="px-3.5 py-2 rounded-full border border-red-300 bg-red-100 text-sm text-red-800 inline-flex items-center gap-2 disabled:opacity-60 hover:bg-red-200 transition-colors"
+                        >
+                            <Trash2
+                                className={`w-4 h-4 ${localSeoDeletingAllPermanent ? 'animate-pulse' : ''}`}
+                            />
+                            {localSeoDeletingAllPermanent
+                                ? 'Permanently deleting…'
+                                : 'Permanent delete all'}
+                        </button>
+                    ) : null}
                     <button
                         onClick={() => {
                             setViewMode('grid');

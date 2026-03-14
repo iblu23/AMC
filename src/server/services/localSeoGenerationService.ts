@@ -650,120 +650,29 @@ function buildContentVariant(
 }
 
 async function ensureTargetLocations(): Promise<LocationRow[]> {
-    const values: unknown[] = [];
-    const placeholders = TARGET_LOCATION_SEEDS.map((seed, index) => {
-        const base = index * 7;
-        values.push(
-            seed.name,
-            seed.slug,
-            'city',
-            seed.country,
-            seed.countryCode,
-            seed.region,
-            seed.isPrimary ? 1 : 0
-        );
-        return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, 1, ${seed.orderIndex})`;
-    }).join(',\n');
-
-    try {
-        await query(
-            `INSERT INTO locations (
-                name,
-                slug,
-                type,
-                country,
-                country_code,
-                region,
-                is_primary,
-                is_active,
-                order_index
-            ) VALUES ${placeholders}
-            ON CONFLICT (slug) DO UPDATE
-            SET
-                name = EXCLUDED.name,
-                type = EXCLUDED.type,
-                country = EXCLUDED.country,
-                country_code = EXCLUDED.country_code,
-                region = EXCLUDED.region,
-                is_active = 1,
-                is_primary = GREATEST(locations.is_primary, EXCLUDED.is_primary),
-                updated_at = NOW()`,
-            values
-        );
-    } catch (insertError) {
-        if (!isSchemaCompatibilityError(insertError)) {
-            throw insertError;
-        }
-
-        log.warn('Target location upsert skipped due schema compatibility issue', {
-            route: 'localSeoGenerationService.ensureTargetLocations',
-            error: insertError,
-            code: (insertError as DbErrorLike).code ?? 'unknown',
-        });
-
-        const fallbackValues: unknown[] = [];
-        const fallbackPlaceholders = TARGET_LOCATION_SEEDS.map((seed, index) => {
-            const base = index * 6;
-            fallbackValues.push(seed.name, seed.slug, 'city', seed.country, seed.countryCode, 1);
-            return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6})`;
-        }).join(',\n');
-
-        try {
-            await query(
-                `INSERT INTO locations (
-                    name,
-                    slug,
-                    type,
-                    country,
-                    country_code,
-                    is_active
-                ) VALUES ${fallbackPlaceholders}
-                ON CONFLICT (slug) DO UPDATE
-                SET
-                    name = EXCLUDED.name,
-                    country = EXCLUDED.country,
-                    updated_at = NOW()`,
-                fallbackValues
-            );
-        } catch (fallbackInsertError) {
-            if (!isSchemaCompatibilityError(fallbackInsertError)) {
-                throw fallbackInsertError;
-            }
-
-            log.warn('Fallback target location upsert skipped due schema compatibility issue', {
-                route: 'localSeoGenerationService.ensureTargetLocations',
-                error: fallbackInsertError,
-                code: (fallbackInsertError as DbErrorLike).code ?? 'unknown',
-            });
-        }
-    }
-
     try {
         const { rows } = await query<LocationRow>(
             `SELECT id, name, slug, country
              FROM locations
-                         WHERE is_active = 1
-                             AND type IN ('city', 'region')
-                             AND slug IS NOT NULL
-                             AND slug <> ''
-                         ORDER BY is_primary DESC, order_index ASC, name ASC`,
+             WHERE is_active = 1
+               AND slug IS NOT NULL
+               AND slug <> ''
+             ORDER BY is_primary DESC, order_index ASC, name ASC`,
             []
         );
 
         if (rows.length > 0) {
+            if (TARGET_LOCATION_SEEDS.length > 0) {
+                log.info('Local SEO generation uses backend-managed locations', {
+                    route: 'localSeoGenerationService.ensureTargetLocations',
+                    legacySeedCount: TARGET_LOCATION_SEEDS.length,
+                    activeLocations: rows.length,
+                });
+            }
             return rows;
         }
 
-        const { rows: seededRows } = await query<LocationRow>(
-            `SELECT id, name, slug, country
-                         FROM locations
-                         WHERE slug = ANY($1)
-                             AND is_active = 1
-                         ORDER BY order_index ASC, name ASC`,
-            [TARGET_LOCATION_SEEDS.map((seed) => seed.slug)]
-        );
-
-        return seededRows;
+        return [];
     } catch (selectError) {
         if (!isSchemaCompatibilityError(selectError)) {
             throw selectError;
@@ -1087,6 +996,11 @@ export interface GenerateAllLocalSeoPagesReport {
     };
 }
 
+export interface DeleteAllLocalSeoPagesReport {
+    deleted: number;
+    mode: 'soft' | 'permanent';
+}
+
 export async function generateAllLocalSeoPages(): Promise<GenerateAllLocalSeoPagesReport> {
     let locations: LocationRow[];
 
@@ -1231,5 +1145,33 @@ export async function generateAllLocalSeoPages(): Promise<GenerateAllLocalSeoPag
         },
         byEntityType,
         totals,
+    };
+}
+
+export async function deleteAllGeneratedLocalSeoPages(options: {
+    adminId: number;
+    permanent?: boolean;
+}): Promise<DeleteAllLocalSeoPagesReport> {
+    if (options.permanent) {
+        const result = await query('DELETE FROM content_locations');
+        return {
+            deleted: result.rowCount ?? 0,
+            mode: 'permanent',
+        };
+    }
+
+    const result = await query(
+        `UPDATE content_locations
+         SET is_deleted = 1,
+             deleted_at = NOW(),
+             deleted_by = $1,
+             updated_at = NOW()
+         WHERE is_deleted = 0`,
+        [options.adminId]
+    );
+
+    return {
+        deleted: result.rowCount ?? 0,
+        mode: 'soft',
     };
 }
