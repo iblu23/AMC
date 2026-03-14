@@ -3,41 +3,18 @@ import Image from 'next/image';
 import {
     adminApi,
     type Procedure,
-    type PriceHistory,
-    type Staff,
+    type PriceManagerEntry,
     type ExchangeRatesSnapshot,
     type ExchangeRateSettingsSnapshot,
 } from '../../services/adminApi';
-import { generateSeoSlug } from '../../lib/procedureSeo';
-import ProcedurePricingConfigEditor, {
-    createDefaultPricingConfig,
-    syncBasePricingConfig,
-} from './ProcedurePricingConfigEditor';
 import DoctorPriceOverridesManager from './DoctorPriceOverridesManager';
 import { buildDisplayPriceText } from './pricingDisplay';
-import {
-    Plus,
-    Trash2,
-    X,
-    Save,
-    Upload,
-    Clock,
-    DollarSign,
-    RefreshCw,
-    Search,
-    Filter,
-} from 'lucide-react';
+import { Trash2, X, Save, Clock, DollarSign, RefreshCw, Search, Filter } from 'lucide-react';
 
 export default function PriceManager() {
-    const [procedures, setProcedures] = useState<Procedure[]>([]);
-    const [staff, setStaff] = useState<Staff[]>([]);
+    const [procedures, setProcedures] = useState<PriceManagerEntry[]>([]);
     const [loading, setLoading] = useState(true);
-    const [showForm, setShowForm] = useState(false);
-    const [showHistory, setShowHistory] = useState(false);
     const [showBulkUpdate, setShowBulkUpdate] = useState(false);
-    const [editingProcedure, setEditingProcedure] = useState<Procedure | null>(null);
-    const [selectedProcedure, _setSelectedProcedure] = useState<Procedure | null>(null);
-    const [priceHistory, _setPriceHistory] = useState<PriceHistory[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
     const deferredSearchQuery = useDeferredValue(searchQuery);
     const [categoryFilter, setCategoryFilter] = useState('');
@@ -61,64 +38,20 @@ export default function PriceManager() {
     const [savingRateSettings, setSavingRateSettings] = useState(false);
     const [exchangeRatesSnapshot, setExchangeRatesSnapshot] =
         useState<ExchangeRatesSnapshot | null>(null);
-    const [syncPriceTextWithRates, setSyncPriceTextWithRates] = useState(true);
-
-    const [formData, setFormData] = useState({
-        name: '',
-        category: '',
-        subcategory: '',
-        description: '',
-        requirements: '',
-        preparations: '',
-        contraindications: '',
-        adverse_events: '',
-        price: 0,
-        price_text: '',
-        pricing_config: createDefaultPricingConfig(0, ''),
-        duration_minutes: 60,
-        staff_ids: [] as number[],
-    });
-    const [imageFile, setImageFile] = useState<File | null>(null);
-    const [imagePreview, setImagePreview] = useState<string | null>(null);
-    const [saving, setSaving] = useState(false);
 
     useEffect(() => {
         loadData();
     }, []);
 
-    useEffect(() => {
-        if (!syncPriceTextWithRates) {
-            return;
-        }
-
-        setFormData((prev) => {
-            const nextPriceText = buildDisplayPriceText(prev.price, exchangeRatesSnapshot);
-            if (prev.price_text === nextPriceText) {
-                return prev;
-            }
-
-            return {
-                ...prev,
-                price_text: nextPriceText,
-                pricing_config: syncBasePricingConfig(
-                    prev.pricing_config,
-                    prev.price,
-                    nextPriceText
-                ),
-            };
-        });
-    }, [exchangeRatesSnapshot, syncPriceTextWithRates, formData.price]);
-
     const loadData = async () => {
         try {
-            const [proceduresRes, staffRes, ratesRes, rateSettingsRes] = await Promise.all([
-                adminApi.getProcedures({ activeOnly: true }),
-                adminApi.getStaff(false),
+            const [proceduresRes, ratesRes, rateSettingsRes, categoriesRes] = await Promise.all([
+                adminApi.getPriceEntries({ limit: 500 }),
                 adminApi.getExchangeRates(),
                 adminApi.getExchangeRateSettings(),
+                adminApi.getPriceCategories(),
             ]);
             setProcedures(proceduresRes.data || []);
-            setStaff(staffRes.data || []);
 
             const ratesData = ratesRes.data as ExchangeRatesSnapshot | undefined;
             if (ratesData) {
@@ -146,90 +79,11 @@ export default function PriceManager() {
                 });
             }
 
-            const uniqueCategories = [
-                ...new Set((proceduresRes.data || []).map((p) => p.category).filter(Boolean)),
-            ] as string[];
-            setCategories(uniqueCategories);
+            setCategories((categoriesRes.data || []).map((item) => item.category));
         } catch (error) {
             console.error('Failed to load data:', error);
         } finally {
             setLoading(false);
-        }
-    };
-
-    const handleNew = () => {
-        setSyncPriceTextWithRates(true);
-        setEditingProcedure(null);
-        setFormData({
-            name: '',
-            category: '',
-            subcategory: '',
-            description: '',
-            requirements: '',
-            preparations: '',
-            contraindications: '',
-            adverse_events: '',
-            price: 0,
-            price_text: '',
-            pricing_config: createDefaultPricingConfig(0, ''),
-            duration_minutes: 60,
-            staff_ids: [],
-        });
-        setImageFile(null);
-        setImagePreview(null);
-        setShowForm(true);
-    };
-
-    const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            setImageFile(file);
-            setImagePreview(URL.createObjectURL(file));
-        }
-    };
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setSaving(true);
-
-        try {
-            const data = new FormData();
-            data.append('name', formData.name);
-            data.append('category', formData.category);
-            data.append('subcategory', formData.subcategory);
-            data.append('description', formData.description);
-            data.append('requirements', formData.requirements);
-            data.append('preparations', formData.preparations);
-            data.append('contraindications', formData.contraindications);
-            data.append('adverse_events', formData.adverse_events);
-            data.append('price', String(formData.price));
-            data.append('price_text', formData.price_text);
-            data.append('pricing_config', JSON.stringify(formData.pricing_config));
-            data.append('duration_minutes', String(formData.duration_minutes));
-            data.append('staff_ids', JSON.stringify(formData.staff_ids));
-            const resolvedSlug = editingProcedure?.slug || generateSeoSlug(formData.name);
-            if (resolvedSlug) {
-                data.append('slug', resolvedSlug);
-            }
-            if (imageFile) {
-                data.append('image', imageFile);
-            }
-
-            if (editingProcedure) {
-                await adminApi.updateProcedure(editingProcedure.id, data);
-            } else {
-                await adminApi.createProcedure(data);
-            }
-
-            setShowForm(false);
-            loadData();
-        } catch (error) {
-            console.error('Failed to save procedure:', error);
-            const message =
-                error instanceof Error && error.message ? error.message : 'Nie udało się zapisać';
-            alert(message);
-        } finally {
-            setSaving(false);
         }
     };
 
@@ -275,7 +129,11 @@ export default function PriceManager() {
                 const original = procedures.find((p) => p.id === bp.id);
                 return original && original.price !== bp.price;
             })
-            .map((bp) => ({ id: bp.id, price: bp.price }));
+            .map((bp) => ({
+                id: bp.id,
+                price: bp.price,
+                price_text: buildDisplayPriceText(bp.price, exchangeRatesSnapshot),
+            }));
 
         if (updates.length === 0) {
             alert('Brak zmian do zapisania');
@@ -283,7 +141,7 @@ export default function PriceManager() {
         }
 
         try {
-            await adminApi.bulkUpdatePrices(updates);
+            await adminApi.bulkUpdatePriceEntries({ updates });
             setShowBulkUpdate(false);
             loadData();
         } catch (error) {
@@ -291,6 +149,28 @@ export default function PriceManager() {
             alert('Nie udało się zaktualizować cen');
         }
     };
+
+    const doctorPricingProcedures: Procedure[] = procedures.map((entry) => ({
+        id: entry.id,
+        name: entry.name,
+        slug: entry.slug,
+        category: entry.category ?? undefined,
+        subcategory: entry.subcategory ?? undefined,
+        description: entry.description ?? undefined,
+        price: entry.price,
+        price_text: entry.price_text ?? undefined,
+        pricing_config: entry.pricing_config ?? null,
+        duration_minutes: entry.duration_minutes,
+        image_url: entry.image_url ?? undefined,
+        assigned_staff_ids: entry.assigned_staff_ids,
+        service_id: entry.service_id ?? undefined,
+        service_name: entry.service_name ?? undefined,
+        is_active: entry.is_active,
+        is_archived: entry.is_archived,
+        is_featured: entry.is_featured,
+        created_at: entry.created_at,
+        updated_at: entry.updated_at,
+    }));
 
     const handleSaveExchangeRates = async () => {
         const eur = Number.parseFloat(rateForm.eur);
@@ -389,7 +269,7 @@ export default function PriceManager() {
             acc[category].push(procedure);
             return acc;
         },
-        {} as Record<string, Procedure[]>
+        {} as Record<string, PriceManagerEntry[]>
     );
 
     if (loading) {
@@ -403,19 +283,13 @@ export default function PriceManager() {
     return (
         <div>
             <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-[#1A2332]">Zarządzanie cenami zabiegów</h2>
+                <h2 className="text-2xl font-bold text-[#1A2332]">Zarządzanie cenami lekarzy</h2>
                 <div className="flex gap-2">
                     <button
                         onClick={handleOpenBulkUpdate}
                         className="flex items-center gap-2 px-4 py-2 bg-[#F0F4F8] text-[#5A6A7E] rounded-lg hover:bg-[#E8ECF0] transition-colors"
                     >
                         <RefreshCw size={20} /> Aktualizacja zbiorcza
-                    </button>
-                    <button
-                        onClick={handleNew}
-                        className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors"
-                    >
-                        <Plus size={20} /> Dodaj zabieg
                     </button>
                 </div>
             </div>
@@ -557,7 +431,7 @@ export default function PriceManager() {
             </div>
 
             <DoctorPriceOverridesManager
-                procedures={procedures}
+                procedures={doctorPricingProcedures}
                 exchangeRatesSnapshot={exchangeRatesSnapshot}
             />
 
@@ -676,415 +550,7 @@ export default function PriceManager() {
                 <div className="text-center py-12 text-[#5A6A7E]">
                     {searchQuery || categoryFilter
                         ? 'Brak wyników dla podanych filtrów'
-                        : 'Brak zabiegów. Kliknij "Dodaj zabieg" aby dodać pierwszy.'}
-                </div>
-            )}
-
-            {/* Form Modal */}
-            {showForm && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-5xl max-h-[95vh] overflow-y-auto">
-                        <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
-                            <h3 className="text-xl font-bold">
-                                {editingProcedure ? 'Edytuj zabieg' : 'Nowy zabieg'}
-                            </h3>
-                            <button
-                                onClick={() => setShowForm(false)}
-                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                            {/* Image Upload */}
-                            <div className="flex items-center gap-4">
-                                <div className="w-24 h-24 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
-                                    {imagePreview ? (
-                                        <Image
-                                            src={imagePreview}
-                                            alt="Preview"
-                                            className="w-full h-full object-cover"
-                                            width={96}
-                                            height={96}
-                                            unoptimized
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
-                                            <Upload size={24} />
-                                        </div>
-                                    )}
-                                </div>
-                                <div>
-                                    <label className="block">
-                                        <span className="px-4 py-2 bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-lg cursor-pointer inline-block transition-colors">
-                                            Wybierz zdjęcie
-                                        </span>
-                                        <input
-                                            type="file"
-                                            accept="image/*"
-                                            onChange={handleImageChange}
-                                            className="hidden"
-                                        />
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="col-span-2">
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Nazwa zabiegu *
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={formData.name}
-                                        onChange={(e) =>
-                                            setFormData({ ...formData, name: e.target.value })
-                                        }
-                                        required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Kategoria
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={formData.category}
-                                        onChange={(e) =>
-                                            setFormData({ ...formData, category: e.target.value })
-                                        }
-                                        placeholder="np. Chirurgia plastyczna"
-                                        list="categories-list"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
-                                    <datalist id="categories-list">
-                                        {categories.map((cat) => (
-                                            <option key={cat} value={cat} />
-                                        ))}
-                                    </datalist>
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Podkategoria
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={formData.subcategory}
-                                        onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                subcategory: e.target.value,
-                                            })
-                                        }
-                                        placeholder="np. Twarz"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
-                                </div>
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                    Opis
-                                </label>
-                                <textarea
-                                    value={formData.description}
-                                    onChange={(e) =>
-                                        setFormData({ ...formData, description: e.target.value })
-                                    }
-                                    rows={8}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                    Wymagania (np. "Na czczo")
-                                </label>
-                                <input
-                                    type="text"
-                                    value={formData.requirements}
-                                    onChange={(e) =>
-                                        setFormData({ ...formData, requirements: e.target.value })
-                                    }
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                    Przygotowania do zabiegu
-                                </label>
-                                <textarea
-                                    value={formData.preparations}
-                                    onChange={(e) =>
-                                        setFormData({ ...formData, preparations: e.target.value })
-                                    }
-                                    rows={8}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                    Przeciwwskazania
-                                </label>
-                                <textarea
-                                    value={formData.contraindications}
-                                    onChange={(e) =>
-                                        setFormData({
-                                            ...formData,
-                                            contraindications: e.target.value,
-                                        })
-                                    }
-                                    rows={8}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                    Zdarzenia niepożądane
-                                </label>
-                                <textarea
-                                    value={formData.adverse_events}
-                                    onChange={(e) =>
-                                        setFormData({ ...formData, adverse_events: e.target.value })
-                                    }
-                                    rows={8}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
-                                />
-                            </div>
-
-                            <div className="grid grid-cols-3 gap-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Cena (PLN) *
-                                    </label>
-                                    <input
-                                        type="number"
-                                        value={formData.price}
-                                        onChange={(e) =>
-                                            setFormData((prev) => {
-                                                const nextPrice = parseFloat(e.target.value) || 0;
-                                                return {
-                                                    ...prev,
-                                                    price: nextPrice,
-                                                    price_text: syncPriceTextWithRates
-                                                        ? buildDisplayPriceText(
-                                                              nextPrice,
-                                                              exchangeRatesSnapshot
-                                                          )
-                                                        : prev.price_text,
-                                                    pricing_config: syncBasePricingConfig(
-                                                        prev.pricing_config,
-                                                        nextPrice,
-                                                        syncPriceTextWithRates
-                                                            ? buildDisplayPriceText(
-                                                                  nextPrice,
-                                                                  exchangeRatesSnapshot
-                                                              )
-                                                            : prev.price_text
-                                                    ),
-                                                };
-                                            })
-                                        }
-                                        min="0"
-                                        step="0.01"
-                                        required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Cena (tekst wyświetlany)
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={formData.price_text}
-                                        onChange={(e) => {
-                                            const nextValue = e.target.value;
-                                            const shouldAutoSync = nextValue.trim().length === 0;
-                                            setSyncPriceTextWithRates(shouldAutoSync);
-                                            setFormData((prev) => ({
-                                                ...prev,
-                                                price_text: nextValue,
-                                                pricing_config: syncBasePricingConfig(
-                                                    prev.pricing_config,
-                                                    prev.price,
-                                                    nextValue
-                                                ),
-                                            }));
-                                        }}
-                                        placeholder="np. 39.000 zł + klej tkankowy"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Czas trwania (min) *
-                                    </label>
-                                    <input
-                                        type="number"
-                                        value={formData.duration_minutes}
-                                        onChange={(e) =>
-                                            setFormData({
-                                                ...formData,
-                                                duration_minutes: parseInt(e.target.value) || 60,
-                                            })
-                                        }
-                                        min="15"
-                                        step="15"
-                                        required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
-                                </div>
-                            </div>
-
-                            <ProcedurePricingConfigEditor
-                                value={formData.pricing_config}
-                                onChange={(pricing_config) =>
-                                    setFormData((prev) => ({
-                                        ...prev,
-                                        pricing_config,
-                                    }))
-                                }
-                            />
-
-                            <div>
-                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                    Przypisany personel
-                                </label>
-                                <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto border rounded-lg p-2">
-                                    {staff.map((member) => (
-                                        <label
-                                            key={member.id}
-                                            className="flex items-center gap-2 p-2 hover:bg-[#F7F9FB] rounded cursor-pointer"
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                checked={formData.staff_ids.includes(member.id)}
-                                                onChange={(e) => {
-                                                    if (e.target.checked) {
-                                                        setFormData({
-                                                            ...formData,
-                                                            staff_ids: [
-                                                                ...formData.staff_ids,
-                                                                member.id,
-                                                            ],
-                                                        });
-                                                    } else {
-                                                        setFormData({
-                                                            ...formData,
-                                                            staff_ids: formData.staff_ids.filter(
-                                                                (id) => id !== member.id
-                                                            ),
-                                                        });
-                                                    }
-                                                }}
-                                                className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
-                                            />
-                                            <span className="text-sm">{member.name}</span>
-                                        </label>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div className="flex justify-end gap-3 pt-4">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowForm(false)}
-                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
-                                >
-                                    Anuluj
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={saving}
-                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
-                                >
-                                    <Save size={18} />
-                                    {saving ? 'Zapisywanie...' : 'Zapisz'}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
-
-            {/* Price History Modal */}
-            {showHistory && selectedProcedure && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-3xl max-h-[92vh] overflow-hidden">
-                        <div className="p-6 border-b flex justify-between items-center">
-                            <div>
-                                <h3 className="text-xl font-bold">Historia cen</h3>
-                                <p className="text-sm text-[#5A6A7E]">{selectedProcedure.name}</p>
-                            </div>
-                            <button
-                                onClick={() => setShowHistory(false)}
-                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
-
-                        <div className="p-6 overflow-y-auto max-h-[72vh]">
-                            {priceHistory.length === 0 ? (
-                                <p className="text-center text-[#5A6A7E]">
-                                    Brak historii zmian cen
-                                </p>
-                            ) : (
-                                <div className="space-y-3">
-                                    {priceHistory.map((entry) => (
-                                        <div
-                                            key={entry.id}
-                                            className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-lg"
-                                        >
-                                            <div>
-                                                <div className="flex items-center gap-2">
-                                                    <span className="text-red-500 line-through">
-                                                        {entry.old_price.toFixed(2)} PLN
-                                                    </span>
-                                                    <span className="text-[#8FA0B4]">→</span>
-                                                    <span className="text-green-600 font-semibold">
-                                                        {entry.new_price.toFixed(2)} PLN
-                                                    </span>
-                                                </div>
-                                                <p className="text-xs text-[#5A6A7E] mt-1">
-                                                    {entry.changed_by_name || 'System'} •{' '}
-                                                    {new Date(entry.changed_at).toLocaleDateString(
-                                                        'pl-PL',
-                                                        {
-                                                            day: 'numeric',
-                                                            month: 'long',
-                                                            year: 'numeric',
-                                                            hour: '2-digit',
-                                                            minute: '2-digit',
-                                                        }
-                                                    )}
-                                                </p>
-                                            </div>
-                                            <div
-                                                className={`text-sm font-medium ${entry.new_price > entry.old_price ? 'text-green-600' : 'text-red-600'}`}
-                                            >
-                                                {entry.new_price > entry.old_price ? '+' : ''}
-                                                {(
-                                                    ((entry.new_price - entry.old_price) /
-                                                        entry.old_price) *
-                                                    100
-                                                ).toFixed(1)}
-                                                %
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                    </div>
+                        : 'Brak zabiegów.'}
                 </div>
             )}
 

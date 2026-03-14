@@ -2446,12 +2446,25 @@ class AdminApiService {
         });
     }
 
+    private stripPricingFieldsFromProcedureFormData(data: FormData): FormData {
+        const sanitized = new FormData();
+        data.forEach((value, key) => {
+            if (key === 'price' || key === 'price_text' || key === 'pricing_config') {
+                return;
+            }
+            sanitized.append(key, value);
+        });
+        return sanitized;
+    }
+
     async createProcedure(data: FormData) {
-        return this.request<Procedure>('/procedures', { method: 'POST', body: data });
+        const sanitized = this.stripPricingFieldsFromProcedureFormData(data);
+        return this.request<Procedure>('/procedures', { method: 'POST', body: sanitized });
     }
 
     async updateProcedure(id: number, data: FormData) {
-        return this.request<Procedure>(`/procedures/${id}`, { method: 'PUT', body: data });
+        const sanitized = this.stripPricingFieldsFromProcedureFormData(data);
+        return this.request<Procedure>(`/procedures/${id}`, { method: 'PUT', body: sanitized });
     }
 
     async setProcedureActiveState(id: number, isActive: boolean) {
@@ -2462,10 +2475,7 @@ class AdminApiService {
     }
 
     async bulkUpdatePrices(updates: { id: number; price: number }[]) {
-        return this.request<void>('/procedures/bulk-price-update', {
-            method: 'PATCH',
-            body: JSON.stringify({ updates }),
-        });
+        return this.bulkUpdatePriceEntries({ updates });
     }
 
     async getExchangeRates(refresh = false) {

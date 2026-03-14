@@ -17,7 +17,6 @@ import {
     type Staff,
 } from '../../services/adminApi';
 import { formatCurrencyValue } from '../../lib/currency';
-import DoctorPriceOverridesManager from './DoctorPriceOverridesManager';
 import ProcedurePricingConfigEditor, {
     createDefaultPricingConfig,
     syncBasePricingConfig,
@@ -53,13 +52,12 @@ import {
 
 // ─── Tab type ─────────────
 
-type PriceTab = 'dashboard' | 'list' | 'bulk' | 'doctor-overrides' | 'audit' | 'exchange-rates';
+type PriceTab = 'dashboard' | 'list' | 'bulk' | 'audit' | 'exchange-rates';
 
 const TAB_LABELS: Record<PriceTab, string> = {
     dashboard: 'Dashboard',
     list: 'Cennik',
     bulk: 'Zbiorcza aktualizacja',
-    'doctor-overrides': 'Cennik lekarzy',
     audit: 'Historia zmian',
     'exchange-rates': 'Kursy walut',
 };
@@ -333,7 +331,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
     });
     const [selectedCreateDoctorId, setSelectedCreateDoctorId] = useState<number | null>(null);
     const [selectedEditDoctorId, setSelectedEditDoctorId] = useState<number | null>(null);
-    const [editingDoctorOverride, setEditingDoctorOverride] =
+    const [editingDoctorPrice, setEditingDoctorPrice] =
         useState<ProcedureDoctorPriceOverride | null>(null);
     const [loadingScopedPricing, setLoadingScopedPricing] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -592,8 +590,8 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         setSyncPriceTextWithRates(false);
         setShowCreatePanel(false);
         setEditingEntry(entry);
-        setSelectedEditDoctorId(null);
-        setEditingDoctorOverride(null);
+        setSelectedEditDoctorId(pricingDoctors[0]?.id ?? null);
+        setEditingDoctorPrice(null);
         setEditForm(buildEditorPricingState(entry.price, entry.price_text, entry.pricing_config));
         setActiveTab('list');
         setShowEditModal(true);
@@ -603,7 +601,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         setSyncPriceTextWithRates(true);
         setEditingEntry(null);
         setShowEditModal(false);
-        setSelectedCreateDoctorId(null);
+        setSelectedCreateDoctorId(pricingDoctors[0]?.id ?? null);
         setCreateForm({
             name: '',
             category: categoryFilter || '',
@@ -625,7 +623,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         setEditingEntry(null);
         setSelectedCreateDoctorId(null);
         setSelectedEditDoctorId(null);
-        setEditingDoctorOverride(null);
+        setEditingDoctorPrice(null);
         setLoadingScopedPricing(false);
     };
 
@@ -635,7 +633,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         }
 
         if (selectedEditDoctorId == null) {
-            setEditingDoctorOverride(null);
+            setEditingDoctorPrice(null);
             setLoadingScopedPricing(false);
             setSyncPriceTextWithRates(!(editingEntry.price_text || '').trim());
             setEditForm(
@@ -663,16 +661,16 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                     return;
                 }
 
-                const override = response.data?.[0] ?? null;
-                setEditingDoctorOverride(override);
+                const doctorPrice = response.data?.[0] ?? null;
+                setEditingDoctorPrice(doctorPrice);
                 setSyncPriceTextWithRates(
-                    !(override?.price_text ?? editingEntry.price_text ?? '').trim()
+                    !(doctorPrice?.price_text ?? editingEntry.price_text ?? '').trim()
                 );
                 setEditForm(
                     buildEditorPricingState(
-                        override?.price ?? editingEntry.price,
-                        override?.price_text ?? editingEntry.price_text,
-                        override?.pricing_config ?? editingEntry.pricing_config
+                        doctorPrice?.price ?? editingEntry.price,
+                        doctorPrice?.price_text ?? editingEntry.price_text,
+                        doctorPrice?.pricing_config ?? editingEntry.pricing_config
                     )
                 );
             } catch (error) {
@@ -681,7 +679,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                 }
 
                 console.error('Failed to load doctor-specific pricing:', error);
-                setEditingDoctorOverride(null);
+                setEditingDoctorPrice(null);
                 setEditForm(
                     buildEditorPricingState(
                         editingEntry.price,
@@ -791,16 +789,14 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
 
     const handleSavePrice = async () => {
         if (!editingEntry) return;
+        if (selectedEditDoctorId == null) {
+            alert('Wybierz lekarza, aby zapisać cenę.');
+            return;
+        }
         setSaving(true);
         try {
-            if (selectedEditDoctorId == null) {
-                await adminApi.updatePriceEntry(editingEntry.id, {
-                    price: editForm.price,
-                    price_text: editForm.price_text || null,
-                    pricing_config: editForm.pricing_config,
-                });
-            } else if (editingDoctorOverride) {
-                await adminApi.updateProcedureDoctorPrice(editingDoctorOverride.id, {
+            if (editingDoctorPrice) {
+                await adminApi.updateProcedureDoctorPrice(editingDoctorPrice.id, {
                     procedure_id: editingEntry.id,
                     staff_id: selectedEditDoctorId,
                     price: editForm.price,
@@ -820,7 +816,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
             setShowEditModal(false);
             setEditingEntry(null);
             setSelectedEditDoctorId(null);
-            setEditingDoctorOverride(null);
+            setEditingDoctorPrice(null);
             loadData();
         } catch (error) {
             const message = error instanceof Error ? error.message : 'Nie udało się zapisać';
@@ -833,6 +829,10 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
     const handleCreatePriceEntry = async () => {
         if (!createForm.name.trim()) {
             alert('Nazwa pozycji cennika jest wymagana');
+            return;
+        }
+        if (selectedCreateDoctorId == null) {
+            alert('Wybierz lekarza, aby dodać cenę.');
             return;
         }
 
@@ -850,7 +850,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                 is_active: createForm.is_active,
             });
 
-            if (selectedCreateDoctorId != null && response.data?.id) {
+            if (response.data?.id) {
                 await adminApi.createProcedureDoctorPrice({
                     procedure_id: response.data.id,
                     staff_id: selectedCreateDoctorId,
@@ -1480,7 +1480,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                         />
                         <StatCard
                             icon={Users}
-                            label="Nadpisania lekarzy"
+                            label="Ceny lekarzy"
                             value={stats.doctor_overrides_count}
                             color="purple"
                         />
@@ -1711,7 +1711,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                             htmlFor="price-scope-select"
                                             className="block text-sm font-medium text-[#5A6A7E] mb-1"
                                         >
-                                            Zakres ceny
+                                            Lekarz *
                                         </label>
                                         <select
                                             id="price-scope-select"
@@ -1735,7 +1735,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                             }}
                                             className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white"
                                         >
-                                            <option value="">Domyślna cena kliniki</option>
+                                            <option value="">Wybierz lekarza</option>
                                             {pricingDoctors.map((doctor) => (
                                                 <option key={doctor.id} value={doctor.id}>
                                                     {doctor.name}
@@ -1749,32 +1749,28 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                         {showCreatePanel ? (
                                             selectedCreateDoctorId != null ? (
                                                 <>
-                                                    Tworzysz pozycję z dodatkowym rekordem ceny dla
-                                                    wybranego lekarza. Frontend pokaże tę cenę po
-                                                    wyborze lekarza.
+                                                    Tworzysz pozycję i dodajesz cenę dla wybranego
+                                                    lekarza.
                                                 </>
                                             ) : (
-                                                <>
-                                                    Pozostaw zakres domyślny, aby edytować ogólną
-                                                    cenę widoczną bez wyboru lekarza.
-                                                </>
+                                                <>Wybierz lekarza, aby kontynuować.</>
                                             )
                                         ) : loadingScopedPricing ? (
                                             <>Ładowanie ceny lekarza...</>
                                         ) : selectedEditDoctorId != null ? (
-                                            editingDoctorOverride ? (
+                                            editingDoctorPrice ? (
                                                 <>
-                                                    Edytujesz istniejącą cenę indywidualną dla
-                                                    wybranego lekarza.
+                                                    Edytujesz istniejącą cenę lekarza dla wybranego
+                                                    lekarza.
                                                 </>
                                             ) : (
                                                 <>
-                                                    Ten lekarz nie ma jeszcze nadpisania. Zapisanie
-                                                    formularza utworzy nowy rekord ceny lekarza.
+                                                    Ten lekarz nie ma jeszcze ceny dla tej pozycji.
+                                                    Zapisanie formularza utworzy nowy rekord.
                                                 </>
                                             )
                                         ) : (
-                                            <>Edytujesz domyślną cenę kliniki dla tej pozycji.</>
+                                            <>Wybierz lekarza, aby edytować cenę.</>
                                         )}
                                     </div>
                                 </div>
@@ -2029,7 +2025,13 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                                 ? handleCreatePriceEntry
                                                 : handleSavePrice
                                         }
-                                        disabled={saving || loadingScopedPricing}
+                                        disabled={
+                                            saving ||
+                                            loadingScopedPricing ||
+                                            (showCreatePanel
+                                                ? selectedCreateDoctorId == null
+                                                : selectedEditDoctorId == null)
+                                        }
                                         className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                                     >
                                         <Save size={18} />{' '}
@@ -2308,7 +2310,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                                             {entry.doctor_override_count > 0 && (
                                                                 <span
                                                                     className="ml-1 text-amber-600"
-                                                                    title="Nadpisania"
+                                                                    title="Ceny lekarzy"
                                                                 >
                                                                     +{entry.doctor_override_count}
                                                                 </span>
@@ -2569,14 +2571,6 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                         </div>
                     </div>
                 </div>
-            )}
-
-            {/* Doctor Overrides Tab */}
-            {activeTab === 'doctor-overrides' && (
-                <DoctorPriceOverridesManager
-                    procedures={procedures}
-                    exchangeRatesSnapshot={exchangeRatesSnapshot}
-                />
             )}
 
             {/* Audit Trail Tab */}

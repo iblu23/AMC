@@ -52,13 +52,13 @@ function createDoctorPriceFormState(
     procedure: Procedure | undefined,
     staffId: number,
     exchangeRatesSnapshot: ExchangeRatesSnapshot | null,
-    override?: ProcedureDoctorPriceOverride | null
+    doctorPrice?: ProcedureDoctorPriceOverride | null
 ): DoctorPriceFormState {
-    const resolvedProcedureId = override?.procedure_id ?? procedure?.id ?? 0;
-    const resolvedStaffId = override?.staff_id ?? staffId;
-    const resolvedPrice = override?.price ?? procedure?.price ?? 0;
+    const resolvedProcedureId = doctorPrice?.procedure_id ?? procedure?.id ?? 0;
+    const resolvedStaffId = doctorPrice?.staff_id ?? staffId;
+    const resolvedPrice = doctorPrice?.price ?? procedure?.price ?? 0;
     const resolvedPriceText =
-        override?.price_text ??
+        doctorPrice?.price_text ??
         procedure?.price_text ??
         buildDisplayPriceText(resolvedPrice, exchangeRatesSnapshot);
 
@@ -68,7 +68,7 @@ function createDoctorPriceFormState(
         price: resolvedPrice,
         price_text: resolvedPriceText,
         pricing_config:
-            override?.pricing_config ||
+            doctorPrice?.pricing_config ||
             syncBasePricingConfig(
                 getProcedureDefaultConfig(procedure, exchangeRatesSnapshot),
                 resolvedPrice,
@@ -84,14 +84,13 @@ export default function DoctorPriceOverridesManager({
     const [pricingDoctors, setPricingDoctors] = useState<Staff[]>([]);
     const [selectedDoctorId, setSelectedDoctorId] = useState<number>(0);
     const [doctorSearchQuery, setDoctorSearchQuery] = useState('');
-    const [doctorOverrides, setDoctorOverrides] = useState<ProcedureDoctorPriceOverride[]>([]);
+    const [doctorPrices, setDoctorPrices] = useState<ProcedureDoctorPriceOverride[]>([]);
     const [loadingDoctors, setLoadingDoctors] = useState(true);
-    const [loadingOverrides, setLoadingOverrides] = useState(false);
+    const [loadingDoctorPrices, setLoadingDoctorPrices] = useState(false);
     const [showForm, setShowForm] = useState(false);
     const [saving, setSaving] = useState(false);
-    const [editingOverride, setEditingOverride] = useState<ProcedureDoctorPriceOverride | null>(
-        null
-    );
+    const [editingDoctorPrice, setEditingDoctorPrice] =
+        useState<ProcedureDoctorPriceOverride | null>(null);
     const [syncPriceTextWithRates, setSyncPriceTextWithRates] = useState(true);
     const [procedureSearchQuery, setProcedureSearchQuery] = useState('');
     const [formData, setFormData] = useState<DoctorPriceFormState>(() =>
@@ -113,9 +112,11 @@ export default function DoctorPriceOverridesManager({
     const availableProcedures = useMemo(() => {
         const query = procedureSearchQuery.trim().toLowerCase();
         const blockedProcedureIds = new Set(
-            doctorOverrides
-                .filter((override) => !editingOverride || override.id !== editingOverride.id)
-                .map((override) => override.procedure_id)
+            doctorPrices
+                .filter(
+                    (doctorPrice) => !editingDoctorPrice || doctorPrice.id !== editingDoctorPrice.id
+                )
+                .map((doctorPrice) => doctorPrice.procedure_id)
         );
 
         return procedures.filter((procedure) => {
@@ -131,7 +132,7 @@ export default function DoctorPriceOverridesManager({
                 .toLowerCase()
                 .includes(query);
         });
-    }, [doctorOverrides, editingOverride, procedureSearchQuery, procedures]);
+    }, [doctorPrices, editingDoctorPrice, procedureSearchQuery, procedures]);
 
     const selectedDoctor = pricingDoctors.find((doctor) => doctor.id === selectedDoctorId) ?? null;
     const selectedProcedure = procedures.find(
@@ -157,25 +158,25 @@ export default function DoctorPriceOverridesManager({
 
     useEffect(() => {
         if (!selectedDoctorId) {
-            setDoctorOverrides([]);
+            setDoctorPrices([]);
             return;
         }
 
-        const loadOverrides = async () => {
-            setLoadingOverrides(true);
+        const loadDoctorPrices = async () => {
+            setLoadingDoctorPrices(true);
             try {
                 const response = await adminApi.getProcedureDoctorPrices({
                     staffId: selectedDoctorId,
                 });
-                setDoctorOverrides(response.data || []);
+                setDoctorPrices(response.data || []);
             } catch (error) {
                 console.error('Failed to load doctor price overrides:', error);
             } finally {
-                setLoadingOverrides(false);
+                setLoadingDoctorPrices(false);
             }
         };
 
-        void loadOverrides();
+        void loadDoctorPrices();
     }, [selectedDoctorId]);
 
     useEffect(() => {
@@ -203,12 +204,12 @@ export default function DoctorPriceOverridesManager({
 
     const openCreateForm = () => {
         if (!selectedDoctorId) {
-            alert('Wybierz lekarza, aby dodać cenę indywidualną.');
+            alert('Wybierz lekarza, aby dodać cenę lekarza.');
             return;
         }
 
         const firstAvailableProcedure = availableProcedures[0];
-        setEditingOverride(null);
+        setEditingDoctorPrice(null);
         setSyncPriceTextWithRates(true);
         setProcedureSearchQuery('');
         setFormData(
@@ -221,17 +222,17 @@ export default function DoctorPriceOverridesManager({
         setShowForm(true);
     };
 
-    const openEditForm = (override: ProcedureDoctorPriceOverride) => {
-        const procedure = procedures.find((item) => item.id === override.procedure_id);
-        setEditingOverride(override);
+    const openEditForm = (doctorPrice: ProcedureDoctorPriceOverride) => {
+        const procedure = procedures.find((item) => item.id === doctorPrice.procedure_id);
+        setEditingDoctorPrice(doctorPrice);
         setSyncPriceTextWithRates(false);
         setProcedureSearchQuery('');
         setFormData(
             createDoctorPriceFormState(
                 procedure,
-                override.staff_id,
+                doctorPrice.staff_id,
                 exchangeRatesSnapshot,
-                override
+                doctorPrice
             )
         );
         setShowForm(true);
@@ -246,13 +247,13 @@ export default function DoctorPriceOverridesManager({
         const fallbackPriceText =
             procedure.price_text || buildDisplayPriceText(procedure.price, exchangeRatesSnapshot);
 
-        setSyncPriceTextWithRates(!editingOverride);
+        setSyncPriceTextWithRates(!editingDoctorPrice);
         setFormData((prev) => ({
             ...prev,
             procedure_id: procedure.id,
-            price: editingOverride ? prev.price : procedure.price,
-            price_text: editingOverride ? prev.price_text : fallbackPriceText,
-            pricing_config: editingOverride
+            price: editingDoctorPrice ? prev.price : procedure.price,
+            price_text: editingDoctorPrice ? prev.price_text : fallbackPriceText,
+            pricing_config: editingDoctorPrice
                 ? prev.pricing_config
                 : syncBasePricingConfig(
                       getProcedureDefaultConfig(procedure, exchangeRatesSnapshot),
@@ -281,8 +282,8 @@ export default function DoctorPriceOverridesManager({
                 pricing_config: formData.pricing_config,
             };
 
-            if (editingOverride) {
-                await adminApi.updateProcedureDoctorPrice(editingOverride.id, payload);
+            if (editingDoctorPrice) {
+                await adminApi.updateProcedureDoctorPrice(editingDoctorPrice.id, payload);
             } else {
                 await adminApi.createProcedureDoctorPrice(payload);
             }
@@ -290,7 +291,7 @@ export default function DoctorPriceOverridesManager({
             const response = await adminApi.getProcedureDoctorPrices({
                 staffId: formData.staff_id,
             });
-            setDoctorOverrides(response.data || []);
+            setDoctorPrices(response.data || []);
             setSelectedDoctorId(formData.staff_id);
             setShowForm(false);
         } catch (error) {
@@ -298,24 +299,24 @@ export default function DoctorPriceOverridesManager({
             alert(
                 error instanceof Error && error.message
                     ? error.message
-                    : 'Nie udało się zapisać ceny indywidualnej.'
+                    : 'Nie udało się zapisać ceny lekarza.'
             );
         } finally {
             setSaving(false);
         }
     };
 
-    const handleDelete = async (override: ProcedureDoctorPriceOverride) => {
-        if (!confirm(`Usunąć cenę indywidualną dla ${override.staff_name}?`)) {
+    const handleDelete = async (doctorPrice: ProcedureDoctorPriceOverride) => {
+        if (!confirm(`Usunąć cenę lekarza dla ${doctorPrice.staff_name}?`)) {
             return;
         }
 
         try {
-            await adminApi.deleteProcedureDoctorPrice(override.id);
-            setDoctorOverrides((current) => current.filter((item) => item.id !== override.id));
+            await adminApi.deleteProcedureDoctorPrice(doctorPrice.id);
+            setDoctorPrices((current) => current.filter((item) => item.id !== doctorPrice.id));
         } catch (error) {
             console.error('Failed to delete doctor price override:', error);
-            alert('Nie udało się usunąć ceny indywidualnej.');
+            alert('Nie udało się usunąć ceny lekarza.');
         }
     };
 
@@ -335,11 +336,10 @@ export default function DoctorPriceOverridesManager({
                 <div>
                     <h3 className="text-lg font-semibold text-[#1A2332] flex items-center gap-2">
                         <BadgeDollarSign size={20} className="text-[#1D5394]" />
-                        Ceny indywidualne dla lekarzy
+                        Ceny lekarzy
                     </h3>
                     <p className="text-sm text-[#5A6A7E] mt-1">
-                        Nadpisz cenę domyślną dla wybranego lekarza i zabiegu. Ceny lekarza mają
-                        priorytet w kalkulacji wycen.
+                        Zarządzaj cenami przypisanymi do lekarzy dla poszczególnych zabiegów.
                     </p>
                 </div>
 
@@ -348,7 +348,7 @@ export default function DoctorPriceOverridesManager({
                     disabled={!selectedDoctorId || availableProcedures.length === 0}
                     className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                 >
-                    <Plus size={18} /> Dodaj cenę indywidualną
+                    <Plus size={18} /> Dodaj cenę lekarza
                 </button>
             </div>
 
@@ -397,17 +397,17 @@ export default function DoctorPriceOverridesManager({
                 </div>
             ) : null}
 
-            {loadingOverrides ? (
+            {loadingDoctorPrices ? (
                 <div className="flex justify-center py-8">
                     <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
                 </div>
             ) : !selectedDoctorId ? (
                 <div className="text-center py-10 text-[#5A6A7E]">
-                    Wybierz lekarza z listy, aby zobaczyć jego ceny indywidualne.
+                    Wybierz lekarza z listy, aby zobaczyć jego ceny.
                 </div>
-            ) : doctorOverrides.length === 0 ? (
+            ) : doctorPrices.length === 0 ? (
                 <div className="text-center py-10 text-[#5A6A7E]">
-                    Ten lekarz nie ma jeszcze przypisanych indywidualnych cen.
+                    Ten lekarz nie ma jeszcze przypisanych cen.
                 </div>
             ) : (
                 <div className="overflow-hidden rounded-xl border border-[#E8ECF0]">
@@ -421,10 +421,10 @@ export default function DoctorPriceOverridesManager({
                                     Lekarz
                                 </th>
                                 <th className="px-4 py-3 text-right text-sm font-medium text-[#5A6A7E]">
-                                    Cena domyślna
+                                    Cena bazowa
                                 </th>
                                 <th className="px-4 py-3 text-right text-sm font-medium text-[#5A6A7E]">
-                                    Cena indywidualna
+                                    Cena lekarza
                                 </th>
                                 <th className="px-4 py-3 text-left text-sm font-medium text-[#5A6A7E]">
                                     Ostatnia zmiana
@@ -435,53 +435,56 @@ export default function DoctorPriceOverridesManager({
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-[#E8ECF0] bg-white">
-                            {doctorOverrides.map((override) => (
-                                <tr key={override.id} className="hover:bg-[#F7F9FB]">
+                            {doctorPrices.map((doctorPrice) => (
+                                <tr key={doctorPrice.id} className="hover:bg-[#F7F9FB]">
                                     <td className="px-4 py-3">
                                         <div className="font-medium text-[#1A2332]">
-                                            {override.procedure_name}
+                                            {doctorPrice.procedure_name}
                                         </div>
                                         <div className="text-xs text-[#5A6A7E]">
-                                            {override.procedure_category || 'Bez kategorii'}
+                                            {doctorPrice.procedure_category || 'Bez kategorii'}
                                         </div>
                                     </td>
                                     <td className="px-4 py-3 text-sm text-[#5A6A7E]">
                                         <div className="font-medium text-[#1A2332]">
-                                            {override.staff_name}
+                                            {doctorPrice.staff_name}
                                         </div>
-                                        <div>{override.staff_title || 'Lekarz'}</div>
+                                        <div>{doctorPrice.staff_title || 'Lekarz'}</div>
                                     </td>
                                     <td className="px-4 py-3 text-right text-sm text-[#5A6A7E]">
-                                        {override.default_price_text ||
-                                            (override.default_price != null
-                                                ? formatCurrencyValue(override.default_price, 'PLN')
+                                        {doctorPrice.default_price_text ||
+                                            (doctorPrice.default_price != null
+                                                ? formatCurrencyValue(
+                                                      doctorPrice.default_price,
+                                                      'PLN'
+                                                  )
                                                 : '—')}
                                     </td>
                                     <td className="px-4 py-3 text-right">
                                         <div className="font-semibold text-[#1D5394]">
-                                            {override.price_text ||
-                                                formatCurrencyValue(override.price, 'PLN')}
+                                            {doctorPrice.price_text ||
+                                                formatCurrencyValue(doctorPrice.price, 'PLN')}
                                         </div>
                                         <div className="text-xs text-[#0F7A52]">
-                                            Nadpisuje cenę domyślną
+                                            Cena przypisana lekarzowi
                                         </div>
                                     </td>
                                     <td className="px-4 py-3 text-sm text-[#5A6A7E]">
-                                        {new Date(override.updated_at).toLocaleString('pl-PL')}
+                                        {new Date(doctorPrice.updated_at).toLocaleString('pl-PL')}
                                     </td>
                                     <td className="px-4 py-3">
                                         <div className="flex items-center justify-end gap-1">
                                             <button
-                                                onClick={() => openEditForm(override)}
+                                                onClick={() => openEditForm(doctorPrice)}
                                                 className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
-                                                title="Edytuj cenę indywidualną"
+                                                title="Edytuj cenę lekarza"
                                             >
                                                 <Edit2 size={18} />
                                             </button>
                                             <button
-                                                onClick={() => handleDelete(override)}
+                                                onClick={() => handleDelete(doctorPrice)}
                                                 className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                                title="Usuń cenę indywidualną"
+                                                title="Usuń cenę lekarza"
                                             >
                                                 <Trash2 size={18} />
                                             </button>
@@ -499,9 +502,7 @@ export default function DoctorPriceOverridesManager({
                     <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-5xl max-h-[95vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white z-10">
                             <h3 className="text-xl font-bold text-[#1A2332]">
-                                {editingOverride
-                                    ? 'Edytuj cenę indywidualną lekarza'
-                                    : 'Nowa cena indywidualna lekarza'}
+                                {editingDoctorPrice ? 'Edytuj cenę lekarza' : 'Nowa cena lekarza'}
                             </h3>
                             <button
                                 onClick={() => setShowForm(false)}
@@ -578,7 +579,7 @@ export default function DoctorPriceOverridesManager({
                                                 {procedure.category || 'Bez kategorii'}
                                             </option>
                                         ))}
-                                        {editingOverride &&
+                                        {editingDoctorPrice &&
                                         selectedProcedure &&
                                         !availableProcedures.some(
                                             (item) => item.id === selectedProcedure.id
@@ -595,7 +596,7 @@ export default function DoctorPriceOverridesManager({
                             {selectedProcedure ? (
                                 <div className="rounded-xl border border-[#E8ECF0] bg-[#F7F9FB] px-4 py-3 text-sm text-[#5A6A7E]">
                                     <div className="font-medium text-[#1A2332] mb-1">
-                                        Cena domyślna zabiegu
+                                        Cena bazowa zabiegu
                                     </div>
                                     <div>
                                         {selectedProcedure.price_text ||
@@ -607,7 +608,7 @@ export default function DoctorPriceOverridesManager({
                             <div className="grid gap-4 md:grid-cols-2">
                                 <div>
                                     <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Cena indywidualna (PLN) *
+                                        Cena lekarza (PLN) *
                                     </label>
                                     <input
                                         type="number"
@@ -645,7 +646,7 @@ export default function DoctorPriceOverridesManager({
 
                                 <div>
                                     <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Cena indywidualna (tekst)
+                                        Cena lekarza (tekst)
                                     </label>
                                     <input
                                         type="text"
@@ -694,7 +695,7 @@ export default function DoctorPriceOverridesManager({
                                     className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                                 >
                                     <Save size={18} />
-                                    {saving ? 'Zapisywanie...' : 'Zapisz cenę indywidualną'}
+                                    {saving ? 'Zapisywanie...' : 'Zapisz cenę lekarza'}
                                 </button>
                             </div>
                         </form>

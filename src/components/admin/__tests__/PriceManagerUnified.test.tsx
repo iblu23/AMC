@@ -491,7 +491,7 @@ describe('PriceManagerUnified', () => {
         });
     });
 
-    it('creates a doctor-specific override from the unified create form when a doctor is selected', async () => {
+    it('creates a doctor-specific price from the unified create form when a doctor is selected', async () => {
         const user = userEvent.setup();
         const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
 
@@ -504,7 +504,7 @@ describe('PriceManagerUnified', () => {
         await user.click(screen.getAllByRole('button', { name: 'Dodaj pozycję cennika' })[0]);
 
         await user.type(screen.getByLabelText('Nazwa pozycji *'), 'Pakiet lekarza VIP');
-        await user.selectOptions(screen.getByLabelText('Zakres ceny'), '7');
+        await user.selectOptions(screen.getByLabelText('Lekarz *'), '7');
         await user.type(screen.getByLabelText('Cena (PLN)'), '5600');
 
         await user.click(screen.getByRole('button', { name: 'Utwórz pozycję' }));
@@ -539,7 +539,7 @@ describe('PriceManagerUnified', () => {
 
         await user.click(screen.getByRole('button', { name: 'Cennik' }));
         await user.click(screen.getAllByTitle('Edytuj cenę')[0]);
-        await user.selectOptions(screen.getByLabelText('Zakres ceny'), '7');
+        await user.selectOptions(screen.getByLabelText('Lekarz *'), '7');
 
         await waitFor(() => {
             expect(screen.getByDisplayValue('4 200 zł')).toBeInTheDocument();
