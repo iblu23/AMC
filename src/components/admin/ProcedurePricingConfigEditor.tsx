@@ -1060,15 +1060,13 @@ export default function ProcedurePricingConfigEditor({
                                 />
                             </div>
 
-                            {value.groups.length > 1 && (
-                                <button
-                                    type="button"
-                                    onClick={() => removePricingGroup(group.id)}
-                                    className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
-                                >
-                                    Usuń grupę
-                                </button>
-                            )}
+                            <button
+                                type="button"
+                                onClick={() => removePricingGroup(group.id)}
+                                className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                            >
+                                Usuń grupę
+                            </button>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -1204,17 +1202,15 @@ export default function ProcedurePricingConfigEditor({
                                             />
                                         </div>
 
-                                        {group.components.length > 1 && (
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    removePricingComponent(group.id, component.id)
-                                                }
-                                                className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
-                                            >
-                                                Usuń
-                                            </button>
-                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                removePricingComponent(group.id, component.id)
+                                            }
+                                            className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+                                        >
+                                            Usuń
+                                        </button>
                                     </div>
 
                                     <div className="grid grid-cols-1 md:grid-cols-5 gap-3">

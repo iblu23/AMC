@@ -26,15 +26,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         const ipAddress =
             request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip') ?? null;
 
-        await updatePriceEntry(
-            procedureId,
-            validated.price,
-            validated.price_text,
-            validated.pricing_config,
-            auth.user.id,
-            auth.user.email,
-            ipAddress
-        );
+        await updatePriceEntry(procedureId, validated, auth.user.id, auth.user.email, ipAddress);
 
         return NextResponse.json({ success: true });
     } catch (error) {

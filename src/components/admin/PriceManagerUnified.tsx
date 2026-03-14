@@ -246,7 +246,8 @@ const buildPricingConfigFromAiSections = (
 const buildEditorPricingState = (
     price: number,
     priceText: string | null | undefined,
-    pricingConfig: ProcedurePricingConfig | null | undefined
+    pricingConfig: ProcedurePricingConfig | null | undefined,
+    isActive = true
 ) => ({
     price,
     price_text: priceText ?? '',
@@ -255,6 +256,7 @@ const buildEditorPricingState = (
         price,
         priceText ?? ''
     ),
+    dont_show: !isActive,
 });
 
 // ─── Component ─────────────
@@ -327,7 +329,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         price: 0,
         price_text: '',
         pricing_config: createDefaultPricingConfig(0, ''),
-        is_active: true,
+        dont_show: false,
     });
     const [selectedCreateDoctorId, setSelectedCreateDoctorId] = useState<number | null>(null);
     const [selectedEditDoctorId, setSelectedEditDoctorId] = useState<number | null>(null);
@@ -592,7 +594,14 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         setEditingEntry(entry);
         setSelectedEditDoctorId(pricingDoctors[0]?.id ?? null);
         setEditingDoctorPrice(null);
-        setEditForm(buildEditorPricingState(entry.price, entry.price_text, entry.pricing_config));
+        setEditForm(
+            buildEditorPricingState(
+                entry.price,
+                entry.price_text,
+                entry.pricing_config,
+                entry.is_active
+            )
+        );
         setActiveTab('list');
         setShowEditModal(true);
     };
@@ -611,7 +620,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
             price: 0,
             price_text: '',
             pricing_config: createDefaultPricingConfig(0, ''),
-            is_active: true,
+            dont_show: false,
         });
         setActiveTab('list');
         setShowCreatePanel(true);
@@ -640,7 +649,8 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                 buildEditorPricingState(
                     editingEntry.price,
                     editingEntry.price_text,
-                    editingEntry.pricing_config
+                    editingEntry.pricing_config,
+                    editingEntry.is_active
                 )
             );
             return;
@@ -670,7 +680,8 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                     buildEditorPricingState(
                         doctorPrice?.price ?? editingEntry.price,
                         doctorPrice?.price_text ?? editingEntry.price_text,
-                        doctorPrice?.pricing_config ?? editingEntry.pricing_config
+                        doctorPrice?.pricing_config ?? editingEntry.pricing_config,
+                        editingEntry.is_active
                     )
                 );
             } catch (error) {
@@ -684,7 +695,8 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                     buildEditorPricingState(
                         editingEntry.price,
                         editingEntry.price_text,
-                        editingEntry.pricing_config
+                        editingEntry.pricing_config,
+                        editingEntry.is_active
                     )
                 );
             } finally {
@@ -813,6 +825,10 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                 });
             }
 
+            await adminApi.updatePriceEntry(editingEntry.id, {
+                is_active: !editForm.dont_show,
+            });
+
             setShowEditModal(false);
             setEditingEntry(null);
             setSelectedEditDoctorId(null);
@@ -847,7 +863,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                 price: createForm.price,
                 price_text: createForm.price_text.trim() || null,
                 pricing_config: createForm.pricing_config,
-                is_active: createForm.is_active,
+                is_active: !createForm.dont_show,
             });
 
             if (response.data?.id) {
@@ -1873,18 +1889,35 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                         <label className="inline-flex items-center gap-2 rounded-lg bg-[#F7F9FB] px-3 py-2 text-sm text-[#5A6A7E]">
                                             <input
                                                 type="checkbox"
-                                                checked={createForm.is_active}
+                                                checked={createForm.dont_show}
                                                 onChange={(e) =>
                                                     setCreateForm((prev) => ({
                                                         ...prev,
-                                                        is_active: e.target.checked,
+                                                        dont_show: e.target.checked,
                                                     }))
                                                 }
                                                 className="w-4 h-4 rounded text-[#1D5394]"
                                             />
-                                            Aktywna pozycja w cenniku
+                                            DON'T SHOW
                                         </label>
                                     </>
+                                )}
+
+                                {showEditModal && !showCreatePanel && (
+                                    <label className="inline-flex items-center gap-2 rounded-lg bg-[#F7F9FB] px-3 py-2 text-sm text-[#5A6A7E]">
+                                        <input
+                                            type="checkbox"
+                                            checked={editForm.dont_show}
+                                            onChange={(e) =>
+                                                setEditForm((prev) => ({
+                                                    ...prev,
+                                                    dont_show: e.target.checked,
+                                                }))
+                                            }
+                                            className="w-4 h-4 rounded text-[#1D5394]"
+                                        />
+                                        DON'T SHOW
+                                    </label>
                                 )}
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2272,6 +2305,12 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                                                         Tylko cennik
                                                                     </span>
                                                                 )}
+                                                                {!entry.is_active &&
+                                                                    !entry.is_archived && (
+                                                                        <span className="ml-2 inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-medium text-rose-700">
+                                                                            DON'T SHOW
+                                                                        </span>
+                                                                    )}
                                                                 {entry.subcategory && (
                                                                     <span className="block text-xs text-[#8FA0B4]">
                                                                         {entry.subcategory}
@@ -2327,9 +2366,14 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                                                 Aktywny
                                                             </span>
                                                         ) : (
-                                                            <span className="px-2 py-1 text-xs rounded-full bg-[#F0F4F8] text-[#5A6A7E]">
-                                                                Nieaktywny
-                                                            </span>
+                                                            <div className="inline-flex flex-col items-center gap-1">
+                                                                <span className="px-2 py-1 text-xs rounded-full bg-[#F0F4F8] text-[#5A6A7E]">
+                                                                    Nieaktywny
+                                                                </span>
+                                                                <span className="px-2 py-1 text-xs rounded-full bg-rose-100 text-rose-700">
+                                                                    DON'T SHOW
+                                                                </span>
+                                                            </div>
                                                         )}
                                                     </td>
                                                     <td className="px-4 py-3">

@@ -2605,9 +2605,10 @@ class AdminApiService {
     async updatePriceEntry(
         id: number,
         data: {
-            price: number;
+            price?: number;
             price_text?: string | null;
             pricing_config?: unknown;
+            is_active?: boolean;
             reason?: string;
         }
     ) {

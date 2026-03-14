@@ -346,9 +346,12 @@ export async function createPriceEntry(
 
 export async function updatePriceEntry(
     procedureId: number,
-    price: number,
-    priceText: string | null | undefined,
-    pricingConfig: unknown,
+    updates: {
+        price?: number;
+        price_text?: string | null;
+        pricing_config?: unknown;
+        is_active?: boolean;
+    },
     userId: number | null,
     userName: string | null,
     ipAddress: string | null
@@ -356,7 +359,7 @@ export async function updatePriceEntry(
     await ensurePriceCatalogReady();
 
     const current = await query(
-        'SELECT price, price_text, pricing_config FROM price_catalog_entries WHERE procedure_id = $1',
+        'SELECT price, price_text, pricing_config, is_active FROM price_catalog_entries WHERE procedure_id = $1',
         [procedureId]
     );
 
@@ -367,43 +370,71 @@ export async function updatePriceEntry(
     const oldPrice = current.rows[0].price != null ? Number(current.rows[0].price) || 0 : null;
     const oldPriceText = current.rows[0].price_text as string | null;
     const oldPricingConfig = current.rows[0].pricing_config;
+    const oldIsActive = Number(current.rows[0].is_active) === 1;
 
-    const nextPricing = syncProcedurePricingFields({
-        existing: {
-            price: oldPrice ?? 0,
-            priceText: oldPriceText,
-            pricingConfig: oldPricingConfig,
-        },
-        updates: {
-            price,
-            priceText,
-            pricingConfig,
-        },
-        priceTextPolicy: 'preserve',
-    });
+    const hasPricingUpdates =
+        updates.price !== undefined ||
+        updates.price_text !== undefined ||
+        updates.pricing_config !== undefined;
+
+    const nextPricing = hasPricingUpdates
+        ? syncProcedurePricingFields({
+              existing: {
+                  price: oldPrice ?? 0,
+                  priceText: oldPriceText,
+                  pricingConfig: oldPricingConfig,
+              },
+              updates: {
+                  price: updates.price,
+                  priceText: updates.price_text,
+                  pricingConfig: updates.pricing_config,
+              },
+              priceTextPolicy: 'preserve',
+          })
+        : {
+              price: oldPrice ?? 0,
+              priceText: oldPriceText,
+              pricingConfig: oldPricingConfig,
+          };
+
+    const nextIsActive = updates.is_active === undefined ? oldIsActive : updates.is_active;
+    const pricingChanged =
+        nextPricing.price !== (oldPrice ?? 0) ||
+        nextPricing.priceText !== oldPriceText ||
+        JSON.stringify(nextPricing.pricingConfig ?? null) !==
+            JSON.stringify(oldPricingConfig ?? null);
+    const visibilityChanged = nextIsActive !== oldIsActive;
+
+    if (!pricingChanged && !visibilityChanged) {
+        return;
+    }
 
     await query(
-        'UPDATE price_catalog_entries SET price = $1, price_text = $2, pricing_config = $3, updated_at = NOW() WHERE procedure_id = $4',
+        'UPDATE price_catalog_entries SET price = $1, price_text = $2, pricing_config = $3, is_active = $4, updated_at = NOW() WHERE procedure_id = $5',
         [
             nextPricing.price,
             nextPricing.priceText,
             nextPricing.pricingConfig ? JSON.stringify(nextPricing.pricingConfig) : null,
+            nextIsActive ? 1 : 0,
             procedureId,
         ]
     );
 
-    await mirrorPriceCatalogEntryToLegacyProcedure({
-        procedureId,
-        price: nextPricing.price,
-        priceText: nextPricing.priceText,
-        pricingConfig: nextPricing.pricingConfig,
-    });
+    if (hasPricingUpdates && pricingChanged) {
+        await mirrorPriceCatalogEntryToLegacyProcedure({
+            procedureId,
+            price: nextPricing.price,
+            priceText: nextPricing.priceText,
+            pricingConfig: nextPricing.pricingConfig,
+        });
+    }
 
-    // Record in legacy price_history for backward compatibility
-    await query(
-        'INSERT INTO price_history (procedure_id, old_price, new_price, changed_by, changed_at) VALUES ($1, $2, $3, $4, NOW())',
-        [procedureId, oldPrice, nextPricing.price, userId]
-    );
+    if (hasPricingUpdates && pricingChanged && oldPrice !== nextPricing.price) {
+        await query(
+            'INSERT INTO price_history (procedure_id, old_price, new_price, changed_by, changed_at) VALUES ($1, $2, $3, $4, NOW())',
+            [procedureId, oldPrice, nextPricing.price, userId]
+        );
+    }
 
     await recordPriceAuditEntry({
         procedureId,
@@ -419,7 +450,13 @@ export async function updatePriceEntry(
         changedByName: userName,
         ipAddress,
         userAgent: null,
-        metadata: null,
+        metadata: visibilityChanged
+            ? {
+                  visibility_changed: true,
+                  old_is_active: oldIsActive,
+                  new_is_active: nextIsActive,
+              }
+            : null,
     });
 }
 

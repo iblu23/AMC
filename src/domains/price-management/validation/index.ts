@@ -2,12 +2,24 @@ import { z } from 'zod';
 import { procedurePricingConfigSchema } from '@/domains/procedures/validation/pricing';
 
 /** Validate a single price update */
-export const priceUpdateSchema = z.object({
-    price: z.coerce.number().finite().min(0, 'Price must be non-negative'),
-    price_text: z.string().trim().max(500).nullish(),
-    pricing_config: procedurePricingConfigSchema.nullish(),
-    reason: z.string().trim().max(500).optional(),
-});
+export const priceUpdateSchema = z
+    .object({
+        price: z.coerce.number().finite().min(0, 'Price must be non-negative').optional(),
+        price_text: z.string().trim().max(500).nullish(),
+        pricing_config: procedurePricingConfigSchema.nullish(),
+        is_active: z.boolean().optional(),
+        reason: z.string().trim().max(500).optional(),
+    })
+    .refine(
+        (value) =>
+            value.price !== undefined ||
+            value.price_text !== undefined ||
+            value.pricing_config !== undefined ||
+            value.is_active !== undefined,
+        {
+            message: 'At least one update field is required',
+        }
+    );
 
 /** Validate a bulk price update item */
 export const bulkPriceUpdateItemSchema = z.object({

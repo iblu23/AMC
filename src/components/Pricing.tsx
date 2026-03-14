@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { usePriceList } from '../hooks/useApi';
-import { apiService, type PricingDoctor, type PriceItem } from '@/services/api';
+import { apiService, type PriceCategory, type PriceItem } from '@/services/api';
 import SectionIntroBackground from './SectionIntroBackground';
 import PriceDetailModal from './PriceDetailModal';
 import {
@@ -20,37 +20,12 @@ const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 const Pricing = () => {
     const { t, i18n } = useTranslation();
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
-    const [availableDoctors, setAvailableDoctors] = useState<PricingDoctor[]>([]);
-    const [selectedDoctorId, setSelectedDoctorId] = useState<number | undefined>(undefined);
-    const {
-        data: prices,
-        meta: priceListMeta,
-        loading,
-        error,
-    } = usePriceList(selectedCurrency, selectedDoctorId);
-
-    useEffect(() => {
-        let cancelled = false;
-
-        const loadDoctors = async () => {
-            try {
-                const response = await apiService.getPricingDoctors();
-                if (!cancelled) {
-                    setAvailableDoctors(response.data || []);
-                }
-            } catch {
-                if (!cancelled) {
-                    setAvailableDoctors([]);
-                }
-            }
-        };
-
-        void loadDoctors();
-
-        return () => {
-            cancelled = true;
-        };
-    }, []);
+    const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+    const { data: prices, meta: priceListMeta, loading, error } = usePriceList(selectedCurrency);
+    const [lowestPricesByProcedure, setLowestPricesByProcedure] = useState<
+        Record<number, PriceItem>
+    >({});
+    const [loadingLowestPrices, setLoadingLowestPrices] = useState(false);
 
     useEffect(() => {
         const loadPreference = async () => {
@@ -85,17 +60,98 @@ const Pricing = () => {
     const usingFallbackCurrency =
         priceListMeta?.fallbackApplied ?? selectedCurrency !== effectiveCurrency;
 
-    const selectedDoctor = useMemo(
-        () => availableDoctors.find((doctor) => doctor.id === selectedDoctorId) ?? null,
-        [availableDoctors, selectedDoctorId]
-    );
+    useEffect(() => {
+        if (!prices || prices.length === 0) {
+            setLowestPricesByProcedure({});
+            setLoadingLowestPrices(false);
+            return;
+        }
+
+        let cancelled = false;
+
+        const resolveLowestPrices = async () => {
+            setLoadingLowestPrices(true);
+
+            const lowestMap = new Map<number, PriceItem>();
+            const absorbCategories = (categories: PriceCategory[] | undefined | null) => {
+                if (!categories) {
+                    return;
+                }
+
+                for (const category of categories) {
+                    for (const item of category.items) {
+                        const existing = lowestMap.get(item.id);
+                        if (!existing) {
+                            lowestMap.set(item.id, item);
+                            continue;
+                        }
+
+                        const existingPln =
+                            typeof existing.pricePln === 'number'
+                                ? existing.pricePln
+                                : Number.POSITIVE_INFINITY;
+                        const candidatePln =
+                            typeof item.pricePln === 'number'
+                                ? item.pricePln
+                                : Number.POSITIVE_INFINITY;
+
+                        if (candidatePln < existingPln) {
+                            lowestMap.set(item.id, item);
+                        }
+                    }
+                }
+            };
+
+            absorbCategories(prices);
+
+            try {
+                const doctorsResponse = await apiService.getPricingDoctors();
+                const doctors = doctorsResponse.data ?? [];
+                const doctorLists = await Promise.allSettled(
+                    doctors.map((doctor) =>
+                        apiService.getPriceList(activeLang, selectedCurrency, doctor.id)
+                    )
+                );
+
+                for (const doctorList of doctorLists) {
+                    if (doctorList.status === 'fulfilled') {
+                        absorbCategories(doctorList.value.data);
+                    }
+                }
+            } catch {
+                void 0;
+            } finally {
+                if (!cancelled) {
+                    setLowestPricesByProcedure(Object.fromEntries(lowestMap));
+                    setLoadingLowestPrices(false);
+                }
+            }
+        };
+
+        void resolveLowestPrices();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [prices, selectedCurrency, activeLang]);
+
+    const displayedPrices = useMemo(() => {
+        if (!prices) {
+            return null;
+        }
+
+        return prices.map((category) => ({
+            ...category,
+            items: category.items.map((item) => lowestPricesByProcedure[item.id] ?? item),
+        }));
+    }, [prices, lowestPricesByProcedure]);
 
     const visibleProcedureCount = useMemo(
-        () => prices?.reduce((total, category) => total + category.items.length, 0) ?? 0,
-        [prices]
+        () => displayedPrices?.reduce((total, category) => total + category.items.length, 0) ?? 0,
+        [displayedPrices]
     );
 
-    const visibleCategoryCount = prices?.length ?? 0;
+    const visibleCategoryCount = displayedPrices?.length ?? 0;
 
     const [selectedProcedureId, setSelectedProcedureId] = useState<number | null>(null);
     const [selectedProcedureName, setSelectedProcedureName] = useState('');
@@ -112,7 +168,7 @@ const Pricing = () => {
         setSelectedProcedureId(null);
     };
 
-    const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+    const isLoadingPrices = loading || loadingLowestPrices;
 
     const handleCurrencyChange = async (currency: DisplayCurrency) => {
         setSelectedCurrency(currency);
@@ -325,42 +381,14 @@ const Pricing = () => {
                                 </span>
                             </div>
                             <p className="mt-4 text-sm leading-7 text-foreground/70">
-                                {selectedDoctor
-                                    ? t('pricing.selectedDoctorSummary', {
-                                          doctor: selectedDoctor.name,
-                                      })
-                                    : t('pricing.defaultDoctorSummary')}
+                                {t(
+                                    'pricing.lowestSummary',
+                                    'Showing the lowest available price for each procedure.'
+                                )}
                             </p>
                         </div>
 
-                        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                            <div>
-                                <label
-                                    htmlFor="doctor-select"
-                                    className="mb-2 block text-sm text-foreground/70"
-                                >
-                                    {t('pricing.doctorLabel')}
-                                </label>
-                                <select
-                                    id="doctor-select"
-                                    value={selectedDoctorId ?? ''}
-                                    onChange={(event) => {
-                                        const value = event.target.value;
-                                        setSelectedDoctorId(value ? Number(value) : undefined);
-                                    }}
-                                    className="w-full rounded-xl border border-white/30 bg-white/25 px-4 py-3 text-sm text-foreground backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-primary/40"
-                                >
-                                    <option value="">{t('pricing.doctorAllOption')}</option>
-                                    {availableDoctors.map((doctor) => (
-                                        <option key={doctor.id} value={doctor.id}>
-                                            {doctor.override_count && doctor.override_count > 0
-                                                ? `${doctor.name}${doctor.procedure_count ? ` • ${doctor.procedure_count}` : ''}`
-                                                : `${doctor.name} (${t('pricing.defaultPricesLabel')})`}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
+                        <div className="grid gap-2 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1">
                             <div>
                                 <label
                                     htmlFor="currency-select"
@@ -405,7 +433,7 @@ const Pricing = () => {
                         </div>
                     )}
 
-                    {loading && (
+                    {isLoadingPrices && (
                         <div className="text-center py-16">
                             <motion.div
                                 className="inline-flex items-center justify-center"
@@ -427,19 +455,15 @@ const Pricing = () => {
                             </div>
                         </div>
                     )}
-                    {!loading && !error && visibleProcedureCount === 0 && (
+                    {!isLoadingPrices && !error && visibleProcedureCount === 0 && (
                         <div className="rounded-[1.75rem] border border-white/20 bg-white/15 px-8 py-12 text-center backdrop-blur-2xl shadow-[0_20px_48px_-30px_rgba(45,32,44,0.45)]">
                             <p className="text-lg font-light text-foreground/85">
-                                {selectedDoctor
-                                    ? t('pricing.emptyDoctorState', {
-                                          doctor: selectedDoctor.name,
-                                      })
-                                    : t('pricing.emptyState')}
+                                {t('pricing.emptyState')}
                             </p>
                         </div>
                     )}
-                    {prices &&
-                        prices.map((cat, idx) => (
+                    {displayedPrices &&
+                        displayedPrices.map((cat, idx) => (
                             <motion.div
                                 key={idx}
                                 initial={{ opacity: 0, y: 40 }}
@@ -726,7 +750,6 @@ const Pricing = () => {
                 procedureName={selectedProcedureName}
                 currency={selectedCurrency}
                 lang={activeLang}
-                staffId={selectedDoctorId}
             />
         </section>
     );
