@@ -1436,6 +1436,10 @@ class AdminApiService {
         return this.token;
     }
 
+    hasClientToken(): boolean {
+        return Boolean(this.getStoredToken());
+    }
+
     setToken(token: string) {
         this.token = token;
         this.clearCacheByPrefix('auth:');

@@ -5,12 +5,15 @@ export interface WebGLCapabilities {
     maxTextureSize: number;
 }
 
-function tryGetContext(canvas: HTMLCanvasElement): WebGLRenderingContext | WebGL2RenderingContext | null {
-    return (
-        canvas.getContext('webgl2', { powerPreference: 'high-performance' }) ||
+function tryGetContext(
+    canvas: HTMLCanvasElement
+): WebGLRenderingContext | WebGL2RenderingContext | null {
+    return (canvas.getContext('webgl2', { powerPreference: 'high-performance' }) ||
         canvas.getContext('webgl', { powerPreference: 'high-performance' }) ||
-        canvas.getContext('experimental-webgl')
-    ) as WebGLRenderingContext | WebGL2RenderingContext | null;
+        canvas.getContext('experimental-webgl')) as
+        | WebGLRenderingContext
+        | WebGL2RenderingContext
+        | null;
 }
 
 export function detectWebGLCapabilities(): WebGLCapabilities {
@@ -37,14 +40,8 @@ export function detectWebGLCapabilities(): WebGLCapabilities {
             };
         }
 
-        const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-        const renderer = debugInfo
-            ? gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)
-            : String(gl.getParameter(gl.RENDERER) ?? 'unknown');
+        const renderer = String(gl.getParameter(gl.RENDERER) ?? 'unknown');
         const maxTextureSize = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE) ?? 0);
-
-        const loseContext = gl.getExtension('WEBGL_lose_context');
-        loseContext?.loseContext();
 
         return {
             supported: true,

@@ -157,16 +157,28 @@ export class WebVitalsMonitor {
         entryTypes: string[],
         callback: (entries: PerformanceEntry[]) => void
     ): void {
+        if (typeof PerformanceObserver === 'undefined') {
+            return;
+        }
+
+        const supportedEntryTypes = PerformanceObserver.supportedEntryTypes ?? [];
+        const validEntryTypes = entryTypes.filter((entryType) =>
+            supportedEntryTypes.includes(entryType)
+        );
+
+        if (validEntryTypes.length === 0) {
+            return;
+        }
+
         try {
             const observer = new PerformanceObserver((list) => {
                 callback(list.getEntries());
             });
 
-            observer.observe({ entryTypes });
+            observer.observe({ entryTypes: validEntryTypes });
             this.observers.push(observer);
-        } catch (e) {
-            // Fallback for unsupported entry types
-            console.warn(`Performance observer not supported for: ${entryTypes.join(', ')}`);
+        } catch {
+            // no-op for partially supported browsers
         }
     }
 
@@ -463,9 +475,10 @@ export class WebVitalsMonitor {
         budgetViolations: PerformanceAlert[];
     } {
         // SSR safety: localStorage only exists in browser
-        const alerts = typeof window !== 'undefined' 
-            ? JSON.parse(localStorage.getItem('performance_alerts') || '[]')
-            : [];
+        const alerts =
+            typeof window !== 'undefined'
+                ? JSON.parse(localStorage.getItem('performance_alerts') || '[]')
+                : [];
         const recentAlerts = alerts.filter(
             (alert: PerformanceAlert) => Date.now() - alert.timestamp < 24 * 60 * 60 * 1000 // Last 24 hours
         );

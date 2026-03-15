@@ -78,6 +78,10 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
     useEffect(() => {
         // Check if already authenticated
         const checkAuth = async () => {
+            if (!adminApi.hasClientToken()) {
+                return;
+            }
+
             try {
                 const response = await adminApi.getCurrentUser();
                 if (response.data) {

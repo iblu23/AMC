@@ -697,7 +697,11 @@ async function issueAuthArtifacts(input: {
 }
 
 export async function loginInService(input: LoginInput, jwtSecret: string, context: LoginContext) {
-    await ensureSuperadminBootstrapInService();
+    try {
+        await ensureSuperadminBootstrapInService();
+    } catch {
+        // bootstrap should not block established login flows
+    }
 
     const user = await findActiveAdminUserByEmailWithPassword(input.email);
     if (!user) {

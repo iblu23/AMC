@@ -14,6 +14,11 @@ export function startLongTaskObserver(options: LongTaskObserverOptions): () => v
         return () => {};
     }
 
+    const supportedEntryTypes = PerformanceObserver.supportedEntryTypes;
+    if (!supportedEntryTypes?.includes('longtask')) {
+        return () => {};
+    }
+
     const flushIntervalMs = options.flushIntervalMs ?? 15000;
     let summary: LongTaskSummary = {
         count: 0,
@@ -42,11 +47,7 @@ export function startLongTaskObserver(options: LongTaskObserverOptions): () => v
         }
     });
 
-    try {
-        observer.observe({ entryTypes: ['longtask'] });
-    } catch {
-        return () => {};
-    }
+    observer.observe({ entryTypes: ['longtask'] });
 
     const intervalId = globalThis.setInterval(flush, flushIntervalMs);
 

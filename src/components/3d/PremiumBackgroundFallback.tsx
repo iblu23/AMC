@@ -65,7 +65,6 @@ export function PremiumBackgroundFallback({
                     );
                     animation: premium-fallback-phase 14s ease-in-out infinite;
                     filter: hue-rotate(var(--pb-hue));
-                    will-change: transform, filter;
                     transform: translate3d(0, 0, 0);
                 }
 
@@ -74,7 +73,6 @@ export function PremiumBackgroundFallback({
                     inset: -12%;
                     border-radius: inherit;
                     mix-blend-mode: screen;
-                    will-change: transform, opacity;
                     transform: translate3d(
                             calc(var(--pb-shift-x) * 1%),
                             calc(var(--pb-shift-y) * 1%),
