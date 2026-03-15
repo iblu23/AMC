@@ -1,12 +1,21 @@
 import { z } from 'zod';
 import { procedurePricingConfigSchema } from '@/domains/procedures/validation/pricing';
 
+const normalizedProcedurePricingConfigSchema = z.preprocess((value) => {
+    if (value == null) {
+        return null;
+    }
+
+    const parsed = procedurePricingConfigSchema.safeParse(value);
+    return parsed.success ? parsed.data : null;
+}, procedurePricingConfigSchema.nullable());
+
 /** Validate a single price update */
 export const priceUpdateSchema = z
     .object({
         price: z.coerce.number().finite().min(0, 'Price must be non-negative').optional(),
         price_text: z.string().trim().max(500).nullish(),
-        pricing_config: procedurePricingConfigSchema.nullish(),
+        pricing_config: normalizedProcedurePricingConfigSchema.optional(),
         is_active: z.boolean().optional(),
         reason: z.string().trim().max(500).optional(),
     })
@@ -88,7 +97,7 @@ export const priceCreateRequestSchema = z.object({
     description: z.string().trim().max(5000).optional().nullable(),
     price: z.coerce.number().finite().min(0, 'Price must be non-negative'),
     price_text: z.string().trim().max(500).nullish(),
-    pricing_config: procedurePricingConfigSchema.nullish(),
+    pricing_config: normalizedProcedurePricingConfigSchema.optional(),
     duration_minutes: z.coerce.number().int().positive().default(60),
     is_active: z.boolean().optional().default(true),
 });

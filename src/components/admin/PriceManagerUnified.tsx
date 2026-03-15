@@ -259,6 +259,27 @@ const buildEditorPricingState = (
     dont_show: !isActive,
 });
 
+const sanitizePricingConfigForRequest = (
+    pricingConfig: ProcedurePricingConfig | null | undefined
+): ProcedurePricingConfig | null => {
+    if (!pricingConfig || !Array.isArray(pricingConfig.groups)) {
+        return null;
+    }
+
+    const groupsWithComponents = pricingConfig.groups.filter(
+        (group) => Array.isArray(group.components) && group.components.length > 0
+    );
+
+    if (groupsWithComponents.length === 0) {
+        return null;
+    }
+
+    return {
+        ...pricingConfig,
+        groups: groupsWithComponents,
+    };
+};
+
 // ─── Component ─────────────
 
 type PriceManagerUnifiedProps = {
@@ -807,13 +828,15 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         }
         setSaving(true);
         try {
+            const sanitizedPricingConfig = sanitizePricingConfigForRequest(editForm.pricing_config);
+
             if (editingDoctorPrice) {
                 await adminApi.updateProcedureDoctorPrice(editingDoctorPrice.id, {
                     procedure_id: editingEntry.id,
                     staff_id: selectedEditDoctorId,
                     price: editForm.price,
                     price_text: editForm.price_text || null,
-                    pricing_config: editForm.pricing_config,
+                    pricing_config: sanitizedPricingConfig,
                 });
             } else {
                 await adminApi.createProcedureDoctorPrice({
@@ -821,14 +844,14 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                     staff_id: selectedEditDoctorId,
                     price: editForm.price,
                     price_text: editForm.price_text || null,
-                    pricing_config: editForm.pricing_config,
+                    pricing_config: sanitizedPricingConfig,
                 });
             }
 
             await adminApi.updatePriceEntry(editingEntry.id, {
                 price: editForm.price,
                 price_text: editForm.price_text || null,
-                pricing_config: editForm.pricing_config,
+                pricing_config: sanitizedPricingConfig,
                 is_active: !editForm.dont_show,
             });
 
@@ -857,6 +880,10 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
 
         setSaving(true);
         try {
+            const sanitizedPricingConfig = sanitizePricingConfigForRequest(
+                createForm.pricing_config
+            );
+
             const response = await adminApi.createPriceEntry({
                 name: createForm.name.trim(),
                 category: createForm.category.trim() || null,
@@ -865,7 +892,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                 duration_minutes: createForm.duration_minutes,
                 price: createForm.price,
                 price_text: createForm.price_text.trim() || null,
-                pricing_config: createForm.pricing_config,
+                pricing_config: sanitizedPricingConfig,
                 is_active: !createForm.dont_show,
             });
 
@@ -875,7 +902,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                     staff_id: selectedCreateDoctorId,
                     price: createForm.price,
                     price_text: createForm.price_text.trim() || null,
-                    pricing_config: createForm.pricing_config,
+                    pricing_config: sanitizedPricingConfig,
                 });
             }
 
