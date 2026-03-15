@@ -1,28 +1,46 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
+import { ZodError } from 'zod';
 import { PERMISSIONS, requirePermission } from '../../auth';
+import { bookingIdParamSchema, bookingStatusUpdateSchema } from '@/server/validators/booking';
+import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
+import {
+    rateLimitErrorResponse,
+    validationErrorResponse,
+    zodIssues,
+} from '@/server/utils/validationResponses';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
-
-const VALID_STATUSES = ['pending', 'confirmed', 'completed', 'cancelled', 'no-show'];
 
 export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
     const auth = await requirePermission(request, PERMISSIONS.BOOKINGS_EDIT);
     if (!auth.allowed) return auth.response;
 
     try {
-        const body = await request.json();
-        const { status } = body as { status?: string };
+        const clientIp = getClientIp(request);
+        const rateLimit = checkRateLimit({
+            key: `bookings:status-update:${clientIp}`,
+            limit: 60,
+            windowMs: 60_000,
+        });
 
-        if (!status || !VALID_STATUSES.includes(status)) {
-            return NextResponse.json({ success: false, error: 'Invalid status' }, { status: 400 });
+        if (!rateLimit.allowed) {
+            return rateLimitErrorResponse({
+                route: '/api/bookings/[id]/status',
+                retryAfterSeconds: rateLimit.retryAfterSeconds,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
         }
 
+        const parsedParams = bookingIdParamSchema.parse(params);
+        const parsedBody = bookingStatusUpdateSchema.parse(await request.json());
+        const { status } = parsedBody;
+
         const { rows: existing } = await query('SELECT id FROM bookings WHERE id = $1', [
-            params.id,
+            parsedParams.id,
         ]);
         if (!existing[0]) {
             return NextResponse.json(
@@ -33,12 +51,22 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
 
         await query(
             'UPDATE bookings SET status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
-            [status, params.id]
+            [status, parsedParams.id]
         );
 
-        const { rows } = await query('SELECT * FROM bookings WHERE id = $1', [params.id]);
+        const { rows } = await query('SELECT * FROM bookings WHERE id = $1', [parsedParams.id]);
         return NextResponse.json({ success: true, data: rows[0] });
     } catch (error) {
+        if (error instanceof ZodError) {
+            return validationErrorResponse({
+                route: '/api/bookings/[id]/status',
+                message: 'Invalid status update payload',
+                issues: zodIssues(error),
+                status: 400,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
+        }
+
         log.error('Error updating booking status', {
             route: '/api/bookings/[id]/status',
             error,

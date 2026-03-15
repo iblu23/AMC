@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { log } from './logger';
+import { getSafeErrorLogDetails } from '../src/lib/safeErrorLog';
 
 interface ErrorHandlingOptions {
     route: string;
@@ -50,12 +51,13 @@ export function withErrorHandling<TContext = unknown>(
             return response;
         } catch (caught) {
             const error = normalizeError(caught);
+            const safeError = getSafeErrorLogDetails(error);
 
             log.error('API handler crash', {
                 route: options.route,
                 requestId,
                 stack: error.stack,
-                error,
+                ...safeError,
                 method: request.method,
             });
 
@@ -82,12 +84,13 @@ export async function withSsrErrorHandling<T>(
         return await handler();
     } catch (caught) {
         const error = normalizeError(caught);
+        const safeError = getSafeErrorLogDetails(error);
 
         log.error('SSR render crash', {
             route: options.route,
             requestId,
             stack: error.stack,
-            error,
+            ...safeError,
         });
 
         throw error;

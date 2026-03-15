@@ -8,9 +8,16 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { query } from '@/db/drizzle';
 import { withErrorHandling } from '../../../../../lib/withErrorHandling';
 import { log as logger } from '../../../../../lib/logger';
+import {
+    assertNoPromptInjection,
+    RequestValidationError,
+    sanitizeMultilineText,
+} from '@/server/validators/security';
+import { validationErrorResponse } from '@/server/utils/validationResponses';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -70,6 +77,19 @@ interface GenerateResponse {
     medicalDisclaimer: string;
 }
 
+const generateRequestSchema = z.object({
+    entityType: z.enum(['procedure', 'staff', 'news', 'patient_content']),
+    entityId: z.coerce.number().int().positive(),
+    locationId: z.coerce.number().int().positive(),
+    contentType: z.enum(['full_page', 'summary', 'faq', 'meta', 'testimonial_prompt']),
+    customInstructions: z
+        .string()
+        .max(3000)
+        .transform((value) => sanitizeMultilineText(value, 3000))
+        .optional(),
+    generateQueue: z.boolean().optional(),
+});
+
 // Medical disclaimer template
 const MEDICAL_DISCLAIMER = `
 **Medical Disclaimer:** The information provided on this page is for educational purposes only and does not constitute medical advice. Individual results may vary. Please consult with a qualified healthcare provider to determine if this procedure is appropriate for your specific situation. All surgical procedures carry risks and potential complications that will be discussed during your consultation.
@@ -113,7 +133,8 @@ ${EEAT_GUIDELINES}
 
 Generate approximately 800-1200 words. Include natural keyword variations for SEO.`,
 
-    procedure_summary: 'Write a compelling 150-200 word summary for {{PROCEDURE_NAME}} targeting patients from {{LOCATION_NAME}}. Highlight convenience for {{LOCATION_NAME}} residents, travel distance ({{DISTANCE_KM}} km), and key benefits.',
+    procedure_summary:
+        'Write a compelling 150-200 word summary for {{PROCEDURE_NAME}} targeting patients from {{LOCATION_NAME}}. Highlight convenience for {{LOCATION_NAME}} residents, travel distance ({{DISTANCE_KM}} km), and key benefits.',
 
     procedure_meta: `Generate SEO metadata for {{PROCEDURE_NAME}} in {{LOCATION_NAME}}:
 - Meta title (50-60 characters)
@@ -196,17 +217,41 @@ async function fetchLocationData(locationId: number): Promise<LocationRow | null
 // POST /api/ai/generate-location-content
 export const POST = withErrorHandling(
     async (request: NextRequest) => {
-        const body: GenerateRequest = await request.json();
+        const parsedBody = generateRequestSchema.safeParse(
+            (await request.json()) as GenerateRequest
+        );
+        if (!parsedBody.success) {
+            return validationErrorResponse({
+                route: '/api/ai/generate-location-content',
+                message: 'Invalid AI content generation payload',
+                status: 400,
+                issues: parsedBody.error.issues.map((issue) => ({
+                    field: issue.path.join('.') || 'payload',
+                    message: issue.message,
+                })),
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
+        }
+        const body = parsedBody.data;
 
-        // Validate request
-        if (!body.entityType || !body.entityId || !body.locationId || !body.contentType) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: 'Missing required fields: entityType, entityId, locationId, contentType',
-                },
-                { status: 400 }
-            );
+        try {
+            assertNoPromptInjection({
+                customInstructions: body.customInstructions,
+                entityType: body.entityType,
+                contentType: body.contentType,
+            });
+        } catch (error) {
+            if (error instanceof RequestValidationError) {
+                return validationErrorResponse({
+                    route: '/api/ai/generate-location-content',
+                    message: error.message,
+                    status: error.statusCode,
+                    issues: error.issues,
+                    requestId: request.headers.get('x-request-id') ?? undefined,
+                });
+            }
+
+            throw error;
         }
 
         // Fetch location data

@@ -4,6 +4,7 @@ import { query } from '@/db/drizzle';
 import { withErrorHandling } from '../../../../../lib/withErrorHandling';
 import { log } from '@/lib/logger';
 import { requireAdminRole } from '../../_lib/adminAuth';
+import { createSafeLogContext } from '@/lib/safeLogContext';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -121,10 +122,17 @@ export const POST = withErrorHandling(
         );
 
         log.info('GDPR data request submitted', {
-            route: '/api/privacy/requests',
-            requestId,
-            requestReference,
-            requestType: payload.data.requestType,
+            ...createSafeLogContext(
+                {
+                    route: '/api/privacy/requests',
+                    requestId,
+                },
+                {
+                    requestReference,
+                    requestType: payload.data.requestType,
+                },
+                ['requestReference', 'requestType']
+            ),
         });
 
         return NextResponse.json(

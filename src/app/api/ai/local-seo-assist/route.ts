@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ZodError, z } from 'zod';
 import { requireSettingsAdmin } from '../auth';
 import { callHuggingFaceWithRetries, getHuggingFaceApiKey, HuggingFaceError } from '../huggingface';
 import { log } from '@/lib/logger';
 import { safeErrorMessage } from '@/server/utils/safeError';
+import { assertNoPromptInjection, RequestValidationError } from '@/server/validators/security';
+import { validationErrorResponse, zodIssues } from '@/server/utils/validationResponses';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { SEO_CONFIG, buildImageUrl } from '@/lib/seoConfig';
 
@@ -46,6 +49,33 @@ type LocalSeoInsightsResult = {
     summary: string;
     highlights: string[];
 };
+
+const localSeoRequestSchema = z.object({
+    mode: z.enum(['generate', 'insights']),
+    lang: z.enum(['pl', 'en', 'de']).default('pl'),
+    context: z
+        .object({
+            entityType: z.string().trim().max(64).optional(),
+            entityName: z.string().trim().max(200).optional(),
+            entitySlug: z.string().trim().max(200).optional(),
+            locationName: z.string().trim().max(120).optional(),
+            locationSlug: z.string().trim().max(120).optional(),
+            country: z.string().trim().max(120).optional(),
+        })
+        .optional(),
+    data: z
+        .object({
+            titleVariant: z.string().trim().max(300).optional(),
+            descriptionVariant: z.string().trim().max(1000).optional(),
+            contentVariant: z.string().trim().max(12000).optional(),
+            canonicalUrl: z.string().trim().max(1000).optional(),
+            isCanonical: z.boolean().optional(),
+            isPublished: z.boolean().optional(),
+            schemaMarkup: z.unknown().optional(),
+            hreflangOverrides: z.unknown().optional(),
+        })
+        .strict(),
+});
 
 function asRecord(value: unknown): Record<string, unknown> | null {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -244,23 +274,15 @@ export async function POST(request: NextRequest) {
     if (!auth.allowed) return auth.response;
 
     try {
-        const body = (await request.json()) as LocalSeoAssistRequest;
+        const body = localSeoRequestSchema.parse((await request.json()) as LocalSeoAssistRequest);
         const mode = body.mode;
-        const lang = body.lang ?? 'pl';
+        const lang = body.lang;
 
-        if (mode !== 'generate' && mode !== 'insights') {
-            return NextResponse.json(
-                { success: false, error: 'mode must be either generate or insights' },
-                { status: 400 }
-            );
-        }
-
-        if (!body.data || typeof body.data !== 'object') {
-            return NextResponse.json(
-                { success: false, error: 'data object is required' },
-                { status: 400 }
-            );
-        }
+        assertNoPromptInjection({
+            mode,
+            context: body.context,
+            data: body.data,
+        });
 
         const serialized = JSON.stringify({ context: body.context ?? {}, data: body.data ?? {} });
         if (serialized.length > 120000) {
@@ -307,6 +329,26 @@ export async function POST(request: NextRequest) {
             },
         });
     } catch (error) {
+        if (error instanceof ZodError) {
+            return validationErrorResponse({
+                route: '/api/ai/local-seo-assist',
+                message: 'Invalid local SEO assist payload',
+                issues: zodIssues(error),
+                status: 400,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
+        }
+
+        if (error instanceof RequestValidationError) {
+            return validationErrorResponse({
+                route: '/api/ai/local-seo-assist',
+                message: error.message,
+                issues: error.issues,
+                status: error.statusCode,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
+        }
+
         const message = safeErrorMessage(error, 'Failed to generate local SEO AI response');
 
         log.error('AI local SEO assist error', {

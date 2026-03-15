@@ -9,6 +9,8 @@ import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 import { PUBLIC_SERVICE_UNAVAILABLE_MESSAGE } from '@/server/utils/safeError';
 import { withErrorHandling } from '../../../../../../lib/withErrorHandling';
 import { query } from '@/db/drizzle';
+import { getSafeErrorLogDetails } from '@/lib/safeErrorLog';
+import { createSafeLogContext } from '@/lib/safeLogContext';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -113,10 +115,16 @@ async function writeAuditLog(requestId: string, status: 'sent' | 'send_failed'):
             ]
         );
     } catch (error) {
+        const safeError = getSafeErrorLogDetails(error);
         log.warn('Failed to write admin audit log for dossier email', {
-            route: '/api/medical-travel/dossier/email',
-            requestId,
-            error,
+            ...createSafeLogContext(
+                {
+                    route: '/api/medical-travel/dossier/email',
+                    requestId,
+                },
+                safeError,
+                ['errorName', 'errorMessage', 'errorCode', 'statusCode']
+            ),
         });
     }
 }

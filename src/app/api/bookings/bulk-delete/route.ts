@@ -2,7 +2,15 @@ import bcrypt from 'bcryptjs';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
+import { ZodError } from 'zod';
 import { PERMISSIONS, requirePermission } from '../auth';
+import { bookingBulkDeleteSchema } from '@/server/validators/booking';
+import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
+import {
+    rateLimitErrorResponse,
+    validationErrorResponse,
+    zodIssues,
+} from '@/server/utils/validationResponses';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -14,21 +22,24 @@ export async function POST(request: NextRequest) {
     const adminId = auth.user?.id;
 
     try {
-        const body = await request.json();
-        const { ids, password } = body as { ids?: number[]; password?: string };
+        const clientIp = getClientIp(request);
+        const rateLimit = checkRateLimit({
+            key: `bookings:bulk-delete:${clientIp}`,
+            limit: 12,
+            windowMs: 60_000,
+        });
 
-        if (!ids || !Array.isArray(ids) || ids.length === 0) {
-            return NextResponse.json(
-                { success: false, error: 'No bookings selected' },
-                { status: 400 }
-            );
+        if (!rateLimit.allowed) {
+            return rateLimitErrorResponse({
+                route: '/api/bookings/bulk-delete',
+                retryAfterSeconds: rateLimit.retryAfterSeconds,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
         }
-        if (!password) {
-            return NextResponse.json(
-                { success: false, error: 'Admin password is required for deletion' },
-                { status: 401 }
-            );
-        }
+
+        const body = bookingBulkDeleteSchema.parse(await request.json());
+        const { ids, password } = body;
+
         if (!adminId) {
             return NextResponse.json(
                 { success: false, error: 'Admin authentication required' },
@@ -55,23 +66,23 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const normalizedIds = ids.map((id) => Number(id)).filter((id) => Number.isFinite(id));
-        if (normalizedIds.length === 0) {
-            return NextResponse.json(
-                { success: false, error: 'No valid booking IDs provided' },
-                { status: 400 }
-            );
-        }
-
-        const { rowCount } = await query('DELETE FROM bookings WHERE id = ANY($1::int[])', [
-            normalizedIds,
-        ]);
+        const { rowCount } = await query('DELETE FROM bookings WHERE id = ANY($1::int[])', [ids]);
 
         return NextResponse.json({
             success: true,
             message: `Successfully deleted ${rowCount ?? 0} booking records`,
         });
     } catch (error) {
+        if (error instanceof ZodError) {
+            return validationErrorResponse({
+                route: '/api/bookings/bulk-delete',
+                message: 'Invalid bulk delete payload',
+                issues: zodIssues(error),
+                status: 400,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
+        }
+
         log.error('Bulk delete error', {
             route: '/api/bookings/bulk-delete',
             error,

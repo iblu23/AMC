@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
+import { ZodError } from 'zod';
+import { availableSlotsQuerySchema } from '@/server/validators/booking';
+import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
+import {
+    rateLimitErrorResponse,
+    validationErrorResponse,
+    zodIssues,
+} from '@/server/utils/validationResponses';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -8,17 +16,30 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
     try {
-        const searchParams = request.nextUrl.searchParams;
-        const date = searchParams.get('date');
-        const serviceId = searchParams.get('service_id');
-        const staffId = searchParams.get('staff_id');
+        const clientIp = getClientIp(request);
+        const rateLimit = checkRateLimit({
+            key: `bookings:available-slots:${clientIp}`,
+            limit: 90,
+            windowMs: 60_000,
+        });
 
-        if (!date) {
-            return NextResponse.json(
-                { success: false, error: 'Date is required' },
-                { status: 400 }
-            );
+        if (!rateLimit.allowed) {
+            return rateLimitErrorResponse({
+                route: '/api/bookings/available-slots',
+                retryAfterSeconds: rateLimit.retryAfterSeconds,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
         }
+
+        const searchParams = request.nextUrl.searchParams;
+        const parsedQuery = availableSlotsQuerySchema.parse({
+            date: searchParams.get('date'),
+            service_id: searchParams.get('service_id') ?? undefined,
+            staff_id: searchParams.get('staff_id') ?? undefined,
+        });
+        const date = parsedQuery.date;
+        const serviceId = parsedQuery.service_id;
+        const staffId = parsedQuery.staff_id;
 
         const dayOfWeek = new Date(date).getDay();
 
@@ -113,6 +134,16 @@ export async function GET(request: NextRequest) {
 
         return NextResponse.json({ success: true, data: availableSlots });
     } catch (error) {
+        if (error instanceof ZodError) {
+            return validationErrorResponse({
+                route: '/api/bookings/available-slots',
+                message: 'Invalid query parameters',
+                issues: zodIssues(error),
+                status: 400,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
+        }
+
         log.error('Error fetching available slots', {
             route: '/api/bookings/available-slots',
             error,

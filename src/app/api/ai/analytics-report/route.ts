@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ZodError, z } from 'zod';
 import { requireSettingsAdmin } from '../auth';
 import { callHuggingFaceWithRetries, HuggingFaceError, getHuggingFaceApiKey } from '../huggingface';
 import { log } from '@/lib/logger';
 import { safeErrorMessage } from '@/server/utils/safeError';
+import { assertNoPromptInjection, RequestValidationError } from '@/server/validators/security';
+import { validationErrorResponse, zodIssues } from '@/server/utils/validationResponses';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 
 export const runtime = 'nodejs';
@@ -15,23 +18,31 @@ type AnalyticsReportRequest = {
     lang?: 'pl' | 'en' | 'de';
 };
 
+const analyticsReportRequestSchema = z.object({
+    analytics: z.unknown(),
+    startDate: z
+        .string()
+        .trim()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, 'startDate must use YYYY-MM-DD'),
+    endDate: z
+        .string()
+        .trim()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, 'endDate must use YYYY-MM-DD'),
+    lang: z.enum(['pl', 'en', 'de']).default('en'),
+});
+
 export async function POST(request: NextRequest) {
     const auth = await requireSettingsAdmin(request);
     if (!auth.allowed) return auth.response;
 
     try {
-        const body = (await request.json()) as AnalyticsReportRequest;
+        const body = analyticsReportRequestSchema.parse(
+            (await request.json()) as AnalyticsReportRequest
+        );
         const analytics = body.analytics;
         const startDate = body.startDate;
         const endDate = body.endDate;
-        const lang = body.lang ?? 'en';
-
-        if (!analytics || !startDate || !endDate) {
-            return NextResponse.json(
-                { success: false, error: 'analytics, startDate and endDate are required' },
-                { status: 400 }
-            );
-        }
+        const lang = body.lang;
 
         const serialized = JSON.stringify(analytics);
         if (serialized.length > 120000) {
@@ -40,6 +51,12 @@ export async function POST(request: NextRequest) {
                 { status: 413 }
             );
         }
+
+        assertNoPromptInjection({
+            startDate,
+            endDate,
+            analytics,
+        });
 
         const apiKey = await getHuggingFaceApiKey();
         if (!apiKey) {
@@ -103,6 +120,26 @@ ${serialized}`;
             },
         });
     } catch (error) {
+        if (error instanceof ZodError) {
+            return validationErrorResponse({
+                route: '/api/ai/analytics-report',
+                message: 'Invalid analytics report payload',
+                issues: zodIssues(error),
+                status: 400,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
+        }
+
+        if (error instanceof RequestValidationError) {
+            return validationErrorResponse({
+                route: '/api/ai/analytics-report',
+                message: error.message,
+                issues: error.issues,
+                status: error.statusCode,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
+        }
+
         const message = safeErrorMessage(error, 'Failed to generate analytics AI report');
 
         log.error('AI analytics report error', {

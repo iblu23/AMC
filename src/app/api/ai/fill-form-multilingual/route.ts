@@ -1,9 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ZodError, z } from 'zod';
 import { requireSettingsAdmin } from '../auth';
 import { callHuggingFaceWithRetries, HuggingFaceError, getHuggingFaceApiKey } from '../huggingface';
 import { FORM_SCHEMAS } from '../schemas';
 import { log } from '@/lib/logger';
 import { safeErrorMessage } from '@/server/utils/safeError';
+import {
+    assertNoPromptInjection,
+    RequestValidationError,
+    sanitizeMultilineText,
+} from '@/server/validators/security';
+import { validationErrorResponse, zodIssues } from '@/server/utils/validationResponses';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -13,27 +20,28 @@ const LANGS = ['pl', 'en', 'de'] as const;
 
 type LangCode = (typeof LANGS)[number];
 
+const fillFormMultilingualRequestSchema = z.object({
+    formType: z.string().trim().min(1).max(100),
+    text: z.string().trim().min(1).max(10000),
+    sourceLang: z.enum(LANGS).default('pl'),
+});
+
 export async function POST(request: NextRequest) {
     const auth = await requireSettingsAdmin(request);
     if (!auth.allowed) return auth.response;
 
     try {
-        const body = (await request.json()) as {
-            formType?: string;
-            text?: string;
-            sourceLang?: LangCode;
-        };
+        const body = fillFormMultilingualRequestSchema.parse(await request.json());
 
         const formType = body.formType;
-        const text = body.text;
-        const sourceLang = body.sourceLang ?? 'pl';
+        const text = sanitizeMultilineText(body.text, 10000);
+        const sourceLang = body.sourceLang;
 
-        if (!formType || !text) {
-            return NextResponse.json(
-                { success: false, error: 'formType and text are required' },
-                { status: 400 }
-            );
-        }
+        assertNoPromptInjection({
+            formType,
+            text,
+            sourceLang,
+        });
 
         const schema = FORM_SCHEMAS[formType];
         if (!schema) {
@@ -104,6 +112,26 @@ ${text}`;
 
         return NextResponse.json({ success: true, data: validated });
     } catch (error) {
+        if (error instanceof ZodError) {
+            return validationErrorResponse({
+                route: '/api/ai/fill-form-multilingual',
+                message: 'Invalid multilingual AI request',
+                issues: zodIssues(error),
+                status: 400,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
+        }
+
+        if (error instanceof RequestValidationError) {
+            return validationErrorResponse({
+                route: '/api/ai/fill-form-multilingual',
+                message: error.message,
+                issues: error.issues,
+                status: error.statusCode,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
+        }
+
         const message = safeErrorMessage(error, 'Failed to fill multilingual form');
         log.error('AI multilingual form fill error', {
             route: '/api/ai/fill-form-multilingual',

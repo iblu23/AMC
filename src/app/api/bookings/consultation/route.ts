@@ -1,16 +1,37 @@
 import { log } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
+import { ZodError } from 'zod';
+import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
+import { consultationBookingSchema } from '@/server/validators/booking';
+import {
+    rateLimitErrorResponse,
+    validationErrorResponse,
+    zodIssues,
+} from '@/server/utils/validationResponses';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export async function POST(request: NextRequest) {
     try {
-        const body = await request.json();
+        const clientIp = getClientIp(request);
+        const rateLimit = checkRateLimit({
+            key: `bookings:consultation:${clientIp}`,
+            limit: 15,
+            windowMs: 60_000,
+        });
+
+        if (!rateLimit.allowed) {
+            return rateLimitErrorResponse({
+                route: '/api/bookings/consultation',
+                retryAfterSeconds: rateLimit.retryAfterSeconds,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
+        }
+
+        const body = consultationBookingSchema.parse(await request.json());
         const {
             customer_name,
             customer_email,
@@ -20,26 +41,6 @@ export async function POST(request: NextRequest) {
             notes,
             staff_id,
         } = body as Record<string, unknown>;
-
-        if (
-            !customer_name ||
-            !customer_email ||
-            !customer_phone ||
-            !booking_date ||
-            !booking_time
-        ) {
-            return NextResponse.json(
-                { success: false, error: 'Missing required fields' },
-                { status: 400 }
-            );
-        }
-
-        if (typeof customer_email !== 'string' || !emailRegex.test(customer_email)) {
-            return NextResponse.json(
-                { success: false, error: 'Invalid email format' },
-                { status: 400 }
-            );
-        }
 
         // Validate staff is an active doctor available for consultation
         if (staff_id) {
@@ -56,16 +57,6 @@ export async function POST(request: NextRequest) {
                     { status: 400 }
                 );
             }
-        }
-
-        const bookingDate = new Date(String(booking_date));
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        if (bookingDate < today) {
-            return NextResponse.json(
-                { success: false, error: 'Cannot book in the past' },
-                { status: 400 }
-            );
         }
 
         // Check slot availability
@@ -119,6 +110,16 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({ success: true, data: newBooking[0] }, { status: 201 });
     } catch (error) {
+        if (error instanceof ZodError) {
+            return validationErrorResponse({
+                route: '/api/bookings/consultation',
+                message: 'Invalid consultation booking payload',
+                issues: zodIssues(error),
+                status: 400,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
+        }
+
         log.error('Error creating consultation booking', {
             error,
             route: '/api/bookings/consultation',

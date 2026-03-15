@@ -1,7 +1,7 @@
 # AMC Platform - Next Steps Documentation
 
 **Generated:** 2026-03-15  
-**Version:** 2026.03.15-v1  
+**Version:** 2026.03.15-v2  
 **Status:** Active Development Roadmap
 
 ---
@@ -12,120 +12,89 @@ This document synthesizes recent changes (as of March 2026), updated agent rules
 
 ### Recent Major Changes (Last 30 Days)
 
-| Feature                     | Status      | Date       | Priority |
-| --------------------------- | ----------- | ---------- | -------- |
-| Advanced Pricing System     | ✅ Complete | 2026-03-15 | High     |
-| Session Management          | ✅ Complete | 2026-03-14 | High     |
-| Authentication Enhancements | ✅ Complete | 2026-03-14 | High     |
-| International SEO           | ✅ Complete | 2026-03-12 | Medium   |
-| SEO Management System       | ✅ Complete | 2026-03-04 | High     |
-| Patient Content Management  | ✅ Complete | 2026-03-03 | High     |
-| News Block Editor           | ✅ Complete | 2026-03-02 | Medium   |
-| Security Audit Findings     | ✅ Complete | 2026-03-11 | High     |
-| Glassmorphism Design System | ✅ Complete | 2026-02-28 | Medium   |
+| Feature                      | Status      | Date       | Priority |
+| ---------------------------- | ----------- | ---------- | -------- |
+| **Security Vulnerabilities** | ✅ COMPLETE | 2026-03-15 | Critical |
+| Advanced Pricing System      | ✅ Complete | 2026-03-15 | High     |
+| Session Management           | ✅ Complete | 2026-03-14 | High     |
+| Authentication Enhancements  | ✅ Complete | 2026-03-14 | High     |
+| International SEO            | ✅ Complete | 2026-03-12 | Medium   |
+| SEO Management System        | ✅ Complete | 2026-03-04 | High     |
+| Patient Content Management   | ✅ Complete | 2026-03-03 | High     |
+| News Block Editor            | ✅ Complete | 2026-03-02 | Medium   |
+| Security Audit Findings      | ✅ Complete | 2026-03-11 | High     |
+| Glassmorphism Design System  | ✅ Complete | 2026-02-28 | Medium   |
 
 ---
 
-## Phase 1: Security Remediation (IMMEDIATE - Next 48 Hours)
+## ✅ Phase 1: Security Remediation - COMPLETED (2026-03-15)
 
-### Critical Vulnerabilities (7 Issues)
+### All Critical Vulnerabilities Fixed
 
-Based on the [Security Audit Report 2026-03-05](../SECURITY_AUDIT_REPORT_2026-03-05.md), the following MUST be fixed immediately:
+| ID  | Vulnerability                                    | Status   | Date Fixed |
+| --- | ------------------------------------------------ | -------- | ---------- |
+| C1  | Missing Authentication on News Endpoints         | ✅ FIXED | 2026-03-14 |
+| C2  | Missing Authentication on Services Endpoints     | ✅ FIXED | 2026-03-14 |
+| C3  | Missing Authentication on Services Update/Delete | ✅ FIXED | 2026-03-14 |
+| C4  | Missing Authentication on Procedure Update       | ✅ FIXED | 2026-03-14 |
+| C5  | Missing Authentication on News Update/Delete     | ✅ FIXED | 2026-03-14 |
+| C6  | Weak JWT Secret Fallback in Production           | ✅ FIXED | 2026-03-14 |
+| C7  | Rate Limiting on Testimonials Endpoint           | ✅ FIXED | 2026-03-15 |
 
-#### C1-C3: Missing Authentication on News & Services Endpoints
+### High Severity Issues
 
-**Files to Fix:**
+| ID  | Vulnerability                                | Status   | Date Fixed |
+| --- | -------------------------------------------- | -------- | ---------- |
+| H1  | Error Message Stack Trace Exposure           | ✅ FIXED | 2026-03-14 |
+| H2  | Privacy Requests Endpoint Exposes Config     | ✅ FIXED | 2026-03-14 |
+| H3  | Dashboard Endpoints Inconsistent Auth        | ✅ FIXED | 2026-03-14 |
+| H4  | Content-Locations Search Parameter Injection | ✅ FIXED | 2026-03-14 |
+| H5  | Input Length Validation                      | ✅ FIXED | 2026-03-14 |
 
-- [`src/app/api/news/route.ts`](src/app/api/news/route.ts)
-- [`src/app/api/news/[slug]/route.ts`](src/app/api/news/[slug]/route.ts)
-- [`src/app/api/services/route.ts`](src/app/api/services/route.ts)
-- [`src/app/api/services/[slug]/route.ts`](src/app/api/services/[slug]/route.ts)
+### Authentication & Session Features Implemented
 
-**Required Pattern:**
+1. **Superadmin Bootstrap** - `SUPERADMIN_PASSWORD` required in production
+2. **Email Verification** - Admin user email verification system
+3. **Session Management** - `AdminSessionManager` with session overview and termination
+4. **Case-Insensitive Email Lookup** - Normalized email handling
+5. **Legacy Superadmin Support** - Email alias support for backward compatibility
+6. **Audit Logging** - Superadmin user management with audit trail
 
-```typescript
-import { requireNewsManage } from './auth';
+---
 
-export async function POST(request: NextRequest) {
-    const auth = await requireNewsManage(request);
-    if (!auth.allowed) return auth.response;
-    return createNews(request);
-}
-```
+## 🔒 Phase 2: Security Hardening (Next 30 Days)
 
-#### C4: Missing Authentication on Procedure Update
+### Remaining Security Items
 
-**Files to Fix:**
+#### PII & Logging
 
-- [`src/server/controllers/procedures.ts`](src/server/controllers/procedures.ts:350)
+- [x] Audit all logs for PII exposure (review `lib/logger.ts`) ✅ 2026-03-15
+- [x] Ensure GDPR data request logs don't contain PII ✅ 2026-03-15
+- [x] Verify medical-travel dossier email doesn't log SMTP credentials ✅ 2026-03-15
 
-**Implementation:**
+**Completed hardening (2026-03-15):**
 
-```typescript
-export async function updateProcedure(request: NextRequest, slugOrId: string) {
-    const auth = await requireServicesManage(request);
-    if (!auth.allowed) return auth.response;
-    // ... existing logic
-}
-```
+- Expanded `src/lib/sanitizeSensitiveData.ts` with direct PII pattern redaction (email, phone, IP, SSN/PESEL, passport-like IDs, IBAN, payment card)
+- Replaced full error-object logging in `lib/withErrorHandling.ts` with allowlisted safe error details (`errorName`, `errorMessage`, `errorCode`, `statusCode`)
+- Added safe metadata allowlisting via `src/lib/safeLogContext.ts` for GDPR and medical-travel dossier logging paths
+- Added regression tests for sanitizer and safe error logging behavior
 
-#### C6: JWT Secret Fallback in Production
+#### Input Validation
 
-**Files to Fix:**
+- [ ] Add prompt injection sanitization to AI endpoints
+- [ ] Implement more robust validation on booking endpoints
+- [ ] Add XSS protection to chatbot message endpoint
 
-- [`src/app/api/patient-content/auth.ts`](src/app/api/patient-content/auth.ts:9)
-- [`src/app/api/procedure-categories/auth.ts`](src/app/api/procedure-categories/auth.ts:9)
-- All other `auth.ts` files with similar pattern
+#### API Security
 
-**Required Addition:**
+- [ ] Add RBAC granularity to content-translations endpoints
+- [ ] Review all protected endpoints for consistent authorization
+- [ ] Implement additional rate limiting on public endpoints
 
-```typescript
-if (IS_PRODUCTION && !JWT_SECRET) {
-    throw new Error('JWT_SECRET environment variable is required in production');
-}
-```
+#### Security Headers
 
-#### C7: Rate Limiting on Public Testimonials Endpoint
-
-**Files to Fix:**
-
-- [`src/app/api/testimonials/route.ts`](src/app/api/testimonials/route.ts:9)
-
-**Implementation:**
-
-```typescript
-import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
-
-export async function GET(request: NextRequest) {
-    const clientIp = getClientIp(request);
-    const rateLimit = checkRateLimit({
-        key: `testimonials:${clientIp}`,
-        limit: 100,
-        windowMs: 60_000,
-    });
-    if (!rateLimit.allowed) {
-        return error('Rate limit exceeded', 429);
-    }
-    // ... existing logic
-}
-```
-
-### High Severity Issues (5 Issues)
-
-1. **H1:** Error message stack trace exposure - Review [`lib/withErrorHandling.ts`](lib/withErrorHandling.ts)
-2. **H2:** Privacy requests endpoint exposes internal config - Add auth check to [`src/app/api/privacy/requests/route.ts`](src/app/api/privacy/requests/route.ts)
-3. **H3:** Dashboard endpoints use inconsistent auth - Create unified [`src/app/api/dashboard/auth.ts`](src/app/api/dashboard/auth.ts)
-4. **H4:** Content-locations search parameter injection - Validate in [`src/app/api/content-locations/route.ts`](src/app/api/content-locations/route.ts)
-5. **H5:** Additional endpoints without auth audit needed
-
-### Security Checklist
-
-- [ ] Fix all 7 Critical vulnerabilities
-- [ ] Fix all 5 High severity issues
-- [ ] Add rate limiting to all public read endpoints
-- [ ] Standardize authentication middleware across all API routes
-- [ ] Review all `auth.ts` files for JWT secret fallback issues
-- [ ] Add regression tests for authentication bypass scenarios
+- [ ] Strengthen security headers in `middleware.ts`
+- [ ] Add CORS policy to API routes
 
 ---
 
@@ -181,6 +150,85 @@ utils/           # Utilities (rateLimit, withLogging)
 - Ensure all controllers delegate to services
 - Ensure all services delegate to repositories
 - No direct DB access from controllers
+
+---
+
+## 📋 Recommended Next Steps (Prioritized)
+
+Based on the current state of the platform, here are the recommended next steps in order of priority:
+
+### 🚨 Priority 1: Complete Security Hardening (Week 1-2)
+
+1. **Audit PII in Logs**
+    - ✅ Review `lib/logger.ts` for any PII exposure (completed 2026-03-15)
+    - ✅ Verify GDPR data request logs don't contain personal data (completed 2026-03-15)
+    - ✅ Check medical-travel dossier email handling (completed 2026-03-15)
+
+2. **Input Validation Enhancement**
+    - Add prompt injection sanitization to AI endpoints
+    - Implement robust validation on booking endpoints
+    - Add XSS protection to chatbot message endpoint
+
+3. **Complete Rate Limiting Rollout**
+    - Add rate limiting to remaining public endpoints
+    - Implement consistent rate limit headers
+
+### 🎯 Priority 2: Feature Polish (Week 2-4)
+
+1. **SEO Sentinel Integration**
+    - Integrate `seoSentinel.ts` validation into publish workflows
+    - Add gating logic to prevent low-SEO-score content publication
+    - Implement indexation monitoring
+
+2. **Patient Content Frontend**
+    - Create `PatientContentList` component for `/dla-pacjentow`
+    - Implement category grouping and filtering
+    - Add download tracking UI
+
+3. **News Block Editor Expansion**
+    - Add Video block type
+    - Add Embed block type (YouTube, Vimeo)
+    - Add Gallery/Carousel block type
+
+4. **Chatbot Safety**
+    - Add medical disclaimer to all responses
+    - Implement emergency detection and escalation
+    - Add conversation audit logging
+
+### ⚡ Priority 3: Performance & Quality (Ongoing)
+
+1. **Lighthouse Optimization**
+    - Target ≥ 90 on all metrics
+    - Monitor WebGL context usage
+    - Implement fallback for low-power devices
+
+2. **Bundle Size Reduction**
+    - Monitor with `@next/bundle-analyzer`
+    - Code-split heavy components (3D, charts)
+    - Tree-shake unused Lucide icons
+
+3. **Testing Coverage**
+    - Add regression tests for authentication
+    - Add tests for rate limiting
+    - Add tests for input validation
+
+### 🏗️ Priority 4: Architecture Improvements (Month 2-3)
+
+1. **Domain Module Consolidation**
+    - Create `src/domains/seo/` for SEO utilities
+    - Create `src/domains/content/` for content management
+    - Ensure all modules follow domain-driven structure
+
+2. **Server Layer Pattern Enforcement**
+    - Move inline validation from controllers to `validators/`
+    - Ensure all controllers delegate to services
+    - No direct DB access from controllers
+
+3. **API Route Standardization**
+    - Ensure all routes use `lib/withErrorHandling.ts`
+    - Ensure all routes use `lib/logger.ts`
+    - Ensure all routes propagate `x-request-id`
+    - Return `{ success, data?, error? }` envelope
 
 ---
 
@@ -343,13 +391,15 @@ npm run typecheck && npm run lint && npm run build
 
 ### Recent Migrations (March 2026)
 
-| Script                                  | Purpose                       | Status     |
-| --------------------------------------- | ----------------------------- | ---------- |
-| `scripts/add-procedure-seo-columns.sql` | 11 SEO columns for procedures | ✅ Applied |
-| `scripts/add-staff-seo-columns.sql`     | 12 SEO columns for staff      | ✅ Applied |
-| `scripts/add-patient-content-table.sql` | Patient content tables        | ✅ Applied |
-| `scripts/add-location-tables.sql`       | Location-based SEO tables     | ✅ Applied |
-| `scripts/add-ai-content-queue.sql`      | AI generation queue           | ✅ Applied |
+| Script                                  | Purpose                          | Status     |
+| --------------------------------------- | -------------------------------- | ---------- |
+| `scripts/add-procedure-seo-columns.sql` | 11 SEO columns for procedures    | ✅ Applied |
+| `scripts/add-staff-seo-columns.sql`     | 12 SEO columns for staff         | ✅ Applied |
+| `scripts/add-patient-content-table.sql` | Patient content tables           | ✅ Applied |
+| `scripts/add-location-tables.sql`       | Location-based SEO tables        | ✅ Applied |
+| `scripts/add-ai-content-queue.sql`      | AI generation queue              | ✅ Applied |
+| `scripts/add-price-catalog-tables.sql`  | Price catalog & doctor overrides | ✅ Applied |
+| `scripts/add-exchange-rates-tables.sql` | Exchange rate system tables      | ✅ Applied |
 
 ### Migration Rules
 
@@ -495,9 +545,10 @@ npx playwright show-report
 
 ## Change Log
 
-| Date       | Version       | Changes                          |
-| ---------- | ------------- | -------------------------------- |
-| 2026-03-05 | 2026.03.05-v1 | Initial next steps documentation |
+| Date       | Version       | Changes                                                                      |
+| ---------- | ------------- | ---------------------------------------------------------------------------- |
+| 2026-03-15 | 2026.03.15-v2 | Security vulnerabilities fixed, session management, pricing system completed |
+| 2026-03-05 | 2026.03.05-v1 | Initial next steps documentation                                             |
 
 ---
 

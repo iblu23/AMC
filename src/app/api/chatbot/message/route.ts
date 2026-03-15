@@ -1,8 +1,24 @@
 import { NextRequest } from 'next/server';
+import { z } from 'zod';
 import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { PUBLIC_SERVICE_UNAVAILABLE_MESSAGE, safeErrorMessage } from '@/server/utils/safeError';
+import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
+import {
+    assertNoPromptInjection,
+    encodeForCss,
+    encodeForHtml,
+    encodeForHtmlAttribute,
+    encodeForJavaScript,
+    encodeForUrl,
+    sanitizeHtmlContent,
+    sanitizeMultilineText,
+} from '@/server/validators/security';
+import {
+    rateLimitErrorResponse,
+    validationErrorResponse,
+} from '@/server/utils/validationResponses';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -28,6 +44,45 @@ type SupportedLocale = 'pl' | 'en' | 'de';
 const SUPPORTED_LOCALES: SupportedLocale[] = ['pl', 'en', 'de'];
 
 const DEFAULT_HUGGINGFACE_MODEL = 'Qwen/Qwen2.5-72B-Instruct';
+const MAX_CHATBOT_MESSAGE_LENGTH = 4000;
+const MAX_CHATBOT_HISTORY_ITEMS = 20;
+const MAX_CHATBOT_REPLY_LENGTH = 15000;
+
+const chatbotMessageRequestSchema = z.object({
+    message: z.string().trim().min(1, 'Message is required').max(MAX_CHATBOT_MESSAGE_LENGTH),
+    conversationHistory: z
+        .array(
+            z.object({
+                role: z.enum(['user', 'assistant', 'system']),
+                content: z.string().max(MAX_CHATBOT_MESSAGE_LENGTH).optional(),
+            })
+        )
+        .max(MAX_CHATBOT_HISTORY_ITEMS)
+        .optional(),
+    mode: z.enum(['chat', 'news_draft', 'article_enhance']).optional(),
+    provider: z.enum(['huggingface']).optional(),
+    source: z.enum(['frontend_chatbot', 'admin', 'internal']).optional(),
+    locale: z.string().trim().max(16).optional(),
+});
+
+function withChatbotSecurityHeaders(response: Response): Response {
+    response.headers.set(
+        'Content-Security-Policy',
+        "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'none'; style-src 'none'; img-src 'self' data:; connect-src 'self';"
+    );
+    response.headers.set('X-Content-Type-Options', 'nosniff');
+    response.headers.set('X-Frame-Options', 'DENY');
+    response.headers.set('Referrer-Policy', 'no-referrer');
+    return response;
+}
+
+function chatbotError(message: string, status = 400): Response {
+    return withChatbotSecurityHeaders(error(message, status));
+}
+
+function chatbotSuccess<T>(data: T, meta?: Record<string, unknown>): Response {
+    return withChatbotSecurityHeaders(success(data, meta));
+}
 
 function normalizeLocale(value: unknown): SupportedLocale | null {
     if (!value) return null;
@@ -494,19 +549,44 @@ async function getClinicContext(message: string): Promise<string> {
 
 export async function POST(request: NextRequest) {
     try {
-        const body = (await request.json()) as {
-            message?: string;
-            conversationHistory?: Array<{ role: string; content?: string }>;
-            mode?: 'chat' | 'news_draft' | 'article_enhance';
-            provider?: ChatbotProvider;
-            source?: 'frontend_chatbot' | 'admin' | 'internal';
-            locale?: string;
-        };
+        const clientIp = getClientIp(request);
+        const rateLimit = checkRateLimit({
+            key: `chatbot:message:${clientIp}`,
+            limit: 45,
+            windowMs: 60_000,
+        });
 
-        const userMessage = String(body.message ?? '').trim();
-        if (!userMessage) {
-            return error('Message is required', 400);
+        if (!rateLimit.allowed) {
+            const limited = rateLimitErrorResponse({
+                route: '/api/chatbot/message',
+                retryAfterSeconds: rateLimit.retryAfterSeconds,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+            });
+            return withChatbotSecurityHeaders(limited);
         }
+
+        const parsedBody = chatbotMessageRequestSchema.safeParse(await request.json());
+        if (!parsedBody.success) {
+            const invalid = validationErrorResponse({
+                route: '/api/chatbot/message',
+                message: 'Invalid chatbot request payload',
+                status: 400,
+                requestId: request.headers.get('x-request-id') ?? undefined,
+                issues: parsedBody.error.issues.map((issue) => ({
+                    field: issue.path.join('.') || 'payload',
+                    message: issue.message,
+                })),
+            });
+            return withChatbotSecurityHeaders(invalid);
+        }
+
+        const body = parsedBody.data;
+        const userMessage = sanitizeMultilineText(body.message, MAX_CHATBOT_MESSAGE_LENGTH);
+
+        assertNoPromptInjection({
+            message: userMessage,
+            conversationHistory: body.conversationHistory,
+        });
 
         const config = await getChatbotConfig();
         if (!config || !config.enabled) {
@@ -630,7 +710,7 @@ Example Output
 
         const apiKeys = getHuggingFaceKeys(config);
         if (apiKeys.length === 0) {
-            return error(PUBLIC_SERVICE_UNAVAILABLE_MESSAGE, 503);
+            return chatbotError(PUBLIC_SERVICE_UNAVAILABLE_MESSAGE, 503);
         }
 
         const messages = [
@@ -643,7 +723,7 @@ Example Output
             ...(mode !== 'news_draft' && mode !== 'article_enhance'
                 ? (body.conversationHistory || []).map((m) => ({
                       role: m.role,
-                      content: m.content || '',
+                      content: sanitizeMultilineText(m.content || '', MAX_CHATBOT_MESSAGE_LENGTH),
                   }))
                 : []),
             { role: 'user', content: userMessage },
@@ -683,13 +763,22 @@ Example Output
             throw lastProviderError || new ProviderApiError('Hugging Face quota exhausted', 429);
         }
 
+        const safeReply = sanitizeHtmlContent(reply, MAX_CHATBOT_REPLY_LENGTH);
+        const encodedReply = {
+            html: encodeForHtml(safeReply),
+            htmlAttribute: encodeForHtmlAttribute(safeReply),
+            javascript: encodeForJavaScript(safeReply),
+            css: encodeForCss(safeReply),
+            url: encodeForUrl(safeReply),
+        };
+
         const shouldPersistConversation = mode === 'chat' && body.source === 'frontend_chatbot';
 
         if (shouldPersistConversation) {
             try {
                 await query(
                     'INSERT INTO chatbot_conversations (user_message, assistant_reply) VALUES ($1, $2)',
-                    [userMessage, reply]
+                    [sanitizeHtmlContent(userMessage, MAX_CHATBOT_MESSAGE_LENGTH), safeReply]
                 );
             } catch {
                 // non-critical
@@ -697,39 +786,50 @@ Example Output
         }
 
         if (mode === 'news_draft' || mode === 'article_enhance') {
-            let draft = parseNewsDraft(reply);
+            let draft = parseNewsDraft(safeReply);
 
             if (!draft) {
                 const repairedReply = await repairNewsDraftWithModel({
                     provider,
                     model,
                     config,
-                    malformedReply: reply,
+                    malformedReply: safeReply,
                 });
 
                 if (repairedReply) {
-                    reply = repairedReply;
-                    draft = parseNewsDraft(reply);
+                    const repairedSafeReply = sanitizeHtmlContent(
+                        repairedReply,
+                        MAX_CHATBOT_REPLY_LENGTH
+                    );
+                    draft = parseNewsDraft(repairedSafeReply);
                 }
             }
 
             if (!draft) {
-                draft = createFallbackNewsDraft(reply, userMessage);
+                draft = createFallbackNewsDraft(safeReply, userMessage);
             }
 
-            return success({ reply, model, draft });
+            if (draft) {
+                draft = {
+                    title: sanitizeHtmlContent(draft.title, 300),
+                    excerpt: sanitizeHtmlContent(draft.excerpt, 1200),
+                    content: sanitizeHtmlContent(draft.content, MAX_CHATBOT_REPLY_LENGTH),
+                };
+            }
+
+            return chatbotSuccess({ reply: safeReply, model, draft, encodedReply });
         }
 
-        return success({ reply, model });
+        return chatbotSuccess({ reply: safeReply, model, encodedReply });
     } catch (e) {
         log.error('Chatbot error', {
             route: '/api/chatbot/message',
             error: e,
         });
         if (e instanceof ProviderApiError) {
-            return error(safeErrorMessage(e, 'AI provider error'), e.status);
+            return chatbotError(safeErrorMessage(e, 'AI provider error'), e.status);
         }
-        return error(safeErrorMessage(e, 'Chatbot error'), 500);
+        return chatbotError(safeErrorMessage(e, 'Chatbot error'), 500);
     }
 }
 

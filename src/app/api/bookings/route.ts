@@ -1,16 +1,48 @@
 import { NextRequest } from 'next/server';
 import { getBookingsHandler } from '@/domains/booking/api/handlers';
 import { createBooking } from '@/server/controllers/booking';
+import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
+import { rateLimitErrorResponse } from '@/server/utils/validationResponses';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
+    const clientIp = getClientIp(request);
+    const rateLimit = checkRateLimit({
+        key: `bookings:list:${clientIp}`,
+        limit: 180,
+        windowMs: 60_000,
+    });
+
+    if (!rateLimit.allowed) {
+        return rateLimitErrorResponse({
+            route: '/api/bookings',
+            retryAfterSeconds: rateLimit.retryAfterSeconds,
+            requestId: request.headers.get('x-request-id') ?? undefined,
+        });
+    }
+
     return getBookingsHandler(request);
 }
 
 export async function POST(request: NextRequest) {
+    const clientIp = getClientIp(request);
+    const rateLimit = checkRateLimit({
+        key: `bookings:create:${clientIp}`,
+        limit: 20,
+        windowMs: 60_000,
+    });
+
+    if (!rateLimit.allowed) {
+        return rateLimitErrorResponse({
+            route: '/api/bookings',
+            retryAfterSeconds: rateLimit.retryAfterSeconds,
+            requestId: request.headers.get('x-request-id') ?? undefined,
+        });
+    }
+
     return createBooking(request);
 }
 

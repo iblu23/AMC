@@ -6,6 +6,8 @@ const checkRateLimitMock = vi.fn();
 const getClientIpMock = vi.fn();
 const queryMock = vi.fn();
 const sendMailMock = vi.fn();
+const loggerWarnMock = vi.fn();
+const loggerErrorMock = vi.fn();
 
 vi.mock('@/app/api/_lib/adminAuth', () => ({
     requireAdminRole: requireAdminRoleMock,
@@ -30,8 +32,8 @@ vi.mock('nodemailer', () => ({
 
 vi.mock('@/lib/logger', () => ({
     log: {
-        warn: vi.fn(),
-        error: vi.fn(),
+        warn: loggerWarnMock,
+        error: loggerErrorMock,
     },
 }));
 
@@ -130,6 +132,46 @@ describe('medical travel dossier email route', () => {
         expect(email.html).toContain('&lt;img src=x onerror=alert(1)&gt;Clinic');
         expect(email.html).not.toContain('<script>');
         expect(email.html).not.toContain('<img');
+    });
+
+    it('logs only safe error details when audit log persistence fails', async () => {
+        queryMock.mockImplementation((sql: string) => {
+            if (typeof sql === 'string' && sql.includes('INSERT INTO admin_audit_log')) {
+                const error = Object.assign(
+                    new Error('audit insert failed for mailer@example.com'),
+                    {
+                        code: 'DB_DOWN',
+                        smtpPass: 'super-secret',
+                    }
+                );
+                return Promise.reject(error);
+            }
+            return Promise.resolve({ rows: [] });
+        });
+
+        const { POST } = await import('./route');
+        const request = new NextRequest('http://localhost/api/medical-travel/dossier/email', {
+            method: 'POST',
+            body: JSON.stringify({ dossier: buildDossierPayload() }),
+            headers: { 'Content-Type': 'application/json', 'x-request-id': 'req-audit-fail' },
+        });
+
+        const response = await POST(request, undefined as never);
+
+        expect(response.status).toBe(200);
+        expect(loggerWarnMock).toHaveBeenCalledWith(
+            'Failed to write admin audit log for dossier email',
+            expect.objectContaining({
+                route: '/api/medical-travel/dossier/email',
+                requestId: 'req-audit-fail',
+                errorName: 'Error',
+                errorCode: 'DB_DOWN',
+            })
+        );
+
+        const context = loggerWarnMock.mock.calls[0]?.[1] as Record<string, unknown>;
+        expect(context).not.toHaveProperty('error');
+        expect(context).not.toHaveProperty('smtpPass');
     });
 });
 
