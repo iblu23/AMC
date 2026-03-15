@@ -37,6 +37,7 @@ import {
     reorderStepsSchema,
 } from '@/server/validators/procedures';
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
+import { apiCache, buildCacheKey, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache/memory';
 import { formatCurrencyValue, normalizeDisplayCurrency } from '@/lib/currency';
 import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
 import {
@@ -488,8 +489,21 @@ export async function listProcedures(request: NextRequest) {
                 : url.searchParams.get('active_only') === 'false'
                   ? false
                   : undefined;
+
+        const cacheKey = buildCacheKey(CACHE_PREFIX.PROCEDURES, {
+            lang,
+            active_only: activeOnly === undefined ? undefined : String(activeOnly),
+        });
+
+        const cached = apiCache.get<{ success: true; data: unknown }>(cacheKey);
+        if (cached) {
+            return NextResponse.json(cached);
+        }
+
         const result = await listProceduresInService(lang, activeOnly);
-        return NextResponse.json({ success: true, data: result });
+        const body = { success: true as const, data: result };
+        apiCache.set(cacheKey, body, CACHE_TTL.PROCEDURES_LIST);
+        return NextResponse.json(body);
     } catch (error) {
         return handleError(error, 'Failed to fetch procedures');
     }

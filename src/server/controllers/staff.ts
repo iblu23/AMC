@@ -27,6 +27,8 @@ import {
     staffPayloadSchema,
     updateConsultationStatusSchema,
 } from '@/server/validators/staff';
+import { invalidateStaffContent } from '@/lib/cache/invalidation';
+import { apiCache, buildCacheKey, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache/memory';
 
 function handleStaffError(error: unknown, fallbackMessage: string): NextResponse {
     if (error instanceof ZodError) {
@@ -80,12 +82,24 @@ export async function listStaff(request: Request) {
             lang: url.searchParams.get('lang') ?? undefined,
         });
 
+        const cacheKey = buildCacheKey(CACHE_PREFIX.STAFF, {
+            active_only: parsed.active_only,
+            lang: parsed.lang,
+        });
+
+        const cached = apiCache.get<{ success: true; data: unknown }>(cacheKey);
+        if (cached) {
+            return NextResponse.json(cached);
+        }
+
         const result = await listStaffInService({
             activeOnly: parsed.active_only !== 'false',
             lang: parsed.lang,
         });
 
-        return NextResponse.json({ success: true, data: result });
+        const body = { success: true as const, data: result };
+        apiCache.set(cacheKey, body, CACHE_TTL.STAFF_LIST);
+        return NextResponse.json(body);
     } catch (error) {
         return handleStaffError(error, 'Failed to fetch staff');
     }
@@ -132,12 +146,14 @@ export async function createStaff(request: Request) {
             });
 
             const result = await createStaffInService(payload);
+            invalidateStaffContent();
             return NextResponse.json({ success: true, data: result }, { status: 201 });
         }
 
         const body = await request.json();
         const payload = staffPayloadSchema.parse(body);
         const result = await createStaffInService(payload);
+        invalidateStaffContent();
         return NextResponse.json({ success: true, data: result }, { status: 201 });
     } catch (error) {
         return handleStaffError(error, 'Failed to create staff member');
@@ -206,12 +222,14 @@ export async function updateStaff(request: Request, staffId: number) {
             });
 
             const result = await updateStaffInService(staffId, payload);
+            invalidateStaffContent();
             return NextResponse.json({ success: true, data: result });
         }
 
         const body = await request.json();
         const payload = staffPayloadSchema.partial().parse(body);
         const result = await updateStaffInService(staffId, payload);
+        invalidateStaffContent();
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleStaffError(error, 'Failed to update staff member');
@@ -221,6 +239,7 @@ export async function updateStaff(request: Request, staffId: number) {
 export async function removeStaff(staffId: number) {
     try {
         await deleteStaffInService(staffId);
+        invalidateStaffContent();
         return NextResponse.json({
             success: true,
             data: { message: 'Staff member deleted successfully' },
@@ -235,6 +254,7 @@ export async function reorderStaff(request: Request) {
         const body = await request.json();
         const payload = reorderStaffSchema.parse(body);
         await reorderStaffInService(payload.order);
+        invalidateStaffContent();
         return NextResponse.json({
             success: true,
             data: { message: 'Staff order updated successfully' },

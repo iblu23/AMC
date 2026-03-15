@@ -1,4 +1,5 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
+import { apiCache, CACHE_PREFIX } from './memory';
 
 const LOCALES = ['pl', 'en', 'de'] as const;
 
@@ -20,6 +21,8 @@ function appendSlugPath(path: string, slug: string | undefined): string[] {
 }
 
 export function invalidateNewsContent(slug?: string): void {
+    apiCache.invalidateByPrefix(CACHE_PREFIX.NEWS);
+
     const canonicalPaths = appendSlugPath('/news', slug);
     const localizedLegacyPaths = appendSlugPath('/aktualnosci', slug);
 
@@ -36,6 +39,8 @@ export function invalidateNewsContent(slug?: string): void {
 }
 
 export function invalidateProceduresContent(slug?: string): void {
+    apiCache.invalidateByPrefix(CACHE_PREFIX.PROCEDURES);
+
     const canonicalPaths = appendSlugPath('/procedures', slug);
     const localizedLegacyPaths = appendSlugPath('/zabiegi', slug);
 
@@ -49,4 +54,12 @@ export function invalidateProceduresContent(slug?: string): void {
     revalidatePath('/api/sitemap/index');
     revalidatePath('/api/sitemap/procedures');
     revalidateTag('procedures');
+}
+
+export function invalidateStaffContent(): void {
+    apiCache.invalidateByPrefix(CACHE_PREFIX.STAFF);
+
+    revalidatePath('/zespol');
+    revalidateLocalizedPaths(['/zespol']);
+    revalidateTag('staff');
 }

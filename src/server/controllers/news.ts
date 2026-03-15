@@ -11,6 +11,7 @@ import {
 } from '@/server/services/newsService';
 import { newsCreateSchema, newsListQuerySchema, newsUpdateSchema } from '@/server/validators/news';
 import { invalidateNewsContent } from '@/lib/cache/invalidation';
+import { apiCache, buildCacheKey, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache/memory';
 
 function readSlug(value: unknown): string | undefined {
     if (typeof value === 'object' && value !== null && 'slug' in value) {
@@ -150,6 +151,24 @@ export async function listNews(request: NextRequest) {
             lang: url.searchParams.get('lang') ?? undefined,
         });
 
+        const cacheKey = buildCacheKey(CACHE_PREFIX.NEWS, {
+            page: String(query.page),
+            limit: String(query.limit),
+            published_only: query.published_only,
+            lang: query.lang,
+        });
+
+        const cached = apiCache.get<{
+            success: true;
+            data: unknown;
+            pagination: { total: number; page: number; limit: number; pages: number };
+        }>(cacheKey);
+        if (cached) {
+            return NextResponse.json(cached, {
+                headers: { 'x-pagination-total': String(cached.pagination.total) },
+            });
+        }
+
         const result = await listNewsInService({
             page: query.page,
             limit: query.limit,
@@ -157,14 +176,16 @@ export async function listNews(request: NextRequest) {
             lang: query.lang,
         });
 
-        return NextResponse.json(
-            {
-                success: true,
-                data: result.rows,
-                pagination: result.pagination,
-            },
-            { headers: { 'x-pagination-total': String(result.pagination.total) } }
-        );
+        const body = {
+            success: true as const,
+            data: result.rows,
+            pagination: result.pagination,
+        };
+        apiCache.set(cacheKey, body, CACHE_TTL.NEWS_LIST);
+
+        return NextResponse.json(body, {
+            headers: { 'x-pagination-total': String(result.pagination.total) },
+        });
     } catch (error) {
         return handleError(error, 'Failed to fetch news');
     }
