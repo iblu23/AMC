@@ -139,7 +139,11 @@ const EMAIL_VERIFICATION_TTL_SECONDS = Number.parseInt(
 );
 const SUPERADMIN_EMAIL = 'admin@artmedicalcenter.com';
 const SUPERADMIN_NAME = 'AMC Superadmin';
-const SUPERADMIN_BOOTSTRAP_PASSWORD = process.env.SUPERADMIN_PASSWORD?.trim() || 'GG3#48!8kj2vv@';
+const SUPERADMIN_BOOTSTRAP_PASSWORD = process.env.SUPERADMIN_PASSWORD?.trim();
+
+if (IS_PRODUCTION && !SUPERADMIN_BOOTSTRAP_PASSWORD) {
+    throw new Error('SUPERADMIN_PASSWORD environment variable is required in production');
+}
 
 let superadminBootstrapPromise: Promise<void> | null = null;
 
@@ -302,6 +306,14 @@ function isEmailVerifiedUser(user: {
 }
 
 async function ensureSuperadminBootstrapInService(): Promise<void> {
+    if (!SUPERADMIN_BOOTSTRAP_PASSWORD) {
+        throw new AuthDomainError(
+            'Server configuration error: SUPERADMIN_PASSWORD not set',
+            500,
+            'SUPERADMIN_PASSWORD_MISSING'
+        );
+    }
+
     if (!superadminBootstrapPromise) {
         superadminBootstrapPromise = (async () => {
             const passwordHash = await hashAdminPassword(SUPERADMIN_BOOTSTRAP_PASSWORD);
