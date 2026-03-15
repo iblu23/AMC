@@ -3,16 +3,16 @@ import {
     deletePatient,
     findPatientBookingById,
     findPatientBookingWithRelations,
-    findPatientByEmail,
-    findPatientByEmailExcludingId,
     findPatientById,
     findPatientCommunicationById,
     insertPatient,
     insertPatientBooking,
     insertPatientCommunication,
+    listPatientEmailRecords,
     listPatientBookings,
     listPatientCommunications,
     listPatients,
+    listPatientsForFiltering,
     updatePatient,
     updatePatientBooking,
 } from '@/server/repositories/patient.repository';
@@ -56,6 +56,40 @@ function encryptMaybe(value: string | null | undefined): string | null {
     return encryptSensitiveValue(value);
 }
 
+function normalizeEmailForComparison(value: string | null | undefined): string | null {
+    if (!value) {
+        return null;
+    }
+
+    return value.trim().toLowerCase();
+}
+
+async function hasExistingPatientEmail(
+    email: string,
+    excludedPatientId?: string
+): Promise<boolean> {
+    const normalizedTarget = normalizeEmailForComparison(email);
+    if (!normalizedTarget) {
+        return false;
+    }
+
+    const existingEmails = await listPatientEmailRecords();
+    return existingEmails.some((patient) => {
+        if (excludedPatientId && String(patient.id) === excludedPatientId) {
+            return false;
+        }
+
+        const normalizedCurrent = normalizeEmailForComparison(decryptMaybe(patient.email));
+        return normalizedCurrent === normalizedTarget;
+    });
+}
+
+function includesInsensitive(source: unknown, search: string): boolean {
+    return String(source ?? '')
+        .toLowerCase()
+        .includes(search);
+}
+
 function parseMedicalHistoryFromDb<T extends Record<string, unknown>>(patient: T): T {
     const encryptedMedicalHistory = patient.medical_history;
     if (typeof encryptedMedicalHistory === 'string') {
@@ -75,6 +109,10 @@ function parseMedicalHistoryFromDb<T extends Record<string, unknown>>(patient: T
                     (patient.date_of_birth as string | null | undefined) ?? null
                 ),
                 pesel: decryptMaybe((patient.pesel as string | null | undefined) ?? null),
+                email: decryptMaybe((patient.email as string | null | undefined) ?? null),
+                phone: decryptMaybe((patient.phone as string | null | undefined) ?? null),
+                address: decryptMaybe((patient.address as string | null | undefined) ?? null),
+                notes: decryptMaybe((patient.notes as string | null | undefined) ?? null),
             } as T;
         } catch {
             return {
@@ -84,6 +122,10 @@ function parseMedicalHistoryFromDb<T extends Record<string, unknown>>(patient: T
                     (patient.date_of_birth as string | null | undefined) ?? null
                 ),
                 pesel: decryptMaybe((patient.pesel as string | null | undefined) ?? null),
+                email: decryptMaybe((patient.email as string | null | undefined) ?? null),
+                phone: decryptMaybe((patient.phone as string | null | undefined) ?? null),
+                address: decryptMaybe((patient.address as string | null | undefined) ?? null),
+                notes: decryptMaybe((patient.notes as string | null | undefined) ?? null),
             } as T;
         }
     }
@@ -92,6 +134,10 @@ function parseMedicalHistoryFromDb<T extends Record<string, unknown>>(patient: T
         ...patient,
         date_of_birth: decryptMaybe((patient.date_of_birth as string | null | undefined) ?? null),
         pesel: decryptMaybe((patient.pesel as string | null | undefined) ?? null),
+        email: decryptMaybe((patient.email as string | null | undefined) ?? null),
+        phone: decryptMaybe((patient.phone as string | null | undefined) ?? null),
+        address: decryptMaybe((patient.address as string | null | undefined) ?? null),
+        notes: decryptMaybe((patient.notes as string | null | undefined) ?? null),
     } as T;
 }
 
@@ -107,22 +153,41 @@ export async function listPatientsInService(input: {
 }) {
     const conditions: string[] = ['is_deleted = 0'];
     const params: unknown[] = [];
-    let paramIdx = 1;
 
     if (input.activeOnly) {
         conditions.push('is_active = 1');
     }
 
-    if (input.search) {
-        conditions.push(
-            `(first_name ILIKE $${paramIdx} OR last_name ILIKE $${paramIdx} OR email ILIKE $${paramIdx} OR phone ILIKE $${paramIdx})`
-        );
-        params.push(`%${input.search}%`);
-        paramIdx += 1;
-    }
-
     const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const offset = (input.page - 1) * input.limit;
+
+    if (input.search) {
+        const allPatients = await listPatientsForFiltering(whereClause, params);
+        const normalizedSearch = input.search.toLowerCase();
+        const parsedPatients = allPatients.map((patient) =>
+            parsePatientFromDb(patient as Record<string, unknown>)
+        );
+        const filteredPatients = parsedPatients.filter((patient) => {
+            return (
+                includesInsensitive(patient.first_name, normalizedSearch) ||
+                includesInsensitive(patient.last_name, normalizedSearch) ||
+                includesInsensitive(patient.email, normalizedSearch) ||
+                includesInsensitive(patient.phone, normalizedSearch)
+            );
+        });
+
+        const paginatedPatients = filteredPatients.slice(offset, offset + input.limit);
+
+        return {
+            patients: paginatedPatients,
+            pagination: {
+                page: input.page,
+                limit: input.limit,
+                total: filteredPatients.length,
+                totalPages: Math.ceil(filteredPatients.length / input.limit),
+            },
+        };
+    }
 
     const [patients, total] = await Promise.all([
         listPatients(whereClause, params, input.limit, offset),
@@ -152,7 +217,7 @@ export async function createPatientInService(input: {
     notes?: string | null;
 }) {
     if (input.email) {
-        const existing = await findPatientByEmail(input.email);
+        const existing = await hasExistingPatientEmail(input.email);
         if (existing) {
             throw new PatientDomainError('A patient with this email already exists', 400);
         }
@@ -161,13 +226,13 @@ export async function createPatientInService(input: {
     const created = await insertPatient({
         first_name: input.first_name,
         last_name: input.last_name,
-        email: input.email ?? null,
-        phone: input.phone ?? null,
+        email: encryptMaybe(input.email ?? null),
+        phone: encryptMaybe(input.phone ?? null),
         date_of_birth: encryptMaybe(input.date_of_birth ?? null),
         pesel: encryptMaybe(input.pesel ?? null),
-        address: input.address ?? null,
+        address: encryptMaybe(input.address ?? null),
         medical_history: encryptMaybe(normalizeMedicalHistory(input.medical_history)),
-        notes: input.notes ?? null,
+        notes: encryptMaybe(input.notes ?? null),
     });
 
     if (!created) {
@@ -206,7 +271,7 @@ export async function updatePatientInService(
     }
 
     if (input.email && input.email !== existing.email) {
-        const collision = await findPatientByEmailExcludingId(input.email, patientId);
+        const collision = await hasExistingPatientEmail(input.email, patientId);
         if (collision) {
             throw new PatientDomainError('A patient with this email already exists', 400);
         }
@@ -231,12 +296,12 @@ export async function updatePatientInService(
         last_name: input.last_name ?? String(existingPatient.last_name ?? ''),
         email:
             input.email !== undefined
-                ? input.email
-                : ((existingPatient.email as string | null | undefined) ?? null),
+                ? encryptMaybe(input.email)
+                : encryptMaybe((existingPatient.email as string | null | undefined) ?? null),
         phone:
             input.phone !== undefined
-                ? input.phone
-                : ((existingPatient.phone as string | null | undefined) ?? null),
+                ? encryptMaybe(input.phone)
+                : encryptMaybe((existingPatient.phone as string | null | undefined) ?? null),
         date_of_birth:
             input.date_of_birth !== undefined
                 ? encryptMaybe(input.date_of_birth)
@@ -249,13 +314,13 @@ export async function updatePatientInService(
                 : encryptMaybe((existingPatient.pesel as string | null | undefined) ?? null),
         address:
             input.address !== undefined
-                ? input.address
-                : ((existingPatient.address as string | null | undefined) ?? null),
+                ? encryptMaybe(input.address)
+                : encryptMaybe((existingPatient.address as string | null | undefined) ?? null),
         medical_history: encryptMaybe(nextMedicalHistory),
         notes:
             input.notes !== undefined
-                ? input.notes
-                : ((existingPatient.notes as string | null | undefined) ?? null),
+                ? encryptMaybe(input.notes)
+                : encryptMaybe((existingPatient.notes as string | null | undefined) ?? null),
         is_active:
             input.is_active !== undefined
                 ? input.is_active

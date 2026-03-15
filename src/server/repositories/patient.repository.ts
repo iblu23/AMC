@@ -25,6 +25,24 @@ export async function countPatients(whereClause: string, params: unknown[]) {
     return Number.parseInt(rows[0]?.total ?? '0', 10);
 }
 
+export async function listPatientsForFiltering(whereClause: string, params: unknown[]) {
+    const { rows } = await query(
+        `SELECT * FROM patients ${whereClause}
+         ORDER BY last_name, first_name`,
+        params
+    );
+    return rows;
+}
+
+export async function listPatientEmailRecords() {
+    const { rows } = await query<{ id: number; email: string | null }>(
+        `SELECT id, email
+         FROM patients
+         WHERE is_deleted = 0`
+    );
+    return rows;
+}
+
 export async function findPatientById(patientId: string | number) {
     const { rows } = await query('SELECT * FROM patients WHERE id = $1 AND is_deleted = 0', [
         patientId,

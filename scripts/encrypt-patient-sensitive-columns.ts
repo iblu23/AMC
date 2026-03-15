@@ -3,9 +3,13 @@ import { decryptSensitiveValue, encryptSensitiveValue } from '../src/server/secu
 
 type PatientRow = {
     id: number;
+    email: string | null;
+    phone: string | null;
     pesel: string | null;
     date_of_birth: string | null;
+    address: string | null;
     medical_history: string | null;
+    notes: string | null;
 };
 
 type ColumnExistsRow = {
@@ -50,7 +54,7 @@ async function main() {
     const activeFilter = hasIsDeletedColumn ? 'WHERE is_deleted = 0' : '';
 
     const { rows } = await query<PatientRow>(
-        `SELECT id, pesel, date_of_birth, medical_history
+        `SELECT id, email, phone, pesel, date_of_birth, address, medical_history, notes
          FROM patients
          ${activeFilter}`
     );
@@ -60,12 +64,20 @@ async function main() {
     for (const row of rows) {
         const nextPesel = encryptIfNeeded(row.pesel);
         const nextDateOfBirth = encryptIfNeeded(row.date_of_birth);
+        const nextEmail = encryptIfNeeded(row.email);
+        const nextPhone = encryptIfNeeded(row.phone);
+        const nextAddress = encryptIfNeeded(row.address);
         const nextMedicalHistory = encryptIfNeeded(row.medical_history);
+        const nextNotes = encryptIfNeeded(row.notes);
 
         const changed =
+            nextEmail !== row.email ||
+            nextPhone !== row.phone ||
             nextPesel !== row.pesel ||
             nextDateOfBirth !== row.date_of_birth ||
-            nextMedicalHistory !== row.medical_history;
+            nextAddress !== row.address ||
+            nextMedicalHistory !== row.medical_history ||
+            nextNotes !== row.notes;
 
         if (!changed) {
             continue;
@@ -76,12 +88,25 @@ async function main() {
         if (!dryRun) {
             await query(
                 `UPDATE patients
-                 SET pesel = $1,
-                     date_of_birth = $2,
-                     medical_history = $3,
+                 SET email = $1,
+                     phone = $2,
+                     pesel = $3,
+                     date_of_birth = $4,
+                     address = $5,
+                     medical_history = $6,
+                     notes = $7,
                      updated_at = CURRENT_TIMESTAMP
-                 WHERE id = $4`,
-                [nextPesel, nextDateOfBirth, nextMedicalHistory, row.id]
+                 WHERE id = $8`,
+                [
+                    nextEmail,
+                    nextPhone,
+                    nextPesel,
+                    nextDateOfBirth,
+                    nextAddress,
+                    nextMedicalHistory,
+                    nextNotes,
+                    row.id,
+                ]
             );
         }
     }

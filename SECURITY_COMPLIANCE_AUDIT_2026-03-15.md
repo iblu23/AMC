@@ -68,7 +68,7 @@ This audit examined the AMC luxury medical aesthetics platform — a Next.js 15 
 
 ### Top 5 Urgencies
 
-1. **Patient PESEL and medical records stored in plaintext** — deploy column-level encryption immediately
+1. **Patient PHI encryption rollout remains broader than `patients` table** — keep expanding encryption to other health-data stores and enforce key governance
 2. **WAF production mode must remain enforce** — verify deployment env keeps `WAF_MODE=enforce`
 3. **Patient data retention controls require ongoing validation** — keep soft-delete + retention policy enforced in production
 4. **No DPO appointed** — mandatory under GDPR Art. 37 for health data processing
@@ -121,18 +121,18 @@ This audit examined the AMC luxury medical aesthetics platform — a Next.js 15 
 
 ### 3.1 GDPR (Regulation 2016/679)
 
-| Area                                |  Controls Required  |                  Controls Implemented                  | Gap  |
-| ----------------------------------- | :-----------------: | :----------------------------------------------------: | :--: |
-| Lawful basis documentation          |   15+ activities    |                       0 recorded                       | 100% |
-| Data subject rights automation      |      7 rights       |            1 partially (consent withdrawal)            | 85%  |
-| Records of Processing (ROPA)        |  Complete register  |                Table exists, 0 entries                 | 100% |
-| DPIA for high-risk processing       |     1 mandatory     |                      0 completed                       | 100% |
-| DPO appointment                     |      Mandatory      |                     Not appointed                      | 100% |
-| Breach notification procedure       |      Required       |                    Not implemented                     | 100% |
-| Encryption of special category data |      Required       |              Not applied to patient data               | 100% |
-| Cross-border transfer safeguards    | Required for non-EU |                    Not implemented                     | 100% |
-| Consent management                  |      Required       | Cookie consent implemented; processing consent missing | 50%  |
-| Data Processing Agreements          |    6+ processors    |                       0 executed                       | 100% |
+| Area                                |  Controls Required  |                             Controls Implemented                             | Gap  |
+| ----------------------------------- | :-----------------: | :--------------------------------------------------------------------------: | :--: |
+| Lawful basis documentation          |   15+ activities    |                                  0 recorded                                  | 100% |
+| Data subject rights automation      |      7 rights       |                       1 partially (consent withdrawal)                       | 85%  |
+| Records of Processing (ROPA)        |  Complete register  |                           Table exists, 0 entries                            | 100% |
+| DPIA for high-risk processing       |     1 mandatory     |                                 0 completed                                  | 100% |
+| DPO appointment                     |      Mandatory      |                                Not appointed                                 | 100% |
+| Breach notification procedure       |      Required       |                               Not implemented                                | 100% |
+| Encryption of special category data |      Required       | Applied to core `patients` PII/PHI columns; broader PHI stores still pending | 55%  |
+| Cross-border transfer safeguards    | Required for non-EU |                               Not implemented                                | 100% |
+| Consent management                  |      Required       |            Cookie consent implemented; processing consent missing            | 50%  |
+| Data Processing Agreements          |    6+ processors    |                                  0 executed                                  | 100% |
 
 ### 3.2 HIPAA (Applicable to US Patient Interactions)
 
@@ -153,14 +153,14 @@ This audit examined the AMC luxury medical aesthetics platform — a Next.js 15 
 
 ### 3.4 ISO 27799:2016 (Health Informatics)
 
-| Area                                 | Requirement                  |                   Status                    |
-| ------------------------------------ | ---------------------------- | :-----------------------------------------: |
-| Health data classification           | Formal classification scheme |                     ❌                      |
-| Access control for health records    | Role-based + need-to-know    | ⚠️ RBAC exists, no need-to-know enforcement |
-| Audit trail for health record access | Complete access logging      |                     ❌                      |
-| Encryption of health data at rest    | AES-256 or equivalent        |       ❌ Not applied to patient data        |
-| Secure disposal of health data       | Documented procedures        |                     ❌                      |
-| Incident management for health data  | Specific procedures          |                     ❌                      |
+| Area                                 | Requirement                  |                          Status                           |
+| ------------------------------------ | ---------------------------- | :-------------------------------------------------------: |
+| Health data classification           | Formal classification scheme |                            ❌                             |
+| Access control for health records    | Role-based + need-to-know    |        ⚠️ RBAC exists, no need-to-know enforcement        |
+| Audit trail for health record access | Complete access logging      |                            ❌                             |
+| Encryption of health data at rest    | AES-256 or equivalent        | ⚠️ Implemented for `patients`; broader PHI tables pending |
+| Secure disposal of health data       | Documented procedures        |                            ❌                             |
+| Incident management for health data  | Specific procedures          |                            ❌                             |
 
 ---
 
@@ -329,14 +329,14 @@ Password policy requires 12+ chars, uppercase, lowercase, digit — but no speci
 
 ---
 
-### H7: Patient PHI Encryption Incomplete — Partial Column-Level Coverage
+### H7: Patient PHI Encryption Incomplete — Broader PHI Scope Pending
 
 **Severity:** HIGH
 **CVSS:** 8.1
 **Affected:** `src/db/schema.ts` (patients table)
 **Regulatory Impact:** GDPR Art. 9 + Art. 32, HIPAA §164.312(a), Polish PESEL protection law
 
-The `patients` table contains PHI/PII fields with mixed protection status. Application-layer AES-256-GCM encryption is now implemented for selected high-risk columns (`pesel`, `medical_history`, `date_of_birth`), but other sensitive columns remain plaintext.
+The `patients` table encryption scope is now expanded and complete for its primary sensitive columns. Remaining risk is concentrated in other PHI-bearing domains outside this table.
 
 **Affected Columns:**
 
@@ -345,21 +345,22 @@ The `patients` table contains PHI/PII fields with mixed protection status. Appli
 | `pesel`           | Polish national ID (special protection) | Encrypted (app-layer; backfill script added) |
 | `medical_history` | Health data (GDPR Art. 9)               | Encrypted (app-layer; backfill script added) |
 | `date_of_birth`   | PII                                     | Encrypted (app-layer; backfill script added) |
-| `email`           | PII                                     | Plaintext                                    |
-| `phone`           | PII                                     | Plaintext                                    |
-| `address`         | PII                                     | Plaintext                                    |
-| `notes`           | Potentially health data                 | Plaintext                                    |
+| `email`           | PII                                     | Encrypted (app-layer; backfill script added) |
+| `phone`           | PII                                     | Encrypted (app-layer; backfill script added) |
+| `address`         | PII                                     | Encrypted (app-layer; backfill script added) |
+| `notes`           | Potentially health data                 | Encrypted (app-layer; backfill script added) |
 
 **Implementation update (2026-03-15):**
 
-- Patient service now encrypts/decrypts `pesel`, `medical_history`, and `date_of_birth` via `encryptSensitiveValue()` / `decryptSensitiveValue()`.
+- Patient service now encrypts/decrypts `pesel`, `medical_history`, `date_of_birth`, `email`, `phone`, `address`, and `notes` via `encryptSensitiveValue()` / `decryptSensitiveValue()`.
+- Patient service preserves duplicate-email protection and patient search behavior while using encrypted-at-rest values.
 - Soft compatibility logic supports legacy plaintext reads while migration is rolled out.
 - Backfill script added: `scripts/encrypt-patient-sensitive-columns.ts`.
 - Backfill execution evidence (local configured DB): `[DRY RUN] patients scanned=0, updated=0` and `[APPLY] patients scanned=0, updated=0`.
+- Post-expansion apply verification (local configured DB): `[APPLY] patients scanned=0, updated=0`.
 
 **Recommendation:**
 
-- Extend AES-256-GCM encryption to remaining PII/PHI columns (`email`, `phone`, `address`, `notes`)
 - Create hashed indexes for lookup fields (email, PESEL) using deterministic encryption
 - Implement key rotation strategy
 
@@ -446,7 +447,7 @@ WAF block responses include `reason: wafDecision.reason` revealing internal rule
 | Data minimization (5(1)(c))           |   ❌ GAP   | `siteVisitEvents` collects `hardwareConcurrency`, `deviceMemoryGb`, `colorDepth`, `pixelRatioX100` — excessive; `contactMessages` stores IP + UA beyond necessity |
 | Accuracy (5(1)(d))                    | ⚠️ PARTIAL | No patient self-service portal for data correction                                                                                                                |
 | Storage limitation (5(1)(e))          |   ❌ GAP   | No retention periods defined; no automated purge; no `retainUntil` columns                                                                                        |
-| Integrity & confidentiality (5(1)(f)) | ⚠️ PARTIAL | `patients.pesel`, `patients.medical_history`, and `patients.date_of_birth` now encrypted in app-layer; remaining sensitive patient fields still plaintext         |
+| Integrity & confidentiality (5(1)(f)) | ⚠️ PARTIAL | `patients` PII/PHI columns are encrypted in app-layer; broader PHI repositories still require encryption and governance controls                                  |
 | Accountability (5(2))                 | ⚠️ PARTIAL | GDPR tables exist but unpopulated; no accountability framework documented                                                                                         |
 
 **Penalty exposure:** Art. 83(5)(a) — fines up to **€20M or 4% annual turnover**.
@@ -463,8 +464,9 @@ The `gdprLawfulBasisEnum` correctly defines all six bases. **Gaps:**
 
 **CRITICAL:** The platform processes health data without adequate safeguards:
 
-- `patients.medicalHistory` — encrypted in application layer (backfill rollout pending)
-- `patients.pesel` — encrypted in application layer (backfill rollout pending)
+- `patients.medicalHistory` — encrypted in application layer (backfill script in place)
+- `patients.pesel` — encrypted in application layer (backfill script in place)
+- `patients.email` / `patients.phone` / `patients.address` / `patients.notes` — encrypted in application layer (backfill script in place)
 - `patientCommunications.content` — may contain clinical info, plaintext
 - `travelerManifests.medicalNotes` — plaintext
 - `chatbotConversations.userMessage` — users may disclose health conditions
@@ -513,15 +515,15 @@ The `gdpr_processing_activities` table is correctly designed with all required f
 
 ### 8.8 Art. 32 — Security of Processing
 
-| Measure                          |                     Status                     |
-| -------------------------------- | :--------------------------------------------: |
-| Encryption in transit            |            ✅ HTTPS/TLS via Vercel             |
-| Encryption at rest (application) |         ❌ Not applied to patient data         |
-| Encryption at rest (database)    |         ❓ Neon default — unconfirmed          |
-| Pseudonymization                 |               ❌ Not implemented               |
-| Access controls                  |        ✅ JWT + RBAC + TOTP + WebAuthn         |
-| Resilience                       |            ⚠️ No documented DR plan            |
-| Regular testing                  | ⚠️ Audit on 2026-03-05; no pen-testing program |
+| Measure                          |                       Status                        |
+| -------------------------------- | :-------------------------------------------------: |
+| Encryption in transit            |               ✅ HTTPS/TLS via Vercel               |
+| Encryption at rest (application) | ⚠️ Applied for `patients`; other PHI stores pending |
+| Encryption at rest (database)    |            ❓ Neon default — unconfirmed            |
+| Pseudonymization                 |                 ❌ Not implemented                  |
+| Access controls                  |           ✅ JWT + RBAC + TOTP + WebAuthn           |
+| Resilience                       |              ⚠️ No documented DR plan               |
+| Regular testing                  |   ⚠️ Audit on 2026-03-05; no pen-testing program    |
 
 ### 8.9 Art. 33-34 — Data Breach Notification
 
@@ -569,20 +571,20 @@ HIPAA applies if the clinic provides services to US patients, accepts US insuran
 
 ### 9.2 Security Rule (45 CFR §164.302-318)
 
-| Safeguard          | Standard                                    |                  Status                   |
-| ------------------ | ------------------------------------------- | :---------------------------------------: |
-| **Administrative** | Risk analysis §164.308(a)(1)                |             ❌ Not documented             |
-|                    | Workforce training §164.308(a)(5)           |             ❌ Not documented             |
-|                    | Contingency plan §164.308(a)(7)             |             ❌ Not documented             |
-|                    | BAAs §164.308(b)(1)                         |              ❌ Not executed              |
-|                    | Security incident procedures §164.308(a)(6) |             ❌ Not documented             |
-| **Physical**       | Facility access controls                    |        ⚠️ Cloud-provider dependent        |
-|                    | Device/media controls                       |             ❌ Not documented             |
-| **Technical**      | Access control §164.312(a)                  |            ✅ JWT + RBAC + MFA            |
-|                    | Audit controls §164.312(b)                  | ⚠️ Auth audit exists; no PHI access audit |
-|                    | Integrity controls §164.312(c)              |   ❌ No database integrity verification   |
-|                    | Transmission security §164.312(e)           |               ✅ TLS/HTTPS                |
-|                    | Encryption at rest                          |          ❌ **PHI in plaintext**          |
+| Safeguard          | Standard                                    |                            Status                             |
+| ------------------ | ------------------------------------------- | :-----------------------------------------------------------: |
+| **Administrative** | Risk analysis §164.308(a)(1)                |                       ❌ Not documented                       |
+|                    | Workforce training §164.308(a)(5)           |                       ❌ Not documented                       |
+|                    | Contingency plan §164.308(a)(7)             |                       ❌ Not documented                       |
+|                    | BAAs §164.308(b)(1)                         |                        ❌ Not executed                        |
+|                    | Security incident procedures §164.308(a)(6) |                       ❌ Not documented                       |
+| **Physical**       | Facility access controls                    |                  ⚠️ Cloud-provider dependent                  |
+|                    | Device/media controls                       |                       ❌ Not documented                       |
+| **Technical**      | Access control §164.312(a)                  |                      ✅ JWT + RBAC + MFA                      |
+|                    | Audit controls §164.312(b)                  |           ⚠️ Auth audit exists; no PHI access audit           |
+|                    | Integrity controls §164.312(c)              |             ❌ No database integrity verification             |
+|                    | Transmission security §164.312(e)           |                         ✅ TLS/HTTPS                          |
+|                    | Encryption at rest                          | ⚠️ `patients` encrypted; broader PHI domains remain plaintext |
 
 ### 9.3 Breach Notification Rule (45 CFR §164.400-414)
 
@@ -596,21 +598,21 @@ HIPAA applies if the clinic provides services to US patients, accepts US insuran
 
 #### A.5 — Organizational Controls
 
-| Control | Title                                      | Status | Gap                                           |
-| ------- | ------------------------------------------ | :----: | --------------------------------------------- |
-| A.5.1   | Information security policies              |   ❌   | No documented ISMS policy                     |
-| A.5.2   | Information security roles                 |   ⚠️   | RBAC exists; no formal security roles defined |
-| A.5.3   | Segregation of duties                      |   ⚠️   | Superadmin has full access; no segregation    |
-| A.5.7   | Threat intelligence                        |   ❌   | No threat intelligence feeds                  |
-| A.5.8   | Information security in project management |   ❌   | No security gate in SDLC                      |
-| A.5.10  | Acceptable use of information              |   ❌   | No acceptable use policy                      |
-| A.5.23  | Information security for cloud services    |   ❌   | No cloud security assessment documented       |
-| A.5.24  | Incident management planning               |   ❌   | No incident response plan                     |
-| A.5.28  | Collection of evidence                     |   ❌   | No forensic evidence collection procedure     |
-| A.5.29  | Information security during disruption     |   ❌   | No BCP/DR plan                                |
-| A.5.30  | ICT readiness for business continuity      |   ❌   | No ICT continuity plan                        |
-| A.5.31  | Legal requirements                         |   ⚠️   | GDPR tables exist; implementation incomplete  |
-| A.5.34  | Privacy and protection of PII              |   ❌   | PHI in plaintext                              |
+| Control | Title                                      | Status | Gap                                                                                      |
+| ------- | ------------------------------------------ | :----: | ---------------------------------------------------------------------------------------- |
+| A.5.1   | Information security policies              |   ❌   | No documented ISMS policy                                                                |
+| A.5.2   | Information security roles                 |   ⚠️   | RBAC exists; no formal security roles defined                                            |
+| A.5.3   | Segregation of duties                      |   ⚠️   | Superadmin has full access; no segregation                                               |
+| A.5.7   | Threat intelligence                        |   ❌   | No threat intelligence feeds                                                             |
+| A.5.8   | Information security in project management |   ❌   | No security gate in SDLC                                                                 |
+| A.5.10  | Acceptable use of information              |   ❌   | No acceptable use policy                                                                 |
+| A.5.23  | Information security for cloud services    |   ❌   | No cloud security assessment documented                                                  |
+| A.5.24  | Incident management planning               |   ❌   | No incident response plan                                                                |
+| A.5.28  | Collection of evidence                     |   ❌   | No forensic evidence collection procedure                                                |
+| A.5.29  | Information security during disruption     |   ❌   | No BCP/DR plan                                                                           |
+| A.5.30  | ICT readiness for business continuity      |   ❌   | No ICT continuity plan                                                                   |
+| A.5.31  | Legal requirements                         |   ⚠️   | GDPR tables exist; implementation incomplete                                             |
+| A.5.34  | Privacy and protection of PII              |   ⚠️   | `patients` table encryption implemented; organization-wide PHI coverage still incomplete |
 
 #### A.6 — People Controls
 
@@ -912,12 +914,12 @@ These implemented controls demonstrate mature security thinking and provide a st
 
 ### Audit: 2026-03-08
 
-| Prior Finding                     |   Status   | Notes                                                                         |
-| --------------------------------- | :--------: | ----------------------------------------------------------------------------- |
-| CSP `unsafe-eval`/`unsafe-inline` |  ❌ OPEN   | Still in all CSP definitions                                                  |
-| `ignoreBuildErrors: true`         |  ✅ FIXED  | Set to `false` in `next.config.ts`                                            |
-| Payment flow authentication       |  ✅ FIXED  | Auth guard added on create-intent POST                                        |
-| Patient data encryption at rest   | ⚠️ PARTIAL | Core PHI fields encrypted in app layer; remaining PII columns still plaintext |
+| Prior Finding                     |  Status  | Notes                                                                                                                                   |
+| --------------------------------- | :------: | --------------------------------------------------------------------------------------------------------------------------------------- |
+| CSP `unsafe-eval`/`unsafe-inline` | ❌ OPEN  | Still in all CSP definitions                                                                                                            |
+| `ignoreBuildErrors: true`         | ✅ FIXED | Set to `false` in `next.config.ts`                                                                                                      |
+| Payment flow authentication       | ✅ FIXED | Auth guard added on create-intent POST                                                                                                  |
+| Patient data encryption at rest   | ✅ FIXED | `patients` sensitive columns (`pesel`, `medical_history`, `date_of_birth`, `email`, `phone`, `address`, `notes`) encrypted in app layer |
 
 ---
 
@@ -957,17 +959,19 @@ These implemented controls demonstrate mature security thinking and provide a st
 
 ### Phase 3 — Important (Month 2)
 
-| #   | Action                                                           | Effort | Owner    | Regulatory Driver  |
-| --- | ---------------------------------------------------------------- | ------ | -------- | ------------------ |
-| 3.1 | Implement PHI access audit logging                               | 16 hrs | Backend  | HIPAA §164.312(b)  |
-| 3.2 | Add WAF body inspection for POST/PUT payloads                    | 12 hrs | Backend  | OWASP              |
-| 3.3 | Implement CSRF token (synchronizer pattern)                      | 8 hrs  | Backend  | OWASP              |
-| 3.4 | Implement automated DSR fulfillment (export, restricted erasure) | 40 hrs | Backend  | GDPR Art. 12-22    |
-| 3.5 | Remove JWT dev fallback secret from all code                     | 2 hrs  | Backend  | Security           |
-| 3.6 | Add breached-password check (HaveIBeenPwned)                     | 4 hrs  | Backend  | NIST 800-63B       |
-| 3.7 | Encrypt remaining PII columns (email, phone, address)            | 12 hrs | Backend  | GDPR Art. 32       |
-| 3.8 | Minimize `siteVisitEvents` data collection; gate behind consent  | 8 hrs  | Frontend | ePrivacy Art. 5(3) |
-| 3.9 | Implement data retention policies with automated purge           | 16 hrs | Backend  | GDPR Art. 5(1)(e)  |
+| #   | Action                                                           | Effort | Owner   | Regulatory Driver |
+| --- | ---------------------------------------------------------------- | ------ | ------- | ----------------- |
+| 3.1 | Implement PHI access audit logging                               | 16 hrs | Backend | HIPAA §164.312(b) |
+| 3.2 | Add WAF body inspection for POST/PUT payloads                    | 12 hrs | Backend | OWASP             |
+| 3.3 | Implement CSRF token (synchronizer pattern)                      | 8 hrs  | Backend | OWASP             |
+| 3.4 | Implement automated DSR fulfillment (export, restricted erasure) | 40 hrs | Backend | GDPR Art. 12-22   |
+| 3.5 | Remove JWT dev fallback secret from all code                     | 2 hrs  | Backend | Security          |
+| 3.6 | Add breached-password check (HaveIBeenPwned)                     | 4 hrs  | Backend | NIST 800-63B      |
+| 3.7 | Encrypt remaining PII columns (email, phone, address)            | 12 hrs | Backend | GDPR Art. 32      |
+
+**Implementation update (2026-03-15):** Phase 3.7 scope has been implemented in patient service and backfill tooling (`scripts/encrypt-patient-sensitive-columns.ts`).
+| 3.8 | Minimize `siteVisitEvents` data collection; gate behind consent | 8 hrs | Frontend | ePrivacy Art. 5(3) |
+| 3.9 | Implement data retention policies with automated purge | 16 hrs | Backend | GDPR Art. 5(1)(e) |
 
 ### Phase 4 — Improvement (Month 3-6)
 
