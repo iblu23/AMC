@@ -151,8 +151,48 @@ This document synthesizes recent changes (as of March 2026), updated agent rules
 
 #### Security Headers
 
-- [ ] Strengthen security headers in `middleware.ts`
-- [ ] Add CORS policy to API routes
+- [x] Strengthen security headers in `middleware.ts` ✅ 2026-03-15
+- [x] Add CORS policy to API routes ✅ 2026-03-15
+
+**Implemented hardening (2026-03-15):**
+
+- Added centralized security response headers in `src/middleware.ts` for app and API traffic:
+- `Content-Security-Policy` with strict `default-src 'self'` and explicit `script-src`/`script-src-elem` allowlists
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: DENY`
+- `X-XSS-Protection: 1; mode=block`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Permissions-Policy` restrictions (`camera`, `microphone`, `geolocation`, and other high-risk browser capabilities disabled by default; `payment` limited to same-origin)
+
+**CORS policy configuration (all `src/app/api/**` routes):**
+
+- Added middleware-level CORS enforcement in `src/middleware.ts` for every `/api/*` endpoint.
+- Preflight handling implemented for `OPTIONS` requests with `Origin` + `Access-Control-Request-Method`:
+- Allowed methods: `GET, POST, PUT, DELETE, OPTIONS`
+- Allowed headers: `Content-Type, Authorization, X-Requested-With, x-request-id, Accept, Origin`
+- Credentials support enabled: `Access-Control-Allow-Credentials: true`
+- `Access-Control-Max-Age: 86400` for successful preflight caching
+- Dynamic origin allowlist support with strict origin reflection only when origin is trusted.
+
+**Permitted origins:**
+
+- Comma-separated list from `CORS_ALLOWED_ORIGINS` environment variable (required for cross-origin frontend integrations).
+- Current application origin (`request.nextUrl.origin`) is always permitted.
+- Development-only fallback origins when `NODE_ENV !== 'production'`:
+- `http://localhost:3000`
+- `http://127.0.0.1:3000`
+
+**Configuration / environment changes:**
+
+- New optional environment variable: `CORS_ALLOWED_ORIGINS`
+- Format: `https://app.example.com,https://admin.example.com`
+- Recommendation: explicitly set all trusted frontend origins in production; avoid wildcard origins when credentials are enabled.
+
+**Breaking changes / integration notes:**
+
+- Cross-origin requests to `/api/*` from non-allowlisted origins are now denied at middleware level (preflight returns `403`).
+- Frontend clients must send requests from an allowlisted origin and include only allowed request headers for successful preflight.
+- Route-local wildcard CORS headers were removed from `src/app/api/optimize-image/route.ts`; this endpoint now follows the shared API CORS policy.
 
 ---
 
