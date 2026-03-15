@@ -1803,6 +1803,60 @@ class AdminApiService {
         >('/auth/users');
     }
 
+    async getAdminUserSessionOverview(id: number) {
+        return this.request<{
+            userId: number;
+            totalSessions: number;
+            activeSessions: number;
+            expiredSessions: number;
+            revokedSessions: number;
+            latestSessionCreatedAt: string | null;
+            latestSessionActivityAt: string | null;
+            sessions: Array<{
+                id: number;
+                status: 'active' | 'expired' | 'revoked';
+                ipAddress: string | null;
+                userAgent: string | null;
+                deviceFingerprint: string | null;
+                expiresAt: string;
+                revokedAt: string | null;
+                lastRotatedAt: string | null;
+                createdAt: string | null;
+            }>;
+        }>('/auth/users/' + id + '/sessions');
+    }
+
+    async terminateAdminUserSessions(id: number, privilegedMfaToken?: string) {
+        return this.request<{
+            targetUserId: number;
+            terminatedSessions: number;
+            alreadyTerminated: boolean;
+            overview: {
+                userId: number;
+                totalSessions: number;
+                activeSessions: number;
+                expiredSessions: number;
+                revokedSessions: number;
+                latestSessionCreatedAt: string | null;
+                latestSessionActivityAt: string | null;
+                sessions: Array<{
+                    id: number;
+                    status: 'active' | 'expired' | 'revoked';
+                    ipAddress: string | null;
+                    userAgent: string | null;
+                    deviceFingerprint: string | null;
+                    expiresAt: string;
+                    revokedAt: string | null;
+                    lastRotatedAt: string | null;
+                    createdAt: string | null;
+                }>;
+            };
+        }>('/auth/users/' + id + '/sessions', {
+            method: 'POST',
+            headers: privilegedMfaToken ? { 'x-admin-mfa-token': privilegedMfaToken } : undefined,
+        });
+    }
+
     async deleteAdminUser(id: number, privilegedMfaToken?: string) {
         return this.request<void>('/auth/users/' + id, {
             method: 'DELETE',

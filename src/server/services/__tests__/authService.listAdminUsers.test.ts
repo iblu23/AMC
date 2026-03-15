@@ -1,36 +1,42 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const { listAdminUsersMock, authSecurityRepositoryMock, authWebauthnRepositoryMock } = vi.hoisted(
-    () => ({
-        listAdminUsersMock: vi.fn(),
-        authSecurityRepositoryMock: {
-            clearFailedLoginAttemptsForUser: vi.fn(),
-            createAuthSession: vi.fn(),
-            disableTwoFactorForUser: vi.fn(),
-            getAdminSecurityStateById: vi.fn(),
-            getAuthSessionByRefreshHash: vi.fn(),
-            hasKnownDeviceFingerprint: vi.fn(),
-            insertAuthAuditEvent: vi.fn(),
-            revokeAllSessionsForUser: vi.fn(),
-            revokeAuthSessionByRefreshHash: vi.fn(),
-            rotateAuthSessionRefreshToken: vi.fn(),
-            updateAdminLoginContext: vi.fn(),
-            upsertAdminTwoFactorSecrets: vi.fn(),
-            updateBackupCodesForUser: vi.fn(),
-            registerFailedLoginAttemptForUser: vi.fn(),
-        },
-        authWebauthnRepositoryMock: {
-            consumeWebauthnChallenge: vi.fn(),
-            createWebauthnChallenge: vi.fn(),
-            getActiveWebauthnCredentialByCredentialId: vi.fn(),
-            insertWebauthnCredential: vi.fn(),
-            listActiveWebauthnCredentialsByUser: vi.fn(),
-            pruneExpiredWebauthnChallenges: vi.fn(),
-            revokeWebauthnCredentialById: vi.fn(),
-            updateWebauthnCredentialCounter: vi.fn(),
-        },
-    })
-);
+const {
+    listAdminUsersMock,
+    findAdminUserByIdMock,
+    authSecurityRepositoryMock,
+    authWebauthnRepositoryMock,
+} = vi.hoisted(() => ({
+    listAdminUsersMock: vi.fn(),
+    findAdminUserByIdMock: vi.fn(),
+    authSecurityRepositoryMock: {
+        clearFailedLoginAttemptsForUser: vi.fn(),
+        createAuthSession: vi.fn(),
+        disableTwoFactorForUser: vi.fn(),
+        getAuthSessionOverviewForUser: vi.fn(),
+        getAdminSecurityStateById: vi.fn(),
+        getAuthSessionByRefreshHash: vi.fn(),
+        hasKnownDeviceFingerprint: vi.fn(),
+        insertAuthAuditEvent: vi.fn(),
+        revokeActiveSessionsForUser: vi.fn(),
+        revokeAllSessionsForUser: vi.fn(),
+        revokeAuthSessionByRefreshHash: vi.fn(),
+        rotateAuthSessionRefreshToken: vi.fn(),
+        updateAdminLoginContext: vi.fn(),
+        upsertAdminTwoFactorSecrets: vi.fn(),
+        updateBackupCodesForUser: vi.fn(),
+        registerFailedLoginAttemptForUser: vi.fn(),
+    },
+    authWebauthnRepositoryMock: {
+        consumeWebauthnChallenge: vi.fn(),
+        createWebauthnChallenge: vi.fn(),
+        getActiveWebauthnCredentialByCredentialId: vi.fn(),
+        insertWebauthnCredential: vi.fn(),
+        listActiveWebauthnCredentialsByUser: vi.fn(),
+        pruneExpiredWebauthnChallenges: vi.fn(),
+        revokeWebauthnCredentialById: vi.fn(),
+        updateWebauthnCredentialCounter: vi.fn(),
+    },
+}));
 
 vi.mock('@/server/repositories/user.repository', async () => {
     const actual = await vi.importActual<typeof import('@/server/repositories/user.repository')>(
@@ -40,6 +46,7 @@ vi.mock('@/server/repositories/user.repository', async () => {
     return {
         ...actual,
         listAdminUsers: listAdminUsersMock,
+        findAdminUserById: findAdminUserByIdMock,
     };
 });
 
@@ -47,11 +54,16 @@ vi.mock('@/server/repositories/authSecurity.repository', () => authSecurityRepos
 
 vi.mock('@/server/repositories/authWebauthn.repository', () => authWebauthnRepositoryMock);
 
-import { listAdminUsersInService, signAuthToken } from '@/server/services/authService';
+import {
+    getAdminUserSessionOverviewInService,
+    listAdminUsersInService,
+    signAuthToken,
+    terminateAdminUserSessionsInService,
+} from '@/server/services/authService';
 
 describe('listAdminUsersInService', () => {
     afterEach(() => {
-        vi.clearAllMocks();
+        vi.resetAllMocks();
     });
 
     it('maps TOTP state to the admin list 2FA flag', async () => {
@@ -110,5 +122,158 @@ describe('listAdminUsersInService', () => {
                 createdAt: '2026-03-02T08:00:00.000Z',
             },
         ]);
+    });
+});
+
+describe('admin user session management', () => {
+    afterEach(() => {
+        vi.resetAllMocks();
+    });
+
+    it('allows superadmin to remotely terminate active staff sessions', async () => {
+        const jwtSecret = 'unit-test-secret';
+        const token = signAuthToken(
+            {
+                id: 99,
+                email: 'root@example.com',
+                role: 'superadmin',
+            },
+            jwtSecret
+        );
+
+        findAdminUserByIdMock.mockResolvedValue({
+            id: 12,
+            email: 'staff@example.com',
+            name: 'Staff Member',
+            role: 'staff',
+            last_login: null,
+        });
+
+        authSecurityRepositoryMock.getAuthSessionOverviewForUser
+            .mockResolvedValueOnce({
+                userId: 12,
+                totalSessions: 3,
+                activeSessions: 2,
+                expiredSessions: 1,
+                revokedSessions: 0,
+                latestSessionCreatedAt: '2026-03-12T10:00:00.000Z',
+                latestSessionActivityAt: '2026-03-12T10:00:00.000Z',
+                sessions: [],
+            })
+            .mockResolvedValueOnce({
+                userId: 12,
+                totalSessions: 3,
+                activeSessions: 0,
+                expiredSessions: 1,
+                revokedSessions: 2,
+                latestSessionCreatedAt: '2026-03-12T10:00:00.000Z',
+                latestSessionActivityAt: '2026-03-12T10:01:00.000Z',
+                sessions: [],
+            });
+
+        authSecurityRepositoryMock.revokeActiveSessionsForUser.mockResolvedValue(2);
+        authWebauthnRepositoryMock.listActiveWebauthnCredentialsByUser.mockResolvedValue([]);
+
+        await expect(
+            terminateAdminUserSessionsInService({
+                token,
+                targetUserId: 12,
+                jwtSecret,
+                context: {
+                    clientIp: '127.0.0.1',
+                    userAgent: 'vitest',
+                    acceptLanguage: 'pl',
+                    requestId: 'req-test',
+                },
+            })
+        ).resolves.toMatchObject({
+            targetUserId: 12,
+            terminatedSessions: 2,
+            alreadyTerminated: false,
+            overview: {
+                activeSessions: 0,
+                revokedSessions: 2,
+            },
+        });
+
+        expect(authSecurityRepositoryMock.revokeActiveSessionsForUser).toHaveBeenCalledWith(12);
+        expect(authSecurityRepositoryMock.insertAuthAuditEvent).toHaveBeenCalledTimes(1);
+    });
+
+    it('blocks admin from terminating another admin sessions', async () => {
+        const jwtSecret = 'unit-test-secret';
+        const token = signAuthToken(
+            {
+                id: 21,
+                email: 'admin@example.com',
+                role: 'admin',
+            },
+            jwtSecret
+        );
+
+        findAdminUserByIdMock.mockResolvedValue({
+            id: 30,
+            email: 'peer-admin@example.com',
+            name: 'Peer Admin',
+            role: 'admin',
+            last_login: null,
+        });
+
+        await expect(
+            terminateAdminUserSessionsInService({
+                token,
+                targetUserId: 30,
+                jwtSecret,
+                context: {
+                    clientIp: '127.0.0.1',
+                    userAgent: 'vitest',
+                    acceptLanguage: 'pl',
+                    requestId: 'req-test',
+                },
+            })
+        ).rejects.toMatchObject({
+            statusCode: 403,
+        });
+
+        expect(authSecurityRepositoryMock.revokeActiveSessionsForUser).not.toHaveBeenCalled();
+    });
+
+    it('returns session overview for authorized admin managing staff', async () => {
+        const jwtSecret = 'unit-test-secret';
+        const token = signAuthToken(
+            {
+                id: 7,
+                email: 'admin@example.com',
+                role: 'admin',
+            },
+            jwtSecret
+        );
+
+        findAdminUserByIdMock.mockResolvedValue({
+            id: 55,
+            email: 'staff@example.com',
+            name: 'Staff User',
+            role: 'staff',
+            last_login: null,
+        });
+
+        authSecurityRepositoryMock.getAuthSessionOverviewForUser.mockResolvedValue({
+            userId: 55,
+            totalSessions: 2,
+            activeSessions: 1,
+            expiredSessions: 1,
+            revokedSessions: 0,
+            latestSessionCreatedAt: '2026-03-12T10:00:00.000Z',
+            latestSessionActivityAt: '2026-03-12T10:00:00.000Z',
+            sessions: [],
+        });
+
+        await expect(
+            getAdminUserSessionOverviewInService(token, 55, jwtSecret)
+        ).resolves.toMatchObject({
+            userId: 55,
+            activeSessions: 1,
+            totalSessions: 2,
+        });
     });
 });

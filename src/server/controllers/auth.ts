@@ -22,7 +22,9 @@ import {
     revokeWebauthnCredentialInService,
     refreshSessionInService,
     registerInService,
+    terminateAdminUserSessionsInService,
     verifyTwoFactorSetupInService,
+    getAdminUserSessionOverviewInService,
 } from '@/server/services/authService';
 import {
     beginWebauthnAuthenticationInputSchema,
@@ -326,6 +328,71 @@ export async function deleteAdminUser(request: Request, userId: number): Promise
         return NextResponse.json({ success: true });
     } catch (error) {
         return handleControllerError(error, '/api/auth/users/:id', 'Failed to delete user');
+    }
+}
+
+export async function getAdminUserSessionOverview(
+    request: Request,
+    userId: number
+): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const overview = await getAdminUserSessionOverviewInService(token, userId, jwtSecret);
+        return NextResponse.json({ success: true, data: overview });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/users/:id/sessions',
+            'Failed to fetch user session overview'
+        );
+    }
+}
+
+export async function terminateAdminUserSessions(
+    request: Request,
+    userId: number
+): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const result = await terminateAdminUserSessionsInService({
+            token,
+            targetUserId: userId,
+            jwtSecret,
+            privilegedMfaToken: getPrivilegedMfaToken(request),
+            context: getAuthContext(request),
+        });
+
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/users/:id/sessions',
+            'Failed to terminate user sessions'
+        );
     }
 }
 

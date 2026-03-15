@@ -39,6 +39,40 @@ export type AuthSessionRecord = {
     revoked_at: string | null;
 };
 
+type AuthSessionOverviewRow = {
+    id: number;
+    ip_address: string | null;
+    user_agent: string | null;
+    device_fingerprint: string | null;
+    expires_at: string;
+    revoked_at: string | null;
+    last_rotated_at: string | null;
+    created_at: string | null;
+};
+
+export type AuthSessionOverviewItem = {
+    id: number;
+    status: 'active' | 'expired' | 'revoked';
+    ipAddress: string | null;
+    userAgent: string | null;
+    deviceFingerprint: string | null;
+    expiresAt: string;
+    revokedAt: string | null;
+    lastRotatedAt: string | null;
+    createdAt: string | null;
+};
+
+export type AuthSessionOverview = {
+    userId: number;
+    totalSessions: number;
+    activeSessions: number;
+    expiredSessions: number;
+    revokedSessions: number;
+    latestSessionCreatedAt: string | null;
+    latestSessionActivityAt: string | null;
+    sessions: AuthSessionOverviewItem[];
+};
+
 export type AdminSecurityState = {
     id: number;
     failed_login_attempts: number;
@@ -456,6 +490,108 @@ export async function revokeAllSessionsForUser(userId: number): Promise<void> {
         if (!isMissingAuthSessionsSchemaError(error)) {
             throw error;
         }
+    }
+}
+
+export async function revokeActiveSessionsForUser(userId: number): Promise<number> {
+    try {
+        const { rowCount } = await query(
+            `UPDATE auth_sessions
+             SET revoked_at = CURRENT_TIMESTAMP,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE admin_user_id = $1
+               AND revoked_at IS NULL
+               AND expires_at > CURRENT_TIMESTAMP`,
+            [userId]
+        );
+
+        return rowCount ?? 0;
+    } catch (error) {
+        if (!isMissingAuthSessionsSchemaError(error)) {
+            throw error;
+        }
+
+        return 0;
+    }
+}
+
+export async function getAuthSessionOverviewForUser(userId: number): Promise<AuthSessionOverview> {
+    try {
+        const { rows } = await query<AuthSessionOverviewRow>(
+            `SELECT
+                id,
+                ip_address,
+                user_agent,
+                device_fingerprint,
+                expires_at,
+                revoked_at,
+                last_rotated_at,
+                created_at
+             FROM auth_sessions
+             WHERE admin_user_id = $1
+             ORDER BY created_at DESC`,
+            [userId]
+        );
+
+        let activeSessions = 0;
+        let expiredSessions = 0;
+        let revokedSessions = 0;
+
+        const sessions = rows.map((row) => {
+            const expiresAtDate = new Date(row.expires_at);
+            const isExpired = Number.isNaN(expiresAtDate.getTime()) || expiresAtDate <= new Date();
+            const status: AuthSessionOverviewItem['status'] = row.revoked_at
+                ? 'revoked'
+                : isExpired
+                  ? 'expired'
+                  : 'active';
+
+            if (status === 'active') {
+                activeSessions += 1;
+            } else if (status === 'expired') {
+                expiredSessions += 1;
+            } else {
+                revokedSessions += 1;
+            }
+
+            return {
+                id: row.id,
+                status,
+                ipAddress: row.ip_address,
+                userAgent: row.user_agent,
+                deviceFingerprint: row.device_fingerprint,
+                expiresAt: row.expires_at,
+                revokedAt: row.revoked_at,
+                lastRotatedAt: row.last_rotated_at,
+                createdAt: row.created_at,
+            };
+        });
+
+        return {
+            userId,
+            totalSessions: sessions.length,
+            activeSessions,
+            expiredSessions,
+            revokedSessions,
+            latestSessionCreatedAt: sessions[0]?.createdAt ?? null,
+            latestSessionActivityAt: sessions[0]?.lastRotatedAt ?? null,
+            sessions,
+        };
+    } catch (error) {
+        if (!isMissingAuthSessionsSchemaError(error)) {
+            throw error;
+        }
+
+        return {
+            userId,
+            totalSessions: 0,
+            activeSessions: 0,
+            expiredSessions: 0,
+            revokedSessions: 0,
+            latestSessionCreatedAt: null,
+            latestSessionActivityAt: null,
+            sessions: [],
+        };
     }
 }
 

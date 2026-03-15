@@ -29,10 +29,12 @@ import {
     clearFailedLoginAttemptsForUser,
     createAuthSession,
     disableTwoFactorForUser,
+    getAuthSessionOverviewForUser,
     getAdminSecurityStateById,
     getAuthSessionByRefreshHash,
     hasKnownDeviceFingerprint,
     insertAuthAuditEvent,
+    revokeActiveSessionsForUser,
     revokeAllSessionsForUser,
     revokeAuthSessionByRefreshHash,
     rotateAuthSessionRefreshToken,
@@ -840,6 +842,130 @@ export async function deleteAdminUserInService(
     }
 
     await deleteAdminUser(userIdToDelete);
+}
+
+function canManageTargetUserSessions(input: {
+    actorRole: string;
+    actorId: number;
+    targetRole: string;
+    targetId: number;
+}): boolean {
+    if (input.actorRole === 'superadmin') {
+        return true;
+    }
+
+    if (input.actorRole !== 'admin') {
+        return false;
+    }
+
+    if (input.actorId === input.targetId) {
+        return false;
+    }
+
+    return input.targetRole === 'staff';
+}
+
+export async function getAdminUserSessionOverviewInService(
+    token: string,
+    targetUserId: number,
+    jwtSecret: string
+) {
+    const decoded = verifyAuthToken(token, jwtSecret);
+
+    const targetUser = await findAdminUserById(targetUserId);
+    if (!targetUser) {
+        throw new AuthDomainError('User not found', 404);
+    }
+
+    if (
+        !canManageTargetUserSessions({
+            actorRole: decoded.role,
+            actorId: decoded.id,
+            targetRole: targetUser.role,
+            targetId: targetUser.id,
+        })
+    ) {
+        throw new AuthDomainError(
+            'Only super admins or authorized administrators can inspect this user sessions',
+            403
+        );
+    }
+
+    return getAuthSessionOverviewForUser(targetUser.id);
+}
+
+export async function terminateAdminUserSessionsInService(input: {
+    token: string;
+    targetUserId: number;
+    jwtSecret: string;
+    privilegedMfaToken?: string;
+    context: LoginContext;
+}) {
+    const decoded = verifyAuthToken(input.token, input.jwtSecret);
+    const targetUser = await findAdminUserById(input.targetUserId);
+
+    if (!targetUser) {
+        throw new AuthDomainError('User not found', 404);
+    }
+
+    if (
+        !canManageTargetUserSessions({
+            actorRole: decoded.role,
+            actorId: decoded.id,
+            targetRole: targetUser.role,
+            targetId: targetUser.id,
+        })
+    ) {
+        throw new AuthDomainError(
+            'Only super admins or authorized administrators can terminate this user sessions',
+            403
+        );
+    }
+
+    await ensurePrivilegedOperationAuthorized({
+        userId: decoded.id,
+        privilegedMfaToken: input.privilegedMfaToken,
+        operation: 'admin.user.sessions.terminate',
+        jwtSecret: input.jwtSecret,
+    });
+
+    const overviewBefore = await getAuthSessionOverviewForUser(targetUser.id);
+    const terminatedSessions = await revokeActiveSessionsForUser(targetUser.id);
+    const overviewAfter = await getAuthSessionOverviewForUser(targetUser.id);
+
+    await emitAuditEvent({
+        adminUserId: decoded.id,
+        eventType:
+            terminatedSessions > 0
+                ? 'auth.session.remote_termination'
+                : 'auth.session.remote_termination.noop',
+        status: terminatedSessions > 0 ? 'success' : 'warning',
+        requestId: input.context.requestId,
+        ipAddress: input.context.clientIp,
+        userAgent: input.context.userAgent,
+        detail: {
+            targetUserId: targetUser.id,
+            targetEmail: targetUser.email,
+            targetRole: targetUser.role,
+            activeSessionsBefore: overviewBefore.activeSessions,
+            revokedSessionsBefore: overviewBefore.revokedSessions,
+            expiredSessionsBefore: overviewBefore.expiredSessions,
+            totalSessionsBefore: overviewBefore.totalSessions,
+            terminatedSessions,
+            activeSessionsAfter: overviewAfter.activeSessions,
+            revokedSessionsAfter: overviewAfter.revokedSessions,
+            expiredSessionsAfter: overviewAfter.expiredSessions,
+            totalSessionsAfter: overviewAfter.totalSessions,
+            terminatedAt: new Date().toISOString(),
+        },
+    });
+
+    return {
+        targetUserId: targetUser.id,
+        terminatedSessions,
+        alreadyTerminated: terminatedSessions === 0,
+        overview: overviewAfter,
+    };
 }
 
 export async function changePasswordInService(

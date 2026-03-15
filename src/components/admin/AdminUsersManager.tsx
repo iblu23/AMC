@@ -2,7 +2,16 @@ import { useEffect, useState } from 'react';
 import { AdminApiError, adminApi } from '../../services/adminApi';
 import { runWebauthnAuthenticationCeremony } from '../../lib/webauthnClient';
 import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser';
-import { AlertCircle, Check, Shield, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react';
+import {
+    AlertCircle,
+    Check,
+    Eye,
+    LogOut,
+    Shield,
+    ShieldCheck,
+    ShieldOff,
+    Trash2,
+} from 'lucide-react';
 
 type AdminUserRecord = {
     id: number;
@@ -13,6 +22,27 @@ type AdminUserRecord = {
     twoFactorEnabled: boolean;
     lastLogin: string | null;
     createdAt: string;
+};
+
+type AdminUserSessionOverview = {
+    userId: number;
+    totalSessions: number;
+    activeSessions: number;
+    expiredSessions: number;
+    revokedSessions: number;
+    latestSessionCreatedAt: string | null;
+    latestSessionActivityAt: string | null;
+    sessions: Array<{
+        id: number;
+        status: 'active' | 'expired' | 'revoked';
+        ipAddress: string | null;
+        userAgent: string | null;
+        deviceFingerprint: string | null;
+        expiresAt: string;
+        revokedAt: string | null;
+        lastRotatedAt: string | null;
+        createdAt: string | null;
+    }>;
 };
 
 export default function AdminUsersManager() {
@@ -26,6 +56,14 @@ export default function AdminUsersManager() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [role, setRole] = useState<'admin' | 'staff'>('staff');
+    const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+    const [sessionOverviews, setSessionOverviews] = useState<
+        Record<number, AdminUserSessionOverview>
+    >({});
+    const [sessionsLoadingUserId, setSessionsLoadingUserId] = useState<number | null>(null);
+
+    const selectedUser = users.find((user) => user.id === selectedUserId) ?? null;
+    const selectedUserOverview = selectedUser ? sessionOverviews[selectedUser.id] : null;
 
     const loadUsers = async () => {
         setLoading(true);
@@ -47,15 +85,14 @@ export default function AdminUsersManager() {
         void loadUsers();
     }, []);
 
-    const getStepUpToken = async (): Promise<string | undefined> => {
+    const getStepUpToken = async (operation: string): Promise<string | undefined> => {
         try {
             const statusResponse = await adminApi.getTwoFactorStatus();
             if (!statusResponse.data?.webauthnEnabled) {
                 return undefined;
             }
 
-            const optionsResponse =
-                await adminApi.beginWebauthnAuthentication('admin.user.register');
+            const optionsResponse = await adminApi.beginWebauthnAuthentication(operation);
             if (!optionsResponse.data) {
                 throw new Error('Nie udało się rozpocząć weryfikacji kluczem sprzętowym');
             }
@@ -85,7 +122,7 @@ export default function AdminUsersManager() {
         setSuccess('');
 
         try {
-            const privilegedMfaToken = await getStepUpToken();
+            const privilegedMfaToken = await getStepUpToken('admin.user.register');
 
             await adminApi.createAdminUser({
                 name: name.trim(),
@@ -122,7 +159,7 @@ export default function AdminUsersManager() {
         setSuccess('');
 
         try {
-            const privilegedMfaToken = await getStepUpToken();
+            const privilegedMfaToken = await getStepUpToken('admin.user.delete');
 
             await adminApi.deleteAdminUser(userId, privilegedMfaToken);
 
@@ -133,6 +170,108 @@ export default function AdminUsersManager() {
                 setError('Ta operacja wymaga weryfikacji kluczem sprzętowym (FIDO2/WebAuthn).');
             } else {
                 setError(err instanceof Error ? err.message : 'Nie udało się usunąć użytkownika');
+            }
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const loadUserSessionOverview = async (userId: number) => {
+        setSessionsLoadingUserId(userId);
+
+        try {
+            const response = await adminApi.getAdminUserSessionOverview(userId);
+            const overview = response.data;
+            if (overview) {
+                setSessionOverviews((previous) => ({
+                    ...previous,
+                    [userId]: overview,
+                }));
+            }
+        } catch (err) {
+            setError(
+                err instanceof Error ? err.message : 'Nie udało się pobrać informacji o sesjach'
+            );
+        } finally {
+            setSessionsLoadingUserId((current) => (current === userId ? null : current));
+        }
+    };
+
+    const handleToggleDetails = async (userId: number) => {
+        if (selectedUserId === userId) {
+            setSelectedUserId(null);
+            return;
+        }
+
+        setError('');
+        setSuccess('');
+        setSelectedUserId(userId);
+
+        if (!sessionOverviews[userId]) {
+            await loadUserSessionOverview(userId);
+        }
+    };
+
+    const handleTerminateUserSessions = async (user: AdminUserRecord) => {
+        setError('');
+        setSuccess('');
+
+        try {
+            let overview: AdminUserSessionOverview | null = sessionOverviews[user.id] ?? null;
+            if (!overview) {
+                const overviewResponse = await adminApi.getAdminUserSessionOverview(user.id);
+                const fetchedOverview = overviewResponse.data;
+                if (fetchedOverview) {
+                    overview = fetchedOverview;
+                    setSessionOverviews((previous) => ({
+                        ...previous,
+                        [user.id]: fetchedOverview,
+                    }));
+                }
+            }
+
+            const activeSessions = overview?.activeSessions ?? 0;
+            const expiredSessions = overview?.expiredSessions ?? 0;
+            const revokedSessions = overview?.revokedSessions ?? 0;
+
+            const confirmed = confirm(
+                `Czy na pewno chcesz wylogować użytkownika "${user.name}" ze wszystkich aktywnych sesji?\n\nAktywne sesje: ${activeSessions}\nWygasłe sesje: ${expiredSessions}\nJuż unieważnione sesje: ${revokedSessions}\n\nTa operacja natychmiast unieważni tokeny odświeżania na wszystkich urządzeniach i platformach.`
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            setSubmitting(true);
+            const privilegedMfaToken = await getStepUpToken('admin.user.sessions.terminate');
+            const response = await adminApi.terminateAdminUserSessions(user.id, privilegedMfaToken);
+            const terminationResult = response.data;
+
+            if (!terminationResult) {
+                throw new Error('Brak odpowiedzi z serwera podczas unieważniania sesji');
+            }
+
+            setSessionOverviews((previous) => ({
+                ...previous,
+                [user.id]: terminationResult.overview,
+            }));
+
+            if (terminationResult.terminatedSessions > 0) {
+                setSuccess(
+                    `Sesje użytkownika "${user.name}" zostały unieważnione (${terminationResult.terminatedSessions})`
+                );
+            } else {
+                setSuccess(`Użytkownik "${user.name}" nie miał aktywnych sesji do unieważnienia`);
+            }
+        } catch (err) {
+            if (err instanceof AdminApiError && err.code === 'STEP_UP_REQUIRED') {
+                setError('Ta operacja wymaga weryfikacji kluczem sprzętowym (FIDO2/WebAuthn).');
+            } else {
+                setError(
+                    err instanceof Error
+                        ? err.message
+                        : 'Nie udało się unieważnić sesji użytkownika'
+                );
             }
         } finally {
             setSubmitting(false);
@@ -286,6 +425,26 @@ export default function AdminUsersManager() {
                                         <td className="py-2 pr-3">
                                             <button
                                                 type="button"
+                                                onClick={() => void handleToggleDetails(user.id)}
+                                                disabled={submitting}
+                                                className="p-2 text-[#1D5394] hover:text-[#174680] hover:bg-[#EFF5FC] rounded-lg transition-colors"
+                                                title="Pokaż szczegóły użytkownika i sesji"
+                                            >
+                                                <Eye size={18} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    void handleTerminateUserSessions(user)
+                                                }
+                                                disabled={submitting}
+                                                className="p-2 text-amber-700 hover:text-amber-800 hover:bg-amber-50 rounded-lg transition-colors"
+                                                title="Wyloguj użytkownika ze wszystkich aktywnych sesji na urządzeniach i platformach"
+                                            >
+                                                <LogOut size={18} />
+                                            </button>
+                                            <button
+                                                type="button"
                                                 onClick={() => handleDeleteUser(user.id, user.name)}
                                                 disabled={submitting}
                                                 className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"
@@ -301,6 +460,118 @@ export default function AdminUsersManager() {
                     </div>
                 )}
             </div>
+
+            {selectedUser && (
+                <div className="bg-white border border-[#E8ECF0] rounded-xl p-6 space-y-4">
+                    <div className="flex items-center justify-between gap-3 flex-wrap">
+                        <div>
+                            <h3 className="text-lg font-semibold text-[#1A2332]">
+                                Szczegóły użytkownika: {selectedUser.name}
+                            </h3>
+                            <p className="text-sm text-[#5A6A7E]">
+                                {selectedUser.email} • rola: {selectedUser.role}
+                            </p>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => void loadUserSessionOverview(selectedUser.id)}
+                                disabled={submitting || sessionsLoadingUserId === selectedUser.id}
+                                className="px-3 py-2 text-sm rounded-lg border border-[#DDE2E8] text-[#1D5394] hover:bg-[#F7FAFF] disabled:opacity-50"
+                            >
+                                {sessionsLoadingUserId === selectedUser.id
+                                    ? 'Odświeżanie...'
+                                    : 'Odśwież sesje'}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => void handleTerminateUserSessions(selectedUser)}
+                                disabled={submitting}
+                                className="inline-flex items-center gap-2 px-3 py-2 text-sm rounded-lg bg-amber-600 text-white hover:bg-amber-700 disabled:opacity-50"
+                                title="Wyloguj ze wszystkich sesji użytkownika"
+                            >
+                                <LogOut size={16} />
+                                Wyloguj ze wszystkich sesji
+                            </button>
+                        </div>
+                    </div>
+
+                    {selectedUserOverview ? (
+                        <>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                                <div className="rounded-lg border border-[#E8ECF0] p-3">
+                                    <p className="text-[#5A6A7E]">Aktywne</p>
+                                    <p className="text-lg font-semibold text-[#1A2332]">
+                                        {selectedUserOverview.activeSessions}
+                                    </p>
+                                </div>
+                                <div className="rounded-lg border border-[#E8ECF0] p-3">
+                                    <p className="text-[#5A6A7E]">Wygasłe</p>
+                                    <p className="text-lg font-semibold text-[#1A2332]">
+                                        {selectedUserOverview.expiredSessions}
+                                    </p>
+                                </div>
+                                <div className="rounded-lg border border-[#E8ECF0] p-3">
+                                    <p className="text-[#5A6A7E]">Unieważnione</p>
+                                    <p className="text-lg font-semibold text-[#1A2332]">
+                                        {selectedUserOverview.revokedSessions}
+                                    </p>
+                                </div>
+                                <div className="rounded-lg border border-[#E8ECF0] p-3">
+                                    <p className="text-[#5A6A7E]">Łącznie</p>
+                                    <p className="text-lg font-semibold text-[#1A2332]">
+                                        {selectedUserOverview.totalSessions}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="space-y-2">
+                                <h4 className="text-sm font-semibold text-[#1A2332]">
+                                    Sesje na urządzeniach i platformach
+                                </h4>
+                                {selectedUserOverview.sessions.length === 0 ? (
+                                    <p className="text-sm text-[#5A6A7E]">
+                                        Brak zarejestrowanych sesji.
+                                    </p>
+                                ) : (
+                                    <div className="space-y-2 max-h-60 overflow-y-auto">
+                                        {selectedUserOverview.sessions.map((session) => (
+                                            <div
+                                                key={session.id}
+                                                className="rounded-lg border border-[#E8ECF0] p-3 text-sm"
+                                            >
+                                                <p className="font-medium text-[#1A2332]">
+                                                    Sesja #{session.id} • status: {session.status}
+                                                </p>
+                                                <p className="text-[#5A6A7E]">
+                                                    IP: {session.ipAddress ?? 'nieznane'}
+                                                </p>
+                                                <p
+                                                    className="text-[#5A6A7E] truncate"
+                                                    title={session.userAgent ?? undefined}
+                                                >
+                                                    Urządzenie: {session.userAgent ?? 'nieznane'}
+                                                </p>
+                                                <p className="text-[#5A6A7E]">
+                                                    Wygasa:{' '}
+                                                    {new Date(session.expiresAt).toLocaleString()}
+                                                </p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </>
+                    ) : sessionsLoadingUserId === selectedUser.id ? (
+                        <p className="text-sm text-[#5A6A7E]">Ładowanie szczegółów sesji...</p>
+                    ) : (
+                        <p className="text-sm text-[#5A6A7E]">
+                            Kliknij „Odśwież sesje”, aby pobrać aktualny stan sesji użytkownika.
+                        </p>
+                    )}
+                </div>
+            )}
         </div>
     );
 }
