@@ -5,6 +5,7 @@ const {
     findAdminUserByIdMock,
     countAdminUsersMock,
     findActiveAdminUserByEmailWithPasswordMock,
+    verifyAdminPasswordMock,
     authSecurityRepositoryMock,
     authWebauthnRepositoryMock,
 } = vi.hoisted(() => ({
@@ -12,6 +13,7 @@ const {
     findAdminUserByIdMock: vi.fn(),
     countAdminUsersMock: vi.fn(),
     findActiveAdminUserByEmailWithPasswordMock: vi.fn(),
+    verifyAdminPasswordMock: vi.fn(),
     authSecurityRepositoryMock: {
         clearFailedLoginAttemptsForUser: vi.fn(),
         createAuthSession: vi.fn(),
@@ -60,6 +62,17 @@ vi.mock('@/server/repositories/user.repository', async () => {
 vi.mock('@/server/repositories/authSecurity.repository', () => authSecurityRepositoryMock);
 
 vi.mock('@/server/repositories/authWebauthn.repository', () => authWebauthnRepositoryMock);
+
+vi.mock('@/server/security/passwordHasher', async () => {
+    const actual = await vi.importActual<typeof import('@/server/security/passwordHasher')>(
+        '@/server/security/passwordHasher'
+    );
+
+    return {
+        ...actual,
+        verifyAdminPassword: verifyAdminPasswordMock,
+    };
+});
 
 import {
     getAdminUserSessionOverviewInService,
@@ -353,5 +366,54 @@ describe('loginInService superadmin bootstrap fallback', () => {
         expect(findActiveAdminUserByEmailWithPasswordMock).toHaveBeenCalledWith(
             'unknown@example.com'
         );
+    });
+
+    it('authenticates legacy admin row without email verification timestamp', async () => {
+        countAdminUsersMock.mockResolvedValue(1);
+        findActiveAdminUserByEmailWithPasswordMock.mockResolvedValue({
+            id: 2,
+            email: 'legacy-admin@example.com',
+            password_hash: '$legacy-hash',
+            name: 'Legacy Admin',
+            role: 'admin',
+            failed_login_attempts: 0,
+            locked_until: null,
+            totp_enabled: 0,
+            totp_secret_encrypted: null,
+            backup_codes_encrypted: null,
+            last_login_ip: null,
+            last_login_fingerprint: null,
+            is_email_verified: 1,
+            email_verified_at: null,
+        });
+        verifyAdminPasswordMock.mockResolvedValue({
+            valid: true,
+            requiresRehash: false,
+        });
+        authSecurityRepositoryMock.hasKnownDeviceFingerprint.mockResolvedValue(false);
+
+        const result = await loginInService(
+            {
+                email: 'legacy-admin@example.com',
+                password: 'StrongPassword123!',
+            },
+            'unit-test-secret',
+            {
+                clientIp: '127.0.0.1',
+                userAgent: 'vitest',
+                acceptLanguage: 'pl',
+                requestId: 'req-login-legacy-schema',
+            }
+        );
+
+        expect(result.user).toMatchObject({
+            email: 'legacy-admin@example.com',
+            role: 'admin',
+            isEmailVerified: true,
+            emailVerifiedAt: null,
+        });
+        expect(result.accessToken).toBeTruthy();
+        expect(result.refreshToken).toBeTruthy();
+        expect(authSecurityRepositoryMock.createAuthSession).toHaveBeenCalledTimes(1);
     });
 });

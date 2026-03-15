@@ -1,7 +1,7 @@
 # AMC Platform - AI Documentation Index
 
-**Version:** 2026.03.12  
-**Last Updated:** 2026-03-12
+**Version:** 2026.03.15  
+**Last Updated:** 2026-03-15
 
 ---
 
@@ -94,6 +94,45 @@
 ---
 
 ## Recent Changes (March 2026)
+
+### ✅ Completed Features (This Week: 2026-03-15)
+
+1. **Advanced Pricing System** (2026-03-15)
+    - Price catalog with dedicated tables (`price_catalog_entries`, `price_catalog_doctor_overrides`)
+    - Doctor-specific pricing overrides
+    - Price archiving and restoration (soft delete + permanent delete)
+    - Price history tracking
+    - Bulk delete/operations with pagination
+    - AI form fill for pricing entries
+    - Advanced pricing config with tax, promotions, dynamic rules
+    - Currency preference persistence and exchange rate management
+
+2. **Session Management System** (2026-03-14)
+    - AdminSessionManager for session handling
+    - User session overview and termination capabilities
+    - Session timeout management
+
+3. **Authentication Enhancements** (2026-03-14)
+    - Email verification for admin users
+    - Superadmin bootstrap fallback logic
+    - SUPERADMIN_PASSWORD requirement in production
+    - JWT_SECRET runtime validation
+    - Rate limiting on auth, contact, optimize-image, testimonials endpoints
+
+4. **Performance Optimizations** (2026-03-13)
+    - Long task observer for unsupported entry types
+    - WebGL context retrieval improvements
+    - Performance observer setup optimization
+    - PremiumBackgroundFallback will-change cleanup
+
+5. **International SEO** (2026-03-12)
+    - New sitemap entries for plastic surgery in USA, UK, Germany
+    - Locale detection for international paths
+
+6. **LandingHeader Updates** (2026-03-11)
+    - International menu with dropdown functionality
+    - Click outside detection
+    - Responsive visibility using 'xl' breakpoint
 
 ### ✅ Completed Features
 
@@ -276,5 +315,5 @@ When working with `src/domains/{domain}/`:
 
 ### Document Status:\*\* Active
 
-**Next Review:** 2026-03-18  
+**Next Review:** 2026-03-22  
 **Owner:** AMC AGENT

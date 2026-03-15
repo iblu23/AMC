@@ -151,20 +151,20 @@ export async function findActiveAdminUserByEmailWithPassword(
                 `SELECT
                     id,
                     email,
-                    "passwordHash" AS password_hash,
+                    password_hash,
                     name,
                     role,
-                    COALESCE("failedLoginAttempts", 0) AS failed_login_attempts,
-                    "lockedUntil" AS locked_until,
-                    COALESCE("totpEnabled", 0) AS totp_enabled,
-                    "totpSecretEncrypted" AS totp_secret_encrypted,
-                    "backupCodesEncrypted" AS backup_codes_encrypted,
-                    "lastLoginIp" AS last_login_ip,
-                    "lastLoginFingerprint" AS last_login_fingerprint,
-                    COALESCE("isEmailVerified", 0) AS is_email_verified,
-                    "emailVerifiedAt" AS email_verified_at
+                    COALESCE(failed_login_attempts, 0) AS failed_login_attempts,
+                    locked_until,
+                    COALESCE(totp_enabled, 0) AS totp_enabled,
+                    totp_secret_encrypted,
+                    backup_codes_encrypted,
+                    last_login_ip,
+                    last_login_fingerprint,
+                    1 AS is_email_verified,
+                    NULL::timestamp AS email_verified_at
                 FROM admin_users
-                WHERE email = $1 AND "isActive" = 1`,
+                WHERE email = $1 AND is_active = 1`,
                 [email]
             );
 
@@ -174,28 +174,57 @@ export async function findActiveAdminUserByEmailWithPassword(
                 throw legacyError;
             }
 
-            const { rows } = await query<AdminUserWithPassword>(
-                `SELECT
-                    id,
-                    email,
-                    COALESCE(password_hash, "passwordHash") AS password_hash,
-                    name,
-                    role,
-                    0 AS failed_login_attempts,
-                    NULL::timestamp AS locked_until,
-                    0 AS totp_enabled,
-                    NULL::text AS totp_secret_encrypted,
-                    NULL::text AS backup_codes_encrypted,
-                    NULL::text AS last_login_ip,
-                    NULL::text AS last_login_fingerprint,
-                    CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END AS is_email_verified,
-                    NULL::timestamp AS email_verified_at
-                FROM admin_users
-                WHERE email = $1`,
-                [email]
-            );
+            try {
+                const { rows } = await query<AdminUserWithPassword>(
+                    `SELECT
+                        id,
+                        email,
+                        "passwordHash" AS password_hash,
+                        name,
+                        role,
+                        COALESCE("failedLoginAttempts", 0) AS failed_login_attempts,
+                        "lockedUntil" AS locked_until,
+                        COALESCE("totpEnabled", 0) AS totp_enabled,
+                        "totpSecretEncrypted" AS totp_secret_encrypted,
+                        "backupCodesEncrypted" AS backup_codes_encrypted,
+                        "lastLoginIp" AS last_login_ip,
+                        "lastLoginFingerprint" AS last_login_fingerprint,
+                        COALESCE("isEmailVerified", 1) AS is_email_verified,
+                        "emailVerifiedAt" AS email_verified_at
+                    FROM admin_users
+                    WHERE email = $1 AND "isActive" = 1`,
+                    [email]
+                );
 
-            return rows[0] ?? null;
+                return rows[0] ?? null;
+            } catch (fallbackError) {
+                if (!isUndefinedColumnError(fallbackError)) {
+                    throw fallbackError;
+                }
+
+                const { rows } = await query<AdminUserWithPassword>(
+                    `SELECT
+                        id,
+                        email,
+                        "passwordHash" AS password_hash,
+                        name,
+                        role,
+                        0 AS failed_login_attempts,
+                        NULL::timestamp AS locked_until,
+                        0 AS totp_enabled,
+                        NULL::text AS totp_secret_encrypted,
+                        NULL::text AS backup_codes_encrypted,
+                        NULL::text AS last_login_ip,
+                        NULL::text AS last_login_fingerprint,
+                        1 AS is_email_verified,
+                        NULL::timestamp AS email_verified_at
+                    FROM admin_users
+                    WHERE email = $1`,
+                    [email]
+                );
+
+                return rows[0] ?? null;
+            }
         }
     }
 }
@@ -238,21 +267,43 @@ export async function findAdminUserById(userId: number): Promise<AdminUserMe | n
             throw error;
         }
 
-        const { rows } = await query<AdminUserMe>(
-            `SELECT
-                id,
-                email,
-                name,
-                role,
-                COALESCE("isEmailVerified", CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END) AS is_email_verified,
-                "emailVerifiedAt" AS email_verified_at,
-                "lastLogin" AS last_login
-             FROM admin_users
-             WHERE id = $1`,
-            [userId]
-        );
+        try {
+            const { rows } = await query<AdminUserMe>(
+                `SELECT
+                    id,
+                    email,
+                    name,
+                    role,
+                    1 AS is_email_verified,
+                    NULL::timestamp AS email_verified_at,
+                    last_login
+                 FROM admin_users
+                 WHERE id = $1`,
+                [userId]
+            );
 
-        return rows[0] ?? null;
+            return rows[0] ?? null;
+        } catch (legacyError) {
+            if (!isUndefinedColumnError(legacyError)) {
+                throw legacyError;
+            }
+
+            const { rows } = await query<AdminUserMe>(
+                `SELECT
+                    id,
+                    email,
+                    name,
+                    role,
+                    COALESCE("isEmailVerified", 1) AS is_email_verified,
+                    "emailVerifiedAt" AS email_verified_at,
+                    "lastLogin" AS last_login
+                 FROM admin_users
+                 WHERE id = $1`,
+                [userId]
+            );
+
+            return rows[0] ?? null;
+        }
     }
 }
 
@@ -411,23 +462,47 @@ export async function listAdminUsers(): Promise<AdminUserListItem[]> {
             throw error;
         }
 
-        const { rows } = await query<AdminUserListItem>(
-            `SELECT
-                id,
-                email,
-                name,
-                role,
-                COALESCE("isActive", 1) AS is_active,
-                COALESCE("totpEnabled", 0) AS totp_enabled,
-                     COALESCE("isEmailVerified", CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END) AS is_email_verified,
-                     "emailVerifiedAt" AS email_verified_at,
-                "lastLogin" AS last_login,
-                "createdAt" AS created_at
-             FROM admin_users
-             ORDER BY "createdAt" DESC`
-        );
+        try {
+            const { rows } = await query<AdminUserListItem>(
+                `SELECT
+                    id,
+                    email,
+                    name,
+                    role,
+                    COALESCE(is_active, 1) AS is_active,
+                    COALESCE(totp_enabled, 0) AS totp_enabled,
+                    1 AS is_email_verified,
+                    NULL::timestamp AS email_verified_at,
+                    last_login,
+                    created_at
+                 FROM admin_users
+                 ORDER BY created_at DESC`
+            );
 
-        return rows;
+            return rows;
+        } catch (legacyError) {
+            if (!isUndefinedColumnError(legacyError)) {
+                throw legacyError;
+            }
+
+            const { rows } = await query<AdminUserListItem>(
+                `SELECT
+                    id,
+                    email,
+                    name,
+                    role,
+                    COALESCE("isActive", 1) AS is_active,
+                    COALESCE("totpEnabled", 0) AS totp_enabled,
+                    COALESCE("isEmailVerified", 1) AS is_email_verified,
+                    "emailVerifiedAt" AS email_verified_at,
+                    "lastLogin" AS last_login,
+                    "createdAt" AS created_at
+                 FROM admin_users
+                 ORDER BY "createdAt" DESC`
+            );
+
+            return rows;
+        }
     }
 }
 
@@ -459,21 +534,43 @@ export async function findAdminUserVerificationStateByEmail(
             throw error;
         }
 
-        const { rows } = await query<AdminUserVerificationState>(
-            `SELECT
-                id,
-                email,
-                name,
-                role,
-                COALESCE("isActive", 1) AS is_active,
-                COALESCE("isEmailVerified", CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END) AS is_email_verified,
-                "emailVerifiedAt" AS email_verified_at
-             FROM admin_users
-             WHERE email = $1`,
-            [email]
-        );
+        try {
+            const { rows } = await query<AdminUserVerificationState>(
+                `SELECT
+                    id,
+                    email,
+                    name,
+                    role,
+                    COALESCE(is_active, 1) AS is_active,
+                    1 AS is_email_verified,
+                    NULL::timestamp AS email_verified_at
+                 FROM admin_users
+                 WHERE email = $1`,
+                [email]
+            );
 
-        return rows[0] ?? null;
+            return rows[0] ?? null;
+        } catch (legacyError) {
+            if (!isUndefinedColumnError(legacyError)) {
+                throw legacyError;
+            }
+
+            const { rows } = await query<AdminUserVerificationState>(
+                `SELECT
+                    id,
+                    email,
+                    name,
+                    role,
+                    COALESCE("isActive", 1) AS is_active,
+                    COALESCE("isEmailVerified", 1) AS is_email_verified,
+                    "emailVerifiedAt" AS email_verified_at
+                 FROM admin_users
+                 WHERE email = $1`,
+                [email]
+            );
+
+            return rows[0] ?? null;
+        }
     }
 }
 

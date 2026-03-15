@@ -2,6 +2,8 @@
 
 **Single source of truth for all agent behavior on the AMC luxury medical platform.**
 
+**Version:** 2026-03-15
+
 ---
 
 ## Quick Start (TL;DR)
@@ -285,6 +287,35 @@ The platform uses glassmorphism. Key patterns:
 - **Animations**: Framer Motion, scroll-triggered, reduced-motion support
 
 See `ai-docs/architecture.md` for full design system details.
+
+---
+
+## Recent Updates (2026-03-15)
+
+### This Week's Changes
+
+1. **Advanced Pricing System**
+    - Price catalog with dedicated tables (`price_catalog_entries`, `price_catalog_doctor_overrides`)
+    - Doctor-specific pricing overrides
+    - Price archiving/restoration (soft delete + permanent delete)
+    - Bulk operations with pagination
+    - AI form fill for pricing entries
+
+2. **Session Management**
+    - AdminSessionManager for session handling
+    - User session overview and termination
+    - Session timeout management
+
+3. **Authentication Enhancements**
+    - Email verification for admin users
+    - Superadmin bootstrap fallback logic
+    - SUPERADMIN_PASSWORD requirement in production
+    - JWT_SECRET runtime validation
+
+4. **Performance**
+    - Long task observer for unsupported entry types
+    - WebGL context improvements
+    - Performance observer optimization
 
 ---
 

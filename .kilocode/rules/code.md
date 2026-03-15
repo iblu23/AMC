@@ -2,6 +2,8 @@
 
 These rules apply when Kilocode operates in **Code** mode.
 
+**Version: 2026-03-15**
+
 ---
 
 ## Behavior
@@ -177,3 +179,19 @@ When working with domain modules (e.g., `src/domains/medical-travel/`):
 - `src/domains/{domain}/types/index.ts` — Domain type definitions
 - `src/domains/{domain}/validation/index.ts` — Input validation logic
 - `src/domains/{domain}/services/index.ts` — Business logic entry point
+
+---
+
+## Recent Updates (2026-03-15)
+
+### Authentication & Session
+
+- **Session Management**: `src/server/security/sessionManager.ts` - AdminSessionManager
+- **Email Verification**: Admin user email verification
+- **Superadmin Bootstrap**: Fallback logic and SUPERADMIN_PASSWORD requirement
+
+### Pricing System
+
+- **Price Catalog**: `src/db/schema.ts` - `price_catalog_entries`, `price_catalog_doctor_overrides`
+- **Price Management API**: `/api/price-management/**` endpoints
+- **Doctor Pricing**: Doctor-specific pricing overrides
