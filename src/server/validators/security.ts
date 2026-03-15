@@ -1,8 +1,5 @@
 import { z } from 'zod';
 
-const CONTROL_CHARS_REGEX = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
-const DISALLOWED_TEXT_CHARS_REGEX = /[^\p{L}\p{N}\p{P}\p{Zs}\n\r\t]/gu;
-
 const PROMPT_INJECTION_PATTERNS: RegExp[] = [
     /ignore\s+(all|any|the|previous|prior)\s+(instructions|system|rules|guardrails)/i,
     /disregard\s+(all|any|the|previous|prior)\s+(instructions|system|rules|guardrails)/i,
@@ -14,6 +11,30 @@ const PROMPT_INJECTION_PATTERNS: RegExp[] = [
 ];
 
 const URL_PROTOCOL_REGEX = /^(https?:|mailto:|tel:|\/|#)/i;
+
+function removeControlCharacters(value: string): string {
+    return Array.from(value)
+        .filter((character) => {
+            const code = character.charCodeAt(0);
+            if (code === 9 || code === 10 || code === 13) {
+                return true;
+            }
+            return code >= 32 && code !== 127;
+        })
+        .join('');
+}
+
+function keepAllowedTextCharacters(value: string): string {
+    return Array.from(value)
+        .filter((character) => {
+            if (character === '\n' || character === '\r' || character === '\t') {
+                return true;
+            }
+
+            return /[\p{L}\p{N}\p{P}\p{Zs}]/u.test(character);
+        })
+        .join('');
+}
 
 export class RequestValidationError extends Error {
     statusCode: number;
@@ -48,18 +69,14 @@ export const time24HourSchema = z
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Time must use HH:mm format');
 
 export function sanitizePlainText(input: string, maxLength: number): string {
-    return input
-        .replace(CONTROL_CHARS_REGEX, '')
-        .replace(DISALLOWED_TEXT_CHARS_REGEX, '')
+    return keepAllowedTextCharacters(removeControlCharacters(input))
         .replace(/\s+/g, ' ')
         .trim()
         .slice(0, maxLength);
 }
 
 export function sanitizeMultilineText(input: string, maxLength: number): string {
-    return input
-        .replace(CONTROL_CHARS_REGEX, '')
-        .replace(DISALLOWED_TEXT_CHARS_REGEX, '')
+    return keepAllowedTextCharacters(removeControlCharacters(input))
         .replace(/\r\n/g, '\n')
         .replace(/[ \t]+/g, ' ')
         .replace(/\n{3,}/g, '\n\n')
@@ -155,7 +172,7 @@ export function sanitizeHtmlContent(input: string, maxLength: number): string {
             '$1="#"'
         );
 
-    return sanitized.replace(CONTROL_CHARS_REGEX, '').trim();
+    return removeControlCharacters(sanitized).trim();
 }
 
 export function encodeForHtml(value: string): string {

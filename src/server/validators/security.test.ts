@@ -46,7 +46,7 @@ describe('security validators', () => {
 
         expect(encodeForHtml(value)).toContain('&lt;img');
         expect(encodeForHtmlAttribute(value)).toContain('&lt;img');
-        expect(encodeForJavaScript(value)).toContain("\\'");
+        expect(encodeForJavaScript(value)).toContain('\\\'');
         expect(encodeForCss('background:url(javascript:alert(1))')).toContain('\\28 ');
         expect(encodeForUrl('hello world')).toBe('hello%20world');
     });

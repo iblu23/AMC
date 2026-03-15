@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
 
         // Blocked dates
         let blockedQuery = 'SELECT 1 FROM blocked_dates WHERE blocked_date = $1';
-        const blockedParams: (string | null)[] = [date];
+        const blockedParams: (string | number | null)[] = [date];
         if (staffId) {
             blockedQuery += ' AND (staff_id = $2 OR staff_id IS NULL)';
             blockedParams.push(staffId);

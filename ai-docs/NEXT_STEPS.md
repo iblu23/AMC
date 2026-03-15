@@ -1,7 +1,7 @@
 # AMC Platform - Next Steps Documentation
 
 **Generated:** 2026-03-15  
-**Version:** 2026.03.15-v2  
+**Version:** 2026.03.15-v3  
 **Status:** Active Development Roadmap
 
 ---
@@ -81,9 +81,18 @@ This document synthesizes recent changes (as of March 2026), updated agent rules
 
 #### Input Validation
 
-- [ ] Add prompt injection sanitization to AI endpoints
-- [ ] Implement more robust validation on booking endpoints
-- [ ] Add XSS protection to chatbot message endpoint
+- [x] Add prompt injection sanitization to AI endpoints ✅ 2026-03-15
+- [x] Implement more robust validation on booking endpoints ✅ 2026-03-15
+- [x] Add XSS protection to chatbot message endpoint ✅ 2026-03-15
+
+**Completed hardening (2026-03-15):**
+
+- Added centralized security validators in `src/server/validators/security.ts` with recursive prompt-injection detection, strict date/time schemas, HTML sanitization, and context-aware output encoding helpers
+- Added consistent API validation and rate-limit responses in `src/server/utils/validationResponses.ts` with structured validation issue payloads and security logging
+- Applied AI endpoint request schema hardening and prompt-injection defenses on `src/app/api/ai/*` write routes (`fill-form`, `fill-form-multilingual`, `analytics-report`, `local-seo-assist`, `generate-location-content`)
+- Applied booking multi-layer validation and per-endpoint rate limiting across `src/app/api/bookings/*` routes and `src/server/controllers/booking.ts`
+- Added chatbot message endpoint hardening in `src/app/api/chatbot/message/route.ts`: payload limits, sanitization before storage/response, dangerous protocol neutralization, CSP/security headers, and abuse rate limiting
+- Added regression tests for attack vectors and edge cases in `src/server/validators/security.test.ts`, `src/server/validators/booking.test.ts`, and route-level coverage in `src/app/api/chatbot/message/route.test.ts`
 
 #### API Security
 
@@ -165,9 +174,9 @@ Based on the current state of the platform, here are the recommended next steps 
     - ✅ Check medical-travel dossier email handling (completed 2026-03-15)
 
 2. **Input Validation Enhancement**
-    - Add prompt injection sanitization to AI endpoints
-    - Implement robust validation on booking endpoints
-    - Add XSS protection to chatbot message endpoint
+    - ✅ Prompt injection sanitization on AI endpoints (completed 2026-03-15)
+    - ✅ Robust booking endpoint validation and rate limiting (completed 2026-03-15)
+    - ✅ Chatbot XSS protection, output encoding, and CSP headers (completed 2026-03-15)
 
 3. **Complete Rate Limiting Rollout**
     - Add rate limiting to remaining public endpoints
@@ -547,6 +556,7 @@ npx playwright show-report
 
 | Date       | Version       | Changes                                                                      |
 | ---------- | ------------- | ---------------------------------------------------------------------------- |
+| 2026-03-15 | 2026.03.15-v3 | Input validation hardening complete: AI injection defense, bookings validation, chatbot XSS/CSP + tests |
 | 2026-03-15 | 2026.03.15-v2 | Security vulnerabilities fixed, session management, pricing system completed |
 | 2026-03-05 | 2026.03.05-v1 | Initial next steps documentation                                             |
 
