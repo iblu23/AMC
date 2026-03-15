@@ -558,14 +558,25 @@ describe('PriceManagerUnified', () => {
                     String(url).includes('/api/procedures/doctor-prices/101') &&
                     (init as RequestInit | undefined)?.method === 'PUT'
             );
+            const basePriceUpdateCall = calls.find(
+                ([url, init]) =>
+                    String(url).includes('/api/price-management/11') &&
+                    (init as RequestInit | undefined)?.method === 'PATCH'
+            );
 
             expect(updateCall).toBeTruthy();
+            expect(basePriceUpdateCall).toBeTruthy();
 
             const payload = JSON.parse(String((updateCall?.[1] as RequestInit).body));
+            const basePayload = JSON.parse(String((basePriceUpdateCall?.[1] as RequestInit).body));
             expect(payload).toMatchObject({
                 procedure_id: 11,
                 staff_id: 7,
                 price: 4700,
+            });
+            expect(basePayload).toMatchObject({
+                price: 4700,
+                price_text: '4 200 zł',
             });
         });
     });

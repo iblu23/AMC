@@ -51,14 +51,6 @@ function toSelectionKey(staffId: number | null) {
     return staffId == null ? 'default' : `staff:${staffId}`;
 }
 
-function normalizeName(value: string) {
-    return value
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .trim();
-}
-
 const chargeTypeIcon: Record<string, string> = {
     base: '◆',
     addon: '◇',
@@ -157,14 +149,12 @@ const PriceDetailModal = ({
     const [detail, setDetail] = useState<PriceCatalogDetail | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [doctorOptions, setDoctorOptions] = useState<ModalDoctorOption[]>([]);
     const [selectedDetailStaffId, setSelectedDetailStaffId] = useState<number | null>(null);
     const [initializingOptions, setInitializingOptions] = useState(false);
     const [detailCache, setDetailCache] = useState<Record<string, PriceCatalogDetail | null>>({});
 
     useEffect(() => {
         if (!isOpen || !procedureId) {
-            setDoctorOptions([]);
             setSelectedDetailStaffId(null);
             setInitializingOptions(false);
             setDetailCache({});
@@ -175,7 +165,6 @@ const PriceDetailModal = ({
 
         const resolveLowestPriceOption = async () => {
             setInitializingOptions(true);
-            setDoctorOptions([]);
             setDetailCache({});
             setError(null);
 
@@ -238,8 +227,6 @@ const PriceDetailModal = ({
                 }
 
                 const options = Array.from(optionsByKey.values());
-                setDoctorOptions(options);
-
                 if (options.length === 0) {
                     setSelectedDetailStaffId(null);
                     return;
@@ -256,18 +243,9 @@ const PriceDetailModal = ({
                     return leftValue - rightValue;
                 });
 
-                const preferredDoctor = options.find(
-                    (option) =>
-                        option.staffId != null &&
-                        normalizeName(option.staffName).includes('artur sliwinski')
-                );
-
-                setSelectedDetailStaffId(
-                    preferredDoctor?.staffId ?? sortedByLowest[0]?.staffId ?? null
-                );
+                setSelectedDetailStaffId(sortedByLowest[0]?.staffId ?? null);
             } catch {
                 if (!cancelled) {
-                    setDoctorOptions([]);
                     setSelectedDetailStaffId(null);
                 }
             } finally {
@@ -469,51 +447,6 @@ const PriceDetailModal = ({
                                                             )}
                                                         </span>
                                                     )}
-                                                </div>
-                                            )}
-
-                                            {doctorOptions.length > 1 && (
-                                                <div className="mt-4 space-y-2">
-                                                    <label
-                                                        htmlFor="price-detail-doctor-select"
-                                                        className="block text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/55"
-                                                    >
-                                                        {t(
-                                                            'pricing.detail.doctorSwitchLabel',
-                                                            'Doctor price options'
-                                                        )}
-                                                    </label>
-                                                    <select
-                                                        id="price-detail-doctor-select"
-                                                        value={
-                                                            selectedDetailStaffId == null
-                                                                ? 'default'
-                                                                : String(selectedDetailStaffId)
-                                                        }
-                                                        onChange={(event) => {
-                                                            const value = event.target.value;
-                                                            setSelectedDetailStaffId(
-                                                                value === 'default'
-                                                                    ? null
-                                                                    : Number.parseInt(value, 10)
-                                                            );
-                                                        }}
-                                                        className="w-full rounded-xl border border-white/30 bg-white/25 px-4 py-3 text-sm text-foreground backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-primary/40"
-                                                        disabled={initializingOptions || loading}
-                                                    >
-                                                        {doctorOptions.map((option) => (
-                                                            <option
-                                                                key={toSelectionKey(option.staffId)}
-                                                                value={
-                                                                    option.staffId == null
-                                                                        ? 'default'
-                                                                        : option.staffId
-                                                                }
-                                                            >
-                                                                {option.label}
-                                                            </option>
-                                                        ))}
-                                                    </select>
                                                 </div>
                                             )}
 

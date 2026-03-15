@@ -8,6 +8,7 @@ import {
     updateProcedureDoctorPrice,
     type ProcedureDoctorPriceRecord,
 } from '@/server/repositories/procedureDoctorPrices.repository';
+import { query } from '@/db/drizzle';
 import { findProcedureById } from '@/server/repositories/procedures.repository';
 import { findStaffById } from '@/server/repositories/staff.repository';
 import {
@@ -34,6 +35,94 @@ function normalizeOptionalText(value: string | null | undefined) {
 
     const normalized = value.trim();
     return normalized.length > 0 ? normalized : null;
+}
+
+function normalizePriceDescriptionKey(value: string | null | undefined) {
+    const normalized = value?.trim().toLocaleLowerCase() ?? '';
+    return normalized.length > 0 ? normalized : '__default__';
+}
+
+async function syncBasePriceFromDoctorOverrides(procedureId: number) {
+    const [baseEntryResult, overrides] = await Promise.all([
+        query<{
+            price: number | null;
+            price_text: string | null;
+            pricing_config: unknown;
+        }>(
+            'SELECT price, price_text, pricing_config FROM price_catalog_entries WHERE procedure_id = $1',
+            [procedureId]
+        ),
+        listProcedureDoctorPricesInService({ procedureId }),
+    ]);
+
+    const baseEntry = baseEntryResult.rows[0];
+    if (!baseEntry || overrides.length === 0) {
+        return;
+    }
+
+    const deduplicated = new Map<
+        string,
+        {
+            price: number;
+            priceText: string | null;
+            pricingConfig: unknown;
+        }
+    >();
+
+    for (const override of overrides) {
+        const priceText = normalizeOptionalText(override.price_text);
+        const key = normalizePriceDescriptionKey(priceText);
+        const previous = deduplicated.get(key);
+
+        if (!previous || override.price < previous.price) {
+            deduplicated.set(key, {
+                price: override.price,
+                priceText,
+                pricingConfig: override.pricing_config,
+            });
+        }
+    }
+
+    const lowest = Array.from(deduplicated.values()).sort(
+        (left, right) => left.price - right.price
+    )[0];
+    if (!lowest) {
+        return;
+    }
+
+    const synced = syncProcedurePricingFields({
+        existing: {
+            price: baseEntry.price != null ? Number(baseEntry.price) || 0 : 0,
+            priceText: normalizeOptionalText(baseEntry.price_text),
+            pricingConfig: baseEntry.pricing_config,
+        },
+        updates: {
+            price: lowest.price,
+            priceText: lowest.priceText,
+            pricingConfig: lowest.pricingConfig,
+        },
+        priceTextPolicy: 'preserve',
+    });
+
+    await query(
+        'UPDATE price_catalog_entries SET price = $1, price_text = $2, pricing_config = $3, updated_at = NOW() WHERE procedure_id = $4',
+        [
+            synced.price,
+            synced.priceText,
+            synced.pricingConfig ? JSON.stringify(synced.pricingConfig) : null,
+            procedureId,
+        ]
+    );
+
+    await query(
+        'UPDATE procedures SET price = $1, price_text = $2, pricing_config = $3, updated_at = NOW() WHERE id = $4',
+        [
+            synced.price,
+            synced.priceText,
+            synced.pricingConfig ? JSON.stringify(synced.pricingConfig) : null,
+            procedureId,
+        ]
+    );
 }
 
 function normalizeNumber(value: unknown): number | null {
@@ -300,6 +389,8 @@ export async function createProcedureDoctorPriceInService(
         },
     });
 
+    await syncBasePriceFromDoctorOverrides(input.procedure_id);
+
     return {
         ...created,
         price_text: syncedPricing.priceText,
@@ -416,6 +507,8 @@ export async function updateProcedureDoctorPriceInService(
         },
     });
 
+    await syncBasePriceFromDoctorOverrides(nextProcedureId);
+
     return {
         ...updated,
         price: syncedPricing.price,
@@ -460,4 +553,6 @@ export async function deleteProcedureDoctorPriceInService(
             overrideId: id,
         },
     });
+
+    await syncBasePriceFromDoctorOverrides(existing.procedure_id);
 }

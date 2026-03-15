@@ -179,6 +179,11 @@ function convertPriceValue(
     return convertFromPln(amountPln, currency, rates);
 }
 
+function normalizePriceDescriptionKey(value: string | null | undefined) {
+    const normalized = value?.trim().toLocaleLowerCase() ?? '';
+    return normalized.length > 0 ? normalized : '__default__';
+}
+
 async function buildProcedurePricingResponse(input: {
     procedure: Record<string, unknown>;
     lang?: string;
@@ -742,6 +747,17 @@ export async function listProcedurePriceList(request: NextRequest) {
                   ).map((override) => [override.procedure_id, override])
                 : []
         );
+        const allDoctorOverrides = !staffId ? await listProcedureDoctorPricesInService() : [];
+        const doctorOverridesByProcedure = new Map<number, typeof allDoctorOverrides>();
+
+        if (!staffId) {
+            for (const override of allDoctorOverrides) {
+                const procedureOverrides =
+                    doctorOverridesByProcedure.get(override.procedure_id) ?? [];
+                procedureOverrides.push(override);
+                doctorOverridesByProcedure.set(override.procedure_id, procedureOverrides);
+            }
+        }
 
         const rates = await getRequestedExchangeRates(requestedCurrency);
 
@@ -793,24 +809,74 @@ export async function listProcedurePriceList(request: NextRequest) {
                 staffId: number | null;
                 staffName: string | null;
                 doctorPriceId: number | null;
+                availablePrices: Array<{
+                    description: string | null;
+                    price: string;
+                    pricePln: number;
+                    currency: 'PLN' | 'EUR' | 'USD';
+                    staffNames: string[];
+                }>;
             }>
         > = {};
         for (const proc of visibleProcedures) {
+            const procedureId = Number(proc.id);
+            const procedureDoctorOverrides = !staffId
+                ? (doctorOverridesByProcedure.get(procedureId) ?? [])
+                : [];
+            const deduplicatedDoctorPrices = new Map<
+                string,
+                {
+                    description: string | null;
+                    pricePln: number;
+                    override: (typeof procedureDoctorOverrides)[number];
+                    staffNames: Set<string>;
+                }
+            >();
+
+            for (const override of procedureDoctorOverrides) {
+                const normalizedDescription =
+                    typeof override.price_text === 'string' ? override.price_text.trim() : '';
+                const description = normalizedDescription.length > 0 ? normalizedDescription : null;
+                const key = normalizePriceDescriptionKey(description);
+                const previous = deduplicatedDoctorPrices.get(key);
+                const candidatePrice = Number(override.price) || 0;
+
+                if (!previous || candidatePrice < previous.pricePln) {
+                    deduplicatedDoctorPrices.set(key, {
+                        description,
+                        pricePln: candidatePrice,
+                        override,
+                        staffNames: new Set(previous?.staffNames ?? []),
+                    });
+                }
+
+                const current = deduplicatedDoctorPrices.get(key);
+                if (current && override.staff_name) {
+                    current.staffNames.add(override.staff_name);
+                }
+            }
+
+            const deduplicatedDoctorPriceList = Array.from(deduplicatedDoctorPrices.values()).sort(
+                (left, right) => left.pricePln - right.pricePln
+            );
+            const selectedLowestDoctorPrice = deduplicatedDoctorPriceList[0] ?? null;
             const resolvedProcedure =
                 staffId != null
                     ? applyProcedureDoctorPriceOverride(
                           proc,
-                          doctorOverrideMap.get(Number(proc.id)) ?? null
+                          doctorOverrideMap.get(procedureId) ?? null
                       )
-                    : {
-                          procedure: proc,
-                          meta: {
-                              priceSource: 'default' as const,
-                              staffId: null,
-                              staffName: null,
-                              doctorPriceId: null,
-                          },
-                      };
+                    : selectedLowestDoctorPrice
+                      ? applyProcedureDoctorPriceOverride(proc, selectedLowestDoctorPrice.override)
+                      : {
+                            procedure: proc,
+                            meta: {
+                                priceSource: 'default' as const,
+                                staffId: null,
+                                staffName: null,
+                                doctorPriceId: null,
+                            },
+                        };
             const effectiveProcedure = resolvedProcedure.procedure as Record<string, unknown>;
             const category = (effectiveProcedure.category as string) || 'Inne';
             if (!grouped[category]) grouped[category] = [];
@@ -925,6 +991,33 @@ export async function listProcedurePriceList(request: NextRequest) {
                 staffId: resolvedProcedure.meta.staffId,
                 staffName: resolvedProcedure.meta.staffName,
                 doctorPriceId: resolvedProcedure.meta.doctorPriceId,
+                availablePrices:
+                    deduplicatedDoctorPriceList.length > 0
+                        ? deduplicatedDoctorPriceList.map((entry) => {
+                              const convertedAmount =
+                                  convertPriceValue(entry.pricePln, effectiveCurrency, rates) ??
+                                  entry.pricePln;
+
+                              return {
+                                  description: entry.description,
+                                  price: formatCurrencyValue(convertedAmount, effectiveCurrency),
+                                  pricePln: entry.pricePln,
+                                  currency: effectiveCurrency,
+                                  staffNames: Array.from(entry.staffNames),
+                              };
+                          })
+                        : [
+                              {
+                                  description:
+                                      priceText && priceText.trim().length > 0
+                                          ? priceText.trim()
+                                          : null,
+                                  price: formattedPrice,
+                                  pricePln: baseDisplayPricePln,
+                                  currency: effectiveCurrency,
+                                  staffNames: [],
+                              },
+                          ],
             });
         }
 

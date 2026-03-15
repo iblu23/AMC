@@ -54,6 +54,13 @@ interface PriceItem {
     staffId?: number | null;
     staffName?: string | null;
     doctorPriceId?: number | null;
+    availablePrices?: Array<{
+        description: string | null;
+        price: string;
+        pricePln: number;
+        currency: 'PLN' | 'EUR' | 'USD';
+        staffNames: string[];
+    }>;
     pricingSummary?: {
         startingAtPln: number;
         totalDefaultPln: number;

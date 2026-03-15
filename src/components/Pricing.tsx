@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { usePriceList } from '../hooks/useApi';
-import { apiService, type PriceCategory, type PriceItem } from '@/services/api';
+import { apiService, type PriceItem } from '@/services/api';
 import SectionIntroBackground from './SectionIntroBackground';
 import PriceDetailModal from './PriceDetailModal';
 import {
@@ -22,10 +22,6 @@ const Pricing = () => {
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const { data: prices, meta: priceListMeta, loading, error } = usePriceList(selectedCurrency);
-    const [lowestPricesByProcedure, setLowestPricesByProcedure] = useState<
-        Record<number, PriceItem>
-    >({});
-    const [loadingLowestPrices, setLoadingLowestPrices] = useState(false);
 
     useEffect(() => {
         const loadPreference = async () => {
@@ -60,91 +56,7 @@ const Pricing = () => {
     const usingFallbackCurrency =
         priceListMeta?.fallbackApplied ?? selectedCurrency !== effectiveCurrency;
 
-    useEffect(() => {
-        if (!prices || prices.length === 0) {
-            setLowestPricesByProcedure({});
-            setLoadingLowestPrices(false);
-            return;
-        }
-
-        let cancelled = false;
-
-        const resolveLowestPrices = async () => {
-            setLoadingLowestPrices(true);
-
-            const lowestMap = new Map<number, PriceItem>();
-            const absorbCategories = (categories: PriceCategory[] | undefined | null) => {
-                if (!categories) {
-                    return;
-                }
-
-                for (const category of categories) {
-                    for (const item of category.items) {
-                        const existing = lowestMap.get(item.id);
-                        if (!existing) {
-                            lowestMap.set(item.id, item);
-                            continue;
-                        }
-
-                        const existingPln =
-                            typeof existing.pricePln === 'number'
-                                ? existing.pricePln
-                                : Number.POSITIVE_INFINITY;
-                        const candidatePln =
-                            typeof item.pricePln === 'number'
-                                ? item.pricePln
-                                : Number.POSITIVE_INFINITY;
-
-                        if (candidatePln < existingPln) {
-                            lowestMap.set(item.id, item);
-                        }
-                    }
-                }
-            };
-
-            absorbCategories(prices);
-
-            try {
-                const doctorsResponse = await apiService.getPricingDoctors();
-                const doctors = doctorsResponse.data ?? [];
-                const doctorLists = await Promise.allSettled(
-                    doctors.map((doctor) =>
-                        apiService.getPriceList(activeLang, selectedCurrency, doctor.id)
-                    )
-                );
-
-                for (const doctorList of doctorLists) {
-                    if (doctorList.status === 'fulfilled') {
-                        absorbCategories(doctorList.value.data);
-                    }
-                }
-            } catch {
-                void 0;
-            } finally {
-                if (!cancelled) {
-                    setLowestPricesByProcedure(Object.fromEntries(lowestMap));
-                    setLoadingLowestPrices(false);
-                }
-            }
-        };
-
-        void resolveLowestPrices();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [prices, selectedCurrency, activeLang]);
-
-    const displayedPrices = useMemo(() => {
-        if (!prices) {
-            return null;
-        }
-
-        return prices.map((category) => ({
-            ...category,
-            items: category.items.map((item) => lowestPricesByProcedure[item.id] ?? item),
-        }));
-    }, [prices, lowestPricesByProcedure]);
+    const displayedPrices = prices;
 
     const visibleProcedureCount = useMemo(
         () => displayedPrices?.reduce((total, category) => total + category.items.length, 0) ?? 0,
@@ -168,7 +80,7 @@ const Pricing = () => {
         setSelectedProcedureId(null);
     };
 
-    const isLoadingPrices = loading || loadingLowestPrices;
+    const isLoadingPrices = loading;
 
     const handleCurrencyChange = async (currency: DisplayCurrency) => {
         setSelectedCurrency(currency);
@@ -653,6 +565,42 @@ const Pricing = () => {
                                                                             }
                                                                         </p>
                                                                     )}
+                                                                </div>
+                                                            )}
+
+                                                        {item.availablePrices &&
+                                                            item.availablePrices.length > 0 && (
+                                                                <div className="px-6 pb-3 pt-1">
+                                                                    <div className="flex flex-wrap items-center gap-2">
+                                                                        {item.availablePrices.map(
+                                                                            (availablePrice) => {
+                                                                                const description =
+                                                                                    availablePrice.description &&
+                                                                                    availablePrice.description.trim()
+                                                                                        .length > 0
+                                                                                        ? availablePrice.description
+                                                                                        : t(
+                                                                                              'pricing.badges.availablePrice',
+                                                                                              'Available price'
+                                                                                          );
+                                                                                const doctorsLabel =
+                                                                                    availablePrice
+                                                                                        .staffNames
+                                                                                        .length > 0
+                                                                                        ? ` • ${availablePrice.staffNames.join(', ')}`
+                                                                                        : '';
+
+                                                                                return (
+                                                                                    <span
+                                                                                        key={`${item.id}-${description}-${availablePrice.pricePln}`}
+                                                                                        className="rounded-full bg-white/45 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-foreground/75 backdrop-blur-md"
+                                                                                    >
+                                                                                        {`${description}: ${availablePrice.price}${doctorsLabel}`}
+                                                                                    </span>
+                                                                                );
+                                                                            }
+                                                                        )}
+                                                                    </div>
                                                                 </div>
                                                             )}
                                                     </motion.div>

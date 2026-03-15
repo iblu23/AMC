@@ -826,6 +826,9 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
             }
 
             await adminApi.updatePriceEntry(editingEntry.id, {
+                price: editForm.price,
+                price_text: editForm.price_text || null,
+                pricing_config: editForm.pricing_config,
                 is_active: !editForm.dont_show,
             });
 
