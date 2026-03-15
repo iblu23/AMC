@@ -142,6 +142,7 @@ const SUPERADMIN_NAME = 'AMC Superadmin';
 const SUPERADMIN_BOOTSTRAP_PASSWORD = process.env.SUPERADMIN_PASSWORD?.trim();
 
 let superadminBootstrapPromise: Promise<void> | null = null;
+let superadminBootstrapComplete = false;
 
 function toBase64Url(bytes: Uint8Array): string {
     return Buffer.from(bytes).toString('base64url');
@@ -302,9 +303,14 @@ function isEmailVerifiedUser(user: {
 }
 
 async function ensureSuperadminBootstrapInService(): Promise<void> {
+    if (superadminBootstrapComplete) {
+        return;
+    }
+
     if (!SUPERADMIN_BOOTSTRAP_PASSWORD) {
         const adminCount = await countAdminUsers();
         if (adminCount > 0) {
+            superadminBootstrapComplete = true;
             return;
         }
 
@@ -323,12 +329,25 @@ async function ensureSuperadminBootstrapInService(): Promise<void> {
                 passwordHash,
                 name: SUPERADMIN_NAME,
             });
-        })().finally(() => {
-            superadminBootstrapPromise = null;
-        });
+        })();
     }
 
-    await superadminBootstrapPromise;
+    try {
+        await superadminBootstrapPromise;
+        superadminBootstrapComplete = true;
+    } catch (error) {
+        const adminCount = await countAdminUsers();
+        if (adminCount > 0) {
+            superadminBootstrapComplete = true;
+            return;
+        }
+
+        throw error;
+    } finally {
+        if (!superadminBootstrapComplete) {
+            superadminBootstrapPromise = null;
+        }
+    }
 }
 
 async function sendAdminEmailVerificationMessage(input: {
