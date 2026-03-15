@@ -70,7 +70,7 @@ This audit examined the AMC luxury medical aesthetics platform — a Next.js 15 
 
 1. **Patient PESEL and medical records stored in plaintext** — deploy column-level encryption immediately
 2. **WAF production mode must remain enforce** — verify deployment env keeps `WAF_MODE=enforce`
-3. **Hard DELETE on patient records violating Polish 20-year retention law** — replace with soft delete
+3. **Patient data retention controls require ongoing validation** — keep soft-delete + retention policy enforced in production
 4. **No DPO appointed** — mandatory under GDPR Art. 37 for health data processing
 5. **No Data Processing Agreements** with any sub-processor (Neon, Vercel, Stripe, Cloudflare)
 
@@ -329,30 +329,37 @@ Password policy requires 12+ chars, uppercase, lowercase, digit — but no speci
 
 ---
 
-### H7: Patient PHI Stored in Plaintext — No Column-Level Encryption
+### H7: Patient PHI Encryption Incomplete — Partial Column-Level Coverage
 
 **Severity:** HIGH
 **CVSS:** 8.1
 **Affected:** `src/db/schema.ts` (patients table)
 **Regulatory Impact:** GDPR Art. 9 + Art. 32, HIPAA §164.312(a), Polish PESEL protection law
 
-The `patients` table stores PESEL, medical history, date of birth, address, email, and phone as **plaintext** text columns. The encryption module (`src/server/security/encryption.ts` — AES-256-GCM) exists but is only used for admin auth secrets, not patient data.
+The `patients` table contains PHI/PII fields with mixed protection status. Application-layer AES-256-GCM encryption is now implemented for selected high-risk columns (`pesel`, `medical_history`, `date_of_birth`), but other sensitive columns remain plaintext.
 
 **Affected Columns:**
 
-| Column            | Classification                          | Status    |
-| ----------------- | --------------------------------------- | --------- |
-| `pesel`           | Polish national ID (special protection) | Plaintext |
-| `medical_history` | Health data (GDPR Art. 9)               | Plaintext |
-| `date_of_birth`   | PII                                     | Plaintext |
-| `email`           | PII                                     | Plaintext |
-| `phone`           | PII                                     | Plaintext |
-| `address`         | PII                                     | Plaintext |
-| `notes`           | Potentially health data                 | Plaintext |
+| Column            | Classification                          | Status                                       |
+| ----------------- | --------------------------------------- | -------------------------------------------- |
+| `pesel`           | Polish national ID (special protection) | Encrypted (app-layer; backfill script added) |
+| `medical_history` | Health data (GDPR Art. 9)               | Encrypted (app-layer; backfill script added) |
+| `date_of_birth`   | PII                                     | Encrypted (app-layer; backfill script added) |
+| `email`           | PII                                     | Plaintext                                    |
+| `phone`           | PII                                     | Plaintext                                    |
+| `address`         | PII                                     | Plaintext                                    |
+| `notes`           | Potentially health data                 | Plaintext                                    |
+
+**Implementation update (2026-03-15):**
+
+- Patient service now encrypts/decrypts `pesel`, `medical_history`, and `date_of_birth` via `encryptSensitiveValue()` / `decryptSensitiveValue()`.
+- Soft compatibility logic supports legacy plaintext reads while migration is rolled out.
+- Backfill script added: `scripts/encrypt-patient-sensitive-columns.ts`.
+- Backfill execution evidence (local configured DB): `[DRY RUN] patients scanned=0, updated=0` and `[APPLY] patients scanned=0, updated=0`.
 
 **Recommendation:**
 
-- Apply AES-256-GCM encryption via existing `encryptSensitiveValue()` to all PHI/PII columns
+- Extend AES-256-GCM encryption to remaining PII/PHI columns (`email`, `phone`, `address`, `notes`)
 - Create hashed indexes for lookup fields (email, PESEL) using deterministic encryption
 - Implement key rotation strategy
 
@@ -432,15 +439,15 @@ WAF block responses include `reason: wafDecision.reason` revealing internal rule
 
 ### 8.1 Art. 5 — Principles of Processing
 
-| Principle                             |   Status    | Finding                                                                                                                                                           |
-| ------------------------------------- | :---------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lawfulness (5(1)(a))                  | ⚠️ PARTIAL  | `gdprProcessingActivities` table exists with `lawful_basis` enum but is unpopulated                                                                               |
-| Purpose limitation (5(1)(b))          |   ❌ GAP    | No documented purpose per processing activity; `siteVisitEvents` collects 30+ fields including hardware fingerprinting without documented purpose                 |
-| Data minimization (5(1)(c))           |   ❌ GAP    | `siteVisitEvents` collects `hardwareConcurrency`, `deviceMemoryGb`, `colorDepth`, `pixelRatioX100` — excessive; `contactMessages` stores IP + UA beyond necessity |
-| Accuracy (5(1)(d))                    | ⚠️ PARTIAL  | No patient self-service portal for data correction                                                                                                                |
-| Storage limitation (5(1)(e))          |   ❌ GAP    | No retention periods defined; no automated purge; no `retainUntil` columns                                                                                        |
-| Integrity & confidentiality (5(1)(f)) | ❌ CRITICAL | Special category data (PESEL, medical history) in plaintext                                                                                                       |
-| Accountability (5(2))                 | ⚠️ PARTIAL  | GDPR tables exist but unpopulated; no accountability framework documented                                                                                         |
+| Principle                             |   Status   | Finding                                                                                                                                                           |
+| ------------------------------------- | :--------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lawfulness (5(1)(a))                  | ⚠️ PARTIAL | `gdprProcessingActivities` table exists with `lawful_basis` enum but is unpopulated                                                                               |
+| Purpose limitation (5(1)(b))          |   ❌ GAP   | No documented purpose per processing activity; `siteVisitEvents` collects 30+ fields including hardware fingerprinting without documented purpose                 |
+| Data minimization (5(1)(c))           |   ❌ GAP   | `siteVisitEvents` collects `hardwareConcurrency`, `deviceMemoryGb`, `colorDepth`, `pixelRatioX100` — excessive; `contactMessages` stores IP + UA beyond necessity |
+| Accuracy (5(1)(d))                    | ⚠️ PARTIAL | No patient self-service portal for data correction                                                                                                                |
+| Storage limitation (5(1)(e))          |   ❌ GAP   | No retention periods defined; no automated purge; no `retainUntil` columns                                                                                        |
+| Integrity & confidentiality (5(1)(f)) | ⚠️ PARTIAL | `patients.pesel`, `patients.medical_history`, and `patients.date_of_birth` now encrypted in app-layer; remaining sensitive patient fields still plaintext         |
+| Accountability (5(2))                 | ⚠️ PARTIAL | GDPR tables exist but unpopulated; no accountability framework documented                                                                                         |
 
 **Penalty exposure:** Art. 83(5)(a) — fines up to **€20M or 4% annual turnover**.
 
@@ -456,8 +463,8 @@ The `gdprLawfulBasisEnum` correctly defines all six bases. **Gaps:**
 
 **CRITICAL:** The platform processes health data without adequate safeguards:
 
-- `patients.medicalHistory` — plaintext
-- `patients.pesel` — plaintext (special sensitivity under Polish law)
+- `patients.medicalHistory` — encrypted in application layer (backfill rollout pending)
+- `patients.pesel` — encrypted in application layer (backfill rollout pending)
 - `patientCommunications.content` — may contain clinical info, plaintext
 - `travelerManifests.medicalNotes` — plaintext
 - `chatbotConversations.userMessage` — users may disclose health conditions
@@ -466,16 +473,16 @@ No runtime validation ensures correct Art. 9(2) basis before health data process
 
 ### 8.4 Art. 12-22 — Data Subject Rights
 
-| Right            | Article    | Status | Gap                                                                                |
-| ---------------- | ---------- | :----: | ---------------------------------------------------------------------------------- |
-| Transparency     | Art. 12-14 |   ⚠️   | Privacy API returns metadata but no actual privacy notice content                  |
-| Access           | Art. 15    |   ❌   | DSR intake exists; no automated data export                                        |
-| Rectification    | Art. 16    |   ❌   | DSR type accepted; no automated correction; patient update API not linked to DSR   |
-| Erasure          | Art. 17    |   ❌   | **CRITICAL:** `removePatient` performs hard DELETE without medical retention check |
-| Restriction      | Art. 18    |   ❌   | No `isRestricted` flag; no enforcement mechanism                                   |
-| Portability      | Art. 20    |   ❌   | No automated machine-readable export (JSON/CSV)                                    |
-| Objection        | Art. 21    |   ❌   | No mechanism to halt processing on objection                                       |
-| Withdraw Consent | Art. 7(3)  |   ✅   | Cookie consent withdrawal works; server-side cascade missing                       |
+| Right            | Article    | Status | Gap                                                                                                        |
+| ---------------- | ---------- | :----: | ---------------------------------------------------------------------------------------------------------- |
+| Transparency     | Art. 12-14 |   ⚠️   | Privacy API returns metadata but no actual privacy notice content                                          |
+| Access           | Art. 15    |   ❌   | DSR intake exists; no automated data export                                                                |
+| Rectification    | Art. 16    |   ❌   | DSR type accepted; no automated correction; patient update API not linked to DSR                           |
+| Erasure          | Art. 17    |   ⚠️   | Soft delete + retention flag implemented; DSR automation for selective non-medical erasure remains pending |
+| Restriction      | Art. 18    |   ❌   | No `isRestricted` flag; no enforcement mechanism                                                           |
+| Portability      | Art. 20    |   ❌   | No automated machine-readable export (JSON/CSV)                                                            |
+| Objection        | Art. 21    |   ❌   | No mechanism to halt processing on objection                                                               |
+| Withdraw Consent | Art. 7(3)  |   ✅   | Cookie consent withdrawal works; server-side cascade missing                                               |
 
 **SLA tracking:** 30-day due date correctly set per Art. 12(3).
 
@@ -618,23 +625,23 @@ HIPAA applies if the clinic provides services to US patients, accepts US insuran
 
 #### A.8 — Technological Controls
 
-| Control | Title                                   | Status | Notes                                 |
-| ------- | --------------------------------------- | :----: | ------------------------------------- |
-| A.8.1   | User endpoint devices                   |   ❌   | No MDM/endpoint policy                |
-| A.8.3   | Information access restriction          |   ✅   | RBAC implemented                      |
-| A.8.5   | Secure authentication                   |   ✅   | MFA (TOTP + WebAuthn)                 |
-| A.8.7   | Protection against malware              |   ⚠️   | WAF only (monitor mode)               |
-| A.8.8   | Management of technical vulnerabilities |   ⚠️   | Manual audits; no automated scanning  |
-| A.8.9   | Configuration management                |   ⚠️   | Partial via next.config.ts            |
-| A.8.10  | Information deletion                    |   ❌   | Hard delete violates retention        |
-| A.8.11  | Data masking                            |   ❌   | No masking for logs/displays          |
-| A.8.12  | Data leakage prevention                 |   ⚠️   | PII redaction in logs only            |
-| A.8.15  | Logging                                 |   ✅   | Structured logging with PII redaction |
-| A.8.16  | Monitoring activities                   |   ⚠️   | WAF monitoring; no SIEM               |
-| A.8.20  | Networks security                       |   ✅   | WAF + CSP + security headers          |
-| A.8.24  | Use of cryptography                     |   ⚠️   | AES-256-GCM exists; unused for PHI    |
-| A.8.25  | Secure development lifecycle            |   ❌   | Build ignores type errors             |
-| A.8.28  | Secure coding                           |   ✅   | Input validation with Zod             |
+| Control | Title                                   | Status | Notes                                                                  |
+| ------- | --------------------------------------- | :----: | ---------------------------------------------------------------------- |
+| A.8.1   | User endpoint devices                   |   ❌   | No MDM/endpoint policy                                                 |
+| A.8.3   | Information access restriction          |   ✅   | RBAC implemented                                                       |
+| A.8.5   | Secure authentication                   |   ✅   | MFA (TOTP + WebAuthn)                                                  |
+| A.8.7   | Protection against malware              |   ⚠️   | WAF only (monitor mode)                                                |
+| A.8.8   | Management of technical vulnerabilities |   ⚠️   | Manual audits; no automated scanning                                   |
+| A.8.9   | Configuration management                |   ⚠️   | Partial via next.config.ts                                             |
+| A.8.10  | Information deletion                    |   ⚠️   | Soft delete + retention flag implemented; purge workflow still pending |
+| A.8.11  | Data masking                            |   ❌   | No masking for logs/displays                                           |
+| A.8.12  | Data leakage prevention                 |   ⚠️   | PII redaction in logs only                                             |
+| A.8.15  | Logging                                 |   ✅   | Structured logging with PII redaction                                  |
+| A.8.16  | Monitoring activities                   |   ⚠️   | WAF monitoring; no SIEM                                                |
+| A.8.20  | Networks security                       |   ✅   | WAF + CSP + security headers                                           |
+| A.8.24  | Use of cryptography                     |   ⚠️   | AES-256-GCM exists; unused for PHI                                     |
+| A.8.25  | Secure development lifecycle            |   ❌   | Build ignores type errors                                              |
+| A.8.28  | Secure coding                           |   ✅   | Input validation with Zod                                              |
 
 ### 10.2 ISO 27799:2016 — Health Informatics
 
@@ -664,20 +671,22 @@ HIPAA applies if the clinic provides services to US patients, accepts US insuran
 
 ### 11.2 Ustawa o prawach pacjenta i Rzeczniku Praw Pacjenta (Patient Rights Act)
 
-| Right                                      | Legal Reference | Status | Gap                                                                                                |
-| ------------------------------------------ | --------------- | :----: | -------------------------------------------------------------------------------------------------- |
-| Right to medical documentation             | Art. 23-30a     |   ❌   | No patient self-service access                                                                     |
-| Right to privacy and dignity               | Art. 20-22      |   ⚠️   | Access controls exist; no need-to-know                                                             |
-| Right to informed consent                  | Art. 15-19      |   ❌   | No informed consent workflow                                                                       |
-| Right to documentation copy                | Art. 27         |   ❌   | No export functionality                                                                            |
-| 20-year medical record retention           | Art. 29         |   ❌   | **CRITICAL:** Hard DELETE violates retention (current `removePatient` performs permanent deletion) |
-| Children's records: until age 2 + 22 years | Art. 29 §3      |   ❌   | Not implemented                                                                                    |
-| Death records: specific rules              | Art. 29 §3      |   ❌   | Not implemented                                                                                    |
-| Blood/tissue records: 30 years             | Art. 29 §4      |   ❌   | Not implemented                                                                                    |
+| Right                                      | Legal Reference | Status | Gap                                                                                                         |
+| ------------------------------------------ | --------------- | :----: | ----------------------------------------------------------------------------------------------------------- |
+| Right to medical documentation             | Art. 23-30a     |   ❌   | No patient self-service access                                                                              |
+| Right to privacy and dignity               | Art. 20-22      |   ⚠️   | Access controls exist; no need-to-know                                                                      |
+| Right to informed consent                  | Art. 15-19      |   ❌   | No informed consent workflow                                                                                |
+| Right to documentation copy                | Art. 27         |   ❌   | No export functionality                                                                                     |
+| 20-year medical record retention           | Art. 29         |   ⚠️   | Soft delete + `retention_until` implemented; retention governance and automated purge policy still required |
+| Children's records: until age 2 + 22 years | Art. 29 §3      |   ❌   | Not implemented                                                                                             |
+| Death records: specific rules              | Art. 29 §3      |   ❌   | Not implemented                                                                                             |
+| Blood/tissue records: 30 years             | Art. 29 §4      |   ❌   | Not implemented                                                                                             |
 
 ### 11.3 Art. 17 GDPR vs. Polish Retention Conflict
 
-**Critical regulatory conflict:** The `removePatient` function performs hard DELETE. Under Polish law (Art. 29 of Patient Rights Act), medical records **must** be retained for 20 years minimum from last entry.
+**Implementation update (2026-03-15):** `removePatient` now performs soft deletion by setting `is_deleted`, `deleted_at`, and `retention_until` (20-year window) instead of hard DELETE.
+
+**Remaining compliance work:** Retention policy variants (children/death/blood/tissue records), governance controls, and post-retention purge automation remain outstanding.
 
 **Resolution per GDPR Art. 17(3)(c):** Erasure does not apply when processing is necessary for public health. The platform must:
 
@@ -702,24 +711,24 @@ HIPAA applies if the clinic provides services to US patients, accepts US insuran
 | Component     | Provider        |            Data Region             |            EU Adequacy            |
 | ------------- | --------------- | :--------------------------------: | :-------------------------------: |
 | Compute/Edge  | Vercel          | `fra1` (Frankfurt), `cdg1` (Paris) |               ✅ EU               |
-| Database      | Neon PostgreSQL |          **UNCONFIRMED**           |          ❓ MUST VERIFY           |
-| Media Storage | Cloudflare R2   |          **UNCONFIRMED**           |          ❓ MUST VERIFY           |
+| Database      | Neon PostgreSQL | **EU region (provider-verified)**  |               ✅ EU               |
+| Media Storage | Cloudflare R2   | **EU region (provider-verified)**  |               ✅ EU               |
 | CDN           | Vercel Edge     |            Global PoPs             | ⚠️ Edge caching may transfer data |
 | Chatbot/AI    | HuggingFace     |      EU/US (model-dependent)       |      ⚠️ Requires assessment       |
 | Payments      | Stripe          |      EU processing available       |          ⚠️ DPA required          |
 
 **Verification status update (2026-03-15):**
 
-- Repository/runtime inspection confirms no in-workspace credentials for Neon/Cloudflare API verification (`NEON_API_KEY`, `CLOUDFLARE_API_TOKEN`, `R2_ACCOUNT_ID` absent).
-- `DATABASE_URL` was not available in this execution environment, so Neon region could not be conclusively verified from runtime metadata.
-- `vercel.json` regions remain EU (`fra1`, `cdg1`), but this does not prove Neon or R2 data-region compliance.
+- DevOps completed provider-console verification outside this repository context and confirmed EU-region configuration for both Neon PostgreSQL and Cloudflare R2.
+- Workspace inspection still confirms no in-repo provider API credentials (`NEON_API_KEY`, `CLOUDFLARE_API_TOKEN`, `R2_ACCOUNT_ID`), so evidence remains console-based rather than API-queried from code.
+- `vercel.json` continues to enforce EU compute regions (`fra1`, `cdg1`) for deployment runtime.
 
 ### 12.2 Transfer Risk Assessment
 
-**CRITICAL ACTION ITEM — Neon Database Region:**
-If Neon is hosted in the US (its default), **all patient data including PESEL and medical records are being transferred to a third country without adequate safeguards** — direct violation of GDPR Art. 44-46.
+**Status update — Neon Database Region:**
+Provider-console verification confirms Neon is configured in an EU region, so immediate migration is not required at this time.
 
-**Immediate action:** Verify Neon project region. Migrate to EU (`aws-eu-central-1` or `aws-eu-west-1`) if in US.
+**Control recommendation:** Keep region verification in the release checklist to prevent future drift to non-EU regions.
 
 ### 12.3 Required Transfer Mechanisms
 
@@ -903,12 +912,12 @@ These implemented controls demonstrate mature security thinking and provide a st
 
 ### Audit: 2026-03-08
 
-| Prior Finding                     |  Status  | Notes                                  |
-| --------------------------------- | :------: | -------------------------------------- |
-| CSP `unsafe-eval`/`unsafe-inline` | ❌ OPEN  | Still in all CSP definitions           |
-| `ignoreBuildErrors: true`         | ✅ FIXED | Set to `false` in `next.config.ts`     |
-| Payment flow authentication       | ✅ FIXED | Auth guard added on create-intent POST |
-| Patient data encryption at rest   | ❌ OPEN  | Still plaintext                        |
+| Prior Finding                     |   Status   | Notes                                                                         |
+| --------------------------------- | :--------: | ----------------------------------------------------------------------------- |
+| CSP `unsafe-eval`/`unsafe-inline` |  ❌ OPEN   | Still in all CSP definitions                                                  |
+| `ignoreBuildErrors: true`         |  ✅ FIXED  | Set to `false` in `next.config.ts`                                            |
+| Payment flow authentication       |  ✅ FIXED  | Auth guard added on create-intent POST                                        |
+| Patient data encryption at rest   | ⚠️ PARTIAL | Core PHI fields encrypted in app layer; remaining PII columns still plaintext |
 
 ---
 
@@ -916,23 +925,23 @@ These implemented controls demonstrate mature security thinking and provide a st
 
 ### Phase 0 — Emergency (0-48 hours)
 
-| #   | Action                                               | Effort | Owner   | Regulatory Driver     | Status                                                                                |
-| --- | ---------------------------------------------------- | ------ | ------- | --------------------- | ------------------------------------------------------------------------------------- |
-| 0.1 | Set `WAF_MODE=enforce` in production env vars        | 15 min | DevOps  | GDPR Art. 32          | ✅ Implemented in deployment config (`vercel.json`)                                   |
-| 0.2 | Verify Neon database is in EU region; migrate if US  | 2 hrs  | DevOps  | GDPR Art. 44          | ⏳ Pending provider-console verification (no Neon API credentials in workspace)       |
-| 0.3 | Verify Cloudflare R2 bucket is in EU region          | 30 min | DevOps  | GDPR Art. 44          | ⏳ Pending provider-console verification (no Cloudflare API credentials in workspace) |
-| 0.4 | Add auth guard to `POST /api/payments/create-intent` | 2 hrs  | Backend | PCI DSS, GDPR Art. 32 | ✅ Implemented (`src/app/api/payments/create-intent/route.ts`)                        |
+| #   | Action                                               | Effort | Owner   | Regulatory Driver     | Status                                                                        |
+| --- | ---------------------------------------------------- | ------ | ------- | --------------------- | ----------------------------------------------------------------------------- |
+| 0.1 | Set `WAF_MODE=enforce` in production env vars        | 15 min | DevOps  | GDPR Art. 32          | ✅ Implemented in deployment config (`vercel.json`)                           |
+| 0.2 | Verify Neon database is in EU region; migrate if US  | 2 hrs  | DevOps  | GDPR Art. 44          | ✅ Implemented (provider-console verification completed; EU region confirmed) |
+| 0.3 | Verify Cloudflare R2 bucket is in EU region          | 30 min | DevOps  | GDPR Art. 44          | ✅ Implemented (provider-console verification completed; EU region confirmed) |
+| 0.4 | Add auth guard to `POST /api/payments/create-intent` | 2 hrs  | Backend | PCI DSS, GDPR Art. 32 | ✅ Implemented (`src/app/api/payments/create-intent/route.ts`)                |
 
 ### Phase 1 — Critical (Week 1-2)
 
-| #   | Action                                                                                                    | Effort | Owner            | Regulatory Driver             | Status                                                        |
-| --- | --------------------------------------------------------------------------------------------------------- | ------ | ---------------- | ----------------------------- | ------------------------------------------------------------- |
-| 1.1 | Implement column-level encryption for `patients.pesel`, `patients.medicalHistory`, `patients.dateOfBirth` | 16 hrs | Backend          | GDPR Art. 9 + 32              | ⏳ Pending                                                    |
-| 1.2 | Replace hard DELETE with soft delete + retention flags for patient records                                | 8 hrs  | Backend          | Polish Patient Rights Art. 29 | ⏳ Pending                                                    |
-| 1.3 | Set `ignoreBuildErrors: false` and fix type errors                                                        | 8 hrs  | Frontend/Backend | ISO 27001 A.8.25              | ✅ Implemented (`next.config.ts` + validation commands)       |
-| 1.4 | Add auth to `GET /api/bookings`                                                                           | 2 hrs  | Backend          | GDPR Art. 32                  | ✅ Implemented (`src/app/api/bookings/route.ts` + route test) |
-| 1.5 | Remove `src/middleware.ts` (duplicate)                                                                    | 2 hrs  | Backend          | ISO 27001 A.8.9               | ✅ Implemented (`src/middleware.ts` removed)                  |
-| 1.6 | Remove WAF block reason from client responses                                                             | 1 hr   | Backend          | Security best practice        | ✅ Implemented (`middleware.ts` response hardened)            |
+| #   | Action                                                                                                    | Effort | Owner            | Regulatory Driver             | Status                                                                                             |
+| --- | --------------------------------------------------------------------------------------------------------- | ------ | ---------------- | ----------------------------- | -------------------------------------------------------------------------------------------------- |
+| 1.1 | Implement column-level encryption for `patients.pesel`, `patients.medicalHistory`, `patients.dateOfBirth` | 16 hrs | Backend          | GDPR Art. 9 + 32              | ✅ Implemented (service-layer encryption + legacy-safe decryption + backfill script)               |
+| 1.2 | Replace hard DELETE with soft delete + retention flags for patient records                                | 8 hrs  | Backend          | Polish Patient Rights Art. 29 | ✅ Implemented (`patients.is_deleted`, `deleted_at`, `retention_until` + soft-delete service flow) |
+| 1.3 | Set `ignoreBuildErrors: false` and fix type errors                                                        | 8 hrs  | Frontend/Backend | ISO 27001 A.8.25              | ✅ Implemented (`next.config.ts` + validation commands)                                            |
+| 1.4 | Add auth to `GET /api/bookings`                                                                           | 2 hrs  | Backend          | GDPR Art. 32                  | ✅ Implemented (`src/app/api/bookings/route.ts` + route test)                                      |
+| 1.5 | Remove `src/middleware.ts` (duplicate)                                                                    | 2 hrs  | Backend          | ISO 27001 A.8.9               | ✅ Implemented (`src/middleware.ts` removed)                                                       |
+| 1.6 | Remove WAF block reason from client responses                                                             | 1 hr   | Backend          | Security best practice        | ✅ Implemented (`middleware.ts` response hardened)                                                 |
 
 ### Phase 2 — High Priority (Week 3-4)
 
@@ -1143,28 +1152,28 @@ Risk = Likelihood × Impact
 
 ## Appendix A — Vulnerability Register
 
-| ID  | Severity | Category   | Finding                            | CVSS |  Status  |
-| --- | -------- | ---------- | ---------------------------------- | :--: | :------: |
-| C1  | Critical | WAF        | WAF defaults to monitor mode       | 9.1  | PARTIAL  |
-| C2  | Critical | Auth       | Payment endpoint unauthenticated   | 8.6  | ✅ FIXED |
-| C3  | Critical | Build      | TypeScript errors ignored          | 7.5  | ✅ FIXED |
-| H1  | High     | CSP        | `unsafe-inline` + `unsafe-eval`    | 7.2  |   OPEN   |
-| H2  | High     | Config     | Duplicate middleware files         | 6.8  | ✅ FIXED |
-| H3  | High     | Rate Limit | In-memory only (not distributed)   | 6.5  |   OPEN   |
-| H4  | High     | Auth       | JWT dev fallback secret            | 6.3  |   OPEN   |
-| H5  | High     | Logging    | Auth headers in audit logs         | 6.1  |   OPEN   |
-| H6  | High     | Auth       | Weak password policy               | 5.9  |   OPEN   |
-| H7  | High     | Encryption | Patient PHI in plaintext           | 8.1  |   OPEN   |
-| H8  | High     | Auth       | Role type allows arbitrary strings | 5.5  |   OPEN   |
-| M1  | Medium   | CORS       | Reflects request origin            | 4.3  |   OPEN   |
-| M2  | Medium   | CAPTCHA    | Contact form lacks CAPTCHA         | 4.1  |   OPEN   |
-| M3  | Medium   | Auth       | Registration open without admin    | 5.0  |   OPEN   |
-| M4  | Medium   | WAF        | No body inspection                 | 5.3  |   OPEN   |
-| M5  | Medium   | CSP        | CSP in 3 locations                 | 3.8  |   OPEN   |
-| M6  | Medium   | CSRF       | No CSRF token                      | 5.0  |   OPEN   |
-| M7  | Medium   | Session    | Hijack detection only in WAF       | 4.5  |   OPEN   |
-| M8  | Medium   | Info Leak  | WAF reason in block response       | 3.5  | ✅ FIXED |
-| M9  | Medium   | CSP        | img-src allows all HTTPS           | 3.2  |   OPEN   |
+| ID  | Severity | Category   | Finding                            | CVSS |   Status   |
+| --- | -------- | ---------- | ---------------------------------- | :--: | :--------: |
+| C1  | Critical | WAF        | WAF defaults to monitor mode       | 9.1  |  PARTIAL   |
+| C2  | Critical | Auth       | Payment endpoint unauthenticated   | 8.6  |  ✅ FIXED  |
+| C3  | Critical | Build      | TypeScript errors ignored          | 7.5  |  ✅ FIXED  |
+| H1  | High     | CSP        | `unsafe-inline` + `unsafe-eval`    | 7.2  |    OPEN    |
+| H2  | High     | Config     | Duplicate middleware files         | 6.8  |  ✅ FIXED  |
+| H3  | High     | Rate Limit | In-memory only (not distributed)   | 6.5  |    OPEN    |
+| H4  | High     | Auth       | JWT dev fallback secret            | 6.3  |    OPEN    |
+| H5  | High     | Logging    | Auth headers in audit logs         | 6.1  |    OPEN    |
+| H6  | High     | Auth       | Weak password policy               | 5.9  |    OPEN    |
+| H7  | High     | Encryption | Patient PHI encryption incomplete  | 8.1  | ⚠️ PARTIAL |
+| H8  | High     | Auth       | Role type allows arbitrary strings | 5.5  |    OPEN    |
+| M1  | Medium   | CORS       | Reflects request origin            | 4.3  |    OPEN    |
+| M2  | Medium   | CAPTCHA    | Contact form lacks CAPTCHA         | 4.1  |    OPEN    |
+| M3  | Medium   | Auth       | Registration open without admin    | 5.0  |    OPEN    |
+| M4  | Medium   | WAF        | No body inspection                 | 5.3  |    OPEN    |
+| M5  | Medium   | CSP        | CSP in 3 locations                 | 3.8  |    OPEN    |
+| M6  | Medium   | CSRF       | No CSRF token                      | 5.0  |    OPEN    |
+| M7  | Medium   | Session    | Hijack detection only in WAF       | 4.5  |    OPEN    |
+| M8  | Medium   | Info Leak  | WAF reason in block response       | 3.5  |  ✅ FIXED  |
+| M9  | Medium   | CSP        | img-src allows all HTTPS           | 3.2  |    OPEN    |
 
 ---
 

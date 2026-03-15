@@ -111,7 +111,7 @@ export async function updatePatient(request: Request, patientId: string) {
 export async function removePatient(patientId: string) {
     try {
         await deletePatientInService(patientId);
-        return NextResponse.json({ success: true, message: 'Patient deleted successfully' });
+        return NextResponse.json({ success: true, message: 'Patient archived successfully' });
     } catch (error) {
         return handlePatientError(error, 'Failed to delete patient');
     }

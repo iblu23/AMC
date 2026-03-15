@@ -26,20 +26,24 @@ export async function countPatients(whereClause: string, params: unknown[]) {
 }
 
 export async function findPatientById(patientId: string | number) {
-    const { rows } = await query('SELECT * FROM patients WHERE id = $1', [patientId]);
+    const { rows } = await query('SELECT * FROM patients WHERE id = $1 AND is_deleted = 0', [
+        patientId,
+    ]);
     return rows[0] ?? null;
 }
 
 export async function findPatientByEmail(email: string) {
-    const { rows } = await query('SELECT id FROM patients WHERE email = $1', [email]);
+    const { rows } = await query('SELECT id FROM patients WHERE email = $1 AND is_deleted = 0', [
+        email,
+    ]);
     return rows[0] ?? null;
 }
 
 export async function findPatientByEmailExcludingId(email: string, patientId: string | number) {
-    const { rows } = await query('SELECT id FROM patients WHERE email = $1 AND id != $2', [
-        email,
-        patientId,
-    ]);
+    const { rows } = await query(
+        'SELECT id FROM patients WHERE email = $1 AND id != $2 AND is_deleted = 0',
+        [email, patientId]
+    );
     return rows[0] ?? null;
 }
 
@@ -117,7 +121,17 @@ export async function updatePatient(input: {
 }
 
 export async function deletePatient(patientId: string | number) {
-    await query('DELETE FROM patients WHERE id = $1', [patientId]);
+    await query(
+        `UPDATE patients
+         SET is_deleted = 1,
+             deleted_at = CURRENT_TIMESTAMP,
+             retention_until = COALESCE(retention_until, CURRENT_TIMESTAMP + INTERVAL '20 years'),
+             is_active = 0,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1
+           AND is_deleted = 0`,
+        [patientId]
+    );
 }
 
 export async function listPatientCommunications(patientId: string | number) {

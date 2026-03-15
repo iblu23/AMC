@@ -16,6 +16,7 @@ import {
     updatePatient,
     updatePatientBooking,
 } from '@/server/repositories/patient.repository';
+import { decryptSensitiveValue, encryptSensitiveValue } from '@/server/security/encryption';
 
 export class PatientDomainError extends Error {
     statusCode: number;
@@ -35,18 +36,67 @@ function normalizeMedicalHistory(
     return JSON.stringify(value);
 }
 
+function decryptMaybe(value: string | null | undefined): string | null {
+    if (value === undefined || value === null) {
+        return null;
+    }
+
+    try {
+        return decryptSensitiveValue(value);
+    } catch {
+        return value;
+    }
+}
+
+function encryptMaybe(value: string | null | undefined): string | null {
+    if (value === undefined || value === null) {
+        return null;
+    }
+
+    return encryptSensitiveValue(value);
+}
+
 function parseMedicalHistoryFromDb<T extends Record<string, unknown>>(patient: T): T {
-    if (typeof patient.medical_history === 'string') {
+    const encryptedMedicalHistory = patient.medical_history;
+    if (typeof encryptedMedicalHistory === 'string') {
+        const decryptedMedicalHistory = decryptMaybe(encryptedMedicalHistory);
+        if (decryptedMedicalHistory === null) {
+            return {
+                ...patient,
+                medical_history: null,
+            } as T;
+        }
+
         try {
             return {
                 ...patient,
-                medical_history: JSON.parse(patient.medical_history),
+                medical_history: JSON.parse(decryptedMedicalHistory),
+                date_of_birth: decryptMaybe(
+                    (patient.date_of_birth as string | null | undefined) ?? null
+                ),
+                pesel: decryptMaybe((patient.pesel as string | null | undefined) ?? null),
             } as T;
         } catch {
-            return patient;
+            return {
+                ...patient,
+                medical_history: decryptedMedicalHistory,
+                date_of_birth: decryptMaybe(
+                    (patient.date_of_birth as string | null | undefined) ?? null
+                ),
+                pesel: decryptMaybe((patient.pesel as string | null | undefined) ?? null),
+            } as T;
         }
     }
-    return patient;
+
+    return {
+        ...patient,
+        date_of_birth: decryptMaybe((patient.date_of_birth as string | null | undefined) ?? null),
+        pesel: decryptMaybe((patient.pesel as string | null | undefined) ?? null),
+    } as T;
+}
+
+function parsePatientFromDb<T extends Record<string, unknown>>(patient: T): T {
+    return parseMedicalHistoryFromDb(patient);
 }
 
 export async function listPatientsInService(input: {
@@ -55,7 +105,7 @@ export async function listPatientsInService(input: {
     page: number;
     limit: number;
 }) {
-    const conditions: string[] = [];
+    const conditions: string[] = ['is_deleted = 0'];
     const params: unknown[] = [];
     let paramIdx = 1;
 
@@ -80,7 +130,7 @@ export async function listPatientsInService(input: {
     ]);
 
     return {
-        patients,
+        patients: patients.map((patient) => parsePatientFromDb(patient as Record<string, unknown>)),
         pagination: {
             page: input.page,
             limit: input.limit,
@@ -113,14 +163,18 @@ export async function createPatientInService(input: {
         last_name: input.last_name,
         email: input.email ?? null,
         phone: input.phone ?? null,
-        date_of_birth: input.date_of_birth ?? null,
-        pesel: input.pesel ?? null,
+        date_of_birth: encryptMaybe(input.date_of_birth ?? null),
+        pesel: encryptMaybe(input.pesel ?? null),
         address: input.address ?? null,
-        medical_history: normalizeMedicalHistory(input.medical_history),
+        medical_history: encryptMaybe(normalizeMedicalHistory(input.medical_history)),
         notes: input.notes ?? null,
     });
 
-    return created;
+    if (!created) {
+        return created;
+    }
+
+    return parsePatientFromDb(created as Record<string, unknown>);
 }
 
 export async function getPatientInService(patientId: string) {
@@ -158,46 +212,56 @@ export async function updatePatientInService(
         }
     }
 
+    const existingPatient = parsePatientFromDb(existing);
+
     const nextMedicalHistory =
         input.medical_history !== undefined
             ? normalizeMedicalHistory(input.medical_history)
-            : (existing.medical_history as string | null);
+            : normalizeMedicalHistory(
+                  (existingPatient.medical_history as
+                      | string
+                      | Record<string, unknown>
+                      | null
+                      | undefined) ?? null
+              );
 
     await updatePatient({
         patientId,
-        first_name: input.first_name ?? String(existing.first_name ?? ''),
-        last_name: input.last_name ?? String(existing.last_name ?? ''),
+        first_name: input.first_name ?? String(existingPatient.first_name ?? ''),
+        last_name: input.last_name ?? String(existingPatient.last_name ?? ''),
         email:
             input.email !== undefined
                 ? input.email
-                : ((existing.email as string | null | undefined) ?? null),
+                : ((existingPatient.email as string | null | undefined) ?? null),
         phone:
             input.phone !== undefined
                 ? input.phone
-                : ((existing.phone as string | null | undefined) ?? null),
+                : ((existingPatient.phone as string | null | undefined) ?? null),
         date_of_birth:
             input.date_of_birth !== undefined
-                ? input.date_of_birth
-                : ((existing.date_of_birth as string | null | undefined) ?? null),
+                ? encryptMaybe(input.date_of_birth)
+                : encryptMaybe(
+                      (existingPatient.date_of_birth as string | null | undefined) ?? null
+                  ),
         pesel:
             input.pesel !== undefined
-                ? input.pesel
-                : ((existing.pesel as string | null | undefined) ?? null),
+                ? encryptMaybe(input.pesel)
+                : encryptMaybe((existingPatient.pesel as string | null | undefined) ?? null),
         address:
             input.address !== undefined
                 ? input.address
-                : ((existing.address as string | null | undefined) ?? null),
-        medical_history: nextMedicalHistory,
+                : ((existingPatient.address as string | null | undefined) ?? null),
+        medical_history: encryptMaybe(nextMedicalHistory),
         notes:
             input.notes !== undefined
                 ? input.notes
-                : ((existing.notes as string | null | undefined) ?? null),
+                : ((existingPatient.notes as string | null | undefined) ?? null),
         is_active:
             input.is_active !== undefined
                 ? input.is_active
                     ? 1
                     : 0
-                : Number(existing.is_active ?? 1),
+                : Number(existingPatient.is_active ?? 1),
     });
 
     return getPatientInService(patientId);

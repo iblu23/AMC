@@ -419,12 +419,17 @@ export const patients = pgTable(
         medicalHistory: text('medical_history'),
         notes: text('notes'),
         isActive: integer('is_active').default(1).notNull(),
+        isDeleted: integer('is_deleted').default(0).notNull(),
+        deletedAt: timestamp('deleted_at'),
+        retentionUntil: timestamp('retention_until'),
         createdAt: timestamp('created_at').defaultNow().notNull(),
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
     (table) => ({
         emailIdx: index('patients_email_idx').on(table.email),
         peselIdx: index('patients_pesel_idx').on(table.pesel),
+        deletedIdx: index('patients_is_deleted_idx').on(table.isDeleted),
+        retentionUntilIdx: index('patients_retention_until_idx').on(table.retentionUntil),
     })
 );
 
