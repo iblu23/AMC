@@ -19,12 +19,39 @@ export function SafePremiumBackground() {
     const [isMounted, setIsMounted] = useState(false);
     const [progress, setProgress] = useState(0);
     const [isReady, setIsReady] = useState(false);
+    const [restartToken, setRestartToken] = useState(0);
+    const [_recoveryAttempts, setRecoveryAttempts] = useState(0);
     const [PremiumBackground3D, setPremiumBackground3D] =
         useState<PremiumBackgroundComponent | null>(null);
 
     const quality: PremiumQuality = 'auto';
 
-    const handleRuntimeFailure = useCallback(() => {
+    const handleRuntimeFailure = useCallback((error?: Error) => {
+        const reason = error?.message ?? '';
+        const isContextRecoverableIssue =
+            reason === 'webgl-context-lost' || reason === 'webgl-context-restored';
+        let shouldRecover = false;
+
+        if (isContextRecoverableIssue) {
+            setRecoveryAttempts((prev) => {
+                if (prev < 2) {
+                    shouldRecover = true;
+                    return prev + 1;
+                }
+
+                return prev;
+            });
+        }
+
+        if (shouldRecover) {
+            setHasError(false);
+            setIsReady(false);
+            setProgress(5);
+            setPremiumBackground3D(null);
+            setRestartToken((prev) => prev + 1);
+            return;
+        }
+
         setHasError(true);
     }, []);
 
@@ -35,6 +62,7 @@ export function SafePremiumBackground() {
     const handleReady = useCallback(() => {
         setIsReady(true);
         setProgress(100);
+        setRecoveryAttempts(0);
     }, []);
 
     useEffect(() => {
@@ -74,9 +102,10 @@ export function SafePremiumBackground() {
             }
 
             if (!cancelled) {
-                setHasError(true);
                 if (lastError instanceof Error) {
-                    handleRuntimeFailure();
+                    handleRuntimeFailure(lastError);
+                } else {
+                    setHasError(true);
                 }
             }
         };
@@ -112,7 +141,7 @@ export function SafePremiumBackground() {
                 window.clearTimeout(timeoutId);
             }
         };
-    }, [isMounted, isWebGLSupported, handleRuntimeFailure]);
+    }, [isMounted, isWebGLSupported, handleRuntimeFailure, restartToken]);
 
     const showFallback = !isMounted || hasError || !isWebGLSupported || !PremiumBackground3D;
 
@@ -156,6 +185,7 @@ export function SafePremiumBackground() {
                     onError={handleRuntimeFailure}
                 >
                     <PremiumBackground3D
+                        key={`premium-background-${restartToken}`}
                         quality={quality}
                         onProgress={handleProgress}
                         onReady={handleReady}

@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { create } from 'zustand';
 import { persist, subscribeWithSelector } from 'zustand/middleware';
 import type { HSLColor } from '@/types/theme';
@@ -529,7 +530,7 @@ export const useVisualStylesStore = create<VisualStylesState>()(
                 // Import Manifest
                 importManifest: (manifest) => {
                     if (manifest.version !== '2.0-Luxury') {
-                        console.warn('Manifest version mismatch, attempting import anyway');
+                        logger.warn('Manifest version mismatch, attempting import anyway');
                     }
 
                     set((state) => ({

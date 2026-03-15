@@ -1,7 +1,9 @@
+import { safeJsonStringify } from '@/lib/safeJson';
+
 export function serializeJsonLd(data: unknown, pretty = false): string {
     const spacing = pretty ? 2 : undefined;
 
-    return JSON.stringify(data, null, spacing)
+    return safeJsonStringify(data, spacing)
         .replace(/</g, '\\u003c')
         .replace(/>/g, '\\u003e')
         .replace(/&/g, '\\u0026')

@@ -1,4 +1,5 @@
 import { sanitizeSensitiveString, sanitizeSensitiveValue } from '../src/lib/sanitizeSensitiveData';
+import { safeJsonStringify } from '../src/lib/safeJson';
 
 type LogLevel = 'info' | 'warn' | 'error' | 'debug';
 
@@ -114,14 +115,16 @@ function buildMetadata(context?: LogContext): Record<string, unknown> | undefine
 }
 
 function emit(entry: LogEntry): void {
+    const payload = safeJsonStringify(entry);
+
     if (ENVIRONMENT === 'production') {
         if (entry.level === 'error') {
-            console.error(JSON.stringify(entry));
+            console.error(payload);
             return;
         }
 
         if (entry.level === 'warn') {
-            console.warn(JSON.stringify(entry));
+            console.warn(payload);
             return;
         }
 
@@ -129,8 +132,6 @@ function emit(entry: LogEntry): void {
             return;
         }
     }
-
-    const payload = JSON.stringify(entry);
 
     if (entry.level === 'error') {
         console.error(payload);

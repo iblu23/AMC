@@ -248,7 +248,7 @@ export function setupServiceWorker(): void {
                     }
                 })
                 .catch((error) => {
-                    console.error('SW registration failed:', error);
+                    logger.error('SW registration failed:', { error: error });
                 });
         });
     }

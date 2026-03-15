@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect, useCallback } from 'react';
 import { adminApi } from '../../services/adminApi';
 import { Languages, Wand2, Check, AlertCircle, Loader2 } from 'lucide-react';
@@ -77,7 +78,7 @@ export default function TranslationTabs({
                     setHumanVerifiedFlags(verifiedFlags);
                 }
             } catch (error) {
-                console.error('Failed to load translations:', error);
+                logger.error('Failed to load translations:', { error: error });
             } finally {
                 setLoading(false);
             }
@@ -194,7 +195,7 @@ export default function TranslationTabs({
                 alert(`Część tłumaczeń nie powiodła się:\n\n${translationErrors.join('\n')}`);
             }
         } catch (error) {
-            console.error('Auto-translate failed:', error);
+            logger.error('Auto-translate failed:', { error: error });
             const message =
                 error instanceof Error
                     ? error.message
@@ -241,7 +242,7 @@ export default function TranslationTabs({
                 },
             }));
         } catch (error) {
-            console.error('Verification failed:', error);
+            logger.error('Verification failed:', { error: error });
             const message =
                 error instanceof Error ? error.message : 'Weryfikacja tłumaczeń nie powiodła się';
             alert(message);
@@ -260,7 +261,7 @@ export default function TranslationTabs({
             setSaveStatus('success');
             setTimeout(() => setSaveStatus('idle'), 3000);
         } catch (error) {
-            console.error('Failed to save translations:', error);
+            logger.error('Failed to save translations:', { error: error });
             setSaveStatus('error');
             setTimeout(() => setSaveStatus('idle'), 3000);
         } finally {

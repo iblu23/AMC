@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { adminApi, type ProcedureCategory } from '../../services/adminApi';
@@ -83,7 +84,7 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
             onSave();
             onClose();
         } catch (err) {
-            console.error('Failed to save category:', err);
+            logger.error('Failed to save category:', { error: err });
             const message = err instanceof Error ? err.message : 'Nieznany błąd';
 
             // Map known backend errors to friendly, localized messages
@@ -110,7 +111,7 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
             setIconFile(null);
             onSave();
         } catch (err) {
-            console.error('Failed to delete icon:', err);
+            logger.error('Failed to delete icon:', { error: err });
             setError('Nie udało się usunąć ikony');
         } finally {
             setUploadingIcon(false);
@@ -128,7 +129,7 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
             setBackgroundFile(null);
             onSave();
         } catch (err) {
-            console.error('Failed to delete background:', err);
+            logger.error('Failed to delete background:', { error: err });
             setError('Nie udało się usunąć tła');
         } finally {
             setUploadingBackground(false);

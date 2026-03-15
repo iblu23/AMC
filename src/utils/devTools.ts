@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 // Development utilities for better error identification and debugging
 
 export interface DevToolsConfig {
@@ -88,9 +89,7 @@ class DevToolsManager {
 
                     if (entry.duration > 16) {
                         // More than one frame
-                        console.warn(
-                            `⚠️ Slow render detected: ${entry.name} took ${entry.duration.toFixed(2)}ms`
-                        );
+                        logger.warn(`⚠️ Slow render detected: ${entry.name} took ${entry.duration.toFixed(2)}ms`);
                     }
                 }
             }

@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import '../types/global.d';
 import { sanitizeSensitiveString, sanitizeSensitiveValue } from '@/lib/sanitizeSensitiveData';
 
@@ -42,7 +43,7 @@ class ErrorTracker {
         }
 
         if (!isProduction) {
-            console.error('[Error Tracker]', errorLog);
+            logger.error('[Error Tracker]', { error: errorLog });
         }
     }
 
@@ -57,7 +58,7 @@ class ErrorTracker {
         this.errors.push(warningLog);
 
         if (!isProduction) {
-            console.warn('[Warning Tracker]', warningLog);
+            logger.warn('[Warning Tracker]', { error: warningLog });
         }
     }
 
@@ -70,7 +71,7 @@ class ErrorTracker {
         };
 
         if (!isProduction) {
-            console.info('[Info Tracker]', infoLog);
+            logger.info('[Info Tracker]', { error: infoLog });
         }
     }
 

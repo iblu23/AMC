@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { serializeJsonLd } from '@/lib/jsonLd';
 import { CLINIC_INFO, type FAQItem } from './internationalData';
 
 interface InternationalFAQSectionProps {
@@ -65,10 +66,7 @@ export default function InternationalFAQSection({
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
-                    __html: JSON.stringify(schema)
-                        .replace(/</g, '\\u003c')
-                        .replace(/>/g, '\\u003e')
-                        .replace(/&/g, '\\u0026'),
+                    __html: serializeJsonLd(schema),
                 }}
             />
 

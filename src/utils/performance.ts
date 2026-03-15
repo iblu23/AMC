@@ -214,7 +214,9 @@ export const measureFunction = async <T>(name: string, fn: () => Promise<T>): Pr
         return result;
     } catch (error) {
         const duration = performance.now() - start;
-        console.error(`[Performance] ${name} failed after ${duration.toFixed(2)}ms`, error);
+        logger.error(`[Performance] ${name} failed after ${duration.toFixed(2)}ms`, {
+            error: error,
+        });
         throw error;
     }
 };
@@ -237,7 +239,9 @@ export const measurePerformance = (name: string, startMark: string, endMark: str
 
             return measure.duration;
         } catch (e) {
-            logger.warn('Performance measurement failed:', { error: e instanceof Error ? e : new Error(String(e)) });
+            logger.warn('Performance measurement failed:', {
+                error: e instanceof Error ? e : new Error(String(e)),
+            });
         }
     }
     return 0;

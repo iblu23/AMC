@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { logger } from '@/lib/client-logger';
 import { adminApi, type GalleryImage } from '../services/adminApi';
 import { galleryApi } from '../services/galleryApi';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
@@ -44,7 +45,7 @@ export function useGallery(category?: string) {
                 error: null,
             });
         } catch (error) {
-            console.error('Failed to load gallery:', error);
+            logger.error('Failed to load gallery:', { error });
             setState((prev) => ({
                 ...prev,
                 loading: false,

@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import {
     DEFAULT_FONT_CONFIG,
@@ -196,7 +197,7 @@ export function FontSettingsProvider({ children }: FontSettingsProviderProps) {
                 setError(null);
             } catch {
                 if (!cancelled) {
-                    console.warn('Font settings fetch failed, using defaults');
+                    logger.warn('Font settings fetch failed, using defaults');
                     setError('Failed to load font settings');
                 }
             } finally {

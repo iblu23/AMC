@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { adminApi, type GalleryImage } from '../../services/adminApi';
@@ -67,7 +68,7 @@ export default function ImageManager() {
             );
             setImages(allImages);
         } catch (error) {
-            console.error('Failed to load images:', error);
+            logger.error('Failed to load images:', { error: error });
         } finally {
             setLoading(false);
         }
@@ -78,7 +79,7 @@ export default function ImageManager() {
             const response = await adminApi.getImageCategories();
             setCategories(response.data || []);
         } catch (error) {
-            console.error('Failed to load categories:', error);
+            logger.error('Failed to load categories:', { error: error });
         }
     };
 
@@ -202,7 +203,7 @@ export default function ImageManager() {
             setSaveStatus({ type: 'success', message: 'Zdjęcie usunięte' });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
-            console.error('Failed to delete image:', error);
+            logger.error('Failed to delete image:', { error: error });
             setSaveStatus({
                 type: 'error',
                 message: getErrorMessage(error, 'Nie udało się usunąć zdjęcia'),

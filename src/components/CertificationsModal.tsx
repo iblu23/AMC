@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import React, { useState, useEffect } from 'react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import Image from 'next/image';
@@ -121,7 +122,7 @@ export const CertificationsModal: React.FC<CertificationsModalProps> = ({
                 setCertifications([]);
             }
         } catch (error) {
-            console.error('Error fetching certifications:', error);
+            logger.error('Error fetching certifications:', { error: error });
             setCertifications([]);
         } finally {
             setLoading(false);

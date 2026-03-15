@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { adminApi, type SectionBackground } from '../../services/adminApi';
@@ -80,7 +81,7 @@ function BackgroundCard({
             await adminApi.uploadSectionBackground(pageKey, file);
             onRefresh();
         } catch (error) {
-            console.error('Upload failed:', error);
+            logger.error('Upload failed:', { error: error });
             alert('Nie udało się przesłać zdjęcia');
         } finally {
             setUploading(false);
@@ -97,7 +98,7 @@ function BackgroundCard({
             await adminApi.deleteSectionBackground(pageKey);
             onRefresh();
         } catch (error) {
-            console.error('Delete failed:', error);
+            logger.error('Delete failed:', { error: error });
             alert('Nie udało się usunąć zdjęcia');
         }
     };
@@ -179,7 +180,7 @@ export default function SectionBackgroundsManager() {
                 setBackgrounds(response.data);
             }
         } catch (error) {
-            console.error('Failed to load section backgrounds:', error);
+            logger.error('Failed to load section backgrounds:', { error: error });
         } finally {
             setLoading(false);
         }

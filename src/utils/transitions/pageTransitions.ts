@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 /**
  * View Transitions API utilities for smooth page transitions
  * Implements modern browser View Transitions with fallbacks
@@ -67,7 +68,7 @@ export const startViewTransition = async (
             document.documentElement.removeAttribute('data-transition');
         }
     } catch (error) {
-        console.warn('View transition failed, falling back to instant navigation:', error);
+        logger.warn('View transition failed, falling back to instant navigation:', { error: error });
         await callback();
     }
 };

@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { adminApi, type Service } from '../../services/adminApi';
@@ -36,7 +37,7 @@ export default function ServiceManager() {
             const response = await adminApi.getServices(undefined, false);
             setServices(response.data || []);
         } catch (error) {
-            console.error('Failed to load services:', error);
+            logger.error('Failed to load services:', { error: error });
         } finally {
             setLoading(false);
         }
@@ -109,7 +110,7 @@ export default function ServiceManager() {
             });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
-            console.error('Failed to save service:', error);
+            logger.error('Failed to save service:', { error: error });
             setSaveStatus({ type: 'error', message: 'Nie udało się zapisać usługi' });
         } finally {
             setSaving(false);
@@ -125,7 +126,7 @@ export default function ServiceManager() {
             setSaveStatus({ type: 'success', message: 'Usługa usunięta' });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
-            console.error('Failed to delete service:', error);
+            logger.error('Failed to delete service:', { error: error });
             setSaveStatus({ type: 'error', message: 'Nie udało się usunąć usługi' });
         }
     };

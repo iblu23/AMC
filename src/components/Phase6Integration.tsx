@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import React, { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { sanitizeSensitiveString } from '@/lib/sanitizeSensitiveData';
@@ -60,7 +61,7 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
                     });
                 })
                 .catch((error) => {
-                    console.warn('Service Worker registration failed:', error);
+                    logger.warn('Service Worker registration failed:', { error: error });
                 });
         } else if ('serviceWorker' in navigator && isAdminRoute) {
             void navigator.serviceWorker

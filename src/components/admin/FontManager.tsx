@@ -1,5 +1,7 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect, useCallback } from 'react';
 import { adminApi } from '../../services/adminApi';
+import { areJsonValuesEqual } from '@/lib/objectSerialization';
 import {
     Type,
     RotateCcw,
@@ -135,7 +137,7 @@ export default function FontManager() {
         null
     );
 
-    const hasChanges = JSON.stringify(config) !== JSON.stringify(savedConfig);
+    const hasChanges = !areJsonValuesEqual(config, savedConfig);
 
     const notifyFontSettingsUpdated = () => {
         if (typeof window === 'undefined') {
@@ -159,7 +161,7 @@ export default function FontManager() {
                 setSavedConfig(normalized);
             }
         } catch (error) {
-            console.error('Failed to load font settings:', error);
+            logger.error('Failed to load font settings:', { error: error });
             setStatus({ type: 'error', message: 'Nie udało się załadować ustawień czcionek' });
         } finally {
             setLoading(false);
@@ -276,7 +278,7 @@ export default function FontManager() {
             setStatus({ type: 'success', message: 'Ustawienia czcionek zapisane pomyślnie' });
             setTimeout(() => setStatus(null), 3000);
         } catch (error) {
-            console.error('Failed to save font settings:', error);
+            logger.error('Failed to save font settings:', { error: error });
             setStatus({ type: 'error', message: 'Nie udało się zapisać ustawień czcionek' });
         } finally {
             setSaving(false);
@@ -303,7 +305,7 @@ export default function FontManager() {
             });
             setTimeout(() => setStatus(null), 3000);
         } catch (error) {
-            console.error('Failed to reset font settings:', error);
+            logger.error('Failed to reset font settings:', { error: error });
             setStatus({
                 type: 'error',
                 message: 'Nie udało się przywrócić domyślnych ustawień',

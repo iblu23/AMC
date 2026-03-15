@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -63,7 +64,7 @@ export default function BookingManager() {
             setBookings(allBookings);
             setSelectedIds([]); // Reset selection when filter changes or data refreshes
         } catch (error) {
-            console.error('Failed to load bookings:', error);
+            logger.error('Failed to load bookings:', { error: error });
         } finally {
             setLoading(false);
         }
@@ -77,7 +78,7 @@ export default function BookingManager() {
             setSaveStatus({ type: 'success', message: 'Status rezerwacji zaktualizowany' });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
-            console.error('Failed to update booking:', error);
+            logger.error('Failed to update booking:', { error: error });
             setSaveStatus({ type: 'error', message: 'Nie udało się zaktualizować rezerwacji' });
         }
     };
@@ -119,7 +120,7 @@ export default function BookingManager() {
             });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error: any) {
-            console.error('Bulk delete error:', error);
+            logger.error('Bulk delete error:', { error: error });
             setDeleteError(error.message || 'Błąd podczas usuwania. Sprawdź hasło.');
         } finally {
             setDeleting(false);

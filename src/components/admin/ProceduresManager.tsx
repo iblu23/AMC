@@ -266,7 +266,7 @@ export default function ProceduresManager() {
             setShowStaffModal(false);
             loadData();
         } catch (error) {
-            console.error('Failed to assign staff:', error);
+            logger.error('Failed to assign staff', { error });
             alert('Nie udało się przypisać personelu');
         }
     };
@@ -337,14 +337,14 @@ export default function ProceduresManager() {
             if (imageFile) {
                 try {
                     const uploadResult = await adminApi.uploadImage(imageFile, 'procedure');
-                    console.log('Upload result:', uploadResult);
+                    logger.debug('Procedure image upload result', { uploadResult });
                     if (uploadResult.success && uploadResult.data?.url) {
                         data.append('image_url', uploadResult.data.url);
                     } else {
-                        console.warn('Image upload may have failed:', uploadResult);
+                        logger.warn('Procedure image upload may have failed', { uploadResult });
                     }
                 } catch (uploadError) {
-                    console.error('Image upload failed:', uploadError);
+                    logger.error('Procedure image upload failed', { error: uploadError });
                     // Continue without image - it's optional
                 }
             }
@@ -369,7 +369,9 @@ export default function ProceduresManager() {
             });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
-            console.error('Failed to save procedure:', error);
+            logger.error('Failed to save procedure:', {
+                error: error instanceof Error ? error : new Error(String(error)),
+            });
             setSaveStatus({ type: 'error', message: 'Nie udało się zapisać zabiegu' });
         } finally {
             setSaving(false);
@@ -380,12 +382,15 @@ export default function ProceduresManager() {
         if (!confirm('Czy na pewno chcesz usunąć ten zabieg?')) return;
 
         try {
-            await adminApi.deleteProcedure(id);
+            const result = await adminApi.deleteProcedure(id);
+            if (!result.success) {
+                throw new Error(result.error || 'Nie udało się usunąć zabiegu');
+            }
             loadData();
             setSaveStatus({ type: 'success', message: 'Zabieg usunięty' });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
-            console.error('Failed to delete procedure:', error);
+            logger.error('Failed to delete procedure', { error });
             const errorMessage =
                 error instanceof Error ? error.message : 'Nie udało się usunąć zabiegu';
             setSaveStatus({ type: 'error', message: errorMessage });
@@ -397,7 +402,10 @@ export default function ProceduresManager() {
         if (!confirm(`Czy na pewno chcesz usunąć ${selectedProcedureIds.length} zabiegów?`)) return;
 
         try {
-            await adminApi.bulkDeleteProcedures(selectedProcedureIds);
+            const result = await adminApi.bulkDeleteProcedures(selectedProcedureIds);
+            if (!result.success) {
+                throw new Error(result.error || 'Nie udało się usunąć zabiegów');
+            }
             setSelectedProcedureIds([]);
             loadData();
             setSaveStatus({
@@ -406,7 +414,7 @@ export default function ProceduresManager() {
             });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
-            console.error('Failed to bulk delete procedures:', error);
+            logger.error('Failed to bulk delete procedures', { error });
             const errorMessage =
                 error instanceof Error ? error.message : 'Nie udało się usunąć zabiegów';
             setSaveStatus({ type: 'error', message: errorMessage });
@@ -446,7 +454,7 @@ export default function ProceduresManager() {
             });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
-            console.error('Failed to delete category:', error);
+            logger.error('Failed to delete category', { error });
             const errorMessage =
                 error instanceof Error ? error.message : 'Nie udało się usunąć kategorii';
             setSaveStatus({ type: 'error', message: errorMessage });
@@ -506,7 +514,7 @@ export default function ProceduresManager() {
             });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
-            console.error('Failed to upload media:', error);
+            logger.error('Failed to upload media', { error });
             setSaveStatus({ type: 'error', message: 'Nie udało się przesłać pliku' });
         } finally {
             setUploadingMedia(false);

@@ -1,4 +1,5 @@
 'use client';
+import { logger } from '@/lib/client-logger';
 
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { sanitizeSensitiveString } from '@/lib/sanitizeSensitiveData';
@@ -68,9 +69,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         };
 
         if (!isProduction) {
-            console.error('Error caught by boundary:', errorData);
+            logger.error('Error caught by boundary:', { error: errorData });
         } else {
-            console.error('Error caught by boundary:', {
+            logger.error('Error caught by boundary:', {
                 eventId: this.state.eventId,
                 timestamp: errorData.timestamp,
             });
@@ -386,6 +387,6 @@ export function withErrorBoundary<P extends object>(
 export function useErrorHandler() {
     return (error: Error, errorInfo?: string) => {
         // Create a synthetic error boundary-like error report
-        console.error('Manual error report:', { error, errorInfo });
+        logger.error('Manual error report:', { error, errorInfo });
     };
 }

@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import { adminApi, type GallerySection, type GallerySectionPhoto } from '../../services/adminApi';
@@ -188,7 +189,7 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                 setPhotos(response.data);
             }
         } catch (error) {
-            console.error('Failed to load photos:', error);
+            logger.error('Failed to load photos:', { error: error });
         } finally {
             setLoading(false);
         }
@@ -301,7 +302,7 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
             setSectionStatus({ type: 'success', message: 'Zdjęcie usunięte' });
             setTimeout(() => setSectionStatus(null), 4000);
         } catch (error) {
-            console.error('Delete failed:', error);
+            logger.error('Delete failed:', { error: error });
             setSectionStatus({
                 type: 'error',
                 message: getErrorMessage(error, 'Nie udało się usunąć zdjęcia'),
@@ -388,7 +389,7 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
             setSectionStatus({ type: 'success', message: 'Kolejność zdjęć zapisana' });
             setTimeout(() => setSectionStatus(null), 2500);
         } catch (error) {
-            console.error('Reorder failed:', error);
+            logger.error('Reorder failed:', { error: error });
             setSectionStatus({
                 type: 'error',
                 message: getErrorMessage(error, 'Nie udało się zapisać kolejności'),
@@ -623,7 +624,7 @@ export default function GallerySectionsManager() {
                 setSections(response.data);
             }
         } catch (error) {
-            console.error('Failed to load gallery sections:', error);
+            logger.error('Failed to load gallery sections:', { error: error });
         } finally {
             setLoading(false);
         }

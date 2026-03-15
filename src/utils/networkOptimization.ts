@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 type DebouncedFunction<T extends unknown[]> = (...args: T) => void;
 type ThrottledFunction<T extends unknown[]> = (...args: T) => void;
 
@@ -106,7 +107,7 @@ export const createRequestQueue = (): RequestQueue => {
                 try {
                     await request();
                 } catch (error) {
-                    console.error('Request queue error:', error);
+                    logger.error('Request queue error:', { error: error });
                 }
             }
         }

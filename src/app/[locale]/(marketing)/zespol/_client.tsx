@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { LayoutGroup, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
+import { logger } from '@/lib/client-logger';
 import type { StaffMember as ModalStaffMember } from '@/components/StaffModal';
 import { StaffCarousel } from '@/components/StaffCarousel';
 import { adminApi, type Staff } from '@/services/adminApi';
@@ -40,7 +41,7 @@ export default function StaffPageClient() {
             const response = await adminApi.getStaff(true, currentLang);
             setStaffFromApi(response.data || []);
         } catch (error) {
-            console.error('Failed to load staff:', error);
+            logger.error('Failed to load staff:', { error });
             setLoadError(true);
         } finally {
             setLoading(false);

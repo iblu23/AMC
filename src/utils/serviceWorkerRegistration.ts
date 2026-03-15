@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 export const registerServiceWorker = async () => {
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
         try {
@@ -20,7 +21,7 @@ export const registerServiceWorker = async () => {
 
             return registration;
         } catch (error) {
-            console.error('Service Worker registration failed:', error);
+            logger.error('Service Worker registration failed:', { error: error });
             return undefined;
         }
     }

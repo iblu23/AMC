@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect } from 'react';
 import { adminApi, type Testimonial } from '../../services/adminApi';
 import {
@@ -94,7 +95,7 @@ export default function TestimonialsManager() {
             const res = await adminApi.getTestimonials(1, 200, true);
             if (res.data) setTestimonials(res.data);
         } catch (err) {
-            console.error('Failed to load testimonials:', err);
+            logger.error('Failed to load testimonials:', { error: err });
         } finally {
             setLoading(false);
         }

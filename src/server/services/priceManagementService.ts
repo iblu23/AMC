@@ -10,6 +10,7 @@ import type {
 } from '@/domains/price-management/types';
 import type { PriceEntryFiltersInput, PriceAuditFiltersInput } from '@/domains/price-management';
 import { formatCurrencyValue } from '@/lib/currency';
+import { areJsonValuesEqual } from '@/lib/objectSerialization';
 import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
 import { recordPriceAuditEntry } from '@/server/services/priceAuditService';
 import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
@@ -401,8 +402,7 @@ export async function updatePriceEntry(
     const pricingChanged =
         nextPricing.price !== (oldPrice ?? 0) ||
         nextPricing.priceText !== oldPriceText ||
-        JSON.stringify(nextPricing.pricingConfig ?? null) !==
-            JSON.stringify(oldPricingConfig ?? null);
+        !areJsonValuesEqual(nextPricing.pricingConfig ?? null, oldPricingConfig ?? null);
     const visibilityChanged = nextIsActive !== oldIsActive;
 
     if (!pricingChanged && !visibilityChanged) {

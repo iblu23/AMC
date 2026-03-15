@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect } from 'react';
 import { clearAuthToken, getCurrentUser } from '@/domains/auth/services/client';
 import { useSessionCache } from '@/hooks/useSessionCache';
@@ -69,7 +70,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
                 window.location.href = '/admin/login';
             }
         } catch (error) {
-            console.error('Authentication check failed:', error);
+            logger.error('Authentication check failed:', { error: error });
             clearCache();
             setIsAuthenticated(false);
             clearAuthToken();

@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 /**
  * Enhanced performance monitoring with Web Vitals tracking and Real User Monitoring (RUM)
  * Implements Core Web Vitals tracking, performance budgets, and comprehensive monitoring
@@ -350,7 +351,7 @@ export class WebVitalsMonitor {
      * Trigger performance alert
      */
     private triggerAlert(alert: PerformanceAlert): void {
-        console.warn('Performance Budget Exceeded:', alert);
+        logger.warn('Performance Budget Exceeded:', { error: alert });
 
         // Send to analytics or monitoring service
         this.sendToAnalytics('performance_alert', alert);
@@ -393,7 +394,7 @@ export class WebVitalsMonitor {
             try {
                 callback({ ...this.metrics });
             } catch (error) {
-                console.error('Performance callback error:', error);
+                logger.error('Performance callback error:', { error: error });
             }
         });
     }

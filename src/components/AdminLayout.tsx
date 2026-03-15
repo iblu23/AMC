@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { ErrorBoundary } from './ErrorBoundary';
 import AdminCacheNotice from './admin/AdminCacheNotice';
 
@@ -14,7 +15,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     <ErrorBoundary
                         resetOnPropsChange={true}
                         onError={(error, errorInfo) => {
-                            console.error('Admin Error Boundary:', { error, errorInfo });
+                            logger.error('Admin Error Boundary:', { error, errorInfo });
                         }}
                     >
                         {children}

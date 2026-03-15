@@ -21,6 +21,16 @@ const PASSPORT_PATTERN = /\b[A-Z]{1,2}\d{6,8}\b/g;
 const IBAN_PATTERN = /\b[A-Z]{2}\d{2}[A-Z0-9]{10,30}\b/g;
 const CARD_PATTERN = /\b(?:\d[ -]*?){13,19}\b/g;
 
+type SeenStore = WeakSet<object> | Set<object>;
+
+function createSeenStore(): SeenStore {
+    if (typeof WeakSet === 'function') {
+        return new WeakSet<object>();
+    }
+
+    return new Set<object>();
+}
+
 function sanitizeSensitiveString(value: string): string {
     return value
         .replace(BEARER_TOKEN_PATTERN, 'Bearer [REDACTED]')
@@ -42,7 +52,7 @@ function sanitizeSensitiveString(value: string): string {
         );
 }
 
-function sanitizeSensitiveValue(value: unknown): unknown {
+function sanitizeSensitiveValue(value: unknown, seen: SeenStore = createSeenStore()): unknown {
     if (typeof value === 'string') {
         return sanitizeSensitiveString(value);
     }
@@ -65,15 +75,25 @@ function sanitizeSensitiveValue(value: unknown): unknown {
     }
 
     if (Array.isArray(value)) {
-        return value.map((item) => sanitizeSensitiveValue(item));
+        if (seen.has(value)) {
+            return '[Circular]';
+        }
+
+        seen.add(value);
+        return value.map((item) => sanitizeSensitiveValue(item, seen));
     }
 
     if (value && typeof value === 'object') {
+        if (seen.has(value)) {
+            return '[Circular]';
+        }
+
+        seen.add(value);
         const sanitized: Record<string, unknown> = {};
         for (const [key, nestedValue] of Object.entries(value)) {
             sanitized[key] = SENSITIVE_KEY_PATTERN.test(key)
                 ? REDACTED
-                : sanitizeSensitiveValue(nestedValue);
+                : sanitizeSensitiveValue(nestedValue, seen);
         }
         return sanitized;
     }

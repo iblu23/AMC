@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect } from 'react';
 import { X, Save, Plus, Trash2, Calendar, Clock, Ban } from 'lucide-react';
 import { adminApi, type CalendarSlot, type BlockedTime, type Staff } from '../../services/adminApi';
@@ -65,7 +66,7 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                 setDuration(response.data.consultation_duration_minutes || 30);
             }
         } catch (error) {
-            console.error('Failed to load calendar:', error);
+            logger.error('Failed to load calendar:', { error: error });
         } finally {
             setLoading(false);
         }
@@ -111,7 +112,7 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
             onSave();
             alert('Harmonogram został zapisany');
         } catch (error) {
-            console.error('Failed to save schedule:', error);
+            logger.error('Failed to save schedule:', { error: error });
             alert('Nie udało się zapisać harmonogramu');
         } finally {
             setSaving(false);
@@ -145,7 +146,7 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                 });
             }
         } catch (error) {
-            console.error('Failed to add blocked time:', error);
+            logger.error('Failed to add blocked time:', { error: error });
             alert('Nie udało się dodać blokady');
         }
     };
@@ -157,7 +158,7 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
             await adminApi.deleteBlockedTime(staff.id, blockedTimeId);
             setBlockedTimes(blockedTimes.filter((bt) => bt.id !== blockedTimeId));
         } catch (error) {
-            console.error('Failed to delete blocked time:', error);
+            logger.error('Failed to delete blocked time:', { error: error });
             alert('Nie udało się usunąć blokady');
         }
     };

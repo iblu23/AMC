@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useEffect, useRef, useMemo } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -326,7 +327,7 @@ function SlideMesh({ imageUrl, phase, width, height, progressRef }: SlideMeshPro
             },
             undefined,
             (error) => {
-                console.error('Failed to load texture:', error);
+                logger.error('Failed to load texture:', { error: error });
             }
         );
 

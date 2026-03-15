@@ -1,4 +1,5 @@
 'use client';
+import { logger } from '@/lib/client-logger';
 
 import { useCallback, useEffect, memo, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
@@ -160,7 +161,7 @@ const DetailedProcedures = memo(
                     setCategories([]);
                 }
             } catch (err) {
-                console.error('Failed to load procedures:', err);
+                logger.error('Failed to load procedures:', { error: err });
                 setError('Nie udało się załadować zabiegów. Spróbuj ponownie później.');
             } finally {
                 setLoading(false);
@@ -271,7 +272,7 @@ const DetailedProcedures = memo(
                         updateBrowserPath(nextPath, options.replaceHistory);
                     }
                 } catch (err) {
-                    console.error('Failed to fetch full procedure details:', err);
+                    logger.error('Failed to fetch full procedure details:', { error: err });
 
                     if (procedureSummary) {
                         setSelectedProcedure({

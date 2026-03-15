@@ -1,4 +1,5 @@
 'use client';
+import { logger } from '@/lib/client-logger';
 
 import { useState, useEffect, useDeferredValue, useCallback, useMemo, useRef } from 'react';
 import {
@@ -449,7 +450,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                 setEntriesLimit(entriesRes.value.pagination?.limit ?? entriesLimit);
                 setEntriesTotalPages(entriesRes.value.pagination?.totalPages ?? 1);
             } else {
-                console.error('Failed to load price entries:', entriesRes.reason);
+                logger.error('Failed to load price entries:', { error: entriesRes.reason });
                 setEntries([]);
                 setEntriesTotal(0);
                 setEntriesTotalPages(1);
@@ -458,28 +459,28 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
             if (proceduresRes.status === 'fulfilled') {
                 setProcedures(proceduresRes.value.data || []);
             } else {
-                console.error('Failed to load procedures:', proceduresRes.reason);
+                logger.error('Failed to load procedures:', { error: proceduresRes.reason });
                 setProcedures([]);
             }
 
             if (pricingDoctorsRes.status === 'fulfilled') {
                 setPricingDoctors(pricingDoctorsRes.value.data || []);
             } else {
-                console.error('Failed to load pricing doctors:', pricingDoctorsRes.reason);
+                logger.error('Failed to load pricing doctors:', { error: pricingDoctorsRes.reason });
                 setPricingDoctors([]);
             }
 
             if (statsRes.status === 'fulfilled') {
                 setStats(statsRes.value.data || null);
             } else {
-                console.error('Failed to load price stats:', statsRes.reason);
+                logger.error('Failed to load price stats:', { error: statsRes.reason });
                 setStats(null);
             }
 
             if (categoriesRes.status === 'fulfilled') {
                 setCategories(categoriesRes.value.data || []);
             } else {
-                console.error('Failed to load price categories:', categoriesRes.reason);
+                logger.error('Failed to load price categories:', { error: categoriesRes.reason });
                 setCategories([]);
             }
 
@@ -498,7 +499,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                     });
                 }
             } else {
-                console.error('Failed to load exchange rates:', ratesRes.reason);
+                logger.error('Failed to load exchange rates:', { error: ratesRes.reason });
             }
 
             if (rateSettingsRes.status === 'fulfilled') {
@@ -512,10 +513,10 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                     });
                 }
             } else {
-                console.error('Failed to load exchange rate settings:', rateSettingsRes.reason);
+                logger.error('Failed to load exchange rate settings:', { error: rateSettingsRes.reason });
             }
         } catch (error) {
-            console.error('Failed to load price data:', error);
+            logger.error('Failed to load price data:', { error: error });
         } finally {
             setLoading(false);
         }
@@ -787,7 +788,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                     return;
                 }
 
-                console.error('Failed to load doctor-specific pricing:', error);
+                logger.error('Failed to load doctor-specific pricing:', { error: error });
                 setEditingDoctorPrice(null);
                 setEditForm(
                     buildEditorPricingState(

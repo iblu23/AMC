@@ -16,6 +16,7 @@ import {
     updatePatient,
     updatePatientBooking,
 } from '@/server/repositories/patient.repository';
+import { safeJsonStringify } from '@/lib/safeJson';
 import { decryptSensitiveValue, encryptSensitiveValue } from '@/server/security/encryption';
 
 export class PatientDomainError extends Error {
@@ -33,7 +34,7 @@ function normalizeMedicalHistory(
 ): string | null {
     if (value === undefined || value === null) return null;
     if (typeof value === 'string') return value;
-    return JSON.stringify(value);
+    return safeJsonStringify(value);
 }
 
 function decryptMaybe(value: string | null | undefined): string | null {

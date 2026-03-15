@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { createContext, useContext, useEffect, useState } from 'react';
 import type { ThemeConfig } from '@/types/theme';
 import { themePresets, getDefaultTheme } from '@/data/themePresets';
@@ -40,7 +41,7 @@ function loadThemeFromStorage(): { theme: ThemeConfig; presetId: string } {
 
             // Validate that stored theme has required color fields
             if (!parsedTheme?.colors?.primary || !parsedTheme?.colors?.background) {
-                console.warn('[ThemeConfig] Stored theme is malformed, resetting');
+                logger.warn('[ThemeConfig] Stored theme is malformed, resetting');
                 localStorage.removeItem(STORAGE_KEY);
                 return { theme: getDefaultTheme(), presetId: 'royal-wellness' };
             }

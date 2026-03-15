@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { logger } from '@/lib/client-logger';
 import { adminApi } from '../services/adminApi';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 
@@ -25,7 +26,7 @@ export function useSpecialties() {
                 const response = await fetchWithRetry(() => adminApi.getSpecialties());
                 setSpecialties((response.data as SpecialtyPublic[]) || []);
             } catch (err) {
-                console.error('Failed to fetch specialties:', err);
+                logger.error('Failed to fetch specialties:', { error: err });
                 setError('Failed to load specialties');
             } finally {
                 setLoading(false);

@@ -1,4 +1,5 @@
 'use client';
+import { logger } from '@/lib/client-logger';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -222,7 +223,7 @@ const FeaturedProcedures = () => {
             );
             setProcedures(response.data || []);
         } catch (error) {
-            console.error('Failed to load featured procedures:', error);
+            logger.error('Failed to load featured procedures:', { error: error });
             setLoadError(true);
         } finally {
             setLoading(false);

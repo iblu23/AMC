@@ -401,6 +401,12 @@ export const bookings = pgTable(
         dateIdx: index('bookings_date_idx').on(table.bookingDate),
         statusIdx: index('bookings_status_idx').on(table.status),
         paymentStatusIdx: index('bookings_payment_status_idx').on(table.paymentStatus),
+        staffDateTimeIdx: index('bookings_staff_date_time_idx').on(
+            table.staffId,
+            table.bookingDate,
+            table.bookingTime
+        ),
+        dateStatusIdx: index('bookings_date_status_idx').on(table.bookingDate, table.status),
     })
 );
 
@@ -454,6 +460,14 @@ export const patientBookings = pgTable(
     (table) => ({
         patientIdx: index('patient_bookings_patient_idx').on(table.patientId),
         dateIdx: index('patient_bookings_date_idx').on(table.bookingDate),
+        patientDateIdx: index('patient_bookings_patient_date_idx').on(
+            table.patientId,
+            table.bookingDate
+        ),
+        patientStatusIdx: index('patient_bookings_patient_status_idx').on(
+            table.patientId,
+            table.status
+        ),
     })
 );
 

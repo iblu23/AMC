@@ -133,6 +133,7 @@ vi.mock('framer-motion', () => ({
 
 vi.mock('next/image', () => ({
     default: ({ alt, fill: _fill, ...props }: { alt: string; [key: string]: unknown }) => (
+        // eslint-disable-next-line @next/next/no-img-element
         <img alt={alt} {...props} />
     ),
 }));

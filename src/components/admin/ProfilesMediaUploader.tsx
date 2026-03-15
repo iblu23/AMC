@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { adminApi, type ProfilesMediaItem } from '../../services/adminApi';
@@ -37,7 +38,7 @@ export default function ProfilesMediaUploader({
                 setDescPhotos(response.data.descPhotos);
             }
         } catch (error) {
-            console.error('Failed to load profiles media:', error);
+            logger.error('Failed to load profiles media:', { error: error });
         } finally {
             setLoading(false);
         }
@@ -77,7 +78,7 @@ export default function ProfilesMediaUploader({
         } catch (error) {
             clearInterval(progressInterval);
             setProfileUploadStatus('error');
-            console.error('Failed to upload profile photo:', error);
+            logger.error('Failed to upload profile photo:', { error: error });
 
             setTimeout(() => {
                 setProfileUploadStatus('idle');
@@ -117,7 +118,7 @@ export default function ProfilesMediaUploader({
         } catch (error) {
             clearInterval(progressInterval);
             setDescUploadStatus('error');
-            console.error('Failed to upload desc photos:', error);
+            logger.error('Failed to upload desc photos:', { error: error });
 
             setTimeout(() => {
                 setDescUploadStatus('idle');
@@ -135,7 +136,7 @@ export default function ProfilesMediaUploader({
                 setDescPhotos((prev) => prev.filter((p) => p.id !== id));
             }
         } catch (error) {
-            console.error('Failed to delete media:', error);
+            logger.error('Failed to delete media:', { error: error });
         }
     };
 

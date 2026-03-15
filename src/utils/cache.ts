@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 const CACHE_VERSION = 'v1';
 const CACHE_EXPIRY_MS = 1000 * 60 * 60 * 24; // 24 hours
 
@@ -29,7 +30,7 @@ export class StorageCache {
             };
             this.storage.setItem(key, JSON.stringify(item));
         } catch (error) {
-            console.warn('Cache set failed:', error);
+            logger.warn('Cache set failed:', { error: error });
         }
     }
 
@@ -53,7 +54,7 @@ export class StorageCache {
 
             return cached.data;
         } catch (error) {
-            console.warn('Cache get failed:', error);
+            logger.warn('Cache get failed:', { error: error });
             return null;
         }
     }

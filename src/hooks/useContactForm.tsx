@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useRef, ChangeEvent, FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import HCaptcha from '@hcaptcha/react-hcaptcha';
@@ -138,7 +139,7 @@ export const useContactForm = () => {
         } catch (error) {
             const isAbortError = error instanceof Error && error.name === 'AbortError';
             if (process.env.NODE_ENV === 'development') {
-                console.error('Form submission error:', error);
+                logger.error('Form submission error:', { error: error });
             }
             setErrors((prev) => ({
                 ...prev,

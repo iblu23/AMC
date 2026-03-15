@@ -1,4 +1,5 @@
 'use client';
+import { logger } from '@/lib/client-logger';
 
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -147,7 +148,7 @@ export default function DoctorPriceOverridesManager({
                 setPricingDoctors(doctors);
                 setSelectedDoctorId((current) => current || doctors[0]?.id || 0);
             } catch (error) {
-                console.error('Failed to load pricing doctors:', error);
+                logger.error('Failed to load pricing doctors:', { error: error });
             } finally {
                 setLoadingDoctors(false);
             }
@@ -170,7 +171,7 @@ export default function DoctorPriceOverridesManager({
                 });
                 setDoctorPrices(response.data || []);
             } catch (error) {
-                console.error('Failed to load doctor price overrides:', error);
+                logger.error('Failed to load doctor price overrides:', { error: error });
             } finally {
                 setLoadingDoctorPrices(false);
             }
@@ -295,7 +296,7 @@ export default function DoctorPriceOverridesManager({
             setSelectedDoctorId(formData.staff_id);
             setShowForm(false);
         } catch (error) {
-            console.error('Failed to save doctor price override:', error);
+            logger.error('Failed to save doctor price override:', { error: error });
             alert(
                 error instanceof Error && error.message
                     ? error.message
@@ -315,7 +316,7 @@ export default function DoctorPriceOverridesManager({
             await adminApi.deleteProcedureDoctorPrice(doctorPrice.id);
             setDoctorPrices((current) => current.filter((item) => item.id !== doctorPrice.id));
         } catch (error) {
-            console.error('Failed to delete doctor price override:', error);
+            logger.error('Failed to delete doctor price override:', { error: error });
             alert('Nie udało się usunąć ceny lekarza.');
         }
     };

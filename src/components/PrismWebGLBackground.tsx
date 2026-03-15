@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useEffect, useRef, useCallback, memo, useMemo } from 'react';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 
@@ -369,7 +370,7 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
             gl.shaderSource(shader, source);
             gl.compileShader(shader);
             if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-                console.error('Shader compile error:', gl.getShaderInfoLog(shader));
+                logger.error('Shader compile error:', { error: gl.getShaderInfoLog(shader) });
                 gl.deleteShader(shader);
                 return null;
             }
@@ -386,7 +387,7 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
             gl.attachShader(program, fs);
             gl.linkProgram(program);
             if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-                console.error('Program link error:', gl.getProgramInfoLog(program));
+                logger.error('Program link error:', { error: gl.getProgramInfoLog(program) });
                 gl.deleteProgram(program);
                 return null;
             }
@@ -425,7 +426,7 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
                 antialias: false,
             });
         if (!gl) {
-            console.warn('WebGL not supported for PrismBackground');
+            logger.warn('WebGL not supported for PrismBackground');
             return;
         }
         glRef.current = gl as WebGLRenderingContext;

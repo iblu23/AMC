@@ -38,6 +38,7 @@ import {
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { areJsonValuesEqual, clonePlainData } from '@/lib/objectSerialization';
 
 function toSchemaMarkupString(value: unknown): string {
     if (!value) return '';
@@ -146,7 +147,7 @@ export default function StaffManager() {
     }, []);
 
     useEffect(() => {
-        const hasChanges = JSON.stringify(staff) !== JSON.stringify(originalStaff);
+        const hasChanges = !areJsonValuesEqual(staff, originalStaff);
         logger.log('Checking changes:', {
             hasChanges,
             staffLength: staff.length,
@@ -160,7 +161,7 @@ export default function StaffManager() {
             const response = await adminApi.getStaff(false);
             const staffData = response.data || [];
             setStaff(staffData);
-            setOriginalStaff(JSON.parse(JSON.stringify(staffData)));
+            setOriginalStaff(clonePlainData(staffData));
             setHasChanges(false);
         } catch (error) {
             logger.error('Failed to load staff:', {
@@ -244,7 +245,7 @@ export default function StaffManager() {
             // Save field changes
             const updatedStaff = staff.filter((member) => {
                 const original = originalStaff.find((orig) => orig.id === member.id);
-                return original && JSON.stringify(original) !== JSON.stringify(member);
+                return original ? !areJsonValuesEqual(original, member) : false;
             });
 
             for (const member of updatedStaff) {
@@ -252,11 +253,11 @@ export default function StaffManager() {
                 await adminApi.updateStaff(member.id, data);
             }
 
-            setOriginalStaff(JSON.parse(JSON.stringify(staff)));
+            setOriginalStaff(clonePlainData(staff));
             setHasChanges(false);
             alert('Zmiany zostały zapisane');
         } catch (error) {
-            console.error('Failed to save changes:', error);
+            logger.error('Failed to save changes:', { error: error });
             alert('Nie udało się zapisać zmian');
         } finally {
             setSaving(false);
@@ -399,7 +400,7 @@ export default function StaffManager() {
             setImageFile(null);
             loadStaff();
         } catch (error) {
-            console.error('Failed to save staff:', error);
+            logger.error('Failed to save staff:', { error: error });
             alert('Nie udało się zapisać');
         } finally {
             setSaving(false);
@@ -413,7 +414,7 @@ export default function StaffManager() {
             await adminApi.deleteStaff(id);
             loadStaff();
         } catch (error: any) {
-            console.error('Failed to delete staff:', error);
+            logger.error('Failed to delete staff:', { error: error });
             const errorMessage = error?.message || 'Nie udało się usunąć';
             alert(`Błąd usuwania: ${errorMessage}`);
         }

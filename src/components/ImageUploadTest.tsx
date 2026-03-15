@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState } from 'react';
 import { adminApi } from '../services/adminApi';
 
@@ -19,7 +20,7 @@ export default function ImageUploadTest() {
 
             setResult(`Success! Image uploaded with ID: ${response.data?.id}`);
         } catch (err) {
-            console.error('Upload error:', err);
+            logger.error('Upload error:', { error: err });
             setError(err instanceof Error ? err.message : 'Upload failed');
         } finally {
             setUploading(false);

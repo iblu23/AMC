@@ -42,7 +42,7 @@ describe('security validators', () => {
     });
 
     it('encodes output for different contexts', () => {
-        const value = `<img src=x onerror='x'>`;
+        const value = '<img src=x onerror="x">';
 
         expect(encodeForHtml(value)).toContain('&lt;img');
         expect(encodeForHtmlAttribute(value)).toContain('&lt;img');

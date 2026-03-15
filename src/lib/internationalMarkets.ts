@@ -75,6 +75,19 @@ export const MARKET_CONFIG: Record<MarketSlug, MarketConfig> = {
 
 export const MARKET_ORDER: MarketSlug[] = ['poland', 'usa', 'germany', 'uk'];
 
+const COUNTRY_MARKET_ROOT_PAGES = new Set<string>([
+    'breast-augmentation',
+    'facelift',
+    'germany-vs-poland-plastic-surgery-cost',
+    'international',
+    'is-plastic-surgery-in-poland-safe',
+    'liposuction',
+    'rhinoplasty',
+    'tummy-tuck',
+    'uk-vs-poland-breast-augmentation',
+    'usa-vs-europe-facelift-cost',
+]);
+
 export const MEDICAL_SERVICE_TAXONOMY: string[] = [
     'Plastic Surgery',
     'Aesthetic Medicine',
@@ -289,6 +302,10 @@ export function isCountryMarketPath(pathname: string): boolean {
     const segments = pathname.split('/').filter(Boolean);
     if (segments.length === 0) {
         return false;
+    }
+
+    if (segments.length === 1 && COUNTRY_MARKET_ROOT_PAGES.has(segments[0])) {
+        return true;
     }
 
     return MARKET_ORDER.some((marketSlug) => MARKET_CONFIG[marketSlug].slug === segments[0]);

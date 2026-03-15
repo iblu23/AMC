@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect } from 'react';
 import { useDataItems, useContactForm, useHealthCheck } from '../hooks/useApi';
 
@@ -39,7 +40,7 @@ export function ApiDemo() {
             setNewItemDescription('');
             setUseAIDescription(false);
         } catch (err) {
-            console.error('Failed to create item:', err);
+            logger.error('Failed to create item:', { error: err });
         }
     };
 

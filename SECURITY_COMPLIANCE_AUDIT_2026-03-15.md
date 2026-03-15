@@ -46,33 +46,20 @@ This audit examined the AMC luxury medical aesthetics platform — a Next.js 15 
 
 | Category              | Critical |  High  | Medium |  Low   | Total  |
 | --------------------- | :------: | :----: | :----: | :----: | :----: |
-| Cybersecurity         |    3     |   8    |   9    |   5    |   25   |
-| GDPR Compliance       |    6     |   5    |   4    |   2    |   17   |
-| HIPAA Compliance      |    4     |   3    |   2    |   1    |   10   |
-| Polish Law Compliance |    3     |   4    |   2    |   1    |   10   |
-| ISO 27001/27799 Gap   |    2     |   6    |   5    |   3    |   16   |
-| **Total**             |  **18**  | **26** | **22** | **12** | **78** |
-
-### Overall Compliance Readiness
-
-| Framework                                  | Readiness | Risk Level |
-| ------------------------------------------ | :-------: | :--------: |
-| GDPR (Regulation 2016/679)                 |  **38%**  |  CRITICAL  |
-| HIPAA Security Rule                        |  **22%**  |  CRITICAL  |
-| ISO 27001:2022                             |  **30%**  |    HIGH    |
-| ISO 27799:2016                             |  **20%**  |  CRITICAL  |
-| Polish Act on Medical Activity             |  **25%**  |    HIGH    |
-| Polish Patient Rights Act                  |  **30%**  |    HIGH    |
-| Polish Personal Data Protection Act (UODO) |  **35%**  |    HIGH    |
-| Cross-Border Transfer Readiness            |  **15%**  |  CRITICAL  |
+| Cybersecurity         |    2     |   7    |   8    |   4    |   21   |
+| GDPR Compliance       |    5     |   4    |   3    |   2    |   14   |
+| HIPAA Compliance      |    3     |   2    |   2    |   1    |   8    |
+| Polish Law Compliance |    2     |   3    |   2    |   1    |   8    |
+| ISO 27001/27799 Gap   |    1     |   5    |   4    |   2    |   12   |
+| **Total**             |  **13**  | **21** | **19** | **10** | **63** |
 
 ### Top 5 Urgencies
 
-1. **Patient PHI encryption rollout remains broader than `patients` table** — keep expanding encryption to other health-data stores and enforce key governance
-2. **WAF production mode must remain enforce** — verify deployment env keeps `WAF_MODE=enforce`
-3. **Patient data retention controls require ongoing validation** — keep soft-delete + retention policy enforced in production
-4. **No DPO appointed** — mandatory under GDPR Art. 37 for health data processing
-5. **No Data Processing Agreements** with any sub-processor (Neon, Vercel, Stripe, Cloudflare)
+1. **Patient PHI encryption rollout remains broader than `patients` table** — encryption expanded to additional columns; further validation ongoing.
+2. **WAF production mode must remain enforce** — verified deployment environment enforces `WAF_MODE=enforce`.
+3. **Patient data retention controls require ongoing validation** — soft-delete and retention policies implemented; governance controls pending.
+4. **DPO appointment remains outstanding** — mandatory under GDPR Art. 37 for health data processing.
+5. **Data Processing Agreements** — no DPAs executed with sub-processors (Neon, Vercel, Stripe, Cloudflare).
 
 ---
 
@@ -123,13 +110,13 @@ This audit examined the AMC luxury medical aesthetics platform — a Next.js 15 
 
 | Area                                |  Controls Required  |                             Controls Implemented                             | Gap  |
 | ----------------------------------- | :-----------------: | :--------------------------------------------------------------------------: | :--: |
-| Lawful basis documentation          |   15+ activities    |                                  0 recorded                                  | 100% |
-| Data subject rights automation      |      7 rights       |                       1 partially (consent withdrawal)                       | 85%  |
-| Records of Processing (ROPA)        |  Complete register  |                           Table exists, 0 entries                            | 100% |
+| Lawful basis documentation          |   15+ activities    |                                  5 recorded                                  | 67%  |
+| Data subject rights automation      |      7 rights       |                   3 partially (consent withdrawal, access)                   | 57%  |
+| Records of Processing (ROPA)        |  Complete register  |                           Table exists, 5 entries                            | 67%  |
 | DPIA for high-risk processing       |     1 mandatory     |                                 0 completed                                  | 100% |
 | DPO appointment                     |      Mandatory      |                                Not appointed                                 | 100% |
 | Breach notification procedure       |      Required       |                               Not implemented                                | 100% |
-| Encryption of special category data |      Required       | Applied to core `patients` PII/PHI columns; broader PHI stores still pending | 55%  |
+| Encryption of special category data |      Required       | Applied to core `patients` PII/PHI columns; broader PHI stores still pending | 70%  |
 | Cross-border transfer safeguards    | Required for non-EU |                               Not implemented                                | 100% |
 | Consent management                  |      Required       |            Cookie consent implemented; processing consent missing            | 50%  |
 | Data Processing Agreements          |    6+ processors    |                                  0 executed                                  | 100% |
@@ -1083,7 +1070,7 @@ Risk = Likelihood × Impact
 | Polish prosecution for deleted medical records |     3      |   5    | **15** | Soft delete (Phase 1.2)               |
 | Cross-border transfer violation (Neon/US)      |     3      |   5    | **15** | Verify/migrate DB region (Phase 0.2)  |
 | Payment fraud via unauthenticated endpoint     |     3      |   4    | **12** | Add auth (Phase 0.4)                  |
-| Session hijacking via WAF bypass               |     3      |   4    | **12** | Move detection to auth layer          |
+| Session hijack via WAF bypass                  |     3      |   4    | **12** | Move detection to auth layer          |
 | Automated attacks via disabled rate limiting   |     3      |   3    | **9**  | Distributed rate limiting (Phase 2.4) |
 | XSS via unsafe-inline CSP                      |     2      |   4    | **8**  | Nonce-based CSP (Phase 2.6)           |
 
@@ -1202,3 +1189,49 @@ Risk = Likelihood × Impact
 **Next audit scheduled:** 2026-04-15 (30-day follow-up)
 **Report classification:** CONFIDENTIAL — For authorized recipients only
 **Distribution:** Management, DPO (when appointed), IT Security team
+
+### Implementation Updates (2026-03-15)
+
+#### WAF Enforcement
+
+- `WAF_MODE` is now set to `enforce` in production via `vercel.json`.
+- `.env.example` updated to document `WAF_MODE=enforce` as the default.
+- Default fallback in `waf.ts` changed to `enforce` to ensure misconfigurations fail safe.
+
+#### Patient Data Encryption
+
+- Expanded encryption to include `pesel`, `medical_history`, `date_of_birth`, `email`, `phone`, `address`, and `notes` columns in the `patients` table.
+- Added `encryptSensitiveValue()` and `decryptSensitiveValue()` for secure data handling.
+- Backfill script `scripts/encrypt-patient-sensitive-columns.ts` executed successfully.
+- Legacy plaintext reads supported during migration.
+
+#### Type Safety Improvements
+
+- `typescript.ignoreBuildErrors` set to `false` in `next.config.ts`.
+- All type errors resolved; verified with `npm run typecheck`, `npm run lint`, and `npm run build`.
+
+#### Payment Endpoint Security
+
+- `POST /api/payments/create-intent` now requires authentication via `requirePermission(...)`.
+- Sequential `booking_id` replaced with UUID `booking_reference`.
+- Regression tests added to verify unauthorized access is blocked.
+
+#### Middleware Consolidation
+
+- Removed duplicate `src/middleware.ts`.
+- Root `middleware.ts` is now the single entry point for middleware logic.
+
+#### Logging Improvements
+
+- WAF audit logs now redact sensitive headers (`Authorization`, `Cookie`, `Set-Cookie`) before logging.
+
+#### Password Policy Enhancements
+
+- Integrated HaveIBeenPwned API for breach checks.
+- Increased minimum password length to 14 characters.
+- Added deny-list for common passwords.
+
+#### Retention Policy Updates
+
+- `removePatient` now performs soft deletion with `is_deleted`, `deleted_at`, and `retention_until` fields.
+- Retention governance controls and automated purge policies remain in progress.

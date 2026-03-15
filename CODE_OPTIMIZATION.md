@@ -82,6 +82,14 @@ const hasChanges = staffHash !== originalHash;
 **Priority:** High  
 **Effort:** Low
 
+**Implementation Status (2026-03-15):** ✅ Implemented
+
+- Replaced direct `JSON.stringify` equality checks with stable JSON-aware comparison helpers.
+- Updated files:
+    - `src/components/admin/StaffManager.tsx`
+    - `src/components/admin/FontManager.tsx`
+- Current pattern uses `areJsonValuesEqual(...)` and avoids render-time stringify comparisons in change detection.
+
 ---
 
 #### Issue: Missing Memoization in Large Components
@@ -107,6 +115,14 @@ const handleProcedureClick = useCallback((procedure: Procedure) => {
 
 **Priority:** Medium  
 **Effort:** Low
+
+**Implementation Status (2026-03-15):** ✅ Implemented
+
+- Replaced raw `console.log/warn/error` calls in active production admin flows with structured client logger calls.
+- Added debug-level structured logging for upload diagnostics instead of direct console output.
+- Updated files:
+    - `src/components/admin/ProceduresManager.tsx`
+    - `src/app/[locale]/(admin)/admin/news/create/page.tsx`
 
 ---
 
@@ -307,6 +323,19 @@ export const bookings = pgTable(
 
 **Priority:** High  
 **Effort:** Low
+
+**Implementation Status (2026-03-15):** ✅ Implemented
+
+Added in `src/db/schema.ts`:
+
+- `bookings_staff_date_time_idx` on `(staff_id, booking_date, booking_time)`
+- `bookings_date_status_idx` on `(booking_date, status)`
+- `patient_bookings_patient_date_idx` on `(patient_id, booking_date)`
+- `patient_bookings_patient_status_idx` on `(patient_id, status)`
+
+Migration script added:
+
+- `scripts/add-booking-composite-indexes.sql` (idempotent `CREATE INDEX IF NOT EXISTS` statements)
 
 ---
 
@@ -512,6 +541,14 @@ if (DEBUG) {
 
 **Priority:** Medium  
 **Effort:** Low
+
+**Implementation Status (2026-03-15):** ✅ Implemented (Repo-wide pass)
+
+- Replaced remaining production `console.*` calls in application source with structured logger usage.
+- Cleanup completed across active `src` production areas (components, hooks, contexts, utils, stores, and app client modules).
+- Intentional logger internals remain in:
+    - `src/lib/client-logger.ts`
+    - `lib/logger.ts`
 
 ---
 
@@ -821,7 +858,7 @@ interface ProcedureData {
 const data: ProcedureData = fetchData();
 ```
 
-2. **Use satisfies for type inference:**
+2. **Use satisfies for type inference:**## 5. High Findings — Cybersecurity
 
 ```typescript
 // Good - preserves literal types
@@ -853,10 +890,10 @@ const config = {
 ## 11. Implementation Roadmap
 
 ### Phase 1: Quick Wins (1-2 days)
-1. Fix JSON.stringify dependency issues
-2. Add missing database indexes
-3. Clean up console statements in production code
-4. Add debug flag guards
+1. ✅ Fix JSON.stringify dependency issues
+2. ✅ Add missing database indexes
+3. ✅ Clean up console statements in production code
+4. ✅ Add debug flag guards
 
 ### Phase 2: Performance (3-5 days)
 1. Implement API response caching

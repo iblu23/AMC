@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect } from 'react';
 import { adminApi, AdminApiError } from '../../services/adminApi';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
@@ -167,7 +168,7 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
                 );
             } else {
                 if (process.env.NODE_ENV !== 'production') {
-                    console.error('Login error:', err);
+                    logger.error('Login error:', { error: err });
                 }
                 setError(err instanceof Error ? err.message : t('admin.login.loginFailed'));
             }

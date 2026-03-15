@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { adminApi, type Procedure, type ProcedureStep, type Staff } from '../../services/adminApi';
@@ -124,7 +125,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                 }
             }
         } catch (err) {
-            console.error('Failed to load data:', err);
+            logger.error('Failed to load data:', { error: err });
             setError('Nie udało się załadować danych');
         } finally {
             setLoading(false);
@@ -352,7 +353,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                 await loadData();
             }
         } catch (err) {
-            console.error('Failed to save procedure:', err);
+            logger.error('Failed to save procedure:', { error: err });
             const message =
                 err instanceof Error && err.message ? err.message : 'Nie udało się zapisać zabiegu';
             setError(message);

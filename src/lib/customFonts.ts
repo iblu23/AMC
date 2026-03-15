@@ -7,6 +7,8 @@
  * the font for preview and runtime usage.
  */
 
+import { logger } from '@/lib/client-logger';
+
 export const CUSTOM_UPLOADED_FONTS: Record<string, string> = {
     // Add mappings only when files physically exist in public/fonts
 };
@@ -51,7 +53,7 @@ export async function loadCustomFontByName(name: string): Promise<void> {
         await document.fonts.ready;
     } catch (err) {
         // Non-fatal — preview will use fallback stack
-        console.warn('Failed to load custom font', name, err);
+        logger.warn('Failed to load custom font', { fontName: name, error: err });
     }
 }
 

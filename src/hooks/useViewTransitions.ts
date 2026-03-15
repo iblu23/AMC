@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { logger } from '@/lib/client-logger';
 import {
     optimizedTransition,
     getRouteTransition,
@@ -94,7 +95,7 @@ export const useViewTransitions = (
                     }
                 );
             } catch (error) {
-                console.warn('Navigation transition failed:', error);
+                logger.warn('Navigation transition failed:', { error });
                 if (navigateOptions?.replace) {
                     router.replace(to);
                 } else {

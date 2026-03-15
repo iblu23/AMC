@@ -52,6 +52,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { adminApi } from '@/services/adminApi';
+import { logger } from '@/lib/client-logger';
 import { resolveFeaturedImageFromBlocks } from './imageFallback';
 import {
     calculateSeoScore as calculateRichSeoScore,
@@ -223,12 +224,12 @@ const ImageBlock = ({
                     url: result.data.url,
                     alt: result.data.alt_text || '',
                 });
-                console.log('Zdjęcie wgrane pomyślnie');
+                logger.info('News image uploaded successfully');
             } else {
-                console.error('Błąd podczas wgrywania zdjęcia', result.error);
+                logger.error('Image upload failed in news editor', { error: result.error });
             }
         } catch (error) {
-            console.error('Błąd podczas wgrywania zdjęcia', error);
+            logger.error('Image upload threw in news editor', { error });
         } finally {
             setUploading(false);
         }
@@ -397,10 +398,10 @@ const GalleryBlock = ({
             if (results.success && results.data) {
                 const newImages = results.data.map((r) => ({ url: r.url, alt: r.alt_text || '' }));
                 updateBlock({ ...block.content, images: [...block.content.images, ...newImages] });
-                console.log(`Wgrano ${files.length} zdjęć`);
+                logger.info('News gallery images uploaded', { count: files.length });
             }
         } catch (error) {
-            console.error('Błąd podczas wgrywania galerii', error);
+            logger.error('Gallery upload failed in news editor', { error });
         } finally {
             setUploading(false);
         }
@@ -1154,7 +1155,7 @@ export default function NewsCreatePage() {
                 }
             }
         } catch (error) {
-            console.error('AI Error', error);
+            logger.error('AI draft generation failed in news editor', { error });
         } finally {
             setIsAiLoading(false);
         }
@@ -1422,7 +1423,7 @@ export default function NewsCreatePage() {
 
     const handleSaveArticle = async (publish: boolean) => {
         if (!content.title || !content.slug) {
-            console.error('Tytuł i slug są wymagane');
+            logger.warn('News save attempted without title or slug');
             return;
         }
 
@@ -1482,11 +1483,11 @@ export default function NewsCreatePage() {
                 router.back();
             } else {
                 setChecklistError(result.error || 'Failed to save article');
-                console.error('Błąd publikacji:', result.error);
+                logger.error('News publish failed with API error', { error: result.error });
             }
         } catch (error) {
             setChecklistError('Failed to save article');
-            console.error('Błąd publikacji:', error);
+            logger.error('News publish request failed', { error });
         } finally {
             setIsSaving(false);
         }

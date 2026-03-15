@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect, useDeferredValue } from 'react';
 import {
     adminApi,
@@ -96,7 +97,7 @@ export default function PatientsManager() {
             setStaff(staffRes.data || []);
             setProcedures(proceduresRes.data || []);
         } catch (error) {
-            console.error('Failed to load data:', error);
+            logger.error('Failed to load data:', { error: error });
         } finally {
             setLoading(false);
         }
@@ -147,7 +148,7 @@ export default function PatientsManager() {
             setPatientBookings(bookingsRes.data || []);
             setPatientCommunications(communicationsRes.data || []);
         } catch (error) {
-            console.error('Failed to load patient details:', error);
+            logger.error('Failed to load patient details:', { error: error });
         } finally {
             setLoadingDetails(false);
         }
@@ -174,7 +175,7 @@ export default function PatientsManager() {
             });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
-            console.error('Failed to save patient:', error);
+            logger.error('Failed to save patient:', { error: error });
             setSaveStatus({ type: 'error', message: t('admin.patients.status.patientSaveFailed') });
         } finally {
             setSaving(false);
@@ -190,7 +191,7 @@ export default function PatientsManager() {
             setSaveStatus({ type: 'success', message: t('admin.patients.status.patientDeleted') });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
-            console.error('Failed to delete patient:', error);
+            logger.error('Failed to delete patient:', { error: error });
             setSaveStatus({
                 type: 'error',
                 message: t('admin.patients.status.patientDeleteFailed'),
@@ -218,7 +219,7 @@ export default function PatientsManager() {
             setShowBookingForm(false);
             setBookingFormData({ staff_id: '', procedure_id: '', booking_date: '', notes: '' });
         } catch (error) {
-            console.error('Failed to create booking:', error);
+            logger.error('Failed to create booking:', { error: error });
             alert(t('admin.patients.status.bookingCreateFailed'));
         } finally {
             setSaving(false);
@@ -243,7 +244,7 @@ export default function PatientsManager() {
         } catch (error) {
             // Roll back
             setPatientBookings(snapshot);
-            console.error('Failed to update booking:', error);
+            logger.error('Failed to update booking:', { error: error });
         }
     };
 
@@ -276,7 +277,7 @@ export default function PatientsManager() {
             setPatientCommunications(snapshot);
             setShowCommunicationForm(true);
             setCommunicationFormData(pendingForm);
-            console.error('Failed to add communication:', error);
+            logger.error('Failed to add communication:', { error: error });
             setSaveStatus({
                 type: 'error',
                 message: t('admin.patients.status.communicationAddFailed'),
@@ -302,7 +303,7 @@ export default function PatientsManager() {
             const communicationsRes = await adminApi.getPatientCommunications(selectedPatient.id);
             setPatientCommunications(communicationsRes.data || []);
         } catch (error) {
-            console.error('Failed to send SMS:', error);
+            logger.error('Failed to send SMS:', { error: error });
             alert(t('admin.patients.status.smsSendFailed'));
         }
     };
@@ -324,7 +325,7 @@ export default function PatientsManager() {
             const communicationsRes = await adminApi.getPatientCommunications(selectedPatient.id);
             setPatientCommunications(communicationsRes.data || []);
         } catch (error) {
-            console.error('Failed to send email:', error);
+            logger.error('Failed to send email:', { error: error });
             alert(t('admin.patients.status.emailSendFailed'));
         }
     };

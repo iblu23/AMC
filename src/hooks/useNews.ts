@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { logger } from '@/lib/client-logger';
 import { adminApi } from '../services/adminApi';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 
@@ -220,7 +221,7 @@ export function useNews(page = 1, limit = 50) {
                 setTotal(response.pagination?.total || 0);
                 setTotalPages(response.pagination?.totalPages || 0);
             } catch (err) {
-                console.error('Failed to fetch news:', err);
+                logger.error('Failed to fetch news:', { error: err });
                 setError('Failed to load news');
             } finally {
                 setLoading(false);

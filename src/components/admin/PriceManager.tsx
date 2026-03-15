@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect, useDeferredValue } from 'react';
 import Image from 'next/image';
 import {
@@ -81,7 +82,7 @@ export default function PriceManager() {
 
             setCategories((categoriesRes.data || []).map((item) => item.category));
         } catch (error) {
-            console.error('Failed to load data:', error);
+            logger.error('Failed to load data:', { error: error });
         } finally {
             setLoading(false);
         }
@@ -94,7 +95,7 @@ export default function PriceManager() {
             await adminApi.archivePriceEntries({ ids: [id] });
             loadData();
         } catch (error) {
-            console.error('Failed to delete procedure:', error);
+            logger.error('Failed to delete procedure:', { error: error });
             alert('Nie udało się przenieść do archiwum');
         }
     };
@@ -109,7 +110,7 @@ export default function PriceManager() {
             await adminApi.permanentlyDeletePriceEntries({ ids: [id] });
             loadData();
         } catch (error) {
-            console.error('Failed to permanently delete procedure:', error);
+            logger.error('Failed to permanently delete procedure:', { error: error });
             alert('Nie udało się trwale usunąć');
         }
     };
@@ -145,7 +146,7 @@ export default function PriceManager() {
             setShowBulkUpdate(false);
             loadData();
         } catch (error) {
-            console.error('Failed to bulk update prices:', error);
+            logger.error('Failed to bulk update prices:', { error: error });
             alert('Nie udało się zaktualizować cen');
         }
     };
@@ -201,7 +202,7 @@ export default function PriceManager() {
                 });
             }
         } catch (error) {
-            console.error('Failed to update exchange rates:', error);
+            logger.error('Failed to update exchange rates:', { error: error });
             alert('Nie udało się zapisać kursów walut');
         } finally {
             setSavingRates(false);
@@ -246,7 +247,7 @@ export default function PriceManager() {
                 setExchangeRatesSnapshot(ratesResponse.data);
             }
         } catch (error) {
-            console.error('Failed to update exchange rate settings:', error);
+            logger.error('Failed to update exchange rate settings:', { error: error });
             alert('Nie udało się zapisać ustawień marży kursowej');
         } finally {
             setSavingRateSettings(false);

@@ -7,6 +7,7 @@ import type {
     MedievalEntityRecord,
     MedievalEntityType,
 } from '../types';
+import { areJsonValuesEqual } from '@/lib/objectSerialization';
 
 interface AuditEventInput {
     entityType: MedievalEntityType;
@@ -53,7 +54,7 @@ export function buildStateDiff(
     for (const path of allPaths) {
         const before = beforeFlat[path];
         const after = afterFlat[path];
-        if (JSON.stringify(before) !== JSON.stringify(after)) {
+        if (!areJsonValuesEqual(before, after)) {
             diffs.push({ path, before, after });
         }
     }

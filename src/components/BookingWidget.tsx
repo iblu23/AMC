@@ -1,4 +1,5 @@
 'use client';
+import { logger } from '@/lib/client-logger';
 
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { adminApi, type Service, type TimeSlot } from '../services/adminApi';
@@ -63,7 +64,7 @@ export default function BookingWidget() {
             const response = await adminApi.getServices();
             setServices(response.data || []);
         } catch (err) {
-            console.error('Failed to load services:', err);
+            logger.error('Failed to load services:', { error: err });
             setError('Nie udało się załadować usług. Spróbuj ponownie.');
         } finally {
             setLoading(false);
@@ -78,7 +79,7 @@ export default function BookingWidget() {
             );
             setAvailableSlots(response.data || []);
         } catch (err) {
-            console.error('Failed to load slots:', err);
+            logger.error('Failed to load slots:', { error: err });
             setError('Nie udało się załadować dostępnych terminów.');
         }
     };

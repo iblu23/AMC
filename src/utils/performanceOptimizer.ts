@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { prefersReducedMotion, isMobile as isMobileDevice } from './browserDetection';
 
 // Extended Navigator interface to include experimental APIs
@@ -128,7 +129,7 @@ export const performanceOptimizer = {
             performance.clearMarks(endMark);
             performance.clearMeasures(measureName);
         } catch (error) {
-            console.warn('Performance measurement failed:', error);
+            logger.warn('Performance measurement failed:', { error: error });
         }
 
         return result;

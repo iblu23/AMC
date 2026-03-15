@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Upload, X, Loader2, Image as ImageIcon } from 'lucide-react';
@@ -45,7 +46,7 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
                 setPhotos(data.data || []);
             }
         } catch (error) {
-            console.error('Error fetching certification photos:', error);
+            logger.error('Error fetching certification photos:', { error: error });
         } finally {
             setLoading(false);
         }
@@ -74,7 +75,7 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
                 alert('Failed to upload photo: ' + data.error);
             }
         } catch (error) {
-            console.error('Error uploading photo:', error);
+            logger.error('Error uploading photo:', { error: error });
             alert('Failed to upload photo');
         } finally {
             setUploading(false);
@@ -102,7 +103,7 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
                 alert('Failed to delete photo: ' + data.error);
             }
         } catch (error) {
-            console.error('Error deleting photo:', error);
+            logger.error('Error deleting photo:', { error: error });
             alert('Failed to delete photo');
         }
     };

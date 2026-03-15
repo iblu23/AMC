@@ -1,3 +1,4 @@
+import { logger } from '@/lib/client-logger';
 import { useState, useEffect, lazy, Suspense, useMemo, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import NextImage from 'next/image';
@@ -33,6 +34,7 @@ import {
 // Shell always loaded
 import AdminLayout from '../../components/AdminLayout';
 import { buildAdminSeoSchema } from '@/lib/adminSeoSchema';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 // Lazy load all admin tabs — only the active tab's chunk is loaded
 const Dashboard = lazy(() => import('./Dashboard'));
@@ -425,7 +427,7 @@ export default function AdminDashboard() {
 
             await loadClientMessagesUnreadCount();
         } catch (error) {
-            console.error('Failed to load dashboard:', error);
+            logger.error('Failed to load dashboard:', { error: error });
             // Fallback to default stats instead of redirecting
             setStats({
                 bookings: { total: 0, pending: 0, confirmed: 0, completed: 0, today: 0 },
@@ -635,7 +637,7 @@ export default function AdminDashboard() {
         <AdminLayout>
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(dashboardSchema) }}
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(dashboardSchema) }}
             />
             <div className="min-h-screen bg-[#F4F6F8] flex">
                 {/* Mobile Header */}

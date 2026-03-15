@@ -1,4 +1,5 @@
 'use client';
+import { logger } from '@/lib/client-logger';
 
 import { useState, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
@@ -78,7 +79,7 @@ export default function Consultation() {
                 const response = await adminApi.getAvailableDoctors();
                 setAvailableStaff(response.data || []);
             } catch (err) {
-                console.error('Failed to load available staff:', err);
+                logger.error('Failed to load available staff:', { error: err });
             } finally {
                 setLoadingStaff(false);
             }
@@ -108,7 +109,7 @@ export default function Consultation() {
                 );
                 setAvailableDates(response.data || []);
             } catch (err) {
-                console.error('Failed to load available dates:', err);
+                logger.error('Failed to load available dates:', { error: err });
                 setAvailableDates([]);
             } finally {
                 setLoadingDates(false);
@@ -134,7 +135,7 @@ export default function Consultation() {
                 );
                 setAvailableSlots(response.data || []);
             } catch (err) {
-                console.error('Failed to load slots:', err);
+                logger.error('Failed to load slots:', { error: err });
                 setAvailableSlots([]);
             } finally {
                 setLoadingSlots(false);
@@ -228,7 +229,7 @@ export default function Consultation() {
                 throw new Error(response.error || 'Failed to submit');
             }
         } catch (err) {
-            console.error('Consultation booking error:', err);
+            logger.error('Consultation booking error:', { error: err });
             const errorMessage =
                 err instanceof Error ? err.message : t('contact.form.errorMessage');
             setError(errorMessage);
