@@ -1,5 +1,6 @@
 import { runtimeEnv } from '../lib/runtimeEnv';
 import { buildRequestHeaders } from '../lib/buildRequestHeaders';
+import { logger } from '../lib/client-logger';
 
 const API_BASE_URL = runtimeEnv.apiUrl;
 
@@ -199,8 +200,35 @@ class ApiService {
         this.baseUrl = baseUrl;
     }
 
+    private createRequestError(
+        message: string,
+        status: number,
+        endpoint: string,
+        method: string,
+        requestId: string | null,
+        details?: unknown
+    ) {
+        const error = new Error(message) as Error & {
+            status?: number;
+            endpoint?: string;
+            method?: string;
+            requestId?: string | null;
+            details?: unknown;
+        };
+
+        error.name = 'ApiRequestError';
+        error.status = status;
+        error.endpoint = endpoint;
+        error.method = method;
+        error.requestId = requestId;
+        error.details = details;
+
+        return error;
+    }
+
     private async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
         const url = `${this.baseUrl}${endpoint}`;
+        const method = options.method ?? 'GET';
 
         const config: RequestInit = {
             ...options,
@@ -209,26 +237,80 @@ class ApiService {
 
         try {
             const response = await fetch(url, config);
-            let data;
+            const requestId = response.headers.get('x-request-id');
+            const responseText = await response.text();
+            let data: ApiResponse<T> | null = null;
+
             try {
-                const text = await response.text();
-                if (!text) {
+                if (!responseText) {
                     throw new Error('Empty response from server');
                 }
-                data = JSON.parse(text);
+
+                data = JSON.parse(responseText) as ApiResponse<T>;
             } catch (parseError) {
                 const errorMessage =
                     parseError instanceof Error ? parseError.message : 'Unknown parse error';
-                throw new Error(`Invalid JSON response: ${errorMessage}`);
+
+                logger.error('API response parse failed', {
+                    route: endpoint,
+                    requestId: requestId ?? 'unknown',
+                    method,
+                    status: response.status,
+                    responsePreview: responseText.slice(0, 400),
+                    error: parseError,
+                });
+
+                throw this.createRequestError(
+                    `Invalid JSON response: ${errorMessage}`,
+                    response.status,
+                    endpoint,
+                    method,
+                    requestId,
+                    responseText.slice(0, 400)
+                );
             }
 
             if (!response.ok) {
-                throw new Error(data.error || `HTTP error! status: ${response.status}`);
+                const serverMessage =
+                    typeof data?.error === 'string' && data.error.trim().length > 0
+                        ? data.error
+                        : typeof data?.message === 'string' && data.message.trim().length > 0
+                          ? data.message
+                          : `HTTP error! status: ${response.status}`;
+
+                logger.error('API request returned non-OK status', {
+                    route: endpoint,
+                    requestId: requestId ?? 'unknown',
+                    method,
+                    status: response.status,
+                    responsePreview: responseText.slice(0, 400),
+                    errorMessage: serverMessage,
+                });
+
+                throw this.createRequestError(
+                    serverMessage,
+                    response.status,
+                    endpoint,
+                    method,
+                    requestId,
+                    data
+                );
             }
 
             return data;
         } catch (error) {
-            console.error('API request failed:', error);
+            if (
+                !(error instanceof Error) ||
+                !('name' in error) ||
+                (error as Error).name !== 'ApiRequestError'
+            ) {
+                logger.error('API request failed unexpectedly', {
+                    route: endpoint,
+                    method,
+                    error,
+                });
+            }
+
             throw error;
         }
     }

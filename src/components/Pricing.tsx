@@ -6,6 +6,7 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { usePriceList } from '../hooks/useApi';
 import { apiService, type PriceItem } from '@/services/api';
+import { logger } from '@/lib/client-logger';
 import SectionIntroBackground from './SectionIntroBackground';
 import PriceDetailModal from './PriceDetailModal';
 import {
@@ -36,7 +37,13 @@ const Pricing = () => {
                 const resolvedCurrency =
                     apiCurrency ?? storedCurrency ?? detectPreferredCurrencyFromBrowser();
                 setSelectedCurrency(resolvedCurrency);
-            } catch {
+            } catch (loadPreferenceError) {
+                logger.warn(
+                    'Failed to load preferred currency, falling back to browser/local value',
+                    {
+                        error: loadPreferenceError,
+                    }
+                );
                 setSelectedCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser());
             }
         };
@@ -90,10 +97,25 @@ const Pricing = () => {
 
         try {
             await apiService.updateCurrencyPreference(currency);
-        } catch {
-            void 0;
+        } catch (updatePreferenceError) {
+            logger.warn('Failed to persist currency preference', {
+                error: updatePreferenceError,
+                selectedCurrency: currency,
+            });
         }
     };
+
+    useEffect(() => {
+        if (!error) {
+            return;
+        }
+
+        logger.error('Price list request failed', {
+            error: new Error(error),
+            selectedCurrency,
+            activeLang,
+        });
+    }, [error, selectedCurrency, activeLang]);
 
     const formatDisplayedPrice = (item: {
         price: string;
