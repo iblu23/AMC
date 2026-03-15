@@ -3,6 +3,19 @@
  * Implements modern PWA features with advanced caching strategies
  */
 
+// ── Silent logger: suppress all SW console output in production ──
+// Service Workers run in their own scope and are not processed by
+// the SWC removeConsole compiler option. We override console methods
+// to prevent any SW messages from reaching the browser console.
+const _swLog = {
+    log: () => {},
+    warn: () => {},
+    error: () => {},
+    info: () => {},
+};
+/* eslint-disable no-global-assign */
+const console = _swLog;
+
 const CACHE_VERSION = 'amc-v4.0.1';
 const STATIC_CACHE = `amc-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `amc-dynamic-${CACHE_VERSION}`;

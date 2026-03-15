@@ -243,24 +243,86 @@ export default {
         },
     },
     plugins: [
-        // Add custom utilities
-        function ({ addUtilities, theme }) {
-            const newUtilities = {
+        // Cross-browser compatibility utilities with full vendor prefix coverage
+        function ({ addUtilities }) {
+            const crossBrowserUtilities = {
+                // GPU-accelerated compositing (all browsers)
                 '.gpu-accelerated': {
+                    '-webkit-transform': 'translateZ(0)',
                     transform: 'translateZ(0)',
+                    '-webkit-backface-visibility': 'hidden',
+                    backfaceVisibility: 'hidden',
                     willChange: 'transform, opacity',
                 },
+                // 3D perspective (Safari + Chromium + Firefox)
                 '.perspective-1000': {
+                    '-webkit-perspective': '1000px',
                     perspective: '1000px',
                 },
+                // Preserve 3D stacking (Safari + Chromium + Firefox)
                 '.preserve-3d': {
+                    '-webkit-transform-style': 'preserve-3d',
                     transformStyle: 'preserve-3d',
                 },
+                // Backface hidden (prevents flicker on 3D transforms)
                 '.backface-hidden': {
+                    '-webkit-backface-visibility': 'hidden',
                     backfaceVisibility: 'hidden',
                 },
+                // Backdrop filter with webkit prefix (Safari compat)
+                '.backdrop-blur-compat': {
+                    '-webkit-backdrop-filter': 'blur(24px)',
+                    backdropFilter: 'blur(24px)',
+                },
+                '.backdrop-blur-heavy-compat': {
+                    '-webkit-backdrop-filter': 'blur(40px) saturate(1.4)',
+                    backdropFilter: 'blur(40px) saturate(1.4)',
+                },
+                // User select none with full prefix chain
+                '.select-none-compat': {
+                    '-webkit-user-select': 'none',
+                    '-moz-user-select': 'none',
+                    '-ms-user-select': 'none',
+                    userSelect: 'none',
+                },
+                // Touch callout prevention (Safari)
+                '.no-callout': {
+                    '-webkit-touch-callout': 'none',
+                },
+                // Text gradient with full prefix chain
+                '.text-gradient-compat': {
+                    '-webkit-background-clip': 'text',
+                    backgroundClip: 'text',
+                    '-webkit-text-fill-color': 'transparent',
+                    color: 'transparent',
+                },
+                // Smooth font rendering (all browsers)
+                '.font-smooth': {
+                    '-webkit-font-smoothing': 'antialiased',
+                    '-moz-osx-font-smoothing': 'grayscale',
+                },
+                // Overflow scrolling (iOS Safari)
+                '.scroll-touch': {
+                    '-webkit-overflow-scrolling': 'touch',
+                },
+                // Tap highlight removal (mobile browsers)
+                '.no-tap-highlight': {
+                    '-webkit-tap-highlight-color': 'transparent',
+                },
+                // Text size adjust prevention (Brave, Firefox, Chrome mobile)
+                '.text-size-stable': {
+                    '-webkit-text-size-adjust': '100%',
+                    '-moz-text-size-adjust': '100%',
+                    textSizeAdjust: '100%',
+                },
+                // Appearance reset (form elements across all browsers)
+                '.appearance-none-compat': {
+                    '-webkit-appearance': 'none',
+                    '-moz-appearance': 'none',
+                    appearance: 'none',
+                },
             };
-            addUtilities(newUtilities);
+            addUtilities(crossBrowserUtilities);
         },
     ],
     // Safelist important classes that might be used dynamically

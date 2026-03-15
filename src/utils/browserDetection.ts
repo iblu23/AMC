@@ -101,6 +101,27 @@ export const isOpera = (): boolean => {
     return /OPR\//i.test(navigator.userAgent) || /Opera/i.test(navigator.userAgent);
 };
 
+// Vivaldi Detection
+// Vivaldi includes "Vivaldi/" in its user agent string
+export const isVivaldi = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return /Vivaldi/i.test(navigator.userAgent);
+};
+
+// Samsung Internet Detection
+export const isSamsungInternet = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return /SamsungBrowser/i.test(navigator.userAgent);
+};
+
+// Arc Browser Detection (Chromium-based, identifies via Chrome/ + Arc in UA)
+export const isArc = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    // Arc doesn't always clearly identify itself in UA,
+    // but its CSS engine identifier can be detected
+    return /Arc/i.test(navigator.userAgent);
+};
+
 // Mobile Device Detection
 // Combines UA sniffing + viewport width + touch capability for consistent results
 export const isMobile = (): boolean => {
@@ -326,6 +347,8 @@ export interface BrowserInfo {
     isEdge: boolean;
     isOpera: boolean;
     isBrave: boolean;
+    isVivaldi: boolean;
+    isSamsungInternet: boolean;
     supportsBackdropFilter: boolean;
     supportsGrid: boolean;
     supportsFlexGap: boolean;
@@ -350,6 +373,8 @@ export const getBrowserInfo = (): BrowserInfo => {
         isEdge: isEdge(),
         isOpera: isOpera(),
         isBrave: isBraveSync(),
+        isVivaldi: isVivaldi(),
+        isSamsungInternet: isSamsungInternet(),
         supportsBackdropFilter: supportsBackdropFilter(),
         supportsGrid: supportsGrid(),
         supportsFlexGap: supportsFlexGap(),
@@ -363,9 +388,12 @@ export const getBrowserInfo = (): BrowserInfo => {
 export const getBrowserName = (): string => {
     if (typeof window === 'undefined') return 'unknown';
 
+    if (isVivaldi()) return 'Vivaldi';
     if (isBraveSync()) return 'Brave';
     if (isEdge()) return 'Edge';
     if (isOpera()) return 'Opera';
+    if (isSamsungInternet()) return 'Samsung Internet';
+    if (isArc()) return 'Arc';
     if (isFirefox()) return 'Firefox';
     if (isSafari()) return 'Safari';
     if (isChrome()) return 'Chrome';

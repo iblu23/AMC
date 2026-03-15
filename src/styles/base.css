@@ -44,7 +44,6 @@
 /* GPU-accelerated transforms */
 .gpu-accelerated {
     transform: translateZ(0);
-    will-change: transform;
     backface-visibility: hidden;
 }
 

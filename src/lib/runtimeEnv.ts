@@ -26,6 +26,15 @@ export const runtimeEnv = {
         process.env.VITE_HOTJAR_SNIPPET_VERSION ||
         '6',
     mixpanelToken: process.env.NEXT_PUBLIC_MIXPANEL_TOKEN || process.env.VITE_MIXPANEL_TOKEN,
+    enableContentSquare:
+        (
+            process.env.NEXT_PUBLIC_ENABLE_CONTENTSQUARE ||
+            process.env.VITE_ENABLE_CONTENTSQUARE ||
+            'false'
+        ).toLowerCase() === 'true',
+    contentSquareScriptSrc:
+        process.env.NEXT_PUBLIC_CONTENTSQUARE_UXA_SRC ||
+        'https://t.contentsquare.net/uxa/59fe185985515.js',
     sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN || process.env.VITE_SENTRY_DSN,
     sentryEnvironment:
         process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ||

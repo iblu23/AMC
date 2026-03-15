@@ -15,6 +15,18 @@ export default async function LocaleLayout({
 }) {
     const { locale } = await params;
 
+    const isContentSquareEnabled =
+        (
+            process.env.NEXT_PUBLIC_ENABLE_CONTENTSQUARE ||
+            process.env.VITE_ENABLE_CONTENTSQUARE ||
+            'false'
+        ).toLowerCase() === 'true';
+
+    const contentSquareScriptSrc = isContentSquareEnabled
+        ? process.env.NEXT_PUBLIC_CONTENTSQUARE_UXA_SRC ||
+          'https://t.contentsquare.net/uxa/59fe185985515.js'
+        : undefined;
+
     if (!routing.locales.includes(locale as 'pl' | 'en' | 'de')) {
         notFound();
     }
@@ -46,10 +58,7 @@ export default async function LocaleLayout({
                         process.env.NEXT_PUBLIC_MIXPANEL_TOKEN || process.env.VITE_MIXPANEL_TOKEN
                     }
                     mixpanelApiHost={process.env.NEXT_PUBLIC_MIXPANEL_API_HOST}
-                    contentsquareScriptSrc={
-                        process.env.NEXT_PUBLIC_CONTENTSQUARE_UXA_SRC ||
-                        'https://t.contentsquare.net/uxa/59fe185985515.js'
-                    }
+                    contentsquareScriptSrc={contentSquareScriptSrc}
                 >
                     {children}
                 </CookieConsentWrapper>

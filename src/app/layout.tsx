@@ -99,8 +99,11 @@ img{max-width:100%;height:auto}
 export const metadata: Metadata = {
     metadataBase: new URL(SEO_CONFIG.siteUrl),
     icons: {
-        icon: [{ url: '/favicon.png', type: 'image/png' }],
-        shortcut: ['/favicon.png'],
+        icon: [
+            { url: '/favicon.ico', type: 'image/x-icon' },
+            { url: '/favicon.png', type: 'image/png' },
+        ],
+        shortcut: ['/favicon.ico'],
         apple: [{ url: '/favicon.png', type: 'image/png' }],
     },
     title: {

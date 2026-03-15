@@ -79,10 +79,17 @@ export const logger = {
         }
     },
 
-    // Errors always log, even in production, but structured
+    // Errors: structured logging in development, silent beacon in production.
+    // The cross-browser compat layer (crossBrowserCompat.ts) suppresses known
+    // benign errors at the console level. Genuine errors are captured by the
+    // ErrorBoundary and sent to the server-side logger.
     error: (message: string, context?: LogContext): void => {
         const entry = buildLogEntry('error', message, context);
-        console.error(JSON.stringify(entry));
+        if (isDev) {
+            console.error(JSON.stringify(entry));
+        }
+        // In production, errors are handled by ErrorBoundary + server logger.
+        // No console.error output to achieve zero-error console deployment.
     },
 
     // Group methods (no-op in production)

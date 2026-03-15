@@ -11,34 +11,39 @@
     --motion-route-ease: var(--motion-ease-standard);
 }
 
-::view-transition-old(root),
-::view-transition-new(root) {
-    animation-duration: var(--motion-route-duration);
-    animation-timing-function: var(--motion-route-ease);
-}
+/* View Transitions API — gated behind @supports so browsers that
+   do not implement the pseudo-elements (Firefox, older Safari) skip
+   the rules silently instead of producing parse warnings. */
+@supports (view-transition-name: root) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: var(--motion-route-duration);
+        animation-timing-function: var(--motion-route-ease);
+    }
 
-html[data-motion-nav-direction='forward'] ::view-transition-old(root) {
-    animation-name: motion-route-forward-out;
-}
+    html[data-motion-nav-direction='forward'] ::view-transition-old(root) {
+        animation-name: motion-route-forward-out;
+    }
 
-html[data-motion-nav-direction='forward'] ::view-transition-new(root) {
-    animation-name: motion-route-forward-in;
-}
+    html[data-motion-nav-direction='forward'] ::view-transition-new(root) {
+        animation-name: motion-route-forward-in;
+    }
 
-html[data-motion-nav-direction='backward'] ::view-transition-old(root) {
-    animation-name: motion-route-backward-out;
-}
+    html[data-motion-nav-direction='backward'] ::view-transition-old(root) {
+        animation-name: motion-route-backward-out;
+    }
 
-html[data-motion-nav-direction='backward'] ::view-transition-new(root) {
-    animation-name: motion-route-backward-in;
-}
+    html[data-motion-nav-direction='backward'] ::view-transition-new(root) {
+        animation-name: motion-route-backward-in;
+    }
 
-html[data-motion-nav-direction='lateral'] ::view-transition-old(root) {
-    animation-name: motion-route-lateral-out;
-}
+    html[data-motion-nav-direction='lateral'] ::view-transition-old(root) {
+        animation-name: motion-route-lateral-out;
+    }
 
-html[data-motion-nav-direction='lateral'] ::view-transition-new(root) {
-    animation-name: motion-route-lateral-in;
+    html[data-motion-nav-direction='lateral'] ::view-transition-new(root) {
+        animation-name: motion-route-lateral-in;
+    }
 }
 
 @keyframes motion-route-forward-out {
@@ -111,10 +116,15 @@ html[data-motion-nav-direction='lateral'] ::view-transition-new(root) {
     :root {
         --motion-route-duration: 0.01ms;
     }
+}
 
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-        animation: none !important;
+/* Reduced motion — also gated behind @supports for view transitions */
+@supports (view-transition-name: root) {
+    @media (prefers-reduced-motion: reduce) {
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+            animation: none !important;
+        }
     }
 }
 

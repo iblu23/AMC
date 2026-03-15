@@ -223,7 +223,11 @@ function getNetworkPressure(): boolean {
     return connection.effectiveType === '2g' || connection.effectiveType === 'slow-2g';
 }
 
-async function getWorkerQualityPenalty(cores: number, memory: number, dpr: number): Promise<number> {
+async function getWorkerQualityPenalty(
+    cores: number,
+    memory: number,
+    dpr: number
+): Promise<number> {
     if (typeof window === 'undefined' || typeof Worker === 'undefined') {
         return 0;
     }
@@ -276,7 +280,9 @@ async function getWorkerQualityPenalty(cores: number, memory: number, dpr: numbe
     }
 }
 
-function stepDownQuality(current: Exclude<PremiumQuality, 'auto'>): Exclude<PremiumQuality, 'auto'> {
+function stepDownQuality(
+    current: Exclude<PremiumQuality, 'auto'>
+): Exclude<PremiumQuality, 'auto'> {
     if (current === 'high') return 'medium';
     if (current === 'medium') return 'low';
     return 'low';
@@ -369,12 +375,11 @@ export const PremiumBackground = ({
             });
 
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(
-                Math.min(window.devicePixelRatio || 1, initialProfile.maxDpr)
-            );
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, initialProfile.maxDpr));
 
             const canvas = renderer.domElement;
-            canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+            canvas.style.cssText =
+                'position:absolute;inset:0;width:100%;height:100%;display:block;';
             container.appendChild(canvas);
             rendererRef.current = renderer;
             cameraRef.current = camera;
@@ -455,7 +460,10 @@ export const PremiumBackground = ({
                 frameCount += 1;
 
                 waves.forEach((wave, index) => {
-                    if (wave.mesh.visible && frameCount % profile.updateStride === index % profile.updateStride) {
+                    if (
+                        wave.mesh.visible &&
+                        frameCount % profile.updateStride === index % profile.updateStride
+                    ) {
                         wave.material.uniforms.uTime.value = elapsed;
                     }
                 });
@@ -548,7 +556,6 @@ export const PremiumBackground = ({
                 ambientLight.dispose();
 
                 renderer.dispose();
-                renderer.forceContextLoss();
 
                 if (canvas.parentNode === container) {
                     container.removeChild(canvas);
@@ -573,7 +580,9 @@ export const PremiumBackground = ({
                 cleanupRef = cleanup;
             })
             .catch((error) => {
-                onFailure?.(error instanceof Error ? error : new Error('premium-background-init-failed'));
+                onFailure?.(
+                    error instanceof Error ? error : new Error('premium-background-init-failed')
+                );
             });
 
         return () => {

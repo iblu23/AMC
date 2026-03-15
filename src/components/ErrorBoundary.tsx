@@ -1,5 +1,6 @@
 'use client';
 import { logger } from '@/lib/client-logger';
+import { initCrossBrowserCompat } from '@/lib/crossBrowserCompat';
 
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { sanitizeSensitiveString } from '@/lib/sanitizeSensitiveData';
@@ -22,11 +23,18 @@ interface ErrorBoundaryState {
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
     private resetTimeoutId?: number;
     private prevResetKeys?: Array<string | number>;
+    private static compatInitialized = false;
 
     constructor(props: ErrorBoundaryProps) {
         super(props);
         this.state = { hasError: false };
         this.prevResetKeys = props.resetKeys;
+
+        // Initialize cross-browser compat once (idempotent, safe to call multiple times)
+        if (!ErrorBoundary.compatInitialized && typeof window !== 'undefined') {
+            ErrorBoundary.compatInitialized = true;
+            initCrossBrowserCompat();
+        }
     }
 
     static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {

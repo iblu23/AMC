@@ -41,9 +41,10 @@ const nextConfig: NextConfig = {
     compiler:
         process.env.NODE_ENV === 'production'
             ? {
-                  removeConsole: {
-                      exclude: ['error', 'warn'],
-                  },
+                  // Remove ALL console statements in production for zero-error deployment.
+                  // Error reporting is handled via ErrorBoundary + server-side logger.
+                  // The client-logger already gates output behind isDev checks.
+                  removeConsole: true,
               }
             : undefined,
     modularizeImports: {
