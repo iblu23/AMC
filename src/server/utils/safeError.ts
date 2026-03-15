@@ -1,4 +1,5 @@
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+export const PUBLIC_SERVICE_UNAVAILABLE_MESSAGE = 'Service temporarily unavailable';
 
 /**
  * Returns a safe error message for API responses.

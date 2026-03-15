@@ -11,44 +11,13 @@ const REQUIRED_FX_TABLES = ['exchange_rates', 'exchange_rate_settings', 'exchang
 
 export const GET = withErrorHandling(
     async (request: NextRequest) => {
-        const isProduction = process.env.NODE_ENV === 'production';
-        const jwtSecretConfigured = Boolean(process.env.JWT_SECRET?.trim());
-
-        if (isProduction && !jwtSecretConfigured) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: 'Missing prerequisites',
-                    data: {
-                        ready: false,
-                        checks: {
-                            jwtSecret: {
-                                ok: false,
-                                requiredInProduction: true,
-                                configured: false,
-                            },
-                            database: {
-                                ok: null,
-                                error: 'Skipped because JWT prerequisite failed',
-                            },
-                            fxTables: {
-                                ok: null,
-                                missing: REQUIRED_FX_TABLES,
-                                present: [],
-                            },
-                        },
-                        missingPrerequisites: ['JWT_SECRET'],
-                        checkedAt: new Date().toISOString(),
-                    },
-                },
-                { status: 200 }
-            );
-        }
-
         const auth = await requireAdminRole(request);
         if (!auth.allowed) {
             return auth.response;
         }
+
+        const isProduction = process.env.NODE_ENV === 'production';
+        const jwtSecretConfigured = Boolean(process.env.JWT_SECRET?.trim());
 
         const checks: {
             jwtSecret: { ok: boolean; requiredInProduction: boolean; configured: boolean };

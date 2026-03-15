@@ -31,7 +31,6 @@ export const runtimeEnv = {
         process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ||
         process.env.VITE_SENTRY_ENVIRONMENT ||
         'production',
-    appVersion: process.env.NEXT_PUBLIC_APP_VERSION || process.env.VITE_APP_VERSION || 'unknown',
     enableErrorTracking:
         (process.env.NEXT_PUBLIC_ENABLE_ERROR_TRACKING ||
             process.env.VITE_ENABLE_ERROR_TRACKING ||

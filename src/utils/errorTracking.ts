@@ -1,4 +1,7 @@
 import '../types/global.d';
+import { sanitizeSensitiveString, sanitizeSensitiveValue } from '@/lib/sanitizeSensitiveData';
+
+const isProduction = process.env.NODE_ENV === 'production';
 
 interface ErrorContext {
     tags?: Record<string, string>;
@@ -25,10 +28,10 @@ class ErrorTracker {
 
     logError(error: Error, context?: ErrorContext): void {
         const errorLog: ErrorLog = {
-            message: error.message,
-            stack: error.stack,
+            message: sanitizeSensitiveString(error.message),
+            stack: isProduction || !error.stack ? undefined : sanitizeSensitiveString(error.stack),
             timestamp: Date.now(),
-            context,
+            context: sanitizeSensitiveValue(context) as ErrorContext | undefined,
             level: 'error',
         };
 
@@ -38,35 +41,35 @@ class ErrorTracker {
             this.errors.shift();
         }
 
-        if (process.env.NODE_ENV === 'development') {
+        if (!isProduction) {
             console.error('[Error Tracker]', errorLog);
         }
     }
 
     logWarning(message: string, context?: ErrorContext): void {
         const warningLog: ErrorLog = {
-            message,
+            message: sanitizeSensitiveString(message),
             timestamp: Date.now(),
-            context,
+            context: sanitizeSensitiveValue(context) as ErrorContext | undefined,
             level: 'warning',
         };
 
         this.errors.push(warningLog);
 
-        if (process.env.NODE_ENV === 'development') {
+        if (!isProduction) {
             console.warn('[Warning Tracker]', warningLog);
         }
     }
 
     logInfo(message: string, context?: ErrorContext): void {
         const infoLog: ErrorLog = {
-            message,
+            message: sanitizeSensitiveString(message),
             timestamp: Date.now(),
-            context,
+            context: sanitizeSensitiveValue(context) as ErrorContext | undefined,
             level: 'info',
         };
 
-        if (process.env.NODE_ENV === 'development') {
+        if (!isProduction) {
             console.info('[Info Tracker]', infoLog);
         }
     }

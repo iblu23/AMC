@@ -51,14 +51,6 @@ const nextConfig: NextConfig = {
             transform: 'lucide-react/dist/esm/icons/{{kebabCase member}}',
         },
     },
-
-    env: {
-        NEXT_PUBLIC_APP_VERSION:
-            process.env.NEXT_PUBLIC_APP_VERSION ?? process.env.npm_package_version ?? 'unknown',
-        NEXT_PUBLIC_GIT_COMMIT:
-            process.env.NEXT_PUBLIC_GIT_COMMIT ?? process.env.VERCEL_GIT_COMMIT_SHA ?? 'unknown',
-    },
-
     images: {
         formats: ['image/avif', 'image/webp'],
         remotePatterns: [

@@ -6,6 +6,7 @@ import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { log } from '@/lib/logger';
 import { escapeHtml } from '@/lib/security/html';
 import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
+import { PUBLIC_SERVICE_UNAVAILABLE_MESSAGE } from '@/server/utils/safeError';
 import { withErrorHandling } from '../../../../../../lib/withErrorHandling';
 import { query } from '@/db/drizzle';
 
@@ -178,7 +179,7 @@ export const POST = withErrorHandling(
             return NextResponse.json(
                 {
                     success: false,
-                    error: 'Email service is not configured',
+                    error: PUBLIC_SERVICE_UNAVAILABLE_MESSAGE,
                 },
                 {
                     status: 503,

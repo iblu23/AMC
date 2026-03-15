@@ -39,8 +39,6 @@ function mapReasonToMessage(reason: string | undefined, t: ReturnType<typeof use
 
 export default function AdminLogin({ reason }: AdminLoginProps) {
     const { t } = useTranslation();
-    const defaultSuperadminEmail =
-        process.env.NEXT_PUBLIC_SUPERADMIN_EMAIL_HINT?.trim() || 'admin@artmedicalcenter.com';
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -168,7 +166,9 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
                     t('admin.login.mfaRequiredPrompt', 'Enter your authenticator code to continue')
                 );
             } else {
-                console.error('Login error:', err);
+                if (process.env.NODE_ENV !== 'production') {
+                    console.error('Login error:', err);
+                }
                 setError(err instanceof Error ? err.message : t('admin.login.loginFailed'));
             }
         } finally {
@@ -256,7 +256,7 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
                                     required
                                     className="w-full px-4 py-3 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394]/20 focus:border-[#1D5394] outline-none text-[#1A2332] placeholder-[#8FA0B4] text-sm"
                                     placeholder={t('admin.login.emailPlaceholder', {
-                                        defaultValue: defaultSuperadminEmail,
+                                        defaultValue: 'Enter your admin email',
                                     })}
                                 />
                             </div>

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { sanitizeSensitiveString } from '@/lib/sanitizeSensitiveData';
 import { initializePerformanceMonitoring } from '../utils/performanceMonitoring';
 import { liveRegionManager, announceToScreenReader } from '../utils/accessibility';
 import {
@@ -14,6 +15,7 @@ import {
 export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const pathname = usePathname();
     const isAdminRoute = Boolean(pathname && /\/admin(?:\/|$)/.test(pathname));
+    const isProduction = process.env.NODE_ENV === 'production';
 
     useEffect(() => {
         // Initialize Performance Monitoring
@@ -133,11 +135,14 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
             // Track JavaScript errors
             if ((window as any).__performanceMonitoring?.rum) {
                 (window as any).__performanceMonitoring.rum.trackCustomEvent('javascript_error', {
-                    message: event.message,
-                    filename: event.filename,
-                    lineno: event.lineno,
-                    colno: event.colno,
-                    stack: event.error?.stack,
+                    message: sanitizeSensitiveString(event.message),
+                    filename: isProduction ? undefined : event.filename,
+                    lineno: isProduction ? undefined : event.lineno,
+                    colno: isProduction ? undefined : event.colno,
+                    stack:
+                        isProduction || !event.error?.stack
+                            ? undefined
+                            : sanitizeSensitiveString(event.error.stack),
                 });
             }
         };
@@ -148,7 +153,10 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
                 (window as any).__performanceMonitoring.rum.trackCustomEvent(
                     'unhandled_rejection',
                     {
-                        reason: event.reason,
+                        reason:
+                            event.reason instanceof Error
+                                ? sanitizeSensitiveString(event.reason.message)
+                                : sanitizeSensitiveString(String(event.reason ?? 'Unknown error')),
                     }
                 );
             }

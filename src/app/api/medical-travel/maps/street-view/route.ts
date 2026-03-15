@@ -6,6 +6,7 @@ import {
     fetchGoogleMapsStreetViewImage,
     isGoogleMapsConfigured,
 } from '@/server/integrations/google-maps/client';
+import { PUBLIC_SERVICE_UNAVAILABLE_MESSAGE } from '@/server/utils/safeError';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,7 +23,7 @@ export const GET = withErrorHandling(
             return NextResponse.json(
                 {
                     success: false,
-                    error: 'Google Maps is not configured',
+                    error: PUBLIC_SERVICE_UNAVAILABLE_MESSAGE,
                 },
                 {
                     status: 503,

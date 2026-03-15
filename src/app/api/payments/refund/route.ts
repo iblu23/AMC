@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
+import { PUBLIC_SERVICE_UNAVAILABLE_MESSAGE } from '@/server/utils/safeError';
 import { PERMISSIONS, requirePermission } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -18,7 +19,7 @@ export async function POST(request: NextRequest) {
     try {
         if (!stripe) {
             return NextResponse.json(
-                { success: false, error: 'Payment processing is not configured' },
+                { success: false, error: PUBLIC_SERVICE_UNAVAILABLE_MESSAGE },
                 { status: 503 }
             );
         }

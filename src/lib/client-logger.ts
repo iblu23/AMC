@@ -1,8 +1,9 @@
 /**
  * Client-side logger utility
  * Silenced in production builds (NODE_ENV === 'production')
- * Errors are still logged to console.error for debugging purposes
  */
+
+import { sanitizeSensitiveString } from './sanitizeSensitiveData';
 
 type LogLevel = 'info' | 'warn' | 'error' | 'debug';
 
@@ -22,12 +23,10 @@ interface LogEntry {
     route: string;
     requestId: string;
     stack: string | null;
-    appVersion: string;
 }
 
 const isProduction = typeof process !== 'undefined' && process.env.NODE_ENV === 'production';
 const isDev = !isProduction;
-const APP_VERSION = typeof process !== 'undefined' && process.env.NEXT_PUBLIC_APP_VERSION ? process.env.NEXT_PUBLIC_APP_VERSION : 'unknown';
 
 function resolveRoute(): string {
     if (typeof window !== 'undefined' && window.location?.pathname) {
@@ -38,17 +37,17 @@ function resolveRoute(): string {
 
 function buildLogEntry(level: LogLevel, message: string, context?: LogContext): LogEntry {
     const normalizedError = context?.error instanceof Error ? context.error : null;
-    const stack = context?.stack ?? normalizedError?.stack ?? null;
+    const rawStack = context?.stack ?? normalizedError?.stack ?? null;
+    const stack = isProduction || rawStack === null ? null : sanitizeSensitiveString(rawStack);
 
     return {
         timestamp: new Date().toISOString(),
         level,
-        message,
+        message: isProduction ? 'Client error' : sanitizeSensitiveString(message),
         environment: isProduction ? 'production' : 'development',
         route: context?.route ?? resolveRoute(),
         requestId: context?.requestId ?? 'unknown',
         stack,
-        appVersion: APP_VERSION,
     };
 }
 

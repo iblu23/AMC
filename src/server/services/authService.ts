@@ -144,7 +144,6 @@ const EMAIL_VERIFICATION_TTL_SECONDS = parseAuthPositiveIntEnv(
     60 * 60 * 24
 );
 const DEFAULT_SUPERADMIN_EMAIL = 'admin@artmedicalcenter.com';
-const LEGACY_SUPERADMIN_EMAIL_ALIASES = ['admin@amc.com'] as const;
 
 function normalizeEmail(value: string): string {
     return value.trim().toLowerCase();
@@ -164,9 +163,7 @@ function resolveSuperadminBootstrapEmail(): string {
 }
 
 const SUPERADMIN_EMAIL = resolveSuperadminBootstrapEmail();
-const SUPERADMIN_LOGIN_EMAILS = Array.from(
-    new Set([SUPERADMIN_EMAIL, ...LEGACY_SUPERADMIN_EMAIL_ALIASES.map(normalizeEmail)])
-);
+const SUPERADMIN_LOGIN_EMAILS = [SUPERADMIN_EMAIL];
 const SUPERADMIN_NAME = 'AMC Superadmin';
 const SUPERADMIN_BOOTSTRAP_PASSWORD = process.env.SUPERADMIN_PASSWORD?.trim();
 

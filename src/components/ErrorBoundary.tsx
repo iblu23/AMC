@@ -1,6 +1,7 @@
 'use client';
 
 import { Component, ErrorInfo, ReactNode } from 'react';
+import { sanitizeSensitiveString } from '@/lib/sanitizeSensitiveData';
 
 interface ErrorBoundaryProps {
     children: ReactNode;
@@ -28,25 +29,37 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
 
     static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
+        const isProduction = process.env.NODE_ENV === 'production';
+
         return {
             hasError: true,
-            error,
+            error: isProduction ? undefined : error,
             eventId: `error-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
         };
     }
 
     componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+        const isProduction = process.env.NODE_ENV === 'production';
+
         // Enhanced error logging with more context
         const errorData = {
-            error: error.toString(),
-            stack: error.stack,
-            componentStack: errorInfo.componentStack,
+            error: sanitizeSensitiveString(error.toString()),
+            stack: isProduction ? undefined : error.stack,
+            componentStack: isProduction ? undefined : errorInfo.componentStack,
             errorBoundary: this.constructor.name,
             timestamp: new Date().toISOString(),
-            url: typeof window !== 'undefined' ? window.location.href : 'SSR',
-            userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'SSR',
+            url: isProduction
+                ? undefined
+                : typeof window !== 'undefined'
+                  ? window.location.href
+                  : 'SSR',
+            userAgent: isProduction
+                ? undefined
+                : typeof navigator !== 'undefined'
+                  ? navigator.userAgent
+                  : 'SSR',
             viewport:
-                typeof window !== 'undefined'
+                !isProduction && typeof window !== 'undefined'
                     ? {
                           width: window.innerWidth,
                           height: window.innerHeight,
@@ -54,14 +67,21 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                     : null,
         };
 
-        console.error('Error caught by boundary:', errorData);
+        if (!isProduction) {
+            console.error('Error caught by boundary:', errorData);
+        } else {
+            console.error('Error caught by boundary:', {
+                eventId: this.state.eventId,
+                timestamp: errorData.timestamp,
+            });
+        }
 
         // Call custom error handler if provided
         if (this.props.onError) {
             this.props.onError(error, errorInfo);
         }
 
-        this.setState({ errorInfo });
+        this.setState({ errorInfo: isProduction ? undefined : errorInfo });
     }
 
     componentDidUpdate(prevProps: ErrorBoundaryProps) {
@@ -141,12 +161,16 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
         const errorReport = {
             eventId,
-            error: error.toString(),
-            stack: error.stack,
-            componentStack: errorInfo?.componentStack,
+            error: sanitizeSensitiveString(error.toString()),
+            stack:
+                process.env.NODE_ENV === 'production' || !error.stack
+                    ? undefined
+                    : sanitizeSensitiveString(error.stack),
+            componentStack:
+                process.env.NODE_ENV === 'production' ? undefined : errorInfo?.componentStack,
             timestamp: new Date().toISOString(),
-            url: window.location.href,
-            userAgent: navigator.userAgent,
+            url: process.env.NODE_ENV === 'production' ? undefined : window.location.href,
+            userAgent: process.env.NODE_ENV === 'production' ? undefined : navigator.userAgent,
         };
 
         // Copy to clipboard for easy reporting

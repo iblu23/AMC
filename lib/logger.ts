@@ -1,3 +1,5 @@
+import { sanitizeSensitiveString, sanitizeSensitiveValue } from '../src/lib/sanitizeSensitiveData';
+
 type LogLevel = 'info' | 'warn' | 'error' | 'debug';
 
 type Primitive = string | number | boolean | null;
@@ -31,9 +33,6 @@ const GIT_COMMIT =
 const DEBUG_ENABLED = ENVIRONMENT !== 'production' || process.env.NEXT_DEBUG === 'true';
 const PRODUCTION_INFO_ENABLED = process.env.NEXT_ENABLE_PROD_INFO_LOGS === 'true';
 
-const REDACTED = '[REDACTED]';
-const SENSITIVE_KEY_PATTERN = /(password|pass|token|secret|authorization|cookie|api[_-]?key)/i;
-
 function isPrimitive(value: unknown): value is Primitive {
     return (
         value === null ||
@@ -45,34 +44,22 @@ function isPrimitive(value: unknown): value is Primitive {
 
 function sanitizeValue(value: unknown): unknown {
     if (isPrimitive(value)) {
-        return value;
+        return typeof value === 'string' ? sanitizeSensitiveString(value) : value;
     }
 
     if (value instanceof Error) {
-        return {
-            name: value.name,
-            message: value.message,
-            stack: value.stack ?? null,
-        };
+        return sanitizeSensitiveValue(value);
     }
 
     if (Array.isArray(value)) {
-        return value.map((item) => sanitizeValue(item));
+        return value.map((item) => sanitizeSensitiveValue(item));
     }
 
     if (value && typeof value === 'object') {
-        const sanitized: Record<string, unknown> = {};
-        for (const [key, nestedValue] of Object.entries(value)) {
-            if (SENSITIVE_KEY_PATTERN.test(key)) {
-                sanitized[key] = REDACTED;
-            } else {
-                sanitized[key] = sanitizeValue(nestedValue);
-            }
-        }
-        return sanitized;
+        return sanitizeSensitiveValue(value);
     }
 
-    return String(value);
+    return sanitizeSensitiveString(String(value));
 }
 
 function resolveRoute(context?: LogContext): string {
@@ -169,12 +156,16 @@ function write(level: LogLevel, message: string, context?: LogContext): void {
     }
 
     const normalizedError = normalizeError(context?.error);
-    const stack = context?.stack ?? normalizedError?.stack ?? null;
+    const rawStack = context?.stack ?? normalizedError?.stack ?? null;
+    const stack =
+        ENVIRONMENT === 'production' || rawStack === null
+            ? null
+            : sanitizeSensitiveString(rawStack);
 
     const entry: LogEntry = {
         timestamp: new Date().toISOString(),
         level,
-        message,
+        message: sanitizeSensitiveString(message),
         environment: ENVIRONMENT,
         route: resolveRoute(context),
         requestId: resolveRequestId(context),

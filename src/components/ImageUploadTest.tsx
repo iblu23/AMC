@@ -51,14 +51,6 @@ export default function ImageUploadTest() {
                 )}
 
                 {error && <div className="p-3 bg-red-100 text-red-700 rounded-lg">{error}</div>}
-
-                <div className="text-sm text-gray-500">
-                    <p>
-                        Current token:{' '}
-                        {typeof window !== 'undefined' && localStorage.getItem('admin_token') ? '✅ Set' : '❌ Not set'}
-                    </p>
-                    <p>API URL: {process.env.NEXT_PUBLIC_API_URL || '/api'}</p>
-                </div>
             </div>
         </div>
     );

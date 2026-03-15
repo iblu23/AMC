@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { NextRequest, NextResponse } from 'next/server';
+import { PUBLIC_SERVICE_UNAVAILABLE_MESSAGE } from '@/server/utils/safeError';
 
 export type AdminRole = 'superadmin' | 'admin';
 type Role = AdminRole | 'staff' | string;
@@ -57,7 +58,7 @@ export async function requireAdminRole(
             response: NextResponse.json(
                 {
                     success: false,
-                    error: 'Server misconfiguration: JWT_SECRET is required in production',
+                    error: PUBLIC_SERVICE_UNAVAILABLE_MESSAGE,
                 },
                 { status: 503 }
             ),
