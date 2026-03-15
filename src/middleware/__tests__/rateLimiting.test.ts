@@ -16,6 +16,7 @@ describe('rateLimitMiddleware', () => {
     beforeEach(() => {
         // Clear the global store
         (globalThis as any).__amcRateLimitStore = new Map();
+        (globalThis as any).__amcSlidingWindowRateLimitStore = new Map();
     });
 
     it('should allow requests within the limit', () => {
@@ -28,7 +29,7 @@ describe('rateLimitMiddleware', () => {
     });
 
     it('should block requests exceeding the limit', () => {
-        const req = new NextRequest(new URL('http://localhost/api/contact'));
+        const req = new NextRequest(new URL('http://localhost/api/contact'), { method: 'POST' });
         req.headers.set('x-forwarded-for', '2.2.2.2');
 
         // Contact limit is 5 per 10 mins
@@ -42,7 +43,9 @@ describe('rateLimitMiddleware', () => {
     });
 
     it('should return correct headers when blocked', async () => {
-        const req = new NextRequest(new URL('http://localhost/api/auth/login'));
+        const req = new NextRequest(new URL('http://localhost/api/auth/login'), {
+            method: 'POST',
+        });
         req.headers.set('x-forwarded-for', '3.3.3.3');
 
         // Login limit is 5 per minute
@@ -53,6 +56,8 @@ describe('rateLimitMiddleware', () => {
         const blockedResponse = rateLimitMiddleware(req);
         expect(blockedResponse?.headers.get('Retry-After')).toBeDefined();
         expect(blockedResponse?.headers.get('X-RateLimit-Limit')).toBe('5');
+        expect(blockedResponse?.headers.get('X-RateLimit-Tier')).toBe('public');
+        expect(blockedResponse?.headers.get('X-RateLimit-Policy')).toBe('public-write');
 
         const body = await blockedResponse?.json();
         expect(body.success).toBe(false);
@@ -63,5 +68,22 @@ describe('rateLimitMiddleware', () => {
         const req = new NextRequest(new URL('http://localhost/about'));
         const response = rateLimitMiddleware(req);
         expect(response).toBeNull();
+    });
+
+    it('applies authenticated tier for public read routes', () => {
+        const req = new NextRequest(new URL('http://localhost/api/testimonials'));
+        req.headers.set('x-forwarded-for', '9.9.9.9');
+        req.headers.set('authorization', 'Bearer test-token');
+
+        let blocked: ReturnType<typeof rateLimitMiddleware> = null;
+        for (let i = 0; i < 81; i++) {
+            blocked = rateLimitMiddleware(req);
+            if (blocked) break;
+        }
+
+        expect(blocked).not.toBeNull();
+        expect(blocked?.headers.get('X-RateLimit-Limit')).toBe('80');
+        expect(blocked?.headers.get('X-RateLimit-Tier')).toBe('authenticated');
+        expect(blocked?.headers.get('X-RateLimit-Policy')).toBe('public-read');
     });
 });

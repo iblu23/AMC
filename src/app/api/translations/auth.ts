@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { requireAdminRole } from '../_lib/adminAuth';
+import { requireTranslationPermission, TRANSLATION_PERMISSIONS } from './rbac';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
@@ -9,10 +9,10 @@ if (IS_PRODUCTION && !JWT_SECRET) {
 }
 
 /**
- * Require admin authentication for translations management.
- * Delegates to the shared adminAuth module which checks both Bearer tokens
- * and cookie-based authentication. Allowed roles: admin, superadmin.
+ * Backward-compatible helper for translation write operations.
  */
 export async function requireAdmin(request: NextRequest) {
-    return requireAdminRole(request);
+    return requireTranslationPermission(request, TRANSLATION_PERMISSIONS.WRITE);
 }
+
+export { requireTranslationPermission, TRANSLATION_PERMISSIONS };

@@ -39,6 +39,9 @@ const items: DataItem[] = [
 let nextId = 3;
 
 export async function GET(request: NextRequest) {
+    const auth = await requireAdminManage(request);
+    if (!auth.allowed) return auth.response;
+
     try {
         const pageRaw = Number.parseInt(request.nextUrl.searchParams.get('page') || '1', 10);
         const limitRaw = Number.parseInt(request.nextUrl.searchParams.get('limit') || '10', 10);

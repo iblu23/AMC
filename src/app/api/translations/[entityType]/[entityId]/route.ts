@@ -1,9 +1,10 @@
 import { log } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
-import { requireAdmin } from '../../auth';
+import { requireTranslationPermission, TRANSLATION_PERMISSIONS } from '../../auth';
 import { SEO_SLUG_FIELDS, SUPPORTED_LANGS, TRANSLATABLE_FIELDS } from '../../constants';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
+import { isSupportedTranslationEntity, parseTranslationEntityId } from '../../rbac';
 import {
     detectAutoTranslatedContent,
     generateLocalizedSlug,
@@ -107,10 +108,30 @@ export async function GET(
 ) {
     try {
         const { entityType, entityId } = params;
+        if (!isSupportedTranslationEntity(entityType)) {
+            return NextResponse.json(
+                { success: false, error: `Unknown entity type: ${entityType}` },
+                { status: 400 }
+            );
+        }
+
+        const parsedEntityId = parseTranslationEntityId(entityId);
+        if (!parsedEntityId) {
+            return NextResponse.json(
+                { success: false, error: 'Invalid entityId' },
+                { status: 400 }
+            );
+        }
+
+        const auth = await requireTranslationPermission(request, TRANSLATION_PERMISSIONS.READ, {
+            entityType,
+        });
+        if (!auth.allowed) return auth.response;
+
         const lang = request.nextUrl.searchParams.get('lang');
 
         let sql = 'SELECT * FROM content_translations WHERE entity_type = $1 AND entity_id = $2';
-        const queryParams: (string | number)[] = [entityType, Number(entityId)];
+        const queryParams: (string | number)[] = [entityType, parsedEntityId];
 
         if (lang && SUPPORTED_LANGS.includes(lang as (typeof SUPPORTED_LANGS)[number])) {
             sql += ' AND lang = $3';
@@ -209,11 +230,28 @@ export async function PUT(
     request: NextRequest,
     { params }: { params: { entityType: string; entityId: string } }
 ) {
-    const auth = await requireAdmin(request);
-    if (!auth.allowed) return auth.response;
-
     try {
         const { entityType, entityId } = params;
+        if (!isSupportedTranslationEntity(entityType)) {
+            return NextResponse.json(
+                { success: false, error: `Unknown entity type: ${entityType}` },
+                { status: 400 }
+            );
+        }
+
+        const parsedEntityId = parseTranslationEntityId(entityId);
+        if (!parsedEntityId) {
+            return NextResponse.json(
+                { success: false, error: 'Invalid entityId' },
+                { status: 400 }
+            );
+        }
+
+        const auth = await requireTranslationPermission(request, TRANSLATION_PERMISSIONS.WRITE, {
+            entityType,
+        });
+        if (!auth.allowed) return auth.response;
+
         const body = (await request.json()) as {
             sourceLang?: string;
             sourceLocale?: string;
@@ -252,7 +290,7 @@ export async function PUT(
                     await query(
                         `DELETE FROM content_translations
                          WHERE entity_type = $1 AND entity_id = $2 AND field_name = $3 AND lang = $4`,
-                        [entityType, Number(entityId), fieldName, localeMeta.lang]
+                        [entityType, parsedEntityId, fieldName, localeMeta.lang]
                     );
                     continue;
                 }
@@ -295,7 +333,7 @@ export async function PUT(
 
                 await upsertContentTranslation({
                     entity_type: entityType,
-                    entity_id: Number(entityId),
+                    entity_id: parsedEntityId,
                     field_name: fieldName,
                     lang: localeMeta.lang,
                     locale: parsedValue.locale || localeMeta.locale,
@@ -355,14 +393,31 @@ export async function DELETE(
     request: NextRequest,
     { params }: { params: { entityType: string; entityId: string } }
 ) {
-    const auth = await requireAdmin(request);
-    if (!auth.allowed) return auth.response;
-
     try {
         const { entityType, entityId } = params;
+        if (!isSupportedTranslationEntity(entityType)) {
+            return NextResponse.json(
+                { success: false, error: `Unknown entity type: ${entityType}` },
+                { status: 400 }
+            );
+        }
+
+        const parsedEntityId = parseTranslationEntityId(entityId);
+        if (!parsedEntityId) {
+            return NextResponse.json(
+                { success: false, error: 'Invalid entityId' },
+                { status: 400 }
+            );
+        }
+
+        const auth = await requireTranslationPermission(request, TRANSLATION_PERMISSIONS.PUBLISH, {
+            entityType,
+        });
+        if (!auth.allowed) return auth.response;
+
         await query('DELETE FROM content_translations WHERE entity_type = $1 AND entity_id = $2', [
             entityType,
-            Number(entityId),
+            parsedEntityId,
         ]);
 
         return NextResponse.json({ success: true, message: 'Translations deleted' });
@@ -382,11 +437,23 @@ export async function PATCH(
     request: NextRequest,
     { params }: { params: { entityType: string; entityId: string } }
 ) {
-    const auth = await requireAdmin(request);
-    if (!auth.allowed) return auth.response;
-
     try {
         const { entityType, entityId } = params;
+        if (!isSupportedTranslationEntity(entityType)) {
+            return NextResponse.json(
+                { success: false, error: `Unknown entity type: ${entityType}` },
+                { status: 400 }
+            );
+        }
+
+        const parsedEntityId = parseTranslationEntityId(entityId);
+        if (!parsedEntityId) {
+            return NextResponse.json(
+                { success: false, error: 'Invalid entityId' },
+                { status: 400 }
+            );
+        }
+
         const allowedFields = TRANSLATABLE_FIELDS[entityType];
         if (!allowedFields) {
             return NextResponse.json(
@@ -402,9 +469,17 @@ export async function PATCH(
             verifyAllAutoTranslated?: boolean;
         };
 
+        const requiredPermission = body.verifyAllAutoTranslated
+            ? TRANSLATION_PERMISSIONS.PUBLISH
+            : TRANSLATION_PERMISSIONS.REVIEW;
+        const auth = await requireTranslationPermission(request, requiredPermission, {
+            entityType,
+        });
+        if (!auth.allowed) return auth.response;
+
         const paramsList: Array<string | number | string[] | null> = [
             entityType,
-            Number(entityId),
+            parsedEntityId,
             body.verificationNotes?.trim() || null,
             auth.user.id,
         ];

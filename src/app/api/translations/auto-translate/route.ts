@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { revalidatePath } from 'next/cache';
-import { requireAdmin } from '../auth';
+import { requireTranslationPermission, TRANSLATION_PERMISSIONS } from '../auth';
 import { LANG_NAMES, SEO_SLUG_FIELDS, SUPPORTED_LANGS, TRANSLATABLE_FIELDS } from '../constants';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { safeErrorMessage } from '@/server/utils/safeError';
@@ -30,9 +30,6 @@ class HuggingFaceTranslationError extends Error {
 }
 
 export async function POST(request: NextRequest) {
-    const auth = await requireAdmin(request);
-    if (!auth.allowed) return auth.response;
-
     try {
         const body = (await request.json()) as {
             entityType?: string;
@@ -59,6 +56,11 @@ export async function POST(request: NextRequest) {
                 { status: 400 }
             );
         }
+
+        const auth = await requireTranslationPermission(request, TRANSLATION_PERMISSIONS.WRITE, {
+            entityType: body.entityType,
+        });
+        if (!auth.allowed) return auth.response;
 
         const apiKeys = await getHuggingFaceApiKeys();
         if (apiKeys.length === 0) {

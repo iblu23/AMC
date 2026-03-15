@@ -23,6 +23,7 @@ type RateLimitResult = {
 const globalForRateLimit = globalThis as unknown as {
     __amcRateLimitStore?: Map<string, RateLimitEntry>;
     __amcIpLockoutStore?: Map<string, IpLockoutEntry>;
+    __amcSlidingWindowRateLimitStore?: Map<string, number[]>;
 };
 
 const store = globalForRateLimit.__amcRateLimitStore ?? new Map<string, RateLimitEntry>();
@@ -30,6 +31,10 @@ globalForRateLimit.__amcRateLimitStore = store;
 
 const ipLockoutStore = globalForRateLimit.__amcIpLockoutStore ?? new Map<string, IpLockoutEntry>();
 globalForRateLimit.__amcIpLockoutStore = ipLockoutStore;
+
+const slidingWindowStore =
+    globalForRateLimit.__amcSlidingWindowRateLimitStore ?? new Map<string, number[]>();
+globalForRateLimit.__amcSlidingWindowRateLimitStore = slidingWindowStore;
 
 function nowMs(): number {
     return Date.now();
@@ -43,6 +48,21 @@ function pruneExpiredEntries(currentTime: number): void {
     for (const [entryKey, entry] of store.entries()) {
         if (entry.resetAt <= currentTime) {
             store.delete(entryKey);
+        }
+    }
+}
+
+function pruneExpiredSlidingWindowEntries(currentTime: number): void {
+    if (slidingWindowStore.size <= 5000) {
+        return;
+    }
+
+    const retentionMs = 24 * 60 * 60 * 1000;
+    const staleCutoff = currentTime - retentionMs;
+
+    for (const [entryKey, timestamps] of slidingWindowStore.entries()) {
+        if (timestamps.length === 0 || timestamps[timestamps.length - 1] < staleCutoff) {
+            slidingWindowStore.delete(entryKey);
         }
     }
 }
@@ -92,6 +112,35 @@ export function checkRateLimit(options: RateLimitOptions): RateLimitResult {
         allowed: true,
         retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAt - currentTime) / 1000)),
         remaining: options.limit - existing.count,
+    };
+}
+
+export function checkSlidingWindowRateLimit(options: RateLimitOptions): RateLimitResult {
+    const currentTime = nowMs();
+    pruneExpiredSlidingWindowEntries(currentTime);
+
+    const windowStart = currentTime - options.windowMs;
+    const existingTimestamps = slidingWindowStore.get(options.key) ?? [];
+    const recentTimestamps = existingTimestamps.filter((timestamp) => timestamp > windowStart);
+
+    if (recentTimestamps.length >= options.limit) {
+        const oldestTimestamp = recentTimestamps[0] ?? currentTime;
+        const retryAfterMs = Math.max(1, options.windowMs - (currentTime - oldestTimestamp));
+        slidingWindowStore.set(options.key, recentTimestamps);
+        return {
+            allowed: false,
+            retryAfterSeconds: Math.max(1, Math.ceil(retryAfterMs / 1000)),
+            remaining: 0,
+        };
+    }
+
+    recentTimestamps.push(currentTime);
+    slidingWindowStore.set(options.key, recentTimestamps);
+
+    return {
+        allowed: true,
+        retryAfterSeconds: Math.max(1, Math.ceil(options.windowMs / 1000)),
+        remaining: Math.max(0, options.limit - recentTimestamps.length),
     };
 }
 

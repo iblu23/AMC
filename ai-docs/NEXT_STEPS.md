@@ -1,7 +1,7 @@
 # AMC Platform - Next Steps Documentation
 
 **Generated:** 2026-03-15  
-**Version:** 2026.03.15-v3  
+**Version:** 2026.03.15-v4  
 **Status:** Active Development Roadmap
 
 ---
@@ -15,6 +15,8 @@ This document synthesizes recent changes (as of March 2026), updated agent rules
 | Feature                      | Status      | Date       | Priority |
 | ---------------------------- | ----------- | ---------- | -------- |
 | **Security Vulnerabilities** | ✅ COMPLETE | 2026-03-15 | Critical |
+| Translation RBAC/Auth Audit  | ✅ Complete | 2026-03-15 | High     |
+| Public API Sliding Window RL | ✅ Complete | 2026-03-15 | High     |
 | Advanced Pricing System      | ✅ Complete | 2026-03-15 | High     |
 | Session Management           | ✅ Complete | 2026-03-14 | High     |
 | Authentication Enhancements  | ✅ Complete | 2026-03-14 | High     |
@@ -96,9 +98,56 @@ This document synthesizes recent changes (as of March 2026), updated agent rules
 
 #### API Security
 
-- [ ] Add RBAC granularity to content-translations endpoints
-- [ ] Review all protected endpoints for consistent authorization
-- [ ] Implement additional rate limiting on public endpoints
+- [x] Add RBAC granularity to content-translations endpoints ✅ 2026-03-15
+- [x] Review all protected endpoints for consistent authorization ✅ 2026-03-15
+- [x] Implement additional rate limiting on public endpoints ✅ 2026-03-15
+
+**Completed hardening (2026-03-15):**
+
+- Added fine-grained translation permissions in `src/app/api/translations/rbac.ts`:
+- `translation:read`
+- `translation:write`
+- `translation:review`
+- `translation:publish`
+- Implemented role capability mapping and inheritance from content-level permissions (e.g. `content:*:manage` → translation read/write/review for matching entity types).
+- Applied granular authorization checks across content-translations endpoints:
+- `src/app/api/translations/config/route.ts` (`GET` requires `translation:read`)
+- `src/app/api/translations/batch/route.ts` (`POST` requires `translation:read`)
+- `src/app/api/translations/auto-translate/route.ts` (`POST` requires `translation:write`)
+- `src/app/api/translations/[entityType]/[entityId]/route.ts`: `GET` → `translation:read`, `PUT` → `translation:write`, `PATCH` → `translation:review` (or `translation:publish` when `verifyAllAutoTranslated=true`), `DELETE` → `translation:publish`
+- Added strict dynamic target validation (`entityType` allowlist and positive numeric `entityId`) on translations routes to reduce IDOR-style misuse.
+- Performed protected-endpoint authorization audit using `scripts/security/audit-protected-endpoints.mjs`; latest report: `summaries/protected-endpoints-audit-2026-03-15.md` (0 sensitive-route auth gaps).
+- Fixed inconsistent protection on `src/app/api/data/route.ts` by requiring superadmin auth for both `GET` and `POST`.
+
+**Rate limiting improvements (2026-03-15):**
+
+- Upgraded middleware throttling to sliding-window strategy:
+- Added `checkSlidingWindowRateLimit` in `src/server/utils/rateLimit.ts` and applied method-aware/tier-aware limits in `src/middleware/rateLimiting.ts`.
+- Added stricter limits for public write operations and more permissive limits for read operations, with authenticated-tier allowances.
+- Expanded public endpoint coverage in middleware route classification (including booking availability/consultation, locations/content-locations, exchange rates, optimize-image, and visits).
+- Added consistent response headers for throttled responses:
+- `Retry-After`
+- `X-RateLimit-Limit`
+- `X-RateLimit-Remaining`
+- `X-RateLimit-Reset`
+- `X-RateLimit-Tier`
+- `X-RateLimit-Policy`
+
+**Configuration / environment changes:**
+
+- No new environment variables introduced.
+- Rate-limit tuning is currently code-configured in `src/middleware/rateLimiting.ts` (`DEFAULT_LIMIT`, `ENDPOINT_CONFIGS`).
+
+**Breaking changes / integration notes:**
+
+- Translation management integrations now require authenticated admin context for:
+- `/api/translations/config` (`GET`)
+- `/api/translations/batch` (`POST`)
+- `/api/translations/[entityType]/[entityId]` (`GET`, `PUT`, `PATCH`, `DELETE`)
+- Translation verification/publish workflows now enforce stricter privilege boundaries:
+- `PATCH` with `verifyAllAutoTranslated=true` requires publish-level permission.
+- `DELETE` requires publish-level permission.
+- Clients using invalid translation targets now receive `400` (`unknown entity type` / `invalid entityId`) instead of broad query behavior.
 
 #### Security Headers
 
@@ -179,8 +228,9 @@ Based on the current state of the platform, here are the recommended next steps 
     - ✅ Chatbot XSS protection, output encoding, and CSP headers (completed 2026-03-15)
 
 3. **Complete Rate Limiting Rollout**
-    - Add rate limiting to remaining public endpoints
-    - Implement consistent rate limit headers
+    - ✅ Sliding-window middleware limits implemented for public API surface (completed 2026-03-15)
+    - ✅ Consistent rate-limit headers added (completed 2026-03-15)
+    - Follow-up: add metrics dashboard for 429 rates and per-endpoint tuning by traffic profile
 
 ### 🎯 Priority 2: Feature Polish (Week 2-4)
 
@@ -220,6 +270,11 @@ Based on the current state of the platform, here are the recommended next steps 
     - Add regression tests for authentication
     - Add tests for rate limiting
     - Add tests for input validation
+
+4. **Security Monitoring Follow-up**
+    - Add CI execution for `scripts/security/audit-protected-endpoints.mjs` and fail on new sensitive-route auth gaps
+    - Add periodic review of translation role assignments and publish privileges
+    - Add observability for rate-limit events (429 counts, top IP buckets, top constrained endpoints)
 
 ### 🏗️ Priority 4: Architecture Improvements (Month 2-3)
 
@@ -554,11 +609,10 @@ npx playwright show-report
 
 ## Change Log
 
-| Date       | Version       | Changes                                                                      |
-| ---------- | ------------- | ---------------------------------------------------------------------------- |
-| 2026-03-15 | 2026.03.15-v3 | Input validation hardening complete: AI injection defense, bookings validation, chatbot XSS/CSP + tests |
-| 2026-03-15 | 2026.03.15-v2 | Security vulnerabilities fixed, session management, pricing system completed |
-| 2026-03-05 | 2026.03.05-v1 | Initial next steps documentation                                             |
+- 2026-03-15 · 2026.03.15-v4 · Translation RBAC granularity, protected-route auth audit, and sliding-window public API rate limiting
+- 2026-03-15 · 2026.03.15-v3 · Input validation hardening complete: AI injection defense, bookings validation, chatbot XSS/CSP/tests
+- 2026-03-15 · 2026.03.15-v2 · Security vulnerabilities fixed, session management, pricing system completed
+- 2026-03-05 · 2026.03.05-v1 · Initial next steps documentation
 
 ---
 
