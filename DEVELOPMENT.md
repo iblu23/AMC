@@ -167,6 +167,9 @@ Under `src/server/`:
 
     # Authentication
     JWT_SECRET="your-secret-key"
+    SUPERADMIN_EMAIL="admin@artmedicalcenter.com"
+    SUPERADMIN_PASSWORD="your-superadmin-bootstrap-password"
+    NEXT_PUBLIC_SUPERADMIN_EMAIL_HINT="admin@artmedicalcenter.com"
 
     # Captcha
     HCAPTCHA_SECRET_KEY="..."

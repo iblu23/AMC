@@ -262,6 +262,12 @@ See: `SECURITY_AUDIT_REPORT_2026-03-05.md`, `ai-docs/SECURITY_REMEDIATION_GUIDE.
 - **AI Documentation**: See `ai-docs/` for architecture, API map, components, and agent rules
 - **Rule Sync**: Run `npm run rules:check` to verify copilot instructions are synchronized
 
+### Admin First Login
+
+- Set `SUPERADMIN_EMAIL` and `SUPERADMIN_PASSWORD` in your active environment.
+- Set `NEXT_PUBLIC_SUPERADMIN_EMAIL_HINT` to the same value as `SUPERADMIN_EMAIL` so the admin login form suggests the correct email.
+- If migrating older deployments, the backend accepts legacy superadmin alias login (`admin@amc.com`) for compatibility.
+
 ## License
 
 Proprietary — All rights reserved. Art Medical Center.

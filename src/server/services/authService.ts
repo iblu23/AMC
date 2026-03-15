@@ -135,7 +135,30 @@ const EMAIL_VERIFICATION_TTL_SECONDS = parseAuthPositiveIntEnv(
     'AUTH_EMAIL_VERIFICATION_TTL',
     60 * 60 * 24
 );
-const SUPERADMIN_EMAIL = 'admin@artmedicalcenter.com';
+const DEFAULT_SUPERADMIN_EMAIL = 'admin@artmedicalcenter.com';
+const LEGACY_SUPERADMIN_EMAIL_ALIASES = ['admin@amc.com'] as const;
+
+function normalizeEmail(value: string): string {
+    return value.trim().toLowerCase();
+}
+
+function resolveSuperadminBootstrapEmail(): string {
+    const configured = process.env.SUPERADMIN_EMAIL?.trim();
+    if (!configured) {
+        return DEFAULT_SUPERADMIN_EMAIL;
+    }
+
+    if (!validateAdminEmailAddress(configured)) {
+        throw new Error('SUPERADMIN_EMAIL must be a valid email address');
+    }
+
+    return normalizeEmail(configured);
+}
+
+const SUPERADMIN_EMAIL = resolveSuperadminBootstrapEmail();
+const SUPERADMIN_LOGIN_EMAILS = Array.from(
+    new Set([SUPERADMIN_EMAIL, ...LEGACY_SUPERADMIN_EMAIL_ALIASES.map(normalizeEmail)])
+);
 const SUPERADMIN_NAME = 'AMC Superadmin';
 const SUPERADMIN_BOOTSTRAP_PASSWORD = process.env.SUPERADMIN_PASSWORD?.trim();
 
@@ -346,6 +369,31 @@ async function ensureSuperadminBootstrapInService(): Promise<void> {
             superadminBootstrapPromise = null;
         }
     }
+}
+
+async function findAdminUserForLogin(inputEmail: string) {
+    const email = normalizeEmail(inputEmail);
+    const directMatch = await findActiveAdminUserByEmailWithPassword(email);
+    if (directMatch) {
+        return directMatch;
+    }
+
+    if (!SUPERADMIN_LOGIN_EMAILS.includes(email)) {
+        return null;
+    }
+
+    for (const candidateEmail of SUPERADMIN_LOGIN_EMAILS) {
+        if (candidateEmail === email) {
+            continue;
+        }
+
+        const candidate = await findActiveAdminUserByEmailWithPassword(candidateEmail);
+        if (candidate?.role === 'superadmin') {
+            return candidate;
+        }
+    }
+
+    return null;
 }
 
 async function sendAdminEmailVerificationMessage(input: {
@@ -701,7 +749,7 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
         // bootstrap should not block established login flows
     }
 
-    const user = await findActiveAdminUserByEmailWithPassword(input.email);
+    const user = await findAdminUserForLogin(input.email);
     if (!user) {
         await emitAuditEvent({
             adminUserId: null,
