@@ -1,9 +1,10 @@
 'use client';
 
-import { useCallback as _useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback as _useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { usePriceList } from '../hooks/useApi';
 import { apiService, type PriceItem } from '@/services/api';
 import { logger } from '@/lib/client-logger';
@@ -17,6 +18,184 @@ import {
 } from '@/lib/currency';
 
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
+
+/** Item count per category above which the items grid is virtualized. */
+const VIRTUALIZE_ITEMS_THRESHOLD = 20;
+
+/** Max visible height (px) of the virtualized items container. */
+const VIRTUALIZED_MAX_HEIGHT = 600;
+
+/** Estimated single-item height (px) for initial virtualizer layout. */
+const ITEM_ESTIMATE_HEIGHT = 72;
+
+/* ---------- Virtualized category items sub-component ---------- */
+
+interface VirtualizedCategoryItemsProps {
+    items: PriceItem[];
+    categoryIdx: number;
+    formatDisplayedPrice: (item: {
+        price: string;
+        pricePln: number | null;
+        currency: DisplayCurrency;
+    }) => string;
+    getSupplementalAvailablePrices: (item: PriceItem) => Array<{
+        description: string | null;
+        price: string;
+        pricePln: number;
+        currency: 'PLN' | 'EUR' | 'USD';
+        staffNames: string[];
+    }>;
+    handleItemClick: (item: PriceItem) => void;
+    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
+}
+
+function VirtualizedCategoryItems({
+    items,
+    categoryIdx: _categoryIdx,
+    formatDisplayedPrice,
+    getSupplementalAvailablePrices,
+    handleItemClick,
+    t,
+}: VirtualizedCategoryItemsProps) {
+    const parentRef = useRef<HTMLDivElement>(null);
+
+    const virtualizer = useVirtualizer({
+        count: items.length,
+        getScrollElement: () => parentRef.current,
+        estimateSize: () => ITEM_ESTIMATE_HEIGHT,
+        overscan: 5,
+        getItemKey: (index) => items[index].id ?? index,
+    });
+
+    return (
+        <div
+            ref={parentRef}
+            className="overflow-y-auto scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent"
+            style={{ maxHeight: VIRTUALIZED_MAX_HEIGHT }}
+        >
+            <div
+                style={{
+                    height: `${virtualizer.getTotalSize()}px`,
+                    width: '100%',
+                    position: 'relative',
+                }}
+            >
+                {virtualizer.getVirtualItems().map((virtualRow) => {
+                    const item = items[virtualRow.index];
+                    const supplementalPrices = getSupplementalAvailablePrices(item);
+
+                    return (
+                        <div
+                            key={virtualRow.key}
+                            ref={virtualizer.measureElement}
+                            data-index={virtualRow.index}
+                            style={{
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                width: '100%',
+                                transform: `translateY(${virtualRow.start}px)`,
+                            }}
+                            className="group/item relative"
+                        >
+                            <button
+                                type="button"
+                                onClick={() => handleItemClick(item)}
+                                className="relative w-full flex items-center justify-between py-4 px-6 rounded-xl transition-all duration-300 hover:bg-white/8 hover:backdrop-blur-xl cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                                aria-label={`${item.name} — ${formatDisplayedPrice(item)}`}
+                            >
+                                <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-transparent via-white/3 to-transparent opacity-0 group-hover/item:opacity-100 transition-opacity duration-300" />
+
+                                <span className="text-base lg:text-lg font-light text-foreground/75 group-hover/item:text-foreground/90 transition-colors duration-300 flex-shrink-0 pr-6 relative z-10">
+                                    {item.name}
+                                </span>
+
+                                <div className="flex-1 mx-6 h-px relative overflow-hidden">
+                                    <div className="absolute inset-0 bg-gradient-to-r from-primary/15 via-primary/8 to-primary/15" />
+                                </div>
+
+                                <div className="relative z-10 flex shrink-0 flex-col items-end gap-2">
+                                    <span className="text-lg lg:text-xl font-medium text-primary group-hover/item:text-primary/80 transition-colors duration-300 tracking-wide">
+                                        {formatDisplayedPrice(item)}
+                                    </span>
+                                    <span
+                                        className={`rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] ${item.priceSource === 'doctor' ? 'bg-primary/10 text-primary' : 'bg-white/45 text-foreground/65'}`}
+                                    >
+                                        {item.priceSource === 'doctor'
+                                            ? t('pricing.priceSourceDoctor')
+                                            : t('pricing.priceSourceDefault')}
+                                    </span>
+                                </div>
+                            </button>
+
+                            {item.pricingSummary &&
+                                (item.pricingSummary.hasAdditionalOptions ||
+                                    item.pricingSummary.hasRecurringCharges ||
+                                    item.pricingSummary.pricingNote) && (
+                                    <div className="px-6 pb-2 pt-1">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {item.pricingSummary.hasAdditionalOptions && (
+                                                <span className="rounded-full bg-white/45 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-foreground/75 backdrop-blur-md">
+                                                    {t('pricing.badges.additionalOptions')}
+                                                </span>
+                                            )}
+                                            {item.pricingSummary.hasRecurringCharges && (
+                                                <span className="rounded-full bg-white/45 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-foreground/75 backdrop-blur-md">
+                                                    {t('pricing.badges.recurringCharges')}
+                                                </span>
+                                            )}
+                                            {item.pricingSummary.startingAt && (
+                                                <span className="rounded-full bg-primary/10 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-primary">
+                                                    {t('pricing.badges.startingAt', {
+                                                        price: item.pricingSummary.startingAt,
+                                                    })}
+                                                </span>
+                                            )}
+                                        </div>
+                                        {item.pricingSummary.pricingNote && (
+                                            <p className="mt-2 text-xs leading-relaxed text-foreground/60">
+                                                {item.pricingSummary.pricingNote}
+                                            </p>
+                                        )}
+                                    </div>
+                                )}
+
+                            {supplementalPrices.length > 0 && (
+                                <div className="px-6 pb-3 pt-1">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        {supplementalPrices.map((availablePrice) => {
+                                            const description =
+                                                availablePrice.description &&
+                                                availablePrice.description.trim().length > 0
+                                                    ? availablePrice.description
+                                                    : t(
+                                                          'pricing.badges.availablePrice',
+                                                          'Available price'
+                                                      );
+                                            const doctorsLabel =
+                                                availablePrice.staffNames.length > 0
+                                                    ? ` • ${availablePrice.staffNames.join(', ')}`
+                                                    : '';
+
+                                            return (
+                                                <span
+                                                    key={`${item.id}-${description}-${availablePrice.pricePln}`}
+                                                    className="rounded-full bg-white/45 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-foreground/75 backdrop-blur-md"
+                                                >
+                                                    {`${description}: ${availablePrice.price}${doctorsLabel}`}
+                                                </span>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}
 
 const Pricing = () => {
     const { t, i18n } = useTranslation();
@@ -529,171 +708,196 @@ const Pricing = () => {
                                             </motion.div>
 
                                             {/* Premium Items Grid */}
-                                            <div className="grid gap-4 lg:gap-5">
-                                                {cat.items.map((item, i) => {
-                                                    const supplementalPrices =
-                                                        getSupplementalAvailablePrices(item);
+                                            {cat.items.length > VIRTUALIZE_ITEMS_THRESHOLD ? (
+                                                <VirtualizedCategoryItems
+                                                    items={cat.items}
+                                                    categoryIdx={idx}
+                                                    formatDisplayedPrice={formatDisplayedPrice}
+                                                    getSupplementalAvailablePrices={
+                                                        getSupplementalAvailablePrices
+                                                    }
+                                                    handleItemClick={handleItemClick}
+                                                    t={t}
+                                                />
+                                            ) : (
+                                                <div className="grid gap-4 lg:gap-5">
+                                                    {cat.items.map((item, i) => {
+                                                        const supplementalPrices =
+                                                            getSupplementalAvailablePrices(item);
 
-                                                    return (
-                                                        <motion.div
-                                                            key={item.id ?? i}
-                                                            initial={{ opacity: 0, x: 20 }}
-                                                            whileInView={{ opacity: 1, x: 0 }}
-                                                            viewport={{ once: true }}
-                                                            transition={{
-                                                                duration: 0.5,
-                                                                delay: idx * 0.1 + i * 0.05 + 0.3,
-                                                            }}
-                                                            className="group/item relative"
-                                                        >
-                                                            {/* Item Row — clickable for detail modal */}
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    handleItemClick(item)
-                                                                }
-                                                                className="relative w-full flex items-center justify-between py-4 px-6 rounded-xl transition-all duration-300 hover:bg-white/8 hover:backdrop-blur-xl cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-                                                                aria-label={`${item.name} — ${formatDisplayedPrice(item)}`}
+                                                        return (
+                                                            <motion.div
+                                                                key={item.id ?? i}
+                                                                initial={{ opacity: 0, x: 20 }}
+                                                                whileInView={{ opacity: 1, x: 0 }}
+                                                                viewport={{ once: true }}
+                                                                transition={{
+                                                                    duration: 0.5,
+                                                                    delay:
+                                                                        idx * 0.1 + i * 0.05 + 0.3,
+                                                                }}
+                                                                className="group/item relative"
                                                             >
-                                                                {/* Background hover effect */}
-                                                                <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-transparent via-white/3 to-transparent opacity-0 group-hover/item:opacity-100 transition-opacity duration-300" />
+                                                                {/* Item Row — clickable for detail modal */}
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        handleItemClick(item)
+                                                                    }
+                                                                    className="relative w-full flex items-center justify-between py-4 px-6 rounded-xl transition-all duration-300 hover:bg-white/8 hover:backdrop-blur-xl cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                                                                    aria-label={`${item.name} — ${formatDisplayedPrice(item)}`}
+                                                                >
+                                                                    {/* Background hover effect */}
+                                                                    <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-transparent via-white/3 to-transparent opacity-0 group-hover/item:opacity-100 transition-opacity duration-300" />
 
-                                                                {/* Service name */}
-                                                                <span className="text-base lg:text-lg font-light text-foreground/75 group-hover/item:text-foreground/90 transition-colors duration-300 flex-shrink-0 pr-6 relative z-10">
-                                                                    {item.name}
-                                                                </span>
-
-                                                                {/* Connecting line - sophisticated design */}
-                                                                <div className="flex-1 mx-6 h-px relative overflow-hidden">
-                                                                    <div className="absolute inset-0 bg-gradient-to-r from-primary/15 via-primary/8 to-primary/15" />
-                                                                    <motion.div
-                                                                        className="absolute inset-0 bg-gradient-to-r from-primary/30 via-primary/20 to-primary/30 origin-left"
-                                                                        initial={{ scaleX: 0 }}
-                                                                        whileInView={{ scaleX: 1 }}
-                                                                        viewport={{ once: true }}
-                                                                        transition={{
-                                                                            duration: 0.8,
-                                                                            delay:
-                                                                                idx * 0.1 +
-                                                                                i * 0.05 +
-                                                                                0.5,
-                                                                            ease: [
-                                                                                0.22, 1, 0.36, 1,
-                                                                            ],
-                                                                        }}
-                                                                    />
-                                                                </div>
-
-                                                                {/* Price with enhanced typography */}
-                                                                <div className="relative z-10 flex shrink-0 flex-col items-end gap-2">
-                                                                    <span className="text-lg lg:text-xl font-medium text-primary group-hover/item:text-primary/80 transition-colors duration-300 tracking-wide">
-                                                                        {formatDisplayedPrice(item)}
+                                                                    {/* Service name */}
+                                                                    <span className="text-base lg:text-lg font-light text-foreground/75 group-hover/item:text-foreground/90 transition-colors duration-300 flex-shrink-0 pr-6 relative z-10">
+                                                                        {item.name}
                                                                     </span>
-                                                                    <span
-                                                                        className={`rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] ${item.priceSource === 'doctor' ? 'bg-primary/10 text-primary' : 'bg-white/45 text-foreground/65'}`}
-                                                                    >
-                                                                        {item.priceSource ===
-                                                                        'doctor'
-                                                                            ? t(
-                                                                                  'pricing.priceSourceDoctor'
-                                                                              )
-                                                                            : t(
-                                                                                  'pricing.priceSourceDefault'
-                                                                              )}
-                                                                    </span>
-                                                                </div>
-                                                            </button>
 
-                                                            {item.pricingSummary &&
-                                                                (item.pricingSummary
-                                                                    .hasAdditionalOptions ||
-                                                                    item.pricingSummary
-                                                                        .hasRecurringCharges ||
-                                                                    item.pricingSummary
-                                                                        .pricingNote) && (
-                                                                    <div className="px-6 pb-2 pt-1">
-                                                                        <div className="flex flex-wrap items-center gap-2">
-                                                                            {item.pricingSummary
-                                                                                .hasAdditionalOptions && (
-                                                                                <span className="rounded-full bg-white/45 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-foreground/75 backdrop-blur-md">
-                                                                                    {t(
-                                                                                        'pricing.badges.additionalOptions'
-                                                                                    )}
-                                                                                </span>
+                                                                    {/* Connecting line - sophisticated design */}
+                                                                    <div className="flex-1 mx-6 h-px relative overflow-hidden">
+                                                                        <div className="absolute inset-0 bg-gradient-to-r from-primary/15 via-primary/8 to-primary/15" />
+                                                                        <motion.div
+                                                                            className="absolute inset-0 bg-gradient-to-r from-primary/30 via-primary/20 to-primary/30 origin-left"
+                                                                            initial={{ scaleX: 0 }}
+                                                                            whileInView={{
+                                                                                scaleX: 1,
+                                                                            }}
+                                                                            viewport={{
+                                                                                once: true,
+                                                                            }}
+                                                                            transition={{
+                                                                                duration: 0.8,
+                                                                                delay:
+                                                                                    idx * 0.1 +
+                                                                                    i * 0.05 +
+                                                                                    0.5,
+                                                                                ease: [
+                                                                                    0.22, 1, 0.36,
+                                                                                    1,
+                                                                                ],
+                                                                            }}
+                                                                        />
+                                                                    </div>
+
+                                                                    {/* Price with enhanced typography */}
+                                                                    <div className="relative z-10 flex shrink-0 flex-col items-end gap-2">
+                                                                        <span className="text-lg lg:text-xl font-medium text-primary group-hover/item:text-primary/80 transition-colors duration-300 tracking-wide">
+                                                                            {formatDisplayedPrice(
+                                                                                item
                                                                             )}
+                                                                        </span>
+                                                                        <span
+                                                                            className={`rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] ${item.priceSource === 'doctor' ? 'bg-primary/10 text-primary' : 'bg-white/45 text-foreground/65'}`}
+                                                                        >
+                                                                            {item.priceSource ===
+                                                                            'doctor'
+                                                                                ? t(
+                                                                                      'pricing.priceSourceDoctor'
+                                                                                  )
+                                                                                : t(
+                                                                                      'pricing.priceSourceDefault'
+                                                                                  )}
+                                                                        </span>
+                                                                    </div>
+                                                                </button>
+
+                                                                {item.pricingSummary &&
+                                                                    (item.pricingSummary
+                                                                        .hasAdditionalOptions ||
+                                                                        item.pricingSummary
+                                                                            .hasRecurringCharges ||
+                                                                        item.pricingSummary
+                                                                            .pricingNote) && (
+                                                                        <div className="px-6 pb-2 pt-1">
+                                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                                {item.pricingSummary
+                                                                                    .hasAdditionalOptions && (
+                                                                                    <span className="rounded-full bg-white/45 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-foreground/75 backdrop-blur-md">
+                                                                                        {t(
+                                                                                            'pricing.badges.additionalOptions'
+                                                                                        )}
+                                                                                    </span>
+                                                                                )}
+                                                                                {item.pricingSummary
+                                                                                    .hasRecurringCharges && (
+                                                                                    <span className="rounded-full bg-white/45 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-foreground/75 backdrop-blur-md">
+                                                                                        {t(
+                                                                                            'pricing.badges.recurringCharges'
+                                                                                        )}
+                                                                                    </span>
+                                                                                )}
+                                                                                {item.pricingSummary
+                                                                                    .startingAt && (
+                                                                                    <span className="rounded-full bg-primary/10 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-primary">
+                                                                                        {t(
+                                                                                            'pricing.badges.startingAt',
+                                                                                            {
+                                                                                                price: item
+                                                                                                    .pricingSummary
+                                                                                                    .startingAt,
+                                                                                            }
+                                                                                        )}
+                                                                                    </span>
+                                                                                )}
+                                                                            </div>
                                                                             {item.pricingSummary
-                                                                                .hasRecurringCharges && (
-                                                                                <span className="rounded-full bg-white/45 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-foreground/75 backdrop-blur-md">
-                                                                                    {t(
-                                                                                        'pricing.badges.recurringCharges'
-                                                                                    )}
-                                                                                </span>
-                                                                            )}
-                                                                            {item.pricingSummary
-                                                                                .startingAt && (
-                                                                                <span className="rounded-full bg-primary/10 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-primary">
-                                                                                    {t(
-                                                                                        'pricing.badges.startingAt',
-                                                                                        {
-                                                                                            price: item
-                                                                                                .pricingSummary
-                                                                                                .startingAt,
-                                                                                        }
-                                                                                    )}
-                                                                                </span>
+                                                                                .pricingNote && (
+                                                                                <p className="mt-2 text-xs leading-relaxed text-foreground/60">
+                                                                                    {
+                                                                                        item
+                                                                                            .pricingSummary
+                                                                                            .pricingNote
+                                                                                    }
+                                                                                </p>
                                                                             )}
                                                                         </div>
-                                                                        {item.pricingSummary
-                                                                            .pricingNote && (
-                                                                            <p className="mt-2 text-xs leading-relaxed text-foreground/60">
-                                                                                {
-                                                                                    item
-                                                                                        .pricingSummary
-                                                                                        .pricingNote
+                                                                    )}
+
+                                                                {supplementalPrices.length > 0 && (
+                                                                    <div className="px-6 pb-3 pt-1">
+                                                                        <div className="flex flex-wrap items-center gap-2">
+                                                                            {supplementalPrices.map(
+                                                                                (
+                                                                                    availablePrice
+                                                                                ) => {
+                                                                                    const description =
+                                                                                        availablePrice.description &&
+                                                                                        availablePrice.description.trim()
+                                                                                            .length >
+                                                                                            0
+                                                                                            ? availablePrice.description
+                                                                                            : t(
+                                                                                                  'pricing.badges.availablePrice',
+                                                                                                  'Available price'
+                                                                                              );
+                                                                                    const doctorsLabel =
+                                                                                        availablePrice
+                                                                                            .staffNames
+                                                                                            .length >
+                                                                                        0
+                                                                                            ? ` • ${availablePrice.staffNames.join(', ')}`
+                                                                                            : '';
+
+                                                                                    return (
+                                                                                        <span
+                                                                                            key={`${item.id}-${description}-${availablePrice.pricePln}`}
+                                                                                            className="rounded-full bg-white/45 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-foreground/75 backdrop-blur-md"
+                                                                                        >
+                                                                                            {`${description}: ${availablePrice.price}${doctorsLabel}`}
+                                                                                        </span>
+                                                                                    );
                                                                                 }
-                                                                            </p>
-                                                                        )}
+                                                                            )}
+                                                                        </div>
                                                                     </div>
                                                                 )}
-
-                                                            {supplementalPrices.length > 0 && (
-                                                                <div className="px-6 pb-3 pt-1">
-                                                                    <div className="flex flex-wrap items-center gap-2">
-                                                                        {supplementalPrices.map(
-                                                                            (availablePrice) => {
-                                                                                const description =
-                                                                                    availablePrice.description &&
-                                                                                    availablePrice.description.trim()
-                                                                                        .length > 0
-                                                                                        ? availablePrice.description
-                                                                                        : t(
-                                                                                              'pricing.badges.availablePrice',
-                                                                                              'Available price'
-                                                                                          );
-                                                                                const doctorsLabel =
-                                                                                    availablePrice
-                                                                                        .staffNames
-                                                                                        .length > 0
-                                                                                        ? ` • ${availablePrice.staffNames.join(', ')}`
-                                                                                        : '';
-
-                                                                                return (
-                                                                                    <span
-                                                                                        key={`${item.id}-${description}-${availablePrice.pricePln}`}
-                                                                                        className="rounded-full bg-white/45 px-3 py-1 text-[11px] font-medium tracking-[0.08em] text-foreground/75 backdrop-blur-md"
-                                                                                    >
-                                                                                        {`${description}: ${availablePrice.price}${doctorsLabel}`}
-                                                                                    </span>
-                                                                                );
-                                                                            }
-                                                                        )}
-                                                                    </div>
-                                                                </div>
-                                                            )}
-                                                        </motion.div>
-                                                    );
-                                                })}
-                                            </div>
+                                                            </motion.div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
                                         </div>
 
                                         {/* Bottom accent line */}

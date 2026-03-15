@@ -1,5 +1,6 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { adminApi, type PatientContent, type PatientContentType } from '../../services/adminApi';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import {
     Plus,
     Edit2,
@@ -56,6 +57,15 @@ const ICON_OPTIONS = [
     { value: 'BookOpen', label: 'Poradnik', Icon: BookOpen },
     { value: 'Download', label: 'Pobieranie', Icon: Download },
 ];
+
+/** Item count above which the content list is virtualized. */
+const VIRTUALIZE_CONTENT_THRESHOLD = 30;
+
+/** Max visible height (px) of the virtualized content list. */
+const VIRTUALIZED_CONTENT_HEIGHT = 700;
+
+/** Estimated single-item height (px) for initial virtualizer layout. */
+const CONTENT_ITEM_ESTIMATE_HEIGHT = 80;
 
 const emptyForm = {
     content_type: 'guide' as PatientContentType,
@@ -143,6 +153,189 @@ function PreviewCard({ data }: { data: typeof emptyForm }) {
                     />
                 </div>
             )}
+        </div>
+    );
+}
+
+/* ---------- Virtualized content items list ---------- */
+
+interface ContentItemsListProps {
+    items: PatientContent[];
+    getIconComponent: (key: string) => React.ComponentType<{ size?: number; className?: string }>;
+    handleReorder: (id: number, direction: 'up' | 'down') => void;
+    handleTogglePublish: (item: PatientContent) => void;
+    handleDelete: (id: number) => void;
+    openEdit: (item: PatientContent) => void;
+    showTranslations: number | null;
+    setShowTranslations: (id: number | null) => void;
+}
+
+function ContentItemsList({
+    items,
+    getIconComponent,
+    handleReorder,
+    handleTogglePublish,
+    handleDelete,
+    openEdit,
+    showTranslations,
+    setShowTranslations,
+}: ContentItemsListProps) {
+    const parentRef = useRef<HTMLDivElement>(null);
+    const isVirtualized = items.length > VIRTUALIZE_CONTENT_THRESHOLD;
+
+    const virtualizer = useVirtualizer({
+        count: items.length,
+        getScrollElement: () => parentRef.current,
+        estimateSize: () => CONTENT_ITEM_ESTIMATE_HEIGHT,
+        overscan: 5,
+        getItemKey: (index) => items[index].id,
+        enabled: isVirtualized,
+    });
+
+    const renderItem = (item: PatientContent, idx: number) => {
+        const IconComp = getIconComponent(item.icon_key || 'FileText');
+        const typeLabel =
+            CONTENT_TYPES.find((ct) => ct.value === item.content_type)?.label || item.content_type;
+        const catLabel = CATEGORIES.find((c) => c.value === item.category)?.label || item.category;
+
+        return (
+            <div key={item.id}>
+                <div className="bg-white border border-[#E2E6EA] rounded-xl p-4 flex items-center gap-4 hover:border-[#1D5394]/30 transition-colors">
+                    <div className="w-10 h-10 bg-[#EAF1FB] rounded-lg flex items-center justify-center flex-shrink-0">
+                        <IconComp size={20} className="text-[#1D5394]" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-0.5">
+                            <h3 className="font-medium text-[#1A2332] truncate">{item.title}</h3>
+                            {item.is_published ? (
+                                <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full flex-shrink-0">
+                                    Opublikowany
+                                </span>
+                            ) : (
+                                <span className="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full flex-shrink-0">
+                                    Szkic
+                                </span>
+                            )}
+                        </div>
+                        <div className="flex items-center gap-2 text-xs text-[#8FA0B4]">
+                            <span className="bg-[#F0F4F8] px-2 py-0.5 rounded">{typeLabel}</span>
+                            {catLabel && (
+                                <span className="bg-[#F0F4F8] px-2 py-0.5 rounded">{catLabel}</span>
+                            )}
+                            <span>#{item.order_index}</span>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                        <button
+                            onClick={() => handleReorder(item.id, 'up')}
+                            disabled={idx === 0}
+                            className="p-1.5 rounded-lg hover:bg-[#F0F4F8] text-[#8FA0B4] disabled:opacity-30"
+                            title="W górę"
+                        >
+                            <ArrowUp size={16} />
+                        </button>
+                        <button
+                            onClick={() => handleReorder(item.id, 'down')}
+                            disabled={idx === items.length - 1}
+                            className="p-1.5 rounded-lg hover:bg-[#F0F4F8] text-[#8FA0B4] disabled:opacity-30"
+                            title="W dół"
+                        >
+                            <ArrowDown size={16} />
+                        </button>
+                        <button
+                            onClick={() => handleTogglePublish(item)}
+                            className="p-1.5 rounded-lg hover:bg-[#F0F4F8] text-[#8FA0B4]"
+                            title={item.is_published ? 'Cofnij publikację' : 'Opublikuj'}
+                        >
+                            {item.is_published ? <EyeOff size={16} /> : <Eye size={16} />}
+                        </button>
+                        <button
+                            onClick={() =>
+                                setShowTranslations(showTranslations === item.id ? null : item.id)
+                            }
+                            className="p-1.5 rounded-lg hover:bg-[#F0F4F8] text-[#8FA0B4]"
+                            title="Tłumaczenia"
+                        >
+                            <Languages size={16} />
+                        </button>
+                        <button
+                            onClick={() => openEdit(item)}
+                            className="p-1.5 rounded-lg hover:bg-[#EAF1FB] text-[#1D5394]"
+                            title="Edytuj"
+                        >
+                            <Edit2 size={16} />
+                        </button>
+                        <button
+                            onClick={() => handleDelete(item.id)}
+                            className="p-1.5 rounded-lg hover:bg-red-50 text-red-500"
+                            title="Usuń"
+                        >
+                            <Trash2 size={16} />
+                        </button>
+                    </div>
+                </div>
+                {showTranslations === item.id && (
+                    <div className="mt-2 ml-14">
+                        <TranslationTabs
+                            entityType="patient_content"
+                            entityId={item.id}
+                            fields={[
+                                { key: 'title', label: 'Tytuł', type: 'text' },
+                                { key: 'summary', label: 'Podsumowanie', type: 'textarea' },
+                                { key: 'content', label: 'Treść', type: 'textarea' },
+                            ]}
+                            sourceValues={{
+                                title: item.title,
+                                summary: item.summary || '',
+                                content: item.content || '',
+                            }}
+                        />
+                    </div>
+                )}
+            </div>
+        );
+    };
+
+    if (!isVirtualized) {
+        return <div className="space-y-3">{items.map((item, idx) => renderItem(item, idx))}</div>;
+    }
+
+    const virtualItems = virtualizer.getVirtualItems();
+
+    return (
+        <div
+            ref={parentRef}
+            className="overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent"
+            style={{ maxHeight: VIRTUALIZED_CONTENT_HEIGHT }}
+        >
+            <div
+                style={{
+                    height: `${virtualizer.getTotalSize()}px`,
+                    width: '100%',
+                    position: 'relative',
+                }}
+            >
+                {virtualItems.map((virtualRow) => {
+                    const item = items[virtualRow.index];
+                    return (
+                        <div
+                            key={virtualRow.key}
+                            ref={virtualizer.measureElement}
+                            data-index={virtualRow.index}
+                            style={{
+                                position: 'absolute',
+                                top: 0,
+                                left: 0,
+                                width: '100%',
+                                transform: `translateY(${virtualRow.start}px)`,
+                                paddingBottom: '0.75rem',
+                            }}
+                        >
+                            {renderItem(item, virtualRow.index)}
+                        </div>
+                    );
+                })}
+            </div>
         </div>
     );
 }
@@ -476,138 +669,16 @@ export default function PatientContentManager() {
                     </p>
                 </div>
             ) : (
-                <div className="space-y-3">
-                    {filteredItems.map((item, idx) => {
-                        const IconComp = getIconComponent(item.icon_key || 'FileText');
-                        const typeLabel =
-                            CONTENT_TYPES.find((t) => t.value === item.content_type)?.label ||
-                            item.content_type;
-                        const catLabel =
-                            CATEGORIES.find((c) => c.value === item.category)?.label ||
-                            item.category;
-
-                        return (
-                            <div key={item.id}>
-                                <div className="bg-white border border-[#E2E6EA] rounded-xl p-4 flex items-center gap-4 hover:border-[#1D5394]/30 transition-colors">
-                                    <div className="w-10 h-10 bg-[#EAF1FB] rounded-lg flex items-center justify-center flex-shrink-0">
-                                        <IconComp size={20} className="text-[#1D5394]" />
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <div className="flex items-center gap-2 mb-0.5">
-                                            <h3 className="font-medium text-[#1A2332] truncate">
-                                                {item.title}
-                                            </h3>
-                                            {item.is_published ? (
-                                                <span className="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full flex-shrink-0">
-                                                    Opublikowany
-                                                </span>
-                                            ) : (
-                                                <span className="text-xs bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full flex-shrink-0">
-                                                    Szkic
-                                                </span>
-                                            )}
-                                        </div>
-                                        <div className="flex items-center gap-2 text-xs text-[#8FA0B4]">
-                                            <span className="bg-[#F0F4F8] px-2 py-0.5 rounded">
-                                                {typeLabel}
-                                            </span>
-                                            {catLabel && (
-                                                <span className="bg-[#F0F4F8] px-2 py-0.5 rounded">
-                                                    {catLabel}
-                                                </span>
-                                            )}
-                                            <span>#{item.order_index}</span>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-1 flex-shrink-0">
-                                        <button
-                                            onClick={() => handleReorder(item.id, 'up')}
-                                            disabled={idx === 0}
-                                            className="p-1.5 rounded-lg hover:bg-[#F0F4F8] text-[#8FA0B4] disabled:opacity-30"
-                                            title="W górę"
-                                        >
-                                            <ArrowUp size={16} />
-                                        </button>
-                                        <button
-                                            onClick={() => handleReorder(item.id, 'down')}
-                                            disabled={idx === filteredItems.length - 1}
-                                            className="p-1.5 rounded-lg hover:bg-[#F0F4F8] text-[#8FA0B4] disabled:opacity-30"
-                                            title="W dół"
-                                        >
-                                            <ArrowDown size={16} />
-                                        </button>
-                                        <button
-                                            onClick={() => handleTogglePublish(item)}
-                                            className="p-1.5 rounded-lg hover:bg-[#F0F4F8] text-[#8FA0B4]"
-                                            title={
-                                                item.is_published
-                                                    ? 'Cofnij publikację'
-                                                    : 'Opublikuj'
-                                            }
-                                        >
-                                            {item.is_published ? (
-                                                <EyeOff size={16} />
-                                            ) : (
-                                                <Eye size={16} />
-                                            )}
-                                        </button>
-                                        <button
-                                            onClick={() =>
-                                                setShowTranslations(
-                                                    showTranslations === item.id ? null : item.id
-                                                )
-                                            }
-                                            className="p-1.5 rounded-lg hover:bg-[#F0F4F8] text-[#8FA0B4]"
-                                            title="Tłumaczenia"
-                                        >
-                                            <Languages size={16} />
-                                        </button>
-                                        <button
-                                            onClick={() => openEdit(item)}
-                                            className="p-1.5 rounded-lg hover:bg-[#EAF1FB] text-[#1D5394]"
-                                            title="Edytuj"
-                                        >
-                                            <Edit2 size={16} />
-                                        </button>
-                                        <button
-                                            onClick={() => handleDelete(item.id)}
-                                            className="p-1.5 rounded-lg hover:bg-red-50 text-red-500"
-                                            title="Usuń"
-                                        >
-                                            <Trash2 size={16} />
-                                        </button>
-                                    </div>
-                                </div>
-                                {showTranslations === item.id && (
-                                    <div className="mt-2 ml-14">
-                                        <TranslationTabs
-                                            entityType="patient_content"
-                                            entityId={item.id}
-                                            fields={[
-                                                { key: 'title', label: 'Tytuł', type: 'text' },
-                                                {
-                                                    key: 'summary',
-                                                    label: 'Podsumowanie',
-                                                    type: 'textarea',
-                                                },
-                                                {
-                                                    key: 'content',
-                                                    label: 'Treść',
-                                                    type: 'textarea',
-                                                },
-                                            ]}
-                                            sourceValues={{
-                                                title: item.title,
-                                                summary: item.summary || '',
-                                                content: item.content || '',
-                                            }}
-                                        />
-                                    </div>
-                                )}
-                            </div>
-                        );
-                    })}
-                </div>
+                <ContentItemsList
+                    items={filteredItems}
+                    getIconComponent={getIconComponent}
+                    handleReorder={handleReorder}
+                    handleTogglePublish={handleTogglePublish}
+                    handleDelete={handleDelete}
+                    openEdit={openEdit}
+                    showTranslations={showTranslations}
+                    setShowTranslations={setShowTranslations}
+                />
             )}
 
             {/* Form Modal */}

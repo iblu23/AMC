@@ -46,6 +46,7 @@
 - 3D stack: `three` v0.170.0, `@react-three/fiber` v10.0.0-alpha.2, `@react-three/drei` v10.7.7
 - Image tooling: `sharp` v0.34.5
 - Drag and drop: `@dnd-kit/core` v6.3.1, `@dnd-kit/sortable` v10.0.0, `@dnd-kit/utilities` v3.2.2
+- List virtualization: `@tanstack/react-virtual` v3.x — windowed rendering for large lists/tables
 - Color utilities: `colord` v2.9.3, `oklch` v0.0.2
 - Sanitization: `dompurify` v3.3.1
 - Captcha: `@hcaptcha/react-hcaptcha` v1.10.1
