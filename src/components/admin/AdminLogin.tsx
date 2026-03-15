@@ -6,7 +6,38 @@ import { useTranslation } from 'react-i18next';
 import { runWebauthnAuthenticationCeremony } from '../../lib/webauthnClient';
 import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser';
 
-export default function AdminLogin() {
+interface AdminLoginProps {
+    reason?: string;
+}
+
+function mapReasonToMessage(reason: string | undefined, t: ReturnType<typeof useTranslation>['t']) {
+    switch (reason) {
+        case 'idle':
+            return t('admin.login.reasonIdle', {
+                defaultValue: 'You were logged out due to inactivity. Please sign in again.',
+            });
+        case 'closed':
+            return t('admin.login.reasonClosed', {
+                defaultValue: 'Your previous browser tab was closed and the session was ended.',
+            });
+        case 'manual':
+            return t('admin.login.reasonManual', {
+                defaultValue: 'You have been logged out successfully.',
+            });
+        case 'signed-out':
+            return t('admin.login.reasonSignedOut', {
+                defaultValue: 'Your session was ended from another tab or window.',
+            });
+        case 'expired':
+            return t('admin.login.reasonExpired', {
+                defaultValue: 'Your session expired. Please sign in again.',
+            });
+        default:
+            return '';
+    }
+}
+
+export default function AdminLogin({ reason }: AdminLoginProps) {
     const { t } = useTranslation();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -19,6 +50,13 @@ export default function AdminLogin() {
     const [useBackupCode, setUseBackupCode] = useState(false);
     const [totpCode, setTotpCode] = useState('');
     const [backupCode, setBackupCode] = useState('');
+
+    useEffect(() => {
+        const reasonMessage = mapReasonToMessage(reason, t);
+        if (reasonMessage) {
+            setError(reasonMessage);
+        }
+    }, [reason, t]);
 
     const getDeviceFingerprint = () => {
         if (typeof window === 'undefined') {
@@ -46,7 +84,7 @@ export default function AdminLogin() {
                     window.location.href = '/admin';
                 }
             } catch {
-                setError('');
+                // Stay on login when the session is not valid.
             }
         };
 

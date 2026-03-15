@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense, useMemo } from 'react';
+import { useState, useEffect, lazy, Suspense, useMemo, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import NextImage from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -492,7 +492,7 @@ export default function AdminDashboard() {
         }
     };
 
-    const handleLogout = async () => {
+    const handleLogout = useCallback(async () => {
         try {
             await adminApi.logout();
         } catch {
@@ -502,9 +502,22 @@ export default function AdminDashboard() {
         // Clear the session auth cache so the next login performs a full auth check
         if (typeof window !== 'undefined') {
             sessionStorage.removeItem('amc_sc_auth:verified');
+            try {
+                window.localStorage.setItem(
+                    'amc_admin_session_sync_event',
+                    JSON.stringify({
+                        type: 'logout',
+                        reason: 'manual',
+                        source: 'admin-dashboard',
+                        ts: Date.now(),
+                    })
+                );
+            } catch {
+                // no-op
+            }
         }
         window.location.href = `/${currentLocale}/admin/login`;
-    };
+    }, [currentLocale]);
 
     const buildLocalizedPath = (nextLocale: 'en' | 'pl') => {
         const routePath = pathname || '/';

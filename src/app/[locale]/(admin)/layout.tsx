@@ -1,5 +1,6 @@
 import { buildAdminSeoSchema } from '@/lib/adminSeoSchema';
 import { serializeJsonLd } from '@/lib/jsonLd';
+import AdminSessionManager from '@/components/admin/AdminSessionManager';
 
 export default async function AdminLayout({
     children,
@@ -24,7 +25,7 @@ export default async function AdminLayout({
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
             />
-            {children}
+            <AdminSessionManager locale={locale}>{children}</AdminSessionManager>
         </div>
     );
 }

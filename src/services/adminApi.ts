@@ -1429,36 +1429,20 @@ class AdminApiService {
     private readonly inflightCacheRequests = new Map<string, Promise<ApiResponse<unknown>>>();
 
     constructor() {
-        // SSR safety: localStorage only exists in browser
-        this.token = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null;
+        this.token = null;
     }
 
     private getStoredToken(): string | null {
-        if (typeof window === 'undefined') {
-            return this.token;
-        }
-
-        const storedToken = localStorage.getItem('admin_token');
-        if (storedToken !== this.token) {
-            this.token = storedToken;
-        }
-
         return this.token;
     }
 
     setToken(token: string) {
         this.token = token;
-        if (typeof window !== 'undefined') {
-            localStorage.setItem('admin_token', token);
-        }
         this.clearCacheByPrefix('auth:');
     }
 
     clearToken() {
         this.token = null;
-        if (typeof window !== 'undefined') {
-            localStorage.removeItem('admin_token');
-        }
         this.clearCacheByPrefix('auth:');
     }
 
@@ -1838,6 +1822,23 @@ class AdminApiService {
         return this.request<void>('/auth/logout', {
             method: 'POST',
         });
+    }
+
+    async extendSession() {
+        const response = await this.request<{
+            token?: string;
+            accessToken?: string;
+            user?: { id: number; email: string; name: string; role: string };
+        }>('/auth/refresh', {
+            method: 'POST',
+        });
+
+        const nextToken = response.data?.accessToken ?? response.data?.token;
+        if (nextToken) {
+            this.setToken(nextToken);
+        }
+
+        return response;
     }
 
     async setupTwoFactor() {
