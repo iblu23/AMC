@@ -2,6 +2,14 @@ import { z } from 'zod';
 import { procedurePricingConfigSchema } from '@/domains/procedures/validation/pricing';
 
 const nullableString = z.string().trim().optional().nullable();
+const normalizedProcedurePricingConfigSchema = z.preprocess((value) => {
+    if (value == null) {
+        return null;
+    }
+
+    const parsed = procedurePricingConfigSchema.safeParse(value);
+    return parsed.success ? parsed.data : null;
+}, procedurePricingConfigSchema.nullable());
 
 export const procedureDoctorPriceFiltersSchema = z.object({
     staff_id: z.coerce.number().int().positive().optional(),
@@ -13,7 +21,7 @@ export const procedureDoctorPriceCreateSchema = z.object({
     staff_id: z.coerce.number().int().positive(),
     price: z.coerce.number().finite().min(0),
     price_text: nullableString,
-    pricing_config: procedurePricingConfigSchema.optional().nullable(),
+    pricing_config: normalizedProcedurePricingConfigSchema.optional(),
 });
 
 export const procedureDoctorPriceUpdateSchema = z
@@ -22,7 +30,7 @@ export const procedureDoctorPriceUpdateSchema = z
         staff_id: z.coerce.number().int().positive().optional(),
         price: z.coerce.number().finite().min(0).optional(),
         price_text: nullableString,
-        pricing_config: procedurePricingConfigSchema.optional().nullable(),
+        pricing_config: normalizedProcedurePricingConfigSchema.optional(),
     })
     .refine(
         (value) =>
