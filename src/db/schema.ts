@@ -518,6 +518,8 @@ export const adminUsers = pgTable(
         totpEnabled: integer('totp_enabled').default(0).notNull(),
         totpSecretEncrypted: text('totp_secret_encrypted'),
         backupCodesEncrypted: text('backup_codes_encrypted'),
+        isEmailVerified: integer('is_email_verified').default(0).notNull(),
+        emailVerifiedAt: timestamp('email_verified_at'),
         lastLoginIp: text('last_login_ip'),
         lastLoginFingerprint: text('last_login_fingerprint'),
         lastLogin: timestamp('last_login'),
@@ -574,6 +576,25 @@ export const authAuditLog = pgTable(
         statusIdx: index('auth_audit_status_idx').on(table.status),
         actorIdx: index('auth_audit_actor_idx').on(table.adminUserId),
         createdIdx: index('auth_audit_created_idx').on(table.createdAt),
+    })
+);
+
+export const adminEmailVerificationTokens = pgTable(
+    'admin_email_verification_tokens',
+    {
+        id: serial('id').primaryKey(),
+        adminUserId: integer('admin_user_id')
+            .references(() => adminUsers.id, { onDelete: 'cascade' })
+            .notNull(),
+        tokenHash: text('token_hash').notNull(),
+        expiresAt: timestamp('expires_at').notNull(),
+        consumedAt: timestamp('consumed_at'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        hashIdx: uniqueIndex('admin_email_verification_tokens_hash_idx').on(table.tokenHash),
+        userIdx: index('admin_email_verification_tokens_user_idx').on(table.adminUserId),
+        expiresIdx: index('admin_email_verification_tokens_expires_idx').on(table.expiresAt),
     })
 );
 

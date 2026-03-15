@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import jwt from 'jsonwebtoken';
+import nodemailer from 'nodemailer';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
@@ -16,19 +17,25 @@ import {
 } from '@simplewebauthn/server';
 import {
     countAdminUsers,
+    createAdminEmailVerificationToken,
+    consumeAdminEmailVerificationToken,
     deleteAdminUser,
+    ensureHardcodedSuperadmin,
     findActiveAdminUserByEmailWithPassword,
     findAdminUserByEmail,
     findAdminUserById,
     findAdminUserPasswordById,
+    findAdminUserVerificationStateByEmail,
     insertAdminUser,
     listAdminUsers,
+    markAdminEmailVerified,
     updateAdminUserPassword,
 } from '@/server/repositories/user.repository';
 import {
     clearFailedLoginAttemptsForUser,
     createAuthSession,
     disableTwoFactorForUser,
+    getAuthSessionTerminationAuditForUser,
     getAuthSessionOverviewForUser,
     getAdminSecurityStateById,
     getAuthSessionByRefreshHash,
@@ -66,7 +73,13 @@ import {
     verifyTotpCode,
 } from '@/server/security/totp';
 import { checkProgressiveRateLimit } from '@/server/utils/rateLimit';
-import type { ChangePasswordInput, LoginInput, RegisterInput } from '@/server/validators/auth';
+import type {
+    ChangePasswordInput,
+    LoginInput,
+    RegisterInput,
+    ResendVerificationInput,
+    VerifyEmailInput,
+} from '@/server/validators/auth';
 
 export type JwtPayload = {
     id: number;
@@ -120,6 +133,15 @@ const WEBAUTHN_CHALLENGE_TTL_SECONDS = Number.parseInt(
     10
 );
 const STEP_UP_TOKEN_TTL_SECONDS = Number.parseInt(process.env.AUTH_MFA_STEP_UP_TTL ?? '300', 10);
+const EMAIL_VERIFICATION_TTL_SECONDS = Number.parseInt(
+    process.env.AUTH_EMAIL_VERIFICATION_TTL ?? `${60 * 60 * 24}`,
+    10
+);
+const SUPERADMIN_EMAIL = 'admin@artmedicalcenter.com';
+const SUPERADMIN_NAME = 'AMC Superadmin';
+const SUPERADMIN_BOOTSTRAP_PASSWORD = process.env.SUPERADMIN_PASSWORD?.trim() || 'GG3#48!8kj2vv@';
+
+let superadminBootstrapPromise: Promise<void> | null = null;
 
 function toBase64Url(bytes: Uint8Array): string {
     return Buffer.from(bytes).toString('base64url');
@@ -239,6 +261,126 @@ function getLockUntilForFailedAttempts(failedAttempts: number): Date | null {
     const exponent = Math.min(6, failedAttempts - 4);
     const minutes = 2 ** exponent;
     return new Date(Date.now() + minutes * 60 * 1000);
+}
+
+function hashVerificationToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
+}
+
+function createEmailVerificationTokenValue(): string {
+    return randomBytes(32).toString('base64url');
+}
+
+function getEmailVerificationExpiry(): Date {
+    return new Date(Date.now() + EMAIL_VERIFICATION_TTL_SECONDS * 1000);
+}
+
+function getPublicSiteUrl(): string {
+    const primary = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+    if (primary) {
+        return primary.replace(/\/$/, '');
+    }
+
+    const fallback = process.env.VERCEL_URL?.trim();
+    if (fallback) {
+        return `https://${fallback.replace(/\/$/, '')}`;
+    }
+
+    return 'http://localhost:3000';
+}
+
+function isEmailVerifiedUser(user: {
+    role: string;
+    is_email_verified?: number | null;
+    email_verified_at?: string | null;
+}): boolean {
+    if (user.role === 'superadmin') {
+        return true;
+    }
+
+    return user.is_email_verified === 1 || Boolean(user.email_verified_at);
+}
+
+async function ensureSuperadminBootstrapInService(): Promise<void> {
+    if (!superadminBootstrapPromise) {
+        superadminBootstrapPromise = (async () => {
+            const passwordHash = await hashAdminPassword(SUPERADMIN_BOOTSTRAP_PASSWORD);
+            await ensureHardcodedSuperadmin({
+                email: SUPERADMIN_EMAIL,
+                passwordHash,
+                name: SUPERADMIN_NAME,
+            });
+        })().finally(() => {
+            superadminBootstrapPromise = null;
+        });
+    }
+
+    await superadminBootstrapPromise;
+}
+
+async function sendAdminEmailVerificationMessage(input: {
+    recipientEmail: string;
+    recipientName: string;
+    verificationToken: string;
+}): Promise<void> {
+    const smtpHost = process.env.SMTP_HOST?.trim();
+    const smtpPortRaw = process.env.SMTP_PORT?.trim();
+    const smtpUser = process.env.SMTP_USER?.trim();
+    const smtpPass = process.env.SMTP_PASS;
+    const smtpFrom = process.env.SMTP_FROM?.trim() || smtpUser;
+
+    const smtpPort = smtpPortRaw ? Number.parseInt(smtpPortRaw, 10) : 587;
+
+    if (!smtpHost || !smtpUser || !smtpPass || !smtpFrom || Number.isNaN(smtpPort)) {
+        throw new AuthDomainError('Email verification service is not configured', 503);
+    }
+
+    const verificationUrl = `${getPublicSiteUrl()}/api/auth/email-verification/verify?token=${encodeURIComponent(input.verificationToken)}`;
+    const transport = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: {
+            user: smtpUser,
+            pass: smtpPass,
+        },
+    });
+
+    await transport.sendMail({
+        from: smtpFrom,
+        to: input.recipientEmail,
+        subject: 'Verify your AMC backend account email',
+        text: [
+            `Hello ${input.recipientName},`,
+            '',
+            'Please verify your email address to activate backend access.',
+            `Verification link: ${verificationUrl}`,
+            '',
+            'If you did not request this account, please ignore this message.',
+        ].join('\n'),
+    });
+}
+
+async function issueAndSendEmailVerification(input: {
+    adminUserId: number;
+    email: string;
+    name: string;
+}): Promise<void> {
+    const verificationToken = createEmailVerificationTokenValue();
+    const tokenHash = hashVerificationToken(verificationToken);
+    const expiresAt = getEmailVerificationExpiry();
+
+    await createAdminEmailVerificationToken({
+        adminUserId: input.adminUserId,
+        tokenHash,
+        expiresAt,
+    });
+
+    await sendAdminEmailVerificationMessage({
+        recipientEmail: input.email,
+        recipientName: input.name,
+        verificationToken,
+    });
 }
 
 async function emitAuditEvent(input: {
@@ -523,6 +665,8 @@ async function issueAuthArtifacts(input: {
 }
 
 export async function loginInService(input: LoginInput, jwtSecret: string, context: LoginContext) {
+    await ensureSuperadminBootstrapInService();
+
     const user = await findActiveAdminUserByEmailWithPassword(input.email);
     if (!user) {
         await emitAuditEvent({
@@ -601,6 +745,25 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
         } catch {
             // best-effort migration
         }
+    }
+
+    if (!isEmailVerifiedUser(user)) {
+        await emitAuditEvent({
+            adminUserId: user.id,
+            eventType: 'auth.login.blocked.email_unverified',
+            status: 'warning',
+            requestId: context.requestId,
+            ipAddress: context.clientIp,
+            userAgent: context.userAgent,
+            detail: {
+                email: user.email,
+            },
+        });
+        throw new AuthDomainError(
+            'Email address is not verified. Please verify your account before logging in.',
+            403,
+            'EMAIL_NOT_VERIFIED'
+        );
     }
 
     if (user.totp_enabled && user.totp_secret_encrypted) {
@@ -695,6 +858,8 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
             email: user.email,
             name: user.name,
             role: user.role,
+            isEmailVerified: isEmailVerifiedUser(user),
+            emailVerifiedAt: user.email_verified_at,
         },
     };
 }
@@ -706,6 +871,8 @@ export async function registerInService(
     context?: LoginContext,
     privilegedMfaToken?: string
 ) {
+    await ensureSuperadminBootstrapInService();
+
     const emailValidation = await validateAdminEmailAddress(input.email);
     if (!emailValidation.valid) {
         if (emailValidation.reason === 'disposable_domain') {
@@ -753,6 +920,8 @@ export async function registerInService(
         passwordHash,
         name: input.name,
         role: safeRole,
+        isEmailVerified: false,
+        emailVerifiedAt: null,
     });
 
     const registrationContext: LoginContext =
@@ -764,14 +933,10 @@ export async function registerInService(
             requestId: 'unknown',
         } as LoginContext);
 
-    const tokens = await issueAuthArtifacts({
-        userId: newUser.id,
+    await issueAndSendEmailVerification({
+        adminUserId: newUser.id,
         email: newUser.email,
-        role: newUser.role,
-        jwtSecret,
-        context: registrationContext,
-        knownFingerprint: true,
-        previousIp: null,
+        name: newUser.name,
     });
 
     await emitAuditEvent({
@@ -787,11 +952,9 @@ export async function registerInService(
     });
 
     return {
-        token: tokens.accessToken,
-        accessToken: tokens.accessToken,
-        refreshToken: tokens.refreshToken,
-        accessTokenExpiresIn: ACCESS_TOKEN_TTL_SECONDS,
         user: newUser,
+        verificationRequired: true,
+        verificationEmailSent: true,
     };
 }
 
@@ -801,7 +964,114 @@ export async function getCurrentUserInService(token: string, jwtSecret: string) 
     if (!user) {
         throw new AuthDomainError('User not found', 404);
     }
-    return user;
+    return {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        lastLogin: user.last_login,
+        isEmailVerified: isEmailVerifiedUser(user),
+        emailVerifiedAt: user.email_verified_at,
+    };
+}
+
+export async function resendAdminEmailVerificationInService(
+    input: ResendVerificationInput,
+    context: LoginContext
+) {
+    await ensureSuperadminBootstrapInService();
+
+    const emailValidation = await validateAdminEmailAddress(input.email);
+    if (!emailValidation.valid) {
+        throw new AuthDomainError('Invalid email format', 400);
+    }
+
+    const user = await findAdminUserVerificationStateByEmail(emailValidation.normalizedEmail);
+    if (!user || user.is_active !== 1) {
+        return {
+            sent: true,
+            message: 'If the account exists, a verification email has been sent.',
+        };
+    }
+
+    if (isEmailVerifiedUser(user)) {
+        return {
+            sent: false,
+            alreadyVerified: true,
+            message: 'Email is already verified.',
+        };
+    }
+
+    await issueAndSendEmailVerification({
+        adminUserId: user.id,
+        email: user.email,
+        name: user.name,
+    });
+
+    await emitAuditEvent({
+        adminUserId: user.id,
+        eventType: 'auth.email_verification.resent',
+        status: 'success',
+        requestId: context.requestId,
+        ipAddress: context.clientIp,
+        userAgent: context.userAgent,
+        detail: {
+            email: user.email,
+        },
+    });
+
+    return {
+        sent: true,
+        message: 'Verification email sent.',
+    };
+}
+
+export async function verifyAdminEmailInService(input: VerifyEmailInput, context: LoginContext) {
+    await ensureSuperadminBootstrapInService();
+
+    const tokenHash = hashVerificationToken(input.token);
+    const tokenRecord = await consumeAdminEmailVerificationToken(tokenHash);
+
+    if (!tokenRecord) {
+        await emitAuditEvent({
+            adminUserId: null,
+            eventType: 'auth.email_verification.failed.invalid_token',
+            status: 'failure',
+            requestId: context.requestId,
+            ipAddress: context.clientIp,
+            userAgent: context.userAgent,
+            detail: {},
+        });
+
+        throw new AuthDomainError('Invalid or expired verification token', 400);
+    }
+
+    await markAdminEmailVerified(tokenRecord.admin_user_id);
+
+    const verifiedUser = await findAdminUserById(tokenRecord.admin_user_id);
+
+    await emitAuditEvent({
+        adminUserId: tokenRecord.admin_user_id,
+        eventType: 'auth.email_verification.completed',
+        status: 'success',
+        requestId: context.requestId,
+        ipAddress: context.clientIp,
+        userAgent: context.userAgent,
+        detail: {},
+    });
+
+    return {
+        verified: true,
+        user: verifiedUser
+            ? {
+                  id: verifiedUser.id,
+                  email: verifiedUser.email,
+                  role: verifiedUser.role,
+                  isEmailVerified: true,
+                  emailVerifiedAt: verifiedUser.email_verified_at,
+              }
+            : null,
+    };
 }
 
 export async function listAdminUsersInService(token: string, jwtSecret: string) {
@@ -820,6 +1090,8 @@ export async function listAdminUsersInService(token: string, jwtSecret: string) 
         role: user.role,
         isActive: user.is_active === 1,
         twoFactorEnabled: user.totp_enabled === 1,
+        isEmailVerified: isEmailVerifiedUser(user),
+        emailVerifiedAt: user.email_verified_at,
         lastLogin: user.last_login,
         createdAt: user.created_at,
     }));
@@ -865,10 +1137,24 @@ function canManageTargetUserSessions(input: {
     return input.targetRole === 'staff';
 }
 
+async function getSessionOverviewWithAudit(userId: number, auditLimit = 8) {
+    const safeAuditLimit = Math.max(1, Math.min(50, auditLimit));
+    const [overview, recentTerminationEvents] = await Promise.all([
+        getAuthSessionOverviewForUser(userId),
+        getAuthSessionTerminationAuditForUser(userId, safeAuditLimit),
+    ]);
+
+    return {
+        ...overview,
+        recentTerminationEvents,
+    };
+}
+
 export async function getAdminUserSessionOverviewInService(
     token: string,
     targetUserId: number,
-    jwtSecret: string
+    jwtSecret: string,
+    auditLimit?: number
 ) {
     const decoded = verifyAuthToken(token, jwtSecret);
 
@@ -891,7 +1177,7 @@ export async function getAdminUserSessionOverviewInService(
         );
     }
 
-    return getAuthSessionOverviewForUser(targetUser.id);
+    return getSessionOverviewWithAudit(targetUser.id, auditLimit ?? 8);
 }
 
 export async function terminateAdminUserSessionsInService(input: {
@@ -931,7 +1217,7 @@ export async function terminateAdminUserSessionsInService(input: {
 
     const overviewBefore = await getAuthSessionOverviewForUser(targetUser.id);
     const terminatedSessions = await revokeActiveSessionsForUser(targetUser.id);
-    const overviewAfter = await getAuthSessionOverviewForUser(targetUser.id);
+    const overviewAfter = await getSessionOverviewWithAudit(targetUser.id);
 
     await emitAuditEvent({
         adminUserId: decoded.id,

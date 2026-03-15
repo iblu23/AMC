@@ -5,6 +5,8 @@ import { withLogging } from '@/server/utils/withLogging';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+const MIN_AUDIT_LIMIT = 1;
+const MAX_AUDIT_LIMIT = 50;
 
 function extractUserId(request: Request): number | null {
     const match = new URL(request.url).pathname.match(/\/auth\/users\/(\d+)\/sessions$/);
@@ -16,6 +18,24 @@ function extractUserId(request: Request): number | null {
     return Number.isInteger(parsed) ? parsed : null;
 }
 
+function extractAuditLimit(request: Request): number | null {
+    const value = new URL(request.url).searchParams.get('auditLimit');
+    if (!value) {
+        return null;
+    }
+
+    if (!/^\d+$/.test(value)) {
+        return null;
+    }
+
+    const parsed = Number.parseInt(value, 10);
+    if (!Number.isInteger(parsed)) {
+        return null;
+    }
+
+    return Math.max(MIN_AUDIT_LIMIT, Math.min(MAX_AUDIT_LIMIT, parsed));
+}
+
 const getHandler = withLogging(
     async (request: Request) => {
         const userId = extractUserId(request);
@@ -23,7 +43,18 @@ const getHandler = withLogging(
             return Response.json({ success: false, error: 'Invalid user ID' }, { status: 400 });
         }
 
-        return getAdminUserSessionOverview(request, userId);
+        const auditLimit = extractAuditLimit(request);
+        const auditLimitParam = new URL(request.url).searchParams.get('auditLimit');
+        if (auditLimitParam && auditLimit === null) {
+            return Response.json(
+                { success: false, error: 'Invalid auditLimit value' },
+                { status: 400 }
+            );
+        }
+
+        return getAdminUserSessionOverview(request, userId, {
+            auditLimit: auditLimit ?? undefined,
+        });
     },
     { route: '/api/auth/users/:id/sessions' }
 );

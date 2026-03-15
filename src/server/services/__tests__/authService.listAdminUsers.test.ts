@@ -12,6 +12,7 @@ const {
         clearFailedLoginAttemptsForUser: vi.fn(),
         createAuthSession: vi.fn(),
         disableTwoFactorForUser: vi.fn(),
+        getAuthSessionTerminationAuditForUser: vi.fn(),
         getAuthSessionOverviewForUser: vi.fn(),
         getAdminSecurityStateById: vi.fn(),
         getAuthSessionByRefreshHash: vi.fn(),
@@ -75,6 +76,8 @@ describe('listAdminUsersInService', () => {
                 role: 'admin',
                 is_active: 1,
                 totp_enabled: 1,
+                is_email_verified: 1,
+                email_verified_at: '2026-03-07T08:00:00.000Z',
                 last_login: '2026-03-08T10:00:00.000Z',
                 created_at: '2026-03-01T08:00:00.000Z',
             },
@@ -85,6 +88,8 @@ describe('listAdminUsersInService', () => {
                 role: 'staff',
                 is_active: 0,
                 totp_enabled: 0,
+                is_email_verified: 0,
+                email_verified_at: null,
                 last_login: null,
                 created_at: '2026-03-02T08:00:00.000Z',
             },
@@ -108,6 +113,8 @@ describe('listAdminUsersInService', () => {
                 role: 'admin',
                 isActive: true,
                 twoFactorEnabled: true,
+                isEmailVerified: true,
+                emailVerifiedAt: '2026-03-07T08:00:00.000Z',
                 lastLogin: '2026-03-08T10:00:00.000Z',
                 createdAt: '2026-03-01T08:00:00.000Z',
             },
@@ -118,6 +125,8 @@ describe('listAdminUsersInService', () => {
                 role: 'staff',
                 isActive: false,
                 twoFactorEnabled: false,
+                isEmailVerified: false,
+                emailVerifiedAt: null,
                 lastLogin: null,
                 createdAt: '2026-03-02T08:00:00.000Z',
             },
@@ -158,6 +167,7 @@ describe('admin user session management', () => {
                 revokedSessions: 0,
                 latestSessionCreatedAt: '2026-03-12T10:00:00.000Z',
                 latestSessionActivityAt: '2026-03-12T10:00:00.000Z',
+                recentTerminationEvents: [],
                 sessions: [],
             })
             .mockResolvedValueOnce({
@@ -168,10 +178,12 @@ describe('admin user session management', () => {
                 revokedSessions: 2,
                 latestSessionCreatedAt: '2026-03-12T10:00:00.000Z',
                 latestSessionActivityAt: '2026-03-12T10:01:00.000Z',
+                recentTerminationEvents: [],
                 sessions: [],
             });
 
         authSecurityRepositoryMock.revokeActiveSessionsForUser.mockResolvedValue(2);
+        authSecurityRepositoryMock.getAuthSessionTerminationAuditForUser.mockResolvedValue([]);
         authWebauthnRepositoryMock.listActiveWebauthnCredentialsByUser.mockResolvedValue([]);
 
         await expect(
@@ -265,8 +277,10 @@ describe('admin user session management', () => {
             revokedSessions: 0,
             latestSessionCreatedAt: '2026-03-12T10:00:00.000Z',
             latestSessionActivityAt: '2026-03-12T10:00:00.000Z',
+            recentTerminationEvents: [],
             sessions: [],
         });
+        authSecurityRepositoryMock.getAuthSessionTerminationAuditForUser.mockResolvedValue([]);
 
         await expect(
             getAdminUserSessionOverviewInService(token, 55, jwtSecret)

@@ -1797,13 +1797,36 @@ class AdminApiService {
                 role: string;
                 isActive: boolean;
                 twoFactorEnabled: boolean;
+                isEmailVerified: boolean;
+                emailVerifiedAt: string | null;
                 lastLogin: string | null;
                 createdAt: string;
             }>
         >('/auth/users');
     }
 
-    async getAdminUserSessionOverview(id: number) {
+    async resendAdminEmailVerification(email: string) {
+        return this.request<{
+            sent: boolean;
+            alreadyVerified?: boolean;
+            message: string;
+        }>('/auth/email-verification/resend', {
+            method: 'POST',
+            body: JSON.stringify({ email }),
+        });
+    }
+
+    async getAdminUserSessionOverview(id: number, options?: { auditLimit?: number }) {
+        const query = new URLSearchParams();
+        if (typeof options?.auditLimit === 'number' && Number.isFinite(options.auditLimit)) {
+            query.set('auditLimit', String(Math.trunc(options.auditLimit)));
+        }
+
+        const path =
+            query.size > 0
+                ? `/auth/users/${id}/sessions?${query.toString()}`
+                : `/auth/users/${id}/sessions`;
+
         return this.request<{
             userId: number;
             totalSessions: number;
@@ -1812,6 +1835,20 @@ class AdminApiService {
             revokedSessions: number;
             latestSessionCreatedAt: string | null;
             latestSessionActivityAt: string | null;
+            recentTerminationEvents: Array<{
+                id: number;
+                eventType: string;
+                status: 'success' | 'failure' | 'warning';
+                requestId: string | null;
+                ipAddress: string | null;
+                occurredAt: string;
+                actorUserId: number | null;
+                actorEmail: string | null;
+                targetUserId: number | null;
+                terminatedSessions: number;
+                activeSessionsBefore: number | null;
+                activeSessionsAfter: number | null;
+            }>;
             sessions: Array<{
                 id: number;
                 status: 'active' | 'expired' | 'revoked';
@@ -1823,7 +1860,7 @@ class AdminApiService {
                 lastRotatedAt: string | null;
                 createdAt: string | null;
             }>;
-        }>('/auth/users/' + id + '/sessions');
+        }>(path);
     }
 
     async terminateAdminUserSessions(id: number, privilegedMfaToken?: string) {
@@ -1839,6 +1876,20 @@ class AdminApiService {
                 revokedSessions: number;
                 latestSessionCreatedAt: string | null;
                 latestSessionActivityAt: string | null;
+                recentTerminationEvents: Array<{
+                    id: number;
+                    eventType: string;
+                    status: 'success' | 'failure' | 'warning';
+                    requestId: string | null;
+                    ipAddress: string | null;
+                    occurredAt: string;
+                    actorUserId: number | null;
+                    actorEmail: string | null;
+                    targetUserId: number | null;
+                    terminatedSessions: number;
+                    activeSessionsBefore: number | null;
+                    activeSessionsAfter: number | null;
+                }>;
                 sessions: Array<{
                     id: number;
                     status: 'active' | 'expired' | 'revoked';

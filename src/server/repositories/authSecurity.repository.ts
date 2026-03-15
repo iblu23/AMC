@@ -70,7 +70,35 @@ export type AuthSessionOverview = {
     revokedSessions: number;
     latestSessionCreatedAt: string | null;
     latestSessionActivityAt: string | null;
+    recentTerminationEvents: AuthSessionTerminationAuditItem[];
     sessions: AuthSessionOverviewItem[];
+};
+
+type AuthSessionTerminationAuditRow = {
+    id: number;
+    event_type: string;
+    status: 'success' | 'failure' | 'warning';
+    request_id: string | null;
+    ip_address: string | null;
+    created_at: string;
+    detail_json: unknown;
+    actor_user_id: number | null;
+    actor_email: string | null;
+};
+
+export type AuthSessionTerminationAuditItem = {
+    id: number;
+    eventType: string;
+    status: 'success' | 'failure' | 'warning';
+    requestId: string | null;
+    ipAddress: string | null;
+    occurredAt: string;
+    actorUserId: number | null;
+    actorEmail: string | null;
+    targetUserId: number | null;
+    terminatedSessions: number;
+    activeSessionsBefore: number | null;
+    activeSessionsAfter: number | null;
 };
 
 export type AdminSecurityState = {
@@ -575,6 +603,7 @@ export async function getAuthSessionOverviewForUser(userId: number): Promise<Aut
             revokedSessions,
             latestSessionCreatedAt: sessions[0]?.createdAt ?? null,
             latestSessionActivityAt: sessions[0]?.lastRotatedAt ?? null,
+            recentTerminationEvents: [],
             sessions,
         };
     } catch (error) {
@@ -590,8 +619,83 @@ export async function getAuthSessionOverviewForUser(userId: number): Promise<Aut
             revokedSessions: 0,
             latestSessionCreatedAt: null,
             latestSessionActivityAt: null,
+            recentTerminationEvents: [],
             sessions: [],
         };
+    }
+}
+
+function parseNumericDetailValue(value: unknown): number | null {
+    if (typeof value === 'number' && Number.isFinite(value)) {
+        return value;
+    }
+
+    if (typeof value === 'string') {
+        const parsed = Number.parseInt(value, 10);
+        return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    return null;
+}
+
+function parseDetailObject(value: unknown): Record<string, unknown> {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+        return value as Record<string, unknown>;
+    }
+
+    return {};
+}
+
+export async function getAuthSessionTerminationAuditForUser(
+    userId: number,
+    limit = 10
+): Promise<AuthSessionTerminationAuditItem[]> {
+    try {
+        const safeLimit = Math.max(1, Math.min(50, limit));
+        const { rows } = await query<AuthSessionTerminationAuditRow>(
+            `SELECT
+                aal.id,
+                aal.event_type,
+                aal.status,
+                aal.request_id,
+                aal.ip_address,
+                aal.created_at,
+                aal.detail_json,
+                aal.admin_user_id AS actor_user_id,
+                actor.email AS actor_email
+             FROM auth_audit_log aal
+             LEFT JOIN admin_users actor ON actor.id = aal.admin_user_id
+             WHERE aal.event_type IN ('auth.session.remote_termination', 'auth.session.remote_termination.noop')
+               AND aal.detail_json ->> 'targetUserId' = $1
+             ORDER BY aal.created_at DESC
+             LIMIT $2`,
+            [String(userId), safeLimit]
+        );
+
+        return rows.map((row) => {
+            const detail = parseDetailObject(row.detail_json);
+
+            return {
+                id: row.id,
+                eventType: row.event_type,
+                status: row.status,
+                requestId: row.request_id,
+                ipAddress: row.ip_address,
+                occurredAt: row.created_at,
+                actorUserId: row.actor_user_id,
+                actorEmail: row.actor_email,
+                targetUserId: parseNumericDetailValue(detail.targetUserId),
+                terminatedSessions: parseNumericDetailValue(detail.terminatedSessions) ?? 0,
+                activeSessionsBefore: parseNumericDetailValue(detail.activeSessionsBefore),
+                activeSessionsAfter: parseNumericDetailValue(detail.activeSessionsAfter),
+            };
+        });
+    } catch (error) {
+        if (!isMissingAuthSessionsSchemaError(error)) {
+            throw error;
+        }
+
+        return [];
     }
 }
 

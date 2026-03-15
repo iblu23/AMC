@@ -24,6 +24,18 @@ export const registerInputSchema = z.object({
     role: z.enum(['admin', 'staff']).optional(),
 });
 
+export const verifyEmailInputSchema = z.object({
+    token: z.string().trim().min(20).max(512),
+});
+
+export const resendVerificationInputSchema = z.object({
+    email: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .refine((value) => isRfc5322Email(value), 'Invalid email format'),
+});
+
 export const changePasswordInputSchema = z
     .object({
         current_password: z.string().optional(),
@@ -38,6 +50,8 @@ export const changePasswordInputSchema = z
 
 export type LoginInput = z.infer<typeof loginInputSchema>;
 export type RegisterInput = z.infer<typeof registerInputSchema>;
+export type VerifyEmailInput = z.infer<typeof verifyEmailInputSchema>;
+export type ResendVerificationInput = z.infer<typeof resendVerificationInputSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordInputSchema>;
 
 export const verifyTwoFactorInputSchema = z.object({

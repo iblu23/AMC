@@ -7,6 +7,7 @@ import {
     Check,
     Eye,
     LogOut,
+    Mail,
     Shield,
     ShieldCheck,
     ShieldOff,
@@ -20,6 +21,8 @@ type AdminUserRecord = {
     role: string;
     isActive: boolean;
     twoFactorEnabled: boolean;
+    isEmailVerified: boolean;
+    emailVerifiedAt: string | null;
     lastLogin: string | null;
     createdAt: string;
 };
@@ -32,6 +35,20 @@ type AdminUserSessionOverview = {
     revokedSessions: number;
     latestSessionCreatedAt: string | null;
     latestSessionActivityAt: string | null;
+    recentTerminationEvents: Array<{
+        id: number;
+        eventType: string;
+        status: 'success' | 'failure' | 'warning';
+        requestId: string | null;
+        ipAddress: string | null;
+        occurredAt: string;
+        actorUserId: number | null;
+        actorEmail: string | null;
+        targetUserId: number | null;
+        terminatedSessions: number;
+        activeSessionsBefore: number | null;
+        activeSessionsAfter: number | null;
+    }>;
     sessions: Array<{
         id: number;
         status: 'active' | 'expired' | 'revoked';
@@ -61,6 +78,9 @@ export default function AdminUsersManager() {
         Record<number, AdminUserSessionOverview>
     >({});
     const [sessionsLoadingUserId, setSessionsLoadingUserId] = useState<number | null>(null);
+    const [resendingVerificationUserId, setResendingVerificationUserId] = useState<number | null>(
+        null
+    );
 
     const selectedUser = users.find((user) => user.id === selectedUserId) ?? null;
     const selectedUserOverview = selectedUser ? sessionOverviews[selectedUser.id] : null;
@@ -278,6 +298,29 @@ export default function AdminUsersManager() {
         }
     };
 
+    const handleResendVerification = async (user: AdminUserRecord) => {
+        setError('');
+        setSuccess('');
+        setResendingVerificationUserId(user.id);
+
+        try {
+            const response = await adminApi.resendAdminEmailVerification(user.email);
+            const message =
+                response.data?.message ??
+                `Wiadomość weryfikacyjna została ponownie wysłana do ${user.email}`;
+            setSuccess(message);
+            await loadUsers();
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : 'Nie udało się ponownie wysłać e-maila weryfikacyjnego'
+            );
+        } finally {
+            setResendingVerificationUserId((current) => (current === user.id ? null : current));
+        }
+    };
+
     return (
         <div className="space-y-6">
             <div>
@@ -383,6 +426,7 @@ export default function AdminUsersManager() {
                                     <th className="py-2 pr-3">Rola</th>
                                     <th className="py-2 pr-3">Status</th>
                                     <th className="py-2 pr-3">2FA</th>
+                                    <th className="py-2 pr-3">E-mail</th>
                                     <th className="py-2 pr-3">Ostatnie logowanie</th>
                                     <th className="py-2 pr-3">Akcje</th>
                                 </tr>
@@ -418,11 +462,41 @@ export default function AdminUsersManager() {
                                             </span>
                                         </td>
                                         <td className="py-2 pr-3">
+                                            <span
+                                                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium ${
+                                                    user.isEmailVerified
+                                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                        : 'border-amber-200 bg-amber-50 text-amber-700'
+                                                }`}
+                                            >
+                                                {user.isEmailVerified
+                                                    ? 'Zweryfikowany'
+                                                    : 'Niezweryfikowany'}
+                                            </span>
+                                        </td>
+                                        <td className="py-2 pr-3">
                                             {user.lastLogin
                                                 ? new Date(user.lastLogin).toLocaleString()
                                                 : 'Brak'}
                                         </td>
                                         <td className="py-2 pr-3">
+                                            {!user.isEmailVerified &&
+                                                user.role !== 'superadmin' && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            void handleResendVerification(user)
+                                                        }
+                                                        disabled={
+                                                            submitting ||
+                                                            resendingVerificationUserId === user.id
+                                                        }
+                                                        className="p-2 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded-lg transition-colors disabled:opacity-50"
+                                                        title="Wyślij ponownie e-mail weryfikacyjny"
+                                                    >
+                                                        <Mail size={18} />
+                                                    </button>
+                                                )}
                                             <button
                                                 type="button"
                                                 onClick={() => void handleToggleDetails(user.id)}
@@ -559,6 +633,52 @@ export default function AdminUsersManager() {
                                                 </p>
                                             </div>
                                         ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="space-y-2">
+                                <h4 className="text-sm font-semibold text-[#1A2332]">
+                                    Historia zdalnego wylogowania
+                                </h4>
+                                {selectedUserOverview.recentTerminationEvents.length === 0 ? (
+                                    <p className="text-sm text-[#5A6A7E]">
+                                        Brak operacji zdalnego wylogowania.
+                                    </p>
+                                ) : (
+                                    <div className="space-y-2 max-h-56 overflow-y-auto">
+                                        {selectedUserOverview.recentTerminationEvents.map(
+                                            (event) => (
+                                                <div
+                                                    key={event.id}
+                                                    className="rounded-lg border border-[#E8ECF0] p-3 text-sm"
+                                                >
+                                                    <p className="font-medium text-[#1A2332]">
+                                                        {event.terminatedSessions > 0
+                                                            ? `Unieważniono sesje: ${event.terminatedSessions}`
+                                                            : 'Brak aktywnych sesji do unieważnienia'}
+                                                    </p>
+                                                    <p className="text-[#5A6A7E]">
+                                                        Kto: {event.actorEmail ?? 'nieznany admin'}
+                                                    </p>
+                                                    <p className="text-[#5A6A7E]">
+                                                        Kiedy:{' '}
+                                                        {new Date(
+                                                            event.occurredAt
+                                                        ).toLocaleString()}
+                                                    </p>
+                                                    <p className="text-[#5A6A7E]">
+                                                        IP: {event.ipAddress ?? 'nieznane'}
+                                                    </p>
+                                                    <p className="text-[#5A6A7E]">
+                                                        Aktywne przed/po:{' '}
+                                                        {event.activeSessionsBefore ?? '-'}
+                                                        {' / '}
+                                                        {event.activeSessionsAfter ?? '-'}
+                                                    </p>
+                                                </div>
+                                            )
+                                        )}
                                     </div>
                                 )}
                             </div>

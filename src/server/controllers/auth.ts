@@ -22,7 +22,9 @@ import {
     revokeWebauthnCredentialInService,
     refreshSessionInService,
     registerInService,
+    resendAdminEmailVerificationInService,
     terminateAdminUserSessionsInService,
+    verifyAdminEmailInService,
     verifyTwoFactorSetupInService,
     getAdminUserSessionOverviewInService,
 } from '@/server/services/authService';
@@ -34,8 +36,10 @@ import {
     finishWebauthnRegistrationInputSchema,
     loginInputSchema,
     registerInputSchema,
+    resendVerificationInputSchema,
     revokeWebauthnCredentialInputSchema,
     twoFactorActionInputSchema,
+    verifyEmailInputSchema,
     verifyTwoFactorInputSchema,
 } from '@/server/validators/auth';
 import { clearFailedAttemptsByIp, getClientIp } from '@/server/utils/rateLimit';
@@ -259,9 +263,52 @@ export async function register(request: Request): Promise<Response> {
             getPrivilegedMfaToken(request)
         );
         const response = NextResponse.json({ success: true, data: result });
-        return withAuthCookies(response, result.accessToken, result.refreshToken);
+
+        if (
+            'accessToken' in result &&
+            'refreshToken' in result &&
+            typeof result.accessToken === 'string' &&
+            typeof result.refreshToken === 'string'
+        ) {
+            return withAuthCookies(response, result.accessToken, result.refreshToken);
+        }
+
+        return response;
     } catch (error) {
         return handleControllerError(error, '/api/auth/register', 'Registration failed');
+    }
+}
+
+export async function verifyAdminEmail(request: Request): Promise<Response> {
+    try {
+        const body = await request.json();
+        const payload = verifyEmailInputSchema.parse(body);
+        const result = await verifyAdminEmailInService(payload, getAuthContext(request));
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/email-verification/verify',
+            'Email verification failed'
+        );
+    }
+}
+
+export async function resendAdminEmailVerification(request: Request): Promise<Response> {
+    try {
+        const body = await request.json();
+        const payload = resendVerificationInputSchema.parse(body);
+        const result = await resendAdminEmailVerificationInService(
+            payload,
+            getAuthContext(request)
+        );
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/email-verification/resend',
+            'Failed to resend verification email'
+        );
     }
 }
 
@@ -333,7 +380,8 @@ export async function deleteAdminUser(request: Request, userId: number): Promise
 
 export async function getAdminUserSessionOverview(
     request: Request,
-    userId: number
+    userId: number,
+    options?: { auditLimit?: number }
 ): Promise<Response> {
     const jwtSecret = getJwtSecret();
     if (!jwtSecret) {
@@ -349,7 +397,12 @@ export async function getAdminUserSessionOverview(
     }
 
     try {
-        const overview = await getAdminUserSessionOverviewInService(token, userId, jwtSecret);
+        const overview = await getAdminUserSessionOverviewInService(
+            token,
+            userId,
+            jwtSecret,
+            options?.auditLimit
+        );
         return NextResponse.json({ success: true, data: overview });
     } catch (error) {
         return handleControllerError(
