@@ -303,6 +303,11 @@ function isEmailVerifiedUser(user: {
 
 async function ensureSuperadminBootstrapInService(): Promise<void> {
     if (!SUPERADMIN_BOOTSTRAP_PASSWORD) {
+        const adminCount = await countAdminUsers();
+        if (adminCount > 0) {
+            return;
+        }
+
         throw new AuthDomainError(
             'Server configuration error: SUPERADMIN_PASSWORD not set',
             500,

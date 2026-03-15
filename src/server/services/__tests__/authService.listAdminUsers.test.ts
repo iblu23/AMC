@@ -3,11 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const {
     listAdminUsersMock,
     findAdminUserByIdMock,
+    countAdminUsersMock,
+    findActiveAdminUserByEmailWithPasswordMock,
     authSecurityRepositoryMock,
     authWebauthnRepositoryMock,
 } = vi.hoisted(() => ({
     listAdminUsersMock: vi.fn(),
     findAdminUserByIdMock: vi.fn(),
+    countAdminUsersMock: vi.fn(),
+    findActiveAdminUserByEmailWithPasswordMock: vi.fn(),
     authSecurityRepositoryMock: {
         clearFailedLoginAttemptsForUser: vi.fn(),
         createAuthSession: vi.fn(),
@@ -48,6 +52,8 @@ vi.mock('@/server/repositories/user.repository', async () => {
         ...actual,
         listAdminUsers: listAdminUsersMock,
         findAdminUserById: findAdminUserByIdMock,
+        countAdminUsers: countAdminUsersMock,
+        findActiveAdminUserByEmailWithPassword: findActiveAdminUserByEmailWithPasswordMock,
     };
 });
 
@@ -57,6 +63,7 @@ vi.mock('@/server/repositories/authWebauthn.repository', () => authWebauthnRepos
 
 import {
     getAdminUserSessionOverviewInService,
+    loginInService,
     listAdminUsersInService,
     signAuthToken,
     terminateAdminUserSessionsInService,
@@ -289,5 +296,40 @@ describe('admin user session management', () => {
             activeSessions: 1,
             totalSessions: 2,
         });
+    });
+});
+
+describe('loginInService superadmin bootstrap fallback', () => {
+    afterEach(() => {
+        vi.resetAllMocks();
+    });
+
+    it('does not throw SUPERADMIN_PASSWORD error when admins already exist', async () => {
+        countAdminUsersMock.mockResolvedValue(1);
+        findActiveAdminUserByEmailWithPasswordMock.mockResolvedValue(null);
+
+        await expect(
+            loginInService(
+                {
+                    email: 'unknown@example.com',
+                    password: 'WrongPassword123!',
+                },
+                'unit-test-secret',
+                {
+                    clientIp: '127.0.0.1',
+                    userAgent: 'vitest',
+                    acceptLanguage: 'pl',
+                    requestId: 'req-login-fallback',
+                }
+            )
+        ).rejects.toMatchObject({
+            statusCode: 401,
+            message: 'Invalid credentials',
+        });
+
+        expect(countAdminUsersMock).toHaveBeenCalledTimes(1);
+        expect(findActiveAdminUserByEmailWithPasswordMock).toHaveBeenCalledWith(
+            'unknown@example.com'
+        );
     });
 });
