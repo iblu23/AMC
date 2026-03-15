@@ -95,6 +95,11 @@ export const CACHE_PREFIX = {
     PROCEDURES: 'api:procedures:',
     NEWS: 'api:news:',
     STAFF: 'api:staff:',
+    BOOKINGS: 'api:bookings:',
+    ANALYTICS: 'api:analytics:',
+    SESSIONS: 'session:',
+    DASHBOARD: 'api:dashboard:',
+    LOCATIONS: 'api:locations:',
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -108,6 +113,18 @@ export const CACHE_TTL = {
     NEWS_LIST: 300,
     /** Staff list — 5 minutes */
     STAFF_LIST: 300,
+    /** Bookings — 1 minute (more dynamic) */
+    BOOKINGS: 60,
+    /** Analytics dashboard — 10 minutes */
+    ANALYTICS: 600,
+    /** User sessions — 30 minutes */
+    SESSIONS: 1800,
+    /** Dashboard stats — 5 minutes */
+    DASHBOARD: 300,
+    /** Locations — 15 minutes (rarely change) */
+    LOCATIONS: 900,
+    /** Short-lived warm-up entry for L1 after L2 hit */
+    L1_WARMUP: 60,
 } as const;
 
 /**

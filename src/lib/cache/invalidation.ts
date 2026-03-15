@@ -1,5 +1,6 @@
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { apiCache, CACHE_PREFIX } from './memory';
+import { redisInvalidateByPattern } from './redis';
 
 const LOCALES = ['pl', 'en', 'de'] as const;
 
@@ -20,8 +21,18 @@ function appendSlugPath(path: string, slug: string | undefined): string[] {
     return [path, `${path}/${normalizedSlug}`];
 }
 
+/**
+ * Invalidate a cache prefix from both L1 (in-memory) and L2 (Redis).
+ * Redis invalidation is fire-and-forget to avoid blocking the caller.
+ */
+function invalidateBothTiers(prefix: string): void {
+    apiCache.invalidateByPrefix(prefix);
+    // Fire-and-forget — Redis failures are logged inside redisInvalidateByPattern
+    void redisInvalidateByPattern(`${prefix}*`);
+}
+
 export function invalidateNewsContent(slug?: string): void {
-    apiCache.invalidateByPrefix(CACHE_PREFIX.NEWS);
+    invalidateBothTiers(CACHE_PREFIX.NEWS);
 
     const canonicalPaths = appendSlugPath('/news', slug);
     const localizedLegacyPaths = appendSlugPath('/aktualnosci', slug);
@@ -39,7 +50,7 @@ export function invalidateNewsContent(slug?: string): void {
 }
 
 export function invalidateProceduresContent(slug?: string): void {
-    apiCache.invalidateByPrefix(CACHE_PREFIX.PROCEDURES);
+    invalidateBothTiers(CACHE_PREFIX.PROCEDURES);
 
     const canonicalPaths = appendSlugPath('/procedures', slug);
     const localizedLegacyPaths = appendSlugPath('/zabiegi', slug);
@@ -57,9 +68,31 @@ export function invalidateProceduresContent(slug?: string): void {
 }
 
 export function invalidateStaffContent(): void {
-    apiCache.invalidateByPrefix(CACHE_PREFIX.STAFF);
+    invalidateBothTiers(CACHE_PREFIX.STAFF);
 
     revalidatePath('/zespol');
     revalidateLocalizedPaths(['/zespol']);
     revalidateTag('staff');
+}
+
+export function invalidateBookingsContent(): void {
+    invalidateBothTiers(CACHE_PREFIX.BOOKINGS);
+    revalidateTag('bookings');
+}
+
+export function invalidateDashboardContent(): void {
+    invalidateBothTiers(CACHE_PREFIX.DASHBOARD);
+    invalidateBothTiers(CACHE_PREFIX.ANALYTICS);
+    revalidateTag('dashboard');
+}
+
+export function invalidateLocationsContent(slug?: string): void {
+    invalidateBothTiers(CACHE_PREFIX.LOCATIONS);
+
+    const canonicalPaths = appendSlugPath('/locations', slug);
+    for (const path of canonicalPaths) {
+        revalidatePath(path);
+    }
+
+    revalidateTag('locations');
 }

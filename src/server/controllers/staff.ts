@@ -28,7 +28,7 @@ import {
     updateConsultationStatusSchema,
 } from '@/server/validators/staff';
 import { invalidateStaffContent } from '@/lib/cache/invalidation';
-import { apiCache, buildCacheKey, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache/memory';
+import { buildCacheKey, cacheFetch, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache/distributed';
 
 function handleStaffError(error: unknown, fallbackMessage: string): NextResponse {
     if (error instanceof ZodError) {
@@ -87,18 +87,18 @@ export async function listStaff(request: Request) {
             lang: parsed.lang,
         });
 
-        const cached = apiCache.get<{ success: true; data: unknown }>(cacheKey);
-        if (cached) {
-            return NextResponse.json(cached);
-        }
+        const body = await cacheFetch(
+            cacheKey,
+            async () => {
+                const result = await listStaffInService({
+                    activeOnly: parsed.active_only !== 'false',
+                    lang: parsed.lang,
+                });
+                return { success: true as const, data: result };
+            },
+            { ttlSeconds: CACHE_TTL.STAFF_LIST }
+        );
 
-        const result = await listStaffInService({
-            activeOnly: parsed.active_only !== 'false',
-            lang: parsed.lang,
-        });
-
-        const body = { success: true as const, data: result };
-        apiCache.set(cacheKey, body, CACHE_TTL.STAFF_LIST);
         return NextResponse.json(body);
     } catch (error) {
         return handleStaffError(error, 'Failed to fetch staff');
