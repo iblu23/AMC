@@ -84,6 +84,42 @@
     }
 }
 
+/* Tablet: refined panel hover — less extreme rotation */
+@media (min-width: 769px) and (max-width: 1023px) {
+    .panel-glass-hover:hover,
+    .panel-glass-hover:active {
+        transform: translateY(-6px) scale(1.025) rotateX(1deg);
+        -webkit-transform: translateY(-6px) scale(1.025) rotateX(1deg);
+    }
+}
+
+/* Touch devices: tap feedback for panels */
+@media (hover: none) and (pointer: coarse) {
+    .panel-glass-hover:hover {
+        transform: none;
+        -webkit-transform: none;
+        box-shadow: inherit;
+        z-index: auto;
+    }
+
+    .panel-glass-hover:active {
+        transform: translateY(-2px) scale(1.01);
+        -webkit-transform: translateY(-2px) scale(1.01);
+        transition-duration: 150ms;
+    }
+
+    /* Premium button touch states */
+    .btn-premium:hover:not(:disabled) {
+        transform: none;
+    }
+
+    .btn-premium:active:not(:disabled) {
+        transform: scale(0.97) translateY(-1px);
+        -webkit-transform: scale(0.97) translateY(-1px);
+        transition-duration: 120ms;
+    }
+}
+
 /* Medical Gradient Backgrounds */
 .bg-gradient-medical {
     background: linear-gradient(

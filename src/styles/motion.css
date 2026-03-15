@@ -293,3 +293,78 @@
         animation: none !important;
     }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   GPU ACCELERATION & RENDERING OPTIMIZATION
+   ══════════════════════════════════════════════════════════════ */
+
+/* Desktop: enable will-change hints for primary interactive elements */
+@media (hover: hover) and (pointer: fine) {
+    .panel-glass-hover:hover,
+    .security-pillar-card:hover,
+    .btn-premium:hover,
+    .prism-glass-button:hover,
+    .col-scroll__item:hover {
+        will-change: transform, box-shadow;
+    }
+
+    /* Release will-change after animation ends */
+    .panel-glass-hover,
+    .security-pillar-card,
+    .btn-premium,
+    .prism-glass-button,
+    .col-scroll__item {
+        will-change: auto;
+    }
+}
+
+/* Force GPU compositing for animations on all devices */
+.animate-gradient,
+.animate-shimmer,
+.animate-loader-spin,
+.animate-loader-shimmer,
+.gallery-champagne-accent {
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+}
+
+/* Mobile: reduce animation complexity for smooth 60fps */
+@media (max-width: 768px) {
+    @keyframes motion-route-forward-out {
+        from {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        to {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+    }
+
+    @keyframes motion-route-forward-in {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Reduce motion duration on mobile for responsiveness */
+    :root {
+        --motion-duration-fast: 200ms;
+        --motion-duration-medium: 320ms;
+        --motion-duration-slow: 450ms;
+    }
+}
+
+/* Large desktop (1920px+): enhanced rendering fidelity */
+@media (min-width: 1920px) {
+    :root {
+        --motion-duration-fast: 300ms;
+        --motion-duration-medium: 450ms;
+        --motion-duration-slow: 600ms;
+    }
+}

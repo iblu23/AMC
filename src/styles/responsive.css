@@ -1,86 +1,143 @@
 /**
- * Responsive CSS Module
- * Contains: Media queries, mobile optimizations, accessibility preferences
+ * Responsive CSS Module — AMC Premium Responsive Design System
+ * ═══════════════════════════════════════════════════════════════
+ * Contains: Fluid breakpoints, mobile/tablet/iPad/desktop optimizations,
+ * touch interactions, GPU acceleration, accessibility preferences,
+ * cross-browser fixes, and premium visual effect preservation.
+ *
+ * Breakpoint scale (matches Tailwind & BREAKPOINTS constants):
+ *   xs: 0–479px   (small phones)
+ *   sm: 480–639px (phones)
+ *   md: 640–767px (large phones / small tablets)
+ *   lg: 768–1023px (tablets / iPad)
+ *   xl: 1024–1279px (iPad Pro / small laptops)
+ *   2xl: 1280–1535px (laptops)
+ *   3xl: 1536–1919px (desktops)
+ *   4k: 1920px+ (large / 4K / ultrawide)
  */
 
-/* Mobile performance optimizations */
-@media (max-width: 768px) {
-    html {
-        -webkit-text-size-adjust: 100%;
-        text-size-adjust: 100%;
-    }
+/* ══════════════════════════════════════════════════════════════
+   §1  FLUID TYPOGRAPHY — clamp()-based responsive scaling
+   ══════════════════════════════════════════════════════════════ */
 
-    /* Use GPU-accelerated properties */
-    .panel-glass-hover,
-    .security-pillar-card,
-    .btn-premium {
-        transform: translateZ(0);
-        -webkit-transform: translateZ(0);
-        backface-visibility: hidden;
-        -webkit-backface-visibility: hidden;
-    }
+:root {
+    /* Fluid type scale: min @ 320px → max @ 1920px */
+    --fluid-xs: clamp(0.7rem, 0.65rem + 0.25vw, 0.75rem);
+    --fluid-sm: clamp(0.8rem, 0.75rem + 0.25vw, 0.875rem);
+    --fluid-base: clamp(0.9375rem, 0.875rem + 0.3125vw, 1rem);
+    --fluid-lg: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
+    --fluid-xl: clamp(1.125rem, 1rem + 0.625vw, 1.25rem);
+    --fluid-2xl: clamp(1.25rem, 1.05rem + 1vw, 1.5rem);
+    --fluid-3xl: clamp(1.5rem, 1.2rem + 1.5vw, 1.875rem);
+    --fluid-4xl: clamp(1.75rem, 1.3rem + 2.25vw, 2.25rem);
+    --fluid-5xl: clamp(2rem, 1.4rem + 3vw, 3rem);
+    --fluid-6xl: clamp(2.25rem, 1.5rem + 3.75vw, 3.75rem);
+    --fluid-7xl: clamp(2.5rem, 1.5rem + 5vw, 4.5rem);
+    --fluid-8xl: clamp(3rem, 1.5rem + 7.5vw, 6rem);
+
+    /* Fluid spacing scale */
+    --fluid-space-xs: clamp(0.25rem, 0.2rem + 0.25vw, 0.5rem);
+    --fluid-space-sm: clamp(0.5rem, 0.4rem + 0.5vw, 0.75rem);
+    --fluid-space-md: clamp(0.75rem, 0.5rem + 1.25vw, 1.5rem);
+    --fluid-space-lg: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+    --fluid-space-xl: clamp(1.5rem, 0.5rem + 5vw, 4rem);
+    --fluid-space-2xl: clamp(2rem, 0.5rem + 7.5vw, 6rem);
+
+    /* Container gutter scale */
+    --container-gutter: clamp(0.75rem, 0.5rem + 2vw, 5rem);
+
+    /* Safe area insets for notched devices */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
 }
 
-/* Small mobile devices (320px and up) */
-@media (min-width: 320px) and (max-width: 480px) {
+/* ══════════════════════════════════════════════════════════════
+   §2  CONTAINER SYSTEM — Fluid responsive gutters
+   ══════════════════════════════════════════════════════════════ */
+
+/* Small mobile devices (320px–479px) */
+@media (min-width: 320px) and (max-width: 479px) {
     .max-w-\[1600px\] {
-        padding-left: 0.75rem;
-        padding-right: 0.75rem;
+        padding-left: max(0.75rem, var(--safe-left));
+        padding-right: max(0.75rem, var(--safe-right));
     }
 
     section {
-        padding-left: max(0.75rem, env(safe-area-inset-left));
-        padding-right: max(0.75rem, env(safe-area-inset-right));
+        padding-left: max(0.75rem, var(--safe-left));
+        padding-right: max(0.75rem, var(--safe-right));
     }
 }
 
-/* Mobile-specific container padding */
-@media (max-width: 640px) {
+/* Mobile (480px–639px) */
+@media (min-width: 480px) and (max-width: 639px) {
     .max-w-\[1600px\] {
-        padding-left: 1rem;
-        padding-right: 1rem;
+        padding-left: max(1rem, var(--safe-left));
+        padding-right: max(1rem, var(--safe-right));
     }
 
     section {
-        padding-left: max(1rem, env(safe-area-inset-left));
-        padding-right: max(1rem, env(safe-area-inset-right));
+        padding-left: max(1rem, var(--safe-left));
+        padding-right: max(1rem, var(--safe-right));
     }
 }
 
-/* Tablet optimizations */
-@media (min-width: 641px) and (max-width: 1024px) {
+/* Small mobile fallback (below 640px) */
+@media (max-width: 639px) {
+    .max-w-\[1600px\] {
+        padding-left: max(1rem, var(--safe-left));
+        padding-right: max(1rem, var(--safe-right));
+    }
+
+    section {
+        padding-left: max(1rem, var(--safe-left));
+        padding-right: max(1rem, var(--safe-right));
+    }
+}
+
+/* Tablet portrait (640px–767px) */
+@media (min-width: 640px) and (max-width: 767px) {
+    .max-w-\[1600px\] {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+}
+
+/* Tablet landscape / iPad (768px–1023px) */
+@media (min-width: 768px) and (max-width: 1023px) {
     .max-w-\[1600px\] {
         padding-left: 1.5rem;
         padding-right: 1.5rem;
     }
 }
 
-/* iPad Pro and large tablets */
-@media (min-width: 1024px) and (max-width: 1366px) {
+/* iPad Pro / Small laptops (1024px–1365px) */
+@media (min-width: 1024px) and (max-width: 1365px) {
     .max-w-\[1600px\] {
         padding-left: 2rem;
         padding-right: 2rem;
     }
 }
 
-/* Large desktop (1080p) */
-@media (min-width: 1367px) and (max-width: 1920px) {
+/* Desktop 1080p (1366px–1919px) */
+@media (min-width: 1366px) and (max-width: 1919px) {
     .max-w-\[1600px\] {
         padding-left: 2.5rem;
         padding-right: 2.5rem;
     }
 }
 
-/* 2K/1440p displays */
-@media (min-width: 1921px) and (max-width: 2560px) {
+/* Desktop 1440p / 2K (1920px–2559px) */
+@media (min-width: 1920px) and (max-width: 2559px) {
     .max-w-\[1600px\] {
         padding-left: 3rem;
         padding-right: 3rem;
     }
 }
 
-/* 4K displays and ultra-wide */
-@media (min-width: 2561px) {
+/* 4K / Ultra-wide (2560px+) */
+@media (min-width: 2560px) {
     .max-w-\[1600px\] {
         padding-left: 4rem;
         padding-right: 4rem;
@@ -88,23 +145,365 @@
     }
 
     html {
-        font-size: 120%;
+        font-size: clamp(100%, 0.9rem + 0.3vw, 120%);
     }
 }
 
-/* Touch device optimizations */
+/* ══════════════════════════════════════════════════════════════
+   §3  MOBILE PERFORMANCE & GPU ACCELERATION
+   ══════════════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+
+    /* GPU-accelerate animated/interactive elements */
+    .panel-glass-hover,
+    .security-pillar-card,
+    .btn-premium,
+    .glass,
+    .prism-glass-button,
+    .staff-portrait-card {
+        transform: translateZ(0);
+        -webkit-transform: translateZ(0);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+    }
+
+    /* Reduce blur intensity on mobile for performance */
+    .glass,
+    .bg-gradient-glass-beige,
+    .panel-glass-hover {
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+    }
+
+    /* Simplify complex shadows on mobile */
+    .shadow-3xl,
+    .shadow-4xl {
+        box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Reduce glass panel complexity on small screens */
+    .panel-glass-hover:hover,
+    .panel-glass-hover:active {
+        transform: translateY(-4px) scale(1.02);
+        -webkit-transform: translateY(-4px) scale(1.02);
+    }
+}
+
+/* Extra-small devices: further reduce visual complexity */
+@media (max-width: 480px) {
+    .glass,
+    .bg-gradient-glass-beige,
+    .panel-glass-hover {
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+    }
+
+    /* Reduce decorative glow radii */
+    .panel-glass-hover .blur-2xl,
+    .panel-glass-hover .blur-3xl {
+        filter: blur(16px);
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   §4  MOBILE LAYOUT — Typography, Spacing, Grid
+   ══════════════════════════════════════════════════════════════ */
+
+@media (max-width: 639px) {
+    /* Responsive heading scale */
+    h1 {
+        font-size: var(--fluid-5xl);
+        line-height: 1.1;
+    }
+    h2 {
+        font-size: var(--fluid-4xl);
+        line-height: 1.15;
+    }
+    h3 {
+        font-size: var(--fluid-3xl);
+        line-height: 1.2;
+    }
+    h4 {
+        font-size: var(--fluid-2xl);
+    }
+    h5 {
+        font-size: var(--fluid-xl);
+    }
+    h6 {
+        font-size: var(--fluid-lg);
+    }
+
+    /* Tighten vertical rhythm on mobile */
+    section {
+        padding-top: var(--fluid-space-lg);
+        padding-bottom: var(--fluid-space-lg);
+    }
+
+    /* Gallery grid: single column on mobile */
+    .gallery-grid {
+        grid-template-columns: 1fr;
+        grid-auto-rows: minmax(200px, auto);
+        gap: 0.75rem;
+    }
+
+    /* Column scroll gallery: stack on mobile */
+    .col-scroll {
+        grid-template-columns: 1fr;
+        height: auto;
+        max-height: none;
+        gap: 0.75rem;
+        padding: 0 0.5rem;
+    }
+
+    .col-scroll__img {
+        aspect-ratio: 16 / 9;
+    }
+
+    /* Hero section mobile adjustments */
+    [data-bp='hero'] {
+        padding-top: max(5rem, calc(4rem + var(--safe-top)));
+        padding-bottom: var(--fluid-space-lg);
+    }
+
+    /* Team carousel: hide on mobile (already handled in component) */
+    [data-bp='hero-team-carousel'] {
+        display: none;
+    }
+
+    /* Glass panel border radius reduction on small screens */
+    .rounded-\[2\.5rem\] {
+        border-radius: 1.5rem;
+    }
+
+    .rounded-\[3rem\] {
+        border-radius: 1.75rem;
+    }
+
+    /* Featured gallery mobile polish */
+    [data-bp='featured-gallery'] {
+        border-radius: 1.75rem;
+    }
+
+    /* Staff card sizing on mobile */
+    .premium-staff-card {
+        width: 100% !important;
+        max-width: 18rem;
+        height: auto !important;
+        min-height: 22rem;
+        aspect-ratio: 2 / 3;
+    }
+
+    /* Prism glass button mobile sizing */
+    .prism-glass-button {
+        padding: 14px 28px;
+        min-width: 160px;
+        font-size: 0.9rem;
+    }
+
+    /* News content mobile spacing */
+    .news-content-wrapper .highlight-section,
+    .news-content-wrapper .expert-quote {
+        padding: 1rem 1.25rem;
+        margin: 1.5rem 0;
+    }
+
+    .news-content-wrapper .info-box {
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem 1.25rem;
+    }
+
+    /* Comparison table: horizontal scroll indication */
+    .news-content-wrapper .comparison-table-wrapper {
+        position: relative;
+    }
+
+    .news-content-wrapper .comparison-table-wrapper::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 2rem;
+        background: linear-gradient(to left, rgba(255, 255, 255, 0.9), transparent);
+        pointer-events: none;
+        border-radius: 0 0.75rem 0.75rem 0;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   §5  TABLET / iPAD OPTIMIZATIONS (768px–1023px)
+   ══════════════════════════════════════════════════════════════ */
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    /* Gallery grid: 2 columns on tablet */
+    .gallery-grid {
+        grid-template-columns: repeat(3, 1fr);
+        grid-auto-rows: minmax(180px, 1fr);
+        gap: 0.75rem;
+    }
+
+    /* Column scroll: 2 columns on tablet */
+    .col-scroll {
+        grid-template-columns: repeat(2, 1fr);
+        height: 60vh;
+        min-height: 360px;
+    }
+
+    /* Staff card grid: 2 columns */
+    .premium-staff-card {
+        width: 16rem !important;
+        height: 24rem !important;
+    }
+
+    /* iPad-specific glass panel sizing */
+    .rounded-\[2\.5rem\] {
+        border-radius: 2rem;
+    }
+
+    /* Featured gallery tablet sizing */
+    [data-bp='featured-gallery'] {
+        border-radius: 2.25rem;
+    }
+
+    /* Tablet section spacing */
+    section {
+        padding-top: var(--fluid-space-lg);
+        padding-bottom: var(--fluid-space-lg);
+    }
+
+    /* Optimize blur for tablet GPU */
+    .glass,
+    .bg-gradient-glass-beige {
+        -webkit-backdrop-filter: blur(20px);
+        backdrop-filter: blur(20px);
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   §5b  iPAD PRO & LARGE TABLETS (1024px–1365px)
+   ══════════════════════════════════════════════════════════════ */
+
+@media (min-width: 1024px) and (max-width: 1365px) {
+    /* iPad Pro gets full visual effects with slightly reduced scale */
+    .gallery-grid {
+        grid-template-columns: repeat(4, 1fr);
+        grid-auto-rows: minmax(200px, 1fr);
+    }
+
+    .col-scroll {
+        grid-template-columns: repeat(3, 1fr);
+        height: 70vh;
+    }
+
+    .premium-staff-card {
+        width: 18rem !important;
+        height: 27rem !important;
+    }
+
+    /* iPad Pro gets full blur quality */
+    .glass,
+    .bg-gradient-glass-beige,
+    .panel-glass-hover {
+        -webkit-backdrop-filter: blur(24px);
+        backdrop-filter: blur(24px);
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   §6  DESKTOP PERFORMANCE & RENDERING OPTIMIZATIONS
+   ══════════════════════════════════════════════════════════════ */
+
+@media (min-width: 1024px) {
+    /* Hardware-accelerated transforms for desktop interactivity */
+    .panel-glass-hover,
+    .security-pillar-card,
+    .btn-premium,
+    .prism-glass-button,
+    .staff-portrait-card,
+    .gallery-item,
+    .col-scroll__item {
+        will-change: transform;
+        transform: translateZ(0);
+        -webkit-transform: translateZ(0);
+    }
+
+    /* Full blur quality on desktop */
+    .glass,
+    .bg-gradient-glass-beige,
+    .panel-glass-hover {
+        -webkit-backdrop-filter: blur(24px) saturate(1.2);
+        backdrop-filter: blur(24px) saturate(1.2);
+    }
+
+    /* Full shadow depth on desktop */
+    .panel-glass-hover:hover,
+    .panel-glass-hover:active {
+        transform: translateY(-8px) scale(1.03) rotateX(2deg);
+        -webkit-transform: translateY(-8px) scale(1.03) rotateX(2deg);
+    }
+
+    /* Enable 3D perspective on desktop */
+    .perspective-1000 {
+        perspective: 1000px;
+        -webkit-perspective: 1000px;
+    }
+
+    .preserve-3d {
+        transform-style: preserve-3d;
+        -webkit-transform-style: preserve-3d;
+    }
+}
+
+/* Large desktop: enhanced visual fidelity */
+@media (min-width: 1920px) {
+    .glass,
+    .bg-gradient-glass-beige {
+        -webkit-backdrop-filter: blur(28px) saturate(1.3);
+        backdrop-filter: blur(28px) saturate(1.3);
+    }
+
+    /* Wider glow radii on large screens */
+    .panel-glass-hover .blur-2xl {
+        filter: blur(40px);
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   §7  TOUCH DEVICE OPTIMIZATIONS
+   ══════════════════════════════════════════════════════════════ */
+
 @media (hover: none) and (pointer: coarse) {
+    /* Ensure minimum touch targets (WCAG 2.5.5 — 44×44px) */
+    a,
+    button,
+    [role='button'],
+    input[type='submit'],
+    input[type='button'],
+    .btn-premium,
+    .prism-glass-button {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    /* Replace hover with active/tap states */
     .btn-premium:hover:not(:disabled) {
         transform: none;
         box-shadow: initial;
     }
 
     .btn-premium:active:not(:disabled) {
-        transform: scale(0.98);
-        -webkit-transform: scale(0.98);
+        transform: scale(0.97);
+        -webkit-transform: scale(0.97);
+        transition-duration: 120ms;
     }
 
-    /* Disable hover effects on touch devices */
+    /* Disable hover-dependent transforms on touch */
     .group:hover .group-hover\:scale-105,
     .group:hover .group-hover\:scale-\[1\.02\],
     .group:hover .group-hover\:opacity-100 {
@@ -112,6 +511,7 @@
         opacity: initial;
     }
 
+    /* Security pillar card: tap instead of hover */
     .security-pillar-card:hover {
         transform: perspective(1000px) translateY(0) scale(1) !important;
         -webkit-transform: perspective(1000px) translateY(0) scale(1) !important;
@@ -128,7 +528,158 @@
     .security-pillar-card::after {
         display: none;
     }
+
+    /* Panel glass: tap feedback instead of hover */
+    .panel-glass-hover:hover {
+        transform: none;
+        box-shadow: inherit;
+    }
+
+    .panel-glass-hover:active {
+        transform: translateY(-2px) scale(1.01);
+        -webkit-transform: translateY(-2px) scale(1.01);
+        transition-duration: 150ms;
+    }
+
+    /* Reduced backdrop blur for touch device performance */
+    .glass,
+    .bg-gradient-glass-beige,
+    .panel-glass-hover,
+    .security-pillar-card,
+    .surface-glass,
+    .surface-gloss {
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+    }
+
+    /* Faster transitions for tactile response */
+    .panel-glass-hover,
+    .security-pillar-card,
+    .btn-premium {
+        transition-duration: 220ms;
+    }
+
+    /* Smooth momentum scrolling for carousels */
+    .mobile-snap-carousel,
+    .desktop-nav-scroll {
+        -webkit-overflow-scrolling: touch;
+        scroll-behavior: smooth;
+    }
+
+    /* Gallery items: tap-to-zoom feedback */
+    .gallery-item:active,
+    .col-scroll__item:active {
+        transform: scale(0.98);
+        transition-duration: 100ms;
+    }
+
+    .col-scroll__item:hover .col-scroll__img {
+        transform: none;
+    }
+
+    .col-scroll__item:active .col-scroll__img {
+        transform: scale(1.02);
+    }
+
+    /* Prism glass button touch feedback */
+    .prism-glass-button:active {
+        transform: scale(0.97);
+        -webkit-transform: scale(0.97);
+    }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   §8  ORIENTATION HANDLING
+   ══════════════════════════════════════════════════════════════ */
+
+/* Landscape phone: reduce vertical padding, prioritize content */
+@media (max-height: 500px) and (orientation: landscape) {
+    [data-bp='hero'] {
+        padding-top: max(2rem, calc(1.5rem + var(--safe-top)));
+        padding-bottom: 1rem;
+        min-height: auto;
+    }
+
+    section {
+        padding-top: 1rem;
+        padding-bottom: 1rem;
+    }
+
+    /* Reduce glass panel internal padding in landscape */
+    .relative.z-10.flex.flex-col {
+        padding-top: 1.5rem;
+        padding-bottom: 1.5rem;
+    }
+}
+
+/* Landscape tablet: optimize for wider viewport */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: landscape) {
+    .col-scroll {
+        height: 50vh;
+        min-height: 300px;
+    }
+
+    .gallery-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
+
+/* iPad portrait mode specific */
+@media (min-width: 768px) and (max-width: 834px) and (orientation: portrait) {
+    .max-w-\[1600px\] {
+        padding-left: 1.75rem;
+        padding-right: 1.75rem;
+    }
+}
+
+/* iPad Pro 12.9" portrait */
+@media (min-width: 1024px) and (max-width: 1024px) and (orientation: portrait) {
+    .max-w-\[1600px\] {
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   §9  RESPONSIVE IMAGES & MEDIA
+   ══════════════════════════════════════════════════════════════ */
+
+/* Fluid images with layout shift prevention */
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* Preserve aspect ratios declared via attributes */
+img[width][height] {
+    height: auto;
+    aspect-ratio: attr(width) / attr(height);
+}
+
+/* Responsive video/embed containers */
+.responsive-media {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%; /* 16:9 */
+    height: 0;
+    overflow: hidden;
+}
+
+.responsive-media > iframe,
+.responsive-media > video,
+.responsive-media > embed {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   §10  ACCESSIBILITY PREFERENCES
+   ══════════════════════════════════════════════════════════════ */
 
 /* Reduced motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
@@ -157,8 +708,13 @@
     }
 
     .btn-premium::before,
-    .prism-glass-shimmer {
+    .prism-glass-shimmer,
+    .gallery-champagne-accent {
         animation: none;
+    }
+
+    .col-scroll__list {
+        will-change: auto;
     }
 }
 
@@ -182,6 +738,13 @@
         color: hsl(var(--primary));
         background: none;
     }
+
+    /* Ensure sufficient contrast on glass surfaces */
+    .glass p,
+    .panel-glass-hover p,
+    .security-pillar-card p {
+        color: CanvasText;
+    }
 }
 
 /* Reduced transparency support */
@@ -199,24 +762,43 @@
     .dark .panel-glass-hover {
         background: rgba(30, 20, 40, 0.95);
     }
+
+    .surface-glass,
+    .surface-gloss {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(255, 255, 255, 0.9);
+    }
 }
 
 /* Forced colors mode (Windows High Contrast) */
 @media (forced-colors: active) {
     .glass,
     .panel-glass-hover,
-    .btn-premium {
+    .btn-premium,
+    .prism-glass-button,
+    .security-pillar-card {
         forced-color-adjust: none;
         border: 1px solid CanvasText;
     }
 
-    .btn-premium {
+    .btn-premium,
+    .prism-glass-button {
         background: Highlight;
         color: HighlightText;
     }
+
+    .text-gradient,
+    .text-gradient-primary {
+        -webkit-text-fill-color: currentColor;
+        background: none;
+    }
 }
 
-/* Print styles */
+/* ══════════════════════════════════════════════════════════════
+   §11  PRINT STYLES
+   ══════════════════════════════════════════════════════════════ */
+
 @media print {
     .glass,
     .bg-gradient-glass-beige,
@@ -237,7 +819,19 @@
         animation: none !important;
         transition: none !important;
     }
+
+    /* Hide non-essential elements in print */
+    .col-scroll,
+    [data-bp='hero-team-carousel'],
+    .prism-glass-button,
+    .mobile-snap-carousel {
+        display: none !important;
+    }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   §12  CROSS-BROWSER FIXES
+   ══════════════════════════════════════════════════════════════ */
 
 /* Firefox-specific fixes */
 @-moz-document url-prefix() {
@@ -272,6 +866,21 @@
         outline: 2px solid hsl(var(--primary));
         outline-offset: 2px;
     }
+
+    /* Firefox: ensure backdrop-filter fallback */
+    @supports not (backdrop-filter: blur(1px)) {
+        .glass,
+        .bg-gradient-glass-beige,
+        .panel-glass-hover {
+            background: rgba(255, 255, 255, 0.92);
+        }
+
+        .dark .glass,
+        .dark .bg-gradient-glass-beige,
+        .dark .panel-glass-hover {
+            background: rgba(30, 20, 40, 0.92);
+        }
+    }
 }
 
 /* Safari/WebKit specific fixes */
@@ -300,23 +909,12 @@
         position: -webkit-sticky;
         position: sticky;
     }
-}
 
-@media (hover: none) and (pointer: coarse) {
-    .glass,
-    .bg-gradient-glass-beige,
-    .panel-glass-hover,
-    .security-pillar-card,
-    .surface-glass,
-    .surface-gloss {
-        -webkit-backdrop-filter: blur(14px);
-        backdrop-filter: blur(14px);
-    }
-
-    .panel-glass-hover,
-    .security-pillar-card,
-    .btn-premium {
-        transition-duration: 220ms;
+    /* Safari font rendering fix for glass containers */
+    .glass *,
+    .panel-glass-hover *,
+    .bg-gradient-glass-beige * {
+        -webkit-font-smoothing: subpixel-antialiased;
     }
 }
 
@@ -331,14 +929,21 @@
     .overflow-y-scroll {
         -webkit-overflow-scrolling: touch;
     }
+
+    /* iOS rubber-band scroll containment */
+    .overflow-hidden {
+        overscroll-behavior: contain;
+    }
 }
 
-/* Chromium-based browsers */
+/* Chromium-based browsers — GPU compositing */
 @supports (-webkit-appearance: none) and (not (-moz-appearance: none)) {
     .gpu-accelerate,
     .panel-glass-hover,
     .btn-premium,
-    .security-pillar-card {
+    .security-pillar-card,
+    .prism-glass-button,
+    .staff-portrait-card {
         -webkit-transform: translateZ(0);
         transform: translateZ(0);
         -webkit-backface-visibility: hidden;
@@ -346,7 +951,11 @@
     }
 }
 
-/* Webkit scrollbar styling */
+/* ══════════════════════════════════════════════════════════════
+   §13  SCROLLBAR STYLING
+   ══════════════════════════════════════════════════════════════ */
+
+/* Webkit scrollbar styling (desktop) */
 @supports selector(::-webkit-scrollbar) {
     ::-webkit-scrollbar {
         width: 8px;
@@ -367,9 +976,129 @@
         background: rgba(var(--primary-rgb), 0.5);
     }
 
+    /* Hide scrollbars on touch devices & mobile carousels */
     @media (hover: none) and (pointer: coarse) {
         ::-webkit-scrollbar {
             display: none;
         }
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   §14  RESPONSIVE UTILITY CLASSES
+   ══════════════════════════════════════════════════════════════ */
+
+/* Hide on specific breakpoints (useful for progressive disclosure) */
+@media (max-width: 639px) {
+    .hide-mobile {
+        display: none !important;
+    }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+    .hide-tablet {
+        display: none !important;
+    }
+}
+
+@media (min-width: 1024px) {
+    .hide-desktop {
+        display: none !important;
+    }
+}
+
+/* Show only on specific breakpoints */
+@media (min-width: 640px) {
+    .show-mobile-only {
+        display: none !important;
+    }
+}
+
+@media (max-width: 639px), (min-width: 1024px) {
+    .show-tablet-only {
+        display: none !important;
+    }
+}
+
+@media (max-width: 1023px) {
+    .show-desktop-only {
+        display: none !important;
+    }
+}
+
+/* Fluid container with safe-area awareness */
+.container-fluid-safe {
+    width: 100%;
+    max-width: 1600px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: max(var(--container-gutter), var(--safe-left));
+    padding-right: max(var(--container-gutter), var(--safe-right));
+}
+
+/* Touch-friendly tap target utility */
+.tap-target {
+    position: relative;
+    min-height: 44px;
+    min-width: 44px;
+}
+
+.tap-target::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+}
+
+/* Responsive text truncation */
+.text-truncate-mobile {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+    .text-truncate-mobile {
+        overflow: visible;
+        text-overflow: initial;
+        white-space: normal;
+    }
+}
+
+/* Responsive grid auto-fit with minimum card width */
+.responsive-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: var(--fluid-space-md);
+}
+
+/* Responsive flex wrap with gap */
+.responsive-flex {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fluid-space-md);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   §15  NOTCH & SAFE AREA HANDLING (iPhone X+, etc.)
+   ══════════════════════════════════════════════════════════════ */
+
+@supports (padding: max(0px)) {
+    /* Bottom navigation / fixed elements respect safe areas */
+    .fixed-bottom-safe {
+        padding-bottom: max(1rem, var(--safe-bottom));
+    }
+
+    .sticky-top-safe {
+        padding-top: max(0px, var(--safe-top));
+    }
+
+    /* Full-bleed sections with safe areas */
+    .full-bleed-safe {
+        padding-left: max(1rem, var(--safe-left));
+        padding-right: max(1rem, var(--safe-right));
     }
 }

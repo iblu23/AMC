@@ -1030,3 +1030,137 @@
         padding: 1.25rem;
     }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   RESPONSIVE MOBILE — Feature Component Overrides
+   Premium visual effects preserved with performance optimization
+   ══════════════════════════════════════════════════════════════ */
+
+/* Mobile: gallery grid responsive */
+@media (max-width: 639px) {
+    .photo-fx-gallery-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+        grid-auto-rows: 260px;
+    }
+
+    .photo-fx-gallery-grid > :nth-child(5n + 1),
+    .photo-fx-gallery-grid > :nth-child(5n + 2),
+    .photo-fx-gallery-grid > :nth-child(5n + 4) {
+        grid-column: span 1;
+        grid-row: span 1;
+    }
+
+    /* Reduce gallery ambient effects on mobile for perf */
+    .gallery-ambient-edge::before {
+        opacity: 0;
+    }
+
+    /* Simplify diffusion shadow on mobile */
+    .gallery-diffusion-shadow {
+        box-shadow:
+            0 4px 12px rgba(0, 0, 0, 0.05),
+            0 8px 24px rgba(0, 0, 0, 0.04);
+    }
+
+    .gallery-diffusion-shadow:hover {
+        box-shadow:
+            0 4px 12px rgba(0, 0, 0, 0.05),
+            0 8px 24px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Prism glass button: full width on mobile */
+    .prism-glass-button {
+        min-width: unset;
+        width: 100%;
+        max-width: 320px;
+        padding: 14px 32px;
+        font-size: 0.9rem;
+    }
+
+    /* Liquid clinical icon sizing */
+    .liquid-clinical-wrapper {
+        transform: scale(0.85);
+    }
+
+    .liquid-clinical-aura {
+        inset: -20%;
+        filter: blur(12px);
+    }
+
+    /* Staff portrait card mobile sizing */
+    .staff-portrait-card {
+        perspective: none;
+        -webkit-perspective: none;
+    }
+
+    /* Lightbox mobile fullscreen */
+    .lightbox-overlay {
+        border-radius: 0;
+    }
+
+    /* News embeds: ensure fluid width */
+    .news-content-wrapper .news-embed {
+        margin: 1.5rem -0.5rem;
+        border-radius: 0.5rem;
+    }
+}
+
+/* Tablet: gallery grid 2-col */
+@media (min-width: 640px) and (max-width: 767px) {
+    .photo-fx-gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        grid-auto-rows: 280px;
+    }
+}
+
+/* Touch devices: gallery + card interactions */
+@media (hover: none) and (pointer: coarse) {
+    /* Gallery ambient effects always visible (no hover) */
+    .gallery-ambient-edge::before {
+        opacity: 0.4;
+    }
+
+    /* Caption always visible */
+    .col-scroll__caption {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .col-scroll__overlay {
+        opacity: 0.85;
+    }
+
+    /* Disable hover image zoom on touch */
+    .col-scroll__item:hover .col-scroll__img {
+        transform: none;
+    }
+
+    /* Disable champagne shimmer on touch to save GPU */
+    .gallery-champagne-accent {
+        animation: none;
+        background-position: center;
+    }
+
+    /* News poll option touch feedback */
+    .news-content-wrapper .news-poll-option:active {
+        transform: scale(0.98);
+        border-color: rgba(var(--primary-rgb, 139, 92, 246), 0.5);
+        background: rgba(var(--primary-rgb, 139, 92, 246), 0.08);
+    }
+
+    /* CTA button touch state */
+    .news-content-wrapper .news-cta-button:active {
+        transform: scale(0.97);
+    }
+}
+
+/* iPad Pro: full gallery effects with optimized grid */
+@media (min-width: 1024px) and (max-width: 1365px) {
+    .photo-fx-gallery-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        grid-auto-rows: 360px;
+    }
+}

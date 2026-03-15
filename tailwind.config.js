@@ -205,8 +205,19 @@ export default {
             screens: {
                 xs: '475px',
                 mobile: { raw: '(max-width: 768px)' },
+                tablet: { raw: '(min-width: 640px) and (max-width: 1023px)' },
+                'ipad-portrait': {
+                    raw: '(min-width: 768px) and (max-width: 1024px) and (orientation: portrait)',
+                },
+                'ipad-landscape': {
+                    raw: '(min-width: 1024px) and (max-width: 1366px) and (orientation: landscape)',
+                },
+                touch: { raw: '(hover: none) and (pointer: coarse)' },
+                'fine-pointer': { raw: '(hover: hover) and (pointer: fine)' },
+                'reduced-motion': { raw: '(prefers-reduced-motion: reduce)' },
                 '3xl': '1680px',
                 '4xl': '2048px',
+                '5xl': '2560px',
             },
             zIndex: {
                 60: '60',
@@ -320,6 +331,45 @@ export default {
                     '-webkit-appearance': 'none',
                     '-moz-appearance': 'none',
                     appearance: 'none',
+                },
+                // Touch-friendly minimum tap target (WCAG 2.5.5)
+                '.touch-target': {
+                    minHeight: '44px',
+                    minWidth: '44px',
+                },
+                '.touch-target-lg': {
+                    minHeight: '48px',
+                    minWidth: '48px',
+                },
+                // Fluid container with safe-area awareness
+                '.container-safe': {
+                    width: '100%',
+                    maxWidth: '1600px',
+                    marginLeft: 'auto',
+                    marginRight: 'auto',
+                    paddingLeft:
+                        'max(var(--container-gutter, 1rem), env(safe-area-inset-left, 0px))',
+                    paddingRight:
+                        'max(var(--container-gutter, 1rem), env(safe-area-inset-right, 0px))',
+                },
+                // Prevent overscroll bounce
+                '.overscroll-contain': {
+                    overscrollBehavior: 'contain',
+                },
+                // Snap carousel utility
+                '.snap-x-mandatory': {
+                    display: 'flex',
+                    overflowX: 'auto',
+                    scrollSnapType: 'x mandatory',
+                    '-webkit-overflow-scrolling': 'touch',
+                    scrollbarWidth: 'none',
+                },
+                '.snap-x-mandatory::-webkit-scrollbar': {
+                    display: 'none',
+                },
+                '.snap-center-child > *': {
+                    scrollSnapAlign: 'center',
+                    flexShrink: '0',
                 },
             };
             addUtilities(crossBrowserUtilities);
