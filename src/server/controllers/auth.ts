@@ -43,15 +43,13 @@ import {
     verifyTwoFactorInputSchema,
 } from '@/server/validators/auth';
 import { clearFailedAttemptsByIp, getClientIp } from '@/server/utils/rateLimit';
+import { parseAuthPositiveIntEnv } from '@/server/security/authEnv';
 
 const ACCESS_COOKIE_NAME = 'admin_access_token';
 const LEGACY_COOKIE_NAME = 'admin_token';
 const REFRESH_COOKIE_NAME = 'admin_refresh_token';
-const ACCESS_COOKIE_MAX_AGE = Number.parseInt(process.env.AUTH_ACCESS_TOKEN_TTL ?? '900', 10);
-const REFRESH_COOKIE_MAX_AGE = Number.parseInt(
-    process.env.AUTH_REFRESH_TOKEN_TTL ?? `${60 * 60 * 24 * 7}`,
-    10
-);
+const ACCESS_COOKIE_MAX_AGE = parseAuthPositiveIntEnv('AUTH_ACCESS_TOKEN_TTL', 900);
+const REFRESH_COOKIE_MAX_AGE = parseAuthPositiveIntEnv('AUTH_REFRESH_TOKEN_TTL', 60 * 60 * 24 * 7);
 
 function getBearerToken(request: Request): string | null {
     const auth = request.headers.get('authorization');

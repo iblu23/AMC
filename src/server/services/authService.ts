@@ -63,6 +63,7 @@ import {
 import { decryptSensitiveValue, encryptSensitiveValue } from '@/server/security/encryption';
 import { validateAdminEmailAddress } from '@/server/security/emailValidation';
 import { hashAdminPassword, verifyAdminPassword } from '@/server/security/passwordHasher';
+import { parseAuthPositiveIntEnv } from '@/server/security/authEnv';
 import {
     buildOtpAuthUrl,
     deriveDeviceFingerprint,
@@ -123,19 +124,16 @@ export class AuthDomainError extends Error {
     }
 }
 
-const ACCESS_TOKEN_TTL_SECONDS = Number.parseInt(process.env.AUTH_ACCESS_TOKEN_TTL ?? '900', 10);
-const REFRESH_TOKEN_TTL_SECONDS = Number.parseInt(
-    process.env.AUTH_REFRESH_TOKEN_TTL ?? `${60 * 60 * 24 * 7}`,
-    10
+const ACCESS_TOKEN_TTL_SECONDS = parseAuthPositiveIntEnv('AUTH_ACCESS_TOKEN_TTL', 900);
+const REFRESH_TOKEN_TTL_SECONDS = parseAuthPositiveIntEnv(
+    'AUTH_REFRESH_TOKEN_TTL',
+    60 * 60 * 24 * 7
 );
-const WEBAUTHN_CHALLENGE_TTL_SECONDS = Number.parseInt(
-    process.env.AUTH_WEBAUTHN_CHALLENGE_TTL ?? '300',
-    10
-);
-const STEP_UP_TOKEN_TTL_SECONDS = Number.parseInt(process.env.AUTH_MFA_STEP_UP_TTL ?? '300', 10);
-const EMAIL_VERIFICATION_TTL_SECONDS = Number.parseInt(
-    process.env.AUTH_EMAIL_VERIFICATION_TTL ?? `${60 * 60 * 24}`,
-    10
+const WEBAUTHN_CHALLENGE_TTL_SECONDS = parseAuthPositiveIntEnv('AUTH_WEBAUTHN_CHALLENGE_TTL', 300);
+const STEP_UP_TOKEN_TTL_SECONDS = parseAuthPositiveIntEnv('AUTH_MFA_STEP_UP_TTL', 300);
+const EMAIL_VERIFICATION_TTL_SECONDS = parseAuthPositiveIntEnv(
+    'AUTH_EMAIL_VERIFICATION_TTL',
+    60 * 60 * 24
 );
 const SUPERADMIN_EMAIL = 'admin@artmedicalcenter.com';
 const SUPERADMIN_NAME = 'AMC Superadmin';
