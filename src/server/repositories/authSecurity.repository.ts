@@ -749,3 +749,118 @@ export async function insertAuthAuditEvent(input: {
         ]
     );
 }
+
+// ── Audit log listing (superadmin-only) ────────────────────────────────────
+
+export type AuditLogRow = {
+    id: number;
+    admin_user_id: number | null;
+    event_type: string;
+    status: 'success' | 'failure' | 'warning';
+    request_id: string | null;
+    ip_address: string | null;
+    user_agent: string | null;
+    detail_json: unknown;
+    created_at: string;
+    actor_email: string | null;
+};
+
+export type AuditLogItem = {
+    id: number;
+    adminUserId: number | null;
+    actorEmail: string | null;
+    eventType: string;
+    status: 'success' | 'failure' | 'warning';
+    requestId: string | null;
+    ipAddress: string | null;
+    userAgent: string | null;
+    detail: Record<string, unknown>;
+    occurredAt: string;
+};
+
+export async function listAuthAuditLogs(options: {
+    page: number;
+    limit: number;
+    eventType?: string;
+    userId?: number;
+    status?: 'success' | 'failure' | 'warning';
+}): Promise<{ items: AuditLogItem[]; total: number }> {
+    const conditions: string[] = [];
+    const params: (string | number)[] = [];
+    let paramIdx = 1;
+
+    if (options.eventType) {
+        conditions.push(`aal.event_type = $${paramIdx++}`);
+        params.push(options.eventType);
+    }
+
+    if (options.userId) {
+        conditions.push(`aal.admin_user_id = $${paramIdx++}`);
+        params.push(options.userId);
+    }
+
+    if (options.status) {
+        conditions.push(`aal.status = $${paramIdx++}`);
+        params.push(options.status);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+    try {
+        const countResult = await query<{ count: string }>(
+            `SELECT COUNT(*) AS count FROM auth_audit_log aal ${whereClause}`,
+            params
+        );
+        const total = Number.parseInt(countResult.rows[0]?.count ?? '0', 10);
+
+        const offset = (options.page - 1) * options.limit;
+        const dataParams = [...params, options.limit, offset];
+
+        const { rows } = await query<AuditLogRow>(
+            `SELECT
+                aal.id,
+                aal.admin_user_id,
+                aal.event_type,
+                aal.status,
+                aal.request_id,
+                aal.ip_address,
+                aal.user_agent,
+                aal.detail_json,
+                aal.created_at,
+                au.email AS actor_email
+             FROM auth_audit_log aal
+             LEFT JOIN admin_users au ON au.id = aal.admin_user_id
+             ${whereClause}
+             ORDER BY aal.created_at DESC
+             LIMIT $${paramIdx++} OFFSET $${paramIdx++}`,
+            dataParams
+        );
+
+        const items: AuditLogItem[] = rows.map((row) => ({
+            id: row.id,
+            adminUserId: row.admin_user_id,
+            actorEmail: row.actor_email,
+            eventType: row.event_type,
+            status: row.status,
+            requestId: row.request_id,
+            ipAddress: row.ip_address,
+            userAgent: row.user_agent,
+            detail: parseDetailObject(row.detail_json),
+            occurredAt: row.created_at,
+        }));
+
+        return { items, total };
+    } catch (error) {
+        if (isMissingAuthSessionsSchemaError(error)) {
+            return { items: [], total: 0 };
+        }
+        throw error;
+    }
+}
+
+export async function countSuperadminUsers(): Promise<number> {
+    const { rows } = await query<{ count: string }>(
+        "SELECT COUNT(*) AS count FROM admin_users WHERE role = 'superadmin'"
+    );
+    return Number.parseInt(rows[0]?.count ?? '0', 10);
+}

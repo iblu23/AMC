@@ -21,7 +21,7 @@ export const registerInputSchema = z.object({
         .refine((value) => isRfc5322Email(value), 'Invalid email format'),
     password: z.string().min(1),
     name: z.string().trim().min(1),
-    role: z.enum(['admin', 'staff']).optional(),
+    role: z.enum(['superadmin', 'admin', 'staff']).optional(),
 });
 
 export const verifyEmailInputSchema = z.object({
@@ -102,3 +102,34 @@ export type FinishWebauthnAuthenticationInput = z.infer<
     typeof finishWebauthnAuthenticationInputSchema
 >;
 export type RevokeWebauthnCredentialInput = z.infer<typeof revokeWebauthnCredentialInputSchema>;
+
+// ── Superadmin management schemas ──────────────────────────────────────────
+
+export const updateAdminEmailInputSchema = z.object({
+    email: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .refine((value) => isRfc5322Email(value), 'Invalid email format'),
+});
+
+export const resetAdminPasswordInputSchema = z.object({
+    newPassword: z.string().min(1),
+});
+
+export const updateAdminRoleInputSchema = z.object({
+    role: z.enum(['superadmin', 'admin', 'staff']),
+});
+
+export const auditLogQuerySchema = z.object({
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(100).default(50),
+    eventType: z.string().trim().optional(),
+    userId: z.coerce.number().int().positive().optional(),
+    status: z.enum(['success', 'failure', 'warning']).optional(),
+});
+
+export type UpdateAdminEmailInput = z.infer<typeof updateAdminEmailInputSchema>;
+export type ResetAdminPasswordInput = z.infer<typeof resetAdminPasswordInputSchema>;
+export type UpdateAdminRoleInput = z.infer<typeof updateAdminRoleInputSchema>;
+export type AuditLogQuery = z.infer<typeof auditLogQuerySchema>;

@@ -438,6 +438,70 @@ export async function updateAdminUserPassword(userId: number, passwordHash: stri
     }
 }
 
+export async function updateAdminUserEmail(userId: number, newEmail: string): Promise<void> {
+    try {
+        await query(
+            `UPDATE admin_users
+             SET email = $1,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $2`,
+            [newEmail, userId]
+        );
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        try {
+            await query(
+                `UPDATE admin_users
+                 SET email = $1,
+                     "updatedAt" = CURRENT_TIMESTAMP
+                 WHERE id = $2`,
+                [newEmail, userId]
+            );
+        } catch (legacyError) {
+            if (!isUndefinedColumnError(legacyError)) {
+                throw legacyError;
+            }
+
+            await query('UPDATE admin_users SET email = $1 WHERE id = $2', [newEmail, userId]);
+        }
+    }
+}
+
+export async function updateAdminUserRole(userId: number, newRole: string): Promise<void> {
+    try {
+        await query(
+            `UPDATE admin_users
+             SET role = $1,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $2`,
+            [newRole, userId]
+        );
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        try {
+            await query(
+                `UPDATE admin_users
+                 SET role = $1,
+                     "updatedAt" = CURRENT_TIMESTAMP
+                 WHERE id = $2`,
+                [newRole, userId]
+            );
+        } catch (legacyError) {
+            if (!isUndefinedColumnError(legacyError)) {
+                throw legacyError;
+            }
+
+            await query('UPDATE admin_users SET role = $1 WHERE id = $2', [newRole, userId]);
+        }
+    }
+}
+
 export async function listAdminUsers(): Promise<AdminUserListItem[]> {
     try {
         const { rows } = await query<AdminUserListItem>(

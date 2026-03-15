@@ -29,7 +29,9 @@ import {
     insertAdminUser,
     listAdminUsers,
     markAdminEmailVerified,
+    updateAdminUserEmail,
     updateAdminUserPassword,
+    updateAdminUserRole,
 } from '@/server/repositories/user.repository';
 import {
     clearFailedLoginAttemptsForUser,
@@ -49,6 +51,8 @@ import {
     upsertAdminTwoFactorSecrets,
     updateBackupCodesForUser,
     registerFailedLoginAttemptForUser,
+    listAuthAuditLogs,
+    countSuperadminUsers,
 } from '@/server/repositories/authSecurity.repository';
 import {
     consumeWebauthnChallenge,
@@ -75,10 +79,14 @@ import {
 } from '@/server/security/totp';
 import { checkProgressiveRateLimit } from '@/server/utils/rateLimit';
 import type {
+    AuditLogQuery,
     ChangePasswordInput,
     LoginInput,
     RegisterInput,
     ResendVerificationInput,
+    ResetAdminPasswordInput,
+    UpdateAdminEmailInput,
+    UpdateAdminRoleInput,
     VerifyEmailInput,
 } from '@/server/validators/auth';
 
@@ -983,6 +991,14 @@ export async function registerInService(
             throw new AuthDomainError('Only admins can register new users', 403);
         }
 
+        if (safeRole === 'superadmin' && decoded.role !== 'superadmin') {
+            throw new AuthDomainError(
+                'Only superadmins can create superadmin accounts',
+                403,
+                'SUPERADMIN_REQUIRED'
+            );
+        }
+
         await ensurePrivilegedOperationAuthorized({
             userId: decoded.id,
             privilegedMfaToken,
@@ -1190,11 +1206,39 @@ export async function deleteAdminUserInService(
         throw new AuthDomainError('Only admins can delete user accounts', 403);
     }
 
-    // Prevent deleting yourself
     if (decoded.id === userIdToDelete) {
         throw new AuthDomainError('Cannot delete your own account', 400);
     }
 
+    const targetUser = await findAdminUserById(userIdToDelete);
+    if (!targetUser) {
+        throw new AuthDomainError('User not found', 404);
+    }
+
+    if (targetUser.role === 'superadmin' && decoded.role !== 'superadmin') {
+        throw new AuthDomainError('Only superadmins can delete superadmin accounts', 403);
+    }
+
+    if (targetUser.role === 'superadmin') {
+        const superadminCount = await countSuperadminUsers();
+        if (superadminCount <= 1) {
+            throw new AuthDomainError(
+                'Cannot delete the last superadmin account',
+                400,
+                'LAST_SUPERADMIN_PROTECTION'
+            );
+        }
+    }
+
+    if (decoded.role === 'admin' && targetUser.role === 'admin') {
+        throw new AuthDomainError(
+            'Only superadmins can delete other admin accounts',
+            403,
+            'SUPERADMIN_REQUIRED'
+        );
+    }
+
+    await revokeAllSessionsForUser(userIdToDelete);
     await deleteAdminUser(userIdToDelete);
 }
 
@@ -2058,5 +2102,238 @@ export async function getTwoFactorStatusInService(
         setupPending,
         webauthnEnabled: hardwareCredentials.length > 0,
         hardwareKeys: hardwareCredentials.length,
+    };
+}
+
+// ── Superadmin-only operations ─────────────────────────────────────────────
+
+function requireSuperadmin(decoded: JwtPayload): void {
+    if (decoded.role !== 'superadmin') {
+        throw new AuthDomainError('Superadmin access required', 403, 'SUPERADMIN_REQUIRED');
+    }
+}
+
+export async function updateAdminUserEmailInService(input: {
+    token: string;
+    targetUserId: number;
+    payload: UpdateAdminEmailInput;
+    jwtSecret: string;
+    context: LoginContext;
+}) {
+    const decoded = verifyAuthToken(input.token, input.jwtSecret);
+    requireSuperadmin(decoded);
+
+    const targetUser = await findAdminUserById(input.targetUserId);
+    if (!targetUser) {
+        throw new AuthDomainError('User not found', 404);
+    }
+
+    const emailValidation = await validateAdminEmailAddress(input.payload.email);
+    if (!emailValidation.valid) {
+        if (emailValidation.reason === 'disposable_domain') {
+            throw new AuthDomainError('Disposable email addresses are not allowed', 400);
+        }
+        if (emailValidation.reason === 'missing_mx') {
+            throw new AuthDomainError('Email domain does not accept mail', 400);
+        }
+        throw new AuthDomainError('Email format is invalid', 400);
+    }
+
+    if (emailValidation.normalizedEmail === targetUser.email.toLowerCase()) {
+        throw new AuthDomainError('New email is the same as the current email', 400);
+    }
+
+    const existingUser = await findAdminUserByEmail(emailValidation.normalizedEmail);
+    if (existingUser && existingUser.id !== input.targetUserId) {
+        throw new AuthDomainError('Email already in use by another account', 409);
+    }
+
+    const previousEmail = targetUser.email;
+    await updateAdminUserEmail(input.targetUserId, emailValidation.normalizedEmail);
+
+    await revokeAllSessionsForUser(input.targetUserId);
+
+    await emitAuditEvent({
+        adminUserId: decoded.id,
+        eventType: 'superadmin.user.email_changed',
+        status: 'success',
+        requestId: input.context.requestId,
+        ipAddress: input.context.clientIp,
+        userAgent: input.context.userAgent,
+        detail: {
+            targetUserId: input.targetUserId,
+            previousEmail,
+            newEmail: emailValidation.normalizedEmail,
+            targetRole: targetUser.role,
+        },
+    });
+
+    return {
+        userId: input.targetUserId,
+        previousEmail,
+        newEmail: emailValidation.normalizedEmail,
+        sessionsRevoked: true,
+    };
+}
+
+export async function resetAdminUserPasswordInService(input: {
+    token: string;
+    targetUserId: number;
+    payload: ResetAdminPasswordInput;
+    jwtSecret: string;
+    context: LoginContext;
+}) {
+    const decoded = verifyAuthToken(input.token, input.jwtSecret);
+    requireSuperadmin(decoded);
+
+    if (decoded.id === input.targetUserId) {
+        throw new AuthDomainError(
+            'Use the standard password change endpoint for your own account',
+            400
+        );
+    }
+
+    const targetUser = await findAdminUserById(input.targetUserId);
+    if (!targetUser) {
+        throw new AuthDomainError('User not found', 404);
+    }
+
+    const passwordError = validatePasswordStrength(input.payload.newPassword);
+    if (passwordError) {
+        throw new AuthDomainError(passwordError, 400);
+    }
+
+    const newHash = await hashAdminPassword(input.payload.newPassword);
+    await updateAdminUserPassword(input.targetUserId, newHash);
+
+    await revokeAllSessionsForUser(input.targetUserId);
+
+    await emitAuditEvent({
+        adminUserId: decoded.id,
+        eventType: 'superadmin.user.password_reset',
+        status: 'success',
+        requestId: input.context.requestId,
+        ipAddress: input.context.clientIp,
+        userAgent: input.context.userAgent,
+        detail: {
+            targetUserId: input.targetUserId,
+            targetEmail: targetUser.email,
+            targetRole: targetUser.role,
+        },
+    });
+
+    await triggerSecurityNotification({
+        eventType: 'superadmin.user.password_reset',
+        requestId: input.context.requestId,
+        ipAddress: input.context.clientIp,
+        adminUserId: decoded.id,
+        detail: {
+            targetUserId: input.targetUserId,
+            targetEmail: targetUser.email,
+        },
+    });
+
+    return {
+        userId: input.targetUserId,
+        passwordReset: true,
+        sessionsRevoked: true,
+    };
+}
+
+export async function updateAdminUserRoleInService(input: {
+    token: string;
+    targetUserId: number;
+    payload: UpdateAdminRoleInput;
+    jwtSecret: string;
+    context: LoginContext;
+}) {
+    const decoded = verifyAuthToken(input.token, input.jwtSecret);
+    requireSuperadmin(decoded);
+
+    const targetUser = await findAdminUserById(input.targetUserId);
+    if (!targetUser) {
+        throw new AuthDomainError('User not found', 404);
+    }
+
+    if (targetUser.role === input.payload.role) {
+        throw new AuthDomainError('User already has this role', 400);
+    }
+
+    if (decoded.id === input.targetUserId && input.payload.role !== 'superadmin') {
+        const superadminCount = await countSuperadminUsers();
+        if (superadminCount <= 1) {
+            throw new AuthDomainError(
+                'Cannot demote the last superadmin account',
+                400,
+                'LAST_SUPERADMIN_PROTECTION'
+            );
+        }
+    }
+
+    const previousRole = targetUser.role;
+    await updateAdminUserRole(input.targetUserId, input.payload.role);
+
+    if (previousRole === 'superadmin' || input.payload.role === 'superadmin') {
+        await revokeAllSessionsForUser(input.targetUserId);
+    }
+
+    await emitAuditEvent({
+        adminUserId: decoded.id,
+        eventType: 'superadmin.user.role_changed',
+        status: 'success',
+        requestId: input.context.requestId,
+        ipAddress: input.context.clientIp,
+        userAgent: input.context.userAgent,
+        detail: {
+            targetUserId: input.targetUserId,
+            targetEmail: targetUser.email,
+            previousRole,
+            newRole: input.payload.role,
+        },
+    });
+
+    await triggerSecurityNotification({
+        eventType: 'superadmin.user.role_changed',
+        requestId: input.context.requestId,
+        ipAddress: input.context.clientIp,
+        adminUserId: decoded.id,
+        detail: {
+            targetUserId: input.targetUserId,
+            targetEmail: targetUser.email,
+            previousRole,
+            newRole: input.payload.role,
+        },
+    });
+
+    return {
+        userId: input.targetUserId,
+        previousRole,
+        newRole: input.payload.role,
+        sessionsRevoked: previousRole === 'superadmin' || input.payload.role === 'superadmin',
+    };
+}
+
+export async function getAuditLogsInService(input: {
+    token: string;
+    jwtSecret: string;
+    query: AuditLogQuery;
+}) {
+    const decoded = verifyAuthToken(input.token, input.jwtSecret);
+    requireSuperadmin(decoded);
+
+    const result = await listAuthAuditLogs({
+        page: input.query.page,
+        limit: input.query.limit,
+        eventType: input.query.eventType,
+        userId: input.query.userId,
+        status: input.query.status,
+    });
+
+    return {
+        items: result.items,
+        total: result.total,
+        page: input.query.page,
+        limit: input.query.limit,
+        totalPages: Math.ceil(result.total / input.query.limit),
     };
 }

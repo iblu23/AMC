@@ -27,6 +27,10 @@ import {
     verifyAdminEmailInService,
     verifyTwoFactorSetupInService,
     getAdminUserSessionOverviewInService,
+    getAuditLogsInService,
+    resetAdminUserPasswordInService,
+    updateAdminUserEmailInService,
+    updateAdminUserRoleInService,
 } from '@/server/services/authService';
 import {
     beginWebauthnAuthenticationInputSchema,
@@ -41,6 +45,10 @@ import {
     twoFactorActionInputSchema,
     verifyEmailInputSchema,
     verifyTwoFactorInputSchema,
+    auditLogQuerySchema,
+    resetAdminPasswordInputSchema,
+    updateAdminEmailInputSchema,
+    updateAdminRoleInputSchema,
 } from '@/server/validators/auth';
 import { clearFailedAttemptsByIp, getClientIp } from '@/server/utils/rateLimit';
 import { parseAuthPositiveIntEnv } from '@/server/security/authEnv';
@@ -855,5 +863,144 @@ export async function revokeWebauthnCredential(request: Request): Promise<Respon
             '/api/auth/webauthn/credentials/revoke',
             'Failed to revoke hardware key'
         );
+    }
+}
+
+// ── Superadmin-only controller functions ───────────────────────────────────
+
+export async function updateAdminUserEmail(request: Request, userId: number): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const body = await request.json();
+        const payload = updateAdminEmailInputSchema.parse(body);
+        const result = await updateAdminUserEmailInService({
+            token,
+            targetUserId: userId,
+            payload,
+            jwtSecret,
+            context: getAuthContext(request),
+        });
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/users/:id/email',
+            'Failed to update user email'
+        );
+    }
+}
+
+export async function resetAdminUserPassword(request: Request, userId: number): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const body = await request.json();
+        const payload = resetAdminPasswordInputSchema.parse(body);
+        const result = await resetAdminUserPasswordInService({
+            token,
+            targetUserId: userId,
+            payload,
+            jwtSecret,
+            context: getAuthContext(request),
+        });
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/users/:id/password',
+            'Failed to reset user password'
+        );
+    }
+}
+
+export async function updateAdminUserRole(request: Request, userId: number): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const body = await request.json();
+        const payload = updateAdminRoleInputSchema.parse(body);
+        const result = await updateAdminUserRoleInService({
+            token,
+            targetUserId: userId,
+            payload,
+            jwtSecret,
+            context: getAuthContext(request),
+        });
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/users/:id/role',
+            'Failed to update user role'
+        );
+    }
+}
+
+export async function getAuditLogs(request: Request): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const url = new URL(request.url);
+        const rawQuery = {
+            page: url.searchParams.get('page') ?? '1',
+            limit: url.searchParams.get('limit') ?? '50',
+            eventType: url.searchParams.get('eventType') ?? undefined,
+            userId: url.searchParams.get('userId') ?? undefined,
+            status: url.searchParams.get('status') ?? undefined,
+        };
+        const parsedQuery = auditLogQuerySchema.parse(rawQuery);
+        const result = await getAuditLogsInService({
+            token,
+            jwtSecret,
+            query: parsedQuery,
+        });
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(error, '/api/auth/audit-logs', 'Failed to fetch audit logs');
     }
 }
