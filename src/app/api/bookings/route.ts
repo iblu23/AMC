@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { getBookingsHandler } from '@/domains/booking/api/handlers';
 import { createBooking } from '@/server/controllers/booking';
 import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
+import { requireAdminRole } from '../_lib/adminAuth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { rateLimitErrorResponse } from '@/server/utils/validationResponses';
 export const runtime = 'nodejs';
@@ -9,6 +10,9 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
+    const auth = await requireAdminRole(request);
+    if (!auth.allowed) return auth.response;
+
     const clientIp = getClientIp(request);
     const rateLimit = checkRateLimit({
         key: `bookings:list:${clientIp}`,

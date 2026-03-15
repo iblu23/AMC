@@ -3,6 +3,7 @@ import { requireAdminRole } from '../_lib/adminAuth';
 
 export const PERMISSIONS = {
     PAYMENTS_REFUND: 'payments:refund',
+    PAYMENTS_CREATE_INTENT: 'payments:create-intent',
 } as const;
 
 const JWT_SECRET = process.env.JWT_SECRET;

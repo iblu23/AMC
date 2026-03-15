@@ -318,4 +318,23 @@ If unsure: read more files first.
 
 ---
 
+## Production Deployment
+
+**When production tokens or environment variables are needed, ALWAYS use Vercel CLI:**
+
+```bash
+# Use Vercel CLI to securely manage production tokens
+vercel env pull        # Pull latest env vars from production
+vercel env add         # Add new environment variable
+vercel secrets list    # List deployed secrets
+```
+
+**NEVER** manually hardcode production tokens or secrets in code or configuration files. Use `vercel` CLI commands to:
+
+- Pull environment variables from Vercel projects
+- Add secrets securely via Vercel
+- Access production configuration safely
+
+---
+
 _DEFAULT BEHAVIOR: Match existing style, be minimal, be production-ready, avoid comments unless helpful, no console.logs, no TODOs. Act like a principal engineer, not a prototype generator._

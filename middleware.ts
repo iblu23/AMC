@@ -431,7 +431,6 @@ export default async function middleware(request: NextRequest): Promise<NextResp
                 success: false,
                 error: 'Request blocked by WAF policy',
                 requestId,
-                reason: wafDecision.reason,
             },
             {
                 status: wafDecision.statusCode,
