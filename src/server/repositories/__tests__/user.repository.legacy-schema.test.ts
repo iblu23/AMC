@@ -10,6 +10,7 @@ vi.mock('@/db/drizzle', () => ({
 
 import {
     findActiveAdminUserByEmailWithPassword,
+    findAdminUserByEmail,
     findAdminUserById,
     findAdminUserVerificationStateByEmail,
 } from '@/server/repositories/user.repository';
@@ -102,5 +103,29 @@ describe('user.repository legacy schema compatibility', () => {
             is_email_verified: 1,
         });
         expect(queryMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('uses case-insensitive email lookup for active login queries', async () => {
+        queryMock.mockResolvedValueOnce({ rows: [] });
+
+        await findActiveAdminUserByEmailWithPassword('Admin@Example.com');
+
+        expect(queryMock).toHaveBeenCalledTimes(1);
+        expect(queryMock).toHaveBeenCalledWith(
+            expect.stringContaining('LOWER(email) = LOWER($1)'),
+            ['Admin@Example.com']
+        );
+    });
+
+    it('uses case-insensitive email lookup for admin identity queries', async () => {
+        queryMock.mockResolvedValueOnce({ rows: [] });
+
+        await findAdminUserByEmail('Admin@Example.com');
+
+        expect(queryMock).toHaveBeenCalledTimes(1);
+        expect(queryMock).toHaveBeenCalledWith(
+            expect.stringContaining('LOWER(email) = LOWER($1)'),
+            ['Admin@Example.com']
+        );
     });
 });

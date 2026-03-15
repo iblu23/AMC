@@ -136,7 +136,7 @@ export async function findActiveAdminUserByEmailWithPassword(
                 COALESCE(is_email_verified, 0) AS is_email_verified,
                 email_verified_at
             FROM admin_users
-            WHERE email = $1 AND is_active = 1`,
+            WHERE LOWER(email) = LOWER($1) AND is_active = 1`,
             [email]
         );
 
@@ -164,7 +164,7 @@ export async function findActiveAdminUserByEmailWithPassword(
                     1 AS is_email_verified,
                     NULL::timestamp AS email_verified_at
                 FROM admin_users
-                WHERE email = $1 AND is_active = 1`,
+                WHERE LOWER(email) = LOWER($1) AND is_active = 1`,
                 [email]
             );
 
@@ -192,7 +192,7 @@ export async function findActiveAdminUserByEmailWithPassword(
                         COALESCE("isEmailVerified", 1) AS is_email_verified,
                         "emailVerifiedAt" AS email_verified_at
                     FROM admin_users
-                    WHERE email = $1 AND "isActive" = 1`,
+                    WHERE LOWER(email) = LOWER($1) AND "isActive" = 1`,
                     [email]
                 );
 
@@ -219,7 +219,7 @@ export async function findActiveAdminUserByEmailWithPassword(
                         1 AS is_email_verified,
                         NULL::timestamp AS email_verified_at
                     FROM admin_users
-                    WHERE email = $1`,
+                    WHERE LOWER(email) = LOWER($1)`,
                     [email]
                 );
 
@@ -336,7 +336,7 @@ export async function countAdminUsers(): Promise<number> {
 
 export async function findAdminUserByEmail(email: string): Promise<AdminUser | null> {
     const { rows } = await query<AdminUser>(
-        'SELECT id, email, name, role FROM admin_users WHERE email = $1',
+        'SELECT id, email, name, role FROM admin_users WHERE LOWER(email) = LOWER($1)',
         [email]
     );
 
@@ -524,7 +524,7 @@ export async function findAdminUserVerificationStateByEmail(
                 COALESCE(is_email_verified, CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END) AS is_email_verified,
                 email_verified_at
              FROM admin_users
-             WHERE email = $1`,
+             WHERE LOWER(email) = LOWER($1)`,
             [email]
         );
 
@@ -545,7 +545,7 @@ export async function findAdminUserVerificationStateByEmail(
                     1 AS is_email_verified,
                     NULL::timestamp AS email_verified_at
                  FROM admin_users
-                 WHERE email = $1`,
+                 WHERE LOWER(email) = LOWER($1)`,
                 [email]
             );
 
@@ -565,7 +565,7 @@ export async function findAdminUserVerificationStateByEmail(
                     COALESCE("isEmailVerified", 1) AS is_email_verified,
                     "emailVerifiedAt" AS email_verified_at
                  FROM admin_users
-                 WHERE email = $1`,
+                 WHERE LOWER(email) = LOWER($1)`,
                 [email]
             );
 
