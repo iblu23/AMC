@@ -219,6 +219,9 @@ export async function createProcedureDoctorPrice(input: {
     await ensurePriceCatalogReady();
 
     const priceCatalogEntryId = await resolvePriceCatalogEntryIdForProcedure(input.procedureId);
+    if (!priceCatalogEntryId) {
+        throw new Error('Price catalog entry not found for procedure');
+    }
 
     const { rows } = await query<{ id: number }>(
         `INSERT INTO price_catalog_doctor_overrides (
@@ -261,6 +264,9 @@ export async function updateProcedureDoctorPrice(
     await ensurePriceCatalogReady();
 
     const priceCatalogEntryId = await resolvePriceCatalogEntryIdForProcedure(input.procedureId);
+    if (!priceCatalogEntryId) {
+        throw new Error('Price catalog entry not found for procedure');
+    }
 
     await query(
         `UPDATE price_catalog_doctor_overrides

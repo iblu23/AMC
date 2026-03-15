@@ -662,24 +662,6 @@ const PriceDetailModal = ({
                                                         )}
                                                 </div>
                                             )}
-
-                                            {/* Simple pricing fallback (no detailed breakdown) */}
-                                            {detail &&
-                                                !loading &&
-                                                !error &&
-                                                !detail.hasDetailedPricing &&
-                                                detail.groups.length === 0 && (
-                                                    <div className="flex flex-col items-center py-8">
-                                                        <span className="text-3xl font-light text-primary tracking-wide">
-                                                            {detail.price}
-                                                        </span>
-                                                        {detail.description && (
-                                                            <p className="mt-4 text-sm text-foreground/50 leading-relaxed text-center max-w-md font-light">
-                                                                {detail.description}
-                                                            </p>
-                                                        )}
-                                                    </div>
-                                                )}
                                         </div>
 
                                         {/* Footer CTA */}

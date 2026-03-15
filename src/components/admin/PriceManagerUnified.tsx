@@ -352,6 +352,11 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         pricing_config: createDefaultPricingConfig(0, ''),
         dont_show: false,
     });
+    const [createMode, setCreateMode] = useState<'new' | 'existing'>('new');
+    const [selectedExistingEntryId, setSelectedExistingEntryId] = useState<number | null>(null);
+    const [allPriceEntriesForSelection, setAllPriceEntriesForSelection] = useState<
+        PriceManagerEntry[]
+    >([]);
     const [selectedCreateDoctorId, setSelectedCreateDoctorId] = useState<number | null>(null);
     const [selectedEditDoctorId, setSelectedEditDoctorId] = useState<number | null>(null);
     const [editingDoctorPrice, setEditingDoctorPrice] =
@@ -381,6 +386,14 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
     // Collapsed categories
     const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
     const canManagePrices = userRole == null || userRole === 'admin' || userRole === 'superadmin';
+
+    const selectedExistingEntry = useMemo(
+        () =>
+            selectedExistingEntryId != null
+                ? allPriceEntriesForSelection.find((entry) => entry.id === selectedExistingEntryId)
+                : null,
+        [allPriceEntriesForSelection, selectedExistingEntryId]
+    );
 
     // ─── Data Loading ─────────────
 
@@ -521,6 +534,33 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         loadData();
     }, [loadData]);
 
+    const loadAllPriceEntriesForSelection = useCallback(async () => {
+        if (!canManagePrices) {
+            setAllPriceEntriesForSelection([]);
+            return;
+        }
+
+        const collected: PriceManagerEntry[] = [];
+        let page = 1;
+        let totalPages = 1;
+
+        do {
+            const response = await adminApi.getPriceEntries({
+                page,
+                limit: 200,
+                sortBy: 'name',
+                sortOrder: 'asc',
+            });
+
+            const pageEntries = response.data || [];
+            collected.push(...pageEntries);
+            totalPages = response.pagination?.totalPages ?? 1;
+            page += 1;
+        } while (page <= totalPages);
+
+        setAllPriceEntriesForSelection(collected.filter((entry) => !entry.is_archived));
+    }, [canManagePrices]);
+
     const loadPrerequisites = useCallback(async () => {
         if (!canManagePrices) {
             setPrerequisitesCheck({
@@ -631,6 +671,8 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         setSyncPriceTextWithRates(true);
         setEditingEntry(null);
         setShowEditModal(false);
+        setCreateMode('new');
+        setSelectedExistingEntryId(null);
         setSelectedCreateDoctorId(pricingDoctors[0]?.id ?? null);
         setCreateForm({
             name: '',
@@ -645,17 +687,52 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
         });
         setActiveTab('list');
         setShowCreatePanel(true);
+        void loadAllPriceEntriesForSelection();
     };
 
     const handleClosePriceEditor = () => {
         setShowEditModal(false);
         setShowCreatePanel(false);
         setEditingEntry(null);
+        setCreateMode('new');
+        setSelectedExistingEntryId(null);
         setSelectedCreateDoctorId(null);
         setSelectedEditDoctorId(null);
         setEditingDoctorPrice(null);
         setLoadingScopedPricing(false);
     };
+
+    useEffect(() => {
+        if (!showCreatePanel || createMode !== 'existing') {
+            return;
+        }
+
+        if (!selectedExistingEntry) {
+            return;
+        }
+
+        setSyncPriceTextWithRates(!(selectedExistingEntry.price_text || '').trim());
+        setCreateForm((prev) => ({
+            ...prev,
+            name: selectedExistingEntry.name,
+            category: selectedExistingEntry.category || '',
+            subcategory: selectedExistingEntry.subcategory || '',
+            description: selectedExistingEntry.description || '',
+            duration_minutes: selectedExistingEntry.duration_minutes || 60,
+            price: selectedExistingEntry.price,
+            price_text: selectedExistingEntry.price_text || '',
+            pricing_config: syncBasePricingConfig(
+                selectedExistingEntry.pricing_config ||
+                    createDefaultPricingConfig(
+                        selectedExistingEntry.price,
+                        selectedExistingEntry.price_text || ''
+                    ),
+                selectedExistingEntry.price,
+                selectedExistingEntry.price_text || ''
+            ),
+            dont_show: !selectedExistingEntry.is_active,
+        }));
+    }, [createMode, selectedExistingEntry, showCreatePanel]);
 
     useEffect(() => {
         if (!showEditModal || !editingEntry) {
@@ -869,12 +946,18 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
     };
 
     const handleCreatePriceEntry = async () => {
-        if (!createForm.name.trim()) {
-            alert('Nazwa pozycji cennika jest wymagana');
-            return;
-        }
         if (selectedCreateDoctorId == null) {
             alert('Wybierz lekarza, aby dodać cenę.');
+            return;
+        }
+
+        if (createMode === 'existing' && selectedExistingEntryId == null) {
+            alert('Wybierz istniejącą pozycję cennika.');
+            return;
+        }
+
+        if (createMode === 'new' && !createForm.name.trim()) {
+            alert('Nazwa pozycji cennika jest wymagana');
             return;
         }
 
@@ -884,21 +967,44 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                 createForm.pricing_config
             );
 
-            const response = await adminApi.createPriceEntry({
-                name: createForm.name.trim(),
-                category: createForm.category.trim() || null,
-                subcategory: createForm.subcategory.trim() || null,
-                description: createForm.description.trim() || null,
-                duration_minutes: createForm.duration_minutes,
-                price: createForm.price,
-                price_text: createForm.price_text.trim() || null,
-                pricing_config: sanitizedPricingConfig,
-                is_active: !createForm.dont_show,
+            const procedureId =
+                createMode === 'existing'
+                    ? selectedExistingEntryId!
+                    : (
+                          await adminApi.createPriceEntry({
+                              name: createForm.name.trim(),
+                              category: createForm.category.trim() || null,
+                              subcategory: createForm.subcategory.trim() || null,
+                              description: createForm.description.trim() || null,
+                              duration_minutes: createForm.duration_minutes,
+                              price: createForm.price,
+                              price_text: createForm.price_text.trim() || null,
+                              pricing_config: sanitizedPricingConfig,
+                              is_active: !createForm.dont_show,
+                          })
+                      ).data?.id;
+
+            if (!procedureId) {
+                throw new Error('Nie udało się ustalić pozycji cennika do zapisu ceny lekarza.');
+            }
+
+            const existingDoctorPrice = await adminApi.getProcedureDoctorPrices({
+                staffId: selectedCreateDoctorId,
+                procedureId,
             });
 
-            if (response.data?.id) {
+            const existingDoctorPriceRecord = existingDoctorPrice.data?.[0] ?? null;
+            if (existingDoctorPriceRecord) {
+                await adminApi.updateProcedureDoctorPrice(existingDoctorPriceRecord.id, {
+                    procedure_id: procedureId,
+                    staff_id: selectedCreateDoctorId,
+                    price: createForm.price,
+                    price_text: createForm.price_text.trim() || null,
+                    pricing_config: sanitizedPricingConfig,
+                });
+            } else {
                 await adminApi.createProcedureDoctorPrice({
-                    procedure_id: response.data.id,
+                    procedure_id: procedureId,
                     staff_id: selectedCreateDoctorId,
                     price: createForm.price,
                     price_text: createForm.price_text.trim() || null,
@@ -1826,12 +1932,102 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             <div>
                                                 <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                                    Tryb dodawania
+                                                </label>
+                                                <select
+                                                    value={createMode}
+                                                    onChange={(event) => {
+                                                        const mode = event.target.value as
+                                                            | 'new'
+                                                            | 'existing';
+                                                        setCreateMode(mode);
+                                                        setSelectedExistingEntryId(null);
+                                                        if (mode === 'new') {
+                                                            setCreateForm({
+                                                                name: '',
+                                                                category: categoryFilter || '',
+                                                                subcategory: '',
+                                                                description: '',
+                                                                duration_minutes: 60,
+                                                                price: 0,
+                                                                price_text: '',
+                                                                pricing_config:
+                                                                    createDefaultPricingConfig(
+                                                                        0,
+                                                                        ''
+                                                                    ),
+                                                                dont_show: false,
+                                                            });
+                                                            setSyncPriceTextWithRates(true);
+                                                            return;
+                                                        }
+
+                                                        if (
+                                                            allPriceEntriesForSelection.length > 0
+                                                        ) {
+                                                            setSelectedExistingEntryId(
+                                                                allPriceEntriesForSelection[0].id
+                                                            );
+                                                        }
+                                                    }}
+                                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                                >
+                                                    <option value="new">Nowa pozycja</option>
+                                                    <option value="existing">
+                                                        Istniejąca pozycja (z listy cen)
+                                                    </option>
+                                                </select>
+                                            </div>
+
+                                            {createMode === 'existing' && (
+                                                <div>
+                                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                                        Istniejąca pozycja cennika *
+                                                    </label>
+                                                    <select
+                                                        value={selectedExistingEntryId ?? ''}
+                                                        onChange={(event) => {
+                                                            const value = event.target.value;
+                                                            setSelectedExistingEntryId(
+                                                                value
+                                                                    ? Number.parseInt(value, 10)
+                                                                    : null
+                                                            );
+                                                        }}
+                                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white"
+                                                    >
+                                                        <option value="">
+                                                            Wybierz pozycję z istniejących cen
+                                                        </option>
+                                                        {allPriceEntriesForSelection.map(
+                                                            (entry) => (
+                                                                <option
+                                                                    key={entry.id}
+                                                                    value={entry.id}
+                                                                >
+                                                                    {entry.name} —{' '}
+                                                                    {formatCurrencyValue(
+                                                                        entry.price,
+                                                                        'PLN'
+                                                                    )}
+                                                                </option>
+                                                            )
+                                                        )}
+                                                    </select>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                                     Nazwa pozycji *
                                                 </label>
                                                 <input
                                                     type="text"
                                                     value={createForm.name}
                                                     aria-label="Nazwa pozycji *"
+                                                    disabled={createMode === 'existing'}
                                                     onChange={(e) =>
                                                         setCreateForm((prev) => ({
                                                             ...prev,
@@ -1850,6 +2046,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                                     type="number"
                                                     value={createForm.duration_minutes}
                                                     aria-label="Czas trwania (min)"
+                                                    disabled={createMode === 'existing'}
                                                     onChange={(e) =>
                                                         setCreateForm((prev) => ({
                                                             ...prev,
@@ -1870,6 +2067,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                                     type="text"
                                                     value={createForm.category}
                                                     aria-label="Kategoria"
+                                                    disabled={createMode === 'existing'}
                                                     onChange={(e) =>
                                                         setCreateForm((prev) => ({
                                                             ...prev,
@@ -1887,6 +2085,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                                     type="text"
                                                     value={createForm.subcategory}
                                                     aria-label="Podkategoria"
+                                                    disabled={createMode === 'existing'}
                                                     onChange={(e) =>
                                                         setCreateForm((prev) => ({
                                                             ...prev,
@@ -1905,6 +2104,7 @@ export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedPro
                                             <textarea
                                                 value={createForm.description}
                                                 aria-label="Opis wiersza cennika"
+                                                disabled={createMode === 'existing'}
                                                 onChange={(e) =>
                                                     setCreateForm((prev) => ({
                                                         ...prev,

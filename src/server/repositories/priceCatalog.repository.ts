@@ -70,7 +70,7 @@ export async function ensurePriceCatalogStorage() {
             await query(`
                 CREATE TABLE IF NOT EXISTS price_catalog_doctor_overrides (
                     id SERIAL PRIMARY KEY,
-                    price_catalog_entry_id INTEGER REFERENCES price_catalog_entries(id) ON DELETE CASCADE,
+                    price_catalog_entry_id INTEGER NOT NULL REFERENCES price_catalog_entries(id) ON DELETE CASCADE,
                     procedure_id INTEGER NOT NULL REFERENCES procedures(id) ON DELETE CASCADE,
                     staff_id INTEGER NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
                     price DECIMAL(10, 2) NOT NULL,
