@@ -141,10 +141,6 @@ const SUPERADMIN_EMAIL = 'admin@artmedicalcenter.com';
 const SUPERADMIN_NAME = 'AMC Superadmin';
 const SUPERADMIN_BOOTSTRAP_PASSWORD = process.env.SUPERADMIN_PASSWORD?.trim();
 
-if (IS_PRODUCTION && !SUPERADMIN_BOOTSTRAP_PASSWORD) {
-    throw new Error('SUPERADMIN_PASSWORD environment variable is required in production');
-}
-
 let superadminBootstrapPromise: Promise<void> | null = null;
 
 function toBase64Url(bytes: Uint8Array): string {
