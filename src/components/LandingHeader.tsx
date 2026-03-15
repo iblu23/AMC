@@ -473,7 +473,11 @@ const LandingHeader = memo(() => {
                                                                     return (
                                                                         <TransitionLink
                                                                             key={subItem.href}
-                                                                            to={localizedHref}
+                                                                            to={subItem.href}
+                                                                            skipLocalePrefix={
+                                                                                subItem.skipLocalePrefix ===
+                                                                                true
+                                                                            }
                                                                             onMouseEnter={() =>
                                                                                 prefetchRoute(
                                                                                     subItem.href,
@@ -498,6 +502,9 @@ const LandingHeader = memo(() => {
                                             ) : (
                                                 <TransitionLink
                                                     to={item.href}
+                                                    skipLocalePrefix={
+                                                        item.skipLocalePrefix === true
+                                                    }
                                                     onMouseEnter={() =>
                                                         prefetchRoute(
                                                             item.href,
@@ -695,6 +702,9 @@ const LandingHeader = memo(() => {
                                             >
                                                 <TransitionLink
                                                     to={item.href}
+                                                    skipLocalePrefix={
+                                                        item.skipLocalePrefix === true
+                                                    }
                                                     className={`group block rounded-full px-5 py-3.5 text-[0.7rem] tracking-[0.22em] uppercase transition-all duration-400 hover:-translate-y-px ${
                                                         isActive
                                                             ? 'text-beige-ebony font-medium'
@@ -734,7 +744,11 @@ const LandingHeader = memo(() => {
                                                             return (
                                                                 <TransitionLink
                                                                     key={subItem.href}
-                                                                    to={localizedHref}
+                                                                    to={subItem.href}
+                                                                    skipLocalePrefix={
+                                                                        subItem.skipLocalePrefix ===
+                                                                        true
+                                                                    }
                                                                     className={`block rounded-full px-4 py-2 text-[0.64rem] tracking-[0.18em] uppercase transition-colors ${
                                                                         isSubItemActive
                                                                             ? 'text-beige-ebony bg-white/55 font-medium'

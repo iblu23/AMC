@@ -228,15 +228,20 @@ The WAF's `parseWafMode()` defaults to `'monitor'` when `WAF_MODE` is unset. In 
 ### H1: CSP Allows `unsafe-inline` and `unsafe-eval` for Scripts
 
 **Severity:** HIGH
-**Affected:** `next.config.ts`, `src/middleware.ts`, `public/_headers`
+**Affected:** `next.config.ts`, `public/_headers`
 
-The Content-Security-Policy includes `'unsafe-inline'` and `'unsafe-eval'` in `script-src`, effectively **neutralizing CSP's XSS protection**. CSP is defined in 3 diverging locations creating maintenance risk.
+The Content-Security-Policy includes `'unsafe-inline'` and `'unsafe-eval'` in `script-src`, effectively **neutralizing CSP's XSS protection**. CSP is currently defined in 2 diverging locations (`next.config.ts` and `public/_headers`), creating maintenance risk.
 
 **Recommendation:**
 
 - Replace `'unsafe-inline'` with nonce-based script policies
 - Remove `'unsafe-eval'` or restrict to WebGL routes only
-- Consolidate CSP to a single source of truth (middleware.ts)
+- Consolidate CSP to a single source of truth
+
+**Implementation update (2026-03-15):**
+
+- `src/middleware.ts` was removed.
+- CSP remains duplicated across `next.config.ts` and `public/_headers`.
 
 ---
 
@@ -385,9 +390,9 @@ Registration endpoint accepts optional `role` field with values `superadmin | ad
 
 WAF inspects URL path, query string, and headers only. SQLi/XSS payloads in POST/PUT JSON bodies completely bypass detection.
 
-### M5: Duplicate CSP Definitions in 3 Locations
+### M5: Duplicate CSP Definitions in 2 Locations
 
-CSP is defined in `next.config.ts`, `src/middleware.ts`, and `public/_headers` with divergent policies. Makes it impossible to reason about actual protection.
+CSP is defined in `next.config.ts` and `public/_headers` with divergent policies. Makes it difficult to reason about actual protection.
 
 ### M6: No CSRF Token Implementation
 
@@ -903,7 +908,7 @@ These implemented controls demonstrate mature security thinking and provide a st
 
 | Prior Finding                     |  Status  | Notes                                                                                                                                   |
 | --------------------------------- | :------: | --------------------------------------------------------------------------------------------------------------------------------------- |
-| CSP `unsafe-eval`/`unsafe-inline` | ❌ OPEN  | Still in all CSP definitions                                                                                                            |
+| CSP `unsafe-eval`/`unsafe-inline` | ❌ OPEN  | Still present in both active CSP definitions (`next.config.ts`, `public/_headers`)                                                      |
 | `ignoreBuildErrors: true`         | ✅ FIXED | Set to `false` in `next.config.ts`                                                                                                      |
 | Payment flow authentication       | ✅ FIXED | Auth guard added on create-intent POST                                                                                                  |
 | Patient data encryption at rest   | ✅ FIXED | `patients` sensitive columns (`pesel`, `medical_history`, `date_of_birth`, `email`, `phone`, `address`, `notes`) encrypted in app layer |
@@ -1160,7 +1165,7 @@ Risk = Likelihood × Impact
 | M2  | Medium   | CAPTCHA    | Contact form lacks CAPTCHA         | 4.1  |    OPEN    |
 | M3  | Medium   | Auth       | Registration open without admin    | 5.0  |    OPEN    |
 | M4  | Medium   | WAF        | No body inspection                 | 5.3  |    OPEN    |
-| M5  | Medium   | CSP        | CSP in 3 locations                 | 3.8  |    OPEN    |
+| M5  | Medium   | CSP        | CSP in 2 locations                 | 3.8  |    OPEN    |
 | M6  | Medium   | CSRF       | No CSRF token                      | 5.0  |    OPEN    |
 | M7  | Medium   | Session    | Hijack detection only in WAF       | 4.5  |    OPEN    |
 | M8  | Medium   | Info Leak  | WAF reason in block response       | 3.5  |  ✅ FIXED  |

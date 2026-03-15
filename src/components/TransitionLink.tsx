@@ -1,7 +1,10 @@
-import React, { forwardRef, type ComponentPropsWithoutRef } from 'react';
+import React, { forwardRef, useMemo, type ComponentPropsWithoutRef } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTransitionLink } from '../hooks/useViewTransitions';
 import { TransitionType } from '../utils/transitions/pageTransitions';
+
+const SUPPORTED_LOCALES = ['pl', 'en', 'de'] as const;
 
 type NextLinkBaseProps = ComponentPropsWithoutRef<typeof Link>;
 
@@ -11,7 +14,40 @@ interface TransitionLinkProps extends Omit<NextLinkBaseProps, 'href' | 'onClick'
     showLoader?: boolean;
     loaderText?: string;
     disabled?: boolean;
+    /** Skip automatic locale prefix (for external/international paths) */
+    skipLocalePrefix?: boolean;
     onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+}
+
+/**
+ * Extract locale prefix from current pathname.
+ * Returns e.g. '/pl' if pathname starts with a known locale segment.
+ */
+function getLocalePrefix(pathname: string): string {
+    const segments = pathname.split('/').filter(Boolean);
+    const firstSegment = segments[0] ?? '';
+    if ((SUPPORTED_LOCALES as readonly string[]).includes(firstSegment)) {
+        return `/${firstSegment}`;
+    }
+    return '';
+}
+
+/**
+ * Prepend locale prefix to a path if it doesn't already have one.
+ * Paths starting with http(s):// or # are left unchanged.
+ */
+function localizePath(path: string, localePrefix: string): string {
+    if (!localePrefix) return path;
+    if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('#')) {
+        return path;
+    }
+    // Already has a locale prefix
+    for (const loc of SUPPORTED_LOCALES) {
+        if (path === `/${loc}` || path.startsWith(`/${loc}/`)) {
+            return path;
+        }
+    }
+    return `${localePrefix}${path}`;
 }
 
 /**
@@ -26,6 +62,7 @@ export const TransitionLink = forwardRef<HTMLAnchorElement, TransitionLinkProps>
             showLoader: _showLoader = false,
             loaderText: _loaderText,
             disabled = false,
+            skipLocalePrefix = false,
             className = '',
             children,
             replace,
@@ -34,7 +71,14 @@ export const TransitionLink = forwardRef<HTMLAnchorElement, TransitionLinkProps>
         },
         ref
     ) => {
-        const linkProps = useTransitionLink(to, {
+        const pathname = usePathname();
+        const localePrefix = useMemo(() => getLocalePrefix(pathname ?? '/'), [pathname]);
+        const localizedTo = useMemo(
+            () => (skipLocalePrefix ? to : localizePath(to, localePrefix)),
+            [to, localePrefix, skipLocalePrefix]
+        );
+
+        const linkProps = useTransitionLink(localizedTo, {
             replace,
             transitionType,
         });
@@ -64,7 +108,7 @@ export const TransitionLink = forwardRef<HTMLAnchorElement, TransitionLinkProps>
         return (
             <Link
                 ref={ref}
-                href={to}
+                href={localizedTo}
                 className={combinedClassName}
                 onClick={handleClick}
                 aria-disabled={disabled || linkProps['aria-disabled']}
