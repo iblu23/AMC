@@ -776,7 +776,7 @@ export default function PriceManagerContainer({
             try {
                 const response = await adminApi.getProcedureDoctorPrices({
                     staffId: selectedEditDoctorId,
-                    procedureId: editingEntry.id,
+                    procedureId: editingEntry.procedure_id ?? undefined,
                 });
 
                 if (cancelled) {
@@ -923,7 +923,7 @@ export default function PriceManagerContainer({
 
             if (editingDoctorPrice) {
                 await adminApi.updateProcedureDoctorPrice(editingDoctorPrice.id, {
-                    procedure_id: editingEntry.id,
+                    procedure_id: editingEntry.procedure_id ?? editingEntry.id,
                     staff_id: selectedEditDoctorId,
                     price: editForm.price,
                     price_text: editForm.price_text || null,
@@ -931,7 +931,7 @@ export default function PriceManagerContainer({
                 });
             } else {
                 await adminApi.createProcedureDoctorPrice({
-                    procedure_id: editingEntry.id,
+                    procedure_id: editingEntry.procedure_id ?? editingEntry.id,
                     staff_id: selectedEditDoctorId,
                     price: editForm.price,
                     price_text: editForm.price_text || null,
@@ -981,7 +981,7 @@ export default function PriceManagerContainer({
                 createForm.pricing_config
             );
 
-            const procedureId =
+            const entryId =
                 createMode === 'existing'
                     ? selectedExistingEntryId!
                     : (
@@ -998,19 +998,19 @@ export default function PriceManagerContainer({
                           })
                       ).data?.id;
 
-            if (!procedureId) {
+            if (!entryId) {
                 throw new Error('Nie udało się ustalić pozycji cennika do zapisu ceny lekarza.');
             }
 
             const existingDoctorPrice = await adminApi.getProcedureDoctorPrices({
                 staffId: selectedCreateDoctorId,
-                procedureId,
+                procedureId: entryId,
             });
 
             const existingDoctorPriceRecord = existingDoctorPrice.data?.[0] ?? null;
             if (existingDoctorPriceRecord) {
                 await adminApi.updateProcedureDoctorPrice(existingDoctorPriceRecord.id, {
-                    procedure_id: procedureId,
+                    procedure_id: entryId,
                     staff_id: selectedCreateDoctorId,
                     price: createForm.price,
                     price_text: createForm.price_text.trim() || null,
@@ -1018,7 +1018,7 @@ export default function PriceManagerContainer({
                 });
             } else {
                 await adminApi.createProcedureDoctorPrice({
-                    procedure_id: procedureId,
+                    procedure_id: entryId,
                     staff_id: selectedCreateDoctorId,
                     price: createForm.price,
                     price_text: createForm.price_text.trim() || null,
@@ -1521,20 +1521,20 @@ export default function PriceManagerContainer({
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <StatCard
                             icon={BarChart3}
-                            label="Łącznie zabiegów"
-                            value={stats.total_procedures}
+                            label="Łącznie pozycji"
+                            value={stats.total_entries}
                             color="blue"
                         />
                         <StatCard
                             icon={TrendingUp}
                             label="Aktywne"
-                            value={stats.active_procedures}
+                            value={stats.active_entries}
                             color="green"
                         />
                         <StatCard
                             icon={Archive}
                             label="Zarchiwizowane"
-                            value={stats.archived_procedures}
+                            value={stats.archived_entries}
                             color="amber"
                         />
                         <StatCard
@@ -1935,8 +1935,7 @@ export default function PriceManagerContainer({
                                             <div className="flex items-center gap-2 flex-wrap">
                                                 <AuditBadge type={entry.change_type} />
                                                 <span className="font-medium text-sm text-[#1A2332]">
-                                                    {entry.procedure_name ||
-                                                        `#${entry.procedure_id}`}
+                                                    {entry.procedure_name || `#${entry.id}`}
                                                 </span>
                                                 {entry.staff_name && (
                                                     <span className="text-xs text-[#5A6A7E] bg-[#EAF1FB] px-2 py-0.5 rounded-full">

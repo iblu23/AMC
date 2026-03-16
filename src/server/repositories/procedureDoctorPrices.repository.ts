@@ -1,9 +1,5 @@
 import { query } from '@/db/drizzle';
-import {
-    deleteLegacyDoctorPriceOverride,
-    ensurePriceCatalogReady,
-    upsertLegacyDoctorPriceOverride,
-} from '@/server/repositories/priceCatalog.repository';
+import { ensurePriceCatalogReady } from '@/server/repositories/priceCatalog.repository';
 
 export interface ProcedureDoctorPriceRecord {
     id: number;
@@ -246,8 +242,6 @@ export async function createProcedureDoctorPrice(input: {
         ]
     );
 
-    await upsertLegacyDoctorPriceOverride(input);
-
     return rows[0]?.id ?? null;
 }
 
@@ -288,21 +282,9 @@ export async function updateProcedureDoctorPrice(
             id,
         ]
     );
-
-    await upsertLegacyDoctorPriceOverride(input);
 }
 
 export async function deleteProcedureDoctorPrice(id: number) {
     await ensurePriceCatalogReady();
-
-    const existing = await findProcedureDoctorPriceById(id);
-
     await query('DELETE FROM price_catalog_doctor_overrides WHERE id = $1', [id]);
-
-    if (existing) {
-        await deleteLegacyDoctorPriceOverride({
-            procedureId: existing.procedure_id,
-            staffId: existing.staff_id,
-        });
-    }
 }

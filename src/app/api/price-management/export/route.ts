@@ -27,8 +27,8 @@ export async function GET(request: NextRequest) {
 
         // CSV format
         const headers = [
-            'Procedure ID',
-            'Procedure Name',
+            'Entry ID',
+            'Name',
             'Category',
             'Subcategory',
             'Price (PLN)',
@@ -46,8 +46,8 @@ export async function GET(request: NextRequest) {
         for (const row of data) {
             csvRows.push(
                 [
-                    row.procedure_id,
-                    `"${row.procedure_name.replace(/"/g, '""')}"`,
+                    row.entry_id,
+                    `"${row.name.replace(/"/g, '""')}"`,
                     `"${row.category.replace(/"/g, '""')}"`,
                     `"${row.subcategory.replace(/"/g, '""')}"`,
                     row.price_pln,

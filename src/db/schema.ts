@@ -1054,9 +1054,19 @@ export const priceCatalogEntries = pgTable(
     'price_catalog_entries',
     {
         id: serial('id').primaryKey(),
-        procedureId: integer('procedure_id')
-            .references(() => procedures.id, { onDelete: 'cascade' })
-            .notNull(),
+        /** Optional backward-reference — NULL for standalone price-list items */
+        procedureId: integer('procedure_id').references(() => procedures.id, {
+            onDelete: 'set null',
+        }),
+        /** Self-contained display fields (decoupled from procedures) */
+        name: text('name').notNull(),
+        slug: text('slug'),
+        category: text('category'),
+        subcategory: text('subcategory'),
+        description: text('description'),
+        duration: text('duration'),
+        durationMinutes: integer('duration_minutes'),
+        imageUrl: text('image_url'),
         price: decimal('price', { precision: 10, scale: 2 }),
         priceText: text('price_text'),
         pricingConfig: json('pricing_config'),
@@ -1068,9 +1078,10 @@ export const priceCatalogEntries = pgTable(
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
     (table) => ({
-        uniqueProcedureIdx: uniqueIndex('price_catalog_entries_procedure_unique_idx').on(
-            table.procedureId
-        ),
+        procedureIdx: index('price_catalog_entries_procedure_idx').on(table.procedureId),
+        nameIdx: index('price_catalog_entries_name_idx').on(table.name),
+        slugIdx: index('price_catalog_entries_slug_idx').on(table.slug),
+        categoryIdx: index('price_catalog_entries_category_idx').on(table.category),
         activeIdx: index('price_catalog_entries_active_idx').on(table.isActive),
         archivedIdx: index('price_catalog_entries_archived_idx').on(table.isArchived),
         priceListOnlyIdx: index('price_catalog_entries_price_list_only_idx').on(
@@ -1087,9 +1098,11 @@ export const priceCatalogDoctorOverrides = pgTable(
         priceCatalogEntryId: integer('price_catalog_entry_id')
             .references(() => priceCatalogEntries.id, { onDelete: 'cascade' })
             .notNull(),
-        procedureId: integer('procedure_id')
-            .references(() => procedures.id, { onDelete: 'cascade' })
-            .notNull(),
+        /** Optional backward-reference — may be NULL for standalone price items */
+        procedureId: integer('procedure_id').references(() => procedures.id, {
+            onDelete: 'set null',
+        }),
+        name: text('name'),
         staffId: integer('staff_id')
             .references(() => staff.id, { onDelete: 'cascade' })
             .notNull(),
@@ -1103,10 +1116,6 @@ export const priceCatalogDoctorOverrides = pgTable(
         uniqueDoctorCatalogEntryIdx: uniqueIndex(
             'price_catalog_doctor_overrides_staff_entry_unique_idx'
         ).on(table.staffId, table.priceCatalogEntryId),
-        uniqueDoctorProcedureIdx: uniqueIndex('price_catalog_doctor_overrides_unique_idx').on(
-            table.staffId,
-            table.procedureId
-        ),
         priceCatalogEntryIdx: index('price_catalog_doctor_overrides_entry_idx').on(
             table.priceCatalogEntryId
         ),

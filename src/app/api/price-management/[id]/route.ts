@@ -17,10 +17,10 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
     try {
         const { id } = await params;
-        const procedureId = Number.parseInt(id, 10);
-        if (Number.isNaN(procedureId)) {
+        const entryId = Number.parseInt(id, 10);
+        if (Number.isNaN(entryId)) {
             return NextResponse.json(
-                { success: false, error: 'Invalid procedure ID' },
+                { success: false, error: 'Invalid price entry ID' },
                 { status: 400 }
             );
         }
@@ -30,7 +30,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         const ipAddress =
             request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip') ?? null;
 
-        await updatePriceEntry(procedureId, validated, auth.user.id, auth.user.email, ipAddress);
+        await updatePriceEntry(entryId, validated, auth.user.id, auth.user.email, ipAddress);
 
         return NextResponse.json({ success: true });
     } catch (error) {

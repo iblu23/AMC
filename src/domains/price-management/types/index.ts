@@ -55,6 +55,7 @@ export interface PriceAuditMetadata {
 /** Unified price entry representing a procedure's pricing in the manager */
 export interface PriceEntry {
     id: number;
+    procedure_id: number | null;
     name: string;
     slug: string;
     category: string | null;
@@ -80,9 +81,9 @@ export interface PriceEntry {
 
 /** Summary statistics for the price manager dashboard */
 export interface PriceManagerStats {
-    total_procedures: number;
-    active_procedures: number;
-    archived_procedures: number;
+    total_entries: number;
+    active_entries: number;
+    archived_entries: number;
     categories_count: number;
     average_price: number;
     min_price: number;
@@ -106,8 +107,8 @@ export interface BulkPriceUpdateRequest {
 
 /** Price export row for financial reporting */
 export interface PriceExportRow {
-    procedure_id: number;
-    procedure_name: string;
+    entry_id: number;
+    name: string;
     category: string;
     subcategory: string;
     price_pln: number;

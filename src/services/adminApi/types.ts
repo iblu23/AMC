@@ -518,6 +518,7 @@ export interface ExchangeRateSettingsSnapshot {
 
 export interface PriceManagerEntry {
     id: number;
+    procedure_id: number | null;
     name: string;
     slug: string;
     category: string | null;
@@ -542,9 +543,9 @@ export interface PriceManagerEntry {
 }
 
 export interface PriceManagerStatsData {
-    total_procedures: number;
-    active_procedures: number;
-    archived_procedures: number;
+    total_entries: number;
+    active_entries: number;
+    archived_entries: number;
     categories_count: number;
     average_price: number;
     min_price: number;

@@ -137,9 +137,9 @@ describe('PriceManagerUnified', () => {
                     return jsonResponse({
                         success: true,
                         data: {
-                            total_procedures: 1,
-                            active_procedures: 1,
-                            archived_procedures: 0,
+                            total_entries: 1,
+                            active_entries: 1,
+                            archived_entries: 0,
                             categories_count: 1,
                             average_price: 3900,
                             min_price: 3900,
@@ -243,6 +243,10 @@ describe('PriceManagerUnified', () => {
                     return jsonResponse({ success: true, data: { id: 101 } });
                 }
 
+                if (url.includes('/api/procedures/doctor-prices') && method === 'GET') {
+                    return jsonResponse({ success: true, data: [] });
+                }
+
                 if (url.includes('/api/procedures')) {
                     return jsonResponse({
                         success: true,
@@ -268,6 +272,7 @@ describe('PriceManagerUnified', () => {
                             data: [
                                 {
                                     id: 11,
+                                    procedure_id: 11,
                                     name: 'Plastyka powiek',
                                     slug: 'plastyka-powiek',
                                     category: 'Chirurgia plastyczna',
@@ -309,6 +314,7 @@ describe('PriceManagerUnified', () => {
                         data: [
                             {
                                 id: 11,
+                                procedure_id: 11,
                                 name: 'Plastyka powiek',
                                 slug: 'plastyka-powiek',
                                 category: 'Chirurgia plastyczna',
@@ -337,6 +343,7 @@ describe('PriceManagerUnified', () => {
                             },
                             {
                                 id: 12,
+                                procedure_id: 12,
                                 name: 'Konsultacja specjalistyczna',
                                 slug: 'konsultacja-specjalistyczna',
                                 category: 'Chirurgia plastyczna',

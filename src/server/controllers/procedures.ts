@@ -796,7 +796,8 @@ export async function listProcedurePriceList(request: NextRequest) {
                 .filter((value) => Number.isInteger(value) && value > 0);
 
             return (
-                assignedStaffIds.includes(staffId) || doctorOverrideMap.has(Number(procedure.id))
+                assignedStaffIds.includes(staffId) ||
+                doctorOverrideMap.has(Number(procedure.procedure_id))
             );
         });
 
@@ -834,10 +835,11 @@ export async function listProcedurePriceList(request: NextRequest) {
             }>
         > = {};
         for (const proc of visibleProcedures) {
-            const procedureId = Number(proc.id);
-            const procedureDoctorOverrides = !staffId
-                ? (doctorOverridesByProcedure.get(procedureId) ?? [])
-                : [];
+            const linkedProcedureId = proc.procedure_id != null ? Number(proc.procedure_id) : null;
+            const procedureDoctorOverrides =
+                !staffId && linkedProcedureId != null
+                    ? (doctorOverridesByProcedure.get(linkedProcedureId) ?? [])
+                    : [];
             const deduplicatedDoctorPrices = new Map<
                 string,
                 {
@@ -876,10 +878,10 @@ export async function listProcedurePriceList(request: NextRequest) {
             );
             const selectedLowestDoctorPrice = deduplicatedDoctorPriceList[0] ?? null;
             const resolvedProcedure =
-                staffId != null
+                staffId != null && linkedProcedureId != null
                     ? applyProcedureDoctorPriceOverride(
                           proc,
-                          doctorOverrideMap.get(procedureId) ?? null
+                          doctorOverrideMap.get(linkedProcedureId) ?? null
                       )
                     : selectedLowestDoctorPrice
                       ? applyProcedureDoctorPriceOverride(proc, selectedLowestDoctorPrice.override)

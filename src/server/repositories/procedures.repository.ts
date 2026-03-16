@@ -989,17 +989,7 @@ export async function deleteProcedure(id: number) {
     // First, clean up slug redirects that point to this procedure
     await deleteProcedureSlugRedirects(id);
 
-    await ensurePriceCatalogReady();
-
-    // Keep dedicated price catalog state aligned with procedure lifecycle.
-    await query(
-        `UPDATE price_catalog_entries
-         SET is_active = 0,
-             is_archived = 1,
-             updated_at = NOW()
-         WHERE procedure_id = $1`,
-        [id]
-    );
+    // NOTE: Price catalog entries are fully decoupled — no cascade here.
 
     // Then deactivate the procedure
     try {
@@ -1034,17 +1024,7 @@ export async function bulkDeleteProcedures(ids: number[]) {
     // Clean up slug redirects for all procedures being deleted
     await query('DELETE FROM procedure_slug_redirects WHERE procedure_id = ANY($1::int[])', [ids]);
 
-    await ensurePriceCatalogReady();
-
-    // Keep dedicated price catalog state aligned with procedure lifecycle.
-    await query(
-        `UPDATE price_catalog_entries
-         SET is_active = 0,
-             is_archived = 1,
-             updated_at = NOW()
-         WHERE procedure_id = ANY($1::int[])`,
-        [ids]
-    );
+    // NOTE: Price catalog entries are fully decoupled — no cascade here.
 
     // Then deactivate all procedures
     try {
@@ -1116,25 +1096,33 @@ export async function listPriceList() {
 
     const { rows } = await query(`
         SELECT 
-            p.*,
+            pce.id,
+            pce.name,
+            pce.slug,
+            pce.category,
+            pce.subcategory,
+            pce.description,
+            pce.duration,
+            pce.duration_minutes,
+            pce.image_url,
             pce.price::float8 as price,
             pce.price_text,
             pce.pricing_config,
             pce.is_active,
             pce.is_archived,
+            pce.is_price_list_only,
+            pce.display_order,
+            pce.procedure_id,
+            pce.created_at,
+            pce.updated_at,
             COALESCE(
-                (SELECT json_agg(sp.staff_id) FROM staff_procedures sp WHERE sp.procedure_id = p.id),
+                (SELECT json_agg(sp.staff_id) FROM staff_procedures sp WHERE sp.procedure_id = pce.procedure_id AND pce.procedure_id IS NOT NULL),
                 '[]'::json
-            ) as assigned_staff_ids_arr,
-            s.name as service_name,
-            s.slug as service_slug
+            ) as assigned_staff_ids_arr
         FROM price_catalog_entries pce
-        INNER JOIN procedures p ON p.id = pce.procedure_id
-        LEFT JOIN services s ON p.service_id = s.id
         WHERE pce.is_active = 1
           AND pce.is_archived = 0
-                    AND (p.is_active = 1 OR COALESCE(pce.is_price_list_only, 0) = 1)
-        ORDER BY COALESCE(pce.display_order, p.order_index, 0) ASC, s.name ASC, p.category ASC, p.name ASC
+        ORDER BY COALESCE(pce.display_order, 0) ASC, pce.category ASC, pce.name ASC
     `);
     return rows;
 }
