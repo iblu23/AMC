@@ -163,7 +163,17 @@ function resolveSuperadminBootstrapEmail(): string {
 }
 
 const SUPERADMIN_EMAIL = resolveSuperadminBootstrapEmail();
-const SUPERADMIN_LOGIN_EMAILS = [SUPERADMIN_EMAIL];
+function resolveSuperadminLoginEmails(): string[] {
+    const configuredAliases = (process.env.SUPERADMIN_LOGIN_ALIASES ?? '')
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter((entry) => entry.length > 0)
+        .map((entry) => normalizeEmail(entry));
+
+    return Array.from(new Set([SUPERADMIN_EMAIL, DEFAULT_SUPERADMIN_EMAIL, ...configuredAliases]));
+}
+
+const SUPERADMIN_LOGIN_EMAILS = resolveSuperadminLoginEmails();
 const SUPERADMIN_NAME = 'AMC Superadmin';
 const SUPERADMIN_BOOTSTRAP_PASSWORD = process.env.SUPERADMIN_PASSWORD?.trim();
 

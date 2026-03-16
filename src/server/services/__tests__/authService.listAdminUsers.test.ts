@@ -8,42 +8,47 @@ const {
     verifyAdminPasswordMock,
     authSecurityRepositoryMock,
     authWebauthnRepositoryMock,
-} = vi.hoisted(() => ({
-    listAdminUsersMock: vi.fn(),
-    findAdminUserByIdMock: vi.fn(),
-    countAdminUsersMock: vi.fn(),
-    findActiveAdminUserByEmailWithPasswordMock: vi.fn(),
-    verifyAdminPasswordMock: vi.fn(),
-    authSecurityRepositoryMock: {
-        clearFailedLoginAttemptsForUser: vi.fn(),
-        createAuthSession: vi.fn(),
-        disableTwoFactorForUser: vi.fn(),
-        getAuthSessionTerminationAuditForUser: vi.fn(),
-        getAuthSessionOverviewForUser: vi.fn(),
-        getAdminSecurityStateById: vi.fn(),
-        getAuthSessionByRefreshHash: vi.fn(),
-        hasKnownDeviceFingerprint: vi.fn(),
-        insertAuthAuditEvent: vi.fn(),
-        revokeActiveSessionsForUser: vi.fn(),
-        revokeAllSessionsForUser: vi.fn(),
-        revokeAuthSessionByRefreshHash: vi.fn(),
-        rotateAuthSessionRefreshToken: vi.fn(),
-        updateAdminLoginContext: vi.fn(),
-        upsertAdminTwoFactorSecrets: vi.fn(),
-        updateBackupCodesForUser: vi.fn(),
-        registerFailedLoginAttemptForUser: vi.fn(),
-    },
-    authWebauthnRepositoryMock: {
-        consumeWebauthnChallenge: vi.fn(),
-        createWebauthnChallenge: vi.fn(),
-        getActiveWebauthnCredentialByCredentialId: vi.fn(),
-        insertWebauthnCredential: vi.fn(),
-        listActiveWebauthnCredentialsByUser: vi.fn(),
-        pruneExpiredWebauthnChallenges: vi.fn(),
-        revokeWebauthnCredentialById: vi.fn(),
-        updateWebauthnCredentialCounter: vi.fn(),
-    },
-}));
+} = vi.hoisted(() => {
+    process.env.SUPERADMIN_EMAIL = 'root-superadmin@example.com';
+    process.env.SUPERADMIN_LOGIN_ALIASES = 'admin@artmedicalcenter.com';
+
+    return {
+        listAdminUsersMock: vi.fn(),
+        findAdminUserByIdMock: vi.fn(),
+        countAdminUsersMock: vi.fn(),
+        findActiveAdminUserByEmailWithPasswordMock: vi.fn(),
+        verifyAdminPasswordMock: vi.fn(),
+        authSecurityRepositoryMock: {
+            clearFailedLoginAttemptsForUser: vi.fn(),
+            createAuthSession: vi.fn(),
+            disableTwoFactorForUser: vi.fn(),
+            getAuthSessionTerminationAuditForUser: vi.fn(),
+            getAuthSessionOverviewForUser: vi.fn(),
+            getAdminSecurityStateById: vi.fn(),
+            getAuthSessionByRefreshHash: vi.fn(),
+            hasKnownDeviceFingerprint: vi.fn(),
+            insertAuthAuditEvent: vi.fn(),
+            revokeActiveSessionsForUser: vi.fn(),
+            revokeAllSessionsForUser: vi.fn(),
+            revokeAuthSessionByRefreshHash: vi.fn(),
+            rotateAuthSessionRefreshToken: vi.fn(),
+            updateAdminLoginContext: vi.fn(),
+            upsertAdminTwoFactorSecrets: vi.fn(),
+            updateBackupCodesForUser: vi.fn(),
+            registerFailedLoginAttemptForUser: vi.fn(),
+        },
+        authWebauthnRepositoryMock: {
+            consumeWebauthnChallenge: vi.fn(),
+            createWebauthnChallenge: vi.fn(),
+            getActiveWebauthnCredentialByCredentialId: vi.fn(),
+            insertWebauthnCredential: vi.fn(),
+            listActiveWebauthnCredentialsByUser: vi.fn(),
+            pruneExpiredWebauthnChallenges: vi.fn(),
+            revokeWebauthnCredentialById: vi.fn(),
+            updateWebauthnCredentialCounter: vi.fn(),
+        },
+    };
+});
 
 vi.mock('@/server/repositories/user.repository', async () => {
     const actual = await vi.importActual<typeof import('@/server/repositories/user.repository')>(
@@ -415,5 +420,63 @@ describe('loginInService superadmin bootstrap fallback', () => {
         expect(result.accessToken).toBeTruthy();
         expect(result.refreshToken).toBeTruthy();
         expect(authSecurityRepositoryMock.createAuthSession).toHaveBeenCalledTimes(1);
+    });
+
+    it('resolves superadmin via legacy login alias when canonical email changes', async () => {
+        countAdminUsersMock.mockResolvedValue(1);
+        findActiveAdminUserByEmailWithPasswordMock
+            .mockResolvedValueOnce(null)
+            .mockResolvedValueOnce({
+                id: 1,
+                email: 'root-superadmin@example.com',
+                password_hash: '$legacy-hash',
+                name: 'Root Superadmin',
+                role: 'superadmin',
+                failed_login_attempts: 0,
+                locked_until: null,
+                totp_enabled: 0,
+                totp_secret_encrypted: null,
+                backup_codes_encrypted: null,
+                last_login_ip: null,
+                last_login_fingerprint: null,
+                is_email_verified: 1,
+                email_verified_at: '2026-03-15T10:00:00.000Z',
+            });
+
+        verifyAdminPasswordMock.mockResolvedValue({
+            valid: true,
+            requiresRehash: false,
+        });
+        authSecurityRepositoryMock.hasKnownDeviceFingerprint.mockResolvedValue(false);
+
+        await expect(
+            loginInService(
+                {
+                    email: 'admin@artmedicalcenter.com',
+                    password: 'StrongPassword123!',
+                },
+                'unit-test-secret',
+                {
+                    clientIp: '127.0.0.1',
+                    userAgent: 'vitest',
+                    acceptLanguage: 'pl',
+                    requestId: 'req-login-superadmin-alias',
+                }
+            )
+        ).resolves.toMatchObject({
+            user: {
+                role: 'superadmin',
+                email: 'root-superadmin@example.com',
+            },
+        });
+
+        expect(findActiveAdminUserByEmailWithPasswordMock).toHaveBeenNthCalledWith(
+            1,
+            'admin@artmedicalcenter.com'
+        );
+        expect(findActiveAdminUserByEmailWithPasswordMock).toHaveBeenNthCalledWith(
+            2,
+            'root-superadmin@example.com'
+        );
     });
 });
