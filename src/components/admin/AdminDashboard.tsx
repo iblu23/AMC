@@ -620,7 +620,7 @@ export default function AdminDashboard() {
                 data-seo-critical-tab={isSeoCriticalTab ? 'true' : 'false'}
             >
                 {/* Mobile Header */}
-                <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-[#E2E6EA] px-4 py-3 flex items-center justify-between">
+                <div className="lg:hidden fixed top-0 left-0 right-0 z-40 h-16 bg-white border-b border-[#E2E6EA] px-4 py-3 flex items-center justify-between">
                     <button
                         onClick={() => setSidebarOpen(true)}
                         className="p-2 rounded-lg hover:bg-[#F0F4F8] text-[#6B7C93]"
@@ -648,7 +648,7 @@ export default function AdminDashboard() {
 
                 {/* Sidebar */}
                 <aside
-                    className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#E2E6EA] flex flex-col transform transition-transform duration-300 ease-in-out ${
+                    className={`fixed top-16 bottom-0 lg:top-0 left-0 z-50 w-64 bg-white border-r border-[#E2E6EA] flex flex-col transform transition-transform duration-300 ease-in-out ${
                         sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
                     }`}
                 >
@@ -777,7 +777,7 @@ export default function AdminDashboard() {
                 </aside>
 
                 {/* Main Content */}
-                <main className="w-full lg:ml-64 lg:w-[calc(100%-16rem)] min-w-0 p-4 lg:p-8 overflow-auto pt-16 lg:pt-8">
+                <main className="w-full lg:ml-64 lg:w-[calc(100%-16rem)] min-w-0 p-4 lg:p-8 overflow-auto mt-16 lg:mt-0">
                     <Suspense
                         fallback={
                             <div className="flex justify-center py-12">

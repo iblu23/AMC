@@ -619,7 +619,7 @@ export default function PatientsManager() {
             {showForm && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
                     <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-4xl max-h-[95vh] overflow-y-auto">
-                        <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
+                        <div className="p-6 border-b flex justify-between items-center sticky top-0 z-10 bg-white">
                             <h3 className="text-xl font-bold">
                                 {editingPatient
                                     ? t('admin.patients.form.editTitle')
