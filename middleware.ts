@@ -123,6 +123,9 @@ const CSP_SCRIPT_SOURCES = [
     'https://js.stripe.com',
 ];
 
+const CSP_REPORT_GROUP = 'csp-endpoint';
+const CSP_REPORT_ENDPOINT = '/api/security/csp-report';
+
 function buildContentSecurityPolicy(cspNonce: string): string {
     const nonceSource = `'nonce-${cspNonce}'`;
     const scriptSrc = [nonceSource, ...CSP_SCRIPT_SOURCES].join(' ');
@@ -143,11 +146,22 @@ function buildContentSecurityPolicy(cspNonce: string): string {
         "frame-ancestors 'none'",
         "base-uri 'self'",
         "form-action 'self'",
+        `report-to ${CSP_REPORT_GROUP}`,
+        `report-uri ${CSP_REPORT_ENDPOINT}`,
     ].join('; ');
 }
 
 function applySecurityHeaders(response: NextResponse, cspNonce: string): void {
     response.headers.set('Content-Security-Policy', buildContentSecurityPolicy(cspNonce));
+    response.headers.set(
+        'Report-To',
+        JSON.stringify({
+            group: CSP_REPORT_GROUP,
+            max_age: 10886400,
+            endpoints: [{ url: CSP_REPORT_ENDPOINT }],
+        })
+    );
+    response.headers.set('Reporting-Endpoints', `${CSP_REPORT_GROUP}="${CSP_REPORT_ENDPOINT}"`);
     response.headers.set('X-Content-Type-Options', 'nosniff');
     response.headers.set('X-Frame-Options', 'DENY');
     response.headers.set('X-XSS-Protection', '1; mode=block');

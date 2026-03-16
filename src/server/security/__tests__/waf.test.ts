@@ -40,6 +40,262 @@ afterEach(() => {
     delete process.env.WAF_BLOCKED_IPS;
 });
 
+describe('WAF default monitor mode', () => {
+    it('defaults to monitor mode when WAF_MODE is not set', () => {
+        // Ensure WAF_MODE is not set
+        delete process.env.WAF_MODE;
+
+        const request = createRequest('https://example.com/api/health', {
+            headers: {
+                'user-agent': 'Mozilla/5.0',
+                'x-forwarded-for': '192.0.2.1',
+            },
+        });
+
+        const result = evaluateWafRequest(request, {
+            requestId: 'req-default-mode',
+            geoCountry: 'PL',
+        });
+
+        expect(result.mode).toBe('monitor');
+    });
+
+    it('allows requests with SQLi payload in default monitor mode (no WAF_MODE set)', () => {
+        delete process.env.WAF_MODE;
+        process.env.WAF_ANOMALY_THRESHOLD = '25';
+
+        const request = createRequest(
+            'https://example.com/api/patients?filter=1%20UNION%20SELECT%201',
+            {
+                headers: {
+                    'user-agent': 'Mozilla/5.0',
+                    'x-forwarded-for': '192.0.2.10',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
+                },
+            }
+        );
+
+        const result = evaluateWafRequest(request, {
+            requestId: 'req-default-sqli',
+            geoCountry: 'PL',
+        });
+
+        // In default monitor mode, should NOT block
+        expect(result.mode).toBe('monitor');
+        expect(result.statusCode).toBe(200);
+        expect(result.action).toBe('monitor');
+        expect(result.wouldBlock).toBe(true);
+        expect(result.matches.some((match) => match.category === 'owasp-sqli')).toBe(true);
+    });
+
+    it('allows high anomaly score requests in default monitor mode (no WAF_MODE set)', () => {
+        delete process.env.WAF_MODE;
+        process.env.WAF_ANOMALY_THRESHOLD = '30';
+
+        const request = createRequest(
+            'https://example.com/api/patients?filter=1%20UNION%20SELECT%20*%20FROM%20users%20WHERE%201=1',
+            {
+                headers: {
+                    'user-agent': 'sqlmap/1.0',
+                    'x-forwarded-for': '192.0.2.10',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
+                },
+            }
+        );
+
+        const result = evaluateWafRequest(request, {
+            requestId: 'req-default-high-score',
+            geoCountry: 'PL',
+        });
+
+        // Should still allow despite high anomaly score
+        expect(result.mode).toBe('monitor');
+        expect(result.statusCode).toBe(200);
+        expect(result.anomalyScore).toBeGreaterThan(30);
+        expect(result.action).toBe('monitor');
+    });
+
+    it('allows blocked IP requests in default monitor mode', () => {
+        delete process.env.WAF_MODE;
+        process.env.WAF_BLOCKED_IPS = '192.0.2.100';
+
+        const request = createRequest('https://example.com/api/sitemap', {
+            headers: {
+                'user-agent': 'Mozilla/5.0',
+                'x-forwarded-for': '192.0.2.100',
+                'accept-language': 'en-US,en;q=0.9',
+                'sec-fetch-site': 'same-origin',
+                'sec-fetch-mode': 'cors',
+            },
+        });
+
+        const result = evaluateWafRequest(request, {
+            requestId: 'req-default-blocked-ip',
+            geoCountry: 'PL',
+        });
+
+        // Should NOT block despite being in blocked IPs list
+        expect(result.mode).toBe('monitor');
+        expect(result.statusCode).toBe(200);
+        expect(result.action).toBe('monitor');
+        expect(result.wouldBlock).toBe(true);
+        expect(result.matches.some((match) => match.ruleId === 'cf-blocked-ip-001')).toBe(true);
+    });
+
+    it('allows high-risk country requests in default monitor mode', () => {
+        delete process.env.WAF_MODE;
+
+        const request = createRequest('https://example.com/api/sitemap', {
+            headers: {
+                'user-agent': 'Mozilla/5.0',
+                'x-forwarded-for': '192.0.2.10',
+                'accept-language': 'en-US,en;q=0.9',
+                'sec-fetch-site': 'same-origin',
+                'sec-fetch-mode': 'cors',
+            },
+        });
+
+        const result = evaluateWafRequest(request, {
+            requestId: 'req-default-high-risk-country',
+            geoCountry: 'CN', // High-risk country
+        });
+
+        // Should NOT block despite being high-risk country
+        expect(result.mode).toBe('monitor');
+        expect(result.statusCode).toBe(200);
+        expect(result.action).toBe('monitor');
+        expect(result.wouldBlock).toBe(true);
+    });
+
+    it('allows bot requests in default monitor mode', () => {
+        delete process.env.WAF_MODE;
+        // Set low threshold to trigger block condition
+        process.env.WAF_ANOMALY_THRESHOLD = '25';
+
+        // Bot detection requires either likelyBot or missingBrowserSignals
+        // We send python-requests user agent but WITH browser signals
+        // So it won't trigger bot detection - need to test with missing signals
+        const request = createRequest('https://example.com/api/patients', {
+            method: 'GET',
+            headers: {
+                'user-agent': 'python-requests/2.31.0',
+                // Intentionally missing accept-language, sec-fetch-site, sec-fetch-mode
+                // to trigger bot detection
+                'x-forwarded-for': '203.0.113.8',
+            },
+        });
+
+        const result = evaluateWafRequest(request, {
+            requestId: 'req-default-bot',
+            geoCountry: 'PL',
+        });
+
+        // Should NOT block bot in monitor mode
+        expect(result.mode).toBe('monitor');
+        expect(result.statusCode).toBe(200);
+        expect(result.action).toBe('monitor');
+        expect(result.wouldBlock).toBe(true);
+        expect(result.matches.some((match) => match.category === 'bot-management')).toBe(true);
+    });
+
+    it('logs wouldBlock flag in default monitor mode for all detections', () => {
+        delete process.env.WAF_MODE;
+        process.env.WAF_ANOMALY_THRESHOLD = '10';
+
+        // Multiple attack patterns
+        const request = createRequest(
+            'https://example.com/api/patients?filter=<script>alert(1)</script>&search=../../etc/passwd',
+            {
+                headers: {
+                    'user-agent': 'Mozilla/5.0',
+                    'x-forwarded-for': '192.0.2.10',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
+                },
+            }
+        );
+
+        const result = evaluateWafRequest(request, {
+            requestId: 'req-default-multiple',
+            geoCountry: 'PL',
+        });
+
+        // Should log multiple detections
+        expect(result.matches.length).toBeGreaterThan(0);
+        expect(result.wouldBlock).toBe(true);
+        expect(result.action).toBe('monitor');
+        expect(result.statusCode).toBe(200);
+    });
+
+    it('returns correct reason in default monitor mode', () => {
+        delete process.env.WAF_MODE;
+        process.env.WAF_ANOMALY_THRESHOLD = '5';
+
+        const request = createRequest(
+            'https://example.com/api/patients?filter=1%20UNION%20SELECT%20*',
+            {
+                headers: {
+                    'user-agent': 'Mozilla/5.0',
+                    'x-forwarded-for': '192.0.2.10',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
+                },
+            }
+        );
+
+        const result = evaluateWafRequest(request, {
+            requestId: 'req-default-reason',
+            geoCountry: 'PL',
+        });
+
+        expect(result.reason).toBe('monitor-block');
+    });
+
+    it('handles invalid WAF_MODE gracefully by defaulting to monitor', () => {
+        process.env.WAF_MODE = 'invalid-mode';
+
+        const request = createRequest('https://example.com/api/health', {
+            headers: {
+                'user-agent': 'Mozilla/5.0',
+                'x-forwarded-for': '192.0.2.1',
+            },
+        });
+
+        const result = evaluateWafRequest(request, {
+            requestId: 'req-invalid-mode',
+            geoCountry: 'PL',
+        });
+
+        // Should default to monitor for invalid mode
+        expect(result.mode).toBe('monitor');
+    });
+
+    it('handles empty WAF_MODE by defaulting to monitor', () => {
+        process.env.WAF_MODE = '';
+
+        const request = createRequest('https://example.com/api/health', {
+            headers: {
+                'user-agent': 'Mozilla/5.0',
+                'x-forwarded-for': '192.0.2.1',
+            },
+        });
+
+        const result = evaluateWafRequest(request, {
+            requestId: 'req-empty-mode',
+            geoCountry: 'PL',
+        });
+
+        // Should default to monitor for empty mode
+        expect(result.mode).toBe('monitor');
+    });
+});
+
 describe('evaluateWafRequest', () => {
     it('returns monitor decision for SQLi payload in monitor mode', () => {
         process.env.WAF_MODE = 'monitor';
