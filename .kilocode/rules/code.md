@@ -2,7 +2,7 @@
 
 These rules apply when Kilocode operates in **Code** mode.
 
-**Version: 2026-03-15**
+**Version: 2026-03-16**
 
 ---
 
@@ -182,13 +182,37 @@ When working with domain modules (e.g., `src/domains/medical-travel/`):
 
 ---
 
-## Recent Updates (2026-03-15)
+## Recent Updates (2026-03-16)
 
 ### Authentication & Session
 
 - **Session Management**: `src/server/security/sessionManager.ts` - AdminSessionManager
 - **Email Verification**: Admin user email verification
 - **Superadmin Bootstrap**: Fallback logic and SUPERADMIN_PASSWORD requirement
+- **Auth Core Module**: New modular structure in `src/server/services/auth/core/`:
+  - `tokens.ts` - JWT signing, verification, and request parsing
+  - `session.ts` - Login, logout, session overview, termination
+  - `passwords.ts` - Registration, password change, strength validation
+  - `webauthn.ts` - 2FA/WebAuthn registration and authentication
+  - `legacy.ts` - Backward compatibility wrapper
+
+### Password Security (2026-03-16)
+
+- **Password Policy Engine**: `src/server/security/passwordPolicy.ts`
+  - NIST SP 800-63B compliance
+  - 14+ character minimum with complexity requirements
+  - HaveIBeenPwned breach detection
+  - Common password deny-list (200+ passwords)
+  - Repeating pattern detection
+
+- **Audit Sanitizer**: `src/server/security/auditSanitizer.ts`
+  - PII redaction for audit logs
+  - JWT/Bearer token scrubbing
+  - GDPR/HIPAA/ISO 27001 compliance
+
+- **Password History**: `scripts/add-password-history-table.sql`
+  - Reuse prevention table
+  - Retention configurable via `AUTH_PASSWORD_HISTORY_DEPTH`
 
 ### Pricing System
 

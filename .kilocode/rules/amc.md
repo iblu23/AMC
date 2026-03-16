@@ -2,7 +2,7 @@
 
 Branch: main
 
-**Version: 2026-03-15**
+**Version: 2026-03-16**
 
 These rules are STRICT.
 Prefer small, safe, incremental changes.
@@ -146,27 +146,42 @@ ALWAYS:
 
 ## Security Architecture
 
-### WAF (Web Application Firewall)
+### Password Policy
 
-**Location**: `src/server/security/waf.ts`
+**Location**: `src/server/security/passwordPolicy.ts`
 
-**Modes**:
+Implements NIST SP 800-63B compliance:
 
-- `off` - Disabled
-- `monitor` - Log-only, non-blocking
-- `enforce` - Active blocking
+- **Minimum length**: 14 characters (configurable via `AUTH_PASSWORD_MIN_LENGTH`)
+- **Character complexity**: Upper, lower, digit, special character required
+- **Common password deny-list**: Top 200 most common passwords
+- **HaveIBeenPwned check**: k-Anonymity API for breach detection (configurable via `AUTH_HIBP_CHECK`)
+- **Password history**: Reuse prevention via `password_history` table (configurable via `AUTH_PASSWORD_HISTORY_DEPTH`)
+- **Pattern detection**: Repeating characters and keyboard sequences blocked
 
-**Features**:
+Environment variables:
 
-- SQL injection pattern matching
-- XSS payload detection
-- LFI/RFI and traversal probe blocking
-- Healthcare-aware signatures (MRN, ICD-10, HL7 FHIR)
-- Anomaly scoring with configurable thresholds
-- Bot management with hCaptcha challenges
-- Geo-blocking for non-essential regions
-- Slowloris attack detection
-- HTTP flood protection
+- `AUTH_PASSWORD_MIN_LENGTH` - Minimum password length (default: 14)
+- `AUTH_HIBP_CHECK` - Enable HaveIBeenPwned check (default: true)
+- `AUTH_PASSWORD_HISTORY_DEPTH` - Number of passwords to retain (default: 5)
+
+### Audit Log Sanitizer
+
+**Location**: `src/server/security/auditSanitizer.ts`
+
+Ensures PII never persists in audit logs:
+
+- **Sensitive key redaction**: Values matching `SENSITIVE_KEY_PATTERN` are replaced with `[REDACTED]`
+- **Inline token scrubbing**: Bearer tokens and JWTs removed from string values
+- **Circular reference guard**: Prevents infinite loops during sanitization
+- **Max depth protection**: Limits recursion to 8 levels
+
+Compliance:
+
+- GDPR Art. 25 (data minimisation by design)
+- GDPR Art. 32 (security of processing)
+- HIPAA §164.312(b) (audit controls)
+- ISO 27001 A.8.15 (logging)
 
 ### Authentication & Authorization
 
@@ -175,6 +190,7 @@ ALWAYS:
 - 2FA/TOTP support (`src/server/security/totp.ts`)
 - Password hashing with bcrypt (`src/server/security/passwordHasher.ts`)
 - Session management with secure cookies
+- **New**: Modular auth core in `src/server/services/auth/core/`
 
 ### Protected Endpoints
 
@@ -238,6 +254,10 @@ src/server/security/waf.ts
 src/server/security/totp.ts
 src/server/security/passwordHasher.ts
 src/server/security/encryption.ts
+src/server/security/passwordPolicy.ts
+src/server/security/auditSanitizer.ts
+src/server/repositories/authSecurity.repository.ts
+src/server/services/auth/core/
 SECURITY_AUDIT_REPORT_2026-03-05.md
 ai-docs/SECURITY_REMEDIATION_GUIDE.md
 ai-docs/waf-roadmap.md
@@ -431,13 +451,37 @@ When working with domain modules (e.g., `src/domains/medical-travel/`):
 - `src/domains/{domain}/validation/index.ts` — Input validation logic
 - `src/domains/{domain}/services/index.ts` — Business logic entry point
 
-## Recent Updates (2026-03-15)
+## Recent Updates (2026-03-16)
 
 ### Authentication & Session
 
 - **Session Management**: `src/server/security/sessionManager.ts` - AdminSessionManager for session handling
 - **Email Verification**: Admin user email verification
 - **Superadmin Bootstrap**: Fallback logic and SUPERADMIN_PASSWORD requirement
+- **Auth Core Module**: New modular structure in `src/server/services/auth/core/`:
+    - `tokens.ts` - JWT signing, verification, and request parsing
+    - `session.ts` - Login, logout, session overview, termination
+    - `passwords.ts` - Registration, password change, strength validation
+    - `webauthn.ts` - 2FA/WebAuthn registration and authentication
+    - `legacy.ts` - Backward compatibility wrapper
+
+### Password Security (2026-03-16)
+
+- **Password Policy Engine**: `src/server/security/passwordPolicy.ts`
+    - NIST SP 800-63B compliance
+    - 14+ character minimum with complexity requirements
+    - HaveIBeenPwned breach detection
+    - Common password deny-list
+    - Repeating pattern detection
+
+- **Audit Sanitizer**: `src/server/security/auditSanitizer.ts`
+    - PII redaction for audit logs
+    - JWT/Bearer token scrubbing
+    - GDPR/HIPAA/ISO 27001 compliance
+
+- **Password History**: `scripts/add-password-history-table.sql`
+    - Reuse prevention table
+    - Retention configurable via `AUTH_PASSWORD_HISTORY_DEPTH`
 
 ### Pricing System
 
