@@ -1,6 +1,6 @@
 # AMC-VISION — Comprehensive Security & Compliance Audit Report
 
-**Date:** 2026-03-15
+**Date:** 2026-03-16
 **Classification:** CONFIDENTIAL — Internal Use Only
 **Audit Mode:** SECURITY + AUDIT
 **Scope:** Full-stack security assessment; GDPR, HIPAA, ISO 27001, ISO 27799, Polish Healthcare Law compliance
@@ -1195,15 +1195,15 @@ Risk = Likelihood × Impact
 | H2  | High     | Config     | Duplicate middleware files         | 6.8  |  ✅ FIXED  |
 | H3  | High     | Rate Limit | In-memory only (not distributed)   | 6.5  | ⚠️ PARTIAL |
 | H4  | High     | Auth       | JWT dev fallback secret            | 6.3  |  ✅ FIXED  |
-| H5  | High     | Logging    | Auth headers in audit logs         | 6.1  |    OPEN    |
-| H6  | High     | Auth       | Weak password policy               | 5.9  |    OPEN    |
+| H5  | High     | Logging    | Auth headers in audit logs         | 6.1  |  ✅ FIXED  |
+| H6  | High     | Auth       | Weak password policy               | 5.9  |  ✅ FIXED  |
 | H7  | High     | Encryption | Patient PHI encryption incomplete  | 8.1  | ⚠️ PARTIAL |
 | H8  | High     | Auth       | Role type allows arbitrary strings | 5.5  |    OPEN    |
 | M1  | Medium   | CORS       | Reflects request origin            | 4.3  |    OPEN    |
 | M2  | Medium   | CAPTCHA    | Contact form lacks CAPTCHA         | 4.1  |    OPEN    |
 | M3  | Medium   | Auth       | Registration open without admin    | 5.0  |    OPEN    |
 | M4  | Medium   | WAF        | No body inspection                 | 5.3  |    OPEN    |
-| M5  | Medium   | CSP        | CSP in 2 locations                 | 3.8  |    OPEN    |
+| M5  | Medium   | CSP        | CSP in 2 locations                 | 3.8  |  ✅ FIXED  |
 | M6  | Medium   | CSRF       | No CSRF token                      | 5.0  |    OPEN    |
 | M7  | Medium   | Session    | Hijack detection only in WAF       | 4.5  |    OPEN    |
 | M8  | Medium   | Info Leak  | WAF reason in block response       | 3.5  |  ✅ FIXED  |
@@ -1228,7 +1228,7 @@ Risk = Likelihood × Impact
 
 ---
 
-**Report compiled:** 2026-03-15
+**Report compiled:** 2026-03-16
 **Next audit scheduled:** 2026-04-15 (30-day follow-up)
 **Report classification:** CONFIDENTIAL — For authorized recipients only
 **Distribution:** Management, DPO (when appointed), IT Security team
