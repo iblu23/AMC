@@ -648,7 +648,7 @@ export default function AdminDashboard() {
 
                 {/* Sidebar */}
                 <aside
-                    className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#E2E6EA] flex flex-col transform transition-transform duration-300 ease-in-out ${
+                    className={`fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#E2E6EA] flex flex-col transform transition-transform duration-300 ease-in-out ${
                         sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
                     }`}
                 >
@@ -777,7 +777,7 @@ export default function AdminDashboard() {
                 </aside>
 
                 {/* Main Content */}
-                <main className="flex-1 p-4 lg:p-8 overflow-auto pt-16 lg:pt-8">
+                <main className="w-full lg:ml-64 lg:w-[calc(100%-16rem)] min-w-0 p-4 lg:p-8 overflow-auto pt-16 lg:pt-8">
                     <Suspense
                         fallback={
                             <div className="flex justify-center py-12">
