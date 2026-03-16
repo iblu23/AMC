@@ -113,7 +113,12 @@ const BOT_PROTECTED_PREFIXES = [
     '/api/medieval-travel',
 ];
 
-const GEO_BLOCK_EXEMPT_PREFIXES = ['/api/chatbot/status', '/api/sitemap', '/api/consent'];
+const GEO_BLOCK_EXEMPT_PREFIXES = [
+    '/api/chatbot/status',
+    '/api/sitemap',
+    '/api/consent',
+    '/api/auth/login',
+];
 
 const ENDPOINT_RATE_RULES: EndpointRateRule[] = [
     { id: 'ehr-patients', prefix: '/api/patients', limit: 45, windowMs: 60_000 },
@@ -148,7 +153,8 @@ const OWASP_RULES: WafRule[] = [
         ruleId: 'owasp-sqli-001',
         category: 'owasp-sqli',
         score: 40,
-        regex: /(?:\bunion\b\s+\bselect\b|\bselect\b\s+.+\bfrom\b|\bdrop\b\s+\btable\b|\binsert\b\s+\binto\b|\bupdate\b\s+.+\bset\b|\bor\b\s+1=1|--|\/\*|\*\/|\bbenchmark\s*\(|\bsleep\s*\()/i,
+        // More precise SQLi patterns that require clear SQL context
+        regex: /(?:\bunion\s+\bselect\b|\bselect\s+.*\bfrom\b|\bdrop\s+\btable\b|\binsert\s+\binto\b|\bupdate\s+.*\bset\b|\bor\s+1\s*=\s*1\b|--|\/\*|\*\/|\bbenchmark\s*\(|\bsleep\s*\()/i,
         value: 'query+headers',
     },
     {
@@ -207,14 +213,15 @@ const CLOUDFLARE_SQLI_RULES: WafRule[] = [
         ruleId: 'cf-sqli-001',
         category: 'owasp-sqli',
         score: 50,
-        regex: /union\s+select/i,
+        regex: /(?:\bunion\s+select\b|\bselect\s+.+\bfrom\b|\bdrop\s+\btable\b|\binsert\s+\binto\b|\bupdate\s+.+\bset\b|\bor\s+1\s*=\s*1\b)/i,
         value: 'query',
     },
     {
         ruleId: 'cf-sqli-002',
         category: 'owasp-sqli',
         score: 45,
-        regex: /1\s*=\s*1|1=1/i,
+        // Only match '1=1' when it's clearly in a SQL-like context (quoted strings, OR/AND operators)
+        regex: /(?:'\s*(?:or|and)\s*'\s*['"]?1\s*=\s*1['"]?|\bor\s+['"]?\d+\s*=\s*\d+\b|\bwhere\s+\d+\s*=\s*\d+)/i,
         value: 'query',
     },
     {
@@ -270,6 +277,11 @@ function parseWafMode(): WafMode {
         return configured;
     }
     return 'monitor';
+}
+
+function parseDisableLoginExemptions(): boolean {
+    const configured = process.env.WAF_DISABLE_LOGIN_EXEMPTIONS?.trim().toLowerCase();
+    return configured === 'true';
 }
 
 function parseInteger(value: string | undefined, fallback: number): number {
@@ -396,6 +408,12 @@ function checkSlidingWindow(key: string, limit: number, windowMs: number): Slidi
 function evaluateCsrfBypass(request: NextRequest, authCookie: string | null): WafRuleMatch[] {
     const unsafeMethod = !['GET', 'HEAD', 'OPTIONS'].includes(request.method.toUpperCase());
     if (!unsafeMethod || !request.nextUrl.pathname.startsWith('/api')) {
+        return [];
+    }
+
+    // Exempt login endpoint from CSRF checks - login is a public endpoint
+    // that must accept requests from various origins (mobile apps, direct API calls)
+    if (request.nextUrl.pathname === '/api/auth/login') {
         return [];
     }
 
@@ -767,25 +785,40 @@ export function evaluateWafRequest(
 
     const clientIp = getClientIp(request);
 
-    // Cloudflare WAF: API rate limiting check
+    // Check if this is the login endpoint - apply special exemptions
+    // Can be disabled with WAF_DISABLE_LOGIN_EXEMPTIONS=true for security testing
+    const isLoginEndpoint = pathname === '/api/auth/login' && !parseDisableLoginExemptions();
+
+    // Cloudflare WAF: API rate limiting check - login is already exempted in evaluateCloudflareApiRateLimit
     const cfRateLimitResult = evaluateCloudflareApiRateLimit(pathname, clientIp);
     const cfRateLimited = Boolean(cfRateLimitResult && !cfRateLimitResult.allowed);
-    const httpFloodResult = evaluateHttpFlood(pathname, clientIp);
-    const httpFloodRateLimited = httpFloodResult.matches.length > 0;
-    const slowlorisMatches = evaluateSlowlorisSignals(request, clientIp);
 
+    // For login endpoint, skip HTTP flood and slowloris checks - these have their own rate limiting in the login route
+    const httpFloodResult = isLoginEndpoint
+        ? { matches: [] as WafRuleMatch[], retryAfterSeconds: undefined }
+        : evaluateHttpFlood(pathname, clientIp);
+    const httpFloodRateLimited = httpFloodResult.matches.length > 0;
+
+    const slowlorisMatches = isLoginEndpoint ? [] : evaluateSlowlorisSignals(request, clientIp);
+
+    // For login endpoint, skip OWASP rules that might false positive on credentials
+    // Login has its own input validation and rate limiting
     const matches: WafRuleMatch[] = [
-        ...runRegexRules(inspectionInput, OWASP_RULES),
-        ...runRegexRules(inspectionInput, PHI_AND_FHIR_RULES),
-        ...runRegexRules(inspectionInput, DDOS_SIGNATURE_RULES),
-        ...runRegexRules(inspectionInput, VIRTUAL_PATCH_RULES),
-        // Cloudflare WAF: SQLi/XSS rules
-        ...runRegexRules(inspectionInput, CLOUDFLARE_SQLI_RULES),
+        ...(isLoginEndpoint ? [] : runRegexRules(inspectionInput, OWASP_RULES)),
+        ...(isLoginEndpoint ? [] : runRegexRules(inspectionInput, PHI_AND_FHIR_RULES)),
+        ...(isLoginEndpoint ? [] : runRegexRules(inspectionInput, DDOS_SIGNATURE_RULES)),
+        ...(isLoginEndpoint ? [] : runRegexRules(inspectionInput, VIRTUAL_PATCH_RULES)),
+        // Cloudflare WAF: SQLi/XSS rules - skip for login, has its own validation
+        ...(isLoginEndpoint ? [] : runRegexRules(inspectionInput, CLOUDFLARE_SQLI_RULES)),
+        // CSRF bypass check - already exempted for login in evaluateCsrfBypass
         ...evaluateCsrfBypass(request, authCookie),
-        ...evaluateBotSignals(request, userAgent, hasChallengeBypass),
-        ...evaluateSessionHijack(userAgent, clientIp, authCookie),
+        // Bot signals - skip for login as it's a public endpoint
+        ...(isLoginEndpoint ? [] : evaluateBotSignals(request, userAgent, hasChallengeBypass)),
+        // Session hijack - not applicable for login (no session yet)
+        ...(isLoginEndpoint ? [] : evaluateSessionHijack(userAgent, clientIp, authCookie)),
+        // Geo-blocking - already exempted for login in evaluateGeoBlocking
         ...evaluateGeoBlocking(pathname, context.geoCountry),
-        // Cloudflare WAF: Blocked IPs and high-risk countries
+        // Blocked IPs and high-risk countries - always check these for security
         ...evaluateBlockedIps(clientIp),
         ...evaluateHighRiskCountries(context.geoCountry),
         ...httpFloodResult.matches,

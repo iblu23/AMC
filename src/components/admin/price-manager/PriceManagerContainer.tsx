@@ -1,7 +1,7 @@
 'use client';
 import { logger } from '@/lib/client-logger';
 
-import { useState, useEffect, useDeferredValue, useCallback } from 'react';
+import { useState, useEffect, useDeferredValue, useCallback, useRef } from 'react';
 import {
     adminApi,
     type PriceManagerEntry,
@@ -16,8 +16,8 @@ import {
     type ProcedureDoctorPriceOverride,
     type Procedure,
     type Staff,
-} from '../../services/adminApi';
-import { formatCurrencyValue } from '../../lib/currency';
+} from '@/services/adminApi';
+import { formatCurrencyValue } from '@/lib/currency';
 import ProcedurePricingConfigEditor, {
     createDefaultPricingConfig,
     syncBasePricingConfig,
@@ -264,7 +264,8 @@ const sanitizePricingConfigForRequest = (
     }
 
     const groupsWithComponents = pricingConfig.groups.filter(
-        (group) => Array.isArray(group.components) && group.components.length > 0
+        (group: ProcedurePriceGroup) =>
+            Array.isArray(group.components) && group.components.length > 0
     );
 
     if (groupsWithComponents.length === 0) {
@@ -1243,7 +1244,9 @@ export default function PriceManagerContainer({
             const errors: string[] = [];
             let translatedCount = 0;
 
-            for (const [lang, fieldMap] of Object.entries(response.data)) {
+            const translationMap = response.data as Record<string, Record<string, string>>;
+
+            for (const [lang, fieldMap] of Object.entries(translationMap)) {
                 const errorMessage = fieldMap._error;
                 if (errorMessage) {
                     errors.push(`${lang.toUpperCase()}: ${errorMessage}`);
