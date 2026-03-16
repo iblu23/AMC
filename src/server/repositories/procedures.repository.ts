@@ -525,6 +525,7 @@ export async function createProcedure(input: {
     } catch (error) {
         const code = (error as { code?: string } | null)?.code;
         const message = String((error as { message?: string } | null)?.message || '').toLowerCase();
+        const isLegacyCompatibilityCode = code === '42703' || code === '42804' || code === '22P02';
         const isStaffOrServiceColumnIssue =
             (message.includes('staff_ids') || message.includes('service_id')) &&
             (code === '42703' || code === '42804' || code === '22P02');
@@ -563,7 +564,7 @@ export async function createProcedure(input: {
             }
         }
 
-        if (code === '42703') {
+        if (code === '42703' || (!isStaffOrServiceColumnIssue && isLegacyCompatibilityCode)) {
             try {
                 return await insertLegacyWithMedicalDetails();
             } catch (legacyError) {
