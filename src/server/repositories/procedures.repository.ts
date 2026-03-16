@@ -368,6 +368,13 @@ function isMissingMedicalDetailColumnError(error: unknown): boolean {
     );
 }
 
+function isRequiredPriceColumnError(error: unknown): boolean {
+    const code = (error as { code?: string } | null)?.code;
+    const message = String((error as { message?: string } | null)?.message || '').toLowerCase();
+
+    return code === '23502' && message.includes('price');
+}
+
 export async function createProcedure(input: {
     name: string;
     slug?: string | null;
@@ -414,7 +421,7 @@ export async function createProcedure(input: {
         finalSlug = `${slug}-${slugSuffix}`;
     }
 
-    const insertValues = [
+    const buildInsertValues = (price: number | null) => [
         input.name,
         finalSlug,
         input.category,
@@ -425,7 +432,7 @@ export async function createProcedure(input: {
         input.preparations,
         input.contraindications,
         input.adverseEvents,
-        input.price,
+        price,
         input.priceText,
         input.pricingConfig ? JSON.stringify(input.pricingConfig) : null,
         input.durationMinutes,
@@ -449,7 +456,26 @@ export async function createProcedure(input: {
         input.seoScore ?? 0,
     ];
 
-    const insertWithAllColumns = async () => {
+    const withLegacyPriceCompatibility = async <T>(
+        operation: (price: number | null) => Promise<T>
+    ) => {
+        try {
+            return await operation(input.price);
+        } catch (error) {
+            if (input.price != null || !isRequiredPriceColumnError(error)) {
+                throw error;
+            }
+
+            log.warn('Legacy procedures.price NOT NULL constraint detected during create', {
+                route: 'procedures.repository',
+                slug: finalSlug,
+            });
+
+            return operation(0);
+        }
+    };
+
+    const insertWithAllColumns = async (price: number | null) => {
         const { rows } = await query(
             `INSERT INTO procedures (
                 name, slug, category, subcategory, description, detailed_description,
@@ -461,12 +487,12 @@ export async function createProcedure(input: {
                 created_at, updated_at
             ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
             RETURNING id`,
-            [...insertValues, ...seoValues]
+            [...buildInsertValues(price), ...seoValues]
         );
         return rows[0]?.id;
     };
 
-    const insertLegacyWithMedicalDetails = async () => {
+    const insertLegacyWithMedicalDetails = async (price: number | null) => {
         const { rows } = await query(
             `INSERT INTO procedures (
                 name, slug, category, subcategory, description, detailed_description,
@@ -486,7 +512,7 @@ export async function createProcedure(input: {
                 input.preparations,
                 input.contraindications,
                 input.adverseEvents,
-                input.price,
+                price,
                 input.priceText,
                 input.durationMinutes,
                 input.imageUrl,
@@ -497,7 +523,7 @@ export async function createProcedure(input: {
         return rows[0]?.id;
     };
 
-    const insertLegacyMinimal = async () => {
+    const insertLegacyMinimal = async (price: number | null) => {
         const { rows } = await query(
             `INSERT INTO procedures (
                 name, slug, category, subcategory, description, requirements, price,
@@ -511,7 +537,7 @@ export async function createProcedure(input: {
                 input.subcategory,
                 input.description,
                 input.requirements,
-                input.price,
+                price,
                 input.durationMinutes,
                 input.imageUrl,
                 input.isActive ? 1 : 0,
@@ -521,7 +547,7 @@ export async function createProcedure(input: {
     };
 
     try {
-        return await insertWithAllColumns();
+        return await withLegacyPriceCompatibility(insertWithAllColumns);
     } catch (error) {
         const code = (error as { code?: string } | null)?.code;
         const message = String((error as { message?: string } | null)?.message || '').toLowerCase();
@@ -532,14 +558,14 @@ export async function createProcedure(input: {
 
         if (isStaffOrServiceColumnIssue) {
             try {
-                return await insertLegacyWithMedicalDetails();
+                return await withLegacyPriceCompatibility(insertLegacyWithMedicalDetails);
             } catch (legacyError) {
                 if (isMissingMedicalDetailColumnError(legacyError)) {
                     await ensureProcedureMedicalDetailColumns();
-                    return await insertLegacyWithMedicalDetails();
+                    return await withLegacyPriceCompatibility(insertLegacyWithMedicalDetails);
                 }
                 if ((legacyError as { code?: string } | null)?.code === '42703') {
-                    return await insertLegacyMinimal();
+                    return await withLegacyPriceCompatibility(insertLegacyMinimal);
                 }
                 throw legacyError;
             }
@@ -548,14 +574,14 @@ export async function createProcedure(input: {
         if (isMissingMedicalDetailColumnError(error)) {
             await ensureProcedureMedicalDetailColumns();
             try {
-                return await insertWithAllColumns();
+                return await withLegacyPriceCompatibility(insertWithAllColumns);
             } catch (retryError) {
                 if ((retryError as { code?: string } | null)?.code === '42703') {
                     try {
-                        return await insertLegacyWithMedicalDetails();
+                        return await withLegacyPriceCompatibility(insertLegacyWithMedicalDetails);
                     } catch (legacyError) {
                         if ((legacyError as { code?: string } | null)?.code === '42703') {
-                            return await insertLegacyMinimal();
+                            return await withLegacyPriceCompatibility(insertLegacyMinimal);
                         }
                         throw legacyError;
                     }
@@ -566,14 +592,14 @@ export async function createProcedure(input: {
 
         if (code === '42703' || (!isStaffOrServiceColumnIssue && isLegacyCompatibilityCode)) {
             try {
-                return await insertLegacyWithMedicalDetails();
+                return await withLegacyPriceCompatibility(insertLegacyWithMedicalDetails);
             } catch (legacyError) {
                 if (isMissingMedicalDetailColumnError(legacyError)) {
                     await ensureProcedureMedicalDetailColumns();
-                    return await insertLegacyWithMedicalDetails();
+                    return await withLegacyPriceCompatibility(insertLegacyWithMedicalDetails);
                 }
                 if ((legacyError as { code?: string } | null)?.code === '42703') {
-                    return await insertLegacyMinimal();
+                    return await withLegacyPriceCompatibility(insertLegacyMinimal);
                 }
                 throw legacyError;
             }
