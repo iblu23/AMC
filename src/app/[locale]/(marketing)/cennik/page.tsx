@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import Pricing from '@/components/Pricing';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { buildLocalBusinessSchema } from '@/lib/medicalSchema';
@@ -30,10 +31,13 @@ export async function generateMetadata({
 
 const schema = buildLocalBusinessSchema();
 
-export default function PriceListPage() {
+export default async function PriceListPage() {
+    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
+
     return (
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
             <script
+                nonce={cspNonce}
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
             />

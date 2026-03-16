@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
+import { headers } from 'next/headers';
 import Hero from '@/components/Hero';
 import DeferredHomeSections from '@/components/DeferredHomeSections';
 import { ScrollNarrativeSection } from '@/components/motion/ScrollNarrativeSection';
@@ -81,12 +82,15 @@ const schemas = [
     buildLocationAggregateRatingSchema(4.9, 248),
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
+
     return (
         <div className="pt-0">
             {schemas.map((schema, i) => (
                 <script
                     key={i}
+                    nonce={cspNonce}
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
                 />

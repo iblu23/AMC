@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { buildMedicalClinicSchema, buildFAQSchema } from '@/lib/medicalSchema';
@@ -39,14 +40,18 @@ export async function generateMetadata({
 const clinicSchema = buildMedicalClinicSchema();
 const faqSchema = buildFAQSchema(PILLAR_FAQS);
 
-export default function InternationalPlasticSurgeryPolandPage() {
+export default async function InternationalPlasticSurgeryPolandPage() {
+    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
+
     return (
         <div className="pt-0">
             <script
+                nonce={cspNonce}
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(clinicSchema) }}
             />
             <script
+                nonce={cspNonce}
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
             />

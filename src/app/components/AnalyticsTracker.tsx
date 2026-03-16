@@ -14,6 +14,7 @@ import {
 import { startLongTaskObserver } from '@/lib/performance/longTaskObserver';
 
 type AnalyticsTrackerProps = {
+    cspNonce?: string;
     gaMeasurementId?: string;
     posthogKey?: string;
     posthogHost?: string;
@@ -63,6 +64,7 @@ function shouldTrackVisit(pathname: string): boolean {
 }
 
 export function AnalyticsTracker({
+    cspNonce,
     gaMeasurementId,
     posthogKey,
     posthogHost,
@@ -583,10 +585,27 @@ export function AnalyticsTracker({
                     <Script
                         src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
                         strategy="lazyOnload"
+                        nonce={cspNonce}
+                        onLoad={() => {
+                            if (typeof window === 'undefined') {
+                                return;
+                            }
+
+                            const win = window as Window & {
+                                dataLayer?: unknown[];
+                                gtag?: (...args: unknown[]) => void;
+                            };
+
+                            win.dataLayer = win.dataLayer || [];
+                            const gtag = (...args: unknown[]) => {
+                                win.dataLayer?.push(args);
+                            };
+
+                            win.gtag = win.gtag || gtag;
+                            win.gtag('js', new Date());
+                            win.gtag('config', gaMeasurementId, { send_page_view: false });
+                        }}
                     />
-                    <Script id="ga-init" strategy="lazyOnload">
-                        {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} window.gtag = window.gtag || gtag; gtag('js', new Date()); gtag('config', '${gaMeasurementId}', { send_page_view: false });`}
-                    </Script>
                 </>
             ) : null}
         </>

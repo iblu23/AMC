@@ -2,55 +2,12 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { serializeJsonLd } from '@/lib/jsonLd';
-import { CLINIC_INFO, type FAQItem } from './internationalData';
+import type { FAQItem } from './internationalData';
 
 interface InternationalFAQSectionProps {
     faqs: FAQItem[];
     title?: string;
     subtitle?: string;
-}
-
-function buildMedicalBusinessFAQSchema(faqs: FAQItem[]) {
-    return {
-        '@context': 'https://schema.org',
-        '@graph': [
-            {
-                '@type': 'MedicalBusiness',
-                '@id': 'https://artmedicalcenter.com/#medical-business',
-                name: CLINIC_INFO.name,
-                address: {
-                    '@type': 'PostalAddress',
-                    addressLocality: 'Szczecin',
-                    addressRegion: 'West Pomeranian Voivodeship',
-                    addressCountry: 'PL',
-                },
-                areaServed: [
-                    { '@type': 'Country', name: 'Poland' },
-                    { '@type': 'Country', name: 'Germany' },
-                ],
-                availableLanguage: [
-                    { '@type': 'Language', name: 'Polish' },
-                    { '@type': 'Language', name: 'German' },
-                    { '@type': 'Language', name: 'English' },
-                ],
-                medicalSpecialty: 'PlasticSurgery',
-                isAcceptingNewPatients: true,
-            },
-            {
-                '@type': 'FAQPage',
-                '@id': 'https://artmedicalcenter.com/international-plastic-surgery-poland#faq',
-                mainEntity: faqs.map((faq) => ({
-                    '@type': 'Question',
-                    name: faq.question,
-                    acceptedAnswer: {
-                        '@type': 'Answer',
-                        text: faq.answer,
-                    },
-                })),
-            },
-        ],
-    };
 }
 
 export default function InternationalFAQSection({
@@ -59,17 +16,9 @@ export default function InternationalFAQSection({
     subtitle = 'Expert Answers',
 }: InternationalFAQSectionProps) {
     const [openIndex, setOpenIndex] = useState<number | null>(null);
-    const schema = buildMedicalBusinessFAQSchema(faqs);
 
     return (
         <section className="relative py-20 md:py-28 overflow-hidden bg-transparent" id="faq">
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{
-                    __html: serializeJsonLd(schema),
-                }}
-            />
-
             <div className="relative z-10 max-w-[900px] mx-auto px-4 sm:px-6 lg:px-8">
                 {/* Section header */}
                 <div className="text-center mb-16">

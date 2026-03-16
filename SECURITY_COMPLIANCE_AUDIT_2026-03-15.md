@@ -228,7 +228,7 @@ The WAF's `parseWafMode()` defaults to `'monitor'` when `WAF_MODE` is unset. In 
 ### H1: CSP Allows `unsafe-inline` and `unsafe-eval` for Scripts
 
 **Severity:** HIGH
-**Affected:** `next.config.ts`, `public/_headers`
+**Affected:** `middleware.ts`, `next.config.ts`, `public/_headers`, server-rendered JSON-LD pages
 
 The Content-Security-Policy includes `'unsafe-inline'` and `'unsafe-eval'` in `script-src`, effectively **neutralizing CSP's XSS protection**. CSP is currently defined in 2 diverging locations (`next.config.ts` and `public/_headers`), creating maintenance risk.
 
@@ -238,10 +238,19 @@ The Content-Security-Policy includes `'unsafe-inline'` and `'unsafe-eval'` in `s
 - Remove `'unsafe-eval'` or restrict to WebGL routes only
 - Consolidate CSP to a single source of truth
 
-**Implementation update (2026-03-15):**
+**Implementation update (2026-03-16):**
 
-- `src/middleware.ts` was removed.
-- CSP remains duplicated across `next.config.ts` and `public/_headers`.
+- CSP is now centralized in root `middleware.ts` as the single source of truth.
+- `unsafe-inline` and `unsafe-eval` were removed from `script-src` and `script-src-elem`.
+- A per-request nonce (`x-csp-nonce`) is generated in `middleware.ts`, forwarded to App Router, and enforced via `script-src 'nonce-...'`.
+- Inline script dependencies were refactored to nonce-safe execution paths:
+    - JSON-LD script tags now receive nonce across marketing/admin routes.
+    - Analytics bootstrap no longer uses inline GA initialization script (`AnalyticsTracker` now initializes in external script `onLoad`).
+    - EmbedSocial loader moved from inline JS snippet to external `Script src` with nonce.
+    - Critical inline `<style>` in `src/app/layout.tsx` now uses nonce.
+- Duplicate CSP definitions were removed from `next.config.ts` and `public/_headers`.
+
+**Status:** ✅ FIXED
 
 ---
 
@@ -906,12 +915,12 @@ These implemented controls demonstrate mature security thinking and provide a st
 
 ### Audit: 2026-03-08
 
-| Prior Finding                     |  Status  | Notes                                                                                                                                   |
-| --------------------------------- | :------: | --------------------------------------------------------------------------------------------------------------------------------------- |
-| CSP `unsafe-eval`/`unsafe-inline` | ❌ OPEN  | Still present in both active CSP definitions (`next.config.ts`, `public/_headers`)                                                      |
-| `ignoreBuildErrors: true`         | ✅ FIXED | Set to `false` in `next.config.ts`                                                                                                      |
-| Payment flow authentication       | ✅ FIXED | Auth guard added on create-intent POST                                                                                                  |
-| Patient data encryption at rest   | ✅ FIXED | `patients` sensitive columns (`pesel`, `medical_history`, `date_of_birth`, `email`, `phone`, `address`, `notes`) encrypted in app layer |
+| Prior Finding                     |  Status  | Notes                                                                                                                                      |
+| --------------------------------- | :------: | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| CSP `unsafe-eval`/`unsafe-inline` | ✅ FIXED | Removed from active policy; nonce-based CSP enforced in `middleware.ts`; duplicate CSP removed from `next.config.ts` and `public/_headers` |
+| `ignoreBuildErrors: true`         | ✅ FIXED | Set to `false` in `next.config.ts`                                                                                                         |
+| Payment flow authentication       | ✅ FIXED | Auth guard added on create-intent POST                                                                                                     |
+| Patient data encryption at rest   | ✅ FIXED | `patients` sensitive columns (`pesel`, `medical_history`, `date_of_birth`, `email`, `phone`, `address`, `notes`) encrypted in app layer    |
 
 ---
 
@@ -1153,7 +1162,7 @@ Risk = Likelihood × Impact
 | C1  | Critical | WAF        | WAF defaults to monitor mode       | 9.1  |  PARTIAL   |
 | C2  | Critical | Auth       | Payment endpoint unauthenticated   | 8.6  |  ✅ FIXED  |
 | C3  | Critical | Build      | TypeScript errors ignored          | 7.5  |  ✅ FIXED  |
-| H1  | High     | CSP        | `unsafe-inline` + `unsafe-eval`    | 7.2  |    OPEN    |
+| H1  | High     | CSP        | `unsafe-inline` + `unsafe-eval`    | 7.2  |  ✅ FIXED  |
 | H2  | High     | Config     | Duplicate middleware files         | 6.8  |  ✅ FIXED  |
 | H3  | High     | Rate Limit | In-memory only (not distributed)   | 6.5  |    OPEN    |
 | H4  | High     | Auth       | JWT dev fallback secret            | 6.3  |    OPEN    |
@@ -1225,6 +1234,14 @@ Risk = Likelihood × Impact
 
 - Removed duplicate `src/middleware.ts`.
 - Root `middleware.ts` is now the single entry point for middleware logic.
+
+#### CSP Hardening (H1)
+
+- Removed `unsafe-inline` and `unsafe-eval` from active CSP script directives.
+- Implemented nonce-based CSP in `middleware.ts` with per-request nonce propagation.
+- Refactored inline script/style execution points to nonce-aware patterns (JSON-LD, analytics bootstrap, critical inline style).
+- Removed duplicate CSP declarations from `next.config.ts` and `public/_headers`.
+- Verification completed with `npm run typecheck`, `npm run lint`, and `npm run build`.
 
 #### Logging Improvements
 

@@ -1,5 +1,5 @@
 import { logger } from '@/lib/client-logger';
-import { useState, useEffect, lazy, Suspense, useMemo, useCallback } from 'react';
+import { useState, useEffect, lazy, Suspense, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import NextImage from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -33,8 +33,6 @@ import {
 
 // Shell always loaded
 import AdminLayout from '../../components/AdminLayout';
-import { buildAdminSeoSchema } from '@/lib/adminSeoSchema';
-import { serializeJsonLd } from '@/lib/jsonLd';
 
 // Lazy load all admin tabs — only the active tab's chunk is loaded
 const Dashboard = lazy(() => import('./Dashboard'));
@@ -393,8 +391,7 @@ export default function AdminDashboard() {
         return () => window.clearInterval(intervalId);
     }, [user]);
 
-    const activeTabSeo = TAB_SEO_CONFIG[activeTab];
-    const shouldIncludeSeoSettings = REQUIRED_SCHEMA_TABS.has(activeTab) || activeTabSeo.seoFocus;
+    const isSeoCriticalTab = REQUIRED_SCHEMA_TABS.has(activeTab);
 
     const loadDashboard = async () => {
         try {
@@ -597,24 +594,6 @@ export default function AdminDashboard() {
         setSidebarOpen(false);
     };
 
-    const dashboardSchema = useMemo(
-        () =>
-            buildAdminSeoSchema({
-                locale: currentLocale,
-                pagePath: activeTab === 'dashboard' ? '/admin' : `/admin#${activeTab}`,
-                pageName: 'AMC Admin Dashboard',
-                pageDescription:
-                    'Administrative dashboard for content, procedures and local SEO implementation settings.',
-                includeSeoSettings: shouldIncludeSeoSettings,
-                activeSection: {
-                    key: activeTab,
-                    name: activeTabSeo.name,
-                    description: activeTabSeo.description,
-                },
-            }),
-        [activeTab, activeTabSeo, currentLocale, shouldIncludeSeoSettings]
-    );
-
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-[#F4F6F8]">
@@ -635,11 +614,11 @@ export default function AdminDashboard() {
 
     return (
         <AdminLayout>
-            <script
-                type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: serializeJsonLd(dashboardSchema) }}
-            />
-            <div className="min-h-screen bg-[#F4F6F8] flex">
+            <div
+                className="min-h-screen bg-[#F4F6F8] flex"
+                data-active-tab-name={TAB_SEO_CONFIG[activeTab].name}
+                data-seo-critical-tab={isSeoCriticalTab ? 'true' : 'false'}
+            >
                 {/* Mobile Header */}
                 <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-[#E2E6EA] px-4 py-3 flex items-center justify-between">
                     <button

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import type { ProcedureDefinition } from '@/lib/seoConfig';
@@ -93,6 +94,7 @@ export default async function LocationHubPage({
     params: Promise<{ locale: string; slug: string }>;
 }) {
     const { locale, slug } = await params;
+    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
     const data = await getLocationHubData(slug, locale);
 
     if (!data) {
@@ -140,7 +142,7 @@ export default async function LocationHubPage({
         reviewCount: testimonials.length || undefined,
     });
 
-    const jsonLdScript = generateJsonLdScript(combineSchemas(schemaGraph));
+    const jsonLdScript = generateJsonLdScript(combineSchemas(schemaGraph), cspNonce);
 
     return (
         <div className="min-h-screen pt-28 pb-20">

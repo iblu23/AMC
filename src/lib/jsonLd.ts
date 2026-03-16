@@ -11,6 +11,7 @@ export function serializeJsonLd(data: unknown, pretty = false): string {
         .replace(/\u2029/g, '\\u2029');
 }
 
-export function buildJsonLdScriptTag(data: unknown, pretty = false): string {
-    return `<script type="application/ld+json">${serializeJsonLd(data, pretty)}</script>`;
+export function buildJsonLdScriptTag(data: unknown, pretty = false, nonce?: string): string {
+    const nonceAttribute = nonce ? ` nonce="${nonce}"` : '';
+    return `<script type="application/ld+json"${nonceAttribute}>${serializeJsonLd(data, pretty)}</script>`;
 }

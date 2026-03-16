@@ -5,6 +5,7 @@ import { AnalyticsTracker } from './AnalyticsTracker';
 import { VercelInsights } from './VercelInsights';
 
 type ConsentGatedAnalyticsProps = {
+    cspNonce?: string;
     gaMeasurementId?: string;
     posthogKey?: string;
     posthogHost?: string;
@@ -26,6 +27,7 @@ export function ConsentGatedAnalytics(props: ConsentGatedAnalyticsProps) {
         <>
             {analyticsAllowed && (
                 <AnalyticsTracker
+                    cspNonce={props.cspNonce}
                     gaMeasurementId={props.gaMeasurementId}
                     posthogKey={props.posthogKey}
                     posthogHost={props.posthogHost}

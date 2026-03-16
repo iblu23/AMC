@@ -34,12 +34,14 @@ export default async function LocaleLayout({
     const messages = await getMessages();
     const reqHeaders = await headers();
     const geoCountry = reqHeaders.get('x-geo-country') ?? undefined;
+    const cspNonce = reqHeaders.get('x-csp-nonce') ?? undefined;
 
     return (
         <NextIntlClientProvider messages={messages}>
             <Providers>
                 <CookieConsentWrapper
                     geoCountry={geoCountry}
+                    cspNonce={cspNonce}
                     gaMeasurementId={
                         process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.VITE_GA_TRACKING_ID
                     }

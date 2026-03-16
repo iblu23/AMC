@@ -12,7 +12,11 @@ import TechnologyFeatures from './OurCenter/TechnologyFeatures';
 import CenterGallery from './OurCenter/CenterGallery';
 import SectionIntroBackground from './SectionIntroBackground';
 
-const OurCenterContent = () => {
+type OurCenterContentProps = {
+    cspNonce?: string;
+};
+
+const OurCenterContent = ({ cspNonce }: OurCenterContentProps) => {
     const { t } = useTranslation();
 
     const introTitleSegments = t('ourCenter.intro.title')
@@ -357,10 +361,10 @@ const OurCenterContent = () => {
                                             </div>
                                             <Script
                                                 id="EmbedSocialHashtagScript"
+                                                nonce={cspNonce}
+                                                src="https://embedsocial.com/cdn/ht.js"
                                                 strategy="lazyOnload"
-                                            >
-                                                {'(function(d, s, id) { var js; if (d.getElementById(id)) {return;} js = d.createElement(s); js.id = id; js.src = \'https://embedsocial.com/cdn/ht.js\'; d.getElementsByTagName(\'head\')[0].appendChild(js); }(document, \'script\', \'EmbedSocialHashtagScript\'));'}
-                                            </Script>
+                                            />
                                         </div>
                                     </div>
                                 </div>

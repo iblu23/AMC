@@ -12,6 +12,7 @@ import {
     Allura,
 } from 'next/font/google';
 import '../index.css';
+import { headers } from 'next/headers';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { DEFAULT_FONT_FAMILIES } from '@/config/fonts';
 import { SEO_CONFIG } from '@/lib/seoConfig';
@@ -145,6 +146,8 @@ export default async function RootLayout({
     params: Promise<{ locale?: string }>;
 }) {
     const { locale } = await params;
+    const reqHeaders = await headers();
+    const cspNonce = reqHeaders.get('x-csp-nonce') ?? undefined;
     const lang = locale && ['pl', 'en', 'de'].includes(locale) ? locale : 'pl';
 
     const defaultFontVars = {
@@ -165,7 +168,11 @@ export default async function RootLayout({
     return (
         <html lang={lang} data-scroll-behavior="smooth" suppressHydrationWarning>
             <head>
-                <style dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }} />
+                <style
+                    nonce={cspNonce}
+                    dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }}
+                />
+                {cspNonce ? <meta name="csp-nonce" content={cspNonce} /> : null}
                 <meta
                     name="description"
                     content="Board-certified plastic surgery and aesthetic medicine at Art Medical Center AMC in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more."

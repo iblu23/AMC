@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { extractLocalSeoOgOverride } from '@/lib/localSeoOg';
@@ -116,6 +117,7 @@ export default async function StaffLocationPage({
     params: Promise<{ locale: string; slug: string; location: string }>;
 }) {
     const { locale, slug, location } = await params;
+    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
     const data = await getStaffLocationIntersection(slug, location, locale);
 
     if (!data) {
@@ -201,7 +203,7 @@ export default async function StaffLocationPage({
 
     validateSchemaCompleteness(schemas as Array<Record<string, unknown>>);
 
-    const jsonLdScript = generateJsonLdScript(combineSchemas(schemas));
+    const jsonLdScript = generateJsonLdScript(combineSchemas(schemas), cspNonce);
     const injectedSchemaMarkup = parseJsonLdSchemaMarkup(data.contentLocation?.schema_markup);
     const injectedStaffSchemaMarkup = parseJsonLdSchemaMarkup(
         extractStaffSchemaMarkup(data.staff.seo_data)
@@ -213,12 +215,14 @@ export default async function StaffLocationPage({
             <div dangerouslySetInnerHTML={{ __html: jsonLdScript }} />
             {injectedSchemaMarkup ? (
                 <script
+                    nonce={cspNonce}
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(injectedSchemaMarkup) }}
                 />
             ) : null}
             {injectedStaffSchemaMarkup ? (
                 <script
+                    nonce={cspNonce}
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(injectedStaffSchemaMarkup) }}
                 />

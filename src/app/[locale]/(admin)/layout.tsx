@@ -1,5 +1,6 @@
 import { buildAdminSeoSchema } from '@/lib/adminSeoSchema';
 import { serializeJsonLd } from '@/lib/jsonLd';
+import { headers } from 'next/headers';
 import AdminSessionManager from '@/components/admin/AdminSessionManager';
 
 export default async function AdminLayout({
@@ -10,6 +11,7 @@ export default async function AdminLayout({
     params: Promise<{ locale: string }>;
 }) {
     const { locale } = await params;
+    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
     const schema = buildAdminSeoSchema({
         locale,
         pagePath: '/admin',
@@ -22,6 +24,7 @@ export default async function AdminLayout({
     return (
         <div className="min-h-screen bg-gray-100">
             <script
+                nonce={cspNonce}
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
             />

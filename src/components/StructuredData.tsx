@@ -17,9 +17,11 @@ interface StructuredDataProps {
     data: JsonLd | JsonLd[];
     /** Optional test ID for validation */
     testId?: string;
+    /** Optional CSP nonce for script tags */
+    nonce?: string;
 }
 
-export const StructuredData = ({ data, testId }: StructuredDataProps) => {
+export const StructuredData = ({ data, testId, nonce }: StructuredDataProps) => {
     const schemas = Array.isArray(data) ? data : [data];
 
     return (
@@ -27,6 +29,7 @@ export const StructuredData = ({ data, testId }: StructuredDataProps) => {
             {schemas.map((schema, index) => (
                 <script
                     key={`structured-data-${testId || index}`}
+                    nonce={nonce}
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
                 />

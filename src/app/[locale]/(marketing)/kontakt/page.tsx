@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
+import { headers } from 'next/headers';
 import { buildMedicalClinicSchema, buildLocalBusinessSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 
@@ -30,12 +31,15 @@ export async function generateMetadata({
 
 const schemas = [buildMedicalClinicSchema(), buildLocalBusinessSchema()];
 
-export default function ContactPage() {
+export default async function ContactPage() {
+    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
+
     return (
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
             {schemas.map((schema, i) => (
                 <script
                     key={i}
+                    nonce={cspNonce}
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
                 />

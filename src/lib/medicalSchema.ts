@@ -1104,8 +1104,8 @@ export function combineSchemas(schemas: JsonLd[]): JsonLd {
 
 // ─── Utility: Safe JSON-LD Script Tag ───────────────────────────────────────────
 
-export function generateJsonLdScript(schema: JsonLd | JsonLd[]): string {
+export function generateJsonLdScript(schema: JsonLd | JsonLd[], nonce?: string): string {
     const data = Array.isArray(schema) ? combineSchemas(schema) : schema;
 
-    return buildJsonLdScriptTag(data, true);
+    return buildJsonLdScriptTag(data, true, nonce);
 }

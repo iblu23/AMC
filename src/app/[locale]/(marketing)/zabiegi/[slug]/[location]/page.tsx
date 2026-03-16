@@ -12,6 +12,7 @@
  */
 
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { query } from '@/db/drizzle';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
@@ -335,6 +336,7 @@ export default async function ProcedureLocationPage({
     params: Promise<{ locale: string; slug: string; location: string }>;
 }) {
     const { locale, slug, location: locationSlug } = await params;
+    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
 
     // Fetch all data in parallel
     const [procedure, location] = await Promise.all([
@@ -698,10 +700,13 @@ export default async function ProcedureLocationPage({
         });
     }
 
-    const jsonLdScript = generateJsonLdScript({
-        '@context': 'https://schema.org',
-        '@graph': jsonLdGraph,
-    });
+    const jsonLdScript = generateJsonLdScript(
+        {
+            '@context': 'https://schema.org',
+            '@graph': jsonLdGraph,
+        },
+        cspNonce
+    );
     const injectedSchemaMarkup = parseJsonLdSchemaMarkup(contentLocation?.schema_markup);
 
     // Determine display content
@@ -720,6 +725,7 @@ export default async function ProcedureLocationPage({
             <div dangerouslySetInnerHTML={{ __html: jsonLdScript }} />
             {injectedSchemaMarkup ? (
                 <script
+                    nonce={cspNonce}
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(injectedSchemaMarkup) }}
                 />

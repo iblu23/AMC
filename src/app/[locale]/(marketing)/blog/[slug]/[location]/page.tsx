@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { extractLocalSeoOgOverride } from '@/lib/localSeoOg';
@@ -98,6 +99,7 @@ export default async function BlogLocationPage({
     params: Promise<{ locale: string; slug: string; location: string }>;
 }) {
     const { locale, slug, location } = await params;
+    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
     const data = await getBlogLocationIntersection(slug, location, locale);
 
     if (!data) {
@@ -141,7 +143,7 @@ export default async function BlogLocationPage({
 
     validateSchemaCompleteness(schemas as Array<Record<string, unknown>>);
 
-    const jsonLdScript = generateJsonLdScript(combineSchemas(schemas));
+    const jsonLdScript = generateJsonLdScript(combineSchemas(schemas), cspNonce);
     const injectedSchemaMarkup = parseJsonLdSchemaMarkup(data.contentLocation?.schema_markup);
 
     return (
@@ -149,6 +151,7 @@ export default async function BlogLocationPage({
             <div dangerouslySetInnerHTML={{ __html: jsonLdScript }} />
             {injectedSchemaMarkup ? (
                 <script
+                    nonce={cspNonce}
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(injectedSchemaMarkup) }}
                 />

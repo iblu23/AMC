@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 type CookieConsentWrapperProps = {
     children: ReactNode;
     geoCountry?: string | null;
+    cspNonce?: string;
     gaMeasurementId?: string;
     posthogKey?: string;
     posthogHost?: string;

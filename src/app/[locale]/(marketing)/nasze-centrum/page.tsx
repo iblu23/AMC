@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
+import { headers } from 'next/headers';
 import OurCenterContent from '@/components/OurCenterContent';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { buildMedicalClinicSchema, buildOrganizationSchema } from '@/lib/medicalSchema';
@@ -36,19 +37,22 @@ export async function generateMetadata({
 
 const schemas = [buildMedicalClinicSchema(), buildOrganizationSchema()];
 
-export default function OurCenterPage() {
+export default async function OurCenterPage() {
+    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
+
     return (
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
             {schemas.map((schema, i) => (
                 <script
                     key={i}
+                    nonce={cspNonce}
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
                 />
             ))}
             <PageIntroBackground />
             <div className="mb-10">
-                <OurCenterContent />
+                <OurCenterContent cspNonce={cspNonce} />
             </div>
             <Services />
             <Testimonials />

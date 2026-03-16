@@ -54,7 +54,11 @@ const STATIC_FILE_PATTERN =
     /\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2|ttf|otf|mp4|mp3|pdf)$/i;
 const SITEMAP_FILE_PATTERN = /^\/sitemap(?:-[a-z]{2}|-international)?\.xml$/i;
 
-function appendRequestOverrideHeaders(response: NextResponse, requestId: string): void {
+function appendRequestOverrideHeaders(
+    response: NextResponse,
+    requestId: string,
+    cspNonce: string
+): void {
     const existingOverrides = response.headers.get('x-middleware-override-headers');
     const overrideSet = new Set(
         (existingOverrides ?? '')
@@ -65,10 +69,13 @@ function appendRequestOverrideHeaders(response: NextResponse, requestId: string)
 
     overrideSet.add('x-request-id');
     overrideSet.add('x-geo-country');
+    overrideSet.add('x-csp-nonce');
 
     response.headers.set('x-middleware-override-headers', Array.from(overrideSet).join(','));
     response.headers.set('x-middleware-request-x-request-id', requestId);
     response.headers.set('x-request-id', requestId);
+    response.headers.set('x-middleware-request-x-csp-nonce', cspNonce);
+    response.headers.set('x-csp-nonce', cspNonce);
     if (response.headers.has('x-geo-country')) {
         response.headers.set(
             'x-middleware-request-x-geo-country',
@@ -98,6 +105,62 @@ const SEMI_DYNAMIC_API_PREFIXES = [
 ];
 const HASHED_ASSET_PATTERN = /(?:^|[._-])[a-f0-9]{8,}(?:[._-]|\.)/i;
 const WAF_AUDIT_LOG_HEADERS = process.env.WAF_AUDIT_LOG_HEADERS !== 'false';
+
+const CSP_SCRIPT_SOURCES = [
+    "'self'",
+    'https://js.hcaptcha.com',
+    'https://newassets.hcaptcha.com',
+    'https://hcaptcha.com',
+    'https://va.vercel-scripts.com',
+    'https://vercel.live',
+    'https://www.googletagmanager.com',
+    'https://static.hotjar.com',
+    'https://script.hotjar.com',
+    'https://cdn.mxpnl.com',
+    'https://t.contentsquare.net',
+    'https://us-assets.i.posthog.com',
+    'https://eu-assets.i.posthog.com',
+    'https://js.stripe.com',
+];
+
+function buildContentSecurityPolicy(cspNonce: string): string {
+    const nonceSource = `'nonce-${cspNonce}'`;
+    const scriptSrc = [nonceSource, ...CSP_SCRIPT_SOURCES].join(' ');
+
+    return [
+        "default-src 'self'",
+        `script-src ${scriptSrc}`,
+        `script-src-elem ${scriptSrc}`,
+        "script-src-attr 'none'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "img-src 'self' data: https: blob:",
+        "font-src 'self' data: https://fonts.gstatic.com",
+        "connect-src 'self' https: wss: https://hcaptcha.com https://newassets.hcaptcha.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://us.i.posthog.com https://eu.i.posthog.com https://api.stripe.com https://*.sentry.io https://*.ingest.sentry.io",
+        "worker-src 'self' blob:",
+        "child-src 'self' blob:",
+        "frame-src 'self' https://js.hcaptcha.com https://newassets.hcaptcha.com https://hcaptcha.com https://www.youtube.com https://www.youtube-nocookie.com https://js.stripe.com",
+        "object-src 'none'",
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+    ].join('; ');
+}
+
+function applySecurityHeaders(response: NextResponse, cspNonce: string): void {
+    response.headers.set('Content-Security-Policy', buildContentSecurityPolicy(cspNonce));
+    response.headers.set('X-Content-Type-Options', 'nosniff');
+    response.headers.set('X-Frame-Options', 'DENY');
+    response.headers.set('X-XSS-Protection', '1; mode=block');
+    response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    response.headers.set(
+        'Permissions-Policy',
+        'camera=(), microphone=(), geolocation=(), payment=(self)'
+    );
+    response.headers.set(
+        'Strict-Transport-Security',
+        'max-age=63072000; includeSubDomains; preload'
+    );
+}
 
 function headersToAuditObject(headers: Headers): Record<string, string> {
     const result: Record<string, string> = {};
@@ -248,8 +311,10 @@ function finalizeResponse(
     response: NextResponse,
     request: NextRequest,
     requestId: string,
-    startedAt: number
+    startedAt: number,
+    cspNonce: string
 ): NextResponse {
+    applySecurityHeaders(response, cspNonce);
     response.headers.set('x-request-id', requestId);
 
     if (WAF_AUDIT_LOG_HEADERS && request.nextUrl.pathname.startsWith('/api')) {
@@ -306,9 +371,11 @@ function isLocaleInternationalPath(pathname: string): boolean {
 export default async function middleware(request: NextRequest): Promise<NextResponse> {
     const pathname = request.nextUrl.pathname;
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
+    const cspNonce = crypto.randomUUID().replace(/-/g, '');
     const startedAt = Date.now();
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set('x-request-id', requestId);
+    requestHeaders.set('x-csp-nonce', cspNonce);
 
     const geoCountry = detectGeoCountry(request);
     if (geoCountry) {
@@ -351,7 +418,7 @@ export default async function middleware(request: NextRequest): Promise<NextResp
             applyCacheControl(passthrough.headers, CACHE_CONTROL.SEMI_DYNAMIC_SWR);
         }
 
-        return finalizeResponse(passthrough, request, requestId, startedAt);
+        return finalizeResponse(passthrough, request, requestId, startedAt, cspNonce);
     }
 
     const wafDecision = evaluateWafRequest(request, { requestId, geoCountry });
@@ -401,7 +468,7 @@ export default async function middleware(request: NextRequest): Promise<NextResp
                 }
             );
 
-            return finalizeResponse(challengeResponse, request, requestId, startedAt);
+            return finalizeResponse(challengeResponse, request, requestId, startedAt, cspNonce);
         }
 
         const blockedResponse = NextResponse.json(
@@ -416,7 +483,7 @@ export default async function middleware(request: NextRequest): Promise<NextResp
             }
         );
 
-        return finalizeResponse(blockedResponse, request, requestId, startedAt);
+        return finalizeResponse(blockedResponse, request, requestId, startedAt, cspNonce);
     }
 
     if (isAdminPage(pathname) || isProtectedApiPath(pathname)) {
@@ -432,7 +499,13 @@ export default async function middleware(request: NextRequest): Promise<NextResp
                     { status: 401 }
                 );
 
-                return finalizeResponse(unauthorizedResponse, request, requestId, startedAt);
+                return finalizeResponse(
+                    unauthorizedResponse,
+                    request,
+                    requestId,
+                    startedAt,
+                    cspNonce
+                );
             }
 
             const localePrefix = pathname.split('/').filter(Boolean)[0];
@@ -443,8 +516,8 @@ export default async function middleware(request: NextRequest): Promise<NextResp
             const loginUrl = request.nextUrl.clone();
             loginUrl.pathname = `/${locale}/admin/login`;
             const redirectResponse = NextResponse.redirect(loginUrl);
-            appendRequestOverrideHeaders(redirectResponse, requestId);
-            return finalizeResponse(redirectResponse, request, requestId, startedAt);
+            appendRequestOverrideHeaders(redirectResponse, requestId, cspNonce);
+            return finalizeResponse(redirectResponse, request, requestId, startedAt, cspNonce);
         }
     }
 
@@ -473,7 +546,7 @@ export default async function middleware(request: NextRequest): Promise<NextResp
             applyCacheControl(apiResponse.headers, CACHE_CONTROL.NO_STORE);
         }
 
-        return finalizeResponse(apiResponse, request, requestId, startedAt);
+        return finalizeResponse(apiResponse, request, requestId, startedAt, cspNonce);
     }
 
     if (isLocaleInternationalPath(pathname)) {
@@ -485,15 +558,15 @@ export default async function middleware(request: NextRequest): Promise<NextResp
             const redirectUrl = request.nextUrl.clone();
             redirectUrl.pathname = legacyLandingPath;
             const redirectResponse = NextResponse.redirect(redirectUrl, 307);
-            appendRequestOverrideHeaders(redirectResponse, requestId);
-            return finalizeResponse(redirectResponse, request, requestId, startedAt);
+            appendRequestOverrideHeaders(redirectResponse, requestId, cspNonce);
+            return finalizeResponse(redirectResponse, request, requestId, startedAt, cspNonce);
         }
 
         const redirectToInternational = request.nextUrl.clone();
         redirectToInternational.pathname = '/international';
         const redirectResponse = NextResponse.redirect(redirectToInternational, 308);
-        appendRequestOverrideHeaders(redirectResponse, requestId);
-        return finalizeResponse(redirectResponse, request, requestId, startedAt);
+        appendRequestOverrideHeaders(redirectResponse, requestId, cspNonce);
+        return finalizeResponse(redirectResponse, request, requestId, startedAt, cspNonce);
     }
 
     if (pathname === '/international') {
@@ -505,8 +578,8 @@ export default async function middleware(request: NextRequest): Promise<NextResp
             const redirectUrl = request.nextUrl.clone();
             redirectUrl.pathname = legacyLandingPath;
             const redirectResponse = NextResponse.redirect(redirectUrl, 307);
-            appendRequestOverrideHeaders(redirectResponse, requestId);
-            return finalizeResponse(redirectResponse, request, requestId, startedAt);
+            appendRequestOverrideHeaders(redirectResponse, requestId, cspNonce);
+            return finalizeResponse(redirectResponse, request, requestId, startedAt, cspNonce);
         }
     }
 
@@ -518,8 +591,8 @@ export default async function middleware(request: NextRequest): Promise<NextResp
         const redirectUrl = request.nextUrl.clone();
         redirectUrl.pathname = directMarketLandingPath;
         const redirectResponse = NextResponse.redirect(redirectUrl, 308);
-        appendRequestOverrideHeaders(redirectResponse, requestId);
-        return finalizeResponse(redirectResponse, request, requestId, startedAt);
+        appendRequestOverrideHeaders(redirectResponse, requestId, cspNonce);
+        return finalizeResponse(redirectResponse, request, requestId, startedAt, cspNonce);
     }
 
     if (isCountryMarketPath(pathname)) {
@@ -529,7 +602,7 @@ export default async function middleware(request: NextRequest): Promise<NextResp
             },
         });
 
-        return finalizeResponse(marketResponse, request, requestId, startedAt);
+        return finalizeResponse(marketResponse, request, requestId, startedAt, cspNonce);
     }
 
     if (isThirdPartyProxyPath(pathname)) {
@@ -539,7 +612,7 @@ export default async function middleware(request: NextRequest): Promise<NextResp
             },
         });
 
-        return finalizeResponse(proxyResponse, request, requestId, startedAt);
+        return finalizeResponse(proxyResponse, request, requestId, startedAt, cspNonce);
     }
 
     const hasLocalePrefix = routing.locales.some(
@@ -550,14 +623,14 @@ export default async function middleware(request: NextRequest): Promise<NextResp
         const redirectUrl = request.nextUrl.clone();
         redirectUrl.pathname = `/${locale}${pathname}`;
         const redirectResponse = NextResponse.redirect(redirectUrl);
-        appendRequestOverrideHeaders(redirectResponse, requestId);
-        return finalizeResponse(redirectResponse, request, requestId, startedAt);
+        appendRequestOverrideHeaders(redirectResponse, requestId, cspNonce);
+        return finalizeResponse(redirectResponse, request, requestId, startedAt, cspNonce);
     }
 
     const localeResponse = intlMiddleware(request);
-    appendRequestOverrideHeaders(localeResponse, requestId);
+    appendRequestOverrideHeaders(localeResponse, requestId, cspNonce);
 
-    return finalizeResponse(localeResponse, request, requestId, startedAt);
+    return finalizeResponse(localeResponse, request, requestId, startedAt, cspNonce);
 }
 
 export const config = {

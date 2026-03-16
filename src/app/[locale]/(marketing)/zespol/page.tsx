@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { SEO_CONFIG } from '@/lib/seoConfig';
 import { buildMedicalClinicSchema } from '@/lib/medicalSchema';
 import { buildStaffJsonLd, generateSeoSlug } from '@/lib/staffSeo';
@@ -36,6 +37,7 @@ export async function generateMetadata({
 }
 
 export default async function StaffPage() {
+    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
     const staffMembers = (await listStaffInService({ activeOnly: true })).filter(
         (member) => Number((member as Record<string, unknown>).is_active ?? 0) === 1
     ) as Array<Record<string, unknown>>;
@@ -108,6 +110,7 @@ export default async function StaffPage() {
             {schemas.map((schema, i) => (
                 <script
                     key={i}
+                    nonce={cspNonce}
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
                 />

@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
+import { headers } from 'next/headers';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { buildImageGallerySchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
@@ -31,10 +32,13 @@ export async function generateMetadata({
 
 const gallerySchema = buildImageGallerySchema([]);
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
+
     return (
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
             <script
+                nonce={cspNonce}
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(gallerySchema) }}
             />
