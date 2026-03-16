@@ -540,8 +540,9 @@ describe('evaluateWafRequest', () => {
 
         it('applies Cloudflare API rate limiting (100 req/min)', () => {
             process.env.WAF_MODE = 'enforce';
-            // Override with very low limit for testing
-            process.env.WAF_EHR_RATE_LIMIT = '1000';
+            process.env.WAF_HTTP_FLOOD_API_BURST_LIMIT = '10000';
+            process.env.WAF_HTTP_FLOOD_API_SUSTAINED_LIMIT = '10000';
+            process.env.WAF_HTTP_FLOOD_PATH_BURST_LIMIT = '10000';
 
             const request = createRequest('https://example.com/api/health', {
                 headers: {
@@ -550,13 +551,53 @@ describe('evaluateWafRequest', () => {
                 },
             });
 
-            // First request should be allowed
-            const first = evaluateWafRequest(request, {
-                requestId: 'req-cf-rate-1',
+            let lastDecision = evaluateWafRequest(request, {
+                requestId: 'req-cf-rate-0',
                 geoCountry: 'PL',
             });
 
-            expect(first.action).toBe('allow');
+            for (let index = 1; index <= 120; index += 1) {
+                lastDecision = evaluateWafRequest(request, {
+                    requestId: `req-cf-rate-${index}`,
+                    geoCountry: 'PL',
+                });
+            }
+
+            expect(lastDecision.action).toBe('rate_limited');
+            expect(lastDecision.statusCode).toBe(429);
+            expect(lastDecision.reason).toBe('cf-rate-limit');
+        });
+
+        it('exempts auth login from global Cloudflare API rate limit bucket', () => {
+            process.env.WAF_MODE = 'enforce';
+            process.env.WAF_HTTP_FLOOD_API_BURST_LIMIT = '10000';
+            process.env.WAF_HTTP_FLOOD_API_SUSTAINED_LIMIT = '10000';
+            process.env.WAF_HTTP_FLOOD_PATH_BURST_LIMIT = '10000';
+
+            const request = createRequest('https://example.com/api/auth/login', {
+                method: 'POST',
+                headers: {
+                    'user-agent': 'Mozilla/5.0',
+                    'x-forwarded-for': '198.51.100.100',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
+                },
+            });
+
+            let lastDecision = evaluateWafRequest(request, {
+                requestId: 'req-cf-auth-rate-0',
+                geoCountry: 'PL',
+            });
+
+            for (let index = 1; index <= 120; index += 1) {
+                lastDecision = evaluateWafRequest(request, {
+                    requestId: `req-cf-auth-rate-${index}`,
+                    geoCountry: 'PL',
+                });
+            }
+
+            expect(lastDecision.action).toBe('allow');
         });
     });
 });

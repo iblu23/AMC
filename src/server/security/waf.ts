@@ -240,6 +240,7 @@ const SESSION_TTL_MS = 30 * 60_000;
 // Cloudflare WAF: API rate limiting configuration
 const CF_API_RATE_LIMIT = 100;
 const CF_API_RATE_WINDOW_MS = 60_000;
+const CF_API_RATE_LIMIT_EXEMPT_PREFIXES = ['/api/auth/login'];
 
 function parseBlockedIps(): Set<string> {
     const configured = process.env.WAF_BLOCKED_IPS?.trim();
@@ -589,6 +590,11 @@ function evaluateCloudflareApiRateLimit(
     if (!pathname.startsWith('/api/')) {
         return null;
     }
+
+    if (isPathCovered(pathname, CF_API_RATE_LIMIT_EXEMPT_PREFIXES)) {
+        return null;
+    }
+
     return checkSlidingWindow(`cf-api:${clientIp}`, CF_API_RATE_LIMIT, CF_API_RATE_WINDOW_MS);
 }
 

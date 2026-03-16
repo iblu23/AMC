@@ -48,6 +48,8 @@ import {
     registerFailedLoginAttemptForUser,
     listAuthAuditLogs,
     countSuperadminUsers,
+    getPasswordHistoryForUser,
+    recordPasswordInHistory,
 } from '@/server/repositories/authSecurity.repository';
 import {
     consumeWebauthnChallenge,
@@ -72,6 +74,12 @@ import {
     sanitizeRecoveryCode,
     verifyTotpCode,
 } from '@/server/security/totp';
+import {
+    enforcePasswordPolicy,
+    validatePasswordPolicy,
+    PASSWORD_HISTORY_DEPTH,
+} from '@/server/security/passwordPolicy';
+import { sanitizeAuditDetail } from '@/server/security/auditSanitizer';
 import { checkProgressiveRateLimit } from '@/server/utils/rateLimit';
 import type {
     AuditLogQuery,
@@ -481,7 +489,10 @@ async function emitAuditEvent(input: {
     detail: Record<string, unknown>;
 }): Promise<void> {
     try {
-        await insertAuthAuditEvent(input);
+        await insertAuthAuditEvent({
+            ...input,
+            detail: sanitizeAuditDetail(input.detail),
+        });
     } catch {
         // audit logging must never block authentication flow
     }
@@ -578,11 +589,43 @@ export function signAuthToken(
     );
 }
 
+/**
+ * Synchronous password strength check (backward-compatible signature).
+ * Uses the new password policy engine for offline checks.
+ */
 export function validatePasswordStrength(password: string): string | null {
-    if (!password || password.length < 12) return 'Password must be at least 12 characters';
-    if (!/[A-Z]/.test(password)) return 'Password must contain an uppercase letter';
-    if (!/[a-z]/.test(password)) return 'Password must contain a lowercase letter';
-    if (!/[0-9]/.test(password)) return 'Password must contain a number';
+    const result = validatePasswordPolicy(password);
+    if (!result.valid) {
+        return result.errors[0].message;
+    }
+    return null;
+}
+
+/**
+ * Full async password validation including online breach check
+ * and password history verification.
+ */
+async function enforceFullPasswordPolicy(
+    password: string,
+    userId?: number
+): Promise<string | null> {
+    // Offline checks first (fast)
+    const policyError = await enforcePasswordPolicy(password);
+    if (policyError) {
+        return policyError;
+    }
+
+    // Password history check (if user exists)
+    if (userId) {
+        const previousHashes = await getPasswordHistoryForUser(userId, PASSWORD_HISTORY_DEPTH);
+        for (const oldHash of previousHashes) {
+            const { valid } = await verifyAdminPassword(password, oldHash);
+            if (valid) {
+                return 'Password was used recently and cannot be reused';
+            }
+        }
+    }
+
     return null;
 }
 
@@ -975,7 +1018,7 @@ export async function registerInService(
         throw new AuthDomainError('Email format is invalid', 400);
     }
 
-    const passwordError = validatePasswordStrength(input.password);
+    const passwordError = await enforceFullPasswordPolicy(input.password);
     if (passwordError) {
         throw new AuthDomainError(passwordError, 400);
     }
@@ -1392,7 +1435,7 @@ export async function changePasswordInService(
         throw new AuthDomainError('Current and new password are required', 400);
     }
 
-    const passwordError = validatePasswordStrength(input.newPassword);
+    const passwordError = await enforceFullPasswordPolicy(input.newPassword, decoded.id);
     if (passwordError) {
         throw new AuthDomainError(passwordError, 400);
     }
@@ -1408,6 +1451,7 @@ export async function changePasswordInService(
     }
 
     const newHash = await hashAdminPassword(input.newPassword);
+    await recordPasswordInHistory(user.id, user.password_hash, PASSWORD_HISTORY_DEPTH);
     await updateAdminUserPassword(user.id, newHash);
     await revokeAllSessionsForUser(user.id);
 
@@ -2199,12 +2243,16 @@ export async function resetAdminUserPasswordInService(input: {
         throw new AuthDomainError('User not found', 404);
     }
 
-    const passwordError = validatePasswordStrength(input.payload.newPassword);
+    const passwordError = await enforceFullPasswordPolicy(
+        input.payload.newPassword,
+        input.targetUserId
+    );
     if (passwordError) {
         throw new AuthDomainError(passwordError, 400);
     }
 
     const newHash = await hashAdminPassword(input.payload.newPassword);
+    await recordPasswordInHistory(input.targetUserId, newHash, PASSWORD_HISTORY_DEPTH);
     await updateAdminUserPassword(input.targetUserId, newHash);
 
     await revokeAllSessionsForUser(input.targetUserId);

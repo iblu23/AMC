@@ -598,6 +598,22 @@ export const authAuditLog = pgTable(
     })
 );
 
+// Password History Table (reuse prevention)
+export const passwordHistory = pgTable(
+    'password_history',
+    {
+        id: serial('id').primaryKey(),
+        adminUserId: integer('admin_user_id')
+            .references(() => adminUsers.id, { onDelete: 'cascade' })
+            .notNull(),
+        passwordHash: text('password_hash').notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        userIdx: index('password_history_user_idx').on(table.adminUserId, table.createdAt),
+    })
+);
+
 export const adminEmailVerificationTokens = pgTable(
     'admin_email_verification_tokens',
     {

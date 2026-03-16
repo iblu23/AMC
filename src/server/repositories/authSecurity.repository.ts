@@ -734,6 +734,8 @@ export async function insertAuthAuditEvent(input: {
     userAgent: string;
     detail: Record<string, unknown>;
 }): Promise<void> {
+    // Defense-in-depth: truncate user-agent to prevent oversized or injected values
+    const safeUserAgent = input.userAgent.slice(0, 512);
     await query(
         `INSERT INTO auth_audit_log
             (admin_user_id, event_type, status, request_id, ip_address, user_agent, detail_json)
@@ -744,7 +746,7 @@ export async function insertAuthAuditEvent(input: {
             input.status,
             input.requestId,
             input.ipAddress,
-            input.userAgent,
+            safeUserAgent,
             JSON.stringify(input.detail),
         ]
     );
@@ -863,4 +865,58 @@ export async function countSuperadminUsers(): Promise<number> {
         "SELECT COUNT(*) AS count FROM admin_users WHERE role = 'superadmin'"
     );
     return Number.parseInt(rows[0]?.count ?? '0', 10);
+}
+
+// ── Password history (reuse prevention) ────────────────────────────────────
+
+/**
+ * Retrieves the most recent password hashes for a user.
+ * Used to prevent password reuse (NIST 800-63B).
+ */
+export async function getPasswordHistoryForUser(userId: number, depth: number): Promise<string[]> {
+    try {
+        const { rows } = await query<{ password_hash: string }>(
+            `SELECT password_hash FROM password_history
+             WHERE admin_user_id = $1
+             ORDER BY created_at DESC
+             LIMIT $2`,
+            [userId, depth]
+        );
+        return rows.map((row) => row.password_hash);
+    } catch {
+        // Table may not exist yet in legacy schemas
+        return [];
+    }
+}
+
+/**
+ * Records a password hash in the history table and prunes old entries
+ * beyond the configured depth.
+ */
+export async function recordPasswordInHistory(
+    userId: number,
+    passwordHash: string,
+    maxEntries: number
+): Promise<void> {
+    try {
+        await query('INSERT INTO password_history (admin_user_id, password_hash) VALUES ($1, $2)', [
+            userId,
+            passwordHash,
+        ]);
+
+        // Prune entries beyond the retention window
+        await query(
+            `DELETE FROM password_history
+             WHERE admin_user_id = $1
+               AND id NOT IN (
+                   SELECT id FROM password_history
+                   WHERE admin_user_id = $1
+                   ORDER BY created_at DESC
+                   LIMIT $2
+               )`,
+            [userId, maxEntries]
+        );
+    } catch {
+        // Password history is best-effort if table does not exist
+    }
 }
