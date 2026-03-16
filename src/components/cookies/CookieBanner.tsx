@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useCookieConsent } from '@/contexts/CookieConsentContext';
@@ -9,7 +10,17 @@ export function CookieBanner() {
     const t = useTranslations('cookies');
     const { showBanner, showSettings, acceptAll, rejectAll, openSettings } = useCookieConsent();
 
+    // Defer banner render to avoid it becoming the LCP element.
+    // The hero section should be the LCP candidate, not the cookie notice.
+    const [isReady, setIsReady] = useState(false);
+    useEffect(() => {
+        if (!showBanner && !showSettings) return;
+        const id = globalThis.setTimeout(() => setIsReady(true), 1200);
+        return () => globalThis.clearTimeout(id);
+    }, [showBanner, showSettings]);
+
     if (!showBanner && !showSettings) return null;
+    if (!isReady && !showSettings) return null;
 
     return (
         <>

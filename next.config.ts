@@ -113,6 +113,11 @@ const nextConfig: NextConfig = {
                 headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
             },
             {
+                // Vendor chunks get aggressive caching — their content-hash changes on update
+                source: '/_next/static/chunks/:name(framer-motion-vendor|three-vendor|analytics-vendor|stripe-vendor|dndkit-vendor).:hash.js',
+                headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+            },
+            {
                 source: '/sitemap.xml',
                 headers: [
                     {
@@ -299,6 +304,9 @@ const nextConfig: NextConfig = {
             '@dnd-kit/sortable',
             '@dnd-kit/utilities',
             'date-fns',
+            'posthog-js',
+            'mixpanel-browser',
+            '@sentry/react',
         ],
     },
 
@@ -338,19 +346,37 @@ const nextConfig: NextConfig = {
                         test: /[\\/]node_modules[\\/](three|@react-three)[\\/]/,
                         name: 'three-vendor',
                         chunks: 'async' as const,
-                        priority: 30,
+                        priority: 40,
                         reuseExistingChunk: true,
+                        enforce: true,
                     },
                     framerMotion: {
                         test: /[\\/]node_modules[\\/]framer-motion[\\/]/,
                         name: 'framer-motion-vendor',
                         chunks: 'async' as const,
-                        priority: 25,
+                        priority: 35,
                         reuseExistingChunk: true,
+                        enforce: true,
+                    },
+                    analytics: {
+                        test: /[\\/]node_modules[\\/](posthog-js|mixpanel-browser|rrweb|@sentry)[\\/]/,
+                        name: 'analytics-vendor',
+                        chunks: 'async' as const,
+                        priority: 30,
+                        reuseExistingChunk: true,
+                        enforce: true,
                     },
                     stripe: {
                         test: /[\\/]node_modules[\\/]@?stripe[\\/]/,
                         name: 'stripe-vendor',
+                        chunks: 'async' as const,
+                        priority: 25,
+                        reuseExistingChunk: true,
+                        enforce: true,
+                    },
+                    dndKit: {
+                        test: /[\\/]node_modules[\\/]@dnd-kit[\\/]/,
+                        name: 'dndkit-vendor',
                         chunks: 'async' as const,
                         priority: 20,
                         reuseExistingChunk: true,

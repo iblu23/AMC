@@ -2,9 +2,8 @@
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import { headers } from 'next/headers';
-import Hero from '@/components/Hero';
-import DeferredHomeSections from '@/components/DeferredHomeSections';
-import { ScrollNarrativeSection } from '@/components/motion/ScrollNarrativeSection';
+import { CriticalSection, CriticalSectionStyles } from '@/components/performance/CriticalSection';
+import { LandingPreloadHints } from '@/components/performance/LandingPreloadHints';
 import {
     buildMedicalClinicSchema,
     buildWebSiteSchema,
@@ -17,21 +16,65 @@ import { serializeJsonLd } from '@/lib/jsonLd';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { DOCTORS, SEO_CONFIG } from '@/lib/seoConfig';
 
-const AboutSection = dynamic(() => import('@/components/AboutSection'), {
+/**
+ * Hero is a client component but is the primary above-the-fold content.
+ * It must load eagerly (not ssr: false) so the HTML is server-rendered.
+ * Framer-motion animations inside Hero hydrate after JS loads.
+ */
+const Hero = dynamic(() => import('@/components/Hero'), {
     loading: () => (
-        <div className="min-h-[420px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse" />
+        <section
+            className="relative isolate min-h-screen flex items-center justify-center pt-32 pb-20"
+            aria-label="Loading hero"
+        >
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 text-center">
+                <div className="rounded-[2.5rem] bg-gradient-to-br from-white/45 via-white/30 to-white/40 backdrop-blur-[24px] shadow-2xl border border-white/30 p-10 sm:p-12 md:p-16 animate-pulse">
+                    <div className="h-16 w-16 mx-auto rounded-2xl bg-white/60 mb-8" />
+                    <div className="h-12 w-3/4 mx-auto rounded bg-white/40 mb-4" />
+                    <div className="h-8 w-1/2 mx-auto rounded bg-white/30 mb-6" />
+                    <div className="h-5 w-2/3 mx-auto rounded bg-white/20" />
+                </div>
+            </div>
+        </section>
     ),
 });
 
-const FeaturedGallery = dynamic(() => import('@/components/FeaturedGallery'), {
+/**
+ * Below-fold client components — dynamic imports keep them out of
+ * the initial page chunk. These 'use client' components handle their own
+ * deferred/lazy loading internally via intersection observers and
+ * requestIdleCallback. SSR is enabled (default) so they server-render
+ * their placeholder states.
+ */
+const DeferredHomeSections = dynamic(() => import('@/components/DeferredHomeSections'), {
+    loading: () => null,
+});
+
+const GalleryAboutSection = dynamic(() => import('@/components/landing/GalleryAboutSection'), {
     loading: () => (
-        <div className="min-h-[420px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse" />
+        <section
+            className="bg-transparent relative z-10 contain-content min-h-[200px]"
+            style={{ paddingTop: 'var(--section-gap-hero-gallery, 1rem)' }}
+        >
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[40%_60%] xl:grid-cols-[42%_58%] xl:gap-8">
+                    <div className="min-h-[420px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+                    <div className="min-h-[420px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 animate-pulse" />
+                </div>
+            </div>
+        </section>
     ),
 });
 
 const Partners = dynamic(() => import('@/components/Partners'), {
     loading: () => <div className="min-h-[260px]" aria-hidden="true" />,
 });
+
+const WebVitalsMonitor = dynamic(() =>
+    import('@/components/performance/WebVitalsMonitor').then((m) => ({
+        default: m.WebVitalsMonitor,
+    }))
+);
 
 export async function generateMetadata({
     params,
@@ -87,6 +130,9 @@ export default async function HomePage() {
 
     return (
         <div className="pt-0">
+            <CriticalSectionStyles nonce={cspNonce} />
+            <LandingPreloadHints nonce={cspNonce} />
+
             {schemas.map((schema, i) => (
                 <script
                     key={i}
@@ -95,40 +141,19 @@ export default async function HomePage() {
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
                 />
             ))}
-            <ScrollNarrativeSection
-                narrativeId="hero-intro"
-                depthPlane="foreground"
-                revealOffset={18}
-            >
+
+            {/* Above-fold: CSS-only reveal, no framer-motion in critical path */}
+            <CriticalSection>
                 <Hero />
-            </ScrollNarrativeSection>
+            </CriticalSection>
 
-            <ScrollNarrativeSection
-                narrativeId="gallery-about"
-                depthPlane="midground"
-                revealOffset={30}
-            >
-                <section
-                    data-bp="gallery-about"
-                    className="bg-transparent relative z-10 contain-content"
-                    style={{
-                        paddingTop: 'var(--section-gap-hero-gallery, 1rem)',
-                        paddingBottom: 'var(--section-gap-gallery-procedures, 0)',
-                    }}
-                >
-                    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[40%_60%] xl:grid-cols-[42%_58%] xl:gap-8">
-                            <FeaturedGallery />
-                            <div className="h-full">
-                                <AboutSection />
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </ScrollNarrativeSection>
-
+            {/* Below-fold: intersection-observer triggered, deferred loading */}
+            <GalleryAboutSection />
             <DeferredHomeSections />
             <Partners />
+
+            {/* Performance monitoring — zero-cost, no visual output */}
+            <WebVitalsMonitor />
         </div>
     );
 }
