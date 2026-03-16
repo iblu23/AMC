@@ -17,6 +17,7 @@ export const priceUpdateSchema = z
         price_text: z.string().trim().max(500).nullish(),
         pricing_config: normalizedProcedurePricingConfigSchema.optional(),
         is_active: z.boolean().optional(),
+        category: z.string().trim().max(200).nullish(),
         reason: z.string().trim().max(500).optional(),
     })
     .refine(
@@ -24,7 +25,8 @@ export const priceUpdateSchema = z
             value.price !== undefined ||
             value.price_text !== undefined ||
             value.pricing_config !== undefined ||
-            value.is_active !== undefined,
+            value.is_active !== undefined ||
+            value.category !== undefined,
         {
             message: 'At least one update field is required',
         }

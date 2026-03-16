@@ -210,6 +210,7 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
             price_text?: string | null;
             pricing_config?: unknown;
             is_active?: boolean;
+            category?: string | null;
             reason?: string;
         }
     ) {

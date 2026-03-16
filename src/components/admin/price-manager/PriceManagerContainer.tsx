@@ -244,7 +244,8 @@ const buildEditorPricingState = (
     price: number,
     priceText: string | null | undefined,
     pricingConfig: ProcedurePricingConfig | null | undefined,
-    isActive = true
+    isActive = true,
+    category = ''
 ) => ({
     price,
     price_text: priceText ?? '',
@@ -254,6 +255,7 @@ const buildEditorPricingState = (
         priceText ?? ''
     ),
     dont_show: !isActive,
+    category,
 });
 
 const sanitizePricingConfigForRequest = (
@@ -759,7 +761,8 @@ export default function PriceManagerContainer({
                 entry.price,
                 entry.price_text,
                 entry.pricing_config,
-                entry.is_active
+                entry.is_active,
+                entry.category ?? ''
             )
         );
         setActiveTab('list');
@@ -851,7 +854,8 @@ export default function PriceManagerContainer({
                     editingEntry.price,
                     editingEntry.price_text,
                     editingEntry.pricing_config,
-                    editingEntry.is_active
+                    editingEntry.is_active,
+                    editingEntry.category ?? ''
                 )
             );
             return;
@@ -882,7 +886,8 @@ export default function PriceManagerContainer({
                         doctorPrice?.price ?? editingEntry.price,
                         doctorPrice?.price_text ?? editingEntry.price_text,
                         doctorPrice?.pricing_config ?? editingEntry.pricing_config,
-                        editingEntry.is_active
+                        editingEntry.is_active,
+                        editingEntry.category ?? ''
                     )
                 );
             } catch (error) {
@@ -897,7 +902,8 @@ export default function PriceManagerContainer({
                         editingEntry.price,
                         editingEntry.price_text,
                         editingEntry.pricing_config,
-                        editingEntry.is_active
+                        editingEntry.is_active,
+                        editingEntry.category ?? ''
                     )
                 );
             } finally {
@@ -1028,12 +1034,17 @@ export default function PriceManagerContainer({
                 });
             }
 
-            await adminApi.updatePriceEntry(editingEntry.id, {
-                price: editForm.price,
-                price_text: editForm.price_text || null,
-                pricing_config: sanitizedPricingConfig,
+            // When editing a doctor price, only update metadata on the base entry
+            // (is_active and category). The backend syncs base price from doctor overrides.
+            // When no doctor override exists yet, the base entry price is set directly.
+            const baseEntryUpdates: Parameters<typeof adminApi.updatePriceEntry>[1] = {
                 is_active: !editForm.dont_show,
-            });
+            };
+            const categoryValue = editForm.category.trim() || null;
+            if (categoryValue !== (editingEntry.category || null)) {
+                baseEntryUpdates.category = categoryValue;
+            }
+            await adminApi.updatePriceEntry(editingEntry.id, baseEntryUpdates);
 
             setShowEditModal(false);
             setEditingEntry(null);

@@ -18,6 +18,7 @@ type PriceEditorFormState = {
     price_text: string;
     pricing_config: ProcedurePricingConfig;
     dont_show: boolean;
+    category: string;
 };
 
 export type AdditionalCostEntry = {
@@ -352,7 +353,9 @@ export default function PriceEditorPanel({
                                         <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                             Kategoria główna *
                                         </label>
-                                        <select
+                                        <input
+                                            type="text"
+                                            list="price-create-category-options"
                                             value={createForm.category}
                                             aria-label="Kategoria główna"
                                             disabled={createMode === 'existing'}
@@ -362,15 +365,14 @@ export default function PriceEditorPanel({
                                                     category: event.target.value,
                                                 }))
                                             }
+                                            placeholder="Wybierz lub wpisz kategorię"
                                             className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white"
-                                        >
-                                            <option value="">Wybierz kategorię</option>
+                                        />
+                                        <datalist id="price-create-category-options">
                                             {procedureCategories.map((cat) => (
-                                                <option key={cat} value={cat}>
-                                                    {cat}
-                                                </option>
+                                                <option key={cat} value={cat} />
                                             ))}
-                                        </select>
+                                        </datalist>
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
@@ -742,20 +744,46 @@ export default function PriceEditorPanel({
                         {/* Edit Mode Fields */}
                         {showEditModal && !showCreatePanel && (
                             <>
-                                <label className="inline-flex items-center gap-2 rounded-lg bg-[#F7F9FB] px-3 py-2 text-sm text-[#5A6A7E]">
-                                    <input
-                                        type="checkbox"
-                                        checked={editForm.dont_show}
-                                        onChange={(event) =>
-                                            setEditForm((prev) => ({
-                                                ...prev,
-                                                dont_show: event.target.checked,
-                                            }))
-                                        }
-                                        className="w-4 h-4 rounded text-[#1D5394]"
-                                    />
-                                    DON'T SHOW
-                                </label>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                            Kategoria
+                                        </label>
+                                        <input
+                                            type="text"
+                                            list="price-edit-category-options"
+                                            value={editForm.category}
+                                            aria-label="Kategoria"
+                                            onChange={(event) =>
+                                                setEditForm((prev) => ({
+                                                    ...prev,
+                                                    category: event.target.value,
+                                                }))
+                                            }
+                                            placeholder="Wybierz lub wpisz kategorię"
+                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white"
+                                        />
+                                        <datalist id="price-edit-category-options">
+                                            {procedureCategories.map((cat) => (
+                                                <option key={cat} value={cat} />
+                                            ))}
+                                        </datalist>
+                                    </div>
+                                    <label className="inline-flex items-center gap-2 rounded-lg bg-[#F7F9FB] px-3 py-2 text-sm text-[#5A6A7E] self-end mb-0.5">
+                                        <input
+                                            type="checkbox"
+                                            checked={editForm.dont_show}
+                                            onChange={(event) =>
+                                                setEditForm((prev) => ({
+                                                    ...prev,
+                                                    dont_show: event.target.checked,
+                                                }))
+                                            }
+                                            className="w-4 h-4 rounded text-[#1D5394]"
+                                        />
+                                        Ukryj w cenniku
+                                    </label>
+                                </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>

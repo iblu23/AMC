@@ -339,6 +339,7 @@ export async function updatePriceEntry(
         price_text?: string | null;
         pricing_config?: unknown;
         is_active?: boolean;
+        category?: string | null;
     },
     userId: number | null,
     userName: string | null,
@@ -347,7 +348,7 @@ export async function updatePriceEntry(
     await ensurePriceCatalogReady();
 
     const current = await query(
-        'SELECT id, price, price_text, pricing_config, is_active FROM price_catalog_entries WHERE id = $1',
+        'SELECT id, price, price_text, pricing_config, is_active, category FROM price_catalog_entries WHERE id = $1',
         [entryId]
     );
 
@@ -359,6 +360,7 @@ export async function updatePriceEntry(
     const oldPriceText = current.rows[0].price_text as string | null;
     const oldPricingConfig = current.rows[0].pricing_config;
     const oldIsActive = Number(current.rows[0].is_active) === 1;
+    const oldCategory = (current.rows[0].category as string | null) ?? null;
 
     const hasPricingUpdates =
         updates.price !== undefined ||
@@ -386,23 +388,27 @@ export async function updatePriceEntry(
           };
 
     const nextIsActive = updates.is_active === undefined ? oldIsActive : updates.is_active;
+    const nextCategory =
+        updates.category !== undefined ? updates.category?.trim() || null : oldCategory;
     const pricingChanged =
         nextPricing.price !== (oldPrice ?? 0) ||
         nextPricing.priceText !== oldPriceText ||
         !areJsonValuesEqual(nextPricing.pricingConfig ?? null, oldPricingConfig ?? null);
     const visibilityChanged = nextIsActive !== oldIsActive;
+    const categoryChanged = nextCategory !== oldCategory;
 
-    if (!pricingChanged && !visibilityChanged) {
+    if (!pricingChanged && !visibilityChanged && !categoryChanged) {
         return;
     }
 
     await query(
-        'UPDATE price_catalog_entries SET price = $1, price_text = $2, pricing_config = $3, is_active = $4, updated_at = NOW() WHERE id = $5',
+        'UPDATE price_catalog_entries SET price = $1, price_text = $2, pricing_config = $3, is_active = $4, category = $5, updated_at = NOW() WHERE id = $6',
         [
             nextPricing.price,
             nextPricing.priceText,
             nextPricing.pricingConfig ? JSON.stringify(nextPricing.pricingConfig) : null,
             nextIsActive ? 1 : 0,
+            nextCategory,
             entryId,
         ]
     );
@@ -428,6 +434,13 @@ export async function updatePriceEntry(
                       visibility_changed: true,
                       old_is_active: oldIsActive,
                       new_is_active: nextIsActive,
+                  }
+                : {}),
+            ...(categoryChanged
+                ? {
+                      category_changed: true,
+                      old_category: oldCategory,
+                      new_category: nextCategory,
                   }
                 : {}),
         },
