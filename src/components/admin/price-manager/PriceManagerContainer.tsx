@@ -1,7 +1,7 @@
 'use client';
 import { logger } from '@/lib/client-logger';
 
-import { useState, useEffect, useDeferredValue, useCallback, useRef } from 'react';
+import { useState, useEffect, useDeferredValue, useCallback, useRef, useMemo } from 'react';
 import {
     adminApi,
     type PriceManagerEntry,
@@ -25,7 +25,7 @@ import ProcedurePricingConfigEditor, {
 import { buildDisplayPriceText } from '../pricingDisplay';
 import PriceFilters from './PriceFilters';
 import PriceListTable, { type PendingRowAction } from './PriceListTable';
-import PriceEditorPanel from './PriceEditorPanel';
+import PriceEditorPanel, { type PriceMode } from './PriceEditorPanel';
 import { usePriceManagerState } from './hooks/usePriceManagerState';
 import { usePriceManagerActions } from './hooks/usePriceManagerActions';
 import {
@@ -278,6 +278,65 @@ const sanitizePricingConfigForRequest = (
     };
 };
 
+type CreateFormWithAdditionalCosts = {
+    price: number;
+    price_text: string;
+    pricing_config: ProcedurePricingConfig;
+    additional_costs: Array<{ id: string; name: string; price: number; displayPrice: string }>;
+};
+
+const buildCreateFormPricingConfig = (
+    form: CreateFormWithAdditionalCosts
+): ProcedurePricingConfig => {
+    const currentConfig = syncBasePricingConfig(form.pricing_config, form.price, form.price_text);
+
+    const validCosts = form.additional_costs.filter(
+        (cost) => cost.name.trim().length > 0 || cost.price > 0
+    );
+
+    if (validCosts.length === 0) {
+        return currentConfig;
+    }
+
+    const additionalCostsGroupId = `additional-costs-${Date.now()}`;
+    const additionalCostsGroup: ProcedurePriceGroup = {
+        id: additionalCostsGroupId,
+        key: `additional-costs-group-${additionalCostsGroupId}`,
+        label: { pl: 'Koszty dodatkowe', en: 'Additional costs', de: 'Zusätzliche Kosten' },
+        selectionMode: 'multiple',
+        isCollapsible: true,
+        sortOrder: (currentConfig.groups?.length ?? 0) + 1,
+        components: validCosts.map((cost, index) => ({
+            id: cost.id,
+            key: cost.id,
+            type: 'custom' as const,
+            label: {
+                pl: cost.name.trim() || `Koszt dodatkowy ${index + 1}`,
+                en: cost.name.trim() || `Additional cost ${index + 1}`,
+                de: cost.name.trim() || `Zusätzliche Kosten ${index + 1}`,
+            },
+            description: cost.displayPrice.trim()
+                ? {
+                      pl: cost.displayPrice.trim(),
+                      en: cost.displayPrice.trim(),
+                      de: cost.displayPrice.trim(),
+                  }
+                : undefined,
+            amountPln: cost.price,
+            chargeType: 'additional' as const,
+            recurrence: 'one_time' as const,
+            defaultSelected: false,
+            required: false,
+            sortOrder: index,
+        })),
+    };
+
+    return {
+        ...currentConfig,
+        groups: [...(currentConfig.groups || []), additionalCostsGroup],
+    };
+};
+
 // ─── Component ─────────────
 
 export type PriceManagerContainerProps = {
@@ -353,6 +412,15 @@ export default function PriceManagerContainer({
         price_text: '',
         pricing_config: createDefaultPricingConfig(0, ''),
         dont_show: false,
+        price_mode: 'exact' as PriceMode,
+        price_range_text: '',
+        custom_display_price: '',
+        additional_costs: [] as Array<{
+            id: string;
+            name: string;
+            price: number;
+            displayPrice: string;
+        }>,
     });
     const [createMode, setCreateMode] = useState<'new' | 'existing'>('new');
     const [selectedExistingEntryId, setSelectedExistingEntryId] = useState<number | null>(null);
@@ -404,6 +472,23 @@ export default function PriceManagerContainer({
         setCollapsedCategories,
         setBulkPrices,
     });
+
+    // ─── Procedure Categories (from procedures database) ─────────────
+
+    const procedureCategories = useMemo(() => {
+        const categorySet = new Set<string>();
+        for (const proc of procedures) {
+            if (proc.category?.trim()) {
+                categorySet.add(proc.category.trim());
+            }
+        }
+        for (const cat of categories) {
+            if (cat.category?.trim()) {
+                categorySet.add(cat.category.trim());
+            }
+        }
+        return [...categorySet].sort((a, b) => a.localeCompare(b, 'pl'));
+    }, [procedures, categories]);
 
     // ─── Data Loading ─────────────
 
@@ -698,6 +783,10 @@ export default function PriceManagerContainer({
             price_text: '',
             pricing_config: createDefaultPricingConfig(0, ''),
             dont_show: false,
+            price_mode: 'exact',
+            price_range_text: '',
+            custom_display_price: '',
+            additional_costs: [],
         });
         setActiveTab('list');
         setShowCreatePanel(true);
@@ -977,9 +1066,18 @@ export default function PriceManagerContainer({
 
         setSaving(true);
         try {
-            const sanitizedPricingConfig = sanitizePricingConfigForRequest(
-                createForm.pricing_config
-            );
+            // Build pricing config with additional costs
+            const configWithAdditionalCosts = buildCreateFormPricingConfig(createForm);
+            const sanitizedPricingConfig =
+                sanitizePricingConfigForRequest(configWithAdditionalCosts);
+
+            // Resolve effective price_text: custom display > range text > auto-synced
+            const effectivePriceText =
+                createForm.custom_display_price.trim() ||
+                (createForm.price_mode === 'range' && createForm.price_range_text.trim()
+                    ? createForm.price_range_text.trim()
+                    : createForm.price_text.trim()) ||
+                null;
 
             const entryId =
                 createMode === 'existing'
@@ -992,7 +1090,7 @@ export default function PriceManagerContainer({
                               description: createForm.description.trim() || null,
                               duration_minutes: createForm.duration_minutes,
                               price: createForm.price,
-                              price_text: createForm.price_text.trim() || null,
+                              price_text: effectivePriceText,
                               pricing_config: sanitizedPricingConfig,
                               is_active: !createForm.dont_show,
                           })
@@ -1013,7 +1111,7 @@ export default function PriceManagerContainer({
                     procedure_id: entryId,
                     staff_id: selectedCreateDoctorId,
                     price: createForm.price,
-                    price_text: createForm.price_text.trim() || null,
+                    price_text: effectivePriceText,
                     pricing_config: sanitizedPricingConfig,
                 });
             } else {
@@ -1021,7 +1119,7 @@ export default function PriceManagerContainer({
                     procedure_id: entryId,
                     staff_id: selectedCreateDoctorId,
                     price: createForm.price,
-                    price_text: createForm.price_text.trim() || null,
+                    price_text: effectivePriceText,
                     pricing_config: sanitizedPricingConfig,
                 });
             }
@@ -1687,6 +1785,7 @@ export default function PriceManagerContainer({
                         editingEntry={editingEntry}
                         loadingScopedPricing={loadingScopedPricing}
                         pricingDoctors={pricingDoctors}
+                        procedureCategories={procedureCategories}
                         selectedCreateDoctorId={selectedCreateDoctorId}
                         selectedEditDoctorId={selectedEditDoctorId}
                         setSelectedCreateDoctorId={setSelectedCreateDoctorId}

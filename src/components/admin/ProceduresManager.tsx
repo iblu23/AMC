@@ -350,20 +350,29 @@ export default function ProceduresManager() {
                 }
             }
 
+            let savedProcedure: Procedure | null = null;
+
             if (editingProcedure) {
                 const result = await adminApi.updateProcedure(editingProcedure.id, data);
-                if (!result.success) {
+                if (!result.success || !result.data) {
                     throw new Error(result.error || 'Nie udało się zaktualizować zabiegu');
                 }
+                savedProcedure = result.data;
+                // Optimistically update the local list so changes are visible immediately
+                setProcedures((prev) =>
+                    prev.map((p) => (p.id === savedProcedure!.id ? savedProcedure! : p))
+                );
             } else {
                 const result = await adminApi.createProcedure(data);
-                if (!result.success) {
+                if (!result.success || !result.data) {
                     throw new Error(result.error || 'Nie udało się utworzyć zabiegu');
                 }
+                savedProcedure = result.data;
+                // Add new procedure so it appears in the current list instantly
+                setProcedures((prev) => [...prev, savedProcedure!]);
             }
 
             setShowForm(false);
-            loadData();
             setSaveStatus({
                 type: 'success',
                 message: editingProcedure ? 'Zabieg zaktualizowany' : 'Zabieg utworzony',
@@ -548,14 +557,34 @@ export default function ProceduresManager() {
         });
     };
 
-    const filteredProcedures = procedures.filter((p) => {
-        const matchesSearch =
-            !deferredSearchQuery ||
-            p.name.toLowerCase().includes(deferredSearchQuery.toLowerCase()) ||
-            p.description?.toLowerCase().includes(deferredSearchQuery.toLowerCase());
-        const matchesCategory = !categoryFilter || p.category === categoryFilter;
-        return matchesSearch && matchesCategory;
-    });
+    const filteredProcedures = procedures
+        .filter((p) => {
+            const matchesSearch =
+                !deferredSearchQuery ||
+                p.name.toLowerCase().includes(deferredSearchQuery.toLowerCase()) ||
+                p.description?.toLowerCase().includes(deferredSearchQuery.toLowerCase());
+            const matchesCategory = !categoryFilter || p.category === categoryFilter;
+            return matchesSearch && matchesCategory;
+        })
+        // Ensure deterministic ordering so newly added/updated procedures appear
+        // in the correct position for the current filters
+        .sort((a, b) => {
+            const categoryA = (a.category || '').toLowerCase();
+            const categoryB = (b.category || '').toLowerCase();
+            if (categoryA !== categoryB) {
+                return categoryA.localeCompare(categoryB, 'pl', { sensitivity: 'base' });
+            }
+
+            const subA = (a.subcategory || '').toLowerCase();
+            const subB = (b.subcategory || '').toLowerCase();
+            if (subA !== subB) {
+                return subA.localeCompare(subB, 'pl', { sensitivity: 'base' });
+            }
+
+            return a.name.toLowerCase().localeCompare(b.name.toLowerCase(), 'pl', {
+                sensitivity: 'base',
+            });
+        });
 
     const groupedProcedures = filteredProcedures.reduce(
         (acc, procedure) => {
