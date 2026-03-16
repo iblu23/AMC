@@ -61,7 +61,16 @@ export async function listPricingDoctors() {
                       AND pce.is_archived = 0
                 ) visible
             ) visible_procedures ON TRUE
-         WHERE s.is_active = 1 AND s.is_doctor = 1
+         WHERE COALESCE(NULLIF(to_jsonb(s)->>'is_active', '')::int, 1) = 1
+           AND (
+               COALESCE(NULLIF(to_jsonb(s)->>'is_doctor', '')::int, 0) = 1
+               OR EXISTS (
+                   SELECT 1
+                   FROM staff_procedures sp_any
+                   WHERE sp_any.staff_id = s.id
+               )
+               OR COALESCE(override_counts.override_count, 0) > 0
+           )
          ORDER BY s.order_index ASC, s.name ASC`
     );
 
