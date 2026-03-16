@@ -1,7 +1,7 @@
 # AMC Platform - AI Documentation Index
 
-**Version:** 2026.03.15  
-**Last Updated:** 2026-03-15
+**Version:** 2026.03.16  
+**Last Updated:** 2026-03-16
 
 ---
 
@@ -95,9 +95,33 @@
 
 ## Recent Changes (March 2026)
 
-### ✅ Completed Features (This Week: 2026-03-15)
+### ✅ Completed Features (This Week: 2026-03-16)
 
-1. **Advanced Pricing System** (2026-03-15)
+1. **Session Management System** (2026-03-16)
+    - AdminSessionManager for session handling
+    - User session overview and termination capabilities
+    - Session timeout management
+
+2. **Authentication Enhancements** (2026-03-16)
+    - Email verification for admin users
+    - Superadmin bootstrap fallback logic
+    - SUPERADMIN_PASSWORD requirement in production
+    - JWT_SECRET runtime validation
+    - Rate limiting on auth, contact, optimize-image, testimonials endpoints
+
+3. **Password Security** (2026-03-16)
+    - NIST SP 800-63B compliant password policy
+    - HaveIBeenPwned breach detection
+    - Common password deny-list (200+ passwords)
+    - Password history for reuse prevention
+
+4. **Audit Sanitization** (2026-03-16)
+    - PII redaction for audit logs
+    - JWT/Bearer token scrubbing
+    - GDPR/HIPAA/ISO 27001 compliance
+
+### ✅ Completed Features (Previous Week: 2026-03-15)
+
     - Price catalog with dedicated tables (`price_catalog_entries`, `price_catalog_doctor_overrides`)
     - Doctor-specific pricing overrides
     - Price archiving and restoration (soft delete + permanent delete)
@@ -315,5 +339,5 @@ When working with `src/domains/{domain}/`:
 
 ### Document Status:\*\* Active
 
-**Next Review:** 2026-03-22  
+**Next Review:** 2026-03-23
 **Owner:** AMC AGENT

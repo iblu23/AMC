@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Clock, ChevronRight, Sparkles, Tag } from 'lucide-react';
+import { X, Clock, ChevronRight, Sparkles, Tag, User, Check, Star } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import Image from 'next/image';
 import {
     apiService,
     type PriceCatalogDetail,
@@ -28,8 +29,13 @@ interface PriceDetailModalProps {
 interface ModalDoctorOption {
     staffId: number | null;
     staffName: string;
+    title: string | null;
+    imageUrl: string | null;
     label: string;
+    formattedPrice: string;
     pricePln: number | null;
+    isLowest: boolean;
+    isDefault: boolean;
 }
 
 function findProcedurePriceItem(categories: PriceCategory[] | undefined, procedureId: number) {
@@ -152,12 +158,14 @@ const PriceDetailModal = ({
     const [selectedDetailStaffId, setSelectedDetailStaffId] = useState<number | null>(null);
     const [initializingOptions, setInitializingOptions] = useState(false);
     const [detailCache, setDetailCache] = useState<Record<string, PriceCatalogDetail | null>>({});
+    const [doctorOptions, setDoctorOptions] = useState<ModalDoctorOption[]>([]);
 
     useEffect(() => {
         if (!isOpen || !procedureId) {
             setSelectedDetailStaffId(null);
             setInitializingOptions(false);
             setDetailCache({});
+            setDoctorOptions([]);
             return;
         }
 
@@ -167,10 +175,13 @@ const PriceDetailModal = ({
             setInitializingOptions(true);
             setDetailCache({});
             setError(null);
+            setDoctorOptions([]);
 
             const optionCandidates: Array<{
                 staffId: number | null;
                 staffName: string;
+                title: string | null;
+                imageUrl: string | null;
                 item: PriceItem;
             }> = [];
 
@@ -181,6 +192,8 @@ const PriceDetailModal = ({
                     optionCandidates.push({
                         staffId: null,
                         staffName: t('pricing.detail.defaultPriceOption', 'Default clinic price'),
+                        title: null,
+                        imageUrl: null,
                         item: defaultItem,
                     });
                 }
@@ -195,6 +208,8 @@ const PriceDetailModal = ({
                         return {
                             staffId: doctor.id,
                             staffName: doctor.name,
+                            title: doctor.title ?? null,
+                            imageUrl: doctor.image_url ?? null,
                             item,
                         };
                     })
@@ -217,11 +232,18 @@ const PriceDetailModal = ({
                         optionsByKey.set(key, {
                             staffId: candidate.staffId,
                             staffName: candidate.staffName,
-                            label: `${candidate.staffName} • ${candidate.item.price}`,
+                            title: candidate.title,
+                            imageUrl: candidate.imageUrl,
+                            label: candidate.staffId
+                                ? `${candidate.staffName}`
+                                : candidate.staffName,
+                            formattedPrice: candidate.item.price,
                             pricePln:
                                 typeof candidate.item.pricePln === 'number'
                                     ? candidate.item.pricePln
                                     : null,
+                            isLowest: false,
+                            isDefault: candidate.staffId == null,
                         });
                     }
                 }
@@ -229,6 +251,7 @@ const PriceDetailModal = ({
                 const options = Array.from(optionsByKey.values());
                 if (options.length === 0) {
                     setSelectedDetailStaffId(null);
+                    setDoctorOptions([]);
                     return;
                 }
 
@@ -243,10 +266,16 @@ const PriceDetailModal = ({
                     return leftValue - rightValue;
                 });
 
+                if (sortedByLowest.length > 0) {
+                    sortedByLowest[0].isLowest = true;
+                }
+
                 setSelectedDetailStaffId(sortedByLowest[0]?.staffId ?? null);
+                setDoctorOptions(sortedByLowest);
             } catch {
                 if (!cancelled) {
                     setSelectedDetailStaffId(null);
+                    setDoctorOptions([]);
                 }
             } finally {
                 if (!cancelled) {
@@ -261,6 +290,17 @@ const PriceDetailModal = ({
             cancelled = true;
         };
     }, [isOpen, procedureId, currency, lang, t]);
+
+    const handleDoctorSelect = useCallback((staffId: number | null) => {
+        setSelectedDetailStaffId(staffId);
+    }, []);
+
+    const _selectedDoctorOption = useMemo(
+        () => doctorOptions.find((opt) => opt.staffId === selectedDetailStaffId) ?? null,
+        [doctorOptions, selectedDetailStaffId]
+    );
+
+    const hasDoctorOptions = doctorOptions.length > 1;
 
     const fetchDetail = useCallback(async () => {
         if (!procedureId) return;
@@ -453,6 +493,171 @@ const PriceDetailModal = ({
                                             {/* Separator */}
                                             <div className="mt-6 h-px bg-gradient-to-r from-transparent via-primary/15 to-transparent" />
                                         </div>
+
+                                        {/* Doctor Selection Panel */}
+                                        {hasDoctorOptions && !initializingOptions && (
+                                            <div className="px-8 pb-4">
+                                                <div className="relative overflow-hidden rounded-2xl border border-white/25 dark:border-white/10">
+                                                    {/* Frosted glass background */}
+                                                    <div
+                                                        className="absolute inset-0 backdrop-blur-2xl"
+                                                        style={{
+                                                            background:
+                                                                'linear-gradient(135deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.2) 50%, rgba(var(--beige-richest-rgb, 206,162,119), 0.08) 100%)',
+                                                        }}
+                                                    />
+                                                    {/* Inner highlight */}
+                                                    <div
+                                                        className="absolute inset-0 pointer-events-none"
+                                                        style={{
+                                                            background:
+                                                                'radial-gradient(ellipse at 20% 0%, rgba(255,255,255,0.2) 0%, transparent 50%)',
+                                                        }}
+                                                    />
+
+                                                    <div className="relative z-10 p-4">
+                                                        {/* Section label */}
+                                                        <div className="flex items-center gap-2 mb-3">
+                                                            <User className="w-3.5 h-3.5 text-primary/60" />
+                                                            <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-foreground/50">
+                                                                {t(
+                                                                    'pricing.detail.selectDoctor',
+                                                                    'Choose physician'
+                                                                )}
+                                                            </span>
+                                                            <div className="flex-1 h-px bg-gradient-to-r from-primary/10 to-transparent" />
+                                                        </div>
+
+                                                        {/* Doctor cards */}
+                                                        <div className="grid gap-2">
+                                                            {doctorOptions.map((option) => {
+                                                                const isSelected =
+                                                                    option.staffId ===
+                                                                    selectedDetailStaffId;
+
+                                                                return (
+                                                                    <motion.button
+                                                                        key={toSelectionKey(
+                                                                            option.staffId
+                                                                        )}
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            handleDoctorSelect(
+                                                                                option.staffId
+                                                                            )
+                                                                        }
+                                                                        className={`relative w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+                                                                            isSelected
+                                                                                ? 'bg-white/60 dark:bg-white/15 shadow-[0_4px_16px_-4px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.5)] border border-primary/20'
+                                                                                : 'bg-white/20 dark:bg-white/5 hover:bg-white/40 dark:hover:bg-white/10 border border-transparent hover:border-white/20'
+                                                                        }`}
+                                                                        whileHover={{
+                                                                            scale: 1.005,
+                                                                        }}
+                                                                        whileTap={{ scale: 0.995 }}
+                                                                    >
+                                                                        {/* Doctor avatar / icon */}
+                                                                        <div
+                                                                            className={`relative w-10 h-10 rounded-full overflow-hidden shrink-0 ${
+                                                                                isSelected
+                                                                                    ? 'ring-2 ring-primary/30 ring-offset-1 ring-offset-white/50'
+                                                                                    : ''
+                                                                            }`}
+                                                                        >
+                                                                            {option.imageUrl ? (
+                                                                                <Image
+                                                                                    src={
+                                                                                        option.imageUrl
+                                                                                    }
+                                                                                    alt={
+                                                                                        option.staffName
+                                                                                    }
+                                                                                    fill
+                                                                                    className="object-cover"
+                                                                                    sizes="40px"
+                                                                                />
+                                                                            ) : (
+                                                                                <div
+                                                                                    className={`w-full h-full flex items-center justify-center ${
+                                                                                        option.isDefault
+                                                                                            ? 'bg-gradient-to-br from-primary/20 to-primary/10'
+                                                                                            : 'bg-gradient-to-br from-violet-500/20 to-violet-500/10'
+                                                                                    }`}
+                                                                                >
+                                                                                    <User
+                                                                                        className={`w-4 h-4 ${
+                                                                                            option.isDefault
+                                                                                                ? 'text-primary/60'
+                                                                                                : 'text-violet-600/60'
+                                                                                        }`}
+                                                                                    />
+                                                                                </div>
+                                                                            )}
+                                                                        </div>
+
+                                                                        {/* Doctor info */}
+                                                                        <div className="min-w-0 flex-1">
+                                                                            <div className="flex items-center gap-2">
+                                                                                <span
+                                                                                    className={`text-sm font-medium leading-tight truncate ${
+                                                                                        isSelected
+                                                                                            ? 'text-foreground/90'
+                                                                                            : 'text-foreground/70'
+                                                                                    }`}
+                                                                                >
+                                                                                    {option.staffName ||
+                                                                                        option.label}
+                                                                                </span>
+                                                                                {option.isLowest && (
+                                                                                    <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-emerald-600 shrink-0">
+                                                                                        <Star className="w-2.5 h-2.5" />
+                                                                                        {t(
+                                                                                            'pricing.detail.bestPrice',
+                                                                                            'Best'
+                                                                                        )}
+                                                                                    </span>
+                                                                                )}
+                                                                            </div>
+                                                                            {option.title && (
+                                                                                <p className="text-[11px] text-foreground/45 mt-0.5 truncate">
+                                                                                    {option.title}
+                                                                                </p>
+                                                                            )}
+                                                                        </div>
+
+                                                                        {/* Price */}
+                                                                        <div className="flex items-center gap-2 shrink-0">
+                                                                            <span
+                                                                                className={`text-sm font-medium tracking-wide ${
+                                                                                    isSelected
+                                                                                        ? 'text-primary'
+                                                                                        : 'text-foreground/60'
+                                                                                }`}
+                                                                            >
+                                                                                {
+                                                                                    option.formattedPrice
+                                                                                }
+                                                                            </span>
+
+                                                                            {/* Selection indicator */}
+                                                                            <div
+                                                                                className={`w-5 h-5 rounded-full flex items-center justify-center transition-all duration-300 ${
+                                                                                    isSelected
+                                                                                        ? 'bg-primary/20 text-primary'
+                                                                                        : 'bg-white/30 text-transparent'
+                                                                                }`}
+                                                                            >
+                                                                                <Check className="w-3 h-3" />
+                                                                            </div>
+                                                                        </div>
+                                                                    </motion.button>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        )}
 
                                         {/* Body */}
                                         <div className="px-8 pb-8 overflow-y-auto max-h-[calc(90vh-280px)]">

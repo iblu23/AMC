@@ -2,10 +2,11 @@
 
 import { useCallback as _useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { usePriceList } from '../hooks/useApi';
+import { usePricingDoctors } from '../hooks/useDoctorPricing';
 import { apiService, type PriceItem } from '@/services/api';
 import { logger } from '@/lib/client-logger';
 import SectionIntroBackground from './SectionIntroBackground';
@@ -16,6 +17,7 @@ import {
     normalizeDisplayCurrency,
     type DisplayCurrency,
 } from '@/lib/currency';
+import { User, X as CloseIcon, ChevronDown } from 'lucide-react';
 
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 
@@ -200,8 +202,43 @@ function VirtualizedCategoryItems({
 const Pricing = () => {
     const { t, i18n } = useTranslation();
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
+    const [selectedDoctorId, setSelectedDoctorId] = useState<number | undefined>(undefined);
+    const [isDoctorDropdownOpen, setIsDoctorDropdownOpen] = useState(false);
+    const doctorDropdownRef = useRef<HTMLDivElement>(null);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
-    const { data: prices, meta: priceListMeta, loading, error } = usePriceList(selectedCurrency);
+    const {
+        data: prices,
+        meta: priceListMeta,
+        loading,
+        error,
+    } = usePriceList(selectedCurrency, selectedDoctorId);
+    const { doctors: pricingDoctors, loading: doctorsLoading } = usePricingDoctors();
+
+    const selectedDoctor = useMemo(
+        () => pricingDoctors.find((d) => d.id === selectedDoctorId) ?? null,
+        [pricingDoctors, selectedDoctorId]
+    );
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (
+                doctorDropdownRef.current &&
+                !doctorDropdownRef.current.contains(e.target as Node)
+            ) {
+                setIsDoctorDropdownOpen(false);
+            }
+        };
+        if (isDoctorDropdownOpen) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [isDoctorDropdownOpen]);
+
+    const handleDoctorSelect = (doctorId: number | undefined) => {
+        setSelectedDoctorId(doctorId);
+        setIsDoctorDropdownOpen(false);
+    };
 
     useEffect(() => {
         const loadPreference = async () => {
@@ -550,14 +587,211 @@ const Pricing = () => {
                                 </span>
                             </div>
                             <p className="mt-4 text-sm leading-7 text-foreground/70">
-                                {t(
-                                    'pricing.lowestSummary',
-                                    'Showing the lowest available price for each procedure.'
-                                )}
+                                {selectedDoctor
+                                    ? `${t('pricing.doctorSummary', 'Showing pricing for procedures performed by')} ${selectedDoctor.name}.`
+                                    : t(
+                                          'pricing.lowestSummary',
+                                          'Showing the lowest available price for each procedure.'
+                                      )}
                             </p>
                         </div>
 
-                        <div className="grid gap-2 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1">
+                        <div className="grid gap-3 sm:grid-cols-1 lg:grid-cols-1 xl:grid-cols-1">
+                            {/* Doctor Filter */}
+                            {pricingDoctors.length > 0 && (
+                                <div ref={doctorDropdownRef} className="relative">
+                                    <label className="mb-2 block text-sm text-foreground/70">
+                                        {t('pricing.doctorLabel', 'Filter by physician')}
+                                    </label>
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsDoctorDropdownOpen((prev) => !prev)}
+                                        className="w-full flex items-center gap-3 rounded-xl border border-white/30 bg-white/25 px-4 py-3 text-sm text-foreground backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-primary/40 text-left transition-all duration-200 hover:bg-white/35"
+                                        disabled={doctorsLoading}
+                                    >
+                                        {selectedDoctor ? (
+                                            <>
+                                                <div className="w-7 h-7 rounded-full overflow-hidden shrink-0 ring-1 ring-primary/20">
+                                                    {selectedDoctor.image_url ? (
+                                                        <Image
+                                                            src={selectedDoctor.image_url}
+                                                            alt={selectedDoctor.name}
+                                                            width={28}
+                                                            height={28}
+                                                            className="object-cover w-full h-full"
+                                                        />
+                                                    ) : (
+                                                        <div className="w-full h-full flex items-center justify-center bg-violet-500/15">
+                                                            <User className="w-3.5 h-3.5 text-violet-600/60" />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                <span className="flex-1 truncate font-medium">
+                                                    {selectedDoctor.name}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleDoctorSelect(undefined);
+                                                    }}
+                                                    className="p-1 rounded-full hover:bg-white/30 transition-colors"
+                                                    aria-label={t(
+                                                        'pricing.clearDoctor',
+                                                        'Clear filter'
+                                                    )}
+                                                >
+                                                    <CloseIcon className="w-3.5 h-3.5 text-foreground/50" />
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <User className="w-4 h-4 text-foreground/40 shrink-0" />
+                                                <span className="flex-1 text-foreground/50">
+                                                    {t('pricing.allDoctors', 'All physicians')}
+                                                </span>
+                                                <ChevronDown
+                                                    className={`w-4 h-4 text-foreground/40 transition-transform duration-200 ${isDoctorDropdownOpen ? 'rotate-180' : ''}`}
+                                                />
+                                            </>
+                                        )}
+                                    </button>
+
+                                    {/* Doctor Dropdown */}
+                                    <AnimatePresence>
+                                        {isDoctorDropdownOpen && (
+                                            <motion.div
+                                                initial={{ opacity: 0, y: -8, scale: 0.97 }}
+                                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                                exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                                                transition={{
+                                                    duration: 0.2,
+                                                    ease: [0.22, 1, 0.36, 1],
+                                                }}
+                                                className="absolute z-50 mt-2 w-full rounded-2xl overflow-hidden shadow-2xl"
+                                            >
+                                                {/* Frosted glass dropdown */}
+                                                <div className="relative">
+                                                    <div
+                                                        className="absolute inset-0 backdrop-blur-2xl"
+                                                        style={{
+                                                            background:
+                                                                'linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.7) 50%, rgba(var(--beige-richest-rgb, 206,162,119), 0.1) 100%)',
+                                                        }}
+                                                    />
+                                                    <div className="absolute inset-0 border border-white/40 rounded-2xl pointer-events-none" />
+
+                                                    <div className="relative z-10 py-2 max-h-64 overflow-y-auto scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
+                                                        {/* "All physicians" option */}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                handleDoctorSelect(undefined)
+                                                            }
+                                                            className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-all duration-200 ${
+                                                                !selectedDoctorId
+                                                                    ? 'bg-primary/8 text-foreground/90'
+                                                                    : 'text-foreground/70 hover:bg-white/40'
+                                                            }`}
+                                                        >
+                                                            <div className="w-8 h-8 rounded-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-primary/10 shrink-0">
+                                                                <User className="w-4 h-4 text-primary/60" />
+                                                            </div>
+                                                            <div className="flex-1 min-w-0">
+                                                                <span className="text-sm font-medium">
+                                                                    {t(
+                                                                        'pricing.allDoctors',
+                                                                        'All physicians'
+                                                                    )}
+                                                                </span>
+                                                                <p className="text-[11px] text-foreground/45 mt-0.5">
+                                                                    {t(
+                                                                        'pricing.lowestPriceAcross',
+                                                                        'Lowest price across all'
+                                                                    )}
+                                                                </p>
+                                                            </div>
+                                                        </button>
+
+                                                        {/* Separator */}
+                                                        <div className="mx-4 h-px bg-gradient-to-r from-transparent via-primary/10 to-transparent" />
+
+                                                        {/* Doctor options */}
+                                                        {pricingDoctors.map((doctor) => (
+                                                            <button
+                                                                key={doctor.id}
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    handleDoctorSelect(doctor.id)
+                                                                }
+                                                                className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-all duration-200 ${
+                                                                    selectedDoctorId === doctor.id
+                                                                        ? 'bg-primary/8 text-foreground/90'
+                                                                        : 'text-foreground/70 hover:bg-white/40'
+                                                                }`}
+                                                            >
+                                                                <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 ring-1 ring-white/30">
+                                                                    {doctor.image_url ? (
+                                                                        <Image
+                                                                            src={doctor.image_url}
+                                                                            alt={doctor.name}
+                                                                            width={32}
+                                                                            height={32}
+                                                                            className="object-cover w-full h-full"
+                                                                        />
+                                                                    ) : (
+                                                                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-violet-500/20 to-violet-500/10">
+                                                                            <User className="w-4 h-4 text-violet-600/60" />
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                                <div className="flex-1 min-w-0">
+                                                                    <span className="text-sm font-medium truncate block">
+                                                                        {doctor.name}
+                                                                    </span>
+                                                                    {doctor.title && (
+                                                                        <p className="text-[11px] text-foreground/45 mt-0.5 truncate">
+                                                                            {doctor.title}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                                {doctor.procedure_count != null &&
+                                                                    doctor.procedure_count > 0 && (
+                                                                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary shrink-0">
+                                                                            {doctor.procedure_count}
+                                                                        </span>
+                                                                    )}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
+                                </div>
+                            )}
+
+                            {/* Active doctor filter indicator */}
+                            {selectedDoctor && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: -4 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -4 }}
+                                    className="rounded-xl border border-violet-500/20 bg-violet-500/5 backdrop-blur-xl px-4 py-2.5"
+                                >
+                                    <div className="flex items-center gap-2 text-sm">
+                                        <User className="w-3.5 h-3.5 text-violet-600/70" />
+                                        <span className="text-foreground/60">
+                                            {t('pricing.filteringByDoctor', 'Showing prices for')}
+                                        </span>
+                                        <span className="font-medium text-violet-700">
+                                            {selectedDoctor.name}
+                                        </span>
+                                    </div>
+                                </motion.div>
+                            )}
+
+                            {/* Currency selector */}
                             <div>
                                 <label
                                     htmlFor="currency-select"
