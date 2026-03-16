@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { query, success, error } from '@/db/drizzle';
 import jwt from 'jsonwebtoken';
 import { log } from '@/lib/logger';
+import { getJwtSecret } from '@/server/security/jwtSecret';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -9,11 +10,11 @@ export const dynamic = 'force-dynamic';
 
 function verifyAdmin(header: string | null): boolean {
     if (!header || !header.startsWith('Bearer ')) return false;
-    const secret =
-        process.env.JWT_SECRET ||
-        (process.env.NODE_ENV !== 'production'
-            ? 'dev-only-insecure-fallback-do-not-use-in-production'
-            : null);
+    const secret = getJwtSecret({
+        context: 'api-chatbot-conversations-verify-admin',
+        allowDevelopmentFallback: true,
+        throwOnMissingInProduction: false,
+    });
     if (!secret) return false;
     try {
         const payload = jwt.verify(header.split(' ')[1], secret) as { role?: string };

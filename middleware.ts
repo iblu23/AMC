@@ -4,6 +4,7 @@ import { log } from './lib/logger';
 import { applyCacheControl, CACHE_CONTROL } from './src/lib/cache/policies';
 import { routing } from './src/app/i18n/routing';
 import { evaluateWafRequest } from './src/server/security/waf';
+import { getJwtSecret as resolveJwtSecret } from './src/server/security/jwtSecret';
 import { getMarketFromGeoCountry, isCountryMarketPath } from './src/lib/internationalMarkets';
 
 type Locale = 'pl' | 'en' | 'de';
@@ -241,12 +242,11 @@ function isAdminPage(pathname: string): boolean {
 }
 
 function getJwtSecret(): string | null {
-    const secret = process.env.JWT_SECRET;
-    if (secret) return secret;
-    if (process.env.NODE_ENV !== 'production') {
-        return 'dev-only-insecure-fallback-do-not-use-in-production';
-    }
-    return null;
+    return resolveJwtSecret({
+        context: 'middleware',
+        allowDevelopmentFallback: true,
+        throwOnMissingInProduction: false,
+    });
 }
 
 function base64UrlToUint8Array(base64Url: string): Uint8Array {

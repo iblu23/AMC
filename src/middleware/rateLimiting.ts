@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { checkSlidingWindowRateLimit, getClientIp } from '@/server/utils/rateLimit';
+import { checkTokenBucketRateLimit, getClientIp } from '@/server/utils/rateLimit';
+import { log } from '@/lib/logger';
 
 type RateLimitConfig = {
     readLimit: number;
@@ -7,6 +8,10 @@ type RateLimitConfig = {
     authenticatedReadLimit: number;
     authenticatedWriteLimit: number;
     windowMs: number;
+    readBurstAllowance?: number;
+    writeBurstAllowance?: number;
+    authenticatedReadBurstAllowance?: number;
+    authenticatedWriteBurstAllowance?: number;
 };
 
 type RequestTier = 'public' | 'authenticated';
@@ -107,7 +112,7 @@ export function rateLimitMiddleware(request: NextRequest): NextResponse | null {
         return null;
     }
 
-    const clientIp = getClientIp(request);
+    const clientIdentifier = getClientIdentifier(request);
     const requestTier = getRequestTier(request);
 
     const config =
@@ -126,11 +131,24 @@ export function rateLimitMiddleware(request: NextRequest): NextResponse | null {
               ? config.authenticatedWriteLimit
               : config.writeLimit;
 
-        const result = checkSlidingWindowRateLimit({
-            key: `rl:${pathname}:${requestMethod}:${requestTier}:${clientIp}`,
+        const burstAllowance = isReadRequest
+            ? requestTier === 'authenticated'
+                ? (config.authenticatedReadBurstAllowance ?? 0)
+                : (config.readBurstAllowance ?? 0)
+            : requestTier === 'authenticated'
+              ? (config.authenticatedWriteBurstAllowance ?? 0)
+              : (config.writeBurstAllowance ?? 0);
+
+        const result = safeCheckRateLimit({
+            key: `rl:${pathname}:${requestMethod}:${requestTier}:${clientIdentifier}`,
             limit,
             windowMs: config.windowMs,
+            burstAllowance,
         });
+
+        if (!result) {
+            return null;
+        }
 
         if (!result.allowed) {
             return NextResponse.json(
@@ -150,6 +168,7 @@ export function rateLimitMiddleware(request: NextRequest): NextResponse | null {
                         ).toString(),
                         'X-RateLimit-Tier': requestTier,
                         'X-RateLimit-Policy': isReadRequest ? 'public-read' : 'public-write',
+                        'X-RateLimit-Algorithm': 'token-bucket',
                     },
                 }
             );
@@ -157,6 +176,39 @@ export function rateLimitMiddleware(request: NextRequest): NextResponse | null {
     }
 
     return null;
+}
+
+function getClientIdentifier(request: NextRequest): string {
+    const userIdHeader =
+        request.headers.get('x-user-id') ||
+        request.headers.get('x-admin-user-id') ||
+        request.headers.get('x-auth-sub');
+
+    if (userIdHeader && userIdHeader.trim().length > 0) {
+        return `user:${userIdHeader.trim().toLowerCase()}`;
+    }
+
+    return `ip:${getClientIp(request)}`;
+}
+
+function safeCheckRateLimit(options: {
+    key: string;
+    limit: number;
+    windowMs: number;
+    burstAllowance: number;
+}) {
+    try {
+        return checkTokenBucketRateLimit(options);
+    } catch (error) {
+        log.error('Rate limit check failed, allowing request', {
+            key: options.key,
+            limit: options.limit,
+            windowMs: options.windowMs,
+            burstAllowance: options.burstAllowance,
+            error,
+        });
+        return null;
+    }
 }
 
 function isPublicRoute(pathname: string): boolean {

@@ -1,13 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import nodemailer from 'nodemailer';
+import { getJwtSecret as resolveJwtSecret } from '@/server/security/jwtSecret';
 
-const JWT_SECRET = process.env.JWT_SECRET;
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
-
-if (IS_PRODUCTION && !JWT_SECRET) {
-    throw new Error('JWT_SECRET environment variable is required in production');
-}
 import type { NextRequest } from 'next/server';
 import {
     generateAuthenticationOptions,
@@ -534,12 +529,11 @@ async function triggerSecurityNotification(input: {
 }
 
 export function getJwtSecret(): string | null {
-    const secret = process.env.JWT_SECRET;
-    if (secret) return secret;
-    if (process.env.NODE_ENV !== 'production') {
-        return 'dev-only-insecure-fallback-do-not-use-in-production';
-    }
-    return null;
+    return resolveJwtSecret({
+        context: 'auth-service',
+        allowDevelopmentFallback: true,
+        throwOnMissingInProduction: false,
+    });
 }
 
 export function verifyAuthToken(token: string, jwtSecret: string): JwtPayload {

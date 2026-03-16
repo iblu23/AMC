@@ -1,11 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-
-const JWT_SECRET = process.env.JWT_SECRET;
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
-
-if (IS_PRODUCTION && !JWT_SECRET) {
-    throw new Error('JWT_SECRET environment variable is required in production');
-}
+import { getJwtSecret as resolveJwtSecret } from '@/server/security/jwtSecret';
 
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -18,11 +12,11 @@ import {
 import { loginSchema } from '../validation';
 
 function getJwtSecret(): string | null {
-    const secret = process.env.JWT_SECRET;
-    if (secret) return secret;
-    if (process.env.NODE_ENV !== 'production')
-        return 'dev-only-insecure-fallback-do-not-use-in-production';
-    return null;
+    return resolveJwtSecret({
+        context: 'domains-auth-login-handler',
+        allowDevelopmentFallback: true,
+        throwOnMissingInProduction: false,
+    });
 }
 
 export async function loginHandler(request: NextRequest) {

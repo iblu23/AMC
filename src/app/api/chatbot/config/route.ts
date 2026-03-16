@@ -3,26 +3,28 @@ import jwt from 'jsonwebtoken';
 import { query, success, error } from '@/db/drizzle';
 import { invalidateChatbotConfigCache } from '@/lib/cache/invalidation';
 import { log } from '@/lib/logger';
+import { getJwtSecret } from '@/server/security/jwtSecret';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { getChatbotConfig } from '@/server/services/chatbot';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-const JWT_SECRET = process.env.JWT_SECRET;
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
-const EFFECTIVE_JWT_SECRET =
-    JWT_SECRET || (IS_PRODUCTION ? null : 'dev-only-insecure-fallback-do-not-use-in-production');
-
 type Role = 'superadmin' | 'admin' | 'staff' | string;
 type JwtPayload = { id: number; email: string; role: Role; exp?: number };
 
 function verifyAdmin(authHeader?: string | null): JwtPayload | null {
+    const jwtSecret = getJwtSecret({
+        context: 'api-chatbot-config-verify-admin',
+        allowDevelopmentFallback: true,
+        throwOnMissingInProduction: false,
+    });
+
     if (!authHeader?.startsWith('Bearer ')) return null;
     const token = authHeader.split(' ')[1];
-    if (!EFFECTIVE_JWT_SECRET) return null;
+    if (!jwtSecret) return null;
     try {
-        const payload = jwt.verify(token, EFFECTIVE_JWT_SECRET) as JwtPayload;
+        const payload = jwt.verify(token, jwtSecret) as JwtPayload;
         if (payload.role === 'superadmin' || payload.role === 'admin') return payload;
         return null;
     } catch {

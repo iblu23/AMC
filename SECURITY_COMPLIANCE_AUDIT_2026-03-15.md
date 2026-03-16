@@ -295,6 +295,14 @@ All rate limiting uses in-memory `Map` stores on `globalThis`. In serverless/mul
 - Migrate to distributed store (Redis/Upstash/Vercel KV)
 - Use Vercel edge-level rate limiting for auth, payment, registration paths
 
+**Implementation update (2026-03-16):**
+
+- Added startup configuration validation in `src/server/security/startupConfigValidation.ts` for `RATE_LIMIT_STORE`.
+- Invalid `RATE_LIMIT_STORE` values now fail fast at startup.
+- Production now emits explicit warnings when `RATE_LIMIT_STORE=memory` to prevent silent deployment of non-distributed limits.
+
+**Status:** ⚠️ PARTIAL (visibility and validation added; distributed backing store still pending)
+
 ---
 
 ### H4: Insecure JWT Fallback Secret in Non-Production
@@ -308,6 +316,17 @@ Both fall back to `'dev-only-insecure-fallback-do-not-use-in-production'` when `
 
 - Remove fallback entirely — require `JWT_SECRET` in all environments
 - Fail with 503 when missing regardless of `NODE_ENV`
+
+**Implementation update (2026-03-16):**
+
+- Added centralized JWT secret resolver: `src/server/security/jwtSecret.ts`.
+- Removed static fallback string usage from runtime auth paths (`middleware.ts`, `src/app/api/_lib/adminAuth.ts`, `src/server/services/authService.ts`, `src/domains/auth/api/handlers.ts`, and related auth helper routes).
+- Development fallback is now process-random, generated via cryptographic entropy, and never a publicly-known constant.
+- Production fallback activation is blocked: missing `JWT_SECRET` cannot downgrade to fallback.
+- Missing secret paths now return service-unavailable behavior where applicable, with sanitized warning logs.
+- Added startup validation (`src/server/security/startupConfigValidation.ts`, invoked from `src/instrumentation.ts`) to fail fast for missing production JWT configuration.
+
+**Status:** ✅ FIXED
 
 ---
 
@@ -1174,8 +1193,8 @@ Risk = Likelihood × Impact
 | C3  | Critical | Build      | TypeScript errors ignored          | 7.5  |  ✅ FIXED  |
 | H1  | High     | CSP        | `unsafe-inline` + `unsafe-eval`    | 7.2  |  ✅ FIXED  |
 | H2  | High     | Config     | Duplicate middleware files         | 6.8  |  ✅ FIXED  |
-| H3  | High     | Rate Limit | In-memory only (not distributed)   | 6.5  |    OPEN    |
-| H4  | High     | Auth       | JWT dev fallback secret            | 6.3  |    OPEN    |
+| H3  | High     | Rate Limit | In-memory only (not distributed)   | 6.5  | ⚠️ PARTIAL |
+| H4  | High     | Auth       | JWT dev fallback secret            | 6.3  |  ✅ FIXED  |
 | H5  | High     | Logging    | Auth headers in audit logs         | 6.1  |    OPEN    |
 | H6  | High     | Auth       | Weak password policy               | 5.9  |    OPEN    |
 | H7  | High     | Encryption | Patient PHI encryption incomplete  | 8.1  | ⚠️ PARTIAL |
@@ -1233,6 +1252,19 @@ Risk = Likelihood × Impact
 
 - `typescript.ignoreBuildErrors` set to `false` in `next.config.ts`.
 - All type errors resolved; verified with `npm run typecheck`, `npm run lint`, and `npm run build`.
+
+#### JWT Secret Hardening
+
+- Added centralized JWT secret handling in `src/server/security/jwtSecret.ts`.
+- Replaced static development fallback secret with cryptographically-random development-only fallback.
+- Enforced production fail-safe behavior: no fallback activation when `NODE_ENV=production` and `JWT_SECRET` is missing.
+- Added startup validation via `src/server/security/startupConfigValidation.ts` and `src/instrumentation.ts` registration hook.
+
+#### Rate Limiting Configuration Validation
+
+- Added startup validation for `RATE_LIMIT_STORE` values.
+- Invalid store configuration now fails startup.
+- Production deployments using memory-backed rate limiting now emit explicit warnings to highlight distributed-rate-limit risk.
 
 #### Payment Endpoint Security
 
