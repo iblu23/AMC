@@ -1,8 +1,10 @@
 import { NextRequest } from 'next/server';
 import jwt from 'jsonwebtoken';
 import { query, success, error } from '@/db/drizzle';
+import { invalidateChatbotConfigCache } from '@/lib/cache/invalidation';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { getChatbotConfig } from '@/server/services/chatbot';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -63,20 +65,12 @@ function maskKey(value: string): string {
     return value.slice(0, 7) + '...' + value.slice(-4);
 }
 
-async function getConfig() {
-    const { rows } = await query(
-        "SELECT setting_value FROM site_settings WHERE setting_key = 'chatbot_config'"
-    );
-    if (!rows[0]?.setting_value) return null;
-    return JSON.parse(rows[0].setting_value) as Record<string, unknown>;
-}
-
 export async function GET(request: NextRequest) {
     const user = verifyAdmin(request.headers.get('authorization'));
     if (!user) return error('Unauthorized', 401);
 
     try {
-        const config = await getConfig();
+        const config = await getChatbotConfig();
         if (!config) return success(DEFAULT_CONFIG);
 
         // Mask API keys
@@ -104,7 +98,7 @@ export async function PUT(request: NextRequest) {
 
     try {
         const body = (await request.json()) as Record<string, unknown>;
-        const existing = await getConfig();
+        const existing = await getChatbotConfig();
 
         const provider = 'huggingface' as ChatbotProvider;
         const requestedModel = body.model ?? existing?.model;
@@ -151,6 +145,8 @@ export async function PUT(request: NextRequest) {
                 [value, user.id]
             );
         }
+
+        invalidateChatbotConfigCache();
 
         return success({ message: 'Chatbot configuration updated successfully' });
     } catch (e) {

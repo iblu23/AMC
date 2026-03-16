@@ -96,3 +96,8 @@ export function invalidateLocationsContent(slug?: string): void {
 
     revalidateTag('locations');
 }
+
+export function invalidateChatbotConfigCache(): void {
+    invalidateBothTiers(CACHE_PREFIX.CHATBOT);
+    revalidateTag('chatbot');
+}

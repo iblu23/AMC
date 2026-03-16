@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { query, error } from '@/db/drizzle';
+import { invalidateDashboardContent } from '@/lib/cache/invalidation';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 
@@ -380,6 +381,8 @@ export async function POST(request: NextRequest) {
                 ]
             ),
         ]);
+
+        invalidateDashboardContent();
 
         return Response.json({ success: true, data: { tracked: true } });
     } catch (e) {

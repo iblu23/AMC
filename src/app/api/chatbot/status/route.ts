@@ -1,20 +1,19 @@
-import { query, success } from '@/db/drizzle';
+import { success } from '@/db/drizzle';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { getChatbotConfig } from '@/server/services/chatbot';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
     try {
-        const { rows } = await query(
-            "SELECT setting_value FROM site_settings WHERE setting_key = 'chatbot_config'"
-        );
+        const config = await getChatbotConfig();
 
-        if (rows[0]?.setting_value) {
-            const config = JSON.parse(rows[0].setting_value);
+        if (config) {
             return success({
                 enabled: config.enabled ?? false,
-                welcomeMessage: config.welcomeMessage || null,
+                welcomeMessage:
+                    typeof config.welcomeMessage === 'string' ? config.welcomeMessage : null,
             });
         }
 

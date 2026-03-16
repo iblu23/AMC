@@ -26,4 +26,9 @@ export type {
     NewsDraft,
     SupportedLocale,
 } from './types';
-export { ProviderApiError, MAX_CHATBOT_MESSAGE_LENGTH, MAX_CHATBOT_REPLY_LENGTH } from './types';
+export {
+    ProviderApiError,
+    MAX_CHATBOT_MESSAGE_LENGTH,
+    MAX_CHATBOT_HISTORY_ITEMS,
+    MAX_CHATBOT_REPLY_LENGTH,
+} from './types';

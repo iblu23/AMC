@@ -1,5 +1,5 @@
-import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
+import { getChatbotConfig } from '@/server/services/chatbot';
 
 const MAX_RETRIES = 2;
 const TIMEOUT_MS = 30000;
@@ -125,52 +125,27 @@ export async function getHuggingFaceApiKeys(): Promise<string[]> {
         process.env.HF_TOKEN?.trim() || process.env.HUGGINGFACE_API_KEY?.trim() || undefined;
     const collectedKeys: string[] = [...envKeys, ...(envSingle ? [envSingle] : [])];
 
-    try {
-        const { rows } = await query<{ setting_value: string }>(
-            "SELECT setting_value FROM site_settings WHERE setting_key = 'chatbot_config'"
+    const config = await getChatbotConfig();
+
+    if (config && Array.isArray(config.huggingfaceApiKeys)) {
+        collectedKeys.push(
+            ...config.huggingfaceApiKeys.map((key) => String(key ?? '').trim()).filter(Boolean)
         );
-        if (rows[0]) {
-            const config = JSON.parse(rows[0].setting_value) as {
-                huggingfaceApiKey?: string;
-                huggingfaceApiKeys?: string[];
-            };
+    }
 
-            if (Array.isArray(config.huggingfaceApiKeys)) {
-                collectedKeys.push(
-                    ...config.huggingfaceApiKeys
-                        .map((key) => String(key ?? '').trim())
-                        .filter(Boolean)
-                );
-            }
-
-            if (config.huggingfaceApiKey) {
-                collectedKeys.push(String(config.huggingfaceApiKey).trim());
-            }
-        }
-    } catch {
-        // Ignore DB config parsing issues.
+    if (config && typeof config.huggingfaceApiKey === 'string') {
+        collectedKeys.push(config.huggingfaceApiKey.trim());
     }
 
     return uniqueKeys(collectedKeys);
 }
 
 async function getConfiguredHfModel(): Promise<string> {
-    try {
-        const { rows } = await query<{ setting_value: string }>(
-            "SELECT setting_value FROM site_settings WHERE setting_key = 'chatbot_config'"
-        );
-        if (rows[0]) {
-            const config = JSON.parse(rows[0].setting_value) as {
-                model?: string;
-            };
-            const model = String(config.model ?? '').trim();
-            if (model) {
-                if (model === 'mistralai/Mistral-7B-Instruct-v0.3') return DEFAULT_HF_MODEL;
-                return model;
-            }
-        }
-    } catch {
-        // Ignore DB config parsing issues.
+    const config = await getChatbotConfig();
+    const model = String(config?.model ?? '').trim();
+    if (model) {
+        if (model === 'mistralai/Mistral-7B-Instruct-v0.3') return DEFAULT_HF_MODEL;
+        return model;
     }
 
     return DEFAULT_HF_MODEL;

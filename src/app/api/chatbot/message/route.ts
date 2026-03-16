@@ -16,6 +16,7 @@ import {
     processMessage,
     ProviderApiError,
     MAX_CHATBOT_MESSAGE_LENGTH,
+    MAX_CHATBOT_HISTORY_ITEMS,
 } from '@/server/services/chatbot';
 
 export const runtime = 'nodejs';
@@ -24,8 +25,6 @@ export const dynamic = 'force-dynamic';
 /* ------------------------------------------------------------------ */
 /*  Constants                                                         */
 /* ------------------------------------------------------------------ */
-
-const MAX_CHATBOT_HISTORY_ITEMS = 20;
 
 /* ------------------------------------------------------------------ */
 /*  Request validation schema                                         */

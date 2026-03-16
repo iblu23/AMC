@@ -15,6 +15,7 @@
  */
 
 import { query } from '@/db/drizzle';
+import { buildCacheKey, cacheFetch, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache/distributed';
 import {
     encodeForCss,
     encodeForHtml,
@@ -55,15 +56,23 @@ import {
 /* ------------------------------------------------------------------ */
 
 export async function getChatbotConfig(): Promise<ChatbotConfig | null> {
-    try {
-        const { rows } = await query<{ setting_value: string }>(
-            "SELECT setting_value FROM site_settings WHERE setting_key = 'chatbot_config'"
-        );
-        if (rows[0]) return JSON.parse(rows[0].setting_value) as ChatbotConfig;
-    } catch {
-        // fallback
-    }
-    return null;
+    const cacheKey = buildCacheKey(CACHE_PREFIX.CHATBOT, { resource: 'config' });
+
+    return cacheFetch<ChatbotConfig | null>(
+        cacheKey,
+        async () => {
+            try {
+                const { rows } = await query<{ setting_value: string }>(
+                    "SELECT setting_value FROM site_settings WHERE setting_key = 'chatbot_config'"
+                );
+                if (!rows[0]) return null;
+                return JSON.parse(rows[0].setting_value) as ChatbotConfig;
+            } catch {
+                return null;
+            }
+        },
+        { ttlSeconds: CACHE_TTL.CHATBOT_CONFIG }
+    );
 }
 
 /* ------------------------------------------------------------------ */

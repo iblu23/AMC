@@ -100,6 +100,7 @@ export const CACHE_PREFIX = {
     SESSIONS: 'session:',
     DASHBOARD: 'api:dashboard:',
     LOCATIONS: 'api:locations:',
+    CHATBOT: 'api:chatbot:',
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -123,6 +124,8 @@ export const CACHE_TTL = {
     DASHBOARD: 300,
     /** Locations — 15 minutes (rarely change) */
     LOCATIONS: 900,
+    /** Chatbot config — 5 minutes */
+    CHATBOT_CONFIG: 300,
     /** Short-lived warm-up entry for L1 after L2 hit */
     L1_WARMUP: 60,
 } as const;

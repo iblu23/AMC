@@ -1,5 +1,12 @@
 import { NextRequest } from 'next/server';
 import { query } from '@/db/drizzle';
+import {
+    buildCacheKey,
+    cacheGet,
+    cacheSet,
+    CACHE_PREFIX,
+    CACHE_TTL,
+} from '@/lib/cache/distributed';
 import { log } from '@/lib/logger';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
@@ -314,6 +321,27 @@ export async function GET(request: NextRequest) {
 
         const fromDate = startDate <= endDate ? startDate : endDate;
         const toDate = startDate <= endDate ? endDate : startDate;
+
+        const cacheKey = buildCacheKey(CACHE_PREFIX.ANALYTICS, {
+            scope: 'dashboard',
+            startDate: fromDate,
+            endDate: toDate,
+        });
+
+        const cachedPayload = await cacheGet<unknown>(cacheKey);
+        if (cachedPayload !== null) {
+            return Response.json(
+                {
+                    success: true,
+                    data: cachedPayload,
+                },
+                {
+                    headers: {
+                        'Cache-Control': 'private, max-age=15, stale-while-revalidate=45',
+                    },
+                }
+            );
+        }
 
         let overview = {
             totalVisitors: 0,
@@ -998,42 +1026,46 @@ export async function GET(request: NextRequest) {
             5
         );
 
+        const responseData = {
+            dateRange: {
+                startDate: fromDate,
+                endDate: toDate,
+            },
+            overview,
+            trends,
+            retention: {
+                daily: dailyRetention,
+                weekly: weeklyRetention,
+                monthly: monthlyRetention,
+                churn: {
+                    daily: dailyRetention.averageChurnRate,
+                    weekly: weeklyRetention.averageChurnRate,
+                    monthly: monthlyRetention.averageChurnRate,
+                },
+            },
+            browserDevice: {
+                browsers,
+                operatingSystems,
+                devices,
+                screenResolutions,
+            },
+            trafficSources,
+            realtime,
+            geography,
+            advanced,
+            dataQuality,
+            organicTraffic,
+            bounceRateTrend,
+            sessionDurationTrend,
+            geographicGrowth,
+        };
+
+        await cacheSet(cacheKey, responseData, { ttlSeconds: CACHE_TTL.ANALYTICS });
+
         return Response.json(
             {
                 success: true,
-                data: {
-                    dateRange: {
-                        startDate: fromDate,
-                        endDate: toDate,
-                    },
-                    overview,
-                    trends,
-                    retention: {
-                        daily: dailyRetention,
-                        weekly: weeklyRetention,
-                        monthly: monthlyRetention,
-                        churn: {
-                            daily: dailyRetention.averageChurnRate,
-                            weekly: weeklyRetention.averageChurnRate,
-                            monthly: monthlyRetention.averageChurnRate,
-                        },
-                    },
-                    browserDevice: {
-                        browsers,
-                        operatingSystems,
-                        devices,
-                        screenResolutions,
-                    },
-                    trafficSources,
-                    realtime,
-                    geography,
-                    advanced,
-                    dataQuality,
-                    organicTraffic,
-                    bounceRateTrend,
-                    sessionDurationTrend,
-                    geographicGrowth,
-                },
+                data: responseData,
             },
             {
                 headers: {
