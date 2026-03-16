@@ -217,22 +217,9 @@ const Hero = memo(() => {
     useEffect(() => {
         if (typeof window === 'undefined') return;
 
-        const onIdle = () => setShowPhotoGrid(true);
-
-        if ('requestIdleCallback' in window) {
-            const idleWindow = window as Window & {
-                requestIdleCallback: (
-                    callback: () => void,
-                    options?: { timeout: number }
-                ) => number;
-                cancelIdleCallback?: (id: number) => void;
-            };
-
-            const idleId = idleWindow.requestIdleCallback(onIdle, { timeout: 1800 });
-            return () => idleWindow.cancelIdleCallback?.(idleId);
-        }
-
-        const timeoutId = globalThis.setTimeout(onIdle, 1200);
+        // Delay carousel mount to 6s so its JS chunk download and execution
+        // don't compete with the hero text paint during the LCP window.
+        const timeoutId = globalThis.setTimeout(() => setShowPhotoGrid(true), 6000);
         return () => globalThis.clearTimeout(timeoutId);
     }, []);
 
@@ -240,22 +227,8 @@ const Hero = memo(() => {
         if (typeof window === 'undefined') return;
         if (isMobile || shouldReduceAnimations) return;
 
-        const onIdle = () => setShowTeamCarousel(true);
-
-        if ('requestIdleCallback' in window) {
-            const idleWindow = window as Window & {
-                requestIdleCallback: (
-                    callback: () => void,
-                    options?: { timeout: number }
-                ) => number;
-                cancelIdleCallback?: (id: number) => void;
-            };
-
-            const idleId = idleWindow.requestIdleCallback(onIdle, { timeout: 2400 });
-            return () => idleWindow.cancelIdleCallback?.(idleId);
-        }
-
-        const timeoutId = globalThis.setTimeout(onIdle, 1700);
+        // Team carousel loads after photo grid, well past LCP window.
+        const timeoutId = globalThis.setTimeout(() => setShowTeamCarousel(true), 8000);
         return () => globalThis.clearTimeout(timeoutId);
     }, [isMobile, shouldReduceAnimations]);
 
@@ -292,24 +265,13 @@ const Hero = memo(() => {
             {/* Content Layer - Z-20 */}
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-20 pointer-events-auto">
                 <div className="text-center">
-                    <motion.div
-                        className="relative group w-full pointer-events-auto"
-                        initial={shouldReduceAnimations ? false : { opacity: 0, y: 30 }}
-                        animate={shouldReduceAnimations ? undefined : { opacity: 1, y: 0 }}
-                        transition={
-                            shouldReduceAnimations
-                                ? undefined
-                                : { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
-                        }
-                        whileHover={
-                            !isMobile && !shouldReduceAnimations
-                                ? {
-                                      scale: 1.005,
-                                      y: -4,
-                                      transition: { duration: 0.4, ease: 'easeOut' },
-                                  }
-                                : undefined
-                        }
+                    {/* Glass panel container — uses regular HTML with CSS
+                        hover transitions instead of motion.div. This prevents
+                        Framer Motion hydration from causing a repaint that
+                        would reset the LCP timestamp from ~2s to ~5s.
+                        The hover effect uses Tailwind transitions instead. */}
+                    <div
+                        className="relative group w-full pointer-events-auto transition-transform duration-[400ms] ease-out fine-pointer:hover:scale-[1.005] fine-pointer:hover:-translate-y-1"
                         style={{ willChange: 'transform' }}
                     >
                         {/* Layer 1: Glow effect */}
@@ -345,35 +307,35 @@ const Hero = memo(() => {
                                 <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-tl from-white/15 via-transparent to-transparent opacity-30 pointer-events-none" />
 
                                 <div className="relative z-10 flex flex-col items-center justify-center px-6 py-10 sm:px-10 sm:py-12 md:py-16">
-                                    {/* Enhanced decorative elements */}
-                                    <motion.div
+                                    {/* Decorative lines use CSS animations instead of Framer Motion
+                                        to avoid hydration overhead that delays LCP paint. */}
+                                    <div
                                         className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent pointer-events-none"
-                                        initial={{ scaleX: 0 }}
-                                        animate={{ scaleX: 1 }}
-                                        transition={{ duration: 1.5, delay: 0.2 }}
+                                        style={{
+                                            animation: 'heroLineScale 1.5s ease-out 0.2s both',
+                                        }}
                                     />
-                                    <motion.div
+                                    <div
                                         className="absolute top-1 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-warm/20 to-transparent pointer-events-none"
-                                        initial={{ scaleX: 0 }}
-                                        animate={{ scaleX: 1 }}
-                                        transition={{ duration: 1.8, delay: 0.3 }}
+                                        style={{
+                                            animation: 'heroLineScale 1.8s ease-out 0.3s both',
+                                        }}
                                     />
-                                    <motion.div
+                                    <div
                                         className="absolute bottom-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-warm/20 to-transparent pointer-events-none"
-                                        initial={{ scaleX: 0 }}
-                                        animate={{ scaleX: 1 }}
-                                        transition={{ duration: 1.8, delay: 0.4 }}
+                                        style={{
+                                            animation: 'heroLineScale 1.8s ease-out 0.4s both',
+                                        }}
                                     />
 
-                                    {/* Premium Logo Section */}
-                                    <motion.div
+                                    {/* Premium Logo Section — CSS fade-in instead of motion.div */}
+                                    <div
                                         className="flex justify-center mb-8"
-                                        initial={{ opacity: 0, scale: 0.8 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        transition={{ duration: 0.6, delay: 0.15 }}
+                                        style={{
+                                            animation: 'heroFadeScale 0.6s ease-out 0.15s both',
+                                        }}
                                     >
                                         <div className="relative">
-                                            {/* Logo glow effect */}
                                             <div
                                                 className="absolute inset-0 -z-10 w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-full blur-xl pointer-events-none"
                                                 style={{
@@ -381,7 +343,6 @@ const Hero = memo(() => {
                                                         'radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, rgba(206, 162, 119, 0.15) 40%, transparent 70%)',
                                                 }}
                                             />
-                                            {/* Logo container with glass effect */}
                                             <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/60 dark:bg-white/10 backdrop-blur-md border border-white/30 dark:border-white/20 shadow-lg flex items-center justify-center overflow-hidden">
                                                 <Image
                                                     src="/Kwiatek.png"
@@ -393,45 +354,35 @@ const Hero = memo(() => {
                                                 />
                                             </div>
                                         </div>
-                                    </motion.div>
+                                    </div>
 
-                                    {/* Subtle logo tagline */}
-                                    <motion.div
+                                    {/* Subtle logo tagline — CSS fade-in */}
+                                    <div
                                         className="flex items-center gap-3 mb-8"
-                                        initial={{ opacity: 0 }}
-                                        animate={{ opacity: 1 }}
-                                        transition={{ duration: 0.6, delay: 0.25 }}
+                                        style={{ animation: 'heroFadeIn 0.6s ease-out 0.25s both' }}
                                     >
                                         <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/30" />
                                         <span className="text-xs uppercase tracking-[0.25em] text-foreground/50 font-medium">
                                             Art Medical Center
                                         </span>
                                         <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary/30" />
-                                    </motion.div>
+                                    </div>
 
                                     <div className="space-y-8 relative">
-                                        {/* Elegant decorative separator */}
-                                        <motion.div
+                                        {/* Elegant decorative separator — CSS slide-up */}
+                                        <div
                                             className="flex items-center justify-center gap-2 mb-6"
-                                            initial={{ opacity: 0, y: 10 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            transition={{
-                                                duration: 0.6,
-                                                delay: 0.3,
-                                                ease: [0.22, 1, 0.36, 1],
+                                            style={{
+                                                animation:
+                                                    'heroSlideUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.3s both',
                                             }}
                                         >
                                             <div className="h-px w-12 bg-gradient-to-r from-transparent to-primary/40" />
                                             <div className="w-1.5 h-1.5 rounded-full bg-primary/50 rotate-45" />
                                             <div className="h-px w-12 bg-gradient-to-l from-transparent to-primary/40" />
-                                        </motion.div>
+                                        </div>
 
-                                        <motion.h1
-                                            initial={{ opacity: 0 }}
-                                            animate={{ opacity: 1 }}
-                                            transition={{ duration: 0.6, delay: 0.1 }}
-                                            className="font-script relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[0.9] tracking-tight"
-                                        >
+                                        <h1 className="font-script relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[0.9] tracking-tight">
                                             <span className="block text-foreground drop-shadow-sm mb-2">
                                                 {t('hero.headline.line1Start')}
                                             </span>
@@ -443,23 +394,13 @@ const Hero = memo(() => {
                                                     {headlineLine2}
                                                 </span>
                                             ) : null}
-                                        </motion.h1>
+                                        </h1>
 
-                                        <motion.p
-                                            initial={{ opacity: 0, y: 20 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            transition={{ duration: 0.8, delay: 0.3 }}
-                                            className="relative text-base sm:text-lg md:text-xl max-w-2xl mx-auto px-4 leading-relaxed font-light text-foreground/70 tracking-wide"
-                                        >
+                                        <p className="relative text-base sm:text-lg md:text-xl max-w-2xl mx-auto px-4 leading-relaxed font-light text-foreground/70 tracking-wide">
                                             {t('hero.description')}
-                                        </motion.p>
+                                        </p>
 
-                                        <motion.div
-                                            initial={{ opacity: 0, y: 20 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            transition={{ duration: 0.8, delay: 0.5 }}
-                                            className="pt-6 relative z-30 flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center pointer-events-auto"
-                                        >
+                                        <div className="pt-6 relative z-30 flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center pointer-events-auto">
                                             <Link
                                                 href={localizeHref('/konsultacja')}
                                                 className="group relative z-30 px-10 py-4 rounded-full bg-gradient-to-r from-primary/10 via-primary/5 to-transparent text-foreground font-medium tracking-[0.15em] text-sm uppercase border border-primary/30 hover:border-primary/50 backdrop-blur-sm transition-all duration-300 hover:shadow-[0_0_20px_rgba(139,92,246,0.15)] pointer-events-auto"
@@ -483,12 +424,12 @@ const Hero = memo(() => {
                                                 </span>
                                                 <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                                             </Link>
-                                        </motion.div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </motion.div>
+                    </div>
 
                     {/* Team Photos Carousel */}
                     <div

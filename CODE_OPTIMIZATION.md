@@ -1,6 +1,6 @@
 # AMC Platform Code Optimization Report
 
-**Date:** 2026-03-15  
+**Date:** 2026-03-16  
 **Platform:** AMC Luxury Medical Platform  
 **Scope:** Full codebase analysis for optimization opportunities
 
@@ -9,6 +9,28 @@
 ## Executive Summary
 
 This document outlines comprehensive code optimization opportunities identified across the AMC platform. The analysis covers frontend components, backend APIs, database queries, dependencies, caching strategies, and performance patterns. All optimizations maintain backward compatibility and preserve the premium visual effects and UX elements.
+
+---
+
+## Recent Updates (2026-03-16)
+
+### ✅ Completed Extractions
+
+| Component                 | Status       | Commit     | Notes                                                    |
+| ------------------------- | ------------ | ---------- | -------------------------------------------------------- |
+| `adminApi.ts`             | ✅ COMPLETED | `cf54a3da` | Extracted into modular directory structure               |
+| `authService.ts`          | ✅ COMPLETED | `3cfc5be4` | Modular auth core with session/tokens/passwords/webauthn |
+| Password Policy           | ✅ COMPLETED | `f90959bb` | NIST SP 800-63B compliance                               |
+| Audit Sanitizer           | ✅ COMPLETED | `d677b912` | PII redaction enhancements                               |
+| JWT Secret                | ✅ COMPLETED | `24ee4e83` | Secure fallback, startup validation                      |
+| Performance Optimizations | ✅ COMPLETED | `717dbf33` | Critical rendering, lazy loading, LCP/FCP improvements   |
+
+### 📦 New Performance Infrastructure
+
+- `src/lib/performance/idleLoad.ts` — Idle-time lazy loading
+- `src/components/performance/CriticalSection.tsx` — Critical above-the-fold content
+- `src/components/performance/LandingPreloadHints.tsx` — Resource preload hints
+- `src/components/performance/WebVitalsMonitor.tsx` — Core Web Vitals monitoring
 
 ---
 

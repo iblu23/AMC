@@ -144,6 +144,35 @@ npx lighthouse http://localhost:3000/pl \
     - Add Lighthouse CI budget thresholds for mobile route `/pl`
     - Track regressions on TBT/LCP/TTI with PR-level checks
 
+---
+
+## Implementation Updates (2026-03-16)
+
+### ✅ Critical Rendering Optimizations (P0)
+
+**Commit:** `717dbf33` — "feat(performance): implement critical rendering optimizations and lazy loading for improved LCP and FCP"
+
+**Implemented changes:**
+
+1. **New performance components:**
+    - `src/components/performance/CriticalSection.tsx` — Critical above-the-fold content
+    - `src/components/performance/LandingPreloadHints.tsx` — Resource preload hints
+    - `src/components/performance/WebVitalsMonitor.tsx` — Core Web Vitals monitoring
+
+2. **Lazy loading utilities:**
+    - `src/lib/performance/idleLoad.ts` — Idle-time lazy loading for non-critical modules
+
+3. **Cookie banner optimization:**
+    - Deferred cookie banner rendering to reduce initial LCP impact
+
+4. **Gallery section optimization:**
+    - `src/components/landing/GalleryAboutSection.tsx` — Optimized for below-fold loading
+
+5. **Marketing shell optimization:**
+    - `src/app/[locale]/(marketing)/_shell.tsx` — Optimized shell structure
+
+**Expected impact:** Reduced TBT/TTI, improved LCP/FCP scores
+
 ## Validation Plan (after fixes)
 
 1. Re-run Lighthouse on `http://localhost:3000/pl` with same flags.

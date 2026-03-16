@@ -25,6 +25,13 @@ Scope: `src/**`, `lib/**`, `middleware.ts`, `next.config.ts`, and document secti
 | `src/server/services/authService.ts`                     | Server service     |       74,344 / 2,389 |      18 |       7 | Auth/session/verification/2FA/security-critical business logic |
 | `src/components/admin/news-editor/NewsArticleEditor.tsx` | Admin UI           |       70,817 / 1,518 |      19 |       0 | Block editor-based news authoring + SEO/translation tools      |
 
+> **📦 UPDATE 2026-03-16:** The `adminApi.ts` has been successfully refactored (commit `cf54a3da`). The monolithic file is now replaced by:
+>
+> - `src/services/adminApi/index.ts` - backward-compatible export surface
+> - `src/services/adminApi/core/client.ts` - fetch wrappers
+> - `src/services/adminApi/core/types.ts` - shared DTOs
+> - `src/services/adminApi/modules/pricing.ts`, `procedures.ts`, `staff.ts`, `news.ts`, `seo.ts` - domain modules
+
 ## 2) Large API Route Handlers
 
 | Route Module                                                | Size (chars / lines) | Key Dependencies                                                      | Functionality                                       |
@@ -44,6 +51,15 @@ Scope: `src/**`, `lib/**`, `middleware.ts`, `next.config.ts`, and document secti
 | `src/server/repositories/procedures.repository.ts` |       46,304 / 1,327 | `pg`, `@/db/drizzle`, price catalog repo              | Procedure persistence/query layer                             |
 | `src/server/services/priceManagementService.ts`    |       35,238 / 1,030 | pricing domains + currency + db                       | Price management business workflows                           |
 | `src/server/services/localSeoGenerationService.ts` |       32,548 / 1,178 | `@/db/drizzle`, `@/lib/logger`                        | Local SEO content generation workflows                        |
+
+> **📦 UPDATE 2026-03-16:** The auth service has been modularized (commit `3cfc5be4`). New structure:
+>
+> - `src/server/services/auth/core/session.ts` - Login, logout, session management
+> - `src/server/services/auth/core/tokens.ts` - JWT signing, verification
+> - `src/server/services/auth/core/passwords.ts` - Registration, password change
+> - `src/server/services/auth/core/webauthn.ts` - 2FA/WebAuthn support
+> - `src/server/services/auth/core/emailVerification.ts` - Email verification
+> - `src/server/services/auth/index.ts` - Public facade
 
 ## 4) Large Data/Library Modules
 
@@ -117,29 +133,26 @@ For immediate decomposition into smaller modules while preserving behavior:
 
 This plan is ordered by risk and dependency impact, so high fan-in modules are decomposed first with compatibility shims.
 
-### 10.1 `src/services/adminApi.ts` (Foundational)
+### 10.1 `src/services/adminApi.ts` (Foundational) — ✅ COMPLETED
 
-**Current profile:** 3,992 lines, 124,620 chars, inbound 59 (critical shared hub).
+**Status:** ✅ EXTRACTED (2026-03-15, commit `cf54a3da`)
 
-**Target structure:**
+**Original profile:** 3,992 lines, 124,620 chars, inbound 59 (critical shared hub).
 
-- `src/services/adminApi/index.ts` (backward-compatible export surface)
-- `src/services/adminApi/core/client.ts` (fetch wrappers, headers, response normalization)
-- `src/services/adminApi/core/types.ts` (shared DTOs and API envelopes)
-- `src/services/adminApi/modules/pricing.ts`
-- `src/services/adminApi/modules/procedures.ts`
-- `src/services/adminApi/modules/staff.ts`
-- `src/services/adminApi/modules/news.ts`
-- `src/services/adminApi/modules/seo.ts`
+**New structure implemented:**
 
-**Sequence:**
+- `src/services/adminApi/index.ts` — backward-compatible export surface
+- `src/services/adminApi/core/client.ts` — fetch wrappers, headers, response normalization
+- `src/services/adminApi/core/types.ts` — shared DTOs and API envelopes
+- `src/services/adminApi/modules/pricing.ts` — price management API
+- `src/services/adminApi/modules/procedures.ts` — procedure management API
+- `src/services/adminApi/modules/staff.ts` — staff management API
+- `src/services/adminApi/modules/news.ts` — news management API
+- `src/services/adminApi/modules/seo.ts` — SEO management API
 
-1. Extract core HTTP/request helpers and shared types.
-2. Move domain clusters one by one into `modules/*` using unchanged function signatures.
-3. Re-export every existing symbol from `index.ts` to preserve all current imports.
-4. Add focused smoke tests for a few high-traffic calls (mocked fetch path + error envelope path).
+**Tests added:**
 
-**Dependency boundary:** Keep all consumer imports unchanged (`@/services/adminApi`) until full migration is complete.
+- `src/services/adminApi/__tests__/modules.smoke.test.ts` — smoke tests for high-traffic calls
 
 ---
 
@@ -191,27 +204,30 @@ This plan is ordered by risk and dependency impact, so high fan-in modules are d
 
 ---
 
-### 10.4 `src/server/services/authService.ts` (Security-critical)
+### 10.4 `src/server/services/authService.ts` (Security-critical) — ✅ COMPLETED
 
-**Current profile:** 2,389 lines, 74,344 chars, 18 imports.
+**Status:** ✅ EXTRACTED (2026-03-16, commit `3cfc5be4`)
 
-**Target structure:**
+**Original profile:** 2,389 lines, 74,344 chars, 18 imports.
 
-- `src/server/services/auth/core/session.ts`
-- `src/server/services/auth/core/tokens.ts`
-- `src/server/services/auth/core/passwords.ts`
-- `src/server/services/auth/core/emailVerification.ts`
-- `src/server/services/auth/core/webauthn.ts`
-- `src/server/services/auth/index.ts` (public service facade)
+**New structure implemented:**
 
-**Sequence:**
+- `src/server/services/auth/core/session.ts` — Login, logout, session overview
+- `src/server/services/auth/core/tokens.ts` — JWT signing, verification, request parsing
+- `src/server/services/auth/core/passwords.ts` — Registration, password change, strength validation
+- `src/server/services/auth/core/emailVerification.ts` — Email verification flow
+- `src/server/services/auth/core/webauthn.ts` — 2FA/WebAuthn registration/authentication
+- `src/server/services/auth/core/adapters.ts` — Adapter layer for backward compatibility
+- `src/server/services/auth/core/legacy.ts` — Legacy wrapper for backward compatibility
+- `src/server/services/auth/index.ts` — Public service facade
 
-1. Partition by capability (token/session/password/webauthn/email) without changing external behavior.
-2. Keep one facade exporting existing service methods and return types.
-3. Add/extend unit tests for each extracted capability module.
-4. Re-run auth-focused tests and smoke login script after each capability migration.
+**Tests added:**
 
-**Dependency boundary:** Keep security modules (`jwtSecret`, `passwordHasher`, `totp`, validators, repositories) unchanged and called through typed adapters.
+- `src/server/services/auth/core/__tests__/session.test.ts`
+- `src/server/services/auth/core/__tests__/tokens.test.ts`
+- `src/server/services/auth/core/__tests__/passwords.test.ts`
+- `src/server/services/auth/core/__tests__/emailVerification.test.ts`
+- `src/server/services/auth/core/__tests__/webauthn.test.ts`
 
 ---
 
@@ -239,13 +255,15 @@ This plan is ordered by risk and dependency impact, so high fan-in modules are d
 
 ### 10.6 Cross-Candidate Rollout Order
 
-1. `adminApi.ts`
-2. `PriceManagerUnified.tsx`
-3. `LocalSeoManager.tsx`
-4. `authService.ts`
-5. `dashboard/analytics/route.ts`
+| #   | Candidate                      | Status         | Commit     |
+| --- | ------------------------------ | -------------- | ---------- |
+| 1   | `adminApi.ts`                  | ✅ COMPLETED   | `cf54a3da` |
+| 2   | `authService.ts`               | ✅ COMPLETED   | `3cfc5be4` |
+| 3   | `PriceManagerUnified.tsx`      | 🔄 IN PROGRESS | —          |
+| 4   | `LocalSeoManager.tsx`          | 🔄 IN PROGRESS | —          |
+| 5   | `dashboard/analytics/route.ts` | ⏳ PENDING     | —          |
 
-Rationale: shared client hub first, then largest UI surfaces, then security-critical service, then route-level decomposition that depends on stable service boundaries.
+Rationale: shared client hub first, then security-critical service, then largest UI surfaces, then route-level decomposition that depends on stable service boundaries.
 
 ### 10.7 Verification Gate for Each Extraction Step
 

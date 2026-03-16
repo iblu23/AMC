@@ -2,6 +2,7 @@ import { buildAdminSeoSchema } from '@/lib/adminSeoSchema';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { headers } from 'next/headers';
 import AdminSessionManager from '@/components/admin/AdminSessionManager';
+import { adminFontClasses, adminFontVars } from '@/config/adminFonts';
 
 export default async function AdminLayout({
     children,
@@ -22,7 +23,7 @@ export default async function AdminLayout({
     });
 
     return (
-        <div className="min-h-screen bg-gray-100">
+        <div className={`min-h-screen bg-gray-100 ${adminFontClasses}`} style={adminFontVars}>
             <script
                 nonce={cspNonce}
                 type="application/ld+json"

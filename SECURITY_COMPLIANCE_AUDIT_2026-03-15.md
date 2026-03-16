@@ -346,7 +346,7 @@ When `WAF_AUDIT_LOG_HEADERS !== 'false'`, the middleware logs full request/respo
 
 ### H6: Weak Password Policy — No Breach Check
 
-**Severity:** HIGH
+**Severity:** HIGH  
 **Affected:** `src/server/services/authService.ts`
 
 Password policy requires 12+ chars, uppercase, lowercase, digit — but no special characters, no breached-password check (HaveIBeenPwned), no dictionary-pattern detection. Below NIST 800-63B guidance for medical platforms.
@@ -357,7 +357,24 @@ Password policy requires 12+ chars, uppercase, lowercase, digit — but no speci
 - Add common-password deny-list
 - Increase minimum length to 14+ or require special character
 
----
+**Implementation update (2026-03-16):**
+
+- Password policy completely rewritten in `src/server/security/passwordPolicy.ts`
+- NIST SP 800-63B compliance implemented:
+    - Minimum 14 characters (configurable via `AUTH_PASSWORD_MIN_LENGTH`)
+    - Upper, lower, digit, special character required
+    - Common password deny-list (200+ passwords)
+    - HaveIBeenPwned k-Anonymity API integration (configurable via `AUTH_HIBP_CHECK`)
+    - Password history/reuse prevention (configurable via `AUTH_PASSWORD_HISTORY_DEPTH`)
+    - Repeating character and keyboard sequence pattern detection
+- New database table `password_history` added via `scripts/add-password-history-table.sql`
+- Unit tests added: `src/server/security/__tests__/passwordPolicy.test.ts`
+- Audit sanitizer enhanced: `src/server/security/auditSanitizer.ts`
+    - PII redaction for sensitive keys
+    - JWT/Bearer token scrubbing
+    - Circular reference guard and max depth protection
+
+**Status:** ✅ FIXED
 
 ### H7: Patient PHI Encryption Incomplete — Broader PHI Scope Pending
 

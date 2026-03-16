@@ -1,5 +1,6 @@
 import LandingHeader from '@/components/LandingHeader';
 import { SafePremiumBackground } from '@/components/SafePremiumBackground';
+import { DeferredStylesLoader } from '@/components/performance/DeferredStyles';
 import MarketingShell from './_shell';
 
 export default async function MarketingLayout({
@@ -20,6 +21,7 @@ export default async function MarketingLayout({
             </main>
             {modal}
             <MarketingShell year={currentYear} />
+            <DeferredStylesLoader />
         </div>
     );
 }

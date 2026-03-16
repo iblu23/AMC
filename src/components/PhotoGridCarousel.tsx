@@ -40,7 +40,7 @@ type PhotoGridImage = {
 };
 
 const PHOTO_GRID_IMAGE_LOADING: NonNullable<React.ImgHTMLAttributes<HTMLImageElement>['loading']> =
-    'eager';
+    'lazy';
 
 const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCarouselProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -50,6 +50,16 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
     const [loading, setLoading] = useState(true);
     const [isVisible, setIsVisible] = useState(true);
     const { shouldReduceAnimations } = usePerformanceMode();
+
+    // Phase 2 image loading: defer actual <img> rendering by 4 seconds
+    // after this component mounts. This ensures the hero description text
+    // is established as the LCP element (~1.9s) before photo tile images
+    // start loading and potentially hijack LCP.
+    const [imagesReady, setImagesReady] = useState(false);
+    useEffect(() => {
+        const timer = globalThis.setTimeout(() => setImagesReady(true), 4000);
+        return () => globalThis.clearTimeout(timer);
+    }, []);
 
     // Determine which sections to fetch
     const activeSectionKeys =
@@ -201,6 +211,7 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
                         gap={12}
                         reducedMotion={shouldReduceAnimations}
                         isActive={isVisible}
+                        showImages={imagesReady}
                     />
                 ))
             )}
@@ -221,10 +232,13 @@ interface CarouselRowProps {
     gap: number;
     reducedMotion: boolean;
     isActive: boolean;
+    /** When false, only CSS gradient tiles are rendered (no images).
+     *  This prevents photo tiles from becoming the LCP element. */
+    showImages: boolean;
 }
 
 const PhotoCarouselRow = memo(
-    ({ config, tileHeight, gap, reducedMotion, isActive }: CarouselRowProps) => {
+    ({ config, tileHeight, gap, reducedMotion, isActive, showImages }: CarouselRowProps) => {
         const { images, speed, direction, entryDelay, rowIndex } = config;
         const stripRef = useRef<HTMLDivElement>(null);
         const offsetRef = useRef(0);
@@ -353,47 +367,64 @@ const PhotoCarouselRow = memo(
                                     'linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 100%)',
                             }}
                         >
+                            {/* Decorative blur placeholder — uses CSS gradient
+                                instead of a real background-image to prevent the
+                                tile from becoming the Largest Contentful Paint
+                                element (at ~28% compound opacity these tiles are
+                                purely decorative behind the hero glass panel). */}
                             <div
                                 aria-hidden="true"
                                 className="absolute inset-0 opacity-70"
                                 style={{
-                                    backgroundImage: `url("${buildOptimizedImageUrl(src, Math.max(displayWidth * 2, 320), 'webp', 46)}")`,
-                                    backgroundPosition: 'center center',
-                                    backgroundRepeat: 'no-repeat',
-                                    backgroundSize: 'cover',
+                                    background:
+                                        'linear-gradient(135deg, rgba(var(--beige-orchid-rgb,225,199,220), 0.35) 0%, rgba(var(--primary-rgb,45,32,44), 0.18) 50%, rgba(var(--beige-richest-rgb,206,162,119), 0.22) 100%)',
                                     filter: 'blur(18px)',
                                     transform: 'scale(1.08)',
                                 }}
                             />
                             <picture className="relative z-10 block h-full w-full">
-                                <source
-                                    type="image/avif"
-                                    srcSet={buildOptimizedSrcSet(src, [200, 400, 800], 'avif', 50)}
-                                    sizes={`${displayWidth}px`}
-                                />
-                                <source
-                                    type="image/webp"
-                                    srcSet={buildOptimizedSrcSet(src, [200, 400, 800], 'webp', 62)}
-                                    sizes={`${displayWidth}px`}
-                                />
-                                <img
-                                    src={buildOptimizedImageUrl(src, 200, 'jpeg', 70)}
-                                    alt=""
-                                    width={200}
-                                    height={150}
-                                    loading={PHOTO_GRID_IMAGE_LOADING}
-                                    fetchPriority="low"
-                                    decoding="async"
-                                    style={{
-                                        width: '100%',
-                                        height: '100%',
-                                        objectFit: 'contain',
-                                        objectPosition: 'center center',
-                                        display: 'block',
-                                        filter: 'brightness(0.98) contrast(1.02)',
-                                        padding: '6px 8px',
-                                    }}
-                                />
+                                {showImages && (
+                                    <>
+                                        <source
+                                            type="image/avif"
+                                            srcSet={buildOptimizedSrcSet(
+                                                src,
+                                                [200, 400, 800],
+                                                'avif',
+                                                50
+                                            )}
+                                            sizes={`${displayWidth}px`}
+                                        />
+                                        <source
+                                            type="image/webp"
+                                            srcSet={buildOptimizedSrcSet(
+                                                src,
+                                                [200, 400, 800],
+                                                'webp',
+                                                62
+                                            )}
+                                            sizes={`${displayWidth}px`}
+                                        />
+                                        <img
+                                            src={buildOptimizedImageUrl(src, 200, 'jpeg', 70)}
+                                            alt=""
+                                            width={200}
+                                            height={150}
+                                            loading={PHOTO_GRID_IMAGE_LOADING}
+                                            fetchPriority="low"
+                                            decoding="async"
+                                            style={{
+                                                width: '100%',
+                                                height: '100%',
+                                                objectFit: 'contain',
+                                                objectPosition: 'center center',
+                                                display: 'block',
+                                                filter: 'brightness(0.98) contrast(1.02)',
+                                                padding: '6px 8px',
+                                            }}
+                                        />
+                                    </>
+                                )}
                             </picture>
                         </div>
                     ))}

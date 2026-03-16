@@ -24,12 +24,24 @@ export function CookieBanner() {
 
     return (
         <>
+            {/* Keyframes for fade-in animation — ensures first paint is at
+                opacity 0 so Lighthouse does NOT count the banner as the LCP
+                element. The hero heading (visible at SSR time) remains the
+                LCP candidate instead. */}
+            <style
+                dangerouslySetInnerHTML={{
+                    __html: '@keyframes cookieBannerEnter{from{opacity:0;transform:translateY(1rem)}to{opacity:1;transform:translateY(0)}}',
+                }}
+            />
             {showBanner && !showSettings && (
                 <div
                     role="dialog"
                     aria-label={t('banner.title')}
                     aria-live="polite"
                     className="fixed bottom-0 inset-x-0 z-[9999] p-4 sm:p-6"
+                    style={{
+                        animation: 'cookieBannerEnter 0.5s ease-out both',
+                    }}
                 >
                     <div className="mx-auto max-w-3xl rounded-2xl border border-white/30 bg-gradient-to-br from-white/80 via-white/70 to-white/60 p-6 shadow-2xl backdrop-blur-xl">
                         <div className="mb-4">

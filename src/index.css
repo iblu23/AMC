@@ -9,9 +9,12 @@
  */
 
 /* Import CSS modules in order of specificity */
+/* Critical CSS — loaded synchronously for above-fold rendering */
 @import './styles/base.css';
 @import './styles/components.css';
-@import './styles/feature-components.css';
-@import './styles/motion.css';
 @import './styles/utilities.css';
 @import './styles/responsive.css';
+
+/* Non-critical CSS (feature-components.css, motion.css) is loaded
+ * asynchronously via DeferredStyles component to avoid blocking FCP.
+ * See src/components/performance/DeferredStyles.tsx */
