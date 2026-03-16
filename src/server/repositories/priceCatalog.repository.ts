@@ -44,20 +44,44 @@ export async function ensurePriceCatalogStorage() {
                 ADD COLUMN IF NOT EXISTS is_price_list_only INTEGER NOT NULL DEFAULT 0
             `);
 
-            // Backfill name from procedures for any rows where name is still NULL
+            // Backfill name from procedures for any rows where name is still NULL.
+            // Support legacy databases that may not have procedures.duration.
             await query(`
-                UPDATE price_catalog_entries AS pce
-                SET name = p.name,
-                    slug = COALESCE(pce.slug, p.slug),
-                    category = COALESCE(pce.category, p.category),
-                    subcategory = COALESCE(pce.subcategory, p.subcategory),
-                    description = COALESCE(pce.description, p.description),
-                    duration = COALESCE(pce.duration, p.duration),
-                    duration_minutes = COALESCE(pce.duration_minutes, p.duration_minutes),
-                    image_url = COALESCE(pce.image_url, p.image_url)
-                FROM procedures p
-                WHERE pce.procedure_id = p.id
-                  AND pce.name IS NULL
+                DO $$
+                BEGIN
+                    IF EXISTS (
+                        SELECT 1
+                        FROM information_schema.columns
+                        WHERE table_schema = 'public'
+                          AND table_name = 'procedures'
+                          AND column_name = 'duration'
+                    ) THEN
+                        UPDATE price_catalog_entries AS pce
+                        SET name = p.name,
+                            slug = COALESCE(pce.slug, p.slug),
+                            category = COALESCE(pce.category, p.category),
+                            subcategory = COALESCE(pce.subcategory, p.subcategory),
+                            description = COALESCE(pce.description, p.description),
+                            duration = COALESCE(pce.duration, p.duration),
+                            duration_minutes = COALESCE(pce.duration_minutes, p.duration_minutes),
+                            image_url = COALESCE(pce.image_url, p.image_url)
+                        FROM procedures p
+                        WHERE pce.procedure_id = p.id
+                          AND pce.name IS NULL;
+                    ELSE
+                        UPDATE price_catalog_entries AS pce
+                        SET name = p.name,
+                            slug = COALESCE(pce.slug, p.slug),
+                            category = COALESCE(pce.category, p.category),
+                            subcategory = COALESCE(pce.subcategory, p.subcategory),
+                            description = COALESCE(pce.description, p.description),
+                            duration_minutes = COALESCE(pce.duration_minutes, p.duration_minutes),
+                            image_url = COALESCE(pce.image_url, p.image_url)
+                        FROM procedures p
+                        WHERE pce.procedure_id = p.id
+                          AND pce.name IS NULL;
+                    END IF;
+                END $$;
             `);
 
             // Safety net: fill any remaining NULL names
