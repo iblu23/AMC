@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import jwt from 'jsonwebtoken';
 import {
     AuthDomainError,
     signAuthToken,
     verifyAuthToken,
+    verifyTokenFromRequest,
 } from '@/server/services/auth/core/tokens';
 
 describe('auth core tokens', () => {
@@ -30,5 +32,22 @@ describe('auth core tokens', () => {
             expect(error).toBeInstanceOf(AuthDomainError);
             expect((error as AuthDomainError).statusCode).toBe(401);
         }
+    });
+
+    it('rejects non-access token type', () => {
+        const token = jwt.sign(
+            { id: 1, email: 'admin@example.com', role: 'admin', tokenType: 'refresh' },
+            'unit-test-secret'
+        );
+
+        expect(() => verifyAuthToken(token, 'unit-test-secret')).toThrow(AuthDomainError);
+    });
+
+    it('returns null for malformed bearer header', () => {
+        const request = {
+            headers: new Headers({ authorization: 'Invalid token' }),
+        } as unknown as Parameters<typeof verifyTokenFromRequest>[0];
+
+        expect(verifyTokenFromRequest(request)).toBeNull();
     });
 });
