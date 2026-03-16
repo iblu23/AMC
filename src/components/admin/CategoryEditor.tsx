@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { adminApi, type ProcedureCategory } from '../../services/adminApi';
 import { X, Save, Trash2 } from 'lucide-react';
+import { ADMIN_MODAL_HEADER_PX6_PY4_CLASS } from '@/components/admin/sharedClasses';
 
 interface CategoryEditorProps {
     category?: ProcedureCategory | null;
@@ -139,7 +140,7 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-xl shadow-xl max-w-5xl w-full max-h-[95vh] overflow-y-auto">
-                <div className="sticky top-0 z-10 bg-white border-b border-[#DDE2E8] px-6 py-4 flex justify-between items-center">
+                <div className={`${ADMIN_MODAL_HEADER_PX6_PY4_CLASS} bg-white border-[#DDE2E8]`}>
                     <h3 className="text-xl font-bold text-[#1A2332]">
                         {category ? 'Edytuj kategorię' : 'Nowa kategoria'}
                     </h3>

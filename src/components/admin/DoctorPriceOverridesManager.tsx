@@ -11,6 +11,7 @@ import {
     type Staff,
 } from '@/services/adminApi';
 import { formatCurrencyValue } from '@/lib/currency';
+import { ADMIN_MODAL_HEADER_P6_CLASS } from '@/components/admin/sharedClasses';
 import ProcedurePricingConfigEditor, {
     createDefaultPricingConfig,
     syncBasePricingConfig,
@@ -501,7 +502,7 @@ export default function DoctorPriceOverridesManager({
             {showForm ? (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
                     <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-5xl max-h-[95vh] overflow-y-auto">
-                        <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+                        <div className={`${ADMIN_MODAL_HEADER_P6_CLASS} bg-white`}>
                             <h3 className="text-xl font-bold text-[#1A2332]">
                                 {editingDoctorPrice ? 'Edytuj cenę lekarza' : 'Nowa cena lekarza'}
                             </h3>

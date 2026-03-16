@@ -35,6 +35,7 @@ import SaveStatusBar from '../../components/admin/SaveStatusBar';
 import CategoryEditor from '../../components/admin/CategoryEditor';
 import ProcedureSeoFields, { type SeoFormData } from '../../components/admin/ProcedureSeoFields';
 import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
+import { ADMIN_MODAL_HEADER_P6_CLASS } from '@/components/admin/sharedClasses';
 
 const ensureArray = (val: unknown): number[] => {
     const normalize = (input: unknown[]): number[] =>
@@ -985,7 +986,7 @@ export default function ProceduresManager() {
             {showForm && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
                     <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-5xl max-h-[95vh] overflow-y-auto">
-                        <div className="p-6 border-b flex justify-between items-center sticky top-0 z-10 bg-white">
+                        <div className={`${ADMIN_MODAL_HEADER_P6_CLASS} bg-white`}>
                             <div className="flex items-center gap-3">
                                 <h3 className="text-xl font-bold">
                                     {editingProcedure ? 'Edytuj zabieg' : 'Nowy zabieg'}

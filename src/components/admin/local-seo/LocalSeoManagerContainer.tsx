@@ -27,6 +27,7 @@ import { useLocalSeoActions } from './hooks/useLocalSeoActions';
 import GenerationQueuePanel from './GenerationQueuePanel';
 import ContentQualityPanel from './ContentQualityPanel';
 import LocationGrid from './LocationGrid';
+import { ADMIN_STICKY_TOP_CLASS } from '@/components/admin/sharedClasses';
 
 interface LocalSeoManagerContainerProps {
     userRole?: string | null;
@@ -519,7 +520,9 @@ export default function LocalSeoManagerContainer({
                     <div className="rounded-xl border border-[#E8E3E1] bg-white overflow-hidden">
                         <div className="max-h-[560px] overflow-auto">
                             <table className="w-full text-sm">
-                                <thead className="sticky top-0 z-10 bg-[#FAFBFD] border-b border-[#E8ECF0] text-left text-[#5A6A7E]">
+                                <thead
+                                    className={`${ADMIN_STICKY_TOP_CLASS} bg-[#FAFBFD] border-b border-[#E8ECF0] text-left text-[#5A6A7E]`}
+                                >
                                     <tr>
                                         <th className="py-2.5 px-3 font-medium">Location</th>
                                         <th className="py-2.5 px-3 font-medium">Type</th>
