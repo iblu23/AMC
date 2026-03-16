@@ -865,7 +865,7 @@ export default function PriceManagerContainer({
             try {
                 const response = await adminApi.getProcedureDoctorPrices({
                     staffId: selectedEditDoctorId,
-                    procedureId: editingEntry.procedure_id ?? undefined,
+                    procedureId: editingEntry.procedure_id ?? editingEntry.id,
                 });
 
                 if (cancelled) {

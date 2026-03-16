@@ -5,6 +5,7 @@ export interface ProcedureDoctorPriceRecord {
     id: number;
     price_catalog_entry_id: number;
     procedure_id: number;
+    linked_procedure_id: number | null;
     staff_id: number;
     price: number;
     price_text: string | null;
@@ -77,18 +78,19 @@ export async function listPricingDoctors() {
     return rows;
 }
 
-async function resolvePriceCatalogEntryIdForProcedure(procedureId: number) {
+async function resolvePriceCatalogEntryForProcedureOrEntryId(identifier: number) {
     await ensurePriceCatalogReady();
 
-    const { rows } = await query<{ id: number }>(
-        `SELECT id
+    const { rows } = await query<{ id: number; procedure_id: number | null }>(
+        `SELECT id, procedure_id
          FROM price_catalog_entries
-         WHERE procedure_id = $1
+         WHERE id = $1 OR procedure_id = $1
+         ORDER BY CASE WHEN id = $1 THEN 0 ELSE 1 END
          LIMIT 1`,
-        [procedureId]
+        [identifier]
     );
 
-    return rows[0]?.id ?? null;
+    return rows[0] ?? null;
 }
 
 export async function listProcedureDoctorPrices(filters?: {
@@ -107,7 +109,10 @@ export async function listProcedureDoctorPrices(filters?: {
 
     if (typeof filters?.procedureId === 'number') {
         params.push(filters.procedureId);
-        conditions.push(`pcdo.procedure_id = $${params.length}`);
+        const paramRef = `$${params.length}`;
+        conditions.push(
+            `(pcdo.procedure_id = ${paramRef} OR pcdo.price_catalog_entry_id = ${paramRef})`
+        );
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
@@ -116,23 +121,24 @@ export async function listProcedureDoctorPrices(filters?: {
         `SELECT
             pcdo.id,
             pcdo.price_catalog_entry_id,
-            pcdo.procedure_id,
+                COALESCE(pcdo.procedure_id, pce.id) AS procedure_id,
+                pcdo.procedure_id AS linked_procedure_id,
             pcdo.staff_id,
             pcdo.price::float8 AS price,
             pcdo.price_text,
             pcdo.pricing_config,
             pcdo.created_at,
             pcdo.updated_at,
-            p.name AS procedure_name,
-            p.slug AS procedure_slug,
-            p.category AS procedure_category,
+                COALESCE(p.name, pce.name) AS procedure_name,
+                COALESCE(p.slug, pce.slug) AS procedure_slug,
+                COALESCE(p.category, pce.category) AS procedure_category,
             pce.price::float8 AS default_price,
             pce.price_text AS default_price_text,
             pce.pricing_config AS default_pricing_config,
             s.name AS staff_name,
             s.title AS staff_title
          FROM price_catalog_doctor_overrides pcdo
-         INNER JOIN procedures p ON p.id = pcdo.procedure_id
+            LEFT JOIN procedures p ON p.id = pcdo.procedure_id
          INNER JOIN price_catalog_entries pce ON pce.id = pcdo.price_catalog_entry_id
          INNER JOIN staff s ON s.id = pcdo.staff_id
          ${whereClause}
@@ -150,23 +156,24 @@ export async function findProcedureDoctorPriceById(id: number) {
         `SELECT
             pcdo.id,
             pcdo.price_catalog_entry_id,
-            pcdo.procedure_id,
+                COALESCE(pcdo.procedure_id, pce.id) AS procedure_id,
+                pcdo.procedure_id AS linked_procedure_id,
             pcdo.staff_id,
             pcdo.price::float8 AS price,
             pcdo.price_text,
             pcdo.pricing_config,
             pcdo.created_at,
             pcdo.updated_at,
-            p.name AS procedure_name,
-            p.slug AS procedure_slug,
-            p.category AS procedure_category,
+                COALESCE(p.name, pce.name) AS procedure_name,
+                COALESCE(p.slug, pce.slug) AS procedure_slug,
+                COALESCE(p.category, pce.category) AS procedure_category,
             pce.price::float8 AS default_price,
             pce.price_text AS default_price_text,
             pce.pricing_config AS default_pricing_config,
             s.name AS staff_name,
             s.title AS staff_title
          FROM price_catalog_doctor_overrides pcdo
-         INNER JOIN procedures p ON p.id = pcdo.procedure_id
+            LEFT JOIN procedures p ON p.id = pcdo.procedure_id
          INNER JOIN price_catalog_entries pce ON pce.id = pcdo.price_catalog_entry_id
          INNER JOIN staff s ON s.id = pcdo.staff_id
          WHERE pcdo.id = $1
@@ -187,26 +194,28 @@ export async function findProcedureDoctorPriceForStaffAndProcedure(
         `SELECT
             pcdo.id,
             pcdo.price_catalog_entry_id,
-            pcdo.procedure_id,
+                COALESCE(pcdo.procedure_id, pce.id) AS procedure_id,
+                pcdo.procedure_id AS linked_procedure_id,
             pcdo.staff_id,
             pcdo.price::float8 AS price,
             pcdo.price_text,
             pcdo.pricing_config,
             pcdo.created_at,
             pcdo.updated_at,
-            p.name AS procedure_name,
-            p.slug AS procedure_slug,
-            p.category AS procedure_category,
+                COALESCE(p.name, pce.name) AS procedure_name,
+                COALESCE(p.slug, pce.slug) AS procedure_slug,
+                COALESCE(p.category, pce.category) AS procedure_category,
             pce.price::float8 AS default_price,
             pce.price_text AS default_price_text,
             pce.pricing_config AS default_pricing_config,
             s.name AS staff_name,
             s.title AS staff_title
          FROM price_catalog_doctor_overrides pcdo
-         INNER JOIN procedures p ON p.id = pcdo.procedure_id
+            LEFT JOIN procedures p ON p.id = pcdo.procedure_id
          INNER JOIN price_catalog_entries pce ON pce.id = pcdo.price_catalog_entry_id
          INNER JOIN staff s ON s.id = pcdo.staff_id
-         WHERE pcdo.staff_id = $1 AND pcdo.procedure_id = $2
+            WHERE pcdo.staff_id = $1
+              AND (pcdo.procedure_id = $2 OR pcdo.price_catalog_entry_id = $2)
          LIMIT 1`,
         [staffId, procedureId]
     );
@@ -223,8 +232,10 @@ export async function createProcedureDoctorPrice(input: {
 }) {
     await ensurePriceCatalogReady();
 
-    const priceCatalogEntryId = await resolvePriceCatalogEntryIdForProcedure(input.procedureId);
-    if (!priceCatalogEntryId) {
+    const targetCatalogEntry = await resolvePriceCatalogEntryForProcedureOrEntryId(
+        input.procedureId
+    );
+    if (!targetCatalogEntry) {
         throw new Error('Price catalog entry not found for procedure');
     }
 
@@ -242,8 +253,8 @@ export async function createProcedureDoctorPrice(input: {
             VALUES ($1, $2, $3, $4, $5, $6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
          RETURNING id`,
         [
-            priceCatalogEntryId,
-            input.procedureId,
+            targetCatalogEntry.id,
+            targetCatalogEntry.procedure_id,
             input.staffId,
             input.price,
             input.priceText,
@@ -266,8 +277,10 @@ export async function updateProcedureDoctorPrice(
 ) {
     await ensurePriceCatalogReady();
 
-    const priceCatalogEntryId = await resolvePriceCatalogEntryIdForProcedure(input.procedureId);
-    if (!priceCatalogEntryId) {
+    const targetCatalogEntry = await resolvePriceCatalogEntryForProcedureOrEntryId(
+        input.procedureId
+    );
+    if (!targetCatalogEntry) {
         throw new Error('Price catalog entry not found for procedure');
     }
 
@@ -282,8 +295,8 @@ export async function updateProcedureDoctorPrice(
              updated_at = CURRENT_TIMESTAMP
          WHERE id = $7`,
         [
-            priceCatalogEntryId,
-            input.procedureId,
+            targetCatalogEntry.id,
+            targetCatalogEntry.procedure_id,
             input.staffId,
             input.price,
             input.priceText,

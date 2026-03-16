@@ -9,7 +9,6 @@ import {
     type ProcedureDoctorPriceRecord,
 } from '@/server/repositories/procedureDoctorPrices.repository';
 import { query } from '@/db/drizzle';
-import { findProcedureById } from '@/server/repositories/procedures.repository';
 import { findStaffById } from '@/server/repositories/staff.repository';
 import {
     resolveProcedurePricingConfig,
@@ -42,7 +41,39 @@ function normalizePriceDescriptionKey(value: string | null | undefined) {
     return normalized.length > 0 ? normalized : '__default__';
 }
 
+type PriceCatalogBaseEntry = {
+    price_catalog_entry_id: number;
+    linked_procedure_id: number | null;
+    price: number | null;
+    price_text: string | null;
+    pricing_config: unknown;
+};
+
+async function findPriceCatalogBaseEntry(
+    identifier: number
+): Promise<PriceCatalogBaseEntry | null> {
+    const result = await query<PriceCatalogBaseEntry>(
+        `SELECT
+            id AS price_catalog_entry_id,
+            procedure_id AS linked_procedure_id,
+            price,
+            price_text,
+            pricing_config
+         FROM price_catalog_entries
+         WHERE id = $1 OR procedure_id = $1
+         ORDER BY CASE WHEN id = $1 THEN 0 ELSE 1 END
+         LIMIT 1`,
+        [identifier]
+    );
+
+    return result.rows[0] ?? null;
+}
+
 async function syncBasePriceFromDoctorOverrides(procedureId: number) {
+    if (!Number.isInteger(procedureId) || procedureId <= 0) {
+        return;
+    }
+
     const [baseEntryResult, overrides] = await Promise.all([
         query<{
             price: number | null;
@@ -301,13 +332,13 @@ export async function createProcedureDoctorPriceInService(
     },
     auditContext?: PriceAuditActor
 ) {
-    const [procedureRecord, staffRecord, existing] = await Promise.all([
-        findProcedureById(input.procedure_id),
+    const [catalogBaseEntry, staffRecord, existing] = await Promise.all([
+        findPriceCatalogBaseEntry(input.procedure_id),
         findStaffById(input.staff_id),
         findProcedureDoctorPriceForStaffAndProcedure(input.staff_id, input.procedure_id),
     ]);
 
-    if (!procedureRecord) {
+    if (!catalogBaseEntry) {
         throw new ProcedureDoctorPricesDomainError('Procedure not found', 404);
     }
 
@@ -323,14 +354,9 @@ export async function createProcedureDoctorPriceInService(
     const overridePriceText = normalizeOptionalText(input.price_text);
     const syncedPricing = syncProcedurePricingFields({
         existing: {
-            price: normalizeNumber((procedureRecord as Record<string, unknown>).price) ?? 0,
-            priceText: normalizeOptionalText(
-                ((procedureRecord as Record<string, unknown>).price_text as
-                    | string
-                    | null
-                    | undefined) ?? null
-            ),
-            pricingConfig: (procedureRecord as Record<string, unknown>).pricing_config,
+            price: normalizeNumber(catalogBaseEntry.price) ?? 0,
+            priceText: normalizeOptionalText(catalogBaseEntry.price_text),
+            pricingConfig: catalogBaseEntry.pricing_config,
         },
         updates: {
             price: input.price,
@@ -340,14 +366,9 @@ export async function createProcedureDoctorPriceInService(
         priceTextPolicy: 'preserve',
     });
     const pricingConfig = buildProcedureDoctorPricingConfig({
-        defaultPrice: normalizeNumber((procedureRecord as Record<string, unknown>).price),
-        defaultPriceText: normalizeOptionalText(
-            ((procedureRecord as Record<string, unknown>).price_text as
-                | string
-                | null
-                | undefined) ?? null
-        ),
-        defaultPricingConfig: (procedureRecord as Record<string, unknown>).pricing_config,
+        defaultPrice: normalizeNumber(catalogBaseEntry.price),
+        defaultPriceText: normalizeOptionalText(catalogBaseEntry.price_text),
+        defaultPricingConfig: catalogBaseEntry.pricing_config,
         overridePrice: syncedPricing.price,
         overridePriceText: syncedPricing.priceText,
         overridePricingConfig: syncedPricing.pricingConfig,
@@ -371,7 +392,7 @@ export async function createProcedureDoctorPriceInService(
     }
 
     await recordPriceAuditEntry({
-        procedureId: input.procedure_id,
+        procedureId: catalogBaseEntry.linked_procedure_id,
         staffId: input.staff_id,
         changeType: 'doctor_override_create',
         oldPrice: null,
@@ -389,7 +410,9 @@ export async function createProcedureDoctorPriceInService(
         },
     });
 
-    await syncBasePriceFromDoctorOverrides(input.procedure_id);
+    if (catalogBaseEntry.linked_procedure_id != null) {
+        await syncBasePriceFromDoctorOverrides(catalogBaseEntry.linked_procedure_id);
+    }
 
     return {
         ...created,
@@ -423,13 +446,13 @@ export async function updateProcedureDoctorPriceInService(
     const nextProcedureId = input.procedure_id ?? existing.procedure_id;
     const nextStaffId = input.staff_id ?? existing.staff_id;
 
-    const [procedureRecord, staffRecord, duplicate] = await Promise.all([
-        findProcedureById(nextProcedureId),
+    const [catalogBaseEntry, staffRecord, duplicate] = await Promise.all([
+        findPriceCatalogBaseEntry(nextProcedureId),
         findStaffById(nextStaffId),
         findProcedureDoctorPriceForStaffAndProcedure(nextStaffId, nextProcedureId),
     ]);
 
-    if (!procedureRecord) {
+    if (!catalogBaseEntry) {
         throw new ProcedureDoctorPricesDomainError('Procedure not found', 404);
     }
 
@@ -461,14 +484,9 @@ export async function updateProcedureDoctorPriceInService(
     });
 
     const pricingConfig = buildProcedureDoctorPricingConfig({
-        defaultPrice: normalizeNumber((procedureRecord as Record<string, unknown>).price),
-        defaultPriceText: normalizeOptionalText(
-            ((procedureRecord as Record<string, unknown>).price_text as
-                | string
-                | null
-                | undefined) ?? null
-        ),
-        defaultPricingConfig: (procedureRecord as Record<string, unknown>).pricing_config,
+        defaultPrice: normalizeNumber(catalogBaseEntry.price),
+        defaultPriceText: normalizeOptionalText(catalogBaseEntry.price_text),
+        defaultPricingConfig: catalogBaseEntry.pricing_config,
         overridePrice: syncedPricing.price,
         overridePriceText: syncedPricing.priceText,
         overridePricingConfig: syncedPricing.pricingConfig,
@@ -488,7 +506,7 @@ export async function updateProcedureDoctorPriceInService(
     }
 
     await recordPriceAuditEntry({
-        procedureId: nextProcedureId,
+        procedureId: catalogBaseEntry.linked_procedure_id,
         staffId: nextStaffId,
         changeType: 'doctor_override_update',
         oldPrice,
@@ -507,7 +525,9 @@ export async function updateProcedureDoctorPriceInService(
         },
     });
 
-    await syncBasePriceFromDoctorOverrides(nextProcedureId);
+    if (catalogBaseEntry.linked_procedure_id != null) {
+        await syncBasePriceFromDoctorOverrides(catalogBaseEntry.linked_procedure_id);
+    }
 
     return {
         ...updated,
@@ -535,7 +555,7 @@ export async function deleteProcedureDoctorPriceInService(
     await deleteProcedureDoctorPrice(id);
 
     await recordPriceAuditEntry({
-        procedureId: existing.procedure_id,
+        procedureId: existing.linked_procedure_id,
         staffId: existing.staff_id,
         changeType: 'doctor_override_delete',
         oldPrice: existing.price,
@@ -554,5 +574,7 @@ export async function deleteProcedureDoctorPriceInService(
         },
     });
 
-    await syncBasePriceFromDoctorOverrides(existing.procedure_id);
+    if (existing.linked_procedure_id != null) {
+        await syncBasePriceFromDoctorOverrides(existing.linked_procedure_id);
+    }
 }

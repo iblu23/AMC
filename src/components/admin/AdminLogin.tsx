@@ -4,8 +4,6 @@ import { adminApi, AdminApiError } from '../../services/adminApi';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
 import { useTranslation } from 'react-i18next';
-import { runWebauthnAuthenticationCeremony } from '../../lib/webauthnClient';
-import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser';
 
 interface AdminLoginProps {
     reason?: string;
@@ -45,8 +43,6 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const [isRegister, setIsRegister] = useState(false);
-    const [name, setName] = useState('');
     const [requiresMfa, setRequiresMfa] = useState(false);
     const [useBackupCode, setUseBackupCode] = useState(false);
     const [totpCode, setTotpCode] = useState('');
@@ -103,61 +99,11 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
         setLoading(true);
 
         try {
-            let response;
-            if (isRegister) {
-                try {
-                    response = await adminApi.register(email, password, name);
-                } catch (registerError) {
-                    if (
-                        registerError instanceof AdminApiError &&
-                        registerError.code === 'STEP_UP_REQUIRED'
-                    ) {
-                        const optionsResponse =
-                            await adminApi.beginWebauthnAuthentication('admin.user.register');
-
-                        if (!optionsResponse.data) {
-                            throw new Error(
-                                t(
-                                    'admin.login.webauthnStepUpUnavailable',
-                                    'Hardware key verification could not be started'
-                                )
-                            );
-                        }
-
-                        const assertion = await runWebauthnAuthenticationCeremony(
-                            optionsResponse.data
-                                .options as unknown as PublicKeyCredentialRequestOptionsJSON
-                        );
-
-                        const verificationResponse = await adminApi.finishWebauthnAuthentication({
-                            challengeId: optionsResponse.data.challengeId,
-                            credential: assertion,
-                        });
-
-                        const privilegedMfaToken = verificationResponse.data?.privilegedMfaToken;
-                        if (!privilegedMfaToken) {
-                            throw new Error(
-                                t(
-                                    'admin.login.webauthnStepUpFailed',
-                                    'Hardware key verification failed'
-                                )
-                            );
-                        }
-
-                        response = await adminApi.register(email, password, name, {
-                            privilegedMfaToken,
-                        });
-                    } else {
-                        throw registerError;
-                    }
-                }
-            } else {
-                response = await adminApi.login(email, password, {
-                    totpCode: requiresMfa && !useBackupCode ? totpCode : undefined,
-                    backupCode: requiresMfa && useBackupCode ? backupCode : undefined,
-                    deviceFingerprint: getDeviceFingerprint(),
-                });
-            }
+            const response = await adminApi.login(email, password, {
+                totpCode: requiresMfa && !useBackupCode ? totpCode : undefined,
+                backupCode: requiresMfa && useBackupCode ? backupCode : undefined,
+                deviceFingerprint: getDeviceFingerprint(),
+            });
             void response;
             window.location.href = '/admin';
         } catch (err) {
@@ -217,9 +163,7 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
                                 {t('admin.common.title')}
                             </h1>
                             <p className="text-sm text-[#5A6A7E] mt-1.5">
-                                {isRegister
-                                    ? t('admin.login.createAccount')
-                                    : t('admin.login.signIn')}
+                                {t('admin.login.signIn')}
                             </p>
                         </div>
 
@@ -230,22 +174,6 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
                         )}
 
                         <form onSubmit={handleSubmit} className="space-y-5">
-                            {isRegister && (
-                                <div>
-                                    <label className="block text-xs font-semibold text-[#5A6A7E] uppercase tracking-wide mb-2">
-                                        {t('admin.login.fullName')}
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={name}
-                                        onChange={(e) => setName(e.target.value)}
-                                        required={isRegister}
-                                        className="w-full px-4 py-3 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394]/20 focus:border-[#1D5394] outline-none text-[#1A2332] placeholder-[#8FA0B4] text-sm"
-                                        placeholder={t('admin.login.fullNamePlaceholder')}
-                                    />
-                                </div>
-                            )}
-
                             <div>
                                 <label className="block text-xs font-semibold text-[#5A6A7E] uppercase tracking-wide mb-2">
                                     {t('admin.login.email')}
@@ -285,7 +213,7 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
                                 </div>
                             </div>
 
-                            {!isRegister && requiresMfa && (
+                            {requiresMfa && (
                                 <div className="space-y-3 rounded-lg border border-[#DDE2E8] bg-[#F8FAFC] p-4">
                                     <div className="flex items-center justify-between">
                                         <label className="block text-xs font-semibold text-[#5A6A7E] uppercase tracking-wide">
@@ -358,31 +286,11 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
                                 ) : (
                                     <>
                                         <LogIn size={18} />
-                                        {isRegister
-                                            ? t('admin.login.register')
-                                            : t('admin.login.login')}
+                                        {t('admin.login.login')}
                                     </>
                                 )}
                             </button>
                         </form>
-
-                        <div className="mt-6 text-center">
-                            <button
-                                onClick={() => {
-                                    setIsRegister(!isRegister);
-                                    setRequiresMfa(false);
-                                    setUseBackupCode(false);
-                                    setTotpCode('');
-                                    setBackupCode('');
-                                    setError('');
-                                }}
-                                className="text-[#1D5394] hover:text-[#174680] text-sm font-medium"
-                            >
-                                {isRegister
-                                    ? t('admin.login.hasAccount')
-                                    : t('admin.login.firstTime')}
-                            </button>
-                        </div>
                     </div>
                 </div>
             </div>
