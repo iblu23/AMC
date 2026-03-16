@@ -13,6 +13,7 @@ import {
 const MEMORY_TTL_MS = 5 * 60 * 1000;
 const STALE_AFTER_MS = 12 * 60 * 60 * 1000;
 const EXTERNAL_REFRESH_COOLDOWN_MS = 60 * 60 * 1000;
+const EXTERNAL_EXCHANGE_RATE_URL = 'https://open.er-api.com/v6/latest/PLN';
 
 type TargetCurrency = 'EUR' | 'USD';
 
@@ -229,48 +230,47 @@ async function fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
     return mapRowsToSnapshot(rows as Array<ExchangeRateRow>);
 }
 
-async function fetchExternalRatesFromNbp(): Promise<{ eur: number; usd: number }> {
+async function fetchExternalRatesFromProvider(): Promise<{ eur: number; usd: number }> {
     const controller = new AbortController();
     const timeout = setTimeout(() => {
         controller.abort();
     }, 7000);
 
     try {
-        const response = await fetch('https://api.nbp.pl/api/exchangerates/tables/A?format=json', {
+        const response = await fetch(EXTERNAL_EXCHANGE_RATE_URL, {
             cache: 'no-store',
             signal: controller.signal,
         });
 
         if (!response.ok) {
-            throw new Error(`NBP API error: ${response.status}`);
+            throw new Error(`External FX API error: ${response.status}`);
         }
 
-        const data = (await response.json()) as Array<{
-            rates: Array<{ code: string; mid: number }>;
-        }>;
+        const data = (await response.json()) as {
+            rates?: Record<string, number>;
+        };
 
-        const table = data[0];
-        if (!table || !Array.isArray(table.rates)) {
-            throw new Error('NBP API payload missing rates table');
+        if (!data || typeof data !== 'object' || !data.rates || typeof data.rates !== 'object') {
+            throw new Error('External FX API payload missing rates map');
         }
 
-        const eurMid = table.rates.find((rate) => rate.code === 'EUR')?.mid;
-        const usdMid = table.rates.find((rate) => rate.code === 'USD')?.mid;
+        const eurRate = data.rates.EUR;
+        const usdRate = data.rates.USD;
 
         if (
-            typeof eurMid !== 'number' ||
-            !Number.isFinite(eurMid) ||
-            eurMid <= 0 ||
-            typeof usdMid !== 'number' ||
-            !Number.isFinite(usdMid) ||
-            usdMid <= 0
+            typeof eurRate !== 'number' ||
+            !Number.isFinite(eurRate) ||
+            eurRate <= 0 ||
+            typeof usdRate !== 'number' ||
+            !Number.isFinite(usdRate) ||
+            usdRate <= 0
         ) {
-            throw new Error('NBP API payload missing EUR or USD midpoint values');
+            throw new Error('External FX API payload missing EUR or USD rates');
         }
 
         return {
-            eur: roundToSix(1 / eurMid),
-            usd: roundToSix(1 / usdMid),
+            eur: roundToSix(eurRate),
+            usd: roundToSix(usdRate),
         };
     } finally {
         clearTimeout(timeout);
@@ -287,19 +287,19 @@ export async function refreshExchangeRatesFromExternal() {
 
     if (!refreshInFlight) {
         refreshInFlight = (async () => {
-            const rates = await fetchExternalRatesFromNbp();
+            const rates = await fetchExternalRatesFromProvider();
 
             await Promise.all([
                 upsertExchangeRate({
                     targetCurrency: 'EUR',
                     rateValue: rates.eur,
-                    source: 'nbp',
+                    source: 'external-feed',
                     updatedBy: null,
                 }),
                 upsertExchangeRate({
                     targetCurrency: 'USD',
                     rateValue: rates.usd,
-                    source: 'nbp',
+                    source: 'external-feed',
                     updatedBy: null,
                 }),
             ]);
