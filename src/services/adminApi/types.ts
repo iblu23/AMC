@@ -1,0 +1,1250 @@
+export interface Staff {
+    id: number;
+    name: string;
+    title: string;
+    specialization?: string;
+    specialties?: string;
+    top_skills?: string;
+    achievements?: string;
+    patient_style?: string;
+    groups_clubs?: string;
+    best_procedures?: string;
+    total_surgeries?: number;
+    happy_patients_percent?: number;
+    bio?: string;
+    image_url?: string;
+    email?: string;
+    phone?: string;
+    order_index: number;
+    is_active: boolean;
+    is_doctor: boolean;
+    consultation_status: 'available' | 'unavailable';
+    consultation_duration_minutes?: number;
+    slug?: string;
+    seo_title?: string;
+    seo_description?: string;
+    seo_keywords?: string;
+    canonical_url?: string;
+    og_title?: string;
+    og_description?: string;
+    og_image_url?: string;
+    og_image_alt?: string;
+    image_alt?: string;
+    seo_score?: number;
+    seo_data?: StaffSeoData;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface StaffSeoData {
+    keyword_density?: Record<string, number>;
+    readability_score?: number;
+    title_length?: number;
+    description_length?: number;
+    has_image_alt?: boolean;
+    has_canonical?: boolean;
+    has_og_tags?: boolean;
+    schemaMarkup?: Record<string, unknown> | Array<Record<string, unknown>>;
+    schema_markup?: Record<string, unknown> | Array<Record<string, unknown>>;
+    [key: string]: unknown;
+}
+
+export interface CalendarSlot {
+    id?: number;
+    staff_id?: number;
+    day_of_week: number; // 1=Monday, 7=Sunday
+    start_time: string;
+    end_time: string;
+    is_recurring?: boolean;
+}
+
+export interface BlockedTime {
+    id: number;
+    staff_id: number;
+    start_datetime: string;
+    end_datetime: string;
+    reason?: string;
+    created_at: string;
+}
+
+export interface StaffCalendar {
+    staff_id: number;
+    consultation_status: 'available' | 'unavailable';
+    consultation_duration_minutes: number;
+    weekly_schedule: CalendarSlot[];
+    blocked_times: BlockedTime[];
+}
+
+export interface NewsArticle {
+    id: number;
+    title: string;
+    slug: string;
+    excerpt?: string;
+    content: string;
+    image_url?: string;
+    image_alt?: string;
+    author_id?: number;
+    author_name?: string;
+    is_published: boolean;
+    published_at?: string;
+    seo_metadata?: {
+        seoTitle?: string;
+        metaDescription?: string;
+        focusKeyword?: string;
+        ogTitle?: string;
+        ogDescription?: string;
+        ogImageUrl?: string;
+        schemaType?: 'NewsArticle' | 'Article';
+        twitterTitle?: string;
+        twitterDescription?: string;
+    };
+    headings?: Array<{ id: string; level: number; text: string }>;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface Specialty {
+    id: number;
+    label_key: string;
+    image_url: string;
+    panel_image_url?: string;
+    order_index: number;
+    is_active: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface GalleryImage {
+    id: number;
+    filename: string;
+    original_name: string;
+    url: string;
+    alt_text?: string;
+    category?: string;
+    size: number;
+    mime_type: string;
+    width?: number;
+    height?: number;
+    created_at: string;
+}
+
+export interface Service {
+    id: number;
+    name: string;
+    slug: string;
+    description?: string;
+    duration_minutes: number;
+    price: number;
+    category?: string;
+    image_url?: string;
+    is_active: boolean;
+    requires_consultation: boolean;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface ProcedureStep {
+    id?: number;
+    procedure_id?: number;
+    order_index: number;
+    title?: string;
+    instructions?: string;
+    image_id?: number;
+    image_url?: string;
+    image_filename?: string;
+    image_alt?: string;
+    created_at?: string;
+    updated_at?: string;
+}
+
+export interface ProcedurePricingLocalizedText {
+    pl?: string;
+    en?: string;
+    de?: string;
+}
+
+export interface ProcedurePriceComponent {
+    id: string;
+    key: string;
+    type: 'base' | 'addon' | 'anesthesia' | 'accommodation' | 'supplementary' | 'custom';
+    label: ProcedurePricingLocalizedText;
+    description?: ProcedurePricingLocalizedText;
+    amountPln: number;
+    chargeType: 'included' | 'additional';
+    recurrence: 'one_time' | 'per_day' | 'per_unit';
+    billingUnitLabel?: ProcedurePricingLocalizedText;
+    defaultSelected?: boolean;
+    required?: boolean;
+    quantity?: {
+        default?: number;
+        min?: number;
+        max?: number;
+        step?: number;
+    } | null;
+    tiers?: Array<{
+        id: string;
+        minQuantity: number;
+        maxQuantity?: number;
+        unitAmountPln: number;
+    }>;
+    validity?: {
+        validFrom?: string | null;
+        validUntil?: string | null;
+    };
+    sortOrder?: number;
+    metadata?: Record<string, unknown>;
+}
+
+export interface ProcedurePriceGroup {
+    id: string;
+    key: string;
+    label: ProcedurePricingLocalizedText;
+    description?: ProcedurePricingLocalizedText;
+    selectionMode: 'single' | 'multiple';
+    isCollapsible?: boolean;
+    sortOrder?: number;
+    components: ProcedurePriceComponent[];
+}
+
+export interface ProcedurePricingConfig {
+    version: 1;
+    baseCurrency: 'PLN';
+    title?: ProcedurePricingLocalizedText;
+    description?: ProcedurePricingLocalizedText;
+    displayMode?: 'from' | 'exact';
+    validity?: {
+        validFrom?: string | null;
+        validUntil?: string | null;
+    };
+    notes?: ProcedurePricingLocalizedText;
+    groups: ProcedurePriceGroup[];
+    advanced?: {
+        promotions?: Array<{
+            id: string;
+            label: ProcedurePricingLocalizedText;
+            discountType: 'percentage' | 'fixed';
+            value: number;
+            appliesTo?: 'grand_total' | 'included' | 'additional';
+            stackable?: boolean;
+            validity?: {
+                validFrom?: string | null;
+                validUntil?: string | null;
+            };
+        }>;
+        dynamicRules?: Array<{
+            id: string;
+            label?: ProcedurePricingLocalizedText;
+            ruleType: 'weekday' | 'weekend' | 'date_range' | 'quantity_threshold';
+            adjustmentType: 'percentage' | 'fixed';
+            value: number;
+            applyOn?: 'grand_total' | 'additional';
+            validity?: {
+                validFrom?: string | null;
+                validUntil?: string | null;
+            };
+            conditions?: {
+                weekdays?: number[];
+                minQuantity?: number;
+            };
+        }>;
+        tax?: {
+            enabled: boolean;
+            rate: number;
+            mode: 'exclusive' | 'inclusive';
+            label?: string;
+        };
+        cost?: {
+            baseCostPln?: number;
+            overheadCostPln?: number;
+            targetMarginPercent?: number;
+        };
+    };
+    metadata?: Record<string, unknown>;
+}
+
+export interface ProcedurePricingSummary {
+    startingAtPln: number;
+    totalDefaultPln: number;
+    includedPln: number;
+    additionalPln: number;
+    discountsPln?: number;
+    taxAmountPln?: number;
+    netTotalPln?: number;
+    grossTotalPln?: number;
+    marginPercent?: number | null;
+    hasAdditionalOptions: boolean;
+    hasRecurringCharges: boolean;
+    hasPromotions?: boolean;
+    validFrom?: string | null;
+    validUntil?: string | null;
+    startingAt?: string;
+    included?: string;
+    additional?: string;
+    pricingNote?: string | null;
+    currency?: 'PLN' | 'EUR' | 'USD';
+}
+
+export interface ProcedurePricingSelectionValue {
+    selected?: boolean;
+    quantity?: number;
+}
+
+export interface ProcedurePricingLineItem {
+    componentId: string;
+    componentKey: string;
+    groupKey: string;
+    groupLabel: string;
+    label: string;
+    description?: string;
+    componentType: 'base' | 'addon' | 'anesthesia' | 'accommodation' | 'supplementary' | 'custom';
+    chargeType: 'included' | 'additional';
+    recurrence: 'one_time' | 'per_day' | 'per_unit';
+    billingUnitLabel?: string;
+    selected: boolean;
+    required: boolean;
+    defaultSelected: boolean;
+    quantity: number;
+    unitPricePln: number;
+    totalPricePln: number;
+    validFrom?: string | null;
+    validUntil?: string | null;
+    unitPrice?: string | null;
+    totalPrice?: string | null;
+    currency?: 'PLN' | 'EUR' | 'USD';
+}
+
+export interface ProcedurePricingResponse {
+    config: ProcedurePricingConfig;
+    calculation: {
+        locale: 'pl' | 'en' | 'de';
+        date: string;
+        selections: Record<string, ProcedurePricingSelectionValue>;
+        groups: Array<{
+            groupKey: string;
+            groupLabel: string;
+            selectionMode: 'single' | 'multiple';
+            items: ProcedurePricingLineItem[];
+        }>;
+        lineItems: ProcedurePricingLineItem[];
+        totals: {
+            subtotalPln: number;
+            includedPln: number;
+            additionalPln: number;
+            recurringPln: number;
+            discountsPln: number;
+            dynamicAdjustmentsPln: number;
+            taxAmountPln: number;
+            netTotalPln: number;
+            grossTotalPln: number;
+            grandTotalPln: number;
+            costTotalPln: number;
+            marginAmountPln: number;
+            marginPercent: number | null;
+            subtotal: string;
+            included: string;
+            additional: string;
+            discounts: string;
+            dynamicAdjustments: string;
+            tax: string;
+            netTotal: string;
+            grossTotal: string;
+            recurring: string;
+            grandTotal: string;
+            costTotal: string;
+            currency: 'PLN' | 'EUR' | 'USD';
+        };
+        summary: ProcedurePricingSummary;
+    };
+    meta: {
+        baseCurrency: 'PLN';
+        requestedCurrency: 'PLN' | 'EUR' | 'USD';
+        effectiveCurrency: 'PLN' | 'EUR' | 'USD';
+        fallbackApplied: boolean;
+        rateSource: string | null;
+        ratesFetchedAt: string | null;
+        priceSource?: 'default' | 'doctor';
+        staffId?: number | null;
+        staffName?: string | null;
+        doctorPriceId?: number | null;
+    };
+}
+
+export interface Procedure {
+    id: number;
+    name: string;
+    slug: string;
+    category?: string;
+    subcategory?: string;
+    description?: string;
+    detailed_description?: string;
+    requirements?: string;
+    preparations?: string;
+    contraindications?: string;
+    adverse_events?: string;
+    price: number;
+    price_text?: string;
+    pricing_config?: ProcedurePricingConfig | null;
+    pricing_summary?: ProcedurePricingSummary | null;
+    duration_minutes: number;
+    image_url?: string;
+    staff_ids?: number[];
+    assigned_staff_ids?: number[];
+    assigned_staff?: Staff[];
+    service_id?: number;
+    service_name?: string;
+    step_count?: number;
+    steps?: ProcedureStep[];
+    is_active: boolean;
+    is_archived?: boolean;
+    is_featured?: boolean;
+    seo_title?: string;
+    seo_description?: string;
+    seo_keywords?: string;
+    canonical_url?: string;
+    og_title?: string;
+    og_description?: string;
+    og_image_url?: string;
+    og_image_alt?: string;
+    image_alt?: string;
+    seo_score?: number;
+    seo_data?: ProcedureSeoData;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface ProcedureSeoData {
+    keyword_density?: Record<string, number>;
+    readability_score?: number;
+    title_length?: number;
+    description_length?: number;
+    has_image_alt?: boolean;
+    has_canonical?: boolean;
+    has_og_tags?: boolean;
+    breadcrumb_path?: string[];
+}
+
+export interface ProcedureCategory {
+    id: number;
+    name: string;
+    slug: string;
+    description?: string;
+    icon_url?: string;
+    background_image_url?: string;
+    order_index: number;
+    is_active: boolean;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface PriceHistory {
+    id: number;
+    procedure_id: number;
+    old_price: number;
+    new_price: number;
+    changed_by?: number;
+    changed_by_name?: string;
+    changed_at: string;
+}
+
+export interface ProcedureDoctorPriceOverride {
+    id: number;
+    price_catalog_entry_id: number;
+    procedure_id: number;
+    procedure_name: string;
+    procedure_slug?: string | null;
+    procedure_category?: string | null;
+    staff_id: number;
+    staff_name: string;
+    staff_title?: string | null;
+    price: number;
+    price_text?: string | null;
+    pricing_config?: ProcedurePricingConfig | null;
+    default_price: number | null;
+    default_price_text?: string | null;
+    default_pricing_config?: ProcedurePricingConfig | null;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface ExchangeRatesSnapshot {
+    baseCurrency: 'PLN';
+    rates: {
+        PLN: number;
+        EUR: number | null;
+        USD: number | null;
+    };
+    effectiveRates: {
+        PLN: number;
+        EUR: number | null;
+        USD: number | null;
+    };
+    settings: {
+        EUR: {
+            marginBps: number;
+            roundingMode: 'HALF_UP' | 'UP' | 'DOWN';
+            roundingIncrement: number;
+        };
+        USD: {
+            marginBps: number;
+            roundingMode: 'HALF_UP' | 'UP' | 'DOWN';
+            roundingIncrement: number;
+        };
+    };
+    fetchedAt: string | null;
+    source: string;
+    stale: boolean;
+}
+
+export interface ExchangeRateSettingsSnapshot {
+    baseCurrency: 'PLN';
+    settings: {
+        EUR: {
+            marginBps: number;
+            roundingMode: 'HALF_UP' | 'UP' | 'DOWN';
+            roundingIncrement: number;
+            isActive: boolean;
+        };
+        USD: {
+            marginBps: number;
+            roundingMode: 'HALF_UP' | 'UP' | 'DOWN';
+            roundingIncrement: number;
+            isActive: boolean;
+        };
+    };
+    updatedAt: string | null;
+}
+
+// ─── Unified Price Management Types ─────────────
+
+export interface PriceManagerEntry {
+    id: number;
+    name: string;
+    slug: string;
+    category: string | null;
+    subcategory: string | null;
+    description: string | null;
+    price: number;
+    price_text: string | null;
+    pricing_config: ProcedurePricingConfig | null;
+    duration_minutes: number;
+    image_url: string | null;
+    is_active: boolean;
+    is_archived: boolean;
+    is_price_list_only: boolean;
+    is_featured: boolean;
+    service_id: number | null;
+    service_name: string | null;
+    assigned_staff_count: number;
+    assigned_staff_ids: number[];
+    doctor_override_count: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface PriceManagerStatsData {
+    total_procedures: number;
+    active_procedures: number;
+    archived_procedures: number;
+    categories_count: number;
+    average_price: number;
+    min_price: number;
+    max_price: number;
+    doctor_overrides_count: number;
+    recent_changes_count: number;
+}
+
+export interface PriceCategoryInfo {
+    category: string;
+    count: number;
+    avgPrice: number;
+}
+
+export interface PriceAuditLogEntry {
+    id: number;
+    procedure_id: number | null;
+    procedure_name?: string;
+    staff_id: number | null;
+    staff_name?: string;
+    change_type: string;
+    old_price: number | null;
+    new_price: number | null;
+    old_price_text: string | null;
+    new_price_text: string | null;
+    metadata: Record<string, unknown> | null;
+    changed_by: number | null;
+    changed_by_name: string | null;
+    created_at: string;
+}
+
+export interface PriceExportData {
+    procedure_id: number;
+    procedure_name: string;
+    category: string;
+    subcategory: string;
+    price_pln: number;
+    price_eur: number | null;
+    price_usd: number | null;
+    price_text: string;
+    status: 'active' | 'inactive' | 'archived';
+    duration_minutes: number;
+    doctor_overrides: number;
+    last_changed: string;
+    last_changed_by: string;
+}
+
+export interface Patient {
+    id: number;
+    first_name: string;
+    last_name: string;
+    email?: string;
+    phone?: string;
+    date_of_birth?: string;
+    pesel?: string;
+    address?: string;
+    medical_history?: Record<string, unknown> | string;
+    notes?: string;
+    is_active: boolean;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface PatientBooking {
+    id: number;
+    patient_id: number;
+    staff_id?: number;
+    staff_name?: string;
+    staff_title?: string;
+    procedure_id?: number;
+    procedure_name?: string;
+    procedure_category?: string;
+    booking_date: string;
+    status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no-show';
+    notes?: string;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface PatientCommunication {
+    id: number;
+    patient_id: number;
+    type: 'email' | 'sms' | 'call' | 'note';
+    subject?: string;
+    content: string;
+    sent_by?: number;
+    sent_by_name?: string;
+    sent_at: string;
+}
+
+export interface DashboardStats {
+    bookings: {
+        total: number;
+        pending: number;
+        confirmed: number;
+        completed: number;
+        today: number;
+    };
+    revenue: {
+        total: number;
+        last30Days: number;
+        last7Days: number;
+    };
+    counts: {
+        staff: number;
+        news: number;
+        services: number;
+        procedures: number;
+        patients: number;
+    };
+    patientBookings: {
+        total: number;
+        pending: number;
+        confirmed: number;
+    };
+    recentBookings: Booking[];
+    upcomingToday: Booking[];
+    bookingsByCategory: { category: string; count: number; revenue: number }[];
+    websiteVisits: {
+        total: number;
+        today: number;
+    };
+}
+
+export interface AnalyticsOverview {
+    totalVisitors: number;
+    pageViews: number;
+    averageSessionDurationSeconds: number;
+    bounceRate: number;
+}
+
+export interface AnalyticsTrendPoint {
+    date: string;
+    visitors: number;
+    pageViews: number;
+}
+
+export interface AnalyticsDistributionItem {
+    name: string;
+    visitors: number;
+    pageViews: number;
+    percentage: number;
+}
+
+export interface AnalyticsTrafficSource {
+    source: string;
+    sessions: number;
+    conversions: number;
+    conversionRate: number;
+}
+
+export interface AnalyticsAdvancedItem {
+    name: string;
+    sessions: number;
+    conversions: number;
+    conversionRate: number;
+}
+
+export interface AnalyticsAiReport {
+    summary: string;
+    keyInsights: string[];
+    anomalies: string[];
+    recommendations: string[];
+    actionPlan: string[];
+}
+
+export interface AnalyticsRetentionRow {
+    cohort: string;
+    users: number;
+    retention: number[];
+    churnRate: number;
+}
+
+export interface AnalyticsRetentionPeriod {
+    rows: AnalyticsRetentionRow[];
+    averageChurnRate: number;
+}
+
+export interface WebAnalyticsData {
+    dateRange: {
+        startDate: string;
+        endDate: string;
+    };
+    overview: AnalyticsOverview;
+    trends: AnalyticsTrendPoint[];
+    retention: {
+        daily: AnalyticsRetentionPeriod;
+        weekly: AnalyticsRetentionPeriod;
+        monthly: AnalyticsRetentionPeriod;
+        churn: {
+            daily: number;
+            weekly: number;
+            monthly: number;
+        };
+    };
+    browserDevice: {
+        browsers: AnalyticsDistributionItem[];
+        operatingSystems: AnalyticsDistributionItem[];
+        devices: AnalyticsDistributionItem[];
+        screenResolutions: AnalyticsDistributionItem[];
+    };
+    trafficSources: AnalyticsTrafficSource[];
+    realtime: {
+        activeUsers: number;
+        activePages: Array<{ path: string; users: number }>;
+    };
+    geography: {
+        countries: Array<{ country: string; users: number; percentage: number }>;
+        cities: Array<{ city: string; country: string; users: number }>;
+        heatMap: Array<{ country: string; city: string; intensity: number }>;
+    };
+    advanced: {
+        attribution: {
+            utmSources: AnalyticsAdvancedItem[];
+            utmCampaigns: AnalyticsAdvancedItem[];
+            referrerDomains: AnalyticsAdvancedItem[];
+        };
+        audience: {
+            languages: AnalyticsAdvancedItem[];
+            timezones: AnalyticsAdvancedItem[];
+        };
+        journeys: {
+            landingPages: AnalyticsAdvancedItem[];
+        };
+    };
+    dataQuality: {
+        totalEvents: number;
+        completenessScore: number;
+        fields: Array<{
+            field: string;
+            present: number;
+            missing: number;
+            completeness: number;
+        }>;
+    };
+    organicTraffic: Array<{
+        date: string;
+        sessions: number;
+        visitors: number;
+        conversions: number;
+    }>;
+    bounceRateTrend: Array<{
+        date: string;
+        bounceRate: number;
+        totalSessions: number;
+    }>;
+    sessionDurationTrend: Array<{
+        date: string;
+        avgDurationSeconds: number;
+        medianDurationSeconds: number;
+    }>;
+    geographicGrowth: Array<{
+        date: string;
+        countries: Array<{ country: string; visitors: number }>;
+    }>;
+}
+
+export interface Booking {
+    id: number;
+    booking_reference: string;
+    service_id: number;
+    service_name?: string;
+    staff_id?: number;
+    staff_name?: string;
+    customer_name: string;
+    customer_email: string;
+    customer_phone: string;
+    booking_date: string;
+    booking_time: string;
+    duration_minutes: number;
+    notes?: string;
+    status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no-show';
+    payment_status: 'unpaid' | 'paid' | 'refunded';
+    amount: number;
+    created_at: string;
+}
+
+export interface TimeSlot {
+    time: string;
+    end_time: string;
+    available: boolean;
+}
+
+export interface Testimonial {
+    id: number;
+    author: string;
+    content: string;
+    rating: number;
+    source: 'ZnanyLekarz' | 'Google' | 'manual' | 'staff';
+    external_id?: string;
+    procedure_name?: string;
+    is_visible: number;
+    order_index: number;
+    review_date?: string | null;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface TestimonialSyncResult {
+    inserted: number;
+    skipped: number;
+    errors: { external_id?: string; error: string }[];
+}
+
+export interface TestimonialTranslations {
+    en?: { content: string; author: string; procedure_name: string };
+    de?: { content: string; author: string; procedure_name: string };
+}
+
+export type PatientContentType = 'guide' | 'preparation' | 'faq' | 'resource';
+
+export interface PatientContent {
+    id: number;
+    content_type: PatientContentType;
+    title: string;
+    slug: string;
+    summary?: string;
+    content?: string;
+    icon_key?: string;
+    category?: string;
+    file_url?: string;
+    file_name?: string;
+    image_url?: string;
+    seo_metadata?: {
+        seoTitle?: string;
+        metaDescription?: string;
+        focusKeyword?: string;
+    };
+    order_index: number;
+    is_published: number;
+    published_at?: string;
+    created_at: string;
+    updated_at: string;
+}
+
+export type ClientMessageStatus = 'new' | 'read' | 'archived';
+
+export interface ClientMessage {
+    id: number;
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+    status: ClientMessageStatus;
+    createdAt: string;
+    updatedAt: string;
+    readAt: string | null;
+    archivedAt: string | null;
+}
+
+export interface ClientMessagesResponse {
+    items: ClientMessage[];
+    unreadCount: number;
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+}
+
+export interface ApiResponse<T> {
+    success: boolean;
+    data?: T;
+    error?: string;
+    message?: string;
+    pagination?: {
+        page: number;
+        limit: number;
+        total: number;
+        totalPages: number;
+    };
+}
+
+export type MedievalEntityType =
+    | 'merchant_caravans'
+    | 'pilgrimage_itineraries'
+    | 'feudal_waypoints'
+    | 'trade_routes'
+    | 'seasonal_hazards'
+    | 'currency_exchanges'
+    | 'supply_chains'
+    | 'permit_authorities'
+    | 'traveler_manifests';
+
+export type MedievalAuditOperation = 'create' | 'read' | 'update' | 'delete';
+
+export interface MedievalAuditDiffEntry {
+    path: string;
+    before: unknown;
+    after: unknown;
+}
+
+export interface MedievalAuditEvent {
+    id: number;
+    entityType: MedievalEntityType;
+    entityId: number;
+    operation: MedievalAuditOperation;
+    actorAdminUserId: number | null;
+    actorEmail: string | null;
+    actorRole: string | null;
+    ipAddress: string | null;
+    occurredAt: string;
+    beforeState: Record<string, unknown> | null;
+    afterState: Record<string, unknown> | null;
+    stateDiff: MedievalAuditDiffEntry[];
+    sessionMetadata: Record<string, unknown>;
+}
+
+export interface MedievalAuditFilters {
+    entityType?: MedievalEntityType;
+    operation?: MedievalAuditOperation;
+    userId?: number;
+    from?: string;
+    to?: string;
+    search?: string;
+    limit?: number;
+    offset?: number;
+}
+
+export interface MedievalAuditArchiveResult {
+    movedRows: number;
+    retentionDays: number;
+    archivedAt: string;
+}
+
+export interface SeoQaSsrCheck {
+    url: string;
+    statusCode: number | null;
+    hasMedicalClinicSchema: boolean;
+    hasOpenGraph: boolean;
+    hasHreflangSet: boolean;
+    hasCanonical: boolean;
+    errors: string[];
+}
+
+export interface SeoQaVariant {
+    entityType: string;
+    entityId: number;
+    locationId: number;
+    locationSlug: string;
+    locationName: string;
+    procedureSlug: string;
+    procedureName: string;
+    canonicalUrl: string;
+    aiContentStatus: string | null;
+    seoQuality: {
+        duplicateRisk: boolean;
+        contentVariantPresent: boolean;
+    };
+    metadataValidation: {
+        schemaMedicalClinic: boolean | null;
+        openGraph: boolean | null;
+        hreflang: boolean | null;
+        checks: SeoQaSsrCheck[];
+    };
+    indexation: {
+        isIndexed: number | null;
+        crawlStatus: string | null;
+        httpStatus: number | null;
+        hasIssues: boolean;
+        lastCheckedAt: string | null;
+        lastCrawledAt: string | null;
+    };
+    rankings: {
+        averagePosition: number;
+        impressions: number;
+        clicks: number;
+        ctr: number;
+    };
+    performance: {
+        sessions24h: number;
+        views24h: number;
+        conversions24h: number;
+        engagementRate: number;
+    };
+    issues: string[];
+}
+
+export interface SeoQaData {
+    generatedAt: string;
+    totals: {
+        trackedPages: number;
+        indexedPages: number;
+        pendingIndexation: number;
+        crawlErrors: number;
+        duplicateGroups: number;
+        averagePosition: number;
+        avgCtr: number;
+        schemaCoverage: number;
+        openGraphCoverage: number;
+        hreflangCoverage: number;
+        ssrPassRate: number;
+    };
+    monitors: {
+        crawlStatus: Record<string, number>;
+        topPagesByTraffic: Array<{
+            canonicalUrl: string;
+            procedureName: string;
+            locationName: string;
+            sessions24h: number;
+            conversions24h: number;
+        }>;
+        rankingWatchlist: Array<{
+            canonicalUrl: string;
+            keywordHint: string;
+            averagePosition: number;
+            impressions: number;
+            clicks: number;
+            ctr: number;
+        }>;
+    };
+    aiInsights: {
+        summary: string;
+        findings: string[];
+        recommendations: string[];
+        riskLevel: 'low' | 'medium' | 'high';
+    };
+    variants: SeoQaVariant[];
+}
+
+export interface ContentLocationItem {
+    id: number;
+    entityType: string;
+    entityId: number;
+    locationId: number;
+    location: { name: string; slug: string; country: string } | null;
+    entity: { name: string; slug: string } | null;
+    titleVariant: string | null;
+    descriptionVariant: string | null;
+    contentVariant: string | null;
+    aiGeneratedContent: string | null;
+    aiContentStatus: string;
+    canonicalUrl: string | null;
+    isCanonical: boolean;
+    hreflangOverrides: unknown;
+    schemaMarkup: unknown;
+    isPublished: boolean;
+    isDeleted: boolean;
+    pageViews: number;
+    lastViewedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export type LocationEntityType = 'city' | 'region' | 'country' | 'metro_area' | 'district';
+
+export interface LocationAdminItem {
+    id: number;
+    name: string;
+    slug: string;
+    type: LocationEntityType;
+    country: string;
+    countryCode: string;
+    region?: string | null;
+    regionCode?: string | null;
+    postalCode?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    population?: number | null;
+    distanceFromClinicKm?: number | null;
+    isActive: boolean;
+    isPrimary: boolean;
+    orderIndex: number;
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    seoKeywords?: string | null;
+    parkingInfo?: string | null;
+    publicTransportInfo?: string | null;
+    accommodationInfo?: string | null;
+    localInsurancePartners?: Array<{ name: string; url?: string; description?: string }> | null;
+    nearbyLandmarks?: string[] | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface LocationAdminPayload {
+    name: string;
+    slug?: string;
+    type: LocationEntityType;
+    country: string;
+    countryCode: string;
+    region?: string;
+    regionCode?: string;
+    postalCode?: string;
+    latitude?: number;
+    longitude?: number;
+    population?: number;
+    distanceFromClinicKm?: number;
+    isActive?: boolean;
+    isPrimary?: boolean;
+    orderIndex?: number;
+    metaTitle?: string;
+    metaDescription?: string;
+    seoKeywords?: string;
+    parkingInfo?: string;
+    publicTransportInfo?: string;
+    accommodationInfo?: string;
+    localInsurancePartners?: Array<{ name: string; url?: string; description?: string }>;
+    nearbyLandmarks?: string[];
+}
+
+export interface ContentLocationUpdatePayload {
+    titleVariant?: string;
+    descriptionVariant?: string;
+    contentVariant?: string;
+    aiGeneratedContent?: string;
+    canonicalUrl?: string;
+    isCanonical?: boolean;
+    isPublished?: boolean;
+    schemaMarkup?: unknown;
+    hreflangOverrides?: unknown;
+    changeSummary?: string;
+}
+
+export interface LocalSeoAiAssistPayload {
+    context?: {
+        entityType?: string;
+        entityName?: string;
+        entitySlug?: string;
+        locationName?: string;
+        locationSlug?: string;
+        country?: string;
+    };
+    data: {
+        titleVariant?: string;
+        descriptionVariant?: string;
+        contentVariant?: string;
+        canonicalUrl?: string;
+        isCanonical?: boolean;
+        isPublished?: boolean;
+        schemaMarkup?: unknown;
+        hreflangOverrides?: unknown;
+    };
+    lang?: 'pl' | 'en' | 'de';
+}
+
+export interface LocalSeoAiGeneratedFields {
+    titleVariant: string;
+    descriptionVariant: string;
+    contentVariant: string;
+    schemaMarkup?: unknown;
+    hreflangOverrides?: unknown;
+}
+
+export interface LocalSeoAiInsights {
+    summary: string;
+    highlights: string[];
+}
+
+export interface ContentLocationRevision {
+    id: number;
+    contentLocationId: number;
+    revisionNumber: number;
+    titleVariant: string | null;
+    descriptionVariant: string | null;
+    contentVariant: string | null;
+    aiGeneratedContent: string | null;
+    canonicalUrl: string | null;
+    schemaMarkup: unknown;
+    hreflangOverrides: unknown;
+    isCanonical: boolean;
+    isPublished: boolean;
+    changedBy: number | null;
+    changedByEmail: string | null;
+    changeSummary: string | null;
+    createdAt: string;
+}
+
+export interface LocalSeoGenerationReport {
+    generatedAt: string;
+    targetCities: {
+        total: number;
+        countries: Record<string, number>;
+    };
+    byEntityType: Record<
+        'procedure' | 'staff' | 'news' | 'patient_content',
+        {
+            approvedCount: number;
+            eligibleCount: number;
+            skippedCount: number;
+            combinationsPlanned: number;
+            created: number;
+            existing: number;
+            skippedExamples: Array<{
+                id: number;
+                title: string;
+                missingFields: string[];
+            }>;
+        }
+    >;
+    totals: {
+        approved: number;
+        eligible: number;
+        skipped: number;
+        plannedCombinations: number;
+        created: number;
+        existing: number;
+    };
+}
+
+export interface LocalSeoDeleteAllReport {
+    deleted: number;
+    mode: 'soft' | 'permanent';
+}
