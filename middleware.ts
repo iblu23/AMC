@@ -439,6 +439,9 @@ export default async function middleware(request: NextRequest): Promise<NextResp
     requestHeaders.set('x-waf-mode', wafDecision.mode);
     requestHeaders.set('x-waf-action', wafDecision.action);
     requestHeaders.set('x-waf-score', String(wafDecision.anomalyScore));
+    if (wafDecision.rateLimitSource) {
+        requestHeaders.set('x-waf-rate-limit-source', wafDecision.rateLimitSource);
+    }
 
     if (wafDecision.matches.length > 0) {
         log.warn('WAF evaluation result', {
@@ -450,6 +453,7 @@ export default async function middleware(request: NextRequest): Promise<NextResp
             wafScore: wafDecision.anomalyScore,
             wafWouldBlock: wafDecision.wouldBlock,
             wafReason: wafDecision.reason,
+            wafRateLimitSource: wafDecision.rateLimitSource,
             wafMatches: wafDecision.matches,
             geoCountry,
         });
@@ -461,6 +465,10 @@ export default async function middleware(request: NextRequest): Promise<NextResp
             'x-waf-action': wafDecision.action,
             'x-waf-score': String(wafDecision.anomalyScore),
         });
+
+        if (wafDecision.rateLimitSource) {
+            headers.set('x-waf-rate-limit-source', wafDecision.rateLimitSource);
+        }
 
         if (wafDecision.retryAfterSeconds) {
             headers.set('Retry-After', String(wafDecision.retryAfterSeconds));

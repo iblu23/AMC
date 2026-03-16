@@ -2,6 +2,7 @@ import type { NextRequest } from 'next/server';
 import { getClientIp } from '@/server/utils/rateLimit';
 
 export type WafMode = 'off' | 'monitor' | 'enforce';
+export type WafRateLimitSource = 'endpoint' | 'cf' | 'http-flood';
 
 type WafAction = 'allow' | 'monitor' | 'challenge' | 'block' | 'rate_limited';
 
@@ -34,6 +35,7 @@ export interface WafDecision {
     reason: string;
     matches: WafRuleMatch[];
     retryAfterSeconds?: number;
+    rateLimitSource?: WafRateLimitSource;
 }
 
 type WafRule = {
@@ -247,7 +249,12 @@ const SESSION_TTL_MS = 30 * 60_000;
 // Cloudflare WAF: API rate limiting configuration
 const CF_API_RATE_LIMIT = 100;
 const CF_API_RATE_WINDOW_MS = 60_000;
-const CF_API_RATE_LIMIT_EXEMPT_PREFIXES = ['/api/auth/login'];
+const CF_API_RATE_LIMIT_EXEMPT_PREFIXES = [
+    '/api/auth/login',
+    '/api/dashboard',
+    '/api/images/upload',
+    '/api/procedures',
+];
 
 function parseBlockedIps(): Set<string> {
     const configured = process.env.WAF_BLOCKED_IPS?.trim();
@@ -831,6 +838,14 @@ export function evaluateWafRequest(
     const rateLimitResult = evaluateEndpointRateLimit(pathname, clientIp);
     const rateLimited = Boolean(rateLimitResult && !rateLimitResult.allowed);
 
+    const rateLimitSource: WafRateLimitSource | undefined = httpFloodRateLimited
+        ? 'http-flood'
+        : cfRateLimited
+          ? 'cf'
+          : rateLimited
+            ? 'endpoint'
+            : undefined;
+
     // Cloudflare WAF: Include endpoint, provider, and flood windows
     const effectiveRateLimited = rateLimited || cfRateLimited || httpFloodRateLimited;
     const retryAfterSeconds = Math.max(
@@ -863,6 +878,7 @@ export function evaluateWafRequest(
                   : 'monitor-block',
             matches,
             retryAfterSeconds: retryAfterSeconds > 0 ? retryAfterSeconds : undefined,
+            rateLimitSource,
         };
     }
 
@@ -880,6 +896,7 @@ export function evaluateWafRequest(
                   : 'rate-limit',
             matches,
             retryAfterSeconds: retryAfterSeconds > 0 ? retryAfterSeconds : undefined,
+            rateLimitSource,
         };
     }
 
