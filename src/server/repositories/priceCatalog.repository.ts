@@ -10,14 +10,20 @@ export async function ensurePriceCatalogStorage() {
                 CREATE TABLE IF NOT EXISTS price_catalog_entries (
                     id SERIAL PRIMARY KEY,
                     procedure_id INTEGER REFERENCES procedures(id) ON DELETE SET NULL,
+                    procedure_name TEXT,
                     name TEXT NOT NULL,
                     slug TEXT,
                     category TEXT,
                     subcategory TEXT,
+                    short_description TEXT,
                     description TEXT,
+                    additional_fields JSONB,
                     duration TEXT,
                     duration_minutes INTEGER,
                     image_url TEXT,
+                    exact_price DECIMAL(10, 2),
+                    price_range_min DECIMAL(10, 2),
+                    price_range_max DECIMAL(10, 2),
                     price DECIMAL(10, 2),
                     price_text TEXT,
                     pricing_config JSONB,
@@ -34,13 +40,19 @@ export async function ensurePriceCatalogStorage() {
             await query(`
                 ALTER TABLE price_catalog_entries
                 ADD COLUMN IF NOT EXISTS name TEXT,
+                ADD COLUMN IF NOT EXISTS procedure_name TEXT,
                 ADD COLUMN IF NOT EXISTS slug TEXT,
                 ADD COLUMN IF NOT EXISTS category TEXT,
                 ADD COLUMN IF NOT EXISTS subcategory TEXT,
+                ADD COLUMN IF NOT EXISTS short_description TEXT,
                 ADD COLUMN IF NOT EXISTS description TEXT,
+                ADD COLUMN IF NOT EXISTS additional_fields JSONB,
                 ADD COLUMN IF NOT EXISTS duration TEXT,
                 ADD COLUMN IF NOT EXISTS duration_minutes INTEGER,
                 ADD COLUMN IF NOT EXISTS image_url TEXT,
+                ADD COLUMN IF NOT EXISTS exact_price DECIMAL(10, 2),
+                ADD COLUMN IF NOT EXISTS price_range_min DECIMAL(10, 2),
+                ADD COLUMN IF NOT EXISTS price_range_max DECIMAL(10, 2),
                 ADD COLUMN IF NOT EXISTS is_price_list_only INTEGER NOT NULL DEFAULT 0
             `);
 
@@ -58,6 +70,7 @@ export async function ensurePriceCatalogStorage() {
                     ) THEN
                         UPDATE price_catalog_entries AS pce
                         SET name = p.name,
+                            procedure_name = COALESCE(pce.procedure_name, p.name),
                             slug = COALESCE(pce.slug, p.slug),
                             category = COALESCE(pce.category, p.category),
                             subcategory = COALESCE(pce.subcategory, p.subcategory),
@@ -71,6 +84,7 @@ export async function ensurePriceCatalogStorage() {
                     ELSE
                         UPDATE price_catalog_entries AS pce
                         SET name = p.name,
+                            procedure_name = COALESCE(pce.procedure_name, p.name),
                             slug = COALESCE(pce.slug, p.slug),
                             category = COALESCE(pce.category, p.category),
                             subcategory = COALESCE(pce.subcategory, p.subcategory),
@@ -89,6 +103,13 @@ export async function ensurePriceCatalogStorage() {
                 UPDATE price_catalog_entries
                 SET name = 'Unnamed entry #' || id
                 WHERE name IS NULL
+            `);
+
+            await query(`
+                UPDATE price_catalog_entries
+                SET procedure_name = name
+                WHERE procedure_name IS NULL
+                  AND name IS NOT NULL
             `);
 
             // Make name NOT NULL (idempotent)

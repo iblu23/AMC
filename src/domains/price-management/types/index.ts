@@ -56,11 +56,17 @@ export interface PriceAuditMetadata {
 export interface PriceEntry {
     id: number;
     procedure_id: number | null;
+    procedure_name: string | null;
     name: string;
     slug: string;
     category: string | null;
     subcategory: string | null;
+    short_description: string | null;
     description: string | null;
+    additional_fields: Record<string, string> | null;
+    exact_price: number | null;
+    price_range_min: number | null;
+    price_range_max: number | null;
     price: number;
     price_text: string | null;
     pricing_config: ProcedurePricingConfig | null;
@@ -170,7 +176,12 @@ export interface PriceCreateRequest {
     slug?: string;
     category?: string | null;
     subcategory?: string | null;
+    short_description?: string | null;
     description?: string | null;
+    additional_fields?: Record<string, string> | null;
+    exact_price?: number | null;
+    price_range_min?: number | null;
+    price_range_max?: number | null;
     price: number;
     price_text?: string | null;
     pricing_config?: ProcedurePricingConfig | null;

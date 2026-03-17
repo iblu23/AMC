@@ -194,10 +194,16 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
 
     createPriceEntry(data: {
         name: string;
+        procedure_name?: string | null;
         slug?: string;
         category?: string | null;
         subcategory?: string | null;
+        short_description?: string | null;
         description?: string | null;
+        additional_fields?: Record<string, string> | null;
+        exact_price?: number | null;
+        price_range_min?: number | null;
+        price_range_max?: number | null;
         price: number;
         price_text?: string | null;
         pricing_config?: unknown;
@@ -213,12 +219,20 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
     updatePriceEntry(
         id: number,
         data: {
+            procedure_name?: string | null;
             name?: string;
             price?: number;
             price_text?: string | null;
             pricing_config?: unknown;
             is_active?: boolean;
             category?: string | null;
+            subcategory?: string | null;
+            short_description?: string | null;
+            description?: string | null;
+            additional_fields?: Record<string, string> | null;
+            exact_price?: number | null;
+            price_range_min?: number | null;
+            price_range_max?: number | null;
             reason?: string;
         }
     ) {

@@ -10,10 +10,22 @@ const normalizedProcedurePricingConfigSchema = z.preprocess((value) => {
     return parsed.success ? parsed.data : null;
 }, procedurePricingConfigSchema.nullable());
 
+const additionalFieldsSchema = z
+    .record(z.string().trim().max(200), z.string().trim().max(1000))
+    .nullable();
+
 /** Validate a single price update */
 export const priceUpdateSchema = z
     .object({
+        procedure_name: z.string().trim().max(500).nullish(),
         name: z.string().trim().min(1).max(500).optional(),
+        subcategory: z.string().trim().max(200).nullish(),
+        short_description: z.string().trim().max(1000).nullish(),
+        description: z.string().trim().max(5000).nullish(),
+        additional_fields: additionalFieldsSchema.optional(),
+        exact_price: z.coerce.number().finite().min(0).nullish(),
+        price_range_min: z.coerce.number().finite().min(0).nullish(),
+        price_range_max: z.coerce.number().finite().min(0).nullish(),
         price: z.coerce.number().finite().min(0, 'Price must be non-negative').optional(),
         price_text: z.string().trim().max(500).nullish(),
         pricing_config: normalizedProcedurePricingConfigSchema.optional(),
@@ -24,13 +36,33 @@ export const priceUpdateSchema = z
     .refine(
         (value) =>
             value.name !== undefined ||
+            value.procedure_name !== undefined ||
             value.price !== undefined ||
             value.price_text !== undefined ||
             value.pricing_config !== undefined ||
             value.is_active !== undefined ||
-            value.category !== undefined,
+            value.category !== undefined ||
+            value.subcategory !== undefined ||
+            value.short_description !== undefined ||
+            value.description !== undefined ||
+            value.additional_fields !== undefined ||
+            value.exact_price !== undefined ||
+            value.price_range_min !== undefined ||
+            value.price_range_max !== undefined,
         {
             message: 'At least one update field is required',
+        }
+    )
+    .refine(
+        (value) => {
+            if (value.price_range_min == null || value.price_range_max == null) {
+                return true;
+            }
+            return value.price_range_min <= value.price_range_max;
+        },
+        {
+            message: 'price_range_min must be less than or equal to price_range_max',
+            path: ['price_range_min'],
         }
     );
 
@@ -93,18 +125,37 @@ export const priceDuplicateRequestSchema = z.object({
 });
 
 /** Validate standalone price entry creation */
-export const priceCreateRequestSchema = z.object({
-    name: z.string().trim().min(1, 'Name is required').max(500),
-    slug: z.string().trim().max(200).optional(),
-    category: z.string().trim().max(200).optional().nullable(),
-    subcategory: z.string().trim().max(200).optional().nullable(),
-    description: z.string().trim().max(5000).optional().nullable(),
-    price: z.coerce.number().finite().min(0, 'Price must be non-negative'),
-    price_text: z.string().trim().max(500).nullish(),
-    pricing_config: normalizedProcedurePricingConfigSchema.optional(),
-    duration_minutes: z.coerce.number().int().positive().default(60),
-    is_active: z.boolean().optional().default(true),
-});
+export const priceCreateRequestSchema = z
+    .object({
+        name: z.string().trim().min(1, 'Name is required').max(500),
+        procedure_name: z.string().trim().max(500).optional().nullable(),
+        slug: z.string().trim().max(200).optional(),
+        category: z.string().trim().max(200).optional().nullable(),
+        subcategory: z.string().trim().max(200).optional().nullable(),
+        short_description: z.string().trim().max(1000).optional().nullable(),
+        description: z.string().trim().max(5000).optional().nullable(),
+        additional_fields: additionalFieldsSchema.optional(),
+        exact_price: z.coerce.number().finite().min(0).optional().nullable(),
+        price_range_min: z.coerce.number().finite().min(0).optional().nullable(),
+        price_range_max: z.coerce.number().finite().min(0).optional().nullable(),
+        price: z.coerce.number().finite().min(0, 'Price must be non-negative'),
+        price_text: z.string().trim().max(500).nullish(),
+        pricing_config: normalizedProcedurePricingConfigSchema.optional(),
+        duration_minutes: z.coerce.number().int().positive().default(60),
+        is_active: z.boolean().optional().default(true),
+    })
+    .refine(
+        (value) => {
+            if (value.price_range_min == null || value.price_range_max == null) {
+                return true;
+            }
+            return value.price_range_min <= value.price_range_max;
+        },
+        {
+            message: 'price_range_min must be less than or equal to price_range_max',
+            path: ['price_range_min'],
+        }
+    );
 
 /** Validate archive/restore request */
 export const priceArchiveRequestSchema = z.object({

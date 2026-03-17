@@ -48,16 +48,44 @@ function createPricingComponent(
     };
 }
 
-function createPricingGroup(labelPl = 'Nowa grupa cenowa'): ProcedurePriceGroup {
-    const id = buildEditorId('group');
-    return {
-        id,
-        key: id,
-        label: createLocalizedText(labelPl, '', ''),
+function normalizeSimplifiedPricingConfig(config: ProcedurePricingConfig): ProcedurePricingConfig {
+    const existingGroup = config.groups[0];
+    const fallbackGroup: ProcedurePriceGroup = {
+        id: 'base-group',
+        key: 'base-group',
+        label: createLocalizedText('Cena podstawowa', 'Base price', 'Grundpreis'),
         selectionMode: 'multiple',
-        isCollapsible: true,
+        isCollapsible: false,
         sortOrder: 0,
-        components: [createPricingComponent()],
+        components: [createBasePricingComponent(0)],
+    };
+
+    const group = existingGroup
+        ? {
+              ...existingGroup,
+              id: 'base-group',
+              key: 'base-group',
+              label: existingGroup.label || fallbackGroup.label,
+              selectionMode: 'multiple' as const,
+              isCollapsible: false,
+              sortOrder: 0,
+              components:
+                  Array.isArray(existingGroup.components) && existingGroup.components.length > 0
+                      ? existingGroup.components
+                      : fallbackGroup.components,
+          }
+        : fallbackGroup;
+
+    return {
+        ...config,
+        advanced: config.advanced
+            ? {
+                  ...config.advanced,
+                  promotions: [],
+                  dynamicRules: [],
+              }
+            : config.advanced,
+        groups: [group],
     };
 }
 
@@ -93,26 +121,11 @@ export function createDefaultPricingConfig(
     price: number,
     priceText: string
 ): ProcedurePricingConfig {
-    return {
+    return normalizeSimplifiedPricingConfig({
         version: 1,
         baseCurrency: 'PLN',
         displayMode: 'from',
         notes: priceText ? createLocalizedText(priceText, '', '') : undefined,
-        advanced: {
-            promotions: [],
-            dynamicRules: [],
-            tax: {
-                enabled: false,
-                rate: 23,
-                mode: 'exclusive',
-                label: 'VAT',
-            },
-            cost: {
-                baseCostPln: 0,
-                overheadCostPln: 0,
-                targetMarginPercent: 0,
-            },
-        },
         groups: [
             {
                 id: 'base-group',
@@ -123,190 +136,8 @@ export function createDefaultPricingConfig(
                 sortOrder: 0,
                 components: [createBasePricingComponent(price)],
             },
-            {
-                id: 'optional-group',
-                key: 'optional-group',
-                label: createLocalizedText(
-                    'Opcje dodatkowe',
-                    'Optional add-ons',
-                    'Optionale Zusatzleistungen'
-                ),
-                selectionMode: 'multiple',
-                isCollapsible: true,
-                sortOrder: 1,
-                components: [
-                    {
-                        id: 'tissue-glue',
-                        key: 'tissue-glue',
-                        type: 'addon',
-                        label: createLocalizedText('Klej tkankowy', 'Tissue glue', 'Gewebekleber'),
-                        amountPln: 0,
-                        chargeType: 'additional',
-                        recurrence: 'one_time',
-                        defaultSelected: false,
-                        required: false,
-                        sortOrder: 0,
-                    },
-                ],
-            },
-            {
-                id: 'anesthesia-group',
-                key: 'anesthesia-group',
-                label: createLocalizedText('Znieczulenie', 'Anesthesia', 'Anästhesie'),
-                selectionMode: 'single',
-                isCollapsible: true,
-                sortOrder: 2,
-                components: [
-                    {
-                        id: 'anesthesia-general',
-                        key: 'anesthesia-general',
-                        type: 'anesthesia',
-                        label: createLocalizedText(
-                            'Znieczulenie ogólne',
-                            'General anesthesia',
-                            'Vollnarkose'
-                        ),
-                        amountPln: 0,
-                        chargeType: 'additional',
-                        recurrence: 'one_time',
-                        defaultSelected: false,
-                        required: false,
-                        sortOrder: 0,
-                    },
-                    {
-                        id: 'anesthesia-regional',
-                        key: 'anesthesia-regional',
-                        type: 'anesthesia',
-                        label: createLocalizedText(
-                            'Znieczulenie przewodowe',
-                            'Regional anesthesia',
-                            'Regionalanästhesie'
-                        ),
-                        amountPln: 0,
-                        chargeType: 'additional',
-                        recurrence: 'one_time',
-                        defaultSelected: false,
-                        required: false,
-                        sortOrder: 1,
-                    },
-                    {
-                        id: 'anesthesia-iv-short',
-                        key: 'anesthesia-iv-short',
-                        type: 'anesthesia',
-                        label: createLocalizedText(
-                            'Znieczulenie krótkie dożylne',
-                            'Short IV anesthesia',
-                            'Kurze intravenöse Anästhesie'
-                        ),
-                        amountPln: 0,
-                        chargeType: 'additional',
-                        recurrence: 'one_time',
-                        defaultSelected: false,
-                        required: false,
-                        sortOrder: 2,
-                    },
-                ],
-            },
-            {
-                id: 'accommodation-group',
-                key: 'accommodation-group',
-                label: createLocalizedText(
-                    'Pobyt i zakwaterowanie',
-                    'Stay and accommodation',
-                    'Aufenthalt und Unterkunft'
-                ),
-                selectionMode: 'multiple',
-                isCollapsible: true,
-                sortOrder: 3,
-                components: [
-                    {
-                        id: 'stay-base',
-                        key: 'stay-base',
-                        type: 'accommodation',
-                        label: createLocalizedText(
-                            'Pobyt podstawowy',
-                            'Base stay',
-                            'Basisaufenthalt'
-                        ),
-                        amountPln: 0,
-                        chargeType: 'included',
-                        recurrence: 'one_time',
-                        defaultSelected: false,
-                        required: false,
-                        sortOrder: 0,
-                    },
-                    {
-                        id: 'stay-extra-night',
-                        key: 'stay-extra-night',
-                        type: 'accommodation',
-                        label: createLocalizedText(
-                            'Dodatkowa doba',
-                            'Extra night',
-                            'Zusätzliche Nacht'
-                        ),
-                        amountPln: 0,
-                        chargeType: 'additional',
-                        recurrence: 'per_day',
-                        billingUnitLabel: createLocalizedText(
-                            'Liczba dób',
-                            'Number of nights',
-                            'Anzahl der Nächte'
-                        ),
-                        defaultSelected: false,
-                        required: false,
-                        quantity: { default: 1, min: 0, max: 30, step: 1 },
-                        sortOrder: 1,
-                    },
-                ],
-            },
-            {
-                id: 'supplementary-group',
-                key: 'supplementary-group',
-                label: createLocalizedText(
-                    'Procedury uzupełniające',
-                    'Supplementary procedures',
-                    'Ergänzende Verfahren'
-                ),
-                selectionMode: 'multiple',
-                isCollapsible: true,
-                sortOrder: 4,
-                components: [
-                    {
-                        id: 'chin-liposuction',
-                        key: 'chin-liposuction',
-                        type: 'supplementary',
-                        label: createLocalizedText(
-                            'Liposukcja podbródka',
-                            'Chin liposuction',
-                            'Kinn-Liposuktion'
-                        ),
-                        amountPln: 0,
-                        chargeType: 'additional',
-                        recurrence: 'one_time',
-                        defaultSelected: false,
-                        required: false,
-                        sortOrder: 0,
-                    },
-                    {
-                        id: 'bichat-fat-pad-removal',
-                        key: 'bichat-fat-pad-removal',
-                        type: 'supplementary',
-                        label: createLocalizedText(
-                            'Poduszki Bichata',
-                            'Bichat fat pad removal',
-                            'Bichat-Fettkörper-Entfernung'
-                        ),
-                        amountPln: 0,
-                        chargeType: 'additional',
-                        recurrence: 'one_time',
-                        defaultSelected: false,
-                        required: false,
-                        sortOrder: 1,
-                    },
-                ],
-            },
         ],
-    };
+    });
 }
 
 export function syncBasePricingConfig(
@@ -314,20 +145,21 @@ export function syncBasePricingConfig(
     price: number,
     priceText: string
 ): ProcedurePricingConfig {
+    const normalized = normalizeSimplifiedPricingConfig(config);
+
     return {
-        ...config,
-        notes: priceText ? { ...(config.notes || {}), pl: priceText } : config.notes,
-        groups: config.groups.map((group, groupIndex) => ({
+        ...normalized,
+        notes: priceText ? { ...(normalized.notes || {}), pl: priceText } : normalized.notes,
+        groups: normalized.groups.map((group) => ({
             ...group,
-            components: group.components.map((component, componentIndex) => {
-                if (groupIndex === 0 && componentIndex === 0 && component.type === 'base') {
-                    return {
-                        ...component,
-                        amountPln: price,
-                    };
-                }
-                return component;
-            }),
+            components: group.components.map((component) =>
+                component.type === 'base'
+                    ? {
+                          ...component,
+                          amountPln: price,
+                      }
+                    : component
+            ),
         })),
     };
 }
@@ -341,24 +173,13 @@ export default function ProcedurePricingConfigEditor({
     value,
     onChange,
 }: ProcedurePricingConfigEditorProps) {
+    const normalizedValue = normalizeSimplifiedPricingConfig(value);
+
     const updatePricingConfig = (
         updater: (config: ProcedurePricingConfig) => ProcedurePricingConfig
     ) => {
-        onChange(updater(value));
-    };
-
-    const addPricingGroup = () => {
-        updatePricingConfig((config) => ({
-            ...config,
-            groups: [...config.groups, createPricingGroup()],
-        }));
-    };
-
-    const removePricingGroup = (groupId: string) => {
-        updatePricingConfig((config) => ({
-            ...config,
-            groups: config.groups.filter((group) => group.id !== groupId),
-        }));
+        const nextValue = updater(normalizedValue);
+        onChange(normalizeSimplifiedPricingConfig(nextValue));
     };
 
     const updatePricingGroup = (
@@ -403,23 +224,15 @@ export default function ProcedurePricingConfigEditor({
 
     return (
         <div className="rounded-2xl border border-[#E8ECF0] bg-[#F9FBFD] p-5 space-y-4">
-            <div className="flex items-center justify-between gap-4">
+            <div>
                 <div>
                     <h4 className="text-lg font-semibold text-[#1A2332]">
                         Konfigurator składników ceny
                     </h4>
                     <p className="text-sm text-[#5A6A7E]">
-                        Zarządzaj bazową ceną zabiegu, dodatkami, rodzajami znieczulenia, pobytem
-                        oraz przyszłymi komponentami.
+                        Zarządzaj bazową ceną zabiegu i prostą listą składników.
                     </p>
                 </div>
-                <button
-                    type="button"
-                    onClick={addPricingGroup}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#1D5394] px-3 py-2 text-sm font-medium text-white hover:bg-[#174680]"
-                >
-                    <Plus size={16} /> Dodaj grupę
-                </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -428,7 +241,7 @@ export default function ProcedurePricingConfigEditor({
                         Tryb prezentacji ceny
                     </label>
                     <select
-                        value={value.displayMode || 'from'}
+                        value={normalizedValue.displayMode || 'from'}
                         onChange={(e) =>
                             updatePricingConfig((config) => ({
                                 ...config,
@@ -447,7 +260,7 @@ export default function ProcedurePricingConfigEditor({
                     </label>
                     <input
                         type="text"
-                        value={value.notes?.pl || ''}
+                        value={normalizedValue.notes?.pl || ''}
                         onChange={(e) =>
                             updatePricingConfig((config) => ({
                                 ...config,
@@ -463,325 +276,225 @@ export default function ProcedurePricingConfigEditor({
                 </div>
             </div>
 
-            <div className="rounded-2xl border border-[#D8E2EE] bg-white p-4 space-y-4">
-                <h5 className="text-sm font-semibold text-[#1A2332]">Zaawansowane opcje cenowe</h5>
+            {Boolean(normalizedValue.advanced?.tax?.enabled) && (
+                <div className="rounded-2xl border border-[#D8E2EE] bg-white p-4 space-y-4">
+                    <h5 className="text-sm font-semibold text-[#1A2332]">
+                        Zaawansowane opcje cenowe
+                    </h5>
 
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                    <label className="flex items-center gap-2 text-sm text-[#5A6A7E] pt-7">
-                        <input
-                            type="checkbox"
-                            checked={value.advanced?.tax?.enabled ?? false}
-                            onChange={(e) =>
-                                updatePricingConfig((config) => ({
-                                    ...config,
-                                    advanced: {
-                                        ...(config.advanced || {}),
-                                        tax: {
-                                            enabled: e.target.checked,
-                                            rate: config.advanced?.tax?.rate ?? 23,
-                                            mode: config.advanced?.tax?.mode ?? 'exclusive',
-                                            label: config.advanced?.tax?.label || 'VAT',
-                                        },
-                                    },
-                                }))
-                            }
-                        />
-                        Włącz podatek
-                    </label>
-
-                    <div>
-                        <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
-                            Stawka podatku (%)
-                        </label>
-                        <input
-                            type="number"
-                            min="0"
-                            max="100"
-                            step="0.01"
-                            value={value.advanced?.tax?.rate ?? 23}
-                            onChange={(e) =>
-                                updatePricingConfig((config) => ({
-                                    ...config,
-                                    advanced: {
-                                        ...(config.advanced || {}),
-                                        tax: {
-                                            enabled: config.advanced?.tax?.enabled ?? false,
-                                            rate: Number(e.target.value) || 0,
-                                            mode: config.advanced?.tax?.mode ?? 'exclusive',
-                                            label: config.advanced?.tax?.label || 'VAT',
-                                        },
-                                    },
-                                }))
-                            }
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                        />
-                    </div>
-
-                    <div>
-                        <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
-                            Tryb podatku
-                        </label>
-                        <select
-                            value={value.advanced?.tax?.mode ?? 'exclusive'}
-                            onChange={(e) =>
-                                updatePricingConfig((config) => ({
-                                    ...config,
-                                    advanced: {
-                                        ...(config.advanced || {}),
-                                        tax: {
-                                            enabled: config.advanced?.tax?.enabled ?? false,
-                                            rate: config.advanced?.tax?.rate ?? 23,
-                                            mode: e.target.value as 'exclusive' | 'inclusive',
-                                            label: config.advanced?.tax?.label || 'VAT',
-                                        },
-                                    },
-                                }))
-                            }
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                        >
-                            <option value="exclusive">Doliczany</option>
-                            <option value="inclusive">Wliczony</option>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
-                            Etykieta podatku
-                        </label>
-                        <input
-                            type="text"
-                            value={value.advanced?.tax?.label ?? 'VAT'}
-                            onChange={(e) =>
-                                updatePricingConfig((config) => ({
-                                    ...config,
-                                    advanced: {
-                                        ...(config.advanced || {}),
-                                        tax: {
-                                            enabled: config.advanced?.tax?.enabled ?? false,
-                                            rate: config.advanced?.tax?.rate ?? 23,
-                                            mode: config.advanced?.tax?.mode ?? 'exclusive',
-                                            label: e.target.value,
-                                        },
-                                    },
-                                }))
-                            }
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                        />
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div>
-                        <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
-                            Koszt bazowy (PLN)
-                        </label>
-                        <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={value.advanced?.cost?.baseCostPln ?? 0}
-                            onChange={(e) =>
-                                updatePricingConfig((config) => ({
-                                    ...config,
-                                    advanced: {
-                                        ...(config.advanced || {}),
-                                        cost: {
-                                            ...(config.advanced?.cost || {}),
-                                            baseCostPln: Number(e.target.value) || 0,
-                                        },
-                                    },
-                                }))
-                            }
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
-                            Koszt narzutu (PLN)
-                        </label>
-                        <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={value.advanced?.cost?.overheadCostPln ?? 0}
-                            onChange={(e) =>
-                                updatePricingConfig((config) => ({
-                                    ...config,
-                                    advanced: {
-                                        ...(config.advanced || {}),
-                                        cost: {
-                                            ...(config.advanced?.cost || {}),
-                                            overheadCostPln: Number(e.target.value) || 0,
-                                        },
-                                    },
-                                }))
-                            }
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
-                            Cel marży (%)
-                        </label>
-                        <input
-                            type="number"
-                            min="0"
-                            max="100"
-                            step="0.01"
-                            value={value.advanced?.cost?.targetMarginPercent ?? 0}
-                            onChange={(e) =>
-                                updatePricingConfig((config) => ({
-                                    ...config,
-                                    advanced: {
-                                        ...(config.advanced || {}),
-                                        cost: {
-                                            ...(config.advanced?.cost || {}),
-                                            targetMarginPercent: Number(e.target.value) || 0,
-                                        },
-                                    },
-                                }))
-                            }
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                        />
-                    </div>
-                </div>
-
-                <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                        <h6 className="text-xs font-semibold uppercase tracking-wide text-[#5A6A7E]">
-                            Promocje
-                        </h6>
-                        <button
-                            type="button"
-                            onClick={() =>
-                                updatePricingConfig((config) => ({
-                                    ...config,
-                                    advanced: {
-                                        ...(config.advanced || {}),
-                                        promotions: [
-                                            ...(config.advanced?.promotions || []),
-                                            createDefaultPromotion(),
-                                        ],
-                                    },
-                                }))
-                            }
-                            className="inline-flex items-center gap-2 rounded-lg border border-[#1D5394] px-3 py-2 text-sm font-medium text-[#1D5394] hover:bg-[#EAF1FB]"
-                        >
-                            <Plus size={14} /> Dodaj promocję
-                        </button>
-                    </div>
-
-                    {(value.advanced?.promotions || []).map((promotion) => (
-                        <div
-                            key={promotion.id}
-                            className="grid grid-cols-1 md:grid-cols-6 gap-2 rounded-xl border border-[#E8ECF0] p-3"
-                        >
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                        <label className="flex items-center gap-2 text-sm text-[#5A6A7E] pt-7">
                             <input
-                                type="text"
-                                value={promotion.label?.pl || ''}
+                                type="checkbox"
+                                checked={value.advanced?.tax?.enabled ?? false}
                                 onChange={(e) =>
                                     updatePricingConfig((config) => ({
                                         ...config,
                                         advanced: {
                                             ...(config.advanced || {}),
-                                            promotions: (config.advanced?.promotions || []).map(
-                                                (current) =>
-                                                    current.id === promotion.id
-                                                        ? {
-                                                              ...current,
-                                                              label: {
-                                                                  ...(current.label || {}),
-                                                                  pl: e.target.value,
-                                                              },
-                                                          }
-                                                        : current
-                                            ),
+                                            tax: {
+                                                enabled: e.target.checked,
+                                                rate: config.advanced?.tax?.rate ?? 23,
+                                                mode: config.advanced?.tax?.mode ?? 'exclusive',
+                                                label: config.advanced?.tax?.label || 'VAT',
+                                            },
                                         },
                                     }))
                                 }
-                                placeholder="Nazwa promocji (PL)"
-                                className="px-3 py-2 border rounded-lg"
                             />
-                            <select
-                                value={promotion.discountType}
-                                onChange={(e) =>
-                                    updatePricingConfig((config) => ({
-                                        ...config,
-                                        advanced: {
-                                            ...(config.advanced || {}),
-                                            promotions: (config.advanced?.promotions || []).map(
-                                                (current) =>
-                                                    current.id === promotion.id
-                                                        ? {
-                                                              ...current,
-                                                              discountType: e.target.value as
-                                                                  | 'percentage'
-                                                                  | 'fixed',
-                                                          }
-                                                        : current
-                                            ),
-                                        },
-                                    }))
-                                }
-                                className="px-3 py-2 border rounded-lg"
-                            >
-                                <option value="percentage">%</option>
-                                <option value="fixed">Kwota</option>
-                            </select>
+                            Włącz podatek
+                        </label>
+
+                        <div>
+                            <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
+                                Stawka podatku (%)
+                            </label>
                             <input
                                 type="number"
-                                value={promotion.value}
+                                min="0"
+                                max="100"
+                                step="0.01"
+                                value={value.advanced?.tax?.rate ?? 23}
                                 onChange={(e) =>
                                     updatePricingConfig((config) => ({
                                         ...config,
                                         advanced: {
                                             ...(config.advanced || {}),
-                                            promotions: (config.advanced?.promotions || []).map(
-                                                (current) =>
-                                                    current.id === promotion.id
-                                                        ? {
-                                                              ...current,
-                                                              value: Number(e.target.value) || 0,
-                                                          }
-                                                        : current
-                                            ),
+                                            tax: {
+                                                enabled: config.advanced?.tax?.enabled ?? false,
+                                                rate: Number(e.target.value) || 0,
+                                                mode: config.advanced?.tax?.mode ?? 'exclusive',
+                                                label: config.advanced?.tax?.label || 'VAT',
+                                            },
                                         },
                                     }))
                                 }
-                                className="px-3 py-2 border rounded-lg"
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                             />
+                        </div>
+
+                        <div>
+                            <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
+                                Tryb podatku
+                            </label>
                             <select
-                                value={promotion.appliesTo || 'grand_total'}
+                                value={value.advanced?.tax?.mode ?? 'exclusive'}
                                 onChange={(e) =>
                                     updatePricingConfig((config) => ({
                                         ...config,
                                         advanced: {
                                             ...(config.advanced || {}),
-                                            promotions: (config.advanced?.promotions || []).map(
-                                                (current) =>
-                                                    current.id === promotion.id
-                                                        ? {
-                                                              ...current,
-                                                              appliesTo: e.target.value as
-                                                                  | 'grand_total'
-                                                                  | 'included'
-                                                                  | 'additional',
-                                                          }
-                                                        : current
-                                            ),
+                                            tax: {
+                                                enabled: config.advanced?.tax?.enabled ?? false,
+                                                rate: config.advanced?.tax?.rate ?? 23,
+                                                mode: e.target.value as 'exclusive' | 'inclusive',
+                                                label: config.advanced?.tax?.label || 'VAT',
+                                            },
                                         },
                                     }))
                                 }
-                                className="px-3 py-2 border rounded-lg"
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                             >
-                                <option value="grand_total">Całość</option>
-                                <option value="included">W cenie</option>
-                                <option value="additional">Dodatki</option>
+                                <option value="exclusive">Doliczany</option>
+                                <option value="inclusive">Wliczony</option>
                             </select>
-                            <label className="flex items-center gap-2 text-xs text-[#5A6A7E]">
+                        </div>
+
+                        <div>
+                            <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
+                                Etykieta podatku
+                            </label>
+                            <input
+                                type="text"
+                                value={value.advanced?.tax?.label ?? 'VAT'}
+                                onChange={(e) =>
+                                    updatePricingConfig((config) => ({
+                                        ...config,
+                                        advanced: {
+                                            ...(config.advanced || {}),
+                                            tax: {
+                                                enabled: config.advanced?.tax?.enabled ?? false,
+                                                rate: config.advanced?.tax?.rate ?? 23,
+                                                mode: config.advanced?.tax?.mode ?? 'exclusive',
+                                                label: e.target.value,
+                                            },
+                                        },
+                                    }))
+                                }
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div>
+                            <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
+                                Koszt bazowy (PLN)
+                            </label>
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={value.advanced?.cost?.baseCostPln ?? 0}
+                                onChange={(e) =>
+                                    updatePricingConfig((config) => ({
+                                        ...config,
+                                        advanced: {
+                                            ...(config.advanced || {}),
+                                            cost: {
+                                                ...(config.advanced?.cost || {}),
+                                                baseCostPln: Number(e.target.value) || 0,
+                                            },
+                                        },
+                                    }))
+                                }
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
+                                Koszt narzutu (PLN)
+                            </label>
+                            <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value={value.advanced?.cost?.overheadCostPln ?? 0}
+                                onChange={(e) =>
+                                    updatePricingConfig((config) => ({
+                                        ...config,
+                                        advanced: {
+                                            ...(config.advanced || {}),
+                                            cost: {
+                                                ...(config.advanced?.cost || {}),
+                                                overheadCostPln: Number(e.target.value) || 0,
+                                            },
+                                        },
+                                    }))
+                                }
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
+                                Cel marży (%)
+                            </label>
+                            <input
+                                type="number"
+                                min="0"
+                                max="100"
+                                step="0.01"
+                                value={value.advanced?.cost?.targetMarginPercent ?? 0}
+                                onChange={(e) =>
+                                    updatePricingConfig((config) => ({
+                                        ...config,
+                                        advanced: {
+                                            ...(config.advanced || {}),
+                                            cost: {
+                                                ...(config.advanced?.cost || {}),
+                                                targetMarginPercent: Number(e.target.value) || 0,
+                                            },
+                                        },
+                                    }))
+                                }
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            />
+                        </div>
+                    </div>
+
+                    <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                            <h6 className="text-xs font-semibold uppercase tracking-wide text-[#5A6A7E]">
+                                Promocje
+                            </h6>
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    updatePricingConfig((config) => ({
+                                        ...config,
+                                        advanced: {
+                                            ...(config.advanced || {}),
+                                            promotions: [
+                                                ...(config.advanced?.promotions || []),
+                                                createDefaultPromotion(),
+                                            ],
+                                        },
+                                    }))
+                                }
+                                className="inline-flex items-center gap-2 rounded-lg border border-[#1D5394] px-3 py-2 text-sm font-medium text-[#1D5394] hover:bg-[#EAF1FB]"
+                            >
+                                <Plus size={14} /> Dodaj promocję
+                            </button>
+                        </div>
+
+                        {(value.advanced?.promotions || []).map((promotion) => (
+                            <div
+                                key={promotion.id}
+                                className="grid grid-cols-1 md:grid-cols-6 gap-2 rounded-xl border border-[#E8ECF0] p-3"
+                            >
                                 <input
-                                    type="checkbox"
-                                    checked={promotion.stackable ?? true}
+                                    type="text"
+                                    value={promotion.label?.pl || ''}
                                     onChange={(e) =>
                                         updatePricingConfig((config) => ({
                                             ...config,
@@ -792,16 +505,147 @@ export default function ProcedurePricingConfigEditor({
                                                         current.id === promotion.id
                                                             ? {
                                                                   ...current,
-                                                                  stackable: e.target.checked,
+                                                                  label: {
+                                                                      ...(current.label || {}),
+                                                                      pl: e.target.value,
+                                                                  },
                                                               }
                                                             : current
                                                 ),
                                             },
                                         }))
                                     }
+                                    placeholder="Nazwa promocji (PL)"
+                                    className="px-3 py-2 border rounded-lg"
                                 />
-                                Łączona
-                            </label>
+                                <select
+                                    value={promotion.discountType}
+                                    onChange={(e) =>
+                                        updatePricingConfig((config) => ({
+                                            ...config,
+                                            advanced: {
+                                                ...(config.advanced || {}),
+                                                promotions: (config.advanced?.promotions || []).map(
+                                                    (current) =>
+                                                        current.id === promotion.id
+                                                            ? {
+                                                                  ...current,
+                                                                  discountType: e.target.value as
+                                                                      | 'percentage'
+                                                                      | 'fixed',
+                                                              }
+                                                            : current
+                                                ),
+                                            },
+                                        }))
+                                    }
+                                    className="px-3 py-2 border rounded-lg"
+                                >
+                                    <option value="percentage">%</option>
+                                    <option value="fixed">Kwota</option>
+                                </select>
+                                <input
+                                    type="number"
+                                    value={promotion.value}
+                                    onChange={(e) =>
+                                        updatePricingConfig((config) => ({
+                                            ...config,
+                                            advanced: {
+                                                ...(config.advanced || {}),
+                                                promotions: (config.advanced?.promotions || []).map(
+                                                    (current) =>
+                                                        current.id === promotion.id
+                                                            ? {
+                                                                  ...current,
+                                                                  value:
+                                                                      Number(e.target.value) || 0,
+                                                              }
+                                                            : current
+                                                ),
+                                            },
+                                        }))
+                                    }
+                                    className="px-3 py-2 border rounded-lg"
+                                />
+                                <select
+                                    value={promotion.appliesTo || 'grand_total'}
+                                    onChange={(e) =>
+                                        updatePricingConfig((config) => ({
+                                            ...config,
+                                            advanced: {
+                                                ...(config.advanced || {}),
+                                                promotions: (config.advanced?.promotions || []).map(
+                                                    (current) =>
+                                                        current.id === promotion.id
+                                                            ? {
+                                                                  ...current,
+                                                                  appliesTo: e.target.value as
+                                                                      | 'grand_total'
+                                                                      | 'included'
+                                                                      | 'additional',
+                                                              }
+                                                            : current
+                                                ),
+                                            },
+                                        }))
+                                    }
+                                    className="px-3 py-2 border rounded-lg"
+                                >
+                                    <option value="grand_total">Całość</option>
+                                    <option value="included">W cenie</option>
+                                    <option value="additional">Dodatki</option>
+                                </select>
+                                <label className="flex items-center gap-2 text-xs text-[#5A6A7E]">
+                                    <input
+                                        type="checkbox"
+                                        checked={promotion.stackable ?? true}
+                                        onChange={(e) =>
+                                            updatePricingConfig((config) => ({
+                                                ...config,
+                                                advanced: {
+                                                    ...(config.advanced || {}),
+                                                    promotions: (
+                                                        config.advanced?.promotions || []
+                                                    ).map((current) =>
+                                                        current.id === promotion.id
+                                                            ? {
+                                                                  ...current,
+                                                                  stackable: e.target.checked,
+                                                              }
+                                                            : current
+                                                    ),
+                                                },
+                                            }))
+                                        }
+                                    />
+                                    Łączona
+                                </label>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        updatePricingConfig((config) => ({
+                                            ...config,
+                                            advanced: {
+                                                ...(config.advanced || {}),
+                                                promotions: (
+                                                    config.advanced?.promotions || []
+                                                ).filter((current) => current.id !== promotion.id),
+                                            },
+                                        }))
+                                    }
+                                    className="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50"
+                                >
+                                    Usuń
+                                </button>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                            <h6 className="text-xs font-semibold uppercase tracking-wide text-[#5A6A7E]">
+                                Reguły dynamiczne
+                            </h6>
                             <button
                                 type="button"
                                 onClick={() =>
@@ -809,60 +653,35 @@ export default function ProcedurePricingConfigEditor({
                                         ...config,
                                         advanced: {
                                             ...(config.advanced || {}),
-                                            promotions: (config.advanced?.promotions || []).filter(
-                                                (current) => current.id !== promotion.id
-                                            ),
+                                            dynamicRules: [
+                                                ...(config.advanced?.dynamicRules || []),
+                                                createDefaultDynamicRule(),
+                                            ],
                                         },
                                     }))
                                 }
-                                className="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50"
+                                className="inline-flex items-center gap-2 rounded-lg border border-[#1D5394] px-3 py-2 text-sm font-medium text-[#1D5394] hover:bg-[#EAF1FB]"
                             >
-                                Usuń
+                                <Plus size={14} /> Dodaj regułę
                             </button>
                         </div>
-                    ))}
-                </div>
 
-                <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                        <h6 className="text-xs font-semibold uppercase tracking-wide text-[#5A6A7E]">
-                            Reguły dynamiczne
-                        </h6>
-                        <button
-                            type="button"
-                            onClick={() =>
-                                updatePricingConfig((config) => ({
-                                    ...config,
-                                    advanced: {
-                                        ...(config.advanced || {}),
-                                        dynamicRules: [
-                                            ...(config.advanced?.dynamicRules || []),
-                                            createDefaultDynamicRule(),
-                                        ],
-                                    },
-                                }))
-                            }
-                            className="inline-flex items-center gap-2 rounded-lg border border-[#1D5394] px-3 py-2 text-sm font-medium text-[#1D5394] hover:bg-[#EAF1FB]"
-                        >
-                            <Plus size={14} /> Dodaj regułę
-                        </button>
-                    </div>
-
-                    {(value.advanced?.dynamicRules || []).map((rule) => (
-                        <div
-                            key={rule.id}
-                            className="grid grid-cols-1 md:grid-cols-6 gap-2 rounded-xl border border-[#E8ECF0] p-3"
-                        >
-                            <input
-                                type="text"
-                                value={rule.label?.pl || ''}
-                                onChange={(e) =>
-                                    updatePricingConfig((config) => ({
-                                        ...config,
-                                        advanced: {
-                                            ...(config.advanced || {}),
-                                            dynamicRules: (config.advanced?.dynamicRules || []).map(
-                                                (current) =>
+                        {(value.advanced?.dynamicRules || []).map((rule) => (
+                            <div
+                                key={rule.id}
+                                className="grid grid-cols-1 md:grid-cols-6 gap-2 rounded-xl border border-[#E8ECF0] p-3"
+                            >
+                                <input
+                                    type="text"
+                                    value={rule.label?.pl || ''}
+                                    onChange={(e) =>
+                                        updatePricingConfig((config) => ({
+                                            ...config,
+                                            advanced: {
+                                                ...(config.advanced || {}),
+                                                dynamicRules: (
+                                                    config.advanced?.dynamicRules || []
+                                                ).map((current) =>
                                                     current.id === rule.id
                                                         ? {
                                                               ...current,
@@ -872,22 +691,23 @@ export default function ProcedurePricingConfigEditor({
                                                               },
                                                           }
                                                         : current
-                                            ),
-                                        },
-                                    }))
-                                }
-                                placeholder="Nazwa reguły"
-                                className="px-3 py-2 border rounded-lg"
-                            />
-                            <select
-                                value={rule.ruleType}
-                                onChange={(e) =>
-                                    updatePricingConfig((config) => ({
-                                        ...config,
-                                        advanced: {
-                                            ...(config.advanced || {}),
-                                            dynamicRules: (config.advanced?.dynamicRules || []).map(
-                                                (current) =>
+                                                ),
+                                            },
+                                        }))
+                                    }
+                                    placeholder="Nazwa reguły"
+                                    className="px-3 py-2 border rounded-lg"
+                                />
+                                <select
+                                    value={rule.ruleType}
+                                    onChange={(e) =>
+                                        updatePricingConfig((config) => ({
+                                            ...config,
+                                            advanced: {
+                                                ...(config.advanced || {}),
+                                                dynamicRules: (
+                                                    config.advanced?.dynamicRules || []
+                                                ).map((current) =>
                                                     current.id === rule.id
                                                         ? {
                                                               ...current,
@@ -898,26 +718,27 @@ export default function ProcedurePricingConfigEditor({
                                                                   | 'quantity_threshold',
                                                           }
                                                         : current
-                                            ),
-                                        },
-                                    }))
-                                }
-                                className="px-3 py-2 border rounded-lg"
-                            >
-                                <option value="weekday">Dni robocze</option>
-                                <option value="weekend">Weekend</option>
-                                <option value="date_range">Zakres dat</option>
-                                <option value="quantity_threshold">Próg ilości</option>
-                            </select>
-                            <select
-                                value={rule.adjustmentType}
-                                onChange={(e) =>
-                                    updatePricingConfig((config) => ({
-                                        ...config,
-                                        advanced: {
-                                            ...(config.advanced || {}),
-                                            dynamicRules: (config.advanced?.dynamicRules || []).map(
-                                                (current) =>
+                                                ),
+                                            },
+                                        }))
+                                    }
+                                    className="px-3 py-2 border rounded-lg"
+                                >
+                                    <option value="weekday">Dni robocze</option>
+                                    <option value="weekend">Weekend</option>
+                                    <option value="date_range">Zakres dat</option>
+                                    <option value="quantity_threshold">Próg ilości</option>
+                                </select>
+                                <select
+                                    value={rule.adjustmentType}
+                                    onChange={(e) =>
+                                        updatePricingConfig((config) => ({
+                                            ...config,
+                                            advanced: {
+                                                ...(config.advanced || {}),
+                                                dynamicRules: (
+                                                    config.advanced?.dynamicRules || []
+                                                ).map((current) =>
                                                     current.id === rule.id
                                                         ? {
                                                               ...current,
@@ -926,46 +747,48 @@ export default function ProcedurePricingConfigEditor({
                                                                   | 'fixed',
                                                           }
                                                         : current
-                                            ),
-                                        },
-                                    }))
-                                }
-                                className="px-3 py-2 border rounded-lg"
-                            >
-                                <option value="percentage">%</option>
-                                <option value="fixed">Kwota</option>
-                            </select>
-                            <input
-                                type="number"
-                                value={rule.value}
-                                onChange={(e) =>
-                                    updatePricingConfig((config) => ({
-                                        ...config,
-                                        advanced: {
-                                            ...(config.advanced || {}),
-                                            dynamicRules: (config.advanced?.dynamicRules || []).map(
-                                                (current) =>
+                                                ),
+                                            },
+                                        }))
+                                    }
+                                    className="px-3 py-2 border rounded-lg"
+                                >
+                                    <option value="percentage">%</option>
+                                    <option value="fixed">Kwota</option>
+                                </select>
+                                <input
+                                    type="number"
+                                    value={rule.value}
+                                    onChange={(e) =>
+                                        updatePricingConfig((config) => ({
+                                            ...config,
+                                            advanced: {
+                                                ...(config.advanced || {}),
+                                                dynamicRules: (
+                                                    config.advanced?.dynamicRules || []
+                                                ).map((current) =>
                                                     current.id === rule.id
                                                         ? {
                                                               ...current,
                                                               value: Number(e.target.value) || 0,
                                                           }
                                                         : current
-                                            ),
-                                        },
-                                    }))
-                                }
-                                className="px-3 py-2 border rounded-lg"
-                            />
-                            <select
-                                value={rule.applyOn || 'grand_total'}
-                                onChange={(e) =>
-                                    updatePricingConfig((config) => ({
-                                        ...config,
-                                        advanced: {
-                                            ...(config.advanced || {}),
-                                            dynamicRules: (config.advanced?.dynamicRules || []).map(
-                                                (current) =>
+                                                ),
+                                            },
+                                        }))
+                                    }
+                                    className="px-3 py-2 border rounded-lg"
+                                />
+                                <select
+                                    value={rule.applyOn || 'grand_total'}
+                                    onChange={(e) =>
+                                        updatePricingConfig((config) => ({
+                                            ...config,
+                                            advanced: {
+                                                ...(config.advanced || {}),
+                                                dynamicRules: (
+                                                    config.advanced?.dynamicRules || []
+                                                ).map((current) =>
                                                     current.id === rule.id
                                                         ? {
                                                               ...current,
@@ -974,39 +797,40 @@ export default function ProcedurePricingConfigEditor({
                                                                   | 'additional',
                                                           }
                                                         : current
-                                            ),
-                                        },
-                                    }))
-                                }
-                                className="px-3 py-2 border rounded-lg"
-                            >
-                                <option value="grand_total">Całość</option>
-                                <option value="additional">Dodatki</option>
-                            </select>
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    updatePricingConfig((config) => ({
-                                        ...config,
-                                        advanced: {
-                                            ...(config.advanced || {}),
-                                            dynamicRules: (
-                                                config.advanced?.dynamicRules || []
-                                            ).filter((current) => current.id !== rule.id),
-                                        },
-                                    }))
-                                }
-                                className="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50"
-                            >
-                                Usuń
-                            </button>
-                        </div>
-                    ))}
+                                                ),
+                                            },
+                                        }))
+                                    }
+                                    className="px-3 py-2 border rounded-lg"
+                                >
+                                    <option value="grand_total">Całość</option>
+                                    <option value="additional">Dodatki</option>
+                                </select>
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        updatePricingConfig((config) => ({
+                                            ...config,
+                                            advanced: {
+                                                ...(config.advanced || {}),
+                                                dynamicRules: (
+                                                    config.advanced?.dynamicRules || []
+                                                ).filter((current) => current.id !== rule.id),
+                                            },
+                                        }))
+                                    }
+                                    className="rounded-lg border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50"
+                                >
+                                    Usuń
+                                </button>
+                            </div>
+                        ))}
+                    </div>
                 </div>
-            </div>
+            )}
 
             <div className="space-y-4">
-                {value.groups.map((group, groupIndex) => (
+                {normalizedValue.groups.slice(0, 1).map((group, groupIndex) => (
                     <div
                         key={group.id}
                         className="rounded-2xl border border-[#D8E2EE] bg-white p-4 space-y-4"
@@ -1059,14 +883,6 @@ export default function ProcedurePricingConfigEditor({
                                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
-
-                            <button
-                                type="button"
-                                onClick={() => removePricingGroup(group.id)}
-                                className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
-                            >
-                                Usuń grupę
-                            </button>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">

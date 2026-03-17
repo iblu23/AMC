@@ -49,6 +49,28 @@ function isUndefinedTableError(error: unknown, tableName?: string): boolean {
     return typeof candidate.message === 'string' && candidate.message.includes(`"${tableName}"`);
 }
 
+function normalizeAdditionalFields(value: unknown): Record<string, string> | null {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return null;
+    }
+
+    const entries = Object.entries(value as Record<string, unknown>)
+        .map(([key, fieldValue]) => {
+            if (typeof fieldValue !== 'string') return null;
+            const normalizedKey = key.trim();
+            const normalizedValue = fieldValue.trim();
+            if (!normalizedKey || !normalizedValue) return null;
+            return [normalizedKey, normalizedValue] as const;
+        })
+        .filter((item): item is readonly [string, string] => item != null);
+
+    if (entries.length === 0) {
+        return null;
+    }
+
+    return Object.fromEntries(entries);
+}
+
 // ─── Price Entries ─────────────
 
 export async function listPriceEntries(
@@ -122,7 +144,9 @@ export async function listPriceEntries(
     const dataParams = [...params, limit, offset];
     const dataResult = await query(
         `SELECT 
-            pc.id, pc.name, pc.slug, pc.category, pc.subcategory, pc.description,
+            pc.id, pc.procedure_name, pc.name, pc.slug, pc.category, pc.subcategory,
+            pc.short_description, pc.description, pc.additional_fields,
+            pc.exact_price, pc.price_range_min, pc.price_range_max,
             pc.price, pc.price_text, pc.pricing_config, pc.duration_minutes,
             pc.image_url, pc.is_active, pc.is_archived,
             COALESCE(pc.is_price_list_only, 0) as is_price_list_only,
@@ -153,11 +177,17 @@ export async function listPriceEntries(
     const data: PriceEntry[] = dataResult.rows.map((row) => ({
         id: row.id as number,
         procedure_id: row.procedure_id != null ? (row.procedure_id as number) : null,
+        procedure_name: (row.procedure_name as string) ?? null,
         name: row.name as string,
         slug: row.slug as string,
         category: (row.category as string) ?? null,
         subcategory: (row.subcategory as string) ?? null,
+        short_description: (row.short_description as string) ?? null,
         description: (row.description as string) ?? null,
+        additional_fields: normalizeAdditionalFields(row.additional_fields),
+        exact_price: row.exact_price != null ? Number(row.exact_price) || 0 : null,
+        price_range_min: row.price_range_min != null ? Number(row.price_range_min) || 0 : null,
+        price_range_max: row.price_range_max != null ? Number(row.price_range_max) || 0 : null,
         price: row.price != null ? Number(row.price) || 0 : 0,
         price_text: (row.price_text as string) ?? null,
         pricing_config: row.pricing_config ?? null,
@@ -271,10 +301,16 @@ export async function listPriceDropdownOptions(): Promise<{
 export async function createPriceEntry(
     input: {
         name: string;
+        procedure_name?: string | null;
         slug?: string;
         category?: string | null;
         subcategory?: string | null;
+        short_description?: string | null;
         description?: string | null;
+        additional_fields?: Record<string, string> | null;
+        exact_price?: number | null;
+        price_range_min?: number | null;
+        price_range_max?: number | null;
         price: number;
         price_text?: string | null;
         pricing_config?: unknown;
@@ -304,19 +340,26 @@ export async function createPriceEntry(
 
     const result = await query(
         `INSERT INTO price_catalog_entries (
-            name, slug, category, subcategory, description,
+            procedure_name, name, slug, category, subcategory, short_description, description,
+            additional_fields, exact_price, price_range_min, price_range_max,
             duration_minutes, price, price_text, pricing_config,
             is_active, is_archived, is_price_list_only, display_order,
             created_at, updated_at
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 0, 1, 0, NOW(), NOW())
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10, $11, $12, $13, $14, $15, $16, 0, 1, 0, NOW(), NOW())
         RETURNING id`,
         [
+            input.procedure_name?.trim() || input.name,
             input.name,
             slug,
             input.category ?? null,
             input.subcategory ?? null,
+            input.short_description ?? null,
             input.description ?? null,
+            input.additional_fields ? JSON.stringify(input.additional_fields) : null,
+            input.exact_price ?? null,
+            input.price_range_min ?? null,
+            input.price_range_max ?? null,
             input.duration_minutes ?? 60,
             syncedPricing.price,
             syncedPricing.priceText,
@@ -358,12 +401,20 @@ export async function updatePriceEntry(
     /** price_catalog_entries.id (NOT procedure_id) */
     entryId: number,
     updates: {
+        procedure_name?: string | null;
         name?: string;
         price?: number;
         price_text?: string | null;
         pricing_config?: unknown;
         is_active?: boolean;
         category?: string | null;
+        subcategory?: string | null;
+        short_description?: string | null;
+        description?: string | null;
+        additional_fields?: Record<string, string> | null;
+        exact_price?: number | null;
+        price_range_min?: number | null;
+        price_range_max?: number | null;
     },
     userId: number | null,
     userName: string | null,
@@ -372,7 +423,11 @@ export async function updatePriceEntry(
     await ensurePriceCatalogReady();
 
     const current = await query(
-        'SELECT id, name, price, price_text, pricing_config, is_active, category FROM price_catalog_entries WHERE id = $1',
+        `SELECT id, procedure_name, name, price, price_text, pricing_config, is_active, category,
+            subcategory, short_description, description, additional_fields,
+            exact_price, price_range_min, price_range_max
+         FROM price_catalog_entries
+         WHERE id = $1`,
         [entryId]
     );
 
@@ -381,11 +436,26 @@ export async function updatePriceEntry(
     }
 
     const oldName = (current.rows[0].name as string) ?? '';
+    const oldProcedureName = (current.rows[0].procedure_name as string | null) ?? null;
     const oldPrice = current.rows[0].price != null ? Number(current.rows[0].price) || 0 : null;
     const oldPriceText = current.rows[0].price_text as string | null;
     const oldPricingConfig = current.rows[0].pricing_config;
     const oldIsActive = Number(current.rows[0].is_active) === 1;
     const oldCategory = (current.rows[0].category as string | null) ?? null;
+    const oldSubcategory = (current.rows[0].subcategory as string | null) ?? null;
+    const oldShortDescription = (current.rows[0].short_description as string | null) ?? null;
+    const oldDescription = (current.rows[0].description as string | null) ?? null;
+    const oldAdditionalFields = normalizeAdditionalFields(current.rows[0].additional_fields);
+    const oldExactPrice =
+        current.rows[0].exact_price != null ? Number(current.rows[0].exact_price) || 0 : null;
+    const oldPriceRangeMin =
+        current.rows[0].price_range_min != null
+            ? Number(current.rows[0].price_range_min) || 0
+            : null;
+    const oldPriceRangeMax =
+        current.rows[0].price_range_max != null
+            ? Number(current.rows[0].price_range_max) || 0
+            : null;
 
     const hasPricingUpdates =
         updates.price !== undefined ||
@@ -413,30 +483,89 @@ export async function updatePriceEntry(
           };
 
     const nextName = updates.name !== undefined ? updates.name.trim() : oldName;
+    const nextProcedureName =
+        updates.procedure_name !== undefined
+            ? updates.procedure_name?.trim() || null
+            : oldProcedureName;
     const nextIsActive = updates.is_active === undefined ? oldIsActive : updates.is_active;
     const nextCategory =
         updates.category !== undefined ? updates.category?.trim() || null : oldCategory;
+    const nextSubcategory =
+        updates.subcategory !== undefined ? updates.subcategory?.trim() || null : oldSubcategory;
+    const nextShortDescription =
+        updates.short_description !== undefined
+            ? updates.short_description?.trim() || null
+            : oldShortDescription;
+    const nextDescription =
+        updates.description !== undefined ? updates.description?.trim() || null : oldDescription;
+    const nextAdditionalFields =
+        updates.additional_fields !== undefined ? updates.additional_fields : oldAdditionalFields;
+    const nextExactPrice = updates.exact_price !== undefined ? updates.exact_price : oldExactPrice;
+    const nextPriceRangeMin =
+        updates.price_range_min !== undefined ? updates.price_range_min : oldPriceRangeMin;
+    const nextPriceRangeMax =
+        updates.price_range_max !== undefined ? updates.price_range_max : oldPriceRangeMax;
     const nameChanged = nextName !== oldName;
+    const procedureNameChanged = nextProcedureName !== oldProcedureName;
     const pricingChanged =
         nextPricing.price !== (oldPrice ?? 0) ||
         nextPricing.priceText !== oldPriceText ||
         !areJsonValuesEqual(nextPricing.pricingConfig ?? null, oldPricingConfig ?? null);
     const visibilityChanged = nextIsActive !== oldIsActive;
     const categoryChanged = nextCategory !== oldCategory;
+    const detailFieldsChanged =
+        nextSubcategory !== oldSubcategory ||
+        nextShortDescription !== oldShortDescription ||
+        nextDescription !== oldDescription ||
+        !areJsonValuesEqual(nextAdditionalFields ?? null, oldAdditionalFields ?? null) ||
+        nextExactPrice !== oldExactPrice ||
+        nextPriceRangeMin !== oldPriceRangeMin ||
+        nextPriceRangeMax !== oldPriceRangeMax;
 
-    if (!nameChanged && !pricingChanged && !visibilityChanged && !categoryChanged) {
+    if (
+        !nameChanged &&
+        !procedureNameChanged &&
+        !pricingChanged &&
+        !visibilityChanged &&
+        !categoryChanged &&
+        !detailFieldsChanged
+    ) {
         return;
     }
 
     await query(
-        'UPDATE price_catalog_entries SET name = $1, price = $2, price_text = $3, pricing_config = $4, is_active = $5, category = $6, updated_at = NOW() WHERE id = $7',
+        `UPDATE price_catalog_entries
+         SET procedure_name = $1,
+             name = $2,
+             price = $3,
+             price_text = $4,
+             pricing_config = $5,
+             is_active = $6,
+             category = $7,
+             subcategory = $8,
+             short_description = $9,
+             description = $10,
+             additional_fields = $11,
+             exact_price = $12,
+             price_range_min = $13,
+             price_range_max = $14,
+             updated_at = NOW()
+         WHERE id = $15`,
         [
+            nextProcedureName,
             nextName,
             nextPricing.price,
             nextPricing.priceText,
             nextPricing.pricingConfig ? JSON.stringify(nextPricing.pricingConfig) : null,
             nextIsActive ? 1 : 0,
             nextCategory,
+            nextSubcategory,
+            nextShortDescription,
+            nextDescription,
+            nextAdditionalFields ? JSON.stringify(nextAdditionalFields) : null,
+            nextExactPrice,
+            nextPriceRangeMin,
+            nextPriceRangeMax,
             entryId,
         ]
     );
@@ -469,6 +598,11 @@ export async function updatePriceEntry(
                       category_changed: true,
                       old_category: oldCategory,
                       new_category: nextCategory,
+                  }
+                : {}),
+            ...(detailFieldsChanged
+                ? {
+                      detail_fields_changed: true,
                   }
                 : {}),
         },
@@ -724,20 +858,27 @@ export async function duplicatePriceEntry(
 
     const insertResult = await query(
         `INSERT INTO price_catalog_entries (
-            name, slug, category, subcategory, description,
+            procedure_name, name, slug, category, subcategory, short_description, description,
+            additional_fields, exact_price, price_range_min, price_range_max,
             duration, duration_minutes, image_url,
             price, price_text, pricing_config,
             is_active, is_archived, is_price_list_only, display_order,
             created_at, updated_at
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 1, 0, 1, 0, NOW(), NOW())
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10, $11, $12, $13, $14, $15, $16, $17, 1, 0, 1, 0, NOW(), NOW())
         RETURNING id`,
         [
+            (src.procedure_name as string | null) ?? src.name,
             name,
             slug,
             src.category,
             src.subcategory,
+            src.short_description,
             src.description,
+            src.additional_fields ? JSON.stringify(src.additional_fields) : null,
+            src.exact_price,
+            src.price_range_min,
+            src.price_range_max,
             src.duration,
             src.duration_minutes,
             src.image_url,

@@ -14,7 +14,6 @@ import {
     type PriceManagerEntry,
     type PriceCategoryInfo,
     type ExchangeRatesSnapshot,
-    type ProcedurePriceGroup,
     type ProcedurePricingConfig,
     type Staff,
     type ManagedCategoryOption,
@@ -54,47 +53,59 @@ const sanitizePricingConfig = (
     config: ProcedurePricingConfig | null | undefined
 ): ProcedurePricingConfig | null => {
     if (!config || !Array.isArray(config.groups)) return null;
-    const groups = config.groups.filter(
-        (g: ProcedurePriceGroup) => Array.isArray(g.components) && g.components.length > 0
-    );
-    return groups.length === 0 ? null : { ...config, groups };
+    const baseGroup = config.groups[0];
+    if (!baseGroup || !Array.isArray(baseGroup.components) || baseGroup.components.length === 0) {
+        return null;
+    }
+
+    return {
+        ...config,
+        advanced: config.advanced
+            ? {
+                  ...config.advanced,
+                  promotions: [],
+                  dynamicRules: [],
+              }
+            : config.advanced,
+        groups: [
+            {
+                ...baseGroup,
+                isCollapsible: false,
+                sortOrder: 0,
+            },
+        ],
+    };
 };
 
-const buildAdditionalCostsGroup = (
-    costs: Array<{ id: string; name: string; price: number; displayPrice: string }>,
-    existingGroupCount: number
-): ProcedurePriceGroup | null => {
-    const valid = costs.filter((c) => c.name.trim().length > 0 || c.price > 0);
-    if (valid.length === 0) return null;
+const parseAdditionalFieldsText = (raw: string): Record<string, string> | null => {
+    const lines = raw
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
 
-    const groupId = `additional-costs-${Date.now()}`;
-    return {
-        id: groupId,
-        key: `additional-costs-group-${groupId}`,
-        label: { pl: 'Koszty dodatkowe', en: 'Additional costs', de: 'Zusätzliche Kosten' },
-        selectionMode: 'multiple',
-        isCollapsible: true,
-        sortOrder: existingGroupCount + 1,
-        components: valid.map((cost, i) => ({
-            id: cost.id,
-            key: cost.id,
-            type: 'custom' as const,
-            label: {
-                pl: cost.name.trim() || `Koszt dodatkowy ${i + 1}`,
-                en: cost.name.trim() || `Additional cost ${i + 1}`,
-                de: cost.name.trim() || `Zusätzliche Kosten ${i + 1}`,
-            },
-            description: cost.displayPrice.trim()
-                ? { pl: cost.displayPrice, en: cost.displayPrice, de: cost.displayPrice }
-                : undefined,
-            amountPln: cost.price,
-            chargeType: 'additional' as const,
-            recurrence: 'one_time' as const,
-            defaultSelected: false,
-            required: false,
-            sortOrder: i,
-        })),
-    };
+    if (lines.length === 0) {
+        return null;
+    }
+
+    const result: Record<string, string> = {};
+
+    for (const line of lines) {
+        const separatorIndex = line.indexOf(':');
+        if (separatorIndex <= 0) {
+            throw new Error('Każda linia dodatkowych pól musi mieć format „klucz: wartość”.');
+        }
+
+        const key = line.slice(0, separatorIndex).trim();
+        const value = line.slice(separatorIndex + 1).trim();
+
+        if (!key || !value) {
+            throw new Error('Klucz i wartość w dodatkowych polach nie mogą być puste.');
+        }
+
+        result[key] = value;
+    }
+
+    return Object.keys(result).length > 0 ? result : null;
 };
 
 // ─── Component ─────────────
@@ -343,22 +354,24 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             return;
         }
 
+        if (
+            form.priceRangeMin != null &&
+            form.priceRangeMax != null &&
+            form.priceRangeMin > form.priceRangeMax
+        ) {
+            alert('Zakres cenowy jest nieprawidłowy: wartość „od” nie może być większa niż „do”.');
+            return;
+        }
+
         setSaving(true);
         try {
-            // Build pricing config with additional costs
+            const additionalFields = parseAdditionalFieldsText(form.additionalFieldsText);
             const baseConfig = syncBasePricingConfig(
                 form.pricingConfig,
                 form.price,
                 form.priceText
             );
-            const additionalGroup = buildAdditionalCostsGroup(
-                form.additionalCosts,
-                baseConfig.groups?.length ?? 0
-            );
-            const fullConfig: ProcedurePricingConfig = additionalGroup
-                ? { ...baseConfig, groups: [...(baseConfig.groups || []), additionalGroup] }
-                : baseConfig;
-            const sanitizedConfig = sanitizePricingConfig(fullConfig);
+            const sanitizedConfig = sanitizePricingConfig(baseConfig);
 
             const effectivePriceText =
                 form.customDisplayPrice.trim() ||
@@ -370,9 +383,15 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             if (editor.mode === 'create') {
                 const res = await adminApi.createPriceEntry({
                     name: form.name.trim(),
+                    procedure_name: form.name.trim(),
                     category: form.category.trim() || null,
                     subcategory: form.subcategory.trim() || null,
+                    short_description: form.shortDescription.trim() || null,
                     description: form.description.trim() || null,
+                    additional_fields: additionalFields,
+                    exact_price: form.exactPrice,
+                    price_range_min: form.priceRangeMin,
+                    price_range_max: form.priceRangeMax,
                     duration_minutes: form.durationMinutes,
                     price: form.price,
                     price_text: effectivePriceText,
@@ -387,12 +406,20 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             } else if (editor.mode === 'edit') {
                 const entry = editor.entry;
                 await adminApi.updatePriceEntry(entry.id, {
+                    procedure_name: form.name.trim(),
                     name: form.name.trim(),
                     price: form.price,
                     price_text: effectivePriceText,
                     pricing_config: sanitizedConfig,
                     is_active: !form.isHidden,
                     category: form.category.trim() || null,
+                    subcategory: form.subcategory.trim() || null,
+                    short_description: form.shortDescription.trim() || null,
+                    description: form.description.trim() || null,
+                    additional_fields: additionalFields,
+                    exact_price: form.exactPrice,
+                    price_range_min: form.priceRangeMin,
+                    price_range_max: form.priceRangeMax,
                 });
 
                 if (form.doctorAssignments.length > 0) {
