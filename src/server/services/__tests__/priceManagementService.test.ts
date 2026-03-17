@@ -7,6 +7,14 @@ const {
     invalidateMock,
     upsertCategoryOptionMock,
     upsertProcedureNameOptionMock,
+    listPriceManagerCategoriesMock,
+    createPriceManagerCategoryMock,
+    updatePriceManagerCategoryMock,
+    deletePriceManagerCategoryMock,
+    listPriceManagerProcedureNamesMock,
+    createPriceManagerProcedureNameMock,
+    updatePriceManagerProcedureNameMock,
+    deletePriceManagerProcedureNameMock,
 } = vi.hoisted(() => ({
     queryMock: vi.fn(),
     ensurePriceCatalogReadyMock: vi.fn(),
@@ -14,6 +22,14 @@ const {
     invalidateMock: vi.fn(),
     upsertCategoryOptionMock: vi.fn(),
     upsertProcedureNameOptionMock: vi.fn(),
+    listPriceManagerCategoriesMock: vi.fn(),
+    createPriceManagerCategoryMock: vi.fn(),
+    updatePriceManagerCategoryMock: vi.fn(),
+    deletePriceManagerCategoryMock: vi.fn(),
+    listPriceManagerProcedureNamesMock: vi.fn(),
+    createPriceManagerProcedureNameMock: vi.fn(),
+    updatePriceManagerProcedureNameMock: vi.fn(),
+    deletePriceManagerProcedureNameMock: vi.fn(),
 }));
 
 vi.mock('@/db/drizzle', () => ({
@@ -25,6 +41,14 @@ vi.mock('@/server/repositories/priceCatalog.repository', () => ({
     upsertPriceManagerCategoryOption: upsertCategoryOptionMock,
     upsertPriceManagerProcedureNameOption: upsertProcedureNameOptionMock,
     listPriceManagerDropdownOptions: vi.fn(),
+    listPriceManagerCategories: listPriceManagerCategoriesMock,
+    createPriceManagerCategory: createPriceManagerCategoryMock,
+    updatePriceManagerCategory: updatePriceManagerCategoryMock,
+    deletePriceManagerCategory: deletePriceManagerCategoryMock,
+    listPriceManagerProcedureNames: listPriceManagerProcedureNamesMock,
+    createPriceManagerProcedureName: createPriceManagerProcedureNameMock,
+    updatePriceManagerProcedureName: updatePriceManagerProcedureNameMock,
+    deletePriceManagerProcedureName: deletePriceManagerProcedureNameMock,
 }));
 
 vi.mock('@/server/services/priceAuditService', () => ({
@@ -35,7 +59,11 @@ vi.mock('@/lib/cache/invalidation', () => ({
     invalidateProceduresContent: invalidateMock,
 }));
 
-import { updatePriceEntry } from '@/server/services/priceManagementService';
+import {
+    PriceManagementError,
+    managedCreateCategory,
+    updatePriceEntry,
+} from '@/server/services/priceManagementService';
 
 describe('priceManagementService cache invalidation', () => {
     beforeEach(() => {
@@ -92,5 +120,33 @@ describe('priceManagementService cache invalidation', () => {
         expect(invalidateMock).not.toHaveBeenCalled();
         expect(recordPriceAuditEntryMock).not.toHaveBeenCalled();
         expect(queryMock).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('priceManagementService managed category errors', () => {
+    afterEach(() => {
+        vi.clearAllMocks();
+    });
+
+    it('maps duplicate category errors to PriceManagementError with 409', async () => {
+        createPriceManagerCategoryMock.mockRejectedValueOnce(
+            new Error('Category with this name already exists')
+        );
+
+        await expect(managedCreateCategory('Konsultacje')).rejects.toMatchObject({
+            name: 'PriceManagementError',
+            statusCode: 409,
+        } satisfies Partial<PriceManagementError>);
+    });
+
+    it('maps validation errors to PriceManagementError with 400', async () => {
+        createPriceManagerCategoryMock.mockRejectedValueOnce(
+            new Error('Category name is required')
+        );
+
+        await expect(managedCreateCategory('   ')).rejects.toMatchObject({
+            name: 'PriceManagementError',
+            statusCode: 400,
+        } satisfies Partial<PriceManagementError>);
     });
 });

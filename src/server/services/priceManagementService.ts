@@ -1127,49 +1127,79 @@ export class PriceManagementError extends Error {
     }
 }
 
+function toManagedOptionError(error: unknown): PriceManagementError {
+    if (error instanceof PriceManagementError) {
+        return error;
+    }
+
+    const message = error instanceof Error ? error.message : 'Failed to manage price metadata';
+
+    if (/already exists|duplicate/i.test(message)) {
+        return new PriceManagementError(message, 409);
+    }
+
+    if (/not found/i.test(message)) {
+        return new PriceManagementError(message, 404);
+    }
+
+    if (/required|invalid/i.test(message)) {
+        return new PriceManagementError(message, 400);
+    }
+
+    return new PriceManagementError(message, 500);
+}
+
+async function withManagedOptionError<T>(operation: () => Promise<T>): Promise<T> {
+    try {
+        return await operation();
+    } catch (error) {
+        throw toManagedOptionError(error);
+    }
+}
+
 // ─── Category Management CRUD ─────────────
 
 export type { PriceManagerCategoryOption, PriceManagerProcedureNameOption };
 
 export async function managedListCategories(): Promise<PriceManagerCategoryOption[]> {
-    return repoListCategories();
+    return withManagedOptionError(() => repoListCategories());
 }
 
 export async function managedCreateCategory(name: string): Promise<PriceManagerCategoryOption> {
-    return repoCreateCategory(name);
+    return withManagedOptionError(() => repoCreateCategory(name));
 }
 
 export async function managedUpdateCategory(
     id: number,
     name: string
 ): Promise<PriceManagerCategoryOption> {
-    return repoUpdateCategory(id, name);
+    return withManagedOptionError(() => repoUpdateCategory(id, name));
 }
 
 export async function managedDeleteCategory(id: number): Promise<void> {
-    return repoDeleteCategory(id);
+    return withManagedOptionError(() => repoDeleteCategory(id));
 }
 
 // ─── Procedure Name Management CRUD ─────────────
 
 export async function managedListProcedureNames(): Promise<PriceManagerProcedureNameOption[]> {
-    return repoListProcNames();
+    return withManagedOptionError(() => repoListProcNames());
 }
 
 export async function managedCreateProcedureName(
     name: string,
     procedureId: number | null = null
 ): Promise<PriceManagerProcedureNameOption> {
-    return repoCreateProcName(name, procedureId);
+    return withManagedOptionError(() => repoCreateProcName(name, procedureId));
 }
 
 export async function managedUpdateProcedureName(
     id: number,
     name: string
 ): Promise<PriceManagerProcedureNameOption> {
-    return repoUpdateProcName(id, name);
+    return withManagedOptionError(() => repoUpdateProcName(id, name));
 }
 
 export async function managedDeleteProcedureName(id: number): Promise<void> {
-    return repoDeleteProcName(id);
+    return withManagedOptionError(() => repoDeleteProcName(id));
 }
