@@ -25,7 +25,7 @@ import ProcedurePricingConfigEditor, {
 import { buildDisplayPriceText } from '../pricingDisplay';
 import PriceFilters from './PriceFilters';
 import PriceListTable, { type PendingRowAction } from './PriceListTable';
-import PriceEditorPanel, { type PriceMode } from './PriceEditorPanel';
+import PriceEditorPanel, { type UnifiedPriceFormState } from './PriceEditorPanel';
 import { usePriceManagerState } from './hooks/usePriceManagerState';
 import { usePriceManagerActions } from './hooks/usePriceManagerActions';
 import {
@@ -245,8 +245,19 @@ const buildEditorPricingState = (
     priceText: string | null | undefined,
     pricingConfig: ProcedurePricingConfig | null | undefined,
     isActive = true,
-    category = ''
-) => ({
+    category = '',
+    entry?: {
+        name?: string;
+        subcategory?: string | null;
+        description?: string | null;
+        duration_minutes?: number | null;
+    }
+): UnifiedPriceFormState => ({
+    name: entry?.name ?? '',
+    category,
+    subcategory: entry?.subcategory ?? '',
+    description: entry?.description ?? '',
+    duration_minutes: entry?.duration_minutes ?? 60,
     price,
     price_text: priceText ?? '',
     pricing_config: syncBasePricingConfig(
@@ -255,7 +266,10 @@ const buildEditorPricingState = (
         priceText ?? ''
     ),
     dont_show: !isActive,
-    category,
+    price_mode: 'exact',
+    price_range_text: '',
+    custom_display_price: '',
+    additional_costs: [],
 });
 
 const sanitizePricingConfigForRequest = (
@@ -403,8 +417,10 @@ export default function PriceManagerContainer({
     const [showEditModal, setShowEditModal] = useState(false);
     const [showCreatePanel, setShowCreatePanel] = useState(false);
     const [editingEntry, setEditingEntry] = useState<PriceManagerEntry | null>(null);
-    const [editForm, setEditForm] = useState(() => buildEditorPricingState(0, '', null));
-    const [createForm, setCreateForm] = useState({
+    const [editForm, setEditForm] = useState<UnifiedPriceFormState>(() =>
+        buildEditorPricingState(0, '', null)
+    );
+    const [createForm, setCreateForm] = useState<UnifiedPriceFormState>({
         name: '',
         category: '',
         subcategory: '',
@@ -414,15 +430,10 @@ export default function PriceManagerContainer({
         price_text: '',
         pricing_config: createDefaultPricingConfig(0, ''),
         dont_show: false,
-        price_mode: 'exact' as PriceMode,
+        price_mode: 'exact',
         price_range_text: '',
         custom_display_price: '',
-        additional_costs: [] as Array<{
-            id: string;
-            name: string;
-            price: number;
-            displayPrice: string;
-        }>,
+        additional_costs: [],
     });
     const [createMode, setCreateMode] = useState<'new' | 'existing'>('new');
     const [selectedExistingEntryId, setSelectedExistingEntryId] = useState<number | null>(null);
@@ -762,7 +773,8 @@ export default function PriceManagerContainer({
                 entry.price_text,
                 entry.pricing_config,
                 entry.is_active,
-                entry.category ?? ''
+                entry.category ?? '',
+                entry
             )
         );
         setActiveTab('list');
@@ -855,7 +867,8 @@ export default function PriceManagerContainer({
                     editingEntry.price_text,
                     editingEntry.pricing_config,
                     editingEntry.is_active,
-                    editingEntry.category ?? ''
+                    editingEntry.category ?? '',
+                    editingEntry
                 )
             );
             return;
@@ -887,7 +900,8 @@ export default function PriceManagerContainer({
                         doctorPrice?.price_text ?? editingEntry.price_text,
                         doctorPrice?.pricing_config ?? editingEntry.pricing_config,
                         editingEntry.is_active,
-                        editingEntry.category ?? ''
+                        editingEntry.category ?? '',
+                        editingEntry
                     )
                 );
             } catch (error) {
@@ -903,7 +917,8 @@ export default function PriceManagerContainer({
                         editingEntry.price_text,
                         editingEntry.pricing_config,
                         editingEntry.is_active,
-                        editingEntry.category ?? ''
+                        editingEntry.category ?? '',
+                        editingEntry
                     )
                 );
             } finally {
@@ -1791,16 +1806,17 @@ export default function PriceManagerContainer({
             {activeTab === 'list' && (
                 <div className="space-y-4">
                     <PriceEditorPanel
-                        showEditModal={showEditModal}
-                        showCreatePanel={showCreatePanel}
+                        mode={showCreatePanel ? 'create' : showEditModal ? 'edit' : 'closed'}
                         editingEntry={editingEntry}
                         loadingScopedPricing={loadingScopedPricing}
                         pricingDoctors={pricingDoctors}
                         procedureCategories={procedureCategories}
-                        selectedCreateDoctorId={selectedCreateDoctorId}
-                        selectedEditDoctorId={selectedEditDoctorId}
-                        setSelectedCreateDoctorId={setSelectedCreateDoctorId}
-                        setSelectedEditDoctorId={setSelectedEditDoctorId}
+                        selectedDoctorId={
+                            showCreatePanel ? selectedCreateDoctorId : selectedEditDoctorId
+                        }
+                        setSelectedDoctorId={
+                            showCreatePanel ? setSelectedCreateDoctorId : setSelectedEditDoctorId
+                        }
                         editingDoctorPriceExists={Boolean(editingDoctorPrice)}
                         saving={saving}
                         createMode={createMode}
@@ -1809,19 +1825,17 @@ export default function PriceManagerContainer({
                         setSelectedExistingEntryId={setSelectedExistingEntryId}
                         selectedExistingEntryId={selectedExistingEntryId}
                         allPriceEntriesForSelection={allPriceEntriesForSelection}
-                        createForm={createForm}
-                        setCreateForm={setCreateForm}
-                        editForm={editForm}
-                        setEditForm={setEditForm}
+                        form={showCreatePanel ? createForm : editForm}
+                        setForm={showCreatePanel ? setCreateForm : setEditForm}
                         syncPriceTextWithRates={syncPriceTextWithRates}
                         setSyncPriceTextWithRates={setSyncPriceTextWithRates}
                         exchangeRatesSnapshot={exchangeRatesSnapshot}
                         onClosePriceEditor={handleClosePriceEditor}
                         onOpenCreateEntry={handleOpenCreateEntry}
-                        onAiFillCreateForm={handleAiFillCreateForm}
-                        onAiFillEditForm={handleAiFillEditForm}
-                        onCreatePriceEntry={handleCreatePriceEntry}
-                        onSavePrice={handleSavePrice}
+                        onAiFillForm={
+                            showCreatePanel ? handleAiFillCreateForm : handleAiFillEditForm
+                        }
+                        onSave={showCreatePanel ? handleCreatePriceEntry : handleSavePrice}
                         ProcedurePricingConfigEditorComponent={
                             ProcedurePricingConfigEditorComponent
                         }
