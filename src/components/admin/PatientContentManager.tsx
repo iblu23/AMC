@@ -29,7 +29,7 @@ import {
 import AIFormFillButton from './AIFormFillButton';
 import TranslationTabs from './TranslationTabs';
 import SeoSentinel from './SeoSentinel';
-import type { SeoSentinelReport } from '../../lib/seoSentinel';
+import { buildSeoSentinelReport, type SeoSentinelReport } from '../../lib/seoSentinel';
 
 const CONTENT_TYPES: { value: PatientContentType; label: string; icon: typeof FileText }[] = [
     { value: 'guide', label: 'Poradnik medyczny', icon: BookOpen },
@@ -84,8 +84,13 @@ const emptyForm = {
         seoTitle: '',
         metaDescription: '',
         focusKeyword: '',
+        schemaMarkup: '',
+        hreflangOverrides: '',
     },
 };
+
+const SEO_PREVIEW_BASE_URL =
+    process.env.NEXT_PUBLIC_SITE_URL || process.env.VITE_SITE_URL || 'https://artmedicalcenter.com';
 
 function generateSlug(title: string): string {
     return title
@@ -106,6 +111,83 @@ function generateSlug(title: string): string {
 function getIconComponent(iconKey: string) {
     const found = ICON_OPTIONS.find((o) => o.value === iconKey);
     return found ? found.Icon : FileText;
+}
+
+function formatJsonForTextarea(value: unknown): string {
+    if (value == null) return '';
+
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        if (!trimmed) return '';
+        try {
+            return JSON.stringify(JSON.parse(trimmed), null, 2);
+        } catch {
+            return value;
+        }
+    }
+
+    try {
+        return JSON.stringify(value, null, 2);
+    } catch {
+        return '';
+    }
+}
+
+function parseJsonTextarea(
+    value: string
+): { ok: true; parsed: unknown | undefined } | { ok: false; message: string } {
+    const trimmed = value.trim();
+    if (!trimmed) return { ok: true, parsed: undefined };
+
+    try {
+        return { ok: true, parsed: JSON.parse(trimmed) };
+    } catch {
+        return { ok: false, message: 'Nieprawidłowy JSON w ustawieniach SEO' };
+    }
+}
+
+function buildPatientContentSchema(formData: typeof emptyForm): Record<string, unknown> {
+    const resolvedSlug = formData.slug || generateSlug(formData.title || 'wpis');
+    const canonicalPath = `/dla-pacjentow/${resolvedSlug}`;
+    const canonicalUrl = `${SEO_PREVIEW_BASE_URL.replace(/\/$/, '')}${canonicalPath}`;
+    const schemaType =
+        formData.content_type === 'faq'
+            ? 'FAQPage'
+            : formData.content_type === 'preparation'
+              ? 'HowTo'
+              : 'MedicalWebPage';
+
+    return {
+        '@context': 'https://schema.org',
+        '@type': schemaType,
+        '@id': `${canonicalUrl}#patient-content`,
+        identifier: `patient-content-${resolvedSlug}`,
+        name: formData.title || 'Treść dla pacjentów',
+        headline: formData.title || 'Treść dla pacjentów',
+        description:
+            formData.seo_metadata.metaDescription ||
+            formData.summary ||
+            'Informacje dla pacjentów Art Medical Center',
+        url: canonicalUrl,
+        inLanguage: 'pl-PL',
+        publisher: {
+            '@type': 'MedicalClinic',
+            name: 'Art Medical Center',
+            url: SEO_PREVIEW_BASE_URL,
+        },
+    };
+}
+
+function buildPatientContentHreflangOverrides(formData: typeof emptyForm): Record<string, string> {
+    const resolvedSlug = formData.slug || generateSlug(formData.title || 'wpis');
+    const path = `/dla-pacjentow/${resolvedSlug}`;
+
+    return {
+        pl: `/pl${path}`,
+        en: `/en${path}`,
+        de: `/de${path}`,
+        'x-default': `/pl${path}`,
+    };
 }
 
 function PreviewCard({ data }: { data: typeof emptyForm }) {
@@ -357,6 +439,8 @@ export default function PatientContentManager() {
     const [searchQuery, setSearchQuery] = useState('');
     const [showTranslations, setShowTranslations] = useState<number | null>(null);
     const [seoSentinelReport, setSeoSentinelReport] = useState<SeoSentinelReport | null>(null);
+    const [schemaInjected, setSchemaInjected] = useState(false);
+    const [hreflangInjected, setHreflangInjected] = useState(false);
 
     const loadItems = useCallback(async () => {
         try {
@@ -387,6 +471,8 @@ export default function PatientContentManager() {
     const openCreate = () => {
         setEditing(null);
         setFormData({ ...emptyForm });
+        setSchemaInjected(false);
+        setHreflangInjected(false);
         setShowForm(true);
         setShowPreview(false);
     };
@@ -411,8 +497,16 @@ export default function PatientContentManager() {
                 metaDescription:
                     (item.seo_metadata as Record<string, string>)?.metaDescription || '',
                 focusKeyword: (item.seo_metadata as Record<string, string>)?.focusKeyword || '',
+                schemaMarkup: formatJsonForTextarea(
+                    (item.seo_metadata as Record<string, unknown>)?.schemaMarkup
+                ),
+                hreflangOverrides: formatJsonForTextarea(
+                    (item.seo_metadata as Record<string, unknown>)?.hreflangOverrides
+                ),
             },
         });
+        setSchemaInjected(false);
+        setHreflangInjected(false);
         setShowForm(true);
         setShowPreview(false);
     };
@@ -435,6 +529,35 @@ export default function PatientContentManager() {
         setSaveStatus(null);
 
         try {
+            const parsedSchema = parseJsonTextarea(formData.seo_metadata.schemaMarkup);
+            if (!parsedSchema.ok) {
+                setSaveStatus({ type: 'error', message: parsedSchema.message });
+                return;
+            }
+
+            const parsedHreflang = parseJsonTextarea(formData.seo_metadata.hreflangOverrides);
+            if (!parsedHreflang.ok) {
+                setSaveStatus({ type: 'error', message: parsedHreflang.message });
+                return;
+            }
+
+            const seoMetadataPayload: Record<string, unknown> = {};
+            if (formData.seo_metadata.seoTitle.trim()) {
+                seoMetadataPayload.seoTitle = formData.seo_metadata.seoTitle.trim();
+            }
+            if (formData.seo_metadata.metaDescription.trim()) {
+                seoMetadataPayload.metaDescription = formData.seo_metadata.metaDescription.trim();
+            }
+            if (formData.seo_metadata.focusKeyword.trim()) {
+                seoMetadataPayload.focusKeyword = formData.seo_metadata.focusKeyword.trim();
+            }
+            if (parsedSchema.parsed !== undefined) {
+                seoMetadataPayload.schemaMarkup = parsedSchema.parsed;
+            }
+            if (parsedHreflang.parsed !== undefined) {
+                seoMetadataPayload.hreflangOverrides = parsedHreflang.parsed;
+            }
+
             const payload = {
                 content_type: formData.content_type,
                 title: formData.title.trim(),
@@ -449,11 +572,7 @@ export default function PatientContentManager() {
                 order_index: formData.order_index,
                 is_published: formData.is_published,
                 seo_metadata:
-                    formData.seo_metadata.seoTitle ||
-                    formData.seo_metadata.metaDescription ||
-                    formData.seo_metadata.focusKeyword
-                        ? formData.seo_metadata
-                        : undefined,
+                    Object.keys(seoMetadataPayload).length > 0 ? seoMetadataPayload : undefined,
             };
 
             if (editing) {
@@ -538,7 +657,91 @@ export default function PatientContentManager() {
             category: data.category ? String(data.category) : prev.category,
             icon_key: data.icon_key ? String(data.icon_key) : prev.icon_key,
             slug: data.title ? generateSlug(String(data.title)) : prev.slug,
+            seo_metadata: {
+                ...prev.seo_metadata,
+                seoTitle: data.seoTitle ? String(data.seoTitle) : prev.seo_metadata.seoTitle,
+                metaDescription: data.metaDescription
+                    ? String(data.metaDescription)
+                    : prev.seo_metadata.metaDescription,
+                focusKeyword: data.focusKeyword
+                    ? String(data.focusKeyword)
+                    : prev.seo_metadata.focusKeyword,
+            },
         }));
+    };
+
+    const handleInjectSchemaMarkup = () => {
+        const schema = buildPatientContentSchema(formData);
+        setFormData((prev) => ({
+            ...prev,
+            seo_metadata: {
+                ...prev.seo_metadata,
+                schemaMarkup: JSON.stringify(schema, null, 2),
+            },
+        }));
+        setSchemaInjected(true);
+        window.setTimeout(() => setSchemaInjected(false), 1800);
+    };
+
+    const handleFormatSchemaMarkup = () => {
+        const current = formData.seo_metadata.schemaMarkup;
+        const parsed = parseJsonTextarea(current);
+        if (!parsed.ok) {
+            setSaveStatus({ type: 'error', message: parsed.message });
+            return;
+        }
+
+        if (parsed.parsed === undefined) {
+            return;
+        }
+
+        setFormData((prev) => ({
+            ...prev,
+            seo_metadata: {
+                ...prev.seo_metadata,
+                schemaMarkup: JSON.stringify(parsed.parsed, null, 2),
+            },
+        }));
+    };
+
+    const handleInjectHreflangEverywhere = async () => {
+        const resolvedSlug = formData.slug || generateSlug(formData.title || 'wpis');
+        if (!formData.slug && resolvedSlug) {
+            setFormData((prev) => ({ ...prev, slug: resolvedSlug }));
+        }
+
+        const overrides = buildPatientContentHreflangOverrides({
+            ...formData,
+            slug: resolvedSlug,
+        });
+
+        const report = buildSeoSentinelReport({
+            profile: 'patient-content',
+            metaTitle: formData.seo_metadata.seoTitle,
+            metaDescription: formData.seo_metadata.metaDescription,
+            h1: formData.title,
+            slug: resolvedSlug,
+            canonicalUrl: `/dla-pacjentow/${resolvedSlug}`,
+            schemaMarkup: formData.seo_metadata.schemaMarkup,
+            hreflangOverrides: overrides,
+            locales: ['pl', 'en', 'de'],
+        });
+
+        setFormData((prev) => ({
+            ...prev,
+            seo_metadata: {
+                ...prev.seo_metadata,
+                hreflangOverrides: JSON.stringify(overrides, null, 2),
+            },
+        }));
+
+        try {
+            await navigator.clipboard.writeText(report.hreflangSnippet);
+            setHreflangInjected(true);
+            window.setTimeout(() => setHreflangInjected(false), 1800);
+        } catch {
+            setHreflangInjected(false);
+        }
     };
 
     const filteredItems = items.filter((item) => {
@@ -1006,6 +1209,78 @@ export default function PatientContentManager() {
                                                     className="w-full px-3 py-2 text-sm border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394]"
                                                 />
                                             </div>
+
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={handleInjectSchemaMarkup}
+                                                    className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                                                >
+                                                    {schemaInjected
+                                                        ? 'Inject Schema.org JSON ✓'
+                                                        : 'Inject Schema.org JSON'}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        void handleInjectHreflangEverywhere()
+                                                    }
+                                                    className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                                                >
+                                                    {hreflangInjected
+                                                        ? 'Hreflang Injectjon everywhere ✓'
+                                                        : 'Hreflang Injectjon everywhere'}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={handleFormatSchemaMarkup}
+                                                    className="px-3 py-1.5 rounded-full border border-[#DDE2E8] bg-white text-xs text-[#5A6A7E] inline-flex items-center gap-1.5 hover:bg-[#F0F4F8] transition-colors"
+                                                >
+                                                    Format JSON
+                                                </button>
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-xs font-medium text-[#1A2332] mb-1">
+                                                    Schema Markup (JSON-LD)
+                                                </label>
+                                                <textarea
+                                                    value={formData.seo_metadata.schemaMarkup}
+                                                    onChange={(e) =>
+                                                        setFormData((p) => ({
+                                                            ...p,
+                                                            seo_metadata: {
+                                                                ...p.seo_metadata,
+                                                                schemaMarkup: e.target.value,
+                                                            },
+                                                        }))
+                                                    }
+                                                    rows={8}
+                                                    placeholder='{"@context":"https://schema.org","@type":"MedicalWebPage"}'
+                                                    className="w-full px-3 py-2 text-sm border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] resize-y font-mono"
+                                                />
+                                            </div>
+
+                                            <div>
+                                                <label className="block text-xs font-medium text-[#1A2332] mb-1">
+                                                    Hreflang Overrides (JSON)
+                                                </label>
+                                                <textarea
+                                                    value={formData.seo_metadata.hreflangOverrides}
+                                                    onChange={(e) =>
+                                                        setFormData((p) => ({
+                                                            ...p,
+                                                            seo_metadata: {
+                                                                ...p.seo_metadata,
+                                                                hreflangOverrides: e.target.value,
+                                                            },
+                                                        }))
+                                                    }
+                                                    rows={5}
+                                                    placeholder='{"pl":"/pl/dla-pacjentow/...","en":"/en/dla-pacjentow/..."}'
+                                                    className="w-full px-3 py-2 text-sm border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] resize-y font-mono"
+                                                />
+                                            </div>
                                         </div>
                                     </details>
 
@@ -1055,7 +1330,10 @@ export default function PatientContentManager() {
                                             metaDescription: formData.seo_metadata.metaDescription,
                                             h1: formData.title,
                                             slug: formData.slug,
-                                            canonicalUrl: `/pacjenci/${formData.slug || 'wpis'}`,
+                                            canonicalUrl: `/dla-pacjentow/${formData.slug || 'wpis'}`,
+                                            schemaMarkup: formData.seo_metadata.schemaMarkup,
+                                            hreflangOverrides:
+                                                formData.seo_metadata.hreflangOverrides,
                                             schemaExpectedTypes: ['WebPage'],
                                             locales: ['pl', 'en', 'de'],
                                         }}

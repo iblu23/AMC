@@ -873,6 +873,8 @@ export interface PatientContent {
         seoTitle?: string;
         metaDescription?: string;
         focusKeyword?: string;
+        schemaMarkup?: unknown;
+        hreflangOverrides?: unknown;
     };
     order_index: number;
     is_published: number;

@@ -395,7 +395,11 @@ class ApiService {
         const searchParams = new URLSearchParams();
         if (lang && lang !== 'pl') searchParams.append('lang', lang);
         if (currency && currency !== 'PLN') searchParams.append('currency', currency);
-        if (staffId) searchParams.append('staffId', String(staffId));
+        if (staffId) {
+            const normalizedStaffId = String(staffId);
+            searchParams.append('staffId', normalizedStaffId);
+            searchParams.append('doctorId', normalizedStaffId);
+        }
 
         const query = searchParams.toString();
         const response = await this.request<PriceCategory[]>(

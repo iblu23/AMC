@@ -14,6 +14,7 @@ import {
     procedureDoctorPriceFiltersSchema,
     procedureDoctorPriceUpdateSchema,
 } from '@/server/validators/procedureDoctorPrices';
+import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 
 function handleProcedureDoctorPriceError(error: unknown, fallbackMessage: string) {
     if (error instanceof ZodError) {
@@ -79,6 +80,8 @@ export async function createProcedureDoctorPrice(request: Request) {
                 null,
             userAgent: nextRequest.headers.get('user-agent') ?? null,
         });
+        // Invalidate price list cache when doctor prices change
+        invalidateProceduresContent();
         return NextResponse.json({ success: true, data: created }, { status: 201 });
     } catch (error) {
         return handleProcedureDoctorPriceError(error, 'Failed to create doctor price');
@@ -99,6 +102,8 @@ export async function updateProcedureDoctorPrice(request: Request, id: number) {
                 null,
             userAgent: nextRequest.headers.get('user-agent') ?? null,
         });
+        // Invalidate price list cache when doctor prices change
+        invalidateProceduresContent();
         return NextResponse.json({ success: true, data: updated });
     } catch (error) {
         return handleProcedureDoctorPriceError(error, 'Failed to update doctor price');
@@ -118,6 +123,8 @@ export async function removeProcedureDoctorPrice(id: number, request: Request) {
                 null,
             userAgent: nextRequest.headers.get('user-agent') ?? null,
         });
+        // Invalidate price list cache when doctor prices change
+        invalidateProceduresContent();
         return NextResponse.json({
             success: true,
             data: { message: 'Doctor price deleted successfully' },
