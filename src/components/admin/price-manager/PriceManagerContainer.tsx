@@ -545,7 +545,7 @@ export default function PriceManagerContainer({
                 adminApi.getExchangeRates(),
                 adminApi.getExchangeRateSettings(),
                 adminApi.getProcedures(),
-                adminApi.getPricingDoctors(),
+                adminApi.getAvailableDoctors(),
             ]);
 
             const [

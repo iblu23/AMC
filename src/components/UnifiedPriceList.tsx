@@ -16,6 +16,11 @@ import {
     type DisplayCurrency,
 } from '@/lib/currency';
 import { User, ChevronDown, ChevronRight } from 'lucide-react';
+import {
+    groupDuplicateProcedures,
+    type DoctorPrice,
+    type UnifiedProcedureRow,
+} from '@/lib/pricing/unifiedProcedureGrouping';
 
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 
@@ -23,96 +28,9 @@ const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 /*  Types                                                              */
 /* ------------------------------------------------------------------ */
 
-interface DoctorPrice {
-    staffId: number | null;
-    staffName: string;
-    formattedPrice: string;
-    pricePln: number;
-    currency: DisplayCurrency;
-    description: string | null;
-}
-
-interface UnifiedProcedureRow {
-    id: number;
-    slug: string | null;
-    name: string;
-    description: string | null;
-    durationMinutes: number | null;
-    /** The headline price displayed on the collapsed row. */
-    displayPrice: string;
-    /** PLN value used for comparing / sorting. */
-    displayPricePln: number;
-    /** Per-doctor breakdown. */
-    doctorPrices: DoctorPrice[];
-    /** Original item for detail modal. */
-    raw: PriceItem;
-}
-
 interface UnifiedCategory {
     category: string;
     procedures: UnifiedProcedureRow[];
-}
-
-/* ------------------------------------------------------------------ */
-/*  Helpers                                                            */
-/* ------------------------------------------------------------------ */
-
-function buildUnifiedRows(item: PriceItem, allDoctors: PricingDoctor[]): UnifiedProcedureRow {
-    const available = item.availablePrices ?? [];
-    const doctorPrices: DoctorPrice[] = [];
-
-    for (const ap of available) {
-        if (ap.staffNames.length > 0) {
-            for (const staffName of ap.staffNames) {
-                const doctor = allDoctors.find((d) => d.name === staffName);
-                doctorPrices.push({
-                    staffId: doctor?.id ?? null,
-                    staffName,
-                    formattedPrice: ap.price,
-                    pricePln: ap.pricePln,
-                    currency: ap.currency as DisplayCurrency,
-                    description: ap.description,
-                });
-            }
-        } else if (available.length === 1) {
-            // Single entry with no explicit staff – treat as default clinic price
-            doctorPrices.push({
-                staffId: item.staffId ?? null,
-                staffName: item.staffName ?? '',
-                formattedPrice: ap.price,
-                pricePln: ap.pricePln,
-                currency: ap.currency as DisplayCurrency,
-                description: ap.description,
-            });
-        }
-    }
-
-    // Deduplicate by staffName + pricePln
-    const seen = new Set<string>();
-    const deduped: DoctorPrice[] = [];
-    for (const dp of doctorPrices) {
-        const key = `${dp.staffName}::${dp.pricePln}`;
-        if (!seen.has(key)) {
-            seen.add(key);
-            deduped.push(dp);
-        }
-    }
-
-    const sorted = deduped.sort((a, b) => a.pricePln - b.pricePln);
-    const lowestPln = sorted[0]?.pricePln ?? item.pricePln ?? 0;
-    const lowestFormatted = sorted[0]?.formattedPrice ?? item.price;
-
-    return {
-        id: item.id,
-        slug: item.slug ?? null,
-        name: item.name,
-        description: item.description ?? null,
-        durationMinutes: item.durationMinutes ?? null,
-        displayPrice: lowestFormatted,
-        displayPricePln: lowestPln,
-        doctorPrices: sorted,
-        raw: item,
-    };
 }
 
 /* ------------------------------------------------------------------ */
@@ -215,10 +133,44 @@ function ProcedureRow({
     animDelay: number;
 }) {
     const [expanded, setExpanded] = useState(false);
+    const [selectedDoctorKey, setSelectedDoctorKey] = useState<string>('');
     const namedDoctors = procedure.doctorPrices.filter((d) => d.staffName.length > 0);
     const hasExpandableContent = namedDoctors.length > 0;
     const hasMultipleDoctors = namedDoctors.length > 1;
     const lowestPln = procedure.doctorPrices[0]?.pricePln ?? procedure.displayPricePln;
+    const duplicateDetected = procedure.duplicateCount > 1;
+
+    const getDoctorOptionKey = useCallback(
+        (dp: DoctorPrice) =>
+            `${dp.staffId != null ? `id:${dp.staffId}` : `name:${dp.staffName.trim().toLowerCase()}`}::${dp.pricePln}`,
+        []
+    );
+
+    useEffect(() => {
+        if (namedDoctors.length === 0) {
+            if (selectedDoctorKey) {
+                setSelectedDoctorKey('');
+            }
+            return;
+        }
+
+        if (!selectedDoctorKey) {
+            setSelectedDoctorKey(getDoctorOptionKey(namedDoctors[0]));
+            return;
+        }
+
+        const hasCurrentSelection = namedDoctors.some(
+            (doctorPrice) => getDoctorOptionKey(doctorPrice) === selectedDoctorKey
+        );
+
+        if (!hasCurrentSelection) {
+            setSelectedDoctorKey(getDoctorOptionKey(namedDoctors[0]));
+        }
+    }, [namedDoctors, selectedDoctorKey, getDoctorOptionKey]);
+
+    const selectedDoctor = namedDoctors.find(
+        (doctorPrice) => getDoctorOptionKey(doctorPrice) === selectedDoctorKey
+    );
 
     return (
         <motion.div
@@ -269,6 +221,12 @@ function ProcedureRow({
                         <span className="text-base lg:text-lg font-light text-foreground/80 group-hover/proc:text-foreground/95 transition-colors duration-300 block truncate">
                             {procedure.name}
                         </span>
+
+                        {duplicateDetected && (
+                            <span className="inline-flex mt-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-amber-700">
+                                {t('unifiedPricing.comparePrices', 'Compare prices')}
+                            </span>
+                        )}
 
                         {/* Physician indicator (unified for single and multiple doctors) */}
                         {hasExpandableContent && (
@@ -366,11 +324,48 @@ function ProcedureRow({
                                 </span>
                             </div>
 
+                            {hasMultipleDoctors && (
+                                <div className="px-4 pt-3 pb-2 border-b border-white/10">
+                                    <label
+                                        htmlFor={`compare-price-${procedure.id}`}
+                                        className="mb-1 block text-[10px] font-medium uppercase tracking-[0.16em] text-foreground/50"
+                                    >
+                                        {t('unifiedPricing.comparePrices', 'Compare prices')}
+                                    </label>
+                                    <select
+                                        id={`compare-price-${procedure.id}`}
+                                        value={selectedDoctorKey}
+                                        onChange={(event) =>
+                                            setSelectedDoctorKey(event.target.value)
+                                        }
+                                        className="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs text-foreground/90 backdrop-blur-lg focus:outline-none focus:ring-2 focus:ring-primary/40"
+                                    >
+                                        {namedDoctors.map((doctorPrice) => (
+                                            <option
+                                                key={getDoctorOptionKey(doctorPrice)}
+                                                value={getDoctorOptionKey(doctorPrice)}
+                                            >
+                                                {`${doctorPrice.staffName} — ${doctorPrice.formattedPrice}`}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {selectedDoctor && (
+                                        <div className="mt-2 text-[11px] text-foreground/60">
+                                            {t('unifiedPricing.selectedPrice', 'Selected price')}
+                                            :&nbsp;
+                                            <span className="text-primary font-medium">
+                                                {selectedDoctor.formattedPrice}
+                                            </span>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
                             {/* Doctor rows */}
                             <div className="divide-y divide-white/5">
                                 {namedDoctors.map((dp) => (
                                     <DoctorPriceRow
-                                        key={dp.staffId ?? dp.staffName}
+                                        key={getDoctorOptionKey(dp)}
                                         dp={dp}
                                         allDoctors={allDoctors}
                                         isLowest={dp.pricePln === lowestPln}
@@ -441,7 +436,7 @@ export default function UnifiedPriceList() {
         if (!prices || prices.length === 0) return [];
         return prices.map((cat) => ({
             category: cat.category,
-            procedures: cat.items.map((item) => buildUnifiedRows(item, pricingDoctors)),
+            procedures: groupDuplicateProcedures(cat.items, pricingDoctors),
         }));
     }, [prices, pricingDoctors]);
 

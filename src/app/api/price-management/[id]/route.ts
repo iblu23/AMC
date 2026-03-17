@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { requirePriceManage } from '../auth';
 import { priceUpdateSchema } from '@/domains/price-management/validation';
-import { updatePriceEntry, PriceManagementError } from '@/server/services/priceManagementService';
+import {
+    updatePriceEntry,
+    permanentlyDeletePriceEntries,
+    PriceManagementError,
+} from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { log } from '@/lib/logger';
 import { invalidateProceduresContent } from '@/lib/cache';
@@ -81,7 +85,57 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
 }
 
+export async function DELETE(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const auth = await requirePriceManage(request);
+    if (!auth.allowed) return auth.response;
+
+    const requestId = request.headers.get('x-request-id') ?? 'unknown';
+
+    try {
+        const { id } = await params;
+        const entryId = Number.parseInt(id, 10);
+        if (Number.isNaN(entryId)) {
+            return NextResponse.json(
+                { success: false, error: 'Invalid price entry ID' },
+                { status: 400 }
+            );
+        }
+
+        const result = await permanentlyDeletePriceEntries([entryId]);
+        invalidateProceduresContent();
+
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        if (error instanceof PriceManagementError) {
+            log.warn('Price management delete rejected', {
+                route: '/api/price-management/[id]',
+                requestId,
+                statusCode: error.statusCode,
+                message: error.message,
+                userId: auth.user.id,
+            });
+
+            return NextResponse.json(
+                { success: false, error: error.message },
+                { status: error.statusCode }
+            );
+        }
+
+        log.error('Price management delete failed unexpectedly', {
+            route: '/api/price-management/[id]',
+            requestId,
+            error,
+            userId: auth.user.id,
+        });
+
+        const message = error instanceof Error ? error.message : 'Price delete failed';
+        return NextResponse.json({ success: false, error: message }, { status: 400 });
+    }
+}
+
 export const GET = methodNotAllowed('GET');
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');
-export const DELETE = methodNotAllowed('DELETE');

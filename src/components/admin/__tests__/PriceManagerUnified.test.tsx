@@ -181,7 +181,7 @@ describe('PriceManagerUnified', () => {
                     return jsonResponse({ success: true, data: null });
                 }
 
-                if (url.includes('/api/procedures/doctors')) {
+                if (url.includes('/api/staff/available?doctors_only=true')) {
                     return jsonResponse({
                         success: true,
                         data: [

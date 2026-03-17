@@ -1,12 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { queryMock, ensurePriceCatalogReadyMock, recordPriceAuditEntryMock, invalidateMock } =
-    vi.hoisted(() => ({
-        queryMock: vi.fn(),
-        ensurePriceCatalogReadyMock: vi.fn(),
-        recordPriceAuditEntryMock: vi.fn(),
-        invalidateMock: vi.fn(),
-    }));
+const {
+    queryMock,
+    ensurePriceCatalogReadyMock,
+    recordPriceAuditEntryMock,
+    invalidateMock,
+    upsertCategoryOptionMock,
+    upsertProcedureNameOptionMock,
+} = vi.hoisted(() => ({
+    queryMock: vi.fn(),
+    ensurePriceCatalogReadyMock: vi.fn(),
+    recordPriceAuditEntryMock: vi.fn(),
+    invalidateMock: vi.fn(),
+    upsertCategoryOptionMock: vi.fn(),
+    upsertProcedureNameOptionMock: vi.fn(),
+}));
 
 vi.mock('@/db/drizzle', () => ({
     query: queryMock,
@@ -14,6 +22,9 @@ vi.mock('@/db/drizzle', () => ({
 
 vi.mock('@/server/repositories/priceCatalog.repository', () => ({
     ensurePriceCatalogReady: ensurePriceCatalogReadyMock,
+    upsertPriceManagerCategoryOption: upsertCategoryOptionMock,
+    upsertPriceManagerProcedureNameOption: upsertProcedureNameOptionMock,
+    listPriceManagerDropdownOptions: vi.fn(),
 }));
 
 vi.mock('@/server/services/priceAuditService', () => ({
@@ -30,6 +41,8 @@ describe('priceManagementService cache invalidation', () => {
     beforeEach(() => {
         ensurePriceCatalogReadyMock.mockResolvedValue(undefined);
         recordPriceAuditEntryMock.mockResolvedValue(undefined);
+        upsertCategoryOptionMock.mockResolvedValue(undefined);
+        upsertProcedureNameOptionMock.mockResolvedValue(undefined);
     });
 
     afterEach(() => {
@@ -42,6 +55,7 @@ describe('priceManagementService cache invalidation', () => {
                 rows: [
                     {
                         id: 101,
+                        name: 'Test Entry',
                         price: 1200,
                         price_text: '1 200 PLN',
                         pricing_config: null,
@@ -63,6 +77,7 @@ describe('priceManagementService cache invalidation', () => {
             rows: [
                 {
                     id: 202,
+                    name: 'Unchanged Entry',
                     price: 1200,
                     price_text: '1 200 PLN',
                     pricing_config: null,
