@@ -1,0 +1,745 @@
+'use client';
+
+import { logger } from '@/lib/client-logger';
+import {
+    useState,
+    useEffect,
+    useDeferredValue,
+    useCallback,
+    useMemo,
+    type ComponentType,
+} from 'react';
+import {
+    adminApi,
+    type PriceManagerEntry,
+    type PriceCategoryInfo,
+    type ExchangeRatesSnapshot,
+    type ProcedurePriceGroup,
+    type ProcedurePricingConfig,
+    type Staff,
+    type ManagedCategoryOption,
+    type ManagedProcedureNameOption,
+} from '@/services/adminApi';
+import { syncBasePricingConfig } from '../ProcedurePricingConfigEditor';
+import PriceFilters from './PriceFilters';
+import PriceEntryList from './PriceEntryList';
+import PriceEntryForm, {
+    createEmptyForm,
+    createFormFromEntry,
+    type PriceFormData,
+    type DoctorPriceAssignment,
+} from './PriceEntryForm';
+import { Plus, Download, FileText } from 'lucide-react';
+
+// ─── Types ─────────────
+
+type EditorState =
+    | { mode: 'closed' }
+    | { mode: 'create' }
+    | { mode: 'edit'; entry: PriceManagerEntry };
+
+type PricingConfigEditorProps = {
+    value: ProcedurePricingConfig;
+    onChange: (config: ProcedurePricingConfig) => void;
+};
+
+export type PriceManagerProps = {
+    userRole?: string | null;
+    PricingConfigEditor?: ComponentType<PricingConfigEditorProps>;
+};
+
+// ─── Helpers ─────────────
+
+const sanitizePricingConfig = (
+    config: ProcedurePricingConfig | null | undefined
+): ProcedurePricingConfig | null => {
+    if (!config || !Array.isArray(config.groups)) return null;
+    const groups = config.groups.filter(
+        (g: ProcedurePriceGroup) => Array.isArray(g.components) && g.components.length > 0
+    );
+    return groups.length === 0 ? null : { ...config, groups };
+};
+
+const buildAdditionalCostsGroup = (
+    costs: Array<{ id: string; name: string; price: number; displayPrice: string }>,
+    existingGroupCount: number
+): ProcedurePriceGroup | null => {
+    const valid = costs.filter((c) => c.name.trim().length > 0 || c.price > 0);
+    if (valid.length === 0) return null;
+
+    const groupId = `additional-costs-${Date.now()}`;
+    return {
+        id: groupId,
+        key: `additional-costs-group-${groupId}`,
+        label: { pl: 'Koszty dodatkowe', en: 'Additional costs', de: 'Zusätzliche Kosten' },
+        selectionMode: 'multiple',
+        isCollapsible: true,
+        sortOrder: existingGroupCount + 1,
+        components: valid.map((cost, i) => ({
+            id: cost.id,
+            key: cost.id,
+            type: 'custom' as const,
+            label: {
+                pl: cost.name.trim() || `Koszt dodatkowy ${i + 1}`,
+                en: cost.name.trim() || `Additional cost ${i + 1}`,
+                de: cost.name.trim() || `Zusätzliche Kosten ${i + 1}`,
+            },
+            description: cost.displayPrice.trim()
+                ? { pl: cost.displayPrice, en: cost.displayPrice, de: cost.displayPrice }
+                : undefined,
+            amountPln: cost.price,
+            chargeType: 'additional' as const,
+            recurrence: 'one_time' as const,
+            defaultSelected: false,
+            required: false,
+            sortOrder: i,
+        })),
+    };
+};
+
+// ─── Component ─────────────
+
+export default function PriceManager({ userRole, PricingConfigEditor }: PriceManagerProps) {
+    const canManage = userRole == null || userRole === 'admin' || userRole === 'superadmin';
+
+    // Data
+    const [loading, setLoading] = useState(true);
+    const [entries, setEntries] = useState<PriceManagerEntry[]>([]);
+    const [entriesTotal, setEntriesTotal] = useState(0);
+    const [entriesPage, setEntriesPage] = useState(1);
+    const [entriesLimit, setEntriesLimit] = useState(50);
+    const [entriesTotalPages, setEntriesTotalPages] = useState(1);
+    const [categories, setCategories] = useState<PriceCategoryInfo[]>([]);
+    const [dropdownCategories, setDropdownCategories] = useState<string[]>([]);
+    const [procedureNameOptions, setProcedureNameOptions] = useState<string[]>([]);
+    const [pricingDoctors, setPricingDoctors] = useState<Staff[]>([]);
+    const [managedCategories, setManagedCategories] = useState<ManagedCategoryOption[]>([]);
+    const [managedProcNames, setManagedProcNames] = useState<ManagedProcedureNameOption[]>([]);
+    const [exchangeRates, setExchangeRates] = useState<ExchangeRatesSnapshot | null>(null);
+
+    // Filters
+    const [searchQuery, setSearchQuery] = useState('');
+    const deferredSearch = useDeferredValue(searchQuery);
+    const [categoryFilter, setCategoryFilter] = useState('');
+    const [statusFilter, setStatusFilter] = useState<'active' | 'inactive' | 'archived' | ''>('');
+    const [sortBy, setSortBy] = useState<'name' | 'price' | 'category' | 'updated_at'>('name');
+    const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
+
+    // Editor
+    const [editor, setEditor] = useState<EditorState>({ mode: 'closed' });
+    const [form, setForm] = useState<PriceFormData>(() => createEmptyForm(null));
+    const [saving, setSaving] = useState(false);
+
+    // Row actions
+    const [pendingRowId, setPendingRowId] = useState<number | null>(null);
+
+    // Selection
+    const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+    const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
+
+    // ─── Derived ─────────────
+
+    const allCategories = useMemo(() => {
+        const s = new Set<string>();
+        for (const c of categories) if (c.category?.trim()) s.add(c.category.trim());
+        for (const c of dropdownCategories) if (c?.trim()) s.add(c.trim());
+        for (const c of managedCategories) if (c.name?.trim()) s.add(c.name.trim());
+        return [...s].sort((a, b) => a.localeCompare(b, 'pl'));
+    }, [categories, dropdownCategories, managedCategories]);
+
+    const allProcedureNames = useMemo(() => {
+        const s = new Set<string>();
+        for (const n of procedureNameOptions) if (n?.trim()) s.add(n.trim());
+        for (const n of managedProcNames) if (n.name?.trim()) s.add(n.name.trim());
+        return [...s].sort((a, b) => a.localeCompare(b, 'pl'));
+    }, [procedureNameOptions, managedProcNames]);
+
+    const groupedEntries = useMemo(
+        () =>
+            entries.reduce(
+                (acc, entry) => {
+                    const cat = entry.category || 'Inne';
+                    (acc[cat] ??= []).push(entry);
+                    return acc;
+                },
+                {} as Record<string, PriceManagerEntry[]>
+            ),
+        [entries]
+    );
+
+    // ─── Data Loading ─────────────
+
+    const loadData = useCallback(async () => {
+        if (!canManage) {
+            setLoading(false);
+            return;
+        }
+
+        setLoading(true);
+        try {
+            const results = await Promise.allSettled([
+                adminApi.getPriceEntries({
+                    search: deferredSearch || undefined,
+                    category: categoryFilter || undefined,
+                    status: statusFilter || undefined,
+                    sortBy,
+                    sortOrder,
+                    page: entriesPage,
+                    limit: entriesLimit,
+                }),
+                adminApi.getPriceCategories(),
+                adminApi.getPriceDropdownOptions(),
+                adminApi.getExchangeRates(),
+                adminApi.getAvailableDoctors(),
+            ]);
+
+            const [entriesRes, categoriesRes, dropdownRes, ratesRes, doctorsRes] = results;
+
+            if (entriesRes.status === 'fulfilled') {
+                setEntries(entriesRes.value.data || []);
+                setEntriesTotal(
+                    entriesRes.value.pagination?.total ?? entriesRes.value.data?.length ?? 0
+                );
+                setEntriesPage(entriesRes.value.pagination?.page ?? entriesPage);
+                setEntriesLimit(entriesRes.value.pagination?.limit ?? entriesLimit);
+                setEntriesTotalPages(entriesRes.value.pagination?.totalPages ?? 1);
+            } else {
+                logger.error('Failed to load entries:', { error: entriesRes.reason });
+                setEntries([]);
+            }
+
+            if (categoriesRes.status === 'fulfilled') setCategories(categoriesRes.value.data || []);
+            else logger.error('Failed to load categories:', { error: categoriesRes.reason });
+
+            if (dropdownRes.status === 'fulfilled') {
+                setDropdownCategories(dropdownRes.value.data?.categories || []);
+                setProcedureNameOptions(dropdownRes.value.data?.procedureNames || []);
+            } else logger.error('Failed to load dropdowns:', { error: dropdownRes.reason });
+
+            if (ratesRes.status === 'fulfilled' && ratesRes.value.data) {
+                setExchangeRates(ratesRes.value.data);
+            }
+
+            if (doctorsRes.status === 'fulfilled') setPricingDoctors(doctorsRes.value.data || []);
+            else logger.error('Failed to load doctors:', { error: doctorsRes.reason });
+        } catch (error) {
+            logger.error('Failed to load price data:', { error });
+        } finally {
+            setLoading(false);
+        }
+    }, [
+        canManage,
+        deferredSearch,
+        categoryFilter,
+        statusFilter,
+        sortBy,
+        sortOrder,
+        entriesPage,
+        entriesLimit,
+    ]);
+
+    useEffect(() => {
+        void loadData();
+    }, [loadData]);
+
+    const loadManagedData = useCallback(async () => {
+        if (!canManage) return;
+        try {
+            const [catRes, procRes] = await Promise.allSettled([
+                adminApi.getManagedCategories(),
+                adminApi.getManagedProcedureNames(),
+            ]);
+            if (catRes.status === 'fulfilled') setManagedCategories(catRes.value.data || []);
+            if (procRes.status === 'fulfilled') setManagedProcNames(procRes.value.data || []);
+        } catch (error) {
+            logger.error('Failed to load managed data:', { error });
+        }
+    }, [canManage]);
+
+    useEffect(() => {
+        void loadManagedData();
+    }, [loadManagedData]);
+
+    useEffect(() => {
+        setEntriesPage(1);
+        setSelectedIds(new Set());
+    }, [deferredSearch, categoryFilter, statusFilter, sortBy, sortOrder, entriesLimit]);
+
+    // ─── Editor Actions ─────────────
+
+    const handleOpenCreate = useCallback(() => {
+        setForm(createEmptyForm(exchangeRates, categoryFilter));
+        setEditor({ mode: 'create' });
+    }, [exchangeRates, categoryFilter]);
+
+    const handleEditEntry = useCallback(
+        (entry: PriceManagerEntry) => {
+            setForm(createFormFromEntry(entry, exchangeRates));
+            setEditor({ mode: 'edit', entry });
+        },
+        [exchangeRates]
+    );
+
+    const handleCloseEditor = useCallback(() => {
+        setEditor({ mode: 'closed' });
+    }, []);
+
+    const handleCreateCategory = useCallback(
+        async (name: string) => {
+            await adminApi.createManagedCategory(name);
+            await loadManagedData();
+        },
+        [loadManagedData]
+    );
+
+    const handleCreateProcedureName = useCallback(
+        async (name: string) => {
+            await adminApi.createManagedProcedureName(name);
+            await loadManagedData();
+        },
+        [loadManagedData]
+    );
+
+    // ─── Save Logic ─────────────
+
+    const saveDoctorAssignments = async (
+        entryId: number,
+        procedureId: number | null,
+        assignments: DoctorPriceAssignment[]
+    ) => {
+        for (const da of assignments) {
+            const effectiveText =
+                da.priceMode === 'range' && da.priceRangeText.trim()
+                    ? da.priceRangeText.trim()
+                    : da.priceText.trim() || null;
+
+            const existing = await adminApi.getProcedureDoctorPrices({
+                staffId: da.doctorId,
+                procedureId: procedureId ?? entryId,
+            });
+
+            const record = existing.data?.[0] ?? null;
+            if (record) {
+                await adminApi.updateProcedureDoctorPrice(record.id, {
+                    procedure_id: procedureId ?? entryId,
+                    staff_id: da.doctorId,
+                    price: da.price,
+                    price_text: effectiveText,
+                });
+            } else {
+                await adminApi.createProcedureDoctorPrice({
+                    procedure_id: procedureId ?? entryId,
+                    staff_id: da.doctorId,
+                    price: da.price,
+                    price_text: effectiveText,
+                });
+            }
+        }
+    };
+
+    const handleSave = useCallback(async () => {
+        if (!form.name.trim() || !form.category.trim()) {
+            alert('Nazwa i kategoria są wymagane.');
+            return;
+        }
+
+        setSaving(true);
+        try {
+            // Build pricing config with additional costs
+            const baseConfig = syncBasePricingConfig(
+                form.pricingConfig,
+                form.price,
+                form.priceText
+            );
+            const additionalGroup = buildAdditionalCostsGroup(
+                form.additionalCosts,
+                baseConfig.groups?.length ?? 0
+            );
+            const fullConfig: ProcedurePricingConfig = additionalGroup
+                ? { ...baseConfig, groups: [...(baseConfig.groups || []), additionalGroup] }
+                : baseConfig;
+            const sanitizedConfig = sanitizePricingConfig(fullConfig);
+
+            const effectivePriceText =
+                form.customDisplayPrice.trim() ||
+                (form.priceMode === 'range' && form.priceRangeText.trim()
+                    ? form.priceRangeText.trim()
+                    : form.priceText.trim()) ||
+                null;
+
+            if (editor.mode === 'create') {
+                const res = await adminApi.createPriceEntry({
+                    name: form.name.trim(),
+                    category: form.category.trim() || null,
+                    subcategory: form.subcategory.trim() || null,
+                    description: form.description.trim() || null,
+                    duration_minutes: form.durationMinutes,
+                    price: form.price,
+                    price_text: effectivePriceText,
+                    pricing_config: sanitizedConfig,
+                    is_active: !form.isHidden,
+                });
+
+                const newId = res.data?.id;
+                if (newId && form.doctorAssignments.length > 0) {
+                    await saveDoctorAssignments(newId, null, form.doctorAssignments);
+                }
+            } else if (editor.mode === 'edit') {
+                const entry = editor.entry;
+                await adminApi.updatePriceEntry(entry.id, {
+                    name: form.name.trim(),
+                    price: form.price,
+                    price_text: effectivePriceText,
+                    pricing_config: sanitizedConfig,
+                    is_active: !form.isHidden,
+                    category: form.category.trim() || null,
+                });
+
+                if (form.doctorAssignments.length > 0) {
+                    await saveDoctorAssignments(
+                        entry.id,
+                        entry.procedure_id ?? null,
+                        form.doctorAssignments
+                    );
+                }
+            }
+
+            setEditor({ mode: 'closed' });
+            await loadData();
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : 'Nie udało się zapisać';
+            alert(msg);
+        } finally {
+            setSaving(false);
+        }
+    }, [editor, form, loadData]);
+
+    // ─── Row Actions ─────────────
+
+    const handleToggleActive = useCallback(
+        async (entry: PriceManagerEntry) => {
+            if (entry.is_archived) {
+                alert('Najpierw przywróć pozycję z archiwum.');
+                return;
+            }
+            const next = !entry.is_active;
+            if (
+                !confirm(
+                    `Czy na pewno chcesz ${next ? 'aktywować' : 'dezaktywować'} „${entry.name}"?`
+                )
+            )
+                return;
+            setPendingRowId(entry.id);
+            try {
+                await adminApi.setProcedureActiveState(entry.id, next);
+                await loadData();
+            } catch (error) {
+                alert(error instanceof Error ? error.message : 'Błąd');
+            } finally {
+                setPendingRowId(null);
+            }
+        },
+        [loadData]
+    );
+
+    const handleArchiveEntry = useCallback(
+        async (entry: PriceManagerEntry) => {
+            if (!confirm(`Zarchiwizować „${entry.name}"?`)) return;
+            setPendingRowId(entry.id);
+            try {
+                await adminApi.archivePriceEntries({ ids: [entry.id] });
+                await loadData();
+            } catch (error) {
+                alert(error instanceof Error ? error.message : 'Błąd');
+            } finally {
+                setPendingRowId(null);
+            }
+        },
+        [loadData]
+    );
+
+    const handleRestoreEntry = useCallback(
+        async (entry: PriceManagerEntry) => {
+            setPendingRowId(entry.id);
+            try {
+                await adminApi.archivePriceEntries({ ids: [entry.id], action: 'restore' });
+                await loadData();
+            } catch (error) {
+                alert(error instanceof Error ? error.message : 'Błąd');
+            } finally {
+                setPendingRowId(null);
+            }
+        },
+        [loadData]
+    );
+
+    const handleDeleteEntry = useCallback(
+        async (entry: PriceManagerEntry) => {
+            if (!confirm(`TRWALE usunąć „${entry.name}"? Tej operacji nie można cofnąć.`)) return;
+            setPendingRowId(entry.id);
+            try {
+                if (!entry.is_archived) {
+                    await adminApi.archivePriceEntries({ ids: [entry.id] });
+                }
+                await adminApi.permanentlyDeletePriceEntries({ ids: [entry.id] });
+                await loadData();
+            } catch (error) {
+                alert(error instanceof Error ? error.message : 'Błąd');
+            } finally {
+                setPendingRowId(null);
+            }
+        },
+        [loadData]
+    );
+
+    // ─── Selection Actions ─────────────
+
+    const toggleSelection = useCallback((id: number) => {
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+        });
+    }, []);
+
+    const toggleCategory = useCallback((cat: string) => {
+        setCollapsedCategories((prev) => {
+            const next = new Set(prev);
+            if (next.has(cat)) next.delete(cat);
+            else next.add(cat);
+            return next;
+        });
+    }, []);
+
+    const handleBulkArchive = useCallback(async () => {
+        if (selectedIds.size === 0) return;
+        if (!confirm(`Zarchiwizować ${selectedIds.size} pozycji?`)) return;
+        try {
+            await adminApi.archivePriceEntries({ ids: [...selectedIds] });
+            setSelectedIds(new Set());
+            await loadData();
+        } catch (error) {
+            alert(error instanceof Error ? error.message : 'Błąd archiwizacji');
+        }
+    }, [selectedIds, loadData]);
+
+    const handleBulkDelete = useCallback(async () => {
+        if (selectedIds.size === 0) return;
+        if (!confirm(`TRWALE usunąć ${selectedIds.size} pozycji?`)) return;
+        try {
+            await adminApi.permanentlyDeletePriceEntries({ ids: [...selectedIds] });
+            setSelectedIds(new Set());
+            await loadData();
+        } catch (error) {
+            alert(error instanceof Error ? error.message : 'Błąd usuwania');
+        }
+    }, [selectedIds, loadData]);
+
+    // ─── Export ─────────────
+
+    const handleExport = useCallback(async (format: 'csv' | 'json') => {
+        try {
+            const res = await adminApi.exportPriceData({ format: 'json' });
+            const rows = (res.data || []) as unknown as Record<string, unknown>[];
+            if (rows.length === 0) {
+                alert('Brak danych');
+                return;
+            }
+
+            if (format === 'csv') {
+                const headers = Object.keys(rows[0]);
+                const csv = [
+                    headers.join(','),
+                    ...rows.map((r) =>
+                        headers
+                            .map((h) => {
+                                const s = r[h] == null ? '' : String(r[h]);
+                                return s.includes(',') || s.includes('"')
+                                    ? `"${s.replace(/"/g, '""')}"`
+                                    : s;
+                            })
+                            .join(',')
+                    ),
+                ].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `price-export-${new Date().toISOString().split('T')[0]}.csv`;
+                link.click();
+            } else {
+                const blob = new Blob([JSON.stringify(rows, null, 2)], {
+                    type: 'application/json',
+                });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `price-export-${new Date().toISOString().split('T')[0]}.json`;
+                link.click();
+            }
+        } catch {
+            alert('Nie udało się wyeksportować');
+        }
+    }, []);
+
+    // ─── Render ─────────────
+
+    if (loading && entries.length === 0) {
+        return (
+            <div className="flex justify-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]" />
+            </div>
+        );
+    }
+
+    const DefaultPricingConfigEditor = ({
+        value: _value,
+        onChange: _onChange,
+    }: {
+        value: ProcedurePricingConfig;
+        onChange: (v: ProcedurePricingConfig) => void;
+    }) => (
+        <div className="text-xs text-[#8FA0B4] italic p-2">
+            Zaawansowany edytor konfiguracji cenowej (PricingConfigEditor nie przekazany)
+        </div>
+    );
+
+    const ConfigEditor = PricingConfigEditor ?? DefaultPricingConfigEditor;
+
+    return (
+        <div className="space-y-4">
+            {/* Header */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h2 className="text-2xl font-bold text-[#1A2332]">Zarządzanie cenami</h2>
+                    <p className="text-sm text-[#5A6A7E] mt-1">
+                        Twórz, edytuj i zarządzaj cenami zabiegów z cenami lekarzy i kosztami
+                        dodatkowymi
+                    </p>
+                </div>
+                <div className="flex gap-2">
+                    <button
+                        onClick={handleOpenCreate}
+                        className="flex items-center gap-2 px-3 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors text-sm"
+                    >
+                        <Plus size={16} /> Dodaj pozycję
+                    </button>
+                    <button
+                        onClick={() => void handleExport('csv')}
+                        className="flex items-center gap-2 px-3 py-2 bg-[#F0F4F8] text-[#5A6A7E] rounded-lg hover:bg-[#E8ECF0] transition-colors text-sm"
+                    >
+                        <Download size={16} /> CSV
+                    </button>
+                    <button
+                        onClick={() => void handleExport('json')}
+                        className="flex items-center gap-2 px-3 py-2 bg-[#F0F4F8] text-[#5A6A7E] rounded-lg hover:bg-[#E8ECF0] transition-colors text-sm"
+                    >
+                        <FileText size={16} /> JSON
+                    </button>
+                </div>
+            </div>
+
+            {/* Editor (create or edit) */}
+            {editor.mode !== 'closed' && (
+                <PriceEntryForm
+                    mode={editor.mode}
+                    form={form}
+                    setForm={setForm}
+                    categories={allCategories}
+                    procedureNames={allProcedureNames}
+                    availableDoctors={pricingDoctors}
+                    exchangeRates={exchangeRates}
+                    saving={saving}
+                    editingEntry={editor.mode === 'edit' ? editor.entry : null}
+                    onSave={() => void handleSave()}
+                    onCancel={handleCloseEditor}
+                    onCreateCategory={handleCreateCategory}
+                    onCreateProcedureName={handleCreateProcedureName}
+                    PricingConfigEditor={ConfigEditor}
+                />
+            )}
+
+            {/* Filters */}
+            <PriceFilters
+                searchQuery={searchQuery}
+                onSearchQueryChange={setSearchQuery}
+                categoryFilter={categoryFilter}
+                onCategoryFilterChange={setCategoryFilter}
+                statusFilter={statusFilter}
+                onStatusFilterChange={setStatusFilter}
+                sortBy={sortBy}
+                sortOrder={sortOrder}
+                onSortChange={(sb, so) => {
+                    setSortBy(sb);
+                    setSortOrder(so);
+                }}
+                entriesLimit={entriesLimit}
+                onEntriesLimitChange={(limit) => {
+                    setEntriesLimit(limit);
+                    setEntriesPage(1);
+                }}
+                categories={categories}
+            />
+
+            {/* Bulk Actions */}
+            {selectedIds.size > 0 && (
+                <div className="bg-[#EAF1FB] border border-[#1D5394]/20 rounded-xl p-3 flex items-center gap-3">
+                    <span className="text-sm font-medium text-[#1D5394]">
+                        Zaznaczono: {selectedIds.size}
+                    </span>
+                    {statusFilter !== 'archived' && (
+                        <button
+                            onClick={() => void handleBulkArchive()}
+                            className="px-3 py-1.5 bg-amber-100 text-amber-700 rounded-lg text-sm hover:bg-amber-200 transition-colors"
+                        >
+                            Do archiwum
+                        </button>
+                    )}
+                    {statusFilter === 'archived' && (
+                        <button
+                            onClick={() => void handleBulkDelete()}
+                            className="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700 transition-colors"
+                        >
+                            Usuń trwale
+                        </button>
+                    )}
+                    <button
+                        onClick={() => setSelectedIds(new Set())}
+                        className="ml-auto text-sm text-[#5A6A7E] hover:text-[#1A2332]"
+                    >
+                        Odznacz
+                    </button>
+                </div>
+            )}
+
+            {/* Entry List */}
+            <PriceEntryList
+                groupedEntries={groupedEntries}
+                collapsedCategories={collapsedCategories}
+                selectedIds={selectedIds}
+                pendingRowId={pendingRowId}
+                exchangeRates={exchangeRates}
+                onToggleCategory={toggleCategory}
+                onToggleSelection={toggleSelection}
+                onSelectCategoryEntries={(catEntries, checked) => {
+                    setSelectedIds((prev) => {
+                        const next = new Set(prev);
+                        catEntries.forEach((e) => (checked ? next.add(e.id) : next.delete(e.id)));
+                        return next;
+                    });
+                }}
+                onEdit={handleEditEntry}
+                onToggleActive={handleToggleActive}
+                onRestore={handleRestoreEntry}
+                onArchive={handleArchiveEntry}
+                onDelete={handleDeleteEntry}
+                entries={entries}
+                entriesTotal={entriesTotal}
+                entriesPage={entriesPage}
+                entriesLimit={entriesLimit}
+                entriesTotalPages={entriesTotalPages}
+                loading={loading}
+                onEntriesPageChange={setEntriesPage}
+            />
+        </div>
+    );
+}

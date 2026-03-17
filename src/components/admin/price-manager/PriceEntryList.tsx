@@ -4,76 +4,59 @@ import {
     ChevronDown,
     ChevronRight,
     Clock,
-    Copy,
     Edit2,
-    Languages,
     Power,
     Trash2,
 } from 'lucide-react';
-import type { ExchangeRatesSnapshot, PriceManagerEntry } from '../../../services/adminApi';
+import type { ExchangeRatesSnapshot, PriceManagerEntry } from '@/services/adminApi';
 import { formatCurrencyValue } from '@/lib/currency';
 import { buildDisplayPriceText } from '@/components/admin/pricingDisplay';
 
-export type PendingRowAction = {
-    id: number;
-    type: 'toggle-active' | 'restore' | 'archive' | 'delete-permanent' | 'translate';
-} | null;
-
-type PriceListTableProps = {
+type PriceEntryListProps = {
     groupedEntries: Record<string, PriceManagerEntry[]>;
     collapsedCategories: Set<string>;
     selectedIds: Set<number>;
-    statusFilter: 'active' | 'inactive' | 'archived' | '';
-    pendingRowAction: PendingRowAction;
-    exchangeRatesSnapshot: ExchangeRatesSnapshot | null;
+    pendingRowId: number | null;
+    exchangeRates: ExchangeRatesSnapshot | null;
     onToggleCategory: (category: string) => void;
     onToggleSelection: (id: number) => void;
-    onSelectCategoryEntries: (categoryEntries: PriceManagerEntry[], checked: boolean) => void;
-    onEditPrice: (entry: PriceManagerEntry) => void;
-    onOpenDuplicate: (entry: PriceManagerEntry) => void;
-    onAutoTranslateEntry: (entry: PriceManagerEntry) => void;
+    onSelectCategoryEntries: (entries: PriceManagerEntry[], checked: boolean) => void;
+    onEdit: (entry: PriceManagerEntry) => void;
     onToggleActive: (entry: PriceManagerEntry) => void;
-    onRestoreEntry: (entry: PriceManagerEntry) => void;
-    onArchiveEntry: (entry: PriceManagerEntry) => void;
-    onDeleteEntry: (entry: PriceManagerEntry) => void;
+    onRestore: (entry: PriceManagerEntry) => void;
+    onArchive: (entry: PriceManagerEntry) => void;
+    onDelete: (entry: PriceManagerEntry) => void;
     entries: PriceManagerEntry[];
-    searchQuery: string;
-    categoryFilter: string;
     entriesTotal: number;
     entriesPage: number;
     entriesLimit: number;
     entriesTotalPages: number;
     loading: boolean;
-    onEntriesPageChange: (updater: number | ((prev: number) => number)) => void;
+    onEntriesPageChange: (page: number | ((prev: number) => number)) => void;
 };
 
-export default function PriceListTable({
+export default function PriceEntryList({
     groupedEntries,
     collapsedCategories,
     selectedIds,
-    statusFilter,
-    pendingRowAction,
-    exchangeRatesSnapshot,
+    pendingRowId,
+    exchangeRates,
     onToggleCategory,
     onToggleSelection,
     onSelectCategoryEntries,
-    onEditPrice,
-    onOpenDuplicate,
-    onAutoTranslateEntry,
+    onEdit,
     onToggleActive,
-    onRestoreEntry,
-    onArchiveEntry,
-    onDeleteEntry,
+    onRestore,
+    onArchive,
+    onDelete,
     entries,
-    searchQuery,
-    categoryFilter,
     entriesTotal,
     entriesPage,
     entriesLimit,
     entriesTotalPages,
     loading,
     onEntriesPageChange,
-}: PriceListTableProps) {
+}: PriceEntryListProps) {
     return (
         <>
             {Object.entries(groupedEntries).map(([category, categoryEntries]) => (
@@ -101,15 +84,18 @@ export default function PriceListTable({
                                         <th className="w-10 px-3 py-3">
                                             <input
                                                 type="checkbox"
-                                                onChange={(event) =>
+                                                onChange={(e) =>
                                                     onSelectCategoryEntries(
                                                         categoryEntries,
-                                                        event.target.checked
+                                                        e.target.checked
                                                     )
                                                 }
-                                                checked={categoryEntries.every((entry) =>
-                                                    selectedIds.has(entry.id)
-                                                )}
+                                                checked={
+                                                    categoryEntries.length > 0 &&
+                                                    categoryEntries.every((e) =>
+                                                        selectedIds.has(e.id)
+                                                    )
+                                                }
                                                 className="w-4 h-4 rounded text-[#1D5394]"
                                             />
                                         </th>
@@ -163,7 +149,7 @@ export default function PriceListTable({
                                                         )}
                                                         {!entry.is_active && !entry.is_archived && (
                                                             <span className="ml-2 inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-medium text-rose-700">
-                                                                DON'T SHOW
+                                                                Ukryty
                                                             </span>
                                                         )}
                                                         {entry.subcategory && (
@@ -184,11 +170,11 @@ export default function PriceListTable({
                                                     {entry.price_text ||
                                                         formatCurrencyValue(entry.price, 'PLN')}
                                                 </span>
-                                                {exchangeRatesSnapshot && entry.price > 0 && (
+                                                {exchangeRates && entry.price > 0 && (
                                                     <span className="block text-xs text-[#8FA0B4]">
                                                         {buildDisplayPriceText(
                                                             entry.price,
-                                                            exchangeRatesSnapshot
+                                                            exchangeRates
                                                         )}
                                                     </span>
                                                 )}
@@ -216,25 +202,18 @@ export default function PriceListTable({
                                                         Aktywny
                                                     </span>
                                                 ) : (
-                                                    <div className="inline-flex flex-col items-center gap-1">
-                                                        <span className="px-2 py-1 text-xs rounded-full bg-[#F0F4F8] text-[#5A6A7E]">
-                                                            Nieaktywny
-                                                        </span>
-                                                        <span className="px-2 py-1 text-xs rounded-full bg-rose-100 text-rose-700">
-                                                            DON'T SHOW
-                                                        </span>
-                                                    </div>
+                                                    <span className="px-2 py-1 text-xs rounded-full bg-[#F0F4F8] text-[#5A6A7E]">
+                                                        Nieaktywny
+                                                    </span>
                                                 )}
                                             </td>
                                             <td className="px-4 py-3">
                                                 <div className="flex items-center justify-end gap-1">
                                                     {entry.is_archived ? (
                                                         <button
-                                                            onClick={() => onRestoreEntry(entry)}
-                                                            disabled={
-                                                                pendingRowAction?.id === entry.id
-                                                            }
-                                                            className="p-2 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors disabled:opacity-50"
+                                                            onClick={() => onRestore(entry)}
+                                                            disabled={pendingRowId === entry.id}
+                                                            className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors disabled:opacity-50"
                                                             title="Przywróć"
                                                         >
                                                             <ArchiveRestore size={16} />
@@ -242,10 +221,12 @@ export default function PriceListTable({
                                                     ) : (
                                                         <button
                                                             onClick={() => onToggleActive(entry)}
-                                                            disabled={
-                                                                pendingRowAction?.id === entry.id
-                                                            }
-                                                            className={`p-2 rounded-lg transition-colors disabled:opacity-50 ${entry.is_active ? 'text-amber-600 hover:text-amber-700 hover:bg-amber-50' : 'text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50'}`}
+                                                            disabled={pendingRowId === entry.id}
+                                                            className={`p-2 rounded-lg transition-colors disabled:opacity-50 ${
+                                                                entry.is_active
+                                                                    ? 'text-amber-600 hover:bg-amber-50'
+                                                                    : 'text-emerald-600 hover:bg-emerald-50'
+                                                            }`}
                                                             title={
                                                                 entry.is_active
                                                                     ? 'Dezaktywuj'
@@ -256,45 +237,27 @@ export default function PriceListTable({
                                                         </button>
                                                     )}
                                                     <button
-                                                        onClick={() => onEditPrice(entry)}
-                                                        disabled={pendingRowAction?.id === entry.id}
+                                                        onClick={() => onEdit(entry)}
+                                                        disabled={pendingRowId === entry.id}
                                                         className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
-                                                        title="Edytuj cenę"
+                                                        title="Edytuj"
                                                     >
                                                         <Edit2 size={16} />
                                                     </button>
-                                                    <button
-                                                        onClick={() => onOpenDuplicate(entry)}
-                                                        disabled={pendingRowAction?.id === entry.id}
-                                                        className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
-                                                        title="Duplikuj"
-                                                    >
-                                                        <Copy size={16} />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => onAutoTranslateEntry(entry)}
-                                                        disabled={pendingRowAction?.id === entry.id}
-                                                        className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors disabled:opacity-50"
-                                                        title="Auto-tłumacz"
-                                                    >
-                                                        <Languages size={16} />
-                                                    </button>
                                                     {!entry.is_archived && (
                                                         <button
-                                                            onClick={() => onArchiveEntry(entry)}
-                                                            disabled={
-                                                                pendingRowAction?.id === entry.id
-                                                            }
-                                                            className="p-2 text-amber-600 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition-colors disabled:opacity-50"
+                                                            onClick={() => onArchive(entry)}
+                                                            disabled={pendingRowId === entry.id}
+                                                            className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors disabled:opacity-50"
                                                             title="Archiwizuj"
                                                         >
                                                             <Archive size={16} />
                                                         </button>
                                                     )}
                                                     <button
-                                                        onClick={() => onDeleteEntry(entry)}
-                                                        disabled={pendingRowAction?.id === entry.id}
-                                                        className="p-2 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-50"
+                                                        onClick={() => onDelete(entry)}
+                                                        disabled={pendingRowId === entry.id}
+                                                        className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-50"
                                                         title="Usuń trwale"
                                                     >
                                                         <Trash2 size={16} />
@@ -311,11 +274,7 @@ export default function PriceListTable({
             ))}
 
             {entries.length === 0 && (
-                <div className="text-center py-12 text-[#5A6A7E]">
-                    {searchQuery || categoryFilter || statusFilter
-                        ? 'Brak wyników dla podanych filtrów'
-                        : 'Brak zabiegów w systemie'}
-                </div>
+                <div className="text-center py-12 text-[#5A6A7E]">Brak pozycji cennika</div>
             )}
 
             {entriesTotal > 0 && (
@@ -333,7 +292,7 @@ export default function PriceListTable({
                             Poprzednia
                         </button>
                         <span className="px-2 text-sm text-[#5A6A7E]">
-                            Strona {entriesPage} / {Math.max(entriesTotalPages, 1)}
+                            {entriesPage} / {Math.max(entriesTotalPages, 1)}
                         </span>
                         <button
                             onClick={() =>

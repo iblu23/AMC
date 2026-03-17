@@ -68,6 +68,7 @@ export default function PriceFilters({
             </div>
             <select
                 value={statusFilter}
+                aria-label="Status"
                 onChange={(event) =>
                     onStatusFilterChange(
                         event.target.value as 'active' | 'inactive' | 'archived' | ''

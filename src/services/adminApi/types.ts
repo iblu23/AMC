@@ -565,6 +565,21 @@ export interface PriceDropdownOptions {
     procedureNames: string[];
 }
 
+export interface ManagedCategoryOption {
+    id: number;
+    name: string;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface ManagedProcedureNameOption {
+    id: number;
+    name: string;
+    procedure_id: number | null;
+    created_at: string;
+    updated_at: string;
+}
+
 export interface PriceAuditLogEntry {
     id: number;
     procedure_id: number | null;

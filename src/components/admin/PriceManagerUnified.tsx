@@ -1,6 +1,6 @@
 'use client';
 
-import PriceManagerContainer from './price-manager/PriceManagerContainer';
+import PriceManager from './price-manager/PriceManager';
 import ProcedurePricingConfigEditor from './ProcedurePricingConfigEditor';
 
 type PriceManagerUnifiedProps = {
@@ -8,10 +8,5 @@ type PriceManagerUnifiedProps = {
 };
 
 export default function PriceManagerUnified({ userRole }: PriceManagerUnifiedProps) {
-    return (
-        <PriceManagerContainer
-            userRole={userRole}
-            ProcedurePricingConfigEditorComponent={ProcedurePricingConfigEditor}
-        />
-    );
+    return <PriceManager userRole={userRole} PricingConfigEditor={ProcedurePricingConfigEditor} />;
 }

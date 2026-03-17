@@ -15,6 +15,8 @@ import type {
     ProcedurePricingResponse,
     ProcedurePricingSelectionValue,
     Staff,
+    ManagedCategoryOption,
+    ManagedProcedureNameOption,
 } from '../types';
 
 export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request'>) => ({
@@ -314,5 +316,67 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         return client.request<PriceExportData[]>(
             `/price-management/export${query ? `?${query}` : ''}`
         );
+    },
+
+    // ─── Managed Category CRUD ─────────────
+
+    getManagedCategories() {
+        return client.request<ManagedCategoryOption[]>(
+            '/price-management?action=manage-categories'
+        );
+    },
+
+    createManagedCategory(name: string) {
+        return client.request<ManagedCategoryOption>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'create-category', name }),
+        });
+    },
+
+    updateManagedCategory(id: number, name: string) {
+        return client.request<ManagedCategoryOption>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'update-category', id, name }),
+        });
+    },
+
+    deleteManagedCategory(id: number) {
+        return client.request<void>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'delete-category', id }),
+        });
+    },
+
+    // ─── Managed Procedure Name CRUD ─────────────
+
+    getManagedProcedureNames() {
+        return client.request<ManagedProcedureNameOption[]>(
+            '/price-management?action=manage-procedure-names'
+        );
+    },
+
+    createManagedProcedureName(name: string, procedureId?: number | null) {
+        return client.request<ManagedProcedureNameOption>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({
+                action: 'create-procedure-name',
+                name,
+                procedure_id: procedureId ?? null,
+            }),
+        });
+    },
+
+    updateManagedProcedureName(id: number, name: string) {
+        return client.request<ManagedProcedureNameOption>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'update-procedure-name', id, name }),
+        });
+    },
+
+    deleteManagedProcedureName(id: number) {
+        return client.request<void>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'delete-procedure-name', id }),
+        });
     },
 });

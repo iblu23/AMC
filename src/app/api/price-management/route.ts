@@ -12,6 +12,14 @@ import {
     listPriceCategories,
     listPriceDropdownOptions,
     createPriceEntry,
+    managedListCategories,
+    managedCreateCategory,
+    managedUpdateCategory,
+    managedDeleteCategory,
+    managedListProcedureNames,
+    managedCreateProcedureName,
+    managedUpdateProcedureName,
+    managedDeleteProcedureName,
 } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { invalidateProceduresContent } from '@/lib/cache';
@@ -58,6 +66,16 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ success: true, data: options });
         }
 
+        if (action === 'manage-categories') {
+            const categories = await managedListCategories();
+            return NextResponse.json({ success: true, data: categories });
+        }
+
+        if (action === 'manage-procedure-names') {
+            const names = await managedListProcedureNames();
+            return NextResponse.json({ success: true, data: names });
+        }
+
         // Default: list price entries with filters
         const rawFilters: Record<string, string> = {};
         for (const [key, value] of url.searchParams.entries()) {
@@ -91,6 +109,47 @@ export async function POST(request: NextRequest) {
 
     try {
         const body = await request.json();
+        const action = body?.action as string | undefined;
+
+        if (action === 'create-category') {
+            const name = typeof body.name === 'string' ? body.name : '';
+            const result = await managedCreateCategory(name);
+            return NextResponse.json({ success: true, data: result }, { status: 201 });
+        }
+
+        if (action === 'update-category') {
+            const id = typeof body.id === 'number' ? body.id : 0;
+            const name = typeof body.name === 'string' ? body.name : '';
+            const result = await managedUpdateCategory(id, name);
+            return NextResponse.json({ success: true, data: result });
+        }
+
+        if (action === 'delete-category') {
+            const id = typeof body.id === 'number' ? body.id : 0;
+            await managedDeleteCategory(id);
+            return NextResponse.json({ success: true });
+        }
+
+        if (action === 'create-procedure-name') {
+            const name = typeof body.name === 'string' ? body.name : '';
+            const procedureId = typeof body.procedure_id === 'number' ? body.procedure_id : null;
+            const result = await managedCreateProcedureName(name, procedureId);
+            return NextResponse.json({ success: true, data: result }, { status: 201 });
+        }
+
+        if (action === 'update-procedure-name') {
+            const id = typeof body.id === 'number' ? body.id : 0;
+            const name = typeof body.name === 'string' ? body.name : '';
+            const result = await managedUpdateProcedureName(id, name);
+            return NextResponse.json({ success: true, data: result });
+        }
+
+        if (action === 'delete-procedure-name') {
+            const id = typeof body.id === 'number' ? body.id : 0;
+            await managedDeleteProcedureName(id);
+            return NextResponse.json({ success: true });
+        }
+
         const validated = priceCreateRequestSchema.parse(body);
         const ipAddress =
             request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip') ?? null;

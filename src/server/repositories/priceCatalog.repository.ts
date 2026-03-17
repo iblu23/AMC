@@ -441,3 +441,233 @@ export async function listPriceManagerDropdownOptions(): Promise<{
         procedureNames: namesResult.rows.map((row) => row.name),
     };
 }
+
+// ─── Category CRUD ─────────────
+
+export interface PriceManagerCategoryOption {
+    id: number;
+    name: string;
+    created_at: string;
+    updated_at: string;
+}
+
+export async function listPriceManagerCategories(): Promise<PriceManagerCategoryOption[]> {
+    await ensurePriceCatalogReady();
+
+    const result = await query<PriceManagerCategoryOption>(
+        `SELECT id, name, created_at::text, updated_at::text
+         FROM price_manager_category_options
+         ORDER BY LOWER(name) ASC`
+    );
+
+    return result.rows;
+}
+
+export async function createPriceManagerCategory(
+    name: string
+): Promise<PriceManagerCategoryOption> {
+    await ensurePriceCatalogReady();
+
+    const trimmed = name.trim();
+    if (!trimmed) {
+        throw new Error('Category name is required');
+    }
+
+    const existing = await query<{ id: number }>(
+        'SELECT id FROM price_manager_category_options WHERE LOWER(name) = LOWER($1)',
+        [trimmed]
+    );
+
+    if (existing.rows.length > 0) {
+        throw new Error('Category with this name already exists');
+    }
+
+    const result = await query<PriceManagerCategoryOption>(
+        `INSERT INTO price_manager_category_options (name, created_at, updated_at)
+         VALUES ($1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+         RETURNING id, name, created_at::text, updated_at::text`,
+        [trimmed]
+    );
+
+    return result.rows[0];
+}
+
+export async function updatePriceManagerCategory(
+    id: number,
+    name: string
+): Promise<PriceManagerCategoryOption> {
+    await ensurePriceCatalogReady();
+
+    const trimmed = name.trim();
+    if (!trimmed) {
+        throw new Error('Category name is required');
+    }
+
+    const duplicate = await query<{ id: number }>(
+        'SELECT id FROM price_manager_category_options WHERE LOWER(name) = LOWER($1) AND id != $2',
+        [trimmed, id]
+    );
+
+    if (duplicate.rows.length > 0) {
+        throw new Error('Another category with this name already exists');
+    }
+
+    const oldRow = await query<{ name: string }>(
+        'SELECT name FROM price_manager_category_options WHERE id = $1',
+        [id]
+    );
+
+    if (oldRow.rows.length === 0) {
+        throw new Error('Category not found');
+    }
+
+    const oldName = oldRow.rows[0].name;
+
+    const result = await query<PriceManagerCategoryOption>(
+        `UPDATE price_manager_category_options
+         SET name = $1, updated_at = CURRENT_TIMESTAMP
+         WHERE id = $2
+         RETURNING id, name, created_at::text, updated_at::text`,
+        [trimmed, id]
+    );
+
+    if (result.rows.length === 0) {
+        throw new Error('Category not found');
+    }
+
+    // Update category name in price_catalog_entries that use the old name
+    await query(
+        'UPDATE price_catalog_entries SET category = $1, updated_at = NOW() WHERE LOWER(category) = LOWER($2)',
+        [trimmed, oldName]
+    );
+
+    return result.rows[0];
+}
+
+export async function deletePriceManagerCategory(id: number): Promise<void> {
+    await ensurePriceCatalogReady();
+
+    const result = await query('DELETE FROM price_manager_category_options WHERE id = $1', [id]);
+
+    if (Number(result.rowCount) === 0) {
+        throw new Error('Category not found');
+    }
+}
+
+// ─── Procedure Name CRUD ─────────────
+
+export interface PriceManagerProcedureNameOption {
+    id: number;
+    name: string;
+    procedure_id: number | null;
+    created_at: string;
+    updated_at: string;
+}
+
+export async function listPriceManagerProcedureNames(): Promise<PriceManagerProcedureNameOption[]> {
+    await ensurePriceCatalogReady();
+
+    const result = await query<PriceManagerProcedureNameOption>(
+        `SELECT id, name, procedure_id, created_at::text, updated_at::text
+         FROM price_manager_procedure_name_options
+         ORDER BY LOWER(name) ASC`
+    );
+
+    return result.rows;
+}
+
+export async function createPriceManagerProcedureName(
+    name: string,
+    procedureId: number | null = null
+): Promise<PriceManagerProcedureNameOption> {
+    await ensurePriceCatalogReady();
+
+    const trimmed = name.trim();
+    if (!trimmed) {
+        throw new Error('Procedure name is required');
+    }
+
+    const normalizedProcedureId =
+        typeof procedureId === 'number' && Number.isInteger(procedureId) ? procedureId : null;
+
+    const existing = await query<{ id: number }>(
+        `SELECT id FROM price_manager_procedure_name_options
+         WHERE LOWER(name) = LOWER($1) AND COALESCE(procedure_id, 0) = COALESCE($2, 0)`,
+        [trimmed, normalizedProcedureId]
+    );
+
+    if (existing.rows.length > 0) {
+        throw new Error('Procedure name already exists');
+    }
+
+    const result = await query<PriceManagerProcedureNameOption>(
+        `INSERT INTO price_manager_procedure_name_options (name, procedure_id, created_at, updated_at)
+         VALUES ($1, $2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+         RETURNING id, name, procedure_id, created_at::text, updated_at::text`,
+        [trimmed, normalizedProcedureId]
+    );
+
+    return result.rows[0];
+}
+
+export async function updatePriceManagerProcedureName(
+    id: number,
+    name: string
+): Promise<PriceManagerProcedureNameOption> {
+    await ensurePriceCatalogReady();
+
+    const trimmed = name.trim();
+    if (!trimmed) {
+        throw new Error('Procedure name is required');
+    }
+
+    const oldRow = await query<{ name: string; procedure_id: number | null }>(
+        'SELECT name, procedure_id FROM price_manager_procedure_name_options WHERE id = $1',
+        [id]
+    );
+
+    if (oldRow.rows.length === 0) {
+        throw new Error('Procedure name option not found');
+    }
+
+    const procedureId = oldRow.rows[0].procedure_id;
+    const oldName = oldRow.rows[0].name;
+
+    const duplicate = await query<{ id: number }>(
+        `SELECT id FROM price_manager_procedure_name_options
+         WHERE LOWER(name) = LOWER($1) AND COALESCE(procedure_id, 0) = COALESCE($2, 0) AND id != $3`,
+        [trimmed, procedureId, id]
+    );
+
+    if (duplicate.rows.length > 0) {
+        throw new Error('Another procedure name with this value already exists');
+    }
+
+    const result = await query<PriceManagerProcedureNameOption>(
+        `UPDATE price_manager_procedure_name_options
+         SET name = $1, updated_at = CURRENT_TIMESTAMP
+         WHERE id = $2
+         RETURNING id, name, procedure_id, created_at::text, updated_at::text`,
+        [trimmed, id]
+    );
+
+    // Update name in price_catalog_entries that use the old name
+    await query(
+        'UPDATE price_catalog_entries SET name = $1, updated_at = NOW() WHERE LOWER(name) = LOWER($2)',
+        [trimmed, oldName]
+    );
+
+    return result.rows[0];
+}
+
+export async function deletePriceManagerProcedureName(id: number): Promise<void> {
+    await ensurePriceCatalogReady();
+
+    const result = await query('DELETE FROM price_manager_procedure_name_options WHERE id = $1', [
+        id,
+    ]);
+
+    if (Number(result.rowCount) === 0) {
+        throw new Error('Procedure name option not found');
+    }
+}

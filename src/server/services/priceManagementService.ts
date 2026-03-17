@@ -19,8 +19,16 @@ import { generateSeoSlug } from '@/lib/procedureSeo';
 import {
     ensurePriceCatalogReady,
     listPriceManagerDropdownOptions,
-    upsertPriceManagerCategoryOption,
-    upsertPriceManagerProcedureNameOption,
+    listPriceManagerCategories as repoListCategories,
+    createPriceManagerCategory as repoCreateCategory,
+    updatePriceManagerCategory as repoUpdateCategory,
+    deletePriceManagerCategory as repoDeleteCategory,
+    listPriceManagerProcedureNames as repoListProcNames,
+    createPriceManagerProcedureName as repoCreateProcName,
+    updatePriceManagerProcedureName as repoUpdateProcName,
+    deletePriceManagerProcedureName as repoDeleteProcName,
+    type PriceManagerCategoryOption,
+    type PriceManagerProcedureNameOption,
 } from '@/server/repositories/priceCatalog.repository';
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 
@@ -322,11 +330,6 @@ export async function createPriceEntry(
         throw new PriceManagementError('Failed to create price entry', 500);
     }
 
-    await Promise.all([
-        upsertPriceManagerCategoryOption(input.category ?? null),
-        upsertPriceManagerProcedureNameOption({ name: input.name, procedureId: null }),
-    ]);
-
     await recordPriceAuditEntry({
         procedureId: null,
         staffId: null,
@@ -437,11 +440,6 @@ export async function updatePriceEntry(
             entryId,
         ]
     );
-
-    await Promise.all([
-        upsertPriceManagerCategoryOption(nextCategory),
-        upsertPriceManagerProcedureNameOption({ name: nextName, procedureId: null }),
-    ]);
 
     await recordPriceAuditEntry({
         procedureId: null,
@@ -986,4 +984,51 @@ export class PriceManagementError extends Error {
         super(message);
         this.name = 'PriceManagementError';
     }
+}
+
+// ─── Category Management CRUD ─────────────
+
+export type { PriceManagerCategoryOption, PriceManagerProcedureNameOption };
+
+export async function managedListCategories(): Promise<PriceManagerCategoryOption[]> {
+    return repoListCategories();
+}
+
+export async function managedCreateCategory(name: string): Promise<PriceManagerCategoryOption> {
+    return repoCreateCategory(name);
+}
+
+export async function managedUpdateCategory(
+    id: number,
+    name: string
+): Promise<PriceManagerCategoryOption> {
+    return repoUpdateCategory(id, name);
+}
+
+export async function managedDeleteCategory(id: number): Promise<void> {
+    return repoDeleteCategory(id);
+}
+
+// ─── Procedure Name Management CRUD ─────────────
+
+export async function managedListProcedureNames(): Promise<PriceManagerProcedureNameOption[]> {
+    return repoListProcNames();
+}
+
+export async function managedCreateProcedureName(
+    name: string,
+    procedureId: number | null = null
+): Promise<PriceManagerProcedureNameOption> {
+    return repoCreateProcName(name, procedureId);
+}
+
+export async function managedUpdateProcedureName(
+    id: number,
+    name: string
+): Promise<PriceManagerProcedureNameOption> {
+    return repoUpdateProcName(id, name);
+}
+
+export async function managedDeleteProcedureName(id: number): Promise<void> {
+    return repoDeleteProcName(id);
 }
