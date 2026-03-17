@@ -68,14 +68,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
         const result = await query(
             `SELECT
-                p.id, p.name, p.slug, p.category, p.subcategory, p.description,
-                p.duration_minutes, p.image_url,
+                pc.id, pc.procedure_id,
+                pc.name, pc.slug, pc.category, pc.subcategory, pc.description,
+                pc.duration_minutes, pc.image_url,
                 pc.price, pc.price_text, pc.pricing_config,
                 pc.is_active, pc.is_archived,
                 COALESCE(pc.is_price_list_only, 0) as is_price_list_only
             FROM price_catalog_entries pc
-            INNER JOIN procedures p ON p.id = pc.procedure_id
-            WHERE p.id = $1
+            WHERE pc.id = $1
               AND pc.is_active = 1
               AND pc.is_archived = 0`,
             [procedureId]
@@ -89,11 +89,14 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         }
 
         const row = result.rows[0] as Record<string, unknown>;
+        const linkedProcedureId =
+            row.procedure_id != null ? Number(row.procedure_id) : null;
+
         const resolvedProcedure =
-            staffId != null
+            staffId != null && linkedProcedureId != null
                 ? applyProcedureDoctorPriceOverride(
                       row,
-                      await getProcedureDoctorPriceForStaffInService(procedureId, staffId)
+                      await getProcedureDoctorPriceForStaffInService(linkedProcedureId, staffId)
                   )
                 : {
                       procedure: row,

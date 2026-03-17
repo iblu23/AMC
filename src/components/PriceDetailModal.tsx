@@ -166,17 +166,23 @@ const PriceDetailModal = ({
     );
 
     // Auto-select lowest option when options resolve
+    const [hasAutoSelected, setHasAutoSelected] = useState(false);
+
     useEffect(() => {
         if (!isOpen || !procedureId) {
             setSelectedDetailStaffId(null);
+            setHasAutoSelected(false);
             return;
         }
-        if (lowestOption && !optionsLoading) {
+        if (lowestOption && !optionsLoading && !hasAutoSelected) {
             setSelectedDetailStaffId(lowestOption.staffId);
+            setHasAutoSelected(true);
         }
-    }, [isOpen, procedureId, lowestOption, optionsLoading]);
+    }, [isOpen, procedureId, lowestOption, optionsLoading, hasAutoSelected]);
 
-    // React Query-backed detail fetch — cached per (procedureId, currency, lang, staffId)
+    // Fetch detail immediately when modal opens — don't wait for doctor options.
+    // Once a doctor is auto-selected or manually chosen, the query key changes
+    // and React Query fetches the doctor-specific detail.
     const {
         detail,
         loading,
@@ -187,7 +193,7 @@ const PriceDetailModal = ({
         currency,
         lang,
         staffId: selectedDetailStaffId ?? undefined,
-        enabled: isOpen && procedureId != null && !optionsLoading,
+        enabled: isOpen && procedureId != null,
     });
 
     const handleDoctorSelect = useCallback((staffId: number | null) => {
