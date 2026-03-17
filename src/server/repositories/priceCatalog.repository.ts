@@ -280,6 +280,75 @@ export async function ensurePriceCatalogStorage() {
                 CREATE INDEX IF NOT EXISTS price_catalog_doctor_overrides_staff_idx
                     ON price_catalog_doctor_overrides (staff_id)
             `);
+
+            // Persistent dropdown options for price manager
+            await query(`
+                CREATE TABLE IF NOT EXISTS price_manager_category_options (
+                    id SERIAL PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+            `);
+
+            await query(`
+                CREATE TABLE IF NOT EXISTS price_manager_procedure_name_options (
+                    id SERIAL PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    procedure_id INTEGER REFERENCES procedures(id) ON DELETE CASCADE,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+            `);
+
+            await query(`
+                CREATE UNIQUE INDEX IF NOT EXISTS price_manager_category_options_name_unique_idx
+                    ON price_manager_category_options (LOWER(name))
+            `);
+
+            await query(`
+                CREATE UNIQUE INDEX IF NOT EXISTS price_manager_procedure_name_options_name_proc_unique_idx
+                    ON price_manager_procedure_name_options (LOWER(name), COALESCE(procedure_id, 0))
+            `);
+
+            await query(`
+                CREATE INDEX IF NOT EXISTS price_manager_procedure_name_options_procedure_idx
+                    ON price_manager_procedure_name_options (procedure_id)
+            `);
+
+            // Backfill category options from current data
+            await query(`
+                INSERT INTO price_manager_category_options (name)
+                SELECT DISTINCT TRIM(category)
+                FROM price_catalog_entries
+                WHERE category IS NOT NULL AND LENGTH(TRIM(category)) > 0
+                ON CONFLICT (LOWER(name)) DO NOTHING
+            `);
+
+            await query(`
+                INSERT INTO price_manager_category_options (name)
+                SELECT DISTINCT TRIM(category)
+                FROM procedures
+                WHERE category IS NOT NULL AND LENGTH(TRIM(category)) > 0
+                ON CONFLICT (LOWER(name)) DO NOTHING
+            `);
+
+            // Backfill procedure-name options from current data
+            await query(`
+                INSERT INTO price_manager_procedure_name_options (name, procedure_id)
+                SELECT DISTINCT TRIM(name), NULL
+                FROM price_catalog_entries
+                WHERE name IS NOT NULL AND LENGTH(TRIM(name)) > 0
+                ON CONFLICT (LOWER(name), COALESCE(procedure_id, 0)) DO NOTHING
+            `);
+
+            await query(`
+                INSERT INTO price_manager_procedure_name_options (name, procedure_id)
+                SELECT DISTINCT TRIM(name), id
+                FROM procedures
+                WHERE name IS NOT NULL AND LENGTH(TRIM(name)) > 0
+                ON CONFLICT (LOWER(name), COALESCE(procedure_id, 0)) DO NOTHING
+            `);
         })().catch((error) => {
             storageReadyPromise = null;
             throw error;
@@ -295,4 +364,80 @@ export async function ensurePriceCatalogStorage() {
  */
 export async function ensurePriceCatalogReady() {
     await ensurePriceCatalogStorage();
+}
+
+export async function upsertPriceManagerCategoryOption(category: string | null | undefined) {
+    await ensurePriceCatalogReady();
+
+    const normalized = category?.trim();
+    if (!normalized) return;
+
+    await query(
+        `INSERT INTO price_manager_category_options (name, created_at, updated_at)
+         VALUES ($1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+         ON CONFLICT (LOWER(name)) DO UPDATE
+         SET updated_at = CURRENT_TIMESTAMP`,
+        [normalized]
+    );
+}
+
+export async function upsertPriceManagerProcedureNameOption(input: {
+    name: string | null | undefined;
+    procedureId?: number | null;
+}) {
+    await ensurePriceCatalogReady();
+
+    const normalizedName = input.name?.trim();
+    if (!normalizedName) return;
+
+    const normalizedProcedureId =
+        typeof input.procedureId === 'number' && Number.isInteger(input.procedureId)
+            ? input.procedureId
+            : null;
+
+    await query(
+        `INSERT INTO price_manager_procedure_name_options (name, procedure_id, created_at, updated_at)
+         VALUES ($1, $2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+         ON CONFLICT (LOWER(name), COALESCE(procedure_id, 0)) DO UPDATE
+         SET updated_at = CURRENT_TIMESTAMP`,
+        [normalizedName, normalizedProcedureId]
+    );
+}
+
+export async function removePriceManagerProcedureNameOptionsByProcedureIds(procedureIds: number[]) {
+    await ensurePriceCatalogReady();
+
+    const normalizedIds = procedureIds.filter((id) => Number.isInteger(id) && id > 0);
+    if (normalizedIds.length === 0) return;
+
+    await query(
+        `DELETE FROM price_manager_procedure_name_options
+         WHERE procedure_id = ANY($1::int[])`,
+        [normalizedIds]
+    );
+}
+
+export async function listPriceManagerDropdownOptions(): Promise<{
+    categories: string[];
+    procedureNames: string[];
+}> {
+    await ensurePriceCatalogReady();
+
+    const [categoriesResult, namesResult] = await Promise.all([
+        query<{ name: string }>(
+            `SELECT name
+             FROM price_manager_category_options
+             ORDER BY LOWER(name) ASC`
+        ),
+        query<{ name: string }>(
+            `SELECT DISTINCT name
+             FROM price_manager_procedure_name_options
+             ORDER BY LOWER(name) ASC`
+        ),
+    ]);
+
+    return {
+        categories: categoriesResult.rows.map((row) => row.name),
+        procedureNames: namesResult.rows.map((row) => row.name),
+    };
 }

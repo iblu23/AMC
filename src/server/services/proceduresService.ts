@@ -41,6 +41,11 @@ import { generateSeoSlug } from '@/lib/procedureSeo';
 import { resolveProcedurePricingConfig } from '@/domains/procedures/services/pricing';
 import { recordPriceAuditEntry, type PriceAuditActor } from '@/server/services/priceAuditService';
 import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
+import {
+    removePriceManagerProcedureNameOptionsByProcedureIds,
+    upsertPriceManagerCategoryOption,
+    upsertPriceManagerProcedureNameOption,
+} from '@/server/repositories/priceCatalog.repository';
 
 export class ProceduresDomainError extends Error {
     statusCode: number;
@@ -57,6 +62,7 @@ export async function bulkDeleteProceduresInService(ids: number[]) {
         throw new ProceduresDomainError('IDs array is required', 400);
     }
     await bulkDeleteProcedures(ids);
+    await removePriceManagerProcedureNameOptionsByProcedureIds(ids);
 }
 
 export async function listFeaturedProceduresInService(limit?: number, lang?: string) {
@@ -513,6 +519,11 @@ export async function createProcedureInService(
         throw new ProceduresDomainError('Failed to create procedure', 500);
     }
 
+    await Promise.all([
+        upsertPriceManagerCategoryOption(input.category ?? null),
+        upsertPriceManagerProcedureNameOption({ name: input.name, procedureId }),
+    ]);
+
     if (input.staff_ids && input.staff_ids.length > 0) {
         for (const sid of input.staff_ids) {
             await assignStaffToProcedure(sid, procedureId);
@@ -786,6 +797,14 @@ export async function updateProcedureInService(
         throw new ProceduresDomainError('Failed to update procedure', 500);
     }
 
+    await Promise.all([
+        upsertPriceManagerCategoryOption((updated.category as string | null | undefined) ?? null),
+        upsertPriceManagerProcedureNameOption({
+            name: (updated.name as string | null | undefined) ?? null,
+            procedureId: existing.id,
+        }),
+    ]);
+
     updated._previous_slug = txResult.previousSlug ?? undefined;
     updated._current_slug = txResult.currentSlug;
 
@@ -802,4 +821,5 @@ export async function deleteProcedureInService(slugOrId: string) {
     }
 
     await deleteProcedure(existing.id);
+    await removePriceManagerProcedureNameOptionsByProcedureIds([existing.id]);
 }

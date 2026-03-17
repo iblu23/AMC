@@ -560,6 +560,11 @@ export interface PriceCategoryInfo {
     avgPrice: number;
 }
 
+export interface PriceDropdownOptions {
+    categories: string[];
+    procedureNames: string[];
+}
+
 export interface PriceAuditLogEntry {
     id: number;
     procedure_id: number | null;

@@ -1124,6 +1124,37 @@ export const priceCatalogDoctorOverrides = pgTable(
     })
 );
 
+export const priceManagerCategoryOptions = pgTable(
+    'price_manager_category_options',
+    {
+        id: serial('id').primaryKey(),
+        name: text('name').notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        nameIdx: index('price_manager_category_options_name_idx').on(table.name),
+    })
+);
+
+export const priceManagerProcedureNameOptions = pgTable(
+    'price_manager_procedure_name_options',
+    {
+        id: serial('id').primaryKey(),
+        name: text('name').notNull(),
+        procedureId: integer('procedure_id').references(() => procedures.id, {
+            onDelete: 'cascade',
+        }),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        procedureIdx: index('price_manager_procedure_name_options_procedure_idx').on(
+            table.procedureId
+        ),
+    })
+);
+
 export const doctorProcedurePrices = pgTable(
     'doctor_procedure_prices',
     {

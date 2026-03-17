@@ -6,6 +6,7 @@ import {
     PriceManagementError,
 } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { invalidateProceduresContent } from '@/lib/cache';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,7 @@ export async function POST(request: NextRequest) {
         const validated = priceArchiveRequestSchema.parse(body);
 
         const result = await permanentlyDeletePriceEntries(validated.ids);
+        invalidateProceduresContent();
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         if (error instanceof PriceManagementError) {

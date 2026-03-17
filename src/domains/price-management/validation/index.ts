@@ -13,6 +13,7 @@ const normalizedProcedurePricingConfigSchema = z.preprocess((value) => {
 /** Validate a single price update */
 export const priceUpdateSchema = z
     .object({
+        name: z.string().trim().min(1).max(500).optional(),
         price: z.coerce.number().finite().min(0, 'Price must be non-negative').optional(),
         price_text: z.string().trim().max(500).nullish(),
         pricing_config: normalizedProcedurePricingConfigSchema.optional(),
@@ -22,6 +23,7 @@ export const priceUpdateSchema = z
     })
     .refine(
         (value) =>
+            value.name !== undefined ||
             value.price !== undefined ||
             value.price_text !== undefined ||
             value.pricing_config !== undefined ||

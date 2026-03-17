@@ -377,6 +377,8 @@ export default function PriceManagerContainer({
     const [entriesTotalPages, setEntriesTotalPages] = useState(1);
     const [stats, setStats] = useState<PriceManagerStatsData | null>(null);
     const [categories, setCategories] = useState<PriceCategoryInfo[]>([]);
+    const [dropdownCategories, setDropdownCategories] = useState<string[]>([]);
+    const [procedureNameOptions, setProcedureNameOptions] = useState<string[]>([]);
     const [auditLog, setAuditLog] = useState<PriceAuditLogEntry[]>([]);
     const [auditTotal, setAuditTotal] = useState(0);
     const [auditPage, setAuditPage] = useState(1);
@@ -500,8 +502,13 @@ export default function PriceManagerContainer({
                 categorySet.add(cat.category.trim());
             }
         }
+        for (const category of dropdownCategories) {
+            if (category?.trim()) {
+                categorySet.add(category.trim());
+            }
+        }
         return [...categorySet].sort((a, b) => a.localeCompare(b, 'pl'));
-    }, [procedures, categories]);
+    }, [procedures, categories, dropdownCategories]);
 
     // ─── Data Loading ─────────────
 
@@ -513,6 +520,8 @@ export default function PriceManagerContainer({
             setEntriesTotalPages(1);
             setStats(null);
             setCategories([]);
+            setDropdownCategories([]);
+            setProcedureNameOptions([]);
             setProcedures([]);
             setPricingDoctors([]);
             return;
@@ -532,6 +541,7 @@ export default function PriceManagerContainer({
                 }),
                 adminApi.getPriceManagerStats(),
                 adminApi.getPriceCategories(),
+                adminApi.getPriceDropdownOptions(),
                 adminApi.getExchangeRates(),
                 adminApi.getExchangeRateSettings(),
                 adminApi.getProcedures(),
@@ -542,6 +552,7 @@ export default function PriceManagerContainer({
                 entriesRes,
                 statsRes,
                 categoriesRes,
+                dropdownOptionsRes,
                 ratesRes,
                 rateSettingsRes,
                 proceduresRes,
@@ -591,6 +602,17 @@ export default function PriceManagerContainer({
             } else {
                 logger.error('Failed to load price categories:', { error: categoriesRes.reason });
                 setCategories([]);
+            }
+
+            if (dropdownOptionsRes.status === 'fulfilled') {
+                setDropdownCategories(dropdownOptionsRes.value.data?.categories || []);
+                setProcedureNameOptions(dropdownOptionsRes.value.data?.procedureNames || []);
+            } else {
+                logger.error('Failed to load price dropdown options:', {
+                    error: dropdownOptionsRes.reason,
+                });
+                setDropdownCategories([]);
+                setProcedureNameOptions([]);
             }
 
             if (ratesRes.status === 'fulfilled') {
@@ -1053,6 +1075,7 @@ export default function PriceManagerContainer({
             // (is_active and category). The backend syncs base price from doctor overrides.
             // When no doctor override exists yet, the base entry price is set directly.
             const baseEntryUpdates: Parameters<typeof adminApi.updatePriceEntry>[1] = {
+                name: editForm.name.trim(),
                 is_active: !editForm.dont_show,
             };
             const categoryValue = editForm.category.trim() || null;
@@ -1811,6 +1834,7 @@ export default function PriceManagerContainer({
                         loadingScopedPricing={loadingScopedPricing}
                         pricingDoctors={pricingDoctors}
                         procedureCategories={procedureCategories}
+                        procedureNameOptions={procedureNameOptions}
                         selectedDoctorId={
                             showCreatePanel ? selectedCreateDoctorId : selectedEditDoctorId
                         }

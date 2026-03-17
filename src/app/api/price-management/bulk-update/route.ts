@@ -3,6 +3,7 @@ import { requirePriceManage } from '../auth';
 import { bulkPriceUpdateRequestSchema } from '@/domains/price-management/validation';
 import { bulkUpdatePriceEntries } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { invalidateProceduresContent } from '@/lib/cache';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -25,6 +26,7 @@ export async function PATCH(request: NextRequest) {
             ipAddress
         );
 
+        invalidateProceduresContent();
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Bulk update failed';

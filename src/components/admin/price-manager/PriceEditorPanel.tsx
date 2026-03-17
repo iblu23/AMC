@@ -56,6 +56,7 @@ type PriceEditorPanelProps = {
     loadingScopedPricing: boolean;
     pricingDoctors: Staff[];
     procedureCategories: string[];
+    procedureNameOptions: string[];
     selectedDoctorId: number | null;
     setSelectedDoctorId: (value: number | null) => void;
     editingDoctorPriceExists: boolean;
@@ -84,6 +85,7 @@ export default function PriceEditorPanel({
     loadingScopedPricing,
     pricingDoctors,
     procedureCategories,
+    procedureNameOptions,
     selectedDoctorId,
     setSelectedDoctorId,
     editingDoctorPriceExists,
@@ -110,7 +112,7 @@ export default function PriceEditorPanel({
     const isOpen = isCreate || (isEdit && editingEntry != null);
     // In edit mode for existing entries, name/description/subcategory come from the entry
     // and are NOT editable. Only in create "new" mode do we let the admin fill these.
-    const isFieldsLocked = isEdit || (isCreate && createMode === 'existing');
+    const isFieldsLocked = isCreate && createMode === 'existing';
 
     return (
         <>
@@ -353,6 +355,7 @@ export default function PriceEditorPanel({
                                 </label>
                                 <input
                                     type="text"
+                                    list="price-editor-name-options"
                                     value={form.name}
                                     aria-label="Nazwa pozycji"
                                     disabled={isFieldsLocked}
@@ -365,6 +368,11 @@ export default function PriceEditorPanel({
                                     placeholder="np. Konsultacja premium"
                                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
+                                <datalist id="price-editor-name-options">
+                                    {procedureNameOptions.map((name) => (
+                                        <option key={name} value={name} />
+                                    ))}
+                                </datalist>
                             </div>
                         </div>
 

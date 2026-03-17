@@ -5,6 +5,7 @@ import type {
     ExchangeRatesSnapshot,
     PriceAuditLogEntry,
     PriceCategoryInfo,
+    PriceDropdownOptions,
     PriceExportData,
     PriceHistory,
     PriceManagerEntry,
@@ -185,6 +186,10 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         return client.request<PriceCategoryInfo[]>('/price-management?action=categories');
     },
 
+    getPriceDropdownOptions() {
+        return client.request<PriceDropdownOptions>('/price-management?action=dropdown-options');
+    },
+
     createPriceEntry(data: {
         name: string;
         slug?: string;
@@ -206,6 +211,7 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
     updatePriceEntry(
         id: number,
         data: {
+            name?: string;
             price?: number;
             price_text?: string | null;
             pricing_config?: unknown;

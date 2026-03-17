@@ -5,6 +5,7 @@ import { priceUpdateSchema } from '@/domains/price-management/validation';
 import { updatePriceEntry, PriceManagementError } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { log } from '@/lib/logger';
+import { invalidateProceduresContent } from '@/lib/cache';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -32,6 +33,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
 
         await updatePriceEntry(entryId, validated, auth.user.id, auth.user.email, ipAddress);
 
+        invalidateProceduresContent();
         return NextResponse.json({ success: true });
     } catch (error) {
         if (error instanceof ZodError) {

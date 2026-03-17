@@ -10,9 +10,11 @@ import {
     listPriceEntries,
     getPriceManagerStats,
     listPriceCategories,
+    listPriceDropdownOptions,
     createPriceEntry,
 } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
+import { invalidateProceduresContent } from '@/lib/cache';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -49,6 +51,11 @@ export async function GET(request: NextRequest) {
         if (action === 'categories') {
             const categories = await listPriceCategories();
             return NextResponse.json({ success: true, data: categories });
+        }
+
+        if (action === 'dropdown-options') {
+            const options = await listPriceDropdownOptions();
+            return NextResponse.json({ success: true, data: options });
         }
 
         // Default: list price entries with filters
@@ -89,6 +96,7 @@ export async function POST(request: NextRequest) {
             request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip') ?? null;
 
         const result = await createPriceEntry(validated, auth.user, ipAddress);
+        invalidateProceduresContent();
         return NextResponse.json({ success: true, data: result }, { status: 201 });
     } catch (error) {
         return toErrorResponse(error, 'Failed to create price entry');

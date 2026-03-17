@@ -4,6 +4,7 @@ import { priceDuplicateRequestSchema } from '@/domains/price-management/validati
 import { duplicatePriceEntry } from '@/server/services/priceManagementService';
 import { generateSeoSlug } from '@/lib/procedureSeo';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { invalidateProceduresContent } from '@/lib/cache';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,6 +30,7 @@ export async function POST(request: NextRequest) {
             ipAddress
         );
 
+        invalidateProceduresContent();
         return NextResponse.json({ success: true, data: result }, { status: 201 });
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Duplicate operation failed';

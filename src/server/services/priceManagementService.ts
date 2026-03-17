@@ -16,7 +16,13 @@ import { recordPriceAuditEntry } from '@/server/services/priceAuditService';
 import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
 import type { JwtPayload } from '@/server/services/authService';
 import { generateSeoSlug } from '@/lib/procedureSeo';
-import { ensurePriceCatalogReady } from '@/server/repositories/priceCatalog.repository';
+import {
+    ensurePriceCatalogReady,
+    listPriceManagerDropdownOptions,
+    upsertPriceManagerCategoryOption,
+    upsertPriceManagerProcedureNameOption,
+} from '@/server/repositories/priceCatalog.repository';
+import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 
 function isUndefinedTableError(error: unknown, tableName?: string): boolean {
     if (!error || typeof error !== 'object') {
@@ -245,6 +251,13 @@ export async function listPriceCategories(): Promise<
     }));
 }
 
+export async function listPriceDropdownOptions(): Promise<{
+    categories: string[];
+    procedureNames: string[];
+}> {
+    return listPriceManagerDropdownOptions();
+}
+
 // ─── Create standalone price-list entry ─────────────
 
 export async function createPriceEntry(
@@ -309,6 +322,11 @@ export async function createPriceEntry(
         throw new PriceManagementError('Failed to create price entry', 500);
     }
 
+    await Promise.all([
+        upsertPriceManagerCategoryOption(input.category ?? null),
+        upsertPriceManagerProcedureNameOption({ name: input.name, procedureId: null }),
+    ]);
+
     await recordPriceAuditEntry({
         procedureId: null,
         staffId: null,
@@ -326,6 +344,8 @@ export async function createPriceEntry(
         metadata: { price_catalog_entry_id: newId },
     });
 
+    invalidateProceduresContent();
+
     return { id: newId };
 }
 
@@ -335,6 +355,7 @@ export async function updatePriceEntry(
     /** price_catalog_entries.id (NOT procedure_id) */
     entryId: number,
     updates: {
+        name?: string;
         price?: number;
         price_text?: string | null;
         pricing_config?: unknown;
@@ -348,7 +369,7 @@ export async function updatePriceEntry(
     await ensurePriceCatalogReady();
 
     const current = await query(
-        'SELECT id, price, price_text, pricing_config, is_active, category FROM price_catalog_entries WHERE id = $1',
+        'SELECT id, name, price, price_text, pricing_config, is_active, category FROM price_catalog_entries WHERE id = $1',
         [entryId]
     );
 
@@ -356,6 +377,7 @@ export async function updatePriceEntry(
         throw new PriceManagementError('Price entry not found', 404);
     }
 
+    const oldName = (current.rows[0].name as string) ?? '';
     const oldPrice = current.rows[0].price != null ? Number(current.rows[0].price) || 0 : null;
     const oldPriceText = current.rows[0].price_text as string | null;
     const oldPricingConfig = current.rows[0].pricing_config;
@@ -387,9 +409,11 @@ export async function updatePriceEntry(
               pricingConfig: oldPricingConfig,
           };
 
+    const nextName = updates.name !== undefined ? updates.name.trim() : oldName;
     const nextIsActive = updates.is_active === undefined ? oldIsActive : updates.is_active;
     const nextCategory =
         updates.category !== undefined ? updates.category?.trim() || null : oldCategory;
+    const nameChanged = nextName !== oldName;
     const pricingChanged =
         nextPricing.price !== (oldPrice ?? 0) ||
         nextPricing.priceText !== oldPriceText ||
@@ -397,13 +421,14 @@ export async function updatePriceEntry(
     const visibilityChanged = nextIsActive !== oldIsActive;
     const categoryChanged = nextCategory !== oldCategory;
 
-    if (!pricingChanged && !visibilityChanged && !categoryChanged) {
+    if (!nameChanged && !pricingChanged && !visibilityChanged && !categoryChanged) {
         return;
     }
 
     await query(
-        'UPDATE price_catalog_entries SET price = $1, price_text = $2, pricing_config = $3, is_active = $4, category = $5, updated_at = NOW() WHERE id = $6',
+        'UPDATE price_catalog_entries SET name = $1, price = $2, price_text = $3, pricing_config = $4, is_active = $5, category = $6, updated_at = NOW() WHERE id = $7',
         [
+            nextName,
             nextPricing.price,
             nextPricing.priceText,
             nextPricing.pricingConfig ? JSON.stringify(nextPricing.pricingConfig) : null,
@@ -412,6 +437,11 @@ export async function updatePriceEntry(
             entryId,
         ]
     );
+
+    await Promise.all([
+        upsertPriceManagerCategoryOption(nextCategory),
+        upsertPriceManagerProcedureNameOption({ name: nextName, procedureId: null }),
+    ]);
 
     await recordPriceAuditEntry({
         procedureId: null,
@@ -445,6 +475,8 @@ export async function updatePriceEntry(
                 : {}),
         },
     });
+
+    invalidateProceduresContent();
 }
 
 // ─── Bulk Price Update ─────────────
@@ -518,6 +550,10 @@ export async function bulkUpdatePriceEntries(
         });
     }
 
+    if (updates.length > 0) {
+        invalidateProceduresContent();
+    }
+
     return { updated: updates.length };
 }
 
@@ -556,6 +592,10 @@ export async function archivePriceEntries(
         });
     }
 
+    if (ids.length > 0) {
+        invalidateProceduresContent();
+    }
+
     return { archived: ids.length };
 }
 
@@ -589,6 +629,10 @@ export async function restorePriceEntries(
             userAgent: null,
             metadata: { price_catalog_entry_id: id },
         });
+    }
+
+    if (ids.length > 0) {
+        invalidateProceduresContent();
     }
 
     return { restored: ids.length };
@@ -635,6 +679,11 @@ export async function permanentlyDeletePriceEntries(ids: number[]): Promise<{ de
         'DELETE FROM price_catalog_entries WHERE id = ANY($1) RETURNING id',
         [ids]
     );
+
+    if (deleted.rows.length > 0) {
+        invalidateProceduresContent();
+    }
+
     return { deleted: deleted.rows.length };
 }
 
@@ -722,6 +771,8 @@ export async function duplicatePriceEntry(
             price_catalog_entry_id: newId,
         },
     });
+
+    invalidateProceduresContent();
 
     return { id: newId };
 }
