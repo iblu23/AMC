@@ -233,7 +233,7 @@ const PriceDetailModal = ({
         <AnimatePresence>
             {isOpen && (
                 <motion.div
-                    className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+                    className="fixed inset-0 z-[9999] flex items-start sm:items-center justify-center p-4 overflow-y-auto"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
@@ -252,7 +252,7 @@ const PriceDetailModal = ({
 
                     {/* Modal */}
                     <motion.div
-                        className="relative w-full max-w-2xl max-h-[90vh]"
+                        className="relative w-full max-w-2xl max-h-[90vh] my-4"
                         initial={{ scale: 0.92, opacity: 0, y: 24 }}
                         animate={{ scale: 1, opacity: 1, y: 0 }}
                         exit={{ scale: 0.92, opacity: 0, y: 24 }}
@@ -273,11 +273,11 @@ const PriceDetailModal = ({
                             />
 
                             {/* Main panel */}
-                            <div className="relative overflow-hidden rounded-[1.5rem] bg-gradient-medical shadow-2xl border border-primary/10">
+                            <div className="relative overflow-hidden rounded-[1.5rem] bg-gradient-medical shadow-2xl border border-primary/10 max-h-[90vh] flex flex-col">
                                 <div className="relative z-10">
                                     <div className="rounded-[1.5rem] border border-white/40 dark:border-white/10 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl shadow-xl overflow-hidden">
                                         {/* Header */}
-                                        <div className="relative px-8 pt-8 pb-6">
+                                        <div className="relative px-8 pt-8 pb-6 shrink-0">
                                             {/* Decorative gradient line */}
                                             <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
 
@@ -356,7 +356,7 @@ const PriceDetailModal = ({
 
                                         {/* Doctor Selection Panel */}
                                         {hasDoctorOptions && !optionsLoading && (
-                                            <div className="px-8 pb-4">
+                                            <div className="px-8 pb-4 shrink-0">
                                                 <div className="relative overflow-hidden rounded-2xl border border-white/25 dark:border-white/10">
                                                     {/* Frosted glass background */}
                                                     <div
@@ -520,7 +520,7 @@ const PriceDetailModal = ({
                                         )}
 
                                         {/* Body */}
-                                        <div className="px-8 pb-8 overflow-y-auto max-h-[calc(90vh-280px)]">
+                                        <div className="flex-1 min-h-0 px-8 pb-8 overflow-y-auto">
                                             {/* Loading state */}
                                             {loading && (
                                                 <div className="flex flex-col items-center justify-center py-16">
@@ -730,7 +730,7 @@ const PriceDetailModal = ({
                                         </div>
 
                                         {/* Footer CTA */}
-                                        <div className="px-8 pb-8">
+                                        <div className="px-8 pb-8 shrink-0">
                                             <motion.a
                                                 href="/konsultacja"
                                                 className="block w-full text-center py-4 rounded-2xl font-light text-sm tracking-wider uppercase transition-all duration-300 border border-primary/20 hover:border-primary/40"

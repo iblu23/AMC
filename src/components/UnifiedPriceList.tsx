@@ -42,8 +42,6 @@ interface UnifiedProcedureRow {
     displayPrice: string;
     /** PLN value used for comparing / sorting. */
     displayPricePln: number;
-    /** true when more than one doctor offers this procedure. */
-    isMultiDoctor: boolean;
     /** Per-doctor breakdown. */
     doctorPrices: DoctorPrice[];
     /** Original item for detail modal. */
@@ -103,7 +101,6 @@ function buildUnifiedRows(item: PriceItem, allDoctors: PricingDoctor[]): Unified
     const sorted = deduped.sort((a, b) => a.pricePln - b.pricePln);
     const lowestPln = sorted[0]?.pricePln ?? item.pricePln ?? 0;
     const lowestFormatted = sorted[0]?.formattedPrice ?? item.price;
-    const isMultiDoctor = sorted.filter((d) => d.staffName.length > 0).length > 1;
 
     return {
         id: item.id,
@@ -113,7 +110,6 @@ function buildUnifiedRows(item: PriceItem, allDoctors: PricingDoctor[]): Unified
         durationMinutes: item.durationMinutes ?? null,
         displayPrice: lowestFormatted,
         displayPricePln: lowestPln,
-        isMultiDoctor,
         doctorPrices: sorted,
         raw: item,
     };
@@ -221,11 +217,8 @@ function ProcedureRow({
     const [expanded, setExpanded] = useState(false);
     const namedDoctors = procedure.doctorPrices.filter((d) => d.staffName.length > 0);
     const hasExpandableContent = namedDoctors.length > 0;
+    const hasMultipleDoctors = namedDoctors.length > 1;
     const lowestPln = procedure.doctorPrices[0]?.pricePln ?? procedure.displayPricePln;
-
-    const singleDoctor =
-        !procedure.isMultiDoctor && namedDoctors.length === 1 ? namedDoctors[0] : null;
-    const doctor = singleDoctor ? allDoctors.find((d) => d.id === singleDoctor.staffId) : null;
 
     return (
         <motion.div
@@ -238,7 +231,7 @@ function ProcedureRow({
             {/* Collapsed row */}
             <div className="relative flex items-center gap-2">
                 {/* Expand toggle */}
-                {hasExpandableContent && procedure.isMultiDoctor && (
+                {hasExpandableContent ? (
                     <button
                         type="button"
                         onClick={() => setExpanded((p) => !p)}
@@ -257,10 +250,7 @@ function ProcedureRow({
                             <ChevronRight className="w-4 h-4 text-foreground/50" />
                         </motion.div>
                     </button>
-                )}
-
-                {/* Spacer for alignment when not multi-doctor */}
-                {(!hasExpandableContent || !procedure.isMultiDoctor) && (
+                ) : (
                     <div className="shrink-0 w-7" aria-hidden />
                 )}
 
@@ -274,28 +264,14 @@ function ProcedureRow({
                     {/* Hover background */}
                     <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-transparent via-white/3 to-transparent opacity-0 group-hover/proc:opacity-100 transition-opacity duration-300" />
 
-                    {/* Left: name + single doctor info */}
+                    {/* Left: name + physician indicator */}
                     <div className="relative z-10 min-w-0 flex-shrink pr-4">
                         <span className="text-base lg:text-lg font-light text-foreground/80 group-hover/proc:text-foreground/95 transition-colors duration-300 block truncate">
                             {procedure.name}
                         </span>
 
-                        {/* Single doctor indicator */}
-                        {singleDoctor && (
-                            <div className="flex items-center gap-2 mt-1">
-                                <DoctorAvatar
-                                    name={singleDoctor.staffName}
-                                    imageUrl={doctor?.image_url}
-                                    size={20}
-                                />
-                                <span className="text-xs text-foreground/55 truncate">
-                                    {singleDoctor.staffName}
-                                </span>
-                            </div>
-                        )}
-
-                        {/* Multi-doctor indicator */}
-                        {procedure.isMultiDoctor && (
+                        {/* Physician indicator (unified for single and multiple doctors) */}
+                        {hasExpandableContent && (
                             <div className="flex items-center gap-1.5 mt-1">
                                 <div className="flex -space-x-1.5">
                                     {namedDoctors.slice(0, 3).map((dp) => {
@@ -316,10 +292,12 @@ function ProcedureRow({
                                     )}
                                 </div>
                                 <span className="text-[11px] text-foreground/50">
-                                    {t('unifiedPricing.doctorCount', '{count} physicians').replace(
-                                        '{count}',
-                                        String(namedDoctors.length)
-                                    )}
+                                    {hasMultipleDoctors
+                                        ? t(
+                                              'unifiedPricing.doctorCount',
+                                              '{count} physicians'
+                                          ).replace('{count}', String(namedDoctors.length))
+                                        : namedDoctors[0].staffName}
                                 </span>
                             </div>
                         )}
@@ -333,7 +311,7 @@ function ProcedureRow({
                     {/* Right: price */}
                     <div className="relative z-10 flex shrink-0 flex-col items-end gap-1">
                         <div className="flex items-baseline gap-2">
-                            {procedure.isMultiDoctor && (
+                            {hasMultipleDoctors && (
                                 <span className="text-[11px] font-medium uppercase tracking-[0.15em] text-foreground/50">
                                     {t('unifiedPricing.from', 'from')}
                                 </span>
@@ -342,7 +320,7 @@ function ProcedureRow({
                                 {procedure.displayPrice}
                             </span>
                         </div>
-                        {procedure.isMultiDoctor && (
+                        {hasExpandableContent && (
                             <button
                                 type="button"
                                 onClick={(e) => {
@@ -353,7 +331,9 @@ function ProcedureRow({
                             >
                                 {expanded
                                     ? t('unifiedPricing.hidePrices', 'Hide prices')
-                                    : t('unifiedPricing.comparePrices', 'Compare prices')}
+                                    : hasMultipleDoctors
+                                      ? t('unifiedPricing.comparePrices', 'Compare prices')
+                                      : t('unifiedPricing.viewPhysician', 'View physician')}
                                 <ChevronDown
                                     className={`w-3 h-3 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
                                 />
@@ -363,9 +343,9 @@ function ProcedureRow({
                 </button>
             </div>
 
-            {/* Expanded doctor prices */}
+            {/* Expanded physician pricing */}
             <AnimatePresence>
-                {expanded && procedure.isMultiDoctor && (
+                {expanded && hasExpandableContent && (
                     <motion.div
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
@@ -377,10 +357,12 @@ function ProcedureRow({
                             {/* Header */}
                             <div className="px-4 py-2.5 border-b border-white/10">
                                 <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/50">
-                                    {t(
-                                        'unifiedPricing.priceComparison',
-                                        'Price comparison by physician'
-                                    )}
+                                    {hasMultipleDoctors
+                                        ? t(
+                                              'unifiedPricing.priceComparison',
+                                              'Price comparison by physician'
+                                          )
+                                        : t('unifiedPricing.physicianPricing', 'Physician pricing')}
                                 </span>
                             </div>
 
@@ -672,26 +654,7 @@ export default function UnifiedPriceList() {
                 </section>
 
                 {/* ─── Controls bar ─── */}
-                <div className="flex flex-wrap items-end justify-between gap-4 mb-8 mt-20">
-                    {/* Stats */}
-                    <div className="flex flex-wrap items-center gap-3">
-                        <span className="rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-primary">
-                            {t('unifiedPricing.badge', 'Unified Price List')}
-                        </span>
-                        <span className="rounded-full border border-white/25 bg-white/20 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/70">
-                            {t('pricing.visibleItems', '{count} listed procedures').replace(
-                                '{count}',
-                                String(totalProcedures)
-                            )}
-                        </span>
-                        <span className="rounded-full border border-white/25 bg-white/20 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/70">
-                            {t('pricing.visibleCategories', '{count} categories').replace(
-                                '{count}',
-                                String(unifiedCategories.length)
-                            )}
-                        </span>
-                    </div>
-
+                <div className="flex flex-wrap items-end justify-end gap-4 mb-8 mt-20">
                     {/* Currency selector */}
                     <div>
                         <label
@@ -713,16 +676,6 @@ export default function UnifiedPriceList() {
                             <option value="USD">{t('pricing.currencyOptions.USD')}</option>
                         </select>
                     </div>
-                </div>
-
-                {/* Summary line */}
-                <div className="rounded-[1.5rem] border border-white/20 bg-white/15 p-5 backdrop-blur-2xl shadow-[0_16px_40px_-28px_rgba(45,32,44,0.5)] mb-8">
-                    <p className="text-sm leading-7 text-foreground/70">
-                        {t(
-                            'unifiedPricing.summary',
-                            'All procedures are listed below with the lowest available price shown first. Expand any multi-physician procedure to compare individual pricing.'
-                        )}
-                    </p>
                 </div>
 
                 {/* Rate meta */}
