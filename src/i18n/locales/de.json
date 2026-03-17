@@ -333,6 +333,19 @@
             "arms": "Oberarmstraffung"
         }
     },
+    "unifiedPricing": {
+        "badge": "Einheitliche Preisliste",
+        "summary": "Alle Eingriffe sind nachfolgend aufgeführt, wobei der niedrigste verfügbare Preis zuerst angezeigt wird. Erweitern Sie jeden Eingriff mit mehreren Ärzten, um individuelle Preise zu vergleichen.",
+        "from": "ab",
+        "doctorCount": "{count} Ärzte",
+        "comparePrices": "Preise vergleichen",
+        "hidePrices": "Preise ausblenden",
+        "priceComparison": "Preisvergleich nach Arzt",
+        "lowestBadge": "Niedrigster",
+        "clinicDefault": "Klinikpreis",
+        "expand": "Erweitern",
+        "collapse": "Zuklappen"
+    },
     "patients": {
         "title": "Wichtige",
         "titleHighlight": "Infos",

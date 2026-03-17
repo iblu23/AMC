@@ -333,6 +333,19 @@
             "arms": "Plastyka ramion"
         }
     },
+    "unifiedPricing": {
+        "badge": "Cennik Zintegrowany",
+        "summary": "Poniżej znajdziesz wszystkie zabiegi z najniższą dostępną ceną. Rozwiń dowolny zabieg wykonywany przez wielu lekarzy, aby porównać indywidualne ceny.",
+        "from": "od",
+        "doctorCount": "{count} lekarzy",
+        "comparePrices": "Porównaj ceny",
+        "hidePrices": "Ukryj ceny",
+        "priceComparison": "Porównanie cen wg lekarza",
+        "lowestBadge": "Najniższa",
+        "clinicDefault": "Cena kliniki",
+        "expand": "Rozwiń",
+        "collapse": "Zwiń"
+    },
     "patients": {
         "title": "Niezbędnik",
         "titleHighlight": "Pacjenta",

@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
-import Pricing from '@/components/Pricing';
+import UnifiedPriceList from '@/components/UnifiedPriceList';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { buildLocalBusinessSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
@@ -42,7 +42,7 @@ export default async function PriceListPage() {
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
             />
             <PageIntroBackground />
-            <Pricing />
+            <UnifiedPriceList />
         </div>
     );
 }

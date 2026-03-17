@@ -333,6 +333,19 @@
             "arms": "Arm lift"
         }
     },
+    "unifiedPricing": {
+        "badge": "Unified Price List",
+        "summary": "All procedures are listed below with the lowest available price shown first. Expand any multi-physician procedure to compare individual pricing.",
+        "from": "from",
+        "doctorCount": "{count} physicians",
+        "comparePrices": "Compare prices",
+        "hidePrices": "Hide prices",
+        "priceComparison": "Price comparison by physician",
+        "lowestBadge": "Lowest",
+        "clinicDefault": "Clinic default",
+        "expand": "Expand",
+        "collapse": "Collapse"
+    },
     "patients": {
         "title": "Patient",
         "titleHighlight": "Essentials",
