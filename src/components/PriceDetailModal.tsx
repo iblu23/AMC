@@ -6,16 +6,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Clock, ChevronRight, Sparkles, Tag, User, Check, Star } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
-import {
-    apiService,
-    type PriceCatalogDetail,
-    type PriceCatalogDetailGroup,
-    type PriceCatalogDetailLineItem,
-    type PriceCategory,
-    type PriceItem,
-    type PricingDoctor,
-} from '@/services/api';
+import type { PriceCatalogDetailGroup, PriceCatalogDetailLineItem } from '@/services/api';
 import type { DisplayCurrency } from '@/lib/currency';
+import { useProcedureDoctorOptions, type DoctorPriceOption } from '@/hooks/useDoctorPricing';
+import { usePriceCatalogDetail } from '@/hooks/usePriceCatalogDetail';
 
 interface PriceDetailModalProps {
     isOpen: boolean;
@@ -38,23 +32,22 @@ interface ModalDoctorOption {
     isDefault: boolean;
 }
 
-function findProcedurePriceItem(categories: PriceCategory[] | undefined, procedureId: number) {
-    if (!categories || categories.length === 0) {
-        return null;
-    }
-
-    for (const category of categories) {
-        const matched = category.items.find((item) => item.id === procedureId);
-        if (matched) {
-            return matched;
-        }
-    }
-
-    return null;
-}
-
 function toSelectionKey(staffId: number | null) {
     return staffId == null ? 'default' : `staff:${staffId}`;
+}
+
+function doctorOptionToModalOption(opt: DoctorPriceOption): ModalDoctorOption {
+    return {
+        staffId: opt.staffId,
+        staffName: opt.staffId != null ? opt.staffName : opt.staffName || 'Default clinic price',
+        title: opt.title,
+        imageUrl: opt.imageUrl,
+        label: opt.staffId != null ? opt.staffName : opt.staffName || 'Default clinic price',
+        formattedPrice: opt.formattedPrice,
+        pricePln: opt.pricePln,
+        isLowest: opt.isLowest,
+        isDefault: opt.isDefault,
+    };
 }
 
 const chargeTypeIcon: Record<string, string> = {
@@ -152,195 +145,56 @@ const PriceDetailModal = ({
     lang,
 }: PriceDetailModalProps) => {
     const { t } = useTranslation();
-    const [detail, setDetail] = useState<PriceCatalogDetail | null>(null);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
     const [selectedDetailStaffId, setSelectedDetailStaffId] = useState<number | null>(null);
-    const [initializingOptions, setInitializingOptions] = useState(false);
-    const [detailCache, setDetailCache] = useState<Record<string, PriceCatalogDetail | null>>({});
-    const [doctorOptions, setDoctorOptions] = useState<ModalDoctorOption[]>([]);
 
+    // React Query-backed doctor options — shared cache with the main price list
+    const {
+        options: rawDoctorOptions,
+        loading: optionsLoading,
+        lowestOption,
+    } = useProcedureDoctorOptions({
+        procedureId,
+        currency,
+        lang,
+        enabled: isOpen && procedureId != null,
+    });
+
+    // Map to modal-specific shape
+    const doctorOptions = useMemo<ModalDoctorOption[]>(
+        () => rawDoctorOptions.map(doctorOptionToModalOption),
+        [rawDoctorOptions]
+    );
+
+    // Auto-select lowest option when options resolve
     useEffect(() => {
         if (!isOpen || !procedureId) {
             setSelectedDetailStaffId(null);
-            setInitializingOptions(false);
-            setDetailCache({});
-            setDoctorOptions([]);
             return;
         }
+        if (lowestOption && !optionsLoading) {
+            setSelectedDetailStaffId(lowestOption.staffId);
+        }
+    }, [isOpen, procedureId, lowestOption, optionsLoading]);
 
-        let cancelled = false;
-
-        const resolveLowestPriceOption = async () => {
-            setInitializingOptions(true);
-            setDetailCache({});
-            setError(null);
-            setDoctorOptions([]);
-
-            const optionCandidates: Array<{
-                staffId: number | null;
-                staffName: string;
-                title: string | null;
-                imageUrl: string | null;
-                item: PriceItem;
-            }> = [];
-
-            try {
-                const defaultList = await apiService.getPriceList(lang, currency);
-                const defaultItem = findProcedurePriceItem(defaultList.data, procedureId);
-                if (defaultItem) {
-                    optionCandidates.push({
-                        staffId: null,
-                        staffName: t('pricing.detail.defaultPriceOption', 'Default clinic price'),
-                        title: null,
-                        imageUrl: null,
-                        item: defaultItem,
-                    });
-                }
-
-                const doctorsResponse = await apiService.getPricingDoctors();
-                const doctors: PricingDoctor[] = doctorsResponse.data ?? [];
-                const doctorResults = await Promise.allSettled(
-                    doctors.map(async (doctor) => {
-                        const response = await apiService.getPriceList(lang, currency, doctor.id);
-                        const item = findProcedurePriceItem(response.data, procedureId);
-                        if (!item) return null;
-                        return {
-                            staffId: doctor.id,
-                            staffName: doctor.name,
-                            title: doctor.title ?? null,
-                            imageUrl: doctor.image_url ?? null,
-                            item,
-                        };
-                    })
-                );
-
-                for (const result of doctorResults) {
-                    if (result.status === 'fulfilled' && result.value) {
-                        optionCandidates.push(result.value);
-                    }
-                }
-
-                if (cancelled) {
-                    return;
-                }
-
-                const optionsByKey = new Map<string, ModalDoctorOption>();
-                for (const candidate of optionCandidates) {
-                    const key = toSelectionKey(candidate.staffId);
-                    if (!optionsByKey.has(key)) {
-                        optionsByKey.set(key, {
-                            staffId: candidate.staffId,
-                            staffName: candidate.staffName,
-                            title: candidate.title,
-                            imageUrl: candidate.imageUrl,
-                            label: candidate.staffId
-                                ? `${candidate.staffName}`
-                                : candidate.staffName,
-                            formattedPrice: candidate.item.price,
-                            pricePln:
-                                typeof candidate.item.pricePln === 'number'
-                                    ? candidate.item.pricePln
-                                    : null,
-                            isLowest: false,
-                            isDefault: candidate.staffId == null,
-                        });
-                    }
-                }
-
-                const options = Array.from(optionsByKey.values());
-                if (options.length === 0) {
-                    setSelectedDetailStaffId(null);
-                    setDoctorOptions([]);
-                    return;
-                }
-
-                const sortedByLowest = [...options].sort((left, right) => {
-                    const leftValue = left.pricePln ?? Number.POSITIVE_INFINITY;
-                    const rightValue = right.pricePln ?? Number.POSITIVE_INFINITY;
-
-                    if (leftValue === rightValue) {
-                        return (left.label || '').localeCompare(right.label || '');
-                    }
-
-                    return leftValue - rightValue;
-                });
-
-                if (sortedByLowest.length > 0) {
-                    sortedByLowest[0].isLowest = true;
-                }
-
-                setSelectedDetailStaffId(sortedByLowest[0]?.staffId ?? null);
-                setDoctorOptions(sortedByLowest);
-            } catch {
-                if (!cancelled) {
-                    setSelectedDetailStaffId(null);
-                    setDoctorOptions([]);
-                }
-            } finally {
-                if (!cancelled) {
-                    setInitializingOptions(false);
-                }
-            }
-        };
-
-        void resolveLowestPriceOption();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [isOpen, procedureId, currency, lang, t]);
+    // React Query-backed detail fetch — cached per (procedureId, currency, lang, staffId)
+    const {
+        detail,
+        loading,
+        error,
+        refetch: refetchDetail,
+    } = usePriceCatalogDetail({
+        procedureId,
+        currency,
+        lang,
+        staffId: selectedDetailStaffId ?? undefined,
+        enabled: isOpen && procedureId != null && !optionsLoading,
+    });
 
     const handleDoctorSelect = useCallback((staffId: number | null) => {
         setSelectedDetailStaffId(staffId);
     }, []);
 
-    const _selectedDoctorOption = useMemo(
-        () => doctorOptions.find((opt) => opt.staffId === selectedDetailStaffId) ?? null,
-        [doctorOptions, selectedDetailStaffId]
-    );
-
     const hasDoctorOptions = doctorOptions.length > 1;
-
-    const fetchDetail = useCallback(async () => {
-        if (!procedureId) return;
-        const cacheKey = toSelectionKey(selectedDetailStaffId);
-
-        if (detailCache[cacheKey] !== undefined) {
-            setDetail(detailCache[cacheKey]);
-            return;
-        }
-
-        setLoading(true);
-        setError(null);
-        try {
-            const response = await apiService.getPriceCatalogDetail(
-                procedureId,
-                currency,
-                lang,
-                selectedDetailStaffId ?? undefined
-            );
-            const resolvedDetail = response.data ?? null;
-            setDetail(resolvedDetail);
-            setDetailCache((previous) => ({
-                ...previous,
-                [cacheKey]: resolvedDetail,
-            }));
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to load pricing details');
-        } finally {
-            setLoading(false);
-        }
-    }, [procedureId, currency, lang, selectedDetailStaffId, detailCache]);
-
-    useEffect(() => {
-        if (isOpen && procedureId && !initializingOptions) {
-            void fetchDetail();
-        } else {
-            setDetail(null);
-            setError(null);
-        }
-    }, [isOpen, procedureId, fetchDetail, initializingOptions]);
 
     const handleEscape = useCallback(
         (e: KeyboardEvent) => {
@@ -495,7 +349,7 @@ const PriceDetailModal = ({
                                         </div>
 
                                         {/* Doctor Selection Panel */}
-                                        {hasDoctorOptions && !initializingOptions && (
+                                        {hasDoctorOptions && !optionsLoading && (
                                             <div className="px-8 pb-4">
                                                 <div className="relative overflow-hidden rounded-2xl border border-white/25 dark:border-white/10">
                                                     {/* Frosted glass background */}
@@ -690,7 +544,7 @@ const PriceDetailModal = ({
                                                         {error}
                                                     </div>
                                                     <button
-                                                        onClick={() => void fetchDetail()}
+                                                        onClick={() => void refetchDetail()}
                                                         className="mt-4 text-sm text-primary/70 hover:text-primary transition-colors underline underline-offset-4"
                                                     >
                                                         {t('pricing.retry', 'Try again')}

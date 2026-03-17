@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
     const response = await listProcedurePriceList(request);
-    applyCacheControl(response.headers, CACHE_CONTROL.NO_STORE, 'Accept-Language');
+    applyCacheControl(response.headers, CACHE_CONTROL.PRIVATE_SHORT_LIVED, 'Accept-Language');
     return response;
 }
 

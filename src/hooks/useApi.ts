@@ -149,8 +149,8 @@ export function usePriceList(currency?: 'PLN' | 'EUR' | 'USD', staffId?: number)
     const query = useQuery({
         queryKey: ['price-list', lang, currency ?? 'PLN', staffId ?? null],
         queryFn: () => getPriceList(lang, currency, staffId),
-        staleTime: STALE.realtime,
-        refetchOnWindowFocus: true,
+        staleTime: STALE.content,
+        refetchOnWindowFocus: false,
     });
 
     const errorMessage =

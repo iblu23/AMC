@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useCallback, useMemo } from 'react';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { apiService, type PricingDoctor, type PriceCategory, type PriceItem } from '@/services/api';
 import type { DisplayCurrency } from '@/lib/currency';
 import { STALE } from '@/lib/queryClient';
-import { logger } from '@/lib/client-logger';
+import { getPriceList } from '@/domains/procedures/services/client';
 
 /* ───────── Types ───────── */
 
@@ -76,107 +76,116 @@ export function usePricingDoctors(): UsePricingDoctorsResult {
 
 /* ───────── Hook: Procedure Doctor Options ───────── */
 
+/**
+ * Resolves doctor-specific pricing for a single procedure using React Query.
+ *
+ * All price-list fetches share the `['price-list', lang, currency, staffId]`
+ * query key which is the SAME key used by the main `usePriceList` hook.
+ * This means:
+ *   - Identical requests are deduplicated (the default price-list fetch is shared).
+ *   - Results are cached for `STALE.content` (10 min).
+ *   - Switching currency only fetches if the key has not been seen before.
+ */
 export function useProcedureDoctorOptions({
     procedureId,
     currency,
     lang,
     enabled = true,
 }: UseProcedureDoctorOptionsParams): UseProcedureDoctorOptionsResult {
-    const [options, setOptions] = useState<DoctorPriceOption[]>([]);
-    const [loading, setLoading] = useState(false);
-
     const { doctors, loading: doctorsLoading } = usePricingDoctors();
 
-    useEffect(() => {
-        if (!enabled || !procedureId || doctorsLoading) {
-            setOptions([]);
-            return;
+    const isReady = enabled && procedureId != null && procedureId > 0 && !doctorsLoading;
+
+    // Build a query for default price list + one per doctor — all with the
+    // shared `price-list` key so they benefit from the global React Query cache.
+    const querySpecs = useMemo(() => {
+        if (!isReady) return [];
+
+        const specs: Array<{
+            queryKey: readonly [string, string, string, number | null];
+            queryFn: () => ReturnType<typeof getPriceList>;
+            staleTime: number;
+            refetchOnWindowFocus: boolean;
+            enabled: boolean;
+        }> = [
+            {
+                queryKey: ['price-list', lang, currency, null] as const,
+                queryFn: () => getPriceList(lang, currency),
+                staleTime: STALE.content,
+                refetchOnWindowFocus: false,
+                enabled: true,
+            },
+            ...doctors.map((doctor) => ({
+                queryKey: ['price-list', lang, currency, doctor.id] as const,
+                queryFn: () => getPriceList(lang, currency, doctor.id),
+                staleTime: STALE.content,
+                refetchOnWindowFocus: false,
+                enabled: true,
+            })),
+        ];
+
+        return specs;
+    }, [isReady, lang, currency, doctors]);
+
+    const queries = useQueries({ queries: querySpecs });
+
+    const anyLoading = queries.some((q) => q.isLoading);
+
+    const options = useMemo<DoctorPriceOption[]>(() => {
+        if (!isReady || anyLoading || queries.length === 0 || !procedureId) return [];
+
+        const candidates: DoctorPriceOption[] = [];
+
+        // First query is always the default (no staffId)
+        const defaultData = queries[0]?.data?.data as PriceCategory[] | undefined;
+        const defaultItem = findProcedureInCategories(defaultData, procedureId);
+        if (defaultItem) {
+            candidates.push({
+                staffId: null,
+                staffName: '',
+                title: null,
+                specialization: null,
+                imageUrl: null,
+                pricePln: defaultItem.pricePln,
+                formattedPrice: defaultItem.price,
+                isDefault: true,
+                isLowest: false,
+            });
         }
 
-        let cancelled = false;
-
-        const resolve = async () => {
-            setLoading(true);
-            const candidates: DoctorPriceOption[] = [];
-
-            try {
-                // Fetch default clinic price
-                const defaultList = await apiService.getPriceList(lang, currency);
-                const defaultItem = findProcedureInCategories(defaultList.data, procedureId);
-
-                if (defaultItem) {
-                    candidates.push({
-                        staffId: null,
-                        staffName: '',
-                        title: null,
-                        specialization: null,
-                        imageUrl: null,
-                        pricePln: defaultItem.pricePln,
-                        formattedPrice: defaultItem.price,
-                        isDefault: true,
-                        isLowest: false,
-                    });
-                }
-
-                // Fetch each doctor's price in parallel
-                const results = await Promise.allSettled(
-                    doctors.map(async (doctor) => {
-                        const response = await apiService.getPriceList(lang, currency, doctor.id);
-                        const item = findProcedureInCategories(response.data, procedureId);
-                        if (!item) return null;
-                        return { doctor, item };
-                    })
-                );
-
-                for (const result of results) {
-                    if (result.status === 'fulfilled' && result.value) {
-                        const { doctor, item } = result.value;
-                        candidates.push({
-                            staffId: doctor.id,
-                            staffName: doctor.name,
-                            title: doctor.title ?? null,
-                            specialization: doctor.specialization ?? null,
-                            imageUrl: doctor.image_url ?? null,
-                            pricePln: item.pricePln,
-                            formattedPrice: item.price,
-                            isDefault: false,
-                            isLowest: false,
-                        });
-                    }
-                }
-
-                if (cancelled) return;
-
-                // Mark lowest price option
-                const sorted = [...candidates].sort((a, b) => {
-                    const aVal = a.pricePln ?? Number.POSITIVE_INFINITY;
-                    const bVal = b.pricePln ?? Number.POSITIVE_INFINITY;
-                    return aVal - bVal;
+        // Subsequent queries correspond to doctors[]
+        for (let i = 0; i < doctors.length; i++) {
+            const doctor = doctors[i];
+            const doctorData = queries[i + 1]?.data?.data as PriceCategory[] | undefined;
+            const item = findProcedureInCategories(doctorData, procedureId);
+            if (item) {
+                candidates.push({
+                    staffId: doctor.id,
+                    staffName: doctor.name,
+                    title: doctor.title ?? null,
+                    specialization: doctor.specialization ?? null,
+                    imageUrl: doctor.image_url ?? null,
+                    pricePln: item.pricePln,
+                    formattedPrice: item.price,
+                    isDefault: false,
+                    isLowest: false,
                 });
-
-                if (sorted.length > 0) {
-                    sorted[0].isLowest = true;
-                }
-
-                setOptions(sorted);
-            } catch (err) {
-                if (!cancelled) {
-                    logger.error('Failed to resolve doctor price options', { error: err });
-                    setOptions([]);
-                }
-            } finally {
-                if (!cancelled) {
-                    setLoading(false);
-                }
             }
-        };
+        }
 
-        void resolve();
+        // Sort by price and mark lowest
+        const sorted = [...candidates].sort((a, b) => {
+            const aVal = a.pricePln ?? Number.POSITIVE_INFINITY;
+            const bVal = b.pricePln ?? Number.POSITIVE_INFINITY;
+            return aVal - bVal;
+        });
 
-        return () => {
-            cancelled = true;
-        };
-    }, [enabled, procedureId, currency, lang, doctors, doctorsLoading]);
+        if (sorted.length > 0) {
+            sorted[0].isLowest = true;
+        }
+
+        return sorted;
+    }, [isReady, anyLoading, queries, procedureId, doctors]);
 
     const lowestOption = useMemo(() => options.find((opt) => opt.isLowest) ?? null, [options]);
 
@@ -192,7 +201,7 @@ export function useProcedureDoctorOptions({
 
     return {
         options,
-        loading: loading || doctorsLoading,
+        loading: !isReady || anyLoading || doctorsLoading,
         lowestOption,
         defaultOption,
         getOptionByStaffId,

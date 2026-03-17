@@ -291,7 +291,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         };
 
         const response = NextResponse.json({ success: true, data: responseData });
-        applyCacheControl(response.headers, CACHE_CONTROL.NO_STORE, 'Accept-Language');
+        applyCacheControl(response.headers, CACHE_CONTROL.PRIVATE_SHORT_LIVED, 'Accept-Language');
         return response;
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Failed to fetch price detail';
