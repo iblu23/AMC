@@ -141,7 +141,7 @@ const ContactForm = () => {
                         ref={captchaRef}
                         sitekey={
                             process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY ||
-                            '10000000-ffff-ffff-ffff-000000000001'
+                            '3cbe27fc-9d7c-4ed2-96c8-6e5a41e8e03c'
                         }
                         onVerify={(token) => {
                             setCaptchaToken(token);

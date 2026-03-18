@@ -1,8 +1,6 @@
 import { log } from '@/lib/logger';
 
 const HCAPTCHA_VERIFY_URL = 'https://api.hcaptcha.com/siteverify';
-const HCAPTCHA_SECRET_KEY = process.env.HCAPTCHA_SECRET_KEY ?? '';
-const HCAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY ?? '';
 const VERIFY_TIMEOUT_MS = 5_000;
 
 /**
@@ -45,7 +43,10 @@ export async function verifyCaptchaToken(
     }
 
     // Guard: reject when secret key is not configured
-    if (!HCAPTCHA_SECRET_KEY) {
+    const secretKey = process.env.HCAPTCHA_SECRET_KEY ?? '';
+    const siteKey = process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY ?? '';
+
+    if (!secretKey) {
         log.error('HCAPTCHA_SECRET_KEY is not configured', {
             component: 'captcha',
         });
@@ -58,7 +59,7 @@ export async function verifyCaptchaToken(
 
     // Guard: reject test keys in production
     if (process.env.NODE_ENV === 'production') {
-        if (TEST_SECRET_KEYS.has(HCAPTCHA_SECRET_KEY)) {
+        if (TEST_SECRET_KEYS.has(secretKey)) {
             log.error('HCAPTCHA_SECRET_KEY is set to a test key in production', {
                 component: 'captcha',
             });
@@ -69,7 +70,7 @@ export async function verifyCaptchaToken(
             };
         }
 
-        if (TEST_SITE_KEYS.has(HCAPTCHA_SITE_KEY)) {
+        if (TEST_SITE_KEYS.has(siteKey)) {
             log.error('NEXT_PUBLIC_HCAPTCHA_SITE_KEY is set to a test key in production', {
                 component: 'captcha',
             });
@@ -83,9 +84,9 @@ export async function verifyCaptchaToken(
 
     try {
         const body = new URLSearchParams({
-            secret: HCAPTCHA_SECRET_KEY,
+            secret: secretKey,
             response: token,
-            ...(HCAPTCHA_SITE_KEY ? { sitekey: HCAPTCHA_SITE_KEY } : {}),
+            ...(siteKey ? { sitekey: siteKey } : {}),
             ...(remoteIp ? { remoteip: remoteIp } : {}),
         });
 
