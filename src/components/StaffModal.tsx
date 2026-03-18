@@ -761,50 +761,47 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                             )}
                                         </div>
                                     )}
-
-                                    {/* Action bar */}
-                                    <motion.div
-                                        className="mt-8 pt-6 flex flex-wrap items-center gap-3"
-                                        style={{
-                                            borderTop: '1px solid rgba(206, 162, 119, 0.1)',
-                                        }}
-                                        custom={14}
-                                        variants={fadeInUp}
-                                        initial="hidden"
-                                        animate="visible"
-                                    >
-                                        {selectedItem.id && (
-                                            <button
-                                                onClick={() => setShowCertifications(true)}
-                                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 hover:scale-[1.02]"
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(135deg, rgba(206, 162, 119, 0.15) 0%, rgba(206, 162, 119, 0.08) 100%)',
-                                                    border: '1px solid rgba(206, 162, 119, 0.2)',
-                                                    color: '#cea277',
-                                                }}
-                                            >
-                                                <Award className="w-4 h-4" />
-                                                {t(
-                                                    'staff.viewCertifications',
-                                                    'View Certifications'
-                                                )}
-                                            </button>
-                                        )}
-                                        <button
-                                            onClick={onClose}
-                                            className="inline-flex items-center px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 hover:scale-[1.02] ml-auto text-white"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(135deg, rgba(206, 162, 119, 0.85) 0%, rgba(180, 130, 90, 0.9) 100%)',
-                                                boxShadow: '0 4px 16px rgba(206, 162, 119, 0.25)',
-                                            }}
-                                        >
-                                            {t('buttons.close', 'Close')}
-                                        </button>
-                                    </motion.div>
                                 </div>
                             </div>
+
+                            {/* ═══ FOOTER: Action bar — full width ═══ */}
+                            <motion.div
+                                className="mx-6 sm:mx-8 xl:mx-12 mb-6 pt-5 flex flex-wrap items-center gap-3"
+                                style={{
+                                    borderTop: '1px solid rgba(206, 162, 119, 0.1)',
+                                }}
+                                custom={14}
+                                variants={fadeInUp}
+                                initial="hidden"
+                                animate="visible"
+                            >
+                                {selectedItem.id && (
+                                    <button
+                                        onClick={() => setShowCertifications(true)}
+                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 hover:scale-[1.02]"
+                                        style={{
+                                            background:
+                                                'linear-gradient(135deg, rgba(206, 162, 119, 0.15) 0%, rgba(206, 162, 119, 0.08) 100%)',
+                                            border: '1px solid rgba(206, 162, 119, 0.2)',
+                                            color: '#cea277',
+                                        }}
+                                    >
+                                        <Award className="w-4 h-4" />
+                                        {t('staff.viewCertifications', 'View Certifications')}
+                                    </button>
+                                )}
+                                <button
+                                    onClick={onClose}
+                                    className="inline-flex items-center px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 hover:scale-[1.02] ml-auto text-white"
+                                    style={{
+                                        background:
+                                            'linear-gradient(135deg, rgba(206, 162, 119, 0.85) 0%, rgba(180, 130, 90, 0.9) 100%)',
+                                        boxShadow: '0 4px 16px rgba(206, 162, 119, 0.25)',
+                                    }}
+                                >
+                                    {t('buttons.close', 'Close')}
+                                </button>
+                            </motion.div>
                         </div>
                     </div>
                 </motion.div>
