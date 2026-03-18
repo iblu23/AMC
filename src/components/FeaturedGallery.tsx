@@ -121,7 +121,7 @@ const FeaturedGallery = () => {
                                     aria-hidden="true"
                                     className="absolute inset-0 scale-[1.08] opacity-40"
                                     style={{
-                                        backgroundImage: `url("${buildOptimizedImageUrl(images[current].url, 1600, 'webp', 50)}")`,
+                                        backgroundImage: `url("${buildOptimizedImageUrl(images[current].url, 800, 'webp', 35)}")`,
                                         backgroundPosition: 'center center',
                                         backgroundRepeat: 'no-repeat',
                                         backgroundSize: 'cover',
@@ -137,34 +137,34 @@ const FeaturedGallery = () => {
                                             type="image/avif"
                                             srcSet={buildOptimizedSrcSet(
                                                 images[current].url,
-                                                [640, 960, 1280, 1600, 1920],
+                                                [640, 960, 1280, 1600],
                                                 'avif'
                                             )}
-                                            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1600px"
+                                            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
                                         />
                                         <source
                                             type="image/webp"
                                             srcSet={buildOptimizedSrcSet(
                                                 images[current].url,
-                                                [640, 960, 1280, 1600, 1920],
+                                                [640, 960, 1280, 1600],
                                                 'webp'
                                             )}
-                                            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1600px"
+                                            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
                                         />
                                         <img
                                             src={buildOptimizedImageUrl(
                                                 images[current].url,
                                                 1280,
                                                 'jpeg',
-                                                88
+                                                82
                                             )}
                                             alt={images[current].alt}
                                             className={`h-full w-full object-center ${galleryLayout.imageFit === 'cover' ? 'object-cover' : 'object-contain'}`}
-                                            loading="lazy"
+                                            loading="eager"
                                             decoding="async"
                                             width={images[current].width}
                                             height={images[current].height}
-                                            fetchPriority="auto"
+                                            fetchPriority="high"
                                             style={{ objectPosition: 'center center' }}
                                         />
                                     </picture>

@@ -75,26 +75,26 @@ const TeamPhotosCarousel = memo(() => {
                                 type="image/avif"
                                 srcSet={buildOptimizedSrcSet(
                                     activeSource,
-                                    [640, 960, 1280, 1600, 1920],
+                                    [640, 960, 1280, 1600],
                                     'avif'
                                 )}
-                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1600px"
+                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1400px"
                             />
                             <source
                                 type="image/webp"
                                 srcSet={buildOptimizedSrcSet(
                                     activeSource,
-                                    [640, 960, 1280, 1600, 1920],
+                                    [640, 960, 1280, 1600],
                                     'webp'
                                 )}
-                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1600px"
+                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1400px"
                             />
                             <img
-                                src={buildOptimizedImageUrl(activeSource, 1280, 'jpeg', 88)}
+                                src={buildOptimizedImageUrl(activeSource, 1280, 'jpeg', 82)}
                                 alt={activeAlt}
                                 className="w-full h-full object-cover absolute inset-0"
-                                loading="lazy"
-                                fetchPriority="auto"
+                                loading="eager"
+                                fetchPriority="high"
                                 decoding="async"
                                 width={activeWidth}
                                 height={activeHeight}
@@ -116,26 +116,26 @@ const TeamPhotosCarousel = memo(() => {
                                     type="image/avif"
                                     srcSet={buildOptimizedSrcSet(
                                         activeSource,
-                                        [640, 960, 1280, 1600, 1920],
+                                        [640, 960, 1280, 1600],
                                         'avif'
                                     )}
-                                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1600px"
+                                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1400px"
                                 />
                                 <source
                                     type="image/webp"
                                     srcSet={buildOptimizedSrcSet(
                                         activeSource,
-                                        [640, 960, 1280, 1600, 1920],
+                                        [640, 960, 1280, 1600],
                                         'webp'
                                     )}
-                                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1600px"
+                                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1400px"
                                 />
                                 <img
-                                    src={buildOptimizedImageUrl(activeSource, 1280, 'jpeg', 88)}
+                                    src={buildOptimizedImageUrl(activeSource, 1280, 'jpeg', 82)}
                                     alt={activeAlt}
                                     className="w-full h-full object-cover absolute inset-0"
-                                    loading="lazy"
-                                    fetchPriority="auto"
+                                    loading="eager"
+                                    fetchPriority="high"
                                     decoding="async"
                                     width={activeWidth}
                                     height={activeHeight}
@@ -217,9 +217,9 @@ const Hero = memo(() => {
     useEffect(() => {
         if (typeof window === 'undefined') return;
 
-        // Delay carousel mount to 6s so its JS chunk download and execution
-        // don't compete with the hero text paint during the LCP window.
-        const timeoutId = globalThis.setTimeout(() => setShowPhotoGrid(true), 6000);
+        // Delay carousel mount past LCP window (~1.9s) so its JS chunk download
+        // and execution don't compete with the hero text paint.
+        const timeoutId = globalThis.setTimeout(() => setShowPhotoGrid(true), 1500);
         return () => globalThis.clearTimeout(timeoutId);
     }, []);
 
@@ -227,8 +227,8 @@ const Hero = memo(() => {
         if (typeof window === 'undefined') return;
         if (isMobile || shouldReduceAnimations) return;
 
-        // Team carousel loads after photo grid, well past LCP window.
-        const timeoutId = globalThis.setTimeout(() => setShowTeamCarousel(true), 8000);
+        // Team carousel loads after photo grid, past LCP window.
+        const timeoutId = globalThis.setTimeout(() => setShowTeamCarousel(true), 2500);
         return () => globalThis.clearTimeout(timeoutId);
     }, [isMobile, shouldReduceAnimations]);
 

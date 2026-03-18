@@ -282,7 +282,7 @@ export default function InternationalGalleryGridCarousel({
                                                 type="image/avif"
                                                 srcSet={buildOptimizedSrcSet(
                                                     items[activeIndex].url,
-                                                    [640, 960, 1280, 1600, 1920],
+                                                    [640, 960, 1280, 1600],
                                                     'avif'
                                                 )}
                                                 sizes="(max-width: 768px) 100vw, 1200px"
@@ -291,7 +291,7 @@ export default function InternationalGalleryGridCarousel({
                                                 type="image/webp"
                                                 srcSet={buildOptimizedSrcSet(
                                                     items[activeIndex].url,
-                                                    [640, 960, 1280, 1600, 1920],
+                                                    [640, 960, 1280, 1600],
                                                     'webp'
                                                 )}
                                                 sizes="(max-width: 768px) 100vw, 1200px"
@@ -301,13 +301,14 @@ export default function InternationalGalleryGridCarousel({
                                                     items[activeIndex].url,
                                                     1280,
                                                     'jpeg',
-                                                    86
+                                                    82
                                                 )}
                                                 alt={items[activeIndex].alt}
                                                 width={items[activeIndex].width}
                                                 height={items[activeIndex].height}
-                                                loading="lazy"
+                                                loading="eager"
                                                 decoding="async"
+                                                fetchPriority="high"
                                                 className="w-full h-full object-cover"
                                             />
                                         </picture>
@@ -351,10 +352,10 @@ export default function InternationalGalleryGridCarousel({
                                         }`}
                                     >
                                         <Image
-                                            src={buildOptimizedImageUrl(item.url, 280, 'jpeg', 74)}
+                                            src={buildOptimizedImageUrl(item.url, 200, 'jpeg', 68)}
                                             alt={item.alt}
-                                            width={280}
-                                            height={210}
+                                            width={200}
+                                            height={150}
                                             className="w-full aspect-[4/3] object-cover"
                                             unoptimized
                                         />

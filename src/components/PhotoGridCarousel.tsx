@@ -51,13 +51,11 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
     const [isVisible, setIsVisible] = useState(true);
     const { shouldReduceAnimations } = usePerformanceMode();
 
-    // Phase 2 image loading: defer actual <img> rendering by 4 seconds
-    // after this component mounts. This ensures the hero description text
-    // is established as the LCP element (~1.9s) before photo tile images
-    // start loading and potentially hijack LCP.
+    // Phase 2 image loading: defer actual <img> rendering briefly
+    // after this component mounts so decorative tiles don't hijack LCP.
     const [imagesReady, setImagesReady] = useState(false);
     useEffect(() => {
-        const timer = globalThis.setTimeout(() => setImagesReady(true), 4000);
+        const timer = globalThis.setTimeout(() => setImagesReady(true), 800);
         return () => globalThis.clearTimeout(timer);
     }, []);
 
@@ -72,8 +70,8 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
                 const response = await fetchWithRetry(
                     () => adminApi.getAllGallerySectionPhotos(activeSectionKeys),
                     {
-                        retries: 3,
-                        delay: 1000,
+                        retries: 2,
+                        delay: 500,
                         backoff: 2,
                     }
                 );
@@ -389,9 +387,9 @@ const PhotoCarouselRow = memo(
                                             type="image/avif"
                                             srcSet={buildOptimizedSrcSet(
                                                 src,
-                                                [200, 400, 800],
+                                                [150, 300],
                                                 'avif',
-                                                50
+                                                45
                                             )}
                                             sizes={`${displayWidth}px`}
                                         />
@@ -399,14 +397,14 @@ const PhotoCarouselRow = memo(
                                             type="image/webp"
                                             srcSet={buildOptimizedSrcSet(
                                                 src,
-                                                [200, 400, 800],
+                                                [150, 300],
                                                 'webp',
-                                                62
+                                                55
                                             )}
                                             sizes={`${displayWidth}px`}
                                         />
                                         <img
-                                            src={buildOptimizedImageUrl(src, 200, 'jpeg', 70)}
+                                            src={buildOptimizedImageUrl(src, 150, 'jpeg', 60)}
                                             alt=""
                                             width={200}
                                             height={150}

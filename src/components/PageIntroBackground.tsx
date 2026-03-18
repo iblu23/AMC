@@ -29,11 +29,11 @@ const PageIntroBackground = ({ className = '' }: PageIntroBackgroundProps) => {
                 cancelIdleCallback?: (id: number) => void;
             };
 
-            const idleId = idleWindow.requestIdleCallback(onIdle, { timeout: 1800 });
+            const idleId = idleWindow.requestIdleCallback(onIdle, { timeout: 800 });
             return () => idleWindow.cancelIdleCallback?.(idleId);
         }
 
-        const timeoutId = globalThis.setTimeout(onIdle, 1200);
+        const timeoutId = globalThis.setTimeout(onIdle, 600);
         return () => globalThis.clearTimeout(timeoutId);
     }, [isMobile, shouldReduceAnimations]);
 
