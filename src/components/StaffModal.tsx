@@ -305,9 +305,9 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
 
                         {/* Scrollable content */}
                         <div className="overflow-y-auto flex-1 overscroll-contain">
-                            {/* Identity header – full width */}
-                            <motion.div
-                                className="px-6 sm:px-8 xl:px-12 pt-8 pb-4"
+                            {/* ═══ HEADER: Name + Title ═══ */}
+                            <motion.header
+                                className="px-6 sm:px-8 xl:px-12 pt-8 sm:pt-10 pb-5"
                                 initial={{ opacity: 0, y: 16 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{
@@ -316,41 +316,26 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                     ease: [0.22, 1, 0.36, 1],
                                 }}
                             >
-                                {selectedItem.yearsOfExperience && (
-                                    <div
-                                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full mb-4 text-xs font-medium tracking-wide"
-                                        style={{
-                                            background:
-                                                'linear-gradient(135deg, rgba(206, 162, 119, 0.15) 0%, rgba(206, 162, 119, 0.05) 100%)',
-                                            border: '1px solid rgba(206, 162, 119, 0.2)',
-                                            color: '#cea277',
-                                        }}
-                                    >
-                                        <Clock className="w-3.5 h-3.5" />
-                                        {selectedItem.yearsOfExperience}+{' '}
-                                        {t('staff.modal.yearsExperience', 'Years Experience')}
-                                    </div>
-                                )}
-                                <h2 className="font-script text-2xl sm:text-3xl xl:text-4xl font-semibold leading-tight mb-2 text-foreground pr-12">
+                                <h2 className="text-2xl sm:text-3xl xl:text-4xl font-bold leading-tight tracking-tight text-foreground pr-12">
                                     {selectedItem.name}
                                 </h2>
-                                <p className="font-script-italic text-lg xl:text-xl leading-snug text-primary mb-5">
+                                <p className="mt-1.5 text-base sm:text-lg xl:text-xl font-light leading-snug text-foreground/55">
                                     {selectedItem.role}
                                 </p>
                                 <div
-                                    className="h-px w-16"
+                                    className="mt-5 h-px w-20"
                                     style={{
                                         background:
                                             'linear-gradient(90deg, rgba(206, 162, 119, 0.5) 0%, transparent 100%)',
                                     }}
                                 />
-                            </motion.div>
+                            </motion.header>
 
-                            {/* Two-column layout: Photo left + Details right */}
-                            <div className="flex flex-col md:flex-row md:gap-8 px-6 sm:px-8 xl:px-12 pb-6">
-                                {/* Photo column */}
-                                {(rotatingImages.length > 0 || selectedItem.image) && (
-                                    <div className="relative md:w-[38%] xl:w-[36%] flex-shrink-0 mb-6 md:mb-0">
+                            {/* ═══ BODY: Two-column layout ═══ */}
+                            <div className="flex flex-col md:flex-row md:gap-10 px-6 sm:px-8 xl:px-12 pb-6">
+                                {/* Left Column — Photo + Details (30-40%) */}
+                                <div className="relative md:w-[35%] xl:w-[33%] flex-shrink-0 mb-6 md:mb-0">
+                                    {(rotatingImages.length > 0 || selectedItem.image) && (
                                         <div className="relative aspect-[3/4] rounded-2xl overflow-hidden">
                                             {rotatingImages.length > 0 ? (
                                                 <SharedElement
@@ -374,19 +359,57 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                         alt={selectedItem.name}
                                                         className="object-cover"
                                                         fill
-                                                        sizes="(max-width: 768px) 100vw, 38vw"
+                                                        sizes="(max-width: 768px) 100vw, 35vw"
                                                         style={{ objectPosition: '50% 15%' }}
                                                         unoptimized
                                                     />
                                                 </SharedElement>
                                             ) : null}
                                         </div>
-                                    </div>
-                                )}
+                                    )}
 
-                                {/* Details column */}
+                                    {/* Sub-photo details */}
+                                    <div className="mt-4 space-y-3">
+                                        {selectedItem.yearsOfExperience && (
+                                            <div
+                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium tracking-wide"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(135deg, rgba(206, 162, 119, 0.15) 0%, rgba(206, 162, 119, 0.05) 100%)',
+                                                    border: '1px solid rgba(206, 162, 119, 0.2)',
+                                                    color: '#cea277',
+                                                }}
+                                            >
+                                                <Clock className="w-3.5 h-3.5" />
+                                                {selectedItem.yearsOfExperience}+{' '}
+                                                {t(
+                                                    'staff.modal.yearsExperience',
+                                                    'Years Experience'
+                                                )}
+                                            </div>
+                                        )}
+                                        {languages.length > 0 && (
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {languages.map((lang, index) => (
+                                                    <span
+                                                        key={`lang-badge-${lang}-${index}`}
+                                                        className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-foreground/60"
+                                                        style={{
+                                                            background: 'rgba(139, 92, 246, 0.06)',
+                                                            border: '1px solid rgba(139, 92, 246, 0.1)',
+                                                        }}
+                                                    >
+                                                        {lang}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Right Column — Bio + Extended profile (60-70%) */}
                                 <div className="flex-1 min-w-0">
-                                    {/* Bio section */}
+                                    {/* Bio / Description — primary content */}
                                     {selectedItem.bio && (
                                         <motion.div
                                             className="mb-8"
@@ -395,7 +418,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                             initial="hidden"
                                             animate="visible"
                                         >
-                                            <div className="text-foreground/80 leading-relaxed whitespace-pre-line text-sm sm:text-base">
+                                            <div className="text-foreground/80 whitespace-pre-line text-sm sm:text-[15px] leading-[1.8] sm:leading-[1.85]">
                                                 {selectedItem.bio}
                                             </div>
                                         </motion.div>
@@ -613,74 +636,36 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                 </GlassCard>
                                             )}
 
-                                            {/* Two-column: Specialized Roles + Languages */}
-                                            {(specializedRoles.length > 0 ||
-                                                languages.length > 0) && (
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                                                    {specializedRoles.length > 0 && (
-                                                        <GlassCard delay={10}>
-                                                            <div className="p-5">
-                                                                <SectionLabel
-                                                                    icon={Briefcase}
-                                                                    label={t(
-                                                                        'staff.modal.specializedRoles',
-                                                                        'Specialized Roles'
-                                                                    )}
-                                                                />
-                                                                <ul className="space-y-2">
-                                                                    {specializedRoles.map(
-                                                                        (role, index) => (
-                                                                            <li
-                                                                                key={`role-${role}-${index}`}
-                                                                                className="flex items-start gap-2.5 text-sm text-foreground/75"
-                                                                            >
-                                                                                <div
-                                                                                    className="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0"
-                                                                                    style={{
-                                                                                        background:
-                                                                                            'linear-gradient(135deg, #cea277 0%, rgba(206, 162, 119, 0.4) 100%)',
-                                                                                    }}
-                                                                                />
-                                                                                {role}
-                                                                            </li>
-                                                                        )
-                                                                    )}
-                                                                </ul>
-                                                            </div>
-                                                        </GlassCard>
-                                                    )}
-
-                                                    {languages.length > 0 && (
-                                                        <GlassCard delay={11}>
-                                                            <div className="p-5">
-                                                                <SectionLabel
-                                                                    icon={BadgeCheck}
-                                                                    label={t(
-                                                                        'staff.modal.languages',
-                                                                        'Languages'
-                                                                    )}
-                                                                />
-                                                                <div className="flex flex-wrap gap-2">
-                                                                    {languages.map(
-                                                                        (lang, index) => (
-                                                                            <span
-                                                                                key={`language-${lang}-${index}`}
-                                                                                className="px-3 py-1.5 rounded-lg text-xs font-medium text-foreground/70"
-                                                                                style={{
-                                                                                    background:
-                                                                                        'rgba(139, 92, 246, 0.06)',
-                                                                                    border: '1px solid rgba(139, 92, 246, 0.1)',
-                                                                                }}
-                                                                            >
-                                                                                {lang}
-                                                                            </span>
-                                                                        )
-                                                                    )}
-                                                                </div>
-                                                            </div>
-                                                        </GlassCard>
-                                                    )}
-                                                </div>
+                                            {/* Specialized Roles */}
+                                            {specializedRoles.length > 0 && (
+                                                <GlassCard delay={10}>
+                                                    <div className="p-5">
+                                                        <SectionLabel
+                                                            icon={Briefcase}
+                                                            label={t(
+                                                                'staff.modal.specializedRoles',
+                                                                'Specialized Roles'
+                                                            )}
+                                                        />
+                                                        <ul className="space-y-2">
+                                                            {specializedRoles.map((role, index) => (
+                                                                <li
+                                                                    key={`role-${role}-${index}`}
+                                                                    className="flex items-start gap-2.5 text-sm text-foreground/75"
+                                                                >
+                                                                    <div
+                                                                        className="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0"
+                                                                        style={{
+                                                                            background:
+                                                                                'linear-gradient(135deg, #cea277 0%, rgba(206, 162, 119, 0.4) 100%)',
+                                                                        }}
+                                                                    />
+                                                                    {role}
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                    </div>
+                                                </GlassCard>
                                             )}
 
                                             {/* Certifications list */}
