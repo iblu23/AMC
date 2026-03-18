@@ -1,10 +1,10 @@
-import bcrypt from 'bcryptjs';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { ZodError } from 'zod';
 import { PERMISSIONS, requirePermission } from '../auth';
 import { bookingBulkDeleteSchema } from '@/server/validators/booking';
+import { verifyAdminPassword, hashAdminPassword } from '@/server/security/passwordHasher';
 import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 import {
     rateLimitErrorResponse,
@@ -58,12 +58,23 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const isValid = await bcrypt.compare(password, adminRows[0].password_hash);
+        const { valid: isValid, requiresRehash } = await verifyAdminPassword(
+            password,
+            adminRows[0].password_hash
+        );
         if (!isValid) {
             return NextResponse.json(
                 { success: false, error: 'Invalid admin password' },
                 { status: 403 }
             );
+        }
+
+        if (requiresRehash) {
+            const newHash = await hashAdminPassword(password);
+            await query('UPDATE admin_users SET password_hash = $1 WHERE id = $2', [
+                newHash,
+                adminId,
+            ]);
         }
 
         const { rowCount } = await query('DELETE FROM bookings WHERE id = ANY($1::int[])', [ids]);
