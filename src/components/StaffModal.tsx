@@ -306,11 +306,11 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                         {/* Scrollable content */}
                         <div className="overflow-y-auto flex-1 overscroll-contain">
                             {/* Hero section: Image + Identity */}
-                            <div className="flex flex-col md:flex-row">
+                            <div className="flex flex-col sm:flex-row">
                                 {/* Image column */}
                                 {(rotatingImages.length > 0 || selectedItem.image) && (
-                                    <div className="relative md:w-[42%] xl:w-[40%] flex-shrink-0">
-                                        <div className="relative aspect-[3/4] sm:aspect-[4/5] md:aspect-auto md:h-full md:min-h-[500px]">
+                                    <div className="relative sm:w-[42%] xl:w-[40%] flex-shrink-0">
+                                        <div className="relative aspect-[3/4] sm:aspect-auto sm:h-full sm:min-h-[500px]">
                                             {rotatingImages.length > 0 ? (
                                                 <SharedElement
                                                     layoutId={`staff-image-${staffLayoutKey}`}
@@ -342,21 +342,21 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
 
                                             {/* Gradient overlays for text readability */}
                                             <div
-                                                className="absolute inset-x-0 bottom-0 h-2/3 pointer-events-none md:hidden"
+                                                className="absolute inset-x-0 bottom-0 h-2/3 pointer-events-none sm:hidden"
                                                 style={{
                                                     background:
                                                         'linear-gradient(to top, rgba(26, 17, 32, 0.9) 0%, rgba(26, 17, 32, 0.5) 40%, transparent 100%)',
                                                 }}
                                             />
                                             <div
-                                                className="absolute inset-y-0 right-0 w-1/3 pointer-events-none hidden md:block"
+                                                className="absolute inset-y-0 right-0 w-1/3 pointer-events-none hidden sm:block"
                                                 style={{
                                                     background:
                                                         'linear-gradient(to left, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 100%)',
                                                 }}
                                             />
                                             <div
-                                                className="absolute inset-y-0 right-0 w-1/3 pointer-events-none hidden dark:md:block"
+                                                className="absolute inset-y-0 right-0 w-1/3 pointer-events-none hidden dark:sm:block"
                                                 style={{
                                                     background:
                                                         'linear-gradient(to left, rgba(26, 17, 32, 0.95) 0%, rgba(26, 17, 32, 0) 100%)',
@@ -364,7 +364,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                             />
 
                                             {/* Mobile identity overlay */}
-                                            <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 md:hidden z-10">
+                                            <div className="absolute inset-x-0 bottom-0 p-6 sm:hidden z-10">
                                                 <motion.div
                                                     initial={{ opacity: 0, y: 20 }}
                                                     animate={{ opacity: 1, y: 0 }}
@@ -419,17 +419,17 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
 
                                 {/* Content column */}
                                 <div
-                                    className={`flex-1 p-6 sm:p-8 md:p-10 xl:p-12 ${
+                                    className={`flex-1 p-6 sm:p-8 sm:pl-4 xl:p-12 ${
                                         rotatingImages.length > 0 || selectedItem.image
                                             ? ''
-                                            : 'md:max-w-4xl md:mx-auto'
+                                            : 'sm:max-w-4xl sm:mx-auto'
                                     }`}
                                 >
                                     {/* Desktop identity (hidden on mobile when image present) */}
                                     <motion.div
                                         className={`${
                                             rotatingImages.length > 0 || selectedItem.image
-                                                ? 'hidden md:block'
+                                                ? 'hidden sm:block'
                                                 : ''
                                         } mb-8`}
                                         initial={{ opacity: 0, y: 16 }}
