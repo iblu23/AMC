@@ -123,43 +123,10 @@ function ProcedureRow({
     animDelay: number;
 }) {
     const [expanded, setExpanded] = useState(false);
-    const [selectedDoctorKey, setSelectedDoctorKey] = useState<string>('');
     const namedDoctors = procedure.doctorPrices.filter((d) => d.staffName.length > 0);
     const hasExpandableContent = namedDoctors.length > 0;
     const hasMultipleDoctors = namedDoctors.length > 1;
     const duplicateDetected = procedure.duplicateCount > 1;
-
-    const getDoctorOptionKey = useCallback(
-        (dp: DoctorPrice) =>
-            `${dp.staffId != null ? `id:${dp.staffId}` : `name:${dp.staffName.trim().toLowerCase()}`}::${dp.pricePln}`,
-        []
-    );
-
-    useEffect(() => {
-        if (namedDoctors.length === 0) {
-            if (selectedDoctorKey) {
-                setSelectedDoctorKey('');
-            }
-            return;
-        }
-
-        if (!selectedDoctorKey) {
-            setSelectedDoctorKey(getDoctorOptionKey(namedDoctors[0]));
-            return;
-        }
-
-        const hasCurrentSelection = namedDoctors.some(
-            (doctorPrice) => getDoctorOptionKey(doctorPrice) === selectedDoctorKey
-        );
-
-        if (!hasCurrentSelection) {
-            setSelectedDoctorKey(getDoctorOptionKey(namedDoctors[0]));
-        }
-    }, [namedDoctors, selectedDoctorKey, getDoctorOptionKey]);
-
-    const selectedDoctor = namedDoctors.find(
-        (doctorPrice) => getDoctorOptionKey(doctorPrice) === selectedDoctorKey
-    );
 
     return (
         <motion.div
@@ -311,48 +278,11 @@ function ProcedureRow({
                                 </span>
                             </div>
 
-                            {hasMultipleDoctors && (
-                                <div className="px-4 pt-3 pb-2 border-b border-white/10">
-                                    <label
-                                        htmlFor={`compare-price-${procedure.id}`}
-                                        className="mb-1 block text-[10px] font-medium uppercase tracking-[0.16em] text-foreground/50"
-                                    >
-                                        {t('unifiedPricing.comparePrices', 'Compare prices')}
-                                    </label>
-                                    <select
-                                        id={`compare-price-${procedure.id}`}
-                                        value={selectedDoctorKey}
-                                        onChange={(event) =>
-                                            setSelectedDoctorKey(event.target.value)
-                                        }
-                                        className="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs text-foreground/90 backdrop-blur-lg focus:outline-none focus:ring-2 focus:ring-primary/40"
-                                    >
-                                        {namedDoctors.map((doctorPrice) => (
-                                            <option
-                                                key={getDoctorOptionKey(doctorPrice)}
-                                                value={getDoctorOptionKey(doctorPrice)}
-                                            >
-                                                {`${doctorPrice.staffName} — ${doctorPrice.formattedPrice}`}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    {selectedDoctor && (
-                                        <div className="mt-2 text-[11px] text-foreground/60">
-                                            {t('unifiedPricing.selectedPrice', 'Selected price')}
-                                            :&nbsp;
-                                            <span className="text-primary font-medium">
-                                                {selectedDoctor.formattedPrice}
-                                            </span>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-
                             {/* Doctor rows */}
                             <div className="divide-y divide-white/5">
                                 {namedDoctors.map((dp) => (
                                     <DoctorPriceRow
-                                        key={getDoctorOptionKey(dp)}
+                                        key={dp.staffId ?? dp.staffName}
                                         dp={dp}
                                         allDoctors={allDoctors}
                                         t={t}
