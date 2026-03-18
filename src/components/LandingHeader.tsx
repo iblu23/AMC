@@ -84,22 +84,14 @@ const purpleDropdownStyle: CSSProperties = {
     WebkitBackdropFilter: 'blur(16px) saturate(1.2)',
 };
 
-type NavSubItem = {
-    label: string;
-    href: string;
-    skipLocalePrefix?: boolean;
-};
-
 type NavItem = {
     labelKey: string;
     href: string;
     skipLocalePrefix?: boolean;
-    subItems?: NavSubItem[];
 };
 
 const LandingHeader = memo(() => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [internationalMenuOpen, setInternationalMenuOpen] = useState(false);
     const scrolled = useOptimizedScroll(20);
     const pathname = usePathname();
     const router = useRouter();
@@ -124,31 +116,9 @@ const LandingHeader = memo(() => {
     useEffect(() => {
         setIsMenuOpen(false);
         setLangOpen(false);
-        setInternationalMenuOpen(false);
     }, [pathname]);
 
     const navBarRef = useRef<HTMLDivElement>(null);
-    const internationalMenuRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        if (!internationalMenuOpen) {
-            return;
-        }
-
-        const handleClickOutside = (event: MouseEvent) => {
-            if (
-                internationalMenuRef.current &&
-                !internationalMenuRef.current.contains(event.target as Node)
-            ) {
-                setInternationalMenuOpen(false);
-            }
-        };
-
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
-    }, [internationalMenuOpen]);
 
     const availableLanguages = [
         { code: 'pl', label: t('language.pl'), flag: '🇵🇱' },
@@ -168,17 +138,6 @@ const LandingHeader = memo(() => {
         { labelKey: 'nav.pricing', href: '/cennik' },
         { labelKey: 'nav.news', href: '/aktualnosci' },
         { labelKey: 'nav.gallery', href: '/galeria' },
-        {
-            labelKey: 'nav.international',
-            href: '/international',
-            skipLocalePrefix: true,
-            subItems: [
-                { label: 'Poland', href: '/international-plastic-surgery-poland' },
-                { label: 'UK', href: '/plastic-surgery-uk-patients' },
-                { label: 'Germany', href: '/plastic-surgery-germany-patients' },
-                { label: 'USA', href: '/plastic-surgery-usa-patients' },
-            ],
-        },
         { labelKey: 'nav.contact', href: '/kontakt' },
     ];
 
@@ -200,18 +159,7 @@ const LandingHeader = memo(() => {
     const isNavItemActive = useCallback(
         (item: NavItem) => {
             const primaryHref = localizeHref(item.href, item.skipLocalePrefix === true);
-            if (pathMatchesTarget(normalizedPathname, primaryHref)) {
-                return true;
-            }
-
-            return (
-                item.subItems?.some((subItem) =>
-                    pathMatchesTarget(
-                        normalizedPathname,
-                        localizeHref(subItem.href, subItem.skipLocalePrefix === true)
-                    )
-                ) ?? false
-            );
+            return pathMatchesTarget(normalizedPathname, primaryHref);
         },
         [localizeHref, normalizedPathname, pathMatchesTarget]
     );
@@ -365,188 +313,51 @@ const LandingHeader = memo(() => {
                                                 duration: 0.4,
                                                 ease: [0.22, 1, 0.36, 1],
                                             }}
-                                            onMouseEnter={() => {
-                                                if (item.subItems) {
-                                                    setInternationalMenuOpen(true);
-                                                }
-                                            }}
-                                            onMouseLeave={() => {
-                                                if (item.subItems) {
-                                                    setInternationalMenuOpen(false);
-                                                }
-                                            }}
                                         >
-                                            {item.subItems ? (
-                                                <div
-                                                    className="relative"
-                                                    ref={internationalMenuRef}
-                                                >
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            setInternationalMenuOpen(
-                                                                (current) => !current
-                                                            )
-                                                        }
-                                                        className="nav-glow-pill group relative flex items-center gap-1 rounded-full px-4 xl:px-5 py-2.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
-                                                        style={createPurpleGlassPillStyle(isActive)}
-                                                        aria-expanded={internationalMenuOpen}
-                                                        aria-haspopup="menu"
-                                                    >
-                                                        <motion.span
-                                                            className="absolute inset-0 rounded-full"
-                                                            style={purpleGlassGlowStyle}
-                                                            variants={navGlassGlowVariants}
-                                                            transition={{
-                                                                duration: 0.35,
-                                                                ease: [0.22, 1, 0.36, 1],
-                                                            }}
-                                                        />
-                                                        <span
-                                                            className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
-                                                            style={purpleGlassEdgeStyle}
-                                                        />
-                                                        <span
-                                                            className={`relative z-10 text-[0.68rem] xl:text-[0.73rem] tracking-[0.22em] uppercase transition-colors duration-500 whitespace-nowrap ${
-                                                                isActive
-                                                                    ? 'text-beige-ebony font-medium'
-                                                                    : 'text-foreground/70 font-light group-hover:text-beige-ebony'
-                                                            }`}
-                                                        >
-                                                            {t(item.labelKey)}
-                                                        </span>
-                                                        <ChevronDown
-                                                            size={11}
-                                                            strokeWidth={1.5}
-                                                            className={`relative z-10 transition-transform duration-300 ${
-                                                                internationalMenuOpen
-                                                                    ? 'rotate-180 text-beige-ebony'
-                                                                    : 'text-foreground/70 group-hover:text-beige-ebony'
-                                                            }`}
-                                                        />
-                                                        <motion.span
-                                                            className="absolute bottom-1.5 left-[18%] right-[18%] h-px bg-gradient-to-r from-beige-plum/0 via-beige-plum/65 to-beige-plum/0"
-                                                            style={{ originX: 0.5 }}
-                                                            variants={underlineVariants}
-                                                            transition={{
-                                                                duration: 0.35,
-                                                                ease: [0.22, 1, 0.36, 1],
-                                                            }}
-                                                        />
-                                                    </button>
-
-                                                    <AnimatePresence>
-                                                        {internationalMenuOpen && (
-                                                            <motion.div
-                                                                initial={{
-                                                                    opacity: 0,
-                                                                    y: 8,
-                                                                    scale: 0.98,
-                                                                }}
-                                                                animate={{
-                                                                    opacity: 1,
-                                                                    y: 0,
-                                                                    scale: 1,
-                                                                }}
-                                                                exit={{
-                                                                    opacity: 0,
-                                                                    y: 8,
-                                                                    scale: 0.98,
-                                                                }}
-                                                                transition={{ duration: 0.24 }}
-                                                                className="absolute top-full left-1/2 -translate-x-1/2 mt-2 min-w-[230px] rounded-2xl p-2"
-                                                                style={purpleDropdownStyle}
-                                                            >
-                                                                {item.subItems.map((subItem) => {
-                                                                    const localizedHref =
-                                                                        localizeHref(
-                                                                            subItem.href,
-                                                                            subItem.skipLocalePrefix ===
-                                                                                true
-                                                                        );
-                                                                    const isSubItemActive =
-                                                                        pathMatchesTarget(
-                                                                            normalizedPathname,
-                                                                            localizedHref
-                                                                        );
-
-                                                                    return (
-                                                                        <TransitionLink
-                                                                            key={subItem.href}
-                                                                            to={subItem.href}
-                                                                            skipLocalePrefix={
-                                                                                subItem.skipLocalePrefix ===
-                                                                                true
-                                                                            }
-                                                                            onMouseEnter={() =>
-                                                                                prefetchRoute(
-                                                                                    subItem.href,
-                                                                                    subItem.skipLocalePrefix ===
-                                                                                        true
-                                                                                )
-                                                                            }
-                                                                            className={`block rounded-full px-4 py-2.5 text-center text-[0.66rem] tracking-[0.18em] uppercase transition-colors ${
-                                                                                isSubItemActive
-                                                                                    ? 'text-beige-ebony bg-white/60 font-medium'
-                                                                                    : 'text-foreground/75 hover:text-beige-ebony hover:bg-white/40'
-                                                                            }`}
-                                                                        >
-                                                                            {subItem.label}
-                                                                        </TransitionLink>
-                                                                    );
-                                                                })}
-                                                            </motion.div>
-                                                        )}
-                                                    </AnimatePresence>
-                                                </div>
-                                            ) : (
-                                                <TransitionLink
-                                                    to={item.href}
-                                                    skipLocalePrefix={
+                                            <TransitionLink
+                                                to={item.href}
+                                                skipLocalePrefix={item.skipLocalePrefix === true}
+                                                onMouseEnter={() =>
+                                                    prefetchRoute(
+                                                        item.href,
                                                         item.skipLocalePrefix === true
-                                                    }
-                                                    onMouseEnter={() =>
-                                                        prefetchRoute(
-                                                            item.href,
-                                                            item.skipLocalePrefix === true
-                                                        )
-                                                    }
-                                                    className="nav-glow-pill group relative block rounded-full px-4 xl:px-5 py-2.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
-                                                    style={createPurpleGlassPillStyle(isActive)}
+                                                    )
+                                                }
+                                                className="nav-glow-pill group relative block rounded-full px-4 xl:px-5 py-2.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
+                                                style={createPurpleGlassPillStyle(isActive)}
+                                            >
+                                                <motion.span
+                                                    className="absolute inset-0 rounded-full"
+                                                    style={purpleGlassGlowStyle}
+                                                    variants={navGlassGlowVariants}
+                                                    transition={{
+                                                        duration: 0.35,
+                                                        ease: [0.22, 1, 0.36, 1],
+                                                    }}
+                                                />
+                                                <span
+                                                    className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
+                                                    style={purpleGlassEdgeStyle}
+                                                />
+                                                <span
+                                                    className={`relative z-10 text-[0.68rem] xl:text-[0.73rem] tracking-[0.22em] uppercase transition-colors duration-500 whitespace-nowrap ${
+                                                        isActive
+                                                            ? 'text-beige-ebony font-medium'
+                                                            : 'text-foreground/70 font-light group-hover:text-beige-ebony'
+                                                    }`}
                                                 >
-                                                    <motion.span
-                                                        className="absolute inset-0 rounded-full"
-                                                        style={purpleGlassGlowStyle}
-                                                        variants={navGlassGlowVariants}
-                                                        transition={{
-                                                            duration: 0.35,
-                                                            ease: [0.22, 1, 0.36, 1],
-                                                        }}
-                                                    />
-                                                    <span
-                                                        className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
-                                                        style={purpleGlassEdgeStyle}
-                                                    />
-                                                    <span
-                                                        className={`relative z-10 text-[0.68rem] xl:text-[0.73rem] tracking-[0.22em] uppercase transition-colors duration-500 whitespace-nowrap ${
-                                                            isActive
-                                                                ? 'text-beige-ebony font-medium'
-                                                                : 'text-foreground/70 font-light group-hover:text-beige-ebony'
-                                                        }`}
-                                                    >
-                                                        {t(item.labelKey)}
-                                                    </span>
-                                                    <motion.span
-                                                        className="absolute bottom-1.5 left-[18%] right-[18%] h-px bg-gradient-to-r from-beige-plum/0 via-beige-plum/65 to-beige-plum/0"
-                                                        style={{ originX: 0.5 }}
-                                                        variants={underlineVariants}
-                                                        transition={{
-                                                            duration: 0.35,
-                                                            ease: [0.22, 1, 0.36, 1],
-                                                        }}
-                                                    />
-                                                </TransitionLink>
-                                            )}
+                                                    {t(item.labelKey)}
+                                                </span>
+                                                <motion.span
+                                                    className="absolute bottom-1.5 left-[18%] right-[18%] h-px bg-gradient-to-r from-beige-plum/0 via-beige-plum/65 to-beige-plum/0"
+                                                    style={{ originX: 0.5 }}
+                                                    variants={underlineVariants}
+                                                    transition={{
+                                                        duration: 0.35,
+                                                        ease: [0.22, 1, 0.36, 1],
+                                                    }}
+                                                />
+                                            </TransitionLink>
                                         </motion.div>
                                     );
                                 })}
@@ -727,40 +538,6 @@ const LandingHeader = memo(() => {
                                                         {t(item.labelKey)}
                                                     </span>
                                                 </TransitionLink>
-
-                                                {item.subItems && (
-                                                    <div className="mt-2 mb-1 space-y-1 px-5">
-                                                        {item.subItems.map((subItem) => {
-                                                            const localizedHref = localizeHref(
-                                                                subItem.href,
-                                                                subItem.skipLocalePrefix === true
-                                                            );
-                                                            const isSubItemActive =
-                                                                pathMatchesTarget(
-                                                                    normalizedPathname,
-                                                                    localizedHref
-                                                                );
-
-                                                            return (
-                                                                <TransitionLink
-                                                                    key={subItem.href}
-                                                                    to={subItem.href}
-                                                                    skipLocalePrefix={
-                                                                        subItem.skipLocalePrefix ===
-                                                                        true
-                                                                    }
-                                                                    className={`block rounded-full px-4 py-2 text-[0.64rem] tracking-[0.18em] uppercase transition-colors ${
-                                                                        isSubItemActive
-                                                                            ? 'text-beige-ebony bg-white/55 font-medium'
-                                                                            : 'text-foreground/65 hover:text-beige-ebony hover:bg-white/35 font-light'
-                                                                    }`}
-                                                                >
-                                                                    {subItem.label}
-                                                                </TransitionLink>
-                                                            );
-                                                        })}
-                                                    </div>
-                                                )}
                                             </motion.div>
                                         );
                                     })}
