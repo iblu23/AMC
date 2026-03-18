@@ -57,6 +57,7 @@ export default function ChatWidget() {
     const dragControls = useDragControls();
     const dragX = useMotionValue(0);
     const [dragConstraints, setDragConstraints] = useState({ left: -320, right: 0 });
+    const sendMessageRef = useRef<(messageText?: string) => Promise<void>>(null!);
 
     const aiEnabled = status?.enabled ?? false;
     const defaultWelcome = t('chatbot.welcome', DEFAULT_WELCOME);
@@ -139,7 +140,7 @@ export default function ChatWidget() {
         (prompt: string) => {
             if (loading) return;
             setInput(prompt);
-            void sendMessage(prompt);
+            void sendMessageRef.current?.(prompt);
         },
         [loading]
     );
@@ -267,6 +268,9 @@ export default function ChatWidget() {
         }
     };
 
+    // Keep ref in sync so handleQuickAction always calls the latest version
+    sendMessageRef.current = sendMessage;
+
     const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
@@ -331,9 +335,7 @@ export default function ChatWidget() {
                         aria-label={t('chatbot.actions.open', 'Otwórz czat')}
                     >
                         <span className="text-lg">✦</span>
-                        <span className="text-sm font-medium tracking-wide">
-                            AI Travel Assistant
-                        </span>
+                        <span className="text-sm font-medium tracking-wide">AI AMC Concierge</span>
                     </motion.button>
                 )}
             </AnimatePresence>
@@ -371,7 +373,7 @@ export default function ChatWidget() {
                         >
                             <div>
                                 <h3 className="text-sm font-semibold text-white tracking-wide">
-                                    ✦ AI Travel Concierge
+                                    ✦ AI AMC Concierge
                                 </h3>
                                 <p
                                     className="text-[10px] uppercase tracking-widest"

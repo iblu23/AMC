@@ -174,7 +174,7 @@ export function ConciergeChat() {
                 senderId: 'ai-concierge',
                 senderType: 'ai',
                 content:
-                    'Our AI Travel Assistant is temporarily unavailable. Please continue with your medical travel form and our coordinator team will follow up with priority support.',
+                    'Our AI AMC Concierge is temporarily unavailable. Please continue with your medical travel form and our coordinator team will follow up with priority support.',
                 contentType: 'text',
                 timestamp: new Date().toISOString(),
                 encrypted: true,
@@ -235,7 +235,7 @@ export function ConciergeChat() {
                 senderId: 'ai-concierge',
                 senderType: 'ai',
                 content:
-                    'The AI Travel Assistant is currently unreachable. Please try again shortly, or continue your request and our team will assist directly.',
+                    'The AI AMC Concierge is currently unreachable. Please try again shortly, or continue your request and our team will assist directly.',
                 contentType: 'text',
                 timestamp: new Date().toISOString(),
                 encrypted: true,
