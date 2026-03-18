@@ -224,17 +224,6 @@ export default function ProcedurePricingConfigEditor({
 
     return (
         <div className="rounded-2xl border border-[#E8ECF0] bg-[#F9FBFD] p-5 space-y-4">
-            <div>
-                <div>
-                    <h4 className="text-lg font-semibold text-[#1A2332]">
-                        Konfigurator składników ceny
-                    </h4>
-                    <p className="text-sm text-[#5A6A7E]">
-                        Zarządzaj bazową ceną zabiegu i prostą listą składników.
-                    </p>
-                </div>
-            </div>
-
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label className="block text-sm font-medium text-[#5A6A7E] mb-1">

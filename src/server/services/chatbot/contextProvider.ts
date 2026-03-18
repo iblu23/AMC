@@ -78,6 +78,26 @@ const HOURS_KEYWORDS = [
     'wann', // DE
 ] as const;
 
+const CONTACT_KEYWORDS = [
+    'kontakt',
+    'adres',
+    'telefon',
+    'mail',
+    'gdzie', // PL
+    'contact',
+    'address',
+    'phone',
+    'email',
+    'location',
+    'where',
+    'directions', // EN
+    'kontakt',
+    'adresse',
+    'telefon',
+    'wo',
+    'anfahrt', // DE
+] as const;
+
 /* ------------------------------------------------------------------ */
 /*  Keyword matcher                                                   */
 /* ------------------------------------------------------------------ */
@@ -86,6 +106,18 @@ function matchesAny(message: string, keywords: readonly string[]): boolean {
     const lower = message.toLowerCase();
     return keywords.some((kw) => lower.includes(kw));
 }
+
+/* ------------------------------------------------------------------ */
+/*  Static clinic contact data (authoritative fallback)               */
+/* ------------------------------------------------------------------ */
+
+const CLINIC_CONTACT_DATA = `CLINIC CONTACT:
+- Name: Art Medical Center (AMC)
+- Address: ul. Mariana Langiewicza 28/U1, 70-263 Szczecin, Polska
+- Phone: +48 91 820 20 20
+- Mobile: +48 797 702 401
+- Email: amc@artmedicalcenter.eu
+- Country: Poland (Polska)`;
 
 /* ------------------------------------------------------------------ */
 /*  Context section builders                                          */
@@ -180,10 +212,11 @@ export async function getClinicContext(message: string): Promise<string> {
     }
 
     /* Always include clinic info when the user asks about bookings, hours,
-       or when no specific intent was detected (general questions). */
+       contact, or when no specific intent was detected (general questions). */
     const needsClinicInfo =
         matchesAny(message, BOOKING_KEYWORDS) ||
         matchesAny(message, HOURS_KEYWORDS) ||
+        matchesAny(message, CONTACT_KEYWORDS) ||
         fetchers.length === 0;
 
     if (needsClinicInfo) {
@@ -197,6 +230,10 @@ export async function getClinicContext(message: string): Promise<string> {
             sections.push(result.value);
         }
     }
+
+    /* Always append authoritative clinic contact data so the chatbot
+       can answer contact/location questions even if site_settings is empty. */
+    sections.push(CLINIC_CONTACT_DATA);
 
     return sections.join('\n\n');
 }
