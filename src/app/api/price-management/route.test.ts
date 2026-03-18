@@ -8,6 +8,9 @@ const {
     getPriceManagerStatsMock,
     listPriceCategoriesMock,
     createPriceEntryMock,
+    managedCreateCategoryMock,
+    managedCreateProcedureNameMock,
+    MockPriceManagementError,
 } = vi.hoisted(() => ({
     requirePriceManageMock: vi.fn(),
     listPriceDropdownOptionsMock: vi.fn(),
@@ -15,14 +18,9 @@ const {
     getPriceManagerStatsMock: vi.fn(),
     listPriceCategoriesMock: vi.fn(),
     createPriceEntryMock: vi.fn(),
-}));
-
-vi.mock('./auth', () => ({
-    requirePriceManage: requirePriceManageMock,
-}));
-
-vi.mock('@/server/services/priceManagementService', () => ({
-    PriceManagementError: class PriceManagementError extends Error {
+    managedCreateCategoryMock: vi.fn(),
+    managedCreateProcedureNameMock: vi.fn(),
+    MockPriceManagementError: class PriceManagementError extends Error {
         statusCode: number;
 
         constructor(message: string, statusCode = 400) {
@@ -30,11 +28,21 @@ vi.mock('@/server/services/priceManagementService', () => ({
             this.statusCode = statusCode;
         }
     },
+}));
+
+vi.mock('./auth', () => ({
+    requirePriceManage: requirePriceManageMock,
+}));
+
+vi.mock('@/server/services/priceManagementService', () => ({
+    PriceManagementError: MockPriceManagementError,
     listPriceEntries: listPriceEntriesMock,
     getPriceManagerStats: getPriceManagerStatsMock,
     listPriceCategories: listPriceCategoriesMock,
     listPriceDropdownOptions: listPriceDropdownOptionsMock,
     createPriceEntry: createPriceEntryMock,
+    managedCreateCategory: managedCreateCategoryMock,
+    managedCreateProcedureName: managedCreateProcedureNameMock,
 }));
 
 vi.mock('@/domains/price-management/validation', () => ({
@@ -55,7 +63,7 @@ vi.mock('@/lib/cache', () => ({
     invalidateProceduresContent: vi.fn(),
 }));
 
-import { GET } from './route';
+import { GET, POST } from './route';
 
 describe('GET /api/price-management', () => {
     afterEach(() => {
@@ -93,5 +101,129 @@ describe('GET /api/price-management', () => {
         });
         expect(listPriceDropdownOptionsMock).toHaveBeenCalledTimes(1);
         expect(listPriceEntriesMock).not.toHaveBeenCalled();
+    });
+});
+
+describe('POST /api/price-management', () => {
+    afterEach(() => {
+        vi.resetAllMocks();
+    });
+
+    it('creates managed category for action=create-category', async () => {
+        requirePriceManageMock.mockResolvedValue({
+            allowed: true,
+            user: { id: 1, email: 'admin@example.com' },
+        });
+
+        managedCreateCategoryMock.mockResolvedValue({
+            id: 12,
+            name: 'Konsultacje',
+            created_at: '2026-03-18T10:00:00.000Z',
+            updated_at: '2026-03-18T10:00:00.000Z',
+        });
+
+        const request = new NextRequest('http://localhost/api/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'create-category', name: 'Konsultacje' }),
+            headers: {
+                'content-type': 'application/json',
+            },
+        });
+
+        const response = await POST(request);
+        const payload = await response.json();
+
+        expect(response.status).toBe(201);
+        expect(payload).toEqual({
+            success: true,
+            data: {
+                id: 12,
+                name: 'Konsultacje',
+                created_at: '2026-03-18T10:00:00.000Z',
+                updated_at: '2026-03-18T10:00:00.000Z',
+            },
+        });
+        expect(managedCreateCategoryMock).toHaveBeenCalledTimes(1);
+        expect(managedCreateCategoryMock).toHaveBeenCalledWith('Konsultacje');
+        expect(createPriceEntryMock).not.toHaveBeenCalled();
+    });
+
+    it('creates managed procedure name for action=create-procedure-name', async () => {
+        requirePriceManageMock.mockResolvedValue({
+            allowed: true,
+            user: { id: 1, email: 'admin@example.com' },
+        });
+
+        managedCreateProcedureNameMock.mockResolvedValue({
+            id: 21,
+            name: 'Konsultacja premium',
+            procedure_id: null,
+            created_at: '2026-03-18T10:00:00.000Z',
+            updated_at: '2026-03-18T10:00:00.000Z',
+        });
+
+        const request = new NextRequest('http://localhost/api/price-management', {
+            method: 'POST',
+            body: JSON.stringify({
+                action: 'create-procedure-name',
+                name: 'Konsultacja premium',
+                procedure_id: null,
+            }),
+            headers: {
+                'content-type': 'application/json',
+            },
+        });
+
+        const response = await POST(request);
+        const payload = await response.json();
+
+        expect(response.status).toBe(201);
+        expect(payload).toEqual({
+            success: true,
+            data: {
+                id: 21,
+                name: 'Konsultacja premium',
+                procedure_id: null,
+                created_at: '2026-03-18T10:00:00.000Z',
+                updated_at: '2026-03-18T10:00:00.000Z',
+            },
+        });
+        expect(managedCreateProcedureNameMock).toHaveBeenCalledTimes(1);
+        expect(managedCreateProcedureNameMock).toHaveBeenCalledWith('Konsultacja premium', null);
+        expect(createPriceEntryMock).not.toHaveBeenCalled();
+    });
+
+    it('returns 409 when action=create-procedure-name is duplicated', async () => {
+        requirePriceManageMock.mockResolvedValue({
+            allowed: true,
+            user: { id: 1, email: 'admin@example.com' },
+        });
+
+        managedCreateProcedureNameMock.mockRejectedValue(
+            new MockPriceManagementError('Procedure name already exists', 409)
+        );
+
+        const request = new NextRequest('http://localhost/api/price-management', {
+            method: 'POST',
+            body: JSON.stringify({
+                action: 'create-procedure-name',
+                name: 'Konsultacja premium',
+                procedure_id: null,
+            }),
+            headers: {
+                'content-type': 'application/json',
+            },
+        });
+
+        const response = await POST(request);
+        const payload = await response.json();
+
+        expect(response.status).toBe(409);
+        expect(payload).toEqual({
+            success: false,
+            error: 'Procedure name already exists',
+        });
+        expect(managedCreateProcedureNameMock).toHaveBeenCalledTimes(1);
+        expect(createPriceEntryMock).not.toHaveBeenCalled();
     });
 });

@@ -322,6 +322,69 @@ export async function ensurePriceCatalogStorage() {
                 )
             `);
 
+            // Legacy-schema compatibility for metadata option tables
+            await query(`
+                ALTER TABLE price_manager_category_options
+                ADD COLUMN IF NOT EXISTS name TEXT,
+                ADD COLUMN IF NOT EXISTS created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            `);
+
+            await query(`
+                ALTER TABLE price_manager_procedure_name_options
+                ADD COLUMN IF NOT EXISTS name TEXT,
+                ADD COLUMN IF NOT EXISTS procedure_id INTEGER REFERENCES procedures(id) ON DELETE CASCADE,
+                ADD COLUMN IF NOT EXISTS created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            `);
+
+            // Remove malformed and duplicate values before creating unique indexes
+            await query(`
+                DELETE FROM price_manager_category_options
+                WHERE name IS NULL OR LENGTH(TRIM(name)) = 0
+            `);
+
+            await query(`
+                WITH ranked AS (
+                    SELECT
+                        id,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY LOWER(name)
+                            ORDER BY id ASC
+                        ) AS rn
+                    FROM price_manager_category_options
+                )
+                DELETE FROM price_manager_category_options
+                WHERE id IN (
+                    SELECT id
+                    FROM ranked
+                    WHERE rn > 1
+                )
+            `);
+
+            await query(`
+                DELETE FROM price_manager_procedure_name_options
+                WHERE name IS NULL OR LENGTH(TRIM(name)) = 0
+            `);
+
+            await query(`
+                WITH ranked AS (
+                    SELECT
+                        id,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY LOWER(name), COALESCE(procedure_id, 0)
+                            ORDER BY id ASC
+                        ) AS rn
+                    FROM price_manager_procedure_name_options
+                )
+                DELETE FROM price_manager_procedure_name_options
+                WHERE id IN (
+                    SELECT id
+                    FROM ranked
+                    WHERE rn > 1
+                )
+            `);
+
             await query(`
                 CREATE UNIQUE INDEX IF NOT EXISTS price_manager_category_options_name_unique_idx
                     ON price_manager_category_options (LOWER(name))
