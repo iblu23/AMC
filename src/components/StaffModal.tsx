@@ -305,12 +305,53 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
 
                         {/* Scrollable content */}
                         <div className="overflow-y-auto flex-1 overscroll-contain">
-                            {/* Hero section: Image + Identity */}
-                            <div className="flex flex-col sm:flex-row">
-                                {/* Image column */}
+                            {/* Identity header – full width */}
+                            <motion.div
+                                className="px-6 sm:px-8 xl:px-12 pt-8 pb-4"
+                                initial={{ opacity: 0, y: 16 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                    delay: 0.15,
+                                    duration: 0.5,
+                                    ease: [0.22, 1, 0.36, 1],
+                                }}
+                            >
+                                {selectedItem.yearsOfExperience && (
+                                    <div
+                                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full mb-4 text-xs font-medium tracking-wide"
+                                        style={{
+                                            background:
+                                                'linear-gradient(135deg, rgba(206, 162, 119, 0.15) 0%, rgba(206, 162, 119, 0.05) 100%)',
+                                            border: '1px solid rgba(206, 162, 119, 0.2)',
+                                            color: '#cea277',
+                                        }}
+                                    >
+                                        <Clock className="w-3.5 h-3.5" />
+                                        {selectedItem.yearsOfExperience}+{' '}
+                                        {t('staff.modal.yearsExperience', 'Years Experience')}
+                                    </div>
+                                )}
+                                <h2 className="font-script text-2xl sm:text-3xl xl:text-4xl font-semibold leading-tight mb-2 text-foreground pr-12">
+                                    {selectedItem.name}
+                                </h2>
+                                <p className="font-script-italic text-lg xl:text-xl leading-snug text-primary mb-5">
+                                    {selectedItem.role}
+                                </p>
+                                <div
+                                    className="h-px w-16"
+                                    style={{
+                                        background:
+                                            'linear-gradient(90deg, rgba(206, 162, 119, 0.5) 0%, transparent 100%)',
+                                    }}
+                                />
+                            </motion.div>
+
+                            {/* Two-column layout: Photo left + Details right */}
+                            <div className="flex flex-col md:flex-row md:gap-8 px-6 sm:px-8 xl:px-12 pb-6">
+                                {/* Photo column */}
                                 {(rotatingImages.length > 0 || selectedItem.image) && (
-                                    <div className="relative sm:w-[42%] xl:w-[40%] flex-shrink-0">
-                                        <div className="relative aspect-[3/4] sm:aspect-auto sm:h-full sm:min-h-[500px]">
+                                    <div className="relative md:w-[38%] xl:w-[36%] flex-shrink-0 mb-6 md:mb-0">
+                                        <div className="relative aspect-[3/4] rounded-2xl overflow-hidden">
                                             {rotatingImages.length > 0 ? (
                                                 <SharedElement
                                                     layoutId={`staff-image-${staffLayoutKey}`}
@@ -333,146 +374,18 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                         alt={selectedItem.name}
                                                         className="object-cover"
                                                         fill
-                                                        sizes="(max-width: 1024px) 100vw, 42vw"
+                                                        sizes="(max-width: 768px) 100vw, 38vw"
                                                         style={{ objectPosition: '50% 15%' }}
                                                         unoptimized
                                                     />
                                                 </SharedElement>
                                             ) : null}
-
-                                            {/* Gradient overlays for text readability */}
-                                            <div
-                                                className="absolute inset-x-0 bottom-0 h-2/3 pointer-events-none sm:hidden"
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(to top, rgba(26, 17, 32, 0.9) 0%, rgba(26, 17, 32, 0.5) 40%, transparent 100%)',
-                                                }}
-                                            />
-                                            <div
-                                                className="absolute inset-y-0 right-0 w-1/3 pointer-events-none hidden sm:block"
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(to left, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0) 100%)',
-                                                }}
-                                            />
-                                            <div
-                                                className="absolute inset-y-0 right-0 w-1/3 pointer-events-none hidden dark:sm:block"
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(to left, rgba(26, 17, 32, 0.95) 0%, rgba(26, 17, 32, 0) 100%)',
-                                                }}
-                                            />
-
-                                            {/* Mobile identity overlay */}
-                                            <div className="absolute inset-x-0 bottom-0 p-6 sm:hidden z-10">
-                                                <motion.div
-                                                    initial={{ opacity: 0, y: 20 }}
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    transition={{
-                                                        delay: 0.2,
-                                                        duration: 0.6,
-                                                        ease: [0.22, 1, 0.36, 1],
-                                                    }}
-                                                >
-                                                    {selectedItem.yearsOfExperience && (
-                                                        <div
-                                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full mb-3 text-xs font-medium tracking-wide"
-                                                            style={{
-                                                                background:
-                                                                    'rgba(206, 162, 119, 0.2)',
-                                                                border: '1px solid rgba(206, 162, 119, 0.3)',
-                                                                color: '#cea277',
-                                                            }}
-                                                        >
-                                                            <Clock className="w-3 h-3" />
-                                                            {selectedItem.yearsOfExperience}+{' '}
-                                                            {t(
-                                                                'staff.modal.yearsExperience',
-                                                                'Years Experience'
-                                                            )}
-                                                        </div>
-                                                    )}
-                                                    <h2
-                                                        className="font-script text-2xl sm:text-3xl font-semibold leading-tight mb-1.5"
-                                                        style={{
-                                                            color: '#fff',
-                                                            textShadow:
-                                                                '0 2px 12px rgba(0,0,0,0.3)',
-                                                        }}
-                                                    >
-                                                        {selectedItem.name}
-                                                    </h2>
-                                                    <p
-                                                        className="font-script-italic text-base sm:text-lg leading-snug"
-                                                        style={{
-                                                            color: '#cea277',
-                                                            textShadow: '0 1px 8px rgba(0,0,0,0.2)',
-                                                        }}
-                                                    >
-                                                        {selectedItem.role}
-                                                    </p>
-                                                </motion.div>
-                                            </div>
                                         </div>
                                     </div>
                                 )}
 
-                                {/* Content column */}
-                                <div
-                                    className={`flex-1 p-6 sm:p-8 sm:pl-4 xl:p-12 ${
-                                        rotatingImages.length > 0 || selectedItem.image
-                                            ? ''
-                                            : 'sm:max-w-4xl sm:mx-auto'
-                                    }`}
-                                >
-                                    {/* Desktop identity (hidden on mobile when image present) */}
-                                    <motion.div
-                                        className={`${
-                                            rotatingImages.length > 0 || selectedItem.image
-                                                ? 'hidden sm:block'
-                                                : ''
-                                        } mb-8`}
-                                        initial={{ opacity: 0, y: 16 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        transition={{
-                                            delay: 0.15,
-                                            duration: 0.5,
-                                            ease: [0.22, 1, 0.36, 1],
-                                        }}
-                                    >
-                                        {selectedItem.yearsOfExperience && (
-                                            <div
-                                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full mb-4 text-xs font-medium tracking-wide"
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(135deg, rgba(206, 162, 119, 0.15) 0%, rgba(206, 162, 119, 0.05) 100%)',
-                                                    border: '1px solid rgba(206, 162, 119, 0.2)',
-                                                    color: '#cea277',
-                                                }}
-                                            >
-                                                <Clock className="w-3.5 h-3.5" />
-                                                {selectedItem.yearsOfExperience}+{' '}
-                                                {t(
-                                                    'staff.modal.yearsExperience',
-                                                    'Years Experience'
-                                                )}
-                                            </div>
-                                        )}
-                                        <h2 className="font-script text-2xl sm:text-3xl xl:text-4xl font-semibold leading-tight mb-2 text-foreground pr-12">
-                                            {selectedItem.name}
-                                        </h2>
-                                        <p className="font-script-italic text-lg xl:text-xl leading-snug text-primary mb-5">
-                                            {selectedItem.role}
-                                        </p>
-                                        <div
-                                            className="h-px w-16"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(90deg, rgba(206, 162, 119, 0.5) 0%, transparent 100%)',
-                                            }}
-                                        />
-                                    </motion.div>
-
+                                {/* Details column */}
+                                <div className="flex-1 min-w-0">
                                     {/* Bio section */}
                                     {selectedItem.bio && (
                                         <motion.div
