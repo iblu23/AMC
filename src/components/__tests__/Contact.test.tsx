@@ -14,6 +14,7 @@ vi.mock('react-i18next', () => ({
                 'contact.info.title': 'Contact Information',
                 'contact.info.labels.address': 'Address',
                 'contact.info.labels.phone': 'Phone',
+                'contact.info.labels.mobile': 'Mobile',
                 'contact.info.labels.email': 'Email',
                 'contact.info.labels.hours': 'Opening Hours',
                 'contact.info.hours.weekdays': 'Mon - Fri: 09:00 - 20:00',
@@ -37,6 +38,7 @@ vi.mock('react-i18next', () => ({
                 'contact.form.errors.captchaRequired': 'Please complete the CAPTCHA',
                 'footer.address': 'Test Address',
                 'footer.phone': '+48 123 456 789',
+                'footer.phone2': '+48 797 702 401',
                 'footer.email': 'test@example.com',
             };
             return translations[key] || options?.defaultValue || key;

@@ -1,7 +1,7 @@
 'use client';
 
 import { memo } from 'react';
-import { Mail, Phone, MapPin, Clock } from 'lucide-react';
+import { Mail, Phone, Smartphone, MapPin, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const ContactInfo = memo(() => {
@@ -29,6 +29,17 @@ const ContactInfo = memo(() => {
                     <div>
                         <p className="font-normal text-primary">{t('contact.info.labels.phone')}</p>
                         <p className="text-[#5a4565]">{t('footer.phone')}</p>
+                    </div>
+                </div>
+                <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 surface-glass text-primary rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+                        <Smartphone className="text-blue-500" size={32} />
+                    </div>
+                    <div>
+                        <p className="font-normal text-primary">
+                            {t('contact.info.labels.mobile')}
+                        </p>
+                        <p className="text-[#5a4565]">{t('footer.phone2')}</p>
                     </div>
                 </div>
                 <div className="flex items-start gap-4">

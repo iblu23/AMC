@@ -417,6 +417,7 @@
             "labels": {
                 "address": "Adresse",
                 "phone": "Telefon",
+                "mobile": "Mobiltelefon",
                 "email": "E-Mail",
                 "hours": "Öffnungszeiten"
             },
