@@ -420,7 +420,7 @@ export async function ensurePriceCatalogStorage() {
             // Backfill procedure-name options from current data
             await query(`
                 INSERT INTO price_manager_procedure_name_options (name, procedure_id)
-                SELECT DISTINCT TRIM(name), NULL
+                SELECT DISTINCT TRIM(name), NULL::INTEGER
                 FROM price_catalog_entries
                 WHERE name IS NOT NULL AND LENGTH(TRIM(name)) > 0
                 ON CONFLICT (LOWER(name), COALESCE(procedure_id, 0)) DO NOTHING
