@@ -1125,9 +1125,15 @@ export async function listPriceList() {
                 '[]'::json
             ) as assigned_staff_ids_arr
         FROM price_catalog_entries pce
+                LEFT JOIN price_manager_category_options pmco ON LOWER(pmco.name) = LOWER(pce.category)
         WHERE pce.is_active = 1
           AND pce.is_archived = 0
-        ORDER BY COALESCE(pce.display_order, 0) ASC, pce.category ASC, pce.name ASC
+                ORDER BY
+                        CASE WHEN pmco.order_index IS NULL THEN 1 ELSE 0 END ASC,
+                        pmco.order_index ASC,
+                        COALESCE(pce.display_order, 0) ASC,
+                        pce.category ASC,
+                        pce.name ASC
     `);
     return rows;
 }
