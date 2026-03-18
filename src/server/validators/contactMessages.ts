@@ -54,7 +54,7 @@ export const submitContactMessageSchema = z.object({
         .string()
         .transform(sanitizeMultilineText)
         .pipe(z.string().min(10).max(MAX_MESSAGE_LENGTH)),
-    captchaToken: z.string().trim().max(2048).optional(),
+    captchaToken: z.string().trim().min(1, 'Captcha token is required').max(2048),
 });
 
 export const listContactMessagesQuerySchema = z.object({

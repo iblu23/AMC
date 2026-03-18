@@ -31,6 +31,30 @@ describe('contactMessages validator', () => {
                 email: 'not-an-email',
                 subject: 'Temat',
                 message: 'Wiadomość testowa, która ma wystarczającą długość.',
+                captchaToken: 'test-token',
+            })
+        ).toThrow();
+    });
+
+    it('rejects missing captchaToken', () => {
+        expect(() =>
+            submitContactMessageSchema.parse({
+                name: 'Jan Kowalski',
+                email: 'jan@example.com',
+                subject: 'Temat',
+                message: 'Wiadomość testowa, która ma wystarczającą długość.',
+            })
+        ).toThrow();
+    });
+
+    it('rejects empty captchaToken', () => {
+        expect(() =>
+            submitContactMessageSchema.parse({
+                name: 'Jan Kowalski',
+                email: 'jan@example.com',
+                subject: 'Temat',
+                message: 'Wiadomość testowa, która ma wystarczającą długość.',
+                captchaToken: '   ',
             })
         ).toThrow();
     });

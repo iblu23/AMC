@@ -8,6 +8,7 @@ import {
     submitContactMessage,
 } from '@/server/services/contactMessagesService';
 import { submitContactMessageSchema } from '@/server/validators/contactMessages';
+import { verifyCaptchaToken } from '@/server/security/captcha';
 
 export const runtime = 'nodejs';
 
@@ -44,6 +45,29 @@ export const POST = withErrorHandling(
                     code: 'invalid_input',
                 },
                 { status: 400 }
+            );
+        }
+
+        // Verify hCaptcha token server-side
+        const captchaResult = await verifyCaptchaToken(
+            parsed.data.captchaToken,
+            clientIp === 'unknown' ? null : clientIp
+        );
+
+        if (!captchaResult.verified) {
+            log.warn('Captcha verification failed for contact form', {
+                route: '/api/contact',
+                requestId,
+                code: captchaResult.code,
+            });
+
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: captchaResult.reason,
+                    code: captchaResult.code,
+                },
+                { status: 403 }
             );
         }
 

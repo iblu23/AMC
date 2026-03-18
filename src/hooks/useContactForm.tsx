@@ -53,6 +53,22 @@ export const useContactForm = () => {
                     defaultValue:
                         'The contact service is temporarily unavailable. Please try again later.',
                 });
+            case 'captcha_invalid':
+            case 'captcha_expired':
+                return t('contact.form.errors.captchaFailed', {
+                    defaultValue: 'Captcha verification failed. Please complete the captcha again.',
+                });
+            case 'captcha_missing':
+                return t('contact.form.errors.captchaRequired', {
+                    defaultValue: 'Please complete the CAPTCHA',
+                });
+            case 'captcha_not_configured':
+            case 'captcha_service_error':
+            case 'captcha_timeout':
+                return t('contact.form.errors.captchaServiceError', {
+                    defaultValue:
+                        'Captcha verification is temporarily unavailable. Please try again later.',
+                });
             case 'invalid_input':
                 return t('contact.form.errorMessage');
             default:
@@ -124,6 +140,9 @@ export const useContactForm = () => {
                 const message = mapSubmissionError(payload?.code, payload?.error);
                 setErrors((prev) => ({ ...prev, submit: message }));
                 setSubmitStatus('error');
+                // Reset captcha on failure — each token is single-use
+                setCaptchaToken(null);
+                captchaRef.current?.resetCaptcha();
                 return;
             }
 
