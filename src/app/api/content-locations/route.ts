@@ -37,6 +37,20 @@ interface ContentLocationRow {
     is_canonical: number;
     hreflang_overrides: unknown;
     schema_markup: unknown;
+    // Open Graph
+    og_title: string | null;
+    og_description: string | null;
+    og_image_url: string | null;
+    og_image_alt: string | null;
+    // Twitter Card
+    twitter_title: string | null;
+    twitter_description: string | null;
+    twitter_image_url: string | null;
+    // Additional SEO
+    focus_keywords: string | null;
+    robots_directives: string | null;
+    h1_override: string | null;
+    image_alt: string | null;
     is_published: boolean | number;
     is_deleted: boolean | number;
     page_views: number;
@@ -209,6 +223,20 @@ export const GET = withErrorHandling(
             isPublished: Boolean(row.is_published),
             isDeleted: Boolean(row.is_deleted),
             schemaMarkup: row.schema_markup,
+            // Open Graph
+            ogTitle: row.og_title,
+            ogDescription: row.og_description,
+            ogImageUrl: row.og_image_url,
+            ogImageAlt: row.og_image_alt,
+            // Twitter Card
+            twitterTitle: row.twitter_title,
+            twitterDescription: row.twitter_description,
+            twitterImageUrl: row.twitter_image_url,
+            // Additional SEO
+            focusKeywords: row.focus_keywords,
+            robotsDirectives: row.robots_directives,
+            h1Override: row.h1_override,
+            imageAlt: row.image_alt,
             entity: row.entity_name ? { name: row.entity_name, slug: row.entity_slug } : null,
             createdAt: row.created_at,
             updatedAt: row.updated_at,

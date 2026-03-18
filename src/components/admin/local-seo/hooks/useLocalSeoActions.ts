@@ -43,6 +43,8 @@ export function useLocalSeoActions(state: LocalSeoDataState) {
             parkingInfo: location.parkingInfo || '',
             publicTransportInfo: location.publicTransportInfo || '',
             accommodationInfo: location.accommodationInfo || '',
+            localInsurancePartners: location.localInsurancePartners ?? [],
+            nearbyLandmarks: location.nearbyLandmarks ?? [],
         });
     };
 
@@ -88,6 +90,15 @@ export function useLocalSeoActions(state: LocalSeoDataState) {
             parkingInfo: state.locationForm.parkingInfo?.trim() || undefined,
             publicTransportInfo: state.locationForm.publicTransportInfo?.trim() || undefined,
             accommodationInfo: state.locationForm.accommodationInfo?.trim() || undefined,
+            localInsurancePartners:
+                state.locationForm.localInsurancePartners &&
+                state.locationForm.localInsurancePartners.length > 0
+                    ? state.locationForm.localInsurancePartners
+                    : undefined,
+            nearbyLandmarks:
+                state.locationForm.nearbyLandmarks && state.locationForm.nearbyLandmarks.length > 0
+                    ? state.locationForm.nearbyLandmarks
+                    : undefined,
         };
 
         try {
@@ -191,6 +202,20 @@ export function useLocalSeoActions(state: LocalSeoDataState) {
             isPublished: item.isPublished,
             schemaMarkup: item.schemaMarkup ?? '',
             hreflangOverrides: item.hreflangOverrides ?? '',
+            // Open Graph
+            ogTitle: item.ogTitle ?? '',
+            ogDescription: item.ogDescription ?? '',
+            ogImageUrl: item.ogImageUrl ?? '',
+            ogImageAlt: item.ogImageAlt ?? '',
+            // Twitter Card
+            twitterTitle: item.twitterTitle ?? '',
+            twitterDescription: item.twitterDescription ?? '',
+            twitterImageUrl: item.twitterImageUrl ?? '',
+            // Additional SEO
+            focusKeywords: item.focusKeywords ?? '',
+            robotsDirectives: item.robotsDirectives ?? 'index, follow',
+            h1Override: item.h1Override ?? '',
+            imageAlt: item.imageAlt ?? '',
             changeSummary: '',
         });
     };

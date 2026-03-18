@@ -1109,6 +1109,20 @@ export interface ContentLocationItem {
     isCanonical: boolean;
     hreflangOverrides: unknown;
     schemaMarkup: unknown;
+    // Open Graph
+    ogTitle: string | null;
+    ogDescription: string | null;
+    ogImageUrl: string | null;
+    ogImageAlt: string | null;
+    // Twitter Card
+    twitterTitle: string | null;
+    twitterDescription: string | null;
+    twitterImageUrl: string | null;
+    // Additional SEO
+    focusKeywords: string | null;
+    robotsDirectives: string | null;
+    h1Override: string | null;
+    imageAlt: string | null;
     isPublished: boolean;
     isDeleted: boolean;
     pageViews: number;
@@ -1184,6 +1198,20 @@ export interface ContentLocationUpdatePayload {
     isPublished?: boolean;
     schemaMarkup?: unknown;
     hreflangOverrides?: unknown;
+    // Open Graph
+    ogTitle?: string;
+    ogDescription?: string;
+    ogImageUrl?: string;
+    ogImageAlt?: string;
+    // Twitter Card
+    twitterTitle?: string;
+    twitterDescription?: string;
+    twitterImageUrl?: string;
+    // Additional SEO
+    focusKeywords?: string;
+    robotsDirectives?: string;
+    h1Override?: string;
+    imageAlt?: string;
     changeSummary?: string;
 }
 

@@ -6,25 +6,26 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
     const now = new Date().toISOString();
-    const primarySiteUrl = getSiteUrlForLocale('pl');
-    const germanSiteUrl = getSiteUrlForLocale('de');
+    const plSiteUrl = getSiteUrlForLocale('pl');
+    const enSiteUrl = getSiteUrlForLocale('en');
+    const deSiteUrl = getSiteUrlForLocale('de');
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>${primarySiteUrl}/sitemap-international.xml</loc>
+    <loc>${plSiteUrl}/sitemap-international.xml</loc>
     <lastmod>${now}</lastmod>
   </sitemap>
   <sitemap>
-    <loc>${primarySiteUrl}/sitemap-en.xml</loc>
+    <loc>${enSiteUrl}/sitemap-en.xml</loc>
     <lastmod>${now}</lastmod>
   </sitemap>
   <sitemap>
-    <loc>${primarySiteUrl}/sitemap-pl.xml</loc>
+    <loc>${plSiteUrl}/sitemap-pl.xml</loc>
     <lastmod>${now}</lastmod>
   </sitemap>
   <sitemap>
-    <loc>${germanSiteUrl}/sitemap-de.xml</loc>
+    <loc>${deSiteUrl}/sitemap-de.xml</loc>
     <lastmod>${now}</lastmod>
   </sitemap>
 </sitemapindex>`;

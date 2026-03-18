@@ -4,6 +4,28 @@ import { getSiteUrlForLocale } from '@/lib/seoConfig';
 export default function robots(): MetadataRoute.Robots {
     const primarySiteUrl = getSiteUrlForLocale('pl');
     const germanSiteUrl = getSiteUrlForLocale('de');
+    const enSiteUrl = getSiteUrlForLocale('en');
+
+    /**
+     * Build sitemap references for all configured origins.
+     * When ccTLDs are active, each domain gets its own sitemap entry.
+     * Deduplicates when all domains resolve to the same origin.
+     */
+    const sitemapUrls: string[] = [];
+    const seenSitemaps = new Set<string>();
+
+    for (const entry of [
+        `${primarySiteUrl}/sitemap.xml`,
+        `${primarySiteUrl}/sitemap-international.xml`,
+        `${primarySiteUrl}/sitemap-pl.xml`,
+        `${enSiteUrl}/sitemap-en.xml`,
+        `${germanSiteUrl}/sitemap-de.xml`,
+    ]) {
+        if (!seenSitemaps.has(entry)) {
+            seenSitemaps.add(entry);
+            sitemapUrls.push(entry);
+        }
+    }
 
     return {
         rules: [
@@ -48,13 +70,7 @@ export default function robots(): MetadataRoute.Robots {
                 allow: '/',
             },
         ],
-        sitemap: [
-            `${primarySiteUrl}/sitemap.xml`,
-            `${primarySiteUrl}/sitemap-international.xml`,
-            `${primarySiteUrl}/sitemap-en.xml`,
-            `${primarySiteUrl}/sitemap-pl.xml`,
-            `${germanSiteUrl}/sitemap-de.xml`,
-        ],
+        sitemap: sitemapUrls,
         host: primarySiteUrl,
     };
 }

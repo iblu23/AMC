@@ -132,17 +132,49 @@ const primarySiteUrl = normalizeSiteUrl(
         'https://artmedicalcenter.com'
 );
 
+const polishSiteUrl = normalizeSiteUrl(
+    (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_SITE_URL_PL) || primarySiteUrl
+);
+
 const germanSiteUrl = normalizeSiteUrl(
     (typeof process !== 'undefined' &&
         (process.env.NEXT_PUBLIC_SITE_URL_DE || process.env.NEXT_PUBLIC_DE_SITE_URL)) ||
-        'https://artmedicalcenter.com'
+        primarySiteUrl
 );
 
+const euSiteUrl = normalizeSiteUrl(
+    (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_SITE_URL_EU) || primarySiteUrl
+);
+
+/**
+ * Maps each locale to its preferred TLD.
+ *
+ * When ccTLDs are configured via environment variables the mapping becomes:
+ *   pl → artmedicalcenter.pl
+ *   en → artmedicalcenter.eu  (or .com as fallback)
+ *   de → artmedicalcenter.de
+ *
+ * Without ccTLD env vars, everything collapses to the primary .com domain.
+ */
 export const LOCALE_SITE_URLS: Record<string, string> = {
-    pl: primarySiteUrl,
-    en: primarySiteUrl,
+    pl: polishSiteUrl,
+    en: euSiteUrl,
     de: germanSiteUrl,
 };
+
+/**
+ * The x-default URL used for hreflang when no locale matches.
+ * Points to the .com (primary) domain regardless of ccTLD config.
+ */
+export const X_DEFAULT_SITE_URL: string = primarySiteUrl;
+
+/**
+ * All unique domain origins used across TLDs — useful for
+ * robots.txt, CORS, and CSP allowlists.
+ */
+export const ALL_SITE_ORIGINS: string[] = [
+    ...new Set([primarySiteUrl, polishSiteUrl, germanSiteUrl, euSiteUrl]),
+];
 
 export function getSiteUrlForLocale(locale: string): string {
     return LOCALE_SITE_URLS[locale] || LOCALE_SITE_URLS[DEFAULT_LANGUAGE];

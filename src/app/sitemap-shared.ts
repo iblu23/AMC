@@ -1,5 +1,10 @@
 import { query } from '@/db/drizzle';
-import { getSiteUrlForLocale } from '@/lib/seoConfig';
+import {
+    getSiteUrlForLocale,
+    X_DEFAULT_SITE_URL,
+    LOCALE_MAP,
+    SUPPORTED_LANGUAGES,
+} from '@/lib/seoConfig';
 
 export const SITE_URL = getSiteUrlForLocale('pl');
 
@@ -102,9 +107,32 @@ function urlTag(
     loc: string,
     lastmod: string,
     priority: string,
-    changefreq = 'weekly'
+    changefreq = 'weekly',
+    hreflangLinks: string[] = []
 ): string {
-    return `  <url>\n    <loc>${siteUrl}${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+    const links = hreflangLinks.length > 0 ? `\n${hreflangLinks.join('\n')}` : '';
+    return `  <url>\n    <loc>${siteUrl}${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>${links}\n  </url>`;
+}
+
+/**
+ * Build xhtml:link hreflang elements for a given path across all locales.
+ * Google recommends including these in sitemaps for international sites.
+ * @see https://developers.google.com/search/docs/specialty/international/localized-versions#sitemap
+ */
+function buildHreflangLinks(path: string): string[] {
+    const links: string[] = [];
+
+    for (const lang of SUPPORTED_LANGUAGES) {
+        const hreflang = LOCALE_MAP[lang]?.hreflang ?? lang;
+        const url = `${getSiteUrlForLocale(lang)}/${lang}${path}`;
+        links.push(`    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${url}" />`);
+    }
+
+    // x-default always points to the primary (.com) domain with English locale
+    const xDefaultUrl = `${X_DEFAULT_SITE_URL}/en${path}`;
+    links.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${xDefaultUrl}" />`);
+
+    return links;
 }
 
 export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
@@ -119,60 +147,103 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
     const siteUrl = getSiteUrlForLocale(locale);
 
     const urls: string[] = [
-        urlTag(siteUrl, withLocalePath(locale, '/'), today, '1.0'),
-        urlTag(siteUrl, withLocalePath(locale, '/news'), today, '0.9'),
-        urlTag(siteUrl, withLocalePath(locale, '/procedures'), today, '0.95'),
-        urlTag(siteUrl, withLocalePath(locale, '/patients'), today, '0.9'),
-        urlTag(siteUrl, withLocalePath(locale, '/team'), today, '0.9'),
+        urlTag(
+            siteUrl,
+            withLocalePath(locale, '/'),
+            today,
+            '1.0',
+            'weekly',
+            buildHreflangLinks('/')
+        ),
+        urlTag(
+            siteUrl,
+            withLocalePath(locale, '/news'),
+            today,
+            '0.9',
+            'weekly',
+            buildHreflangLinks('/news')
+        ),
+        urlTag(
+            siteUrl,
+            withLocalePath(locale, '/procedures'),
+            today,
+            '0.95',
+            'weekly',
+            buildHreflangLinks('/procedures')
+        ),
+        urlTag(
+            siteUrl,
+            withLocalePath(locale, '/patients'),
+            today,
+            '0.9',
+            'weekly',
+            buildHreflangLinks('/patients')
+        ),
+        urlTag(
+            siteUrl,
+            withLocalePath(locale, '/team'),
+            today,
+            '0.9',
+            'weekly',
+            buildHreflangLinks('/team')
+        ),
     ];
 
     for (const item of news) {
+        const itemDate = new Date(item.updated_at).toISOString().split('T')[0];
         urls.push(
             urlTag(
                 siteUrl,
                 withLocalePath(locale, `/news/${item.slug}`),
-                new Date(item.updated_at).toISOString().split('T')[0],
+                itemDate,
                 '0.75',
-                'monthly'
+                'monthly',
+                buildHreflangLinks(`/news/${item.slug}`)
             )
         );
     }
 
     for (const item of procedures) {
+        const itemDate = new Date(item.updated_at).toISOString().split('T')[0];
         urls.push(
             urlTag(
                 siteUrl,
                 withLocalePath(locale, `/procedures/${item.slug}`),
-                new Date(item.updated_at).toISOString().split('T')[0],
+                itemDate,
                 '0.8',
-                'monthly'
+                'monthly',
+                buildHreflangLinks(`/procedures/${item.slug}`)
             )
         );
     }
 
     for (const item of patients) {
+        const itemDate = new Date(item.updated_at).toISOString().split('T')[0];
         urls.push(
             urlTag(
                 siteUrl,
                 withLocalePath(locale, `/patients/${item.slug}`),
-                new Date(item.updated_at).toISOString().split('T')[0],
+                itemDate,
                 '0.7',
-                'monthly'
+                'monthly',
+                buildHreflangLinks(`/patients/${item.slug}`)
             )
         );
     }
 
     for (const item of staff) {
+        const itemDate = new Date(item.updated_at).toISOString().split('T')[0];
         urls.push(
             urlTag(
                 siteUrl,
                 withLocalePath(locale, `/team/${item.slug}`),
-                new Date(item.updated_at).toISOString().split('T')[0],
+                itemDate,
                 '0.8',
-                'monthly'
+                'monthly',
+                buildHreflangLinks(`/team/${item.slug}`)
             )
         );
     }
 
-    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>`;
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n        xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>`;
 }

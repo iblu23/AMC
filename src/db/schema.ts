@@ -1421,6 +1421,20 @@ export const contentLocations = pgTable(
         canonicalUrl: text('canonical_url'),
         isCanonical: integer('is_canonical').default(0).notNull(), // Primary location for this content
         hreflangOverrides: json('hreflang_overrides'), // {en: '...', de: '...'}
+        // Open Graph
+        ogTitle: text('og_title'),
+        ogDescription: text('og_description'),
+        ogImageUrl: text('og_image_url'),
+        ogImageAlt: text('og_image_alt'),
+        // Twitter Card
+        twitterTitle: text('twitter_title'),
+        twitterDescription: text('twitter_description'),
+        twitterImageUrl: text('twitter_image_url'),
+        // Additional SEO
+        focusKeywords: text('focus_keywords'), // Comma-separated
+        robotsDirectives: text('robots_directives').default('index, follow'),
+        h1Override: text('h1_override'),
+        imageAlt: text('image_alt'),
         // Metadata
         pageViews: integer('page_views').default(0),
         lastViewedAt: timestamp('last_viewed_at'),

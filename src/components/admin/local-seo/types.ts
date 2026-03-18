@@ -53,6 +53,8 @@ export const INITIAL_LOCATION_FORM: LocationAdminPayload = {
     parkingInfo: '',
     publicTransportInfo: '',
     accommodationInfo: '',
+    localInsurancePartners: [],
+    nearbyLandmarks: [],
 };
 
 export function statusColor(status: string): string {

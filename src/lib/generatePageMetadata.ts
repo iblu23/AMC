@@ -4,6 +4,7 @@ import {
     LOCALE_MAP,
     SUPPORTED_LANGUAGES,
     DEFAULT_LANGUAGE,
+    X_DEFAULT_SITE_URL,
     buildCanonicalUrl,
     buildImageUrl,
 } from './seoConfig';
@@ -111,7 +112,7 @@ export function generatePageMetadata({
         })
     );
 
-    const xDefaultUrl = buildCanonicalUrl(toLocalePath(normalizedPath, 'en'), 'en');
+    const xDefaultUrl = `${X_DEFAULT_SITE_URL}${toLocalePath(normalizedPath, 'en')}`;
 
     return {
         title: fullTitle,

@@ -20,6 +20,20 @@ interface ContentLocationDetailRow {
     is_canonical: number;
     hreflang_overrides: unknown;
     schema_markup: unknown;
+    // Open Graph
+    og_title: string | null;
+    og_description: string | null;
+    og_image_url: string | null;
+    og_image_alt: string | null;
+    // Twitter Card
+    twitter_title: string | null;
+    twitter_description: string | null;
+    twitter_image_url: string | null;
+    // Additional SEO
+    focus_keywords: string | null;
+    robots_directives: string | null;
+    h1_override: string | null;
+    image_alt: string | null;
     is_published: number;
     published_at: string | null;
     is_deleted: number;
@@ -51,6 +65,20 @@ function formatRow(row: ContentLocationDetailRow) {
         isCanonical: Boolean(row.is_canonical),
         hreflangOverrides: row.hreflang_overrides,
         schemaMarkup: row.schema_markup,
+        // Open Graph
+        ogTitle: row.og_title,
+        ogDescription: row.og_description,
+        ogImageUrl: row.og_image_url,
+        ogImageAlt: row.og_image_alt,
+        // Twitter Card
+        twitterTitle: row.twitter_title,
+        twitterDescription: row.twitter_description,
+        twitterImageUrl: row.twitter_image_url,
+        // Additional SEO
+        focusKeywords: row.focus_keywords,
+        robotsDirectives: row.robots_directives,
+        h1Override: row.h1_override,
+        imageAlt: row.image_alt,
         isPublished: Boolean(row.is_published),
         publishedAt: row.published_at,
         isDeleted: Boolean(row.is_deleted),
@@ -124,6 +152,20 @@ interface UpdateBody {
     isPublished?: boolean;
     schemaMarkup?: unknown;
     hreflangOverrides?: unknown;
+    // Open Graph
+    ogTitle?: string;
+    ogDescription?: string;
+    ogImageUrl?: string;
+    ogImageAlt?: string;
+    // Twitter Card
+    twitterTitle?: string;
+    twitterDescription?: string;
+    twitterImageUrl?: string;
+    // Additional SEO
+    focusKeywords?: string;
+    robotsDirectives?: string;
+    h1Override?: string;
+    imageAlt?: string;
     changeSummary?: string;
 }
 
@@ -255,6 +297,53 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     if (body.hreflangOverrides !== undefined) {
         sets.push(`hreflang_overrides = $${paramIdx++}`);
         values.push(JSON.stringify(body.hreflangOverrides));
+    }
+    // Open Graph fields
+    if (body.ogTitle !== undefined) {
+        sets.push(`og_title = $${paramIdx++}`);
+        values.push(body.ogTitle);
+    }
+    if (body.ogDescription !== undefined) {
+        sets.push(`og_description = $${paramIdx++}`);
+        values.push(body.ogDescription);
+    }
+    if (body.ogImageUrl !== undefined) {
+        sets.push(`og_image_url = $${paramIdx++}`);
+        values.push(body.ogImageUrl);
+    }
+    if (body.ogImageAlt !== undefined) {
+        sets.push(`og_image_alt = $${paramIdx++}`);
+        values.push(body.ogImageAlt);
+    }
+    // Twitter Card fields
+    if (body.twitterTitle !== undefined) {
+        sets.push(`twitter_title = $${paramIdx++}`);
+        values.push(body.twitterTitle);
+    }
+    if (body.twitterDescription !== undefined) {
+        sets.push(`twitter_description = $${paramIdx++}`);
+        values.push(body.twitterDescription);
+    }
+    if (body.twitterImageUrl !== undefined) {
+        sets.push(`twitter_image_url = $${paramIdx++}`);
+        values.push(body.twitterImageUrl);
+    }
+    // Additional SEO fields
+    if (body.focusKeywords !== undefined) {
+        sets.push(`focus_keywords = $${paramIdx++}`);
+        values.push(body.focusKeywords);
+    }
+    if (body.robotsDirectives !== undefined) {
+        sets.push(`robots_directives = $${paramIdx++}`);
+        values.push(body.robotsDirectives);
+    }
+    if (body.h1Override !== undefined) {
+        sets.push(`h1_override = $${paramIdx++}`);
+        values.push(body.h1Override);
+    }
+    if (body.imageAlt !== undefined) {
+        sets.push(`image_alt = $${paramIdx++}`);
+        values.push(body.imageAlt);
     }
 
     values.push(numericId);

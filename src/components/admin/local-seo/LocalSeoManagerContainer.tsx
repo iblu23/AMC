@@ -465,6 +465,191 @@ export default function LocalSeoManagerContainer({
                             />
                         </div>
 
+                        {/* Geo Coordinates & Demographics */}
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    Latitude
+                                </label>
+                                <input
+                                    type="number"
+                                    step="any"
+                                    value={locationForm.latitude ?? ''}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            latitude:
+                                                event.target.value === ''
+                                                    ? undefined
+                                                    : Number(event.target.value),
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                    placeholder="53.4285"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    Longitude
+                                </label>
+                                <input
+                                    type="number"
+                                    step="any"
+                                    value={locationForm.longitude ?? ''}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            longitude:
+                                                event.target.value === ''
+                                                    ? undefined
+                                                    : Number(event.target.value),
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                    placeholder="14.5528"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    Population
+                                </label>
+                                <input
+                                    type="number"
+                                    value={locationForm.population ?? ''}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            population:
+                                                event.target.value === ''
+                                                    ? undefined
+                                                    : Number(event.target.value),
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                    placeholder="3,748,148"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    Postal Code
+                                </label>
+                                <input
+                                    type="text"
+                                    value={locationForm.postalCode || ''}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            postalCode: event.target.value,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                    placeholder="10115"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Display Order */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    Display Order
+                                </label>
+                                <input
+                                    type="number"
+                                    value={locationForm.orderIndex ?? 0}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            orderIndex: Number(event.target.value),
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Travel & Logistics */}
+                        <div className="border-t border-[#E8E3E1] pt-3">
+                            <p className="text-xs font-semibold text-[#5A6A7E] uppercase tracking-wide mb-2">
+                                Travel & Logistics Info
+                            </p>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                <div>
+                                    <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                        Parking Info
+                                    </label>
+                                    <textarea
+                                        rows={2}
+                                        value={locationForm.parkingInfo || ''}
+                                        onChange={(event) =>
+                                            setLocationForm((prev) => ({
+                                                ...prev,
+                                                parkingInfo: event.target.value,
+                                            }))
+                                        }
+                                        className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm resize-y focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                        placeholder="Underground parking available…"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                        Public Transport
+                                    </label>
+                                    <textarea
+                                        rows={2}
+                                        value={locationForm.publicTransportInfo || ''}
+                                        onChange={(event) =>
+                                            setLocationForm((prev) => ({
+                                                ...prev,
+                                                publicTransportInfo: event.target.value,
+                                            }))
+                                        }
+                                        className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm resize-y focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                        placeholder="Tram lines 2, 5, 7…"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                        Accommodation
+                                    </label>
+                                    <textarea
+                                        rows={2}
+                                        value={locationForm.accommodationInfo || ''}
+                                        onChange={(event) =>
+                                            setLocationForm((prev) => ({
+                                                ...prev,
+                                                accommodationInfo: event.target.value,
+                                            }))
+                                        }
+                                        className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm resize-y focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                        placeholder="Nearby hotels and recovery apartments…"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Nearby Landmarks */}
+                        <div>
+                            <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                Nearby Landmarks (comma-separated)
+                            </label>
+                            <input
+                                type="text"
+                                value={(locationForm.nearbyLandmarks ?? []).join(', ')}
+                                onChange={(event) =>
+                                    setLocationForm((prev) => ({
+                                        ...prev,
+                                        nearbyLandmarks: event.target.value
+                                            .split(',')
+                                            .map((s) => s.trim())
+                                            .filter(Boolean),
+                                    }))
+                                }
+                                className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                placeholder="Central Station, Old Town, University Hospital"
+                            />
+                        </div>
+
                         <div className="flex items-center gap-4 text-sm text-[#5A6A7E]">
                             <label className="inline-flex items-center gap-2">
                                 <input
@@ -775,6 +960,268 @@ export default function LocalSeoManagerContainer({
                                 />
                             </div>
 
+                            {/* SERP Preview */}
+                            <div className="rounded-xl border border-[#E8E3E1] bg-[#FAFBFD] p-4">
+                                <p className="text-xs font-medium uppercase tracking-wide text-[#5A6A7E] mb-3">
+                                    Google SERP Preview
+                                </p>
+                                <div className="max-w-[600px]">
+                                    <p className="text-sm text-[#1a0dab] truncate leading-snug">
+                                        {(editForm.titleVariant as string)?.trim() ||
+                                            editingItem.entity?.name ||
+                                            'Page Title'}
+                                    </p>
+                                    <p className="text-xs text-[#006621] truncate mt-0.5">
+                                        {(editForm.canonicalUrl as string)?.trim()
+                                            ? `https://artmedicalcenter.com${editForm.canonicalUrl as string}`
+                                            : 'https://artmedicalcenter.com/...'}
+                                    </p>
+                                    <p className="text-xs text-[#545454] mt-0.5 line-clamp-2 leading-relaxed">
+                                        {(editForm.descriptionVariant as string)?.trim() ||
+                                            'Meta description will appear here. Aim for 120-160 characters.'}
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-4 mt-3 text-xs text-[#8FA0B4]">
+                                    <span>
+                                        Title: {((editForm.titleVariant as string) ?? '').length}/60
+                                    </span>
+                                    <span>
+                                        Description:{' '}
+                                        {((editForm.descriptionVariant as string) ?? '').length}
+                                        /160
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Focus Keywords & H1 Override */}
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                                <div>
+                                    <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1.5">
+                                        Focus Keywords
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={(editForm.focusKeywords as string) ?? ''}
+                                        onChange={(e) =>
+                                            setEditForm((f) => ({
+                                                ...f,
+                                                focusKeywords: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="plastic surgery berlin, medical aesthetics"
+                                        className="w-full px-3 py-2.5 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"
+                                    />
+                                    <p className="text-xs text-[#8FA0B4] mt-1">
+                                        Comma-separated primary keywords for this page
+                                    </p>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1.5">
+                                        H1 Override
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={(editForm.h1Override as string) ?? ''}
+                                        onChange={(e) =>
+                                            setEditForm((f) => ({
+                                                ...f,
+                                                h1Override: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="Custom H1 heading (leave empty to use title)"
+                                        className="w-full px-3 py-2.5 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"
+                                    />
+                                    <p className="text-xs text-[#8FA0B4] mt-1">
+                                        Overrides the default H1 tag for this page
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Robots & Image Alt */}
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                                <div>
+                                    <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1.5">
+                                        Robots Directives
+                                    </label>
+                                    <select
+                                        value={
+                                            (editForm.robotsDirectives as string) ?? 'index, follow'
+                                        }
+                                        onChange={(e) =>
+                                            setEditForm((f) => ({
+                                                ...f,
+                                                robotsDirectives: e.target.value,
+                                            }))
+                                        }
+                                        className="w-full px-3 py-2.5 rounded-lg border border-[#E8E3E1] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"
+                                    >
+                                        <option value="index, follow">
+                                            index, follow (default)
+                                        </option>
+                                        <option value="noindex, follow">noindex, follow</option>
+                                        <option value="index, nofollow">index, nofollow</option>
+                                        <option value="noindex, nofollow">noindex, nofollow</option>
+                                    </select>
+                                    <p className="text-xs text-[#8FA0B4] mt-1">
+                                        Controls how search engines index this page
+                                    </p>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1.5">
+                                        Featured Image Alt Text
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={(editForm.imageAlt as string) ?? ''}
+                                        onChange={(e) =>
+                                            setEditForm((f) => ({
+                                                ...f,
+                                                imageAlt: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="Descriptive alt text for the page featured image"
+                                        className="w-full px-3 py-2.5 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Open Graph Section */}
+                            <div className="rounded-xl border border-[#E8E3E1] bg-[#FAFBFD] p-4 space-y-4">
+                                <p className="text-xs font-semibold text-[#5A6A7E] uppercase tracking-wide">
+                                    Open Graph (Facebook / LinkedIn)
+                                </p>
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                            OG Title
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={(editForm.ogTitle as string) ?? ''}
+                                            onChange={(e) =>
+                                                setEditForm((f) => ({
+                                                    ...f,
+                                                    ogTitle: e.target.value,
+                                                }))
+                                            }
+                                            placeholder="Falls back to Title Variant if empty"
+                                            className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                            OG Image URL
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={(editForm.ogImageUrl as string) ?? ''}
+                                            onChange={(e) =>
+                                                setEditForm((f) => ({
+                                                    ...f,
+                                                    ogImageUrl: e.target.value,
+                                                }))
+                                            }
+                                            placeholder="https://artmedicalcenter.com/images/..."
+                                            className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                        />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                        OG Description
+                                    </label>
+                                    <textarea
+                                        rows={2}
+                                        value={(editForm.ogDescription as string) ?? ''}
+                                        onChange={(e) =>
+                                            setEditForm((f) => ({
+                                                ...f,
+                                                ogDescription: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="Falls back to Description Variant if empty"
+                                        className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm resize-y focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                        OG Image Alt
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={(editForm.ogImageAlt as string) ?? ''}
+                                        onChange={(e) =>
+                                            setEditForm((f) => ({
+                                                ...f,
+                                                ogImageAlt: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="Alt text for the OG share image"
+                                        className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Twitter Card Section */}
+                            <div className="rounded-xl border border-[#E8E3E1] bg-[#FAFBFD] p-4 space-y-4">
+                                <p className="text-xs font-semibold text-[#5A6A7E] uppercase tracking-wide">
+                                    Twitter Card (X)
+                                </p>
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                            Twitter Title
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={(editForm.twitterTitle as string) ?? ''}
+                                            onChange={(e) =>
+                                                setEditForm((f) => ({
+                                                    ...f,
+                                                    twitterTitle: e.target.value,
+                                                }))
+                                            }
+                                            placeholder="Falls back to OG Title / Title Variant"
+                                            className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                            Twitter Image URL
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={(editForm.twitterImageUrl as string) ?? ''}
+                                            onChange={(e) =>
+                                                setEditForm((f) => ({
+                                                    ...f,
+                                                    twitterImageUrl: e.target.value,
+                                                }))
+                                            }
+                                            placeholder="Falls back to OG Image URL"
+                                            className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                        />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                        Twitter Description
+                                    </label>
+                                    <textarea
+                                        rows={2}
+                                        value={(editForm.twitterDescription as string) ?? ''}
+                                        onChange={(e) =>
+                                            setEditForm((f) => ({
+                                                ...f,
+                                                twitterDescription: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="Falls back to OG Description / Description Variant"
+                                        className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm resize-y focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                    />
+                                </div>
+                            </div>
+
                             {/* Schema Markup */}
                             <div ref={schemaMarkupSectionRef}>
                                 <div className="mb-1.5 flex items-center justify-between gap-2">
@@ -923,6 +1370,7 @@ export default function LocalSeoManagerContainer({
                                     metaTitle: String(editForm.titleVariant ?? ''),
                                     metaDescription: String(editForm.descriptionVariant ?? ''),
                                     h1:
+                                        String(editForm.h1Override ?? '').trim() ||
                                         String(editForm.titleVariant ?? '').trim() ||
                                         editingItem.entity?.name ||
                                         '',
@@ -1328,6 +1776,58 @@ export default function LocalSeoManagerContainer({
                                             </pre>
                                         </div>
                                     ) : null}
+
+                                    {/* SEO Summary */}
+                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 pt-3 border-t border-[#E8E3E1]">
+                                        <div className="text-xs">
+                                            <span className="font-medium text-[#5A6A7E]">
+                                                OG Title:
+                                            </span>{' '}
+                                            <span className="text-[#8FA0B4]">
+                                                {previewItem.ogTitle || 'Inherits title'}
+                                            </span>
+                                        </div>
+                                        <div className="text-xs">
+                                            <span className="font-medium text-[#5A6A7E]">
+                                                Twitter Title:
+                                            </span>{' '}
+                                            <span className="text-[#8FA0B4]">
+                                                {previewItem.twitterTitle || 'Inherits OG'}
+                                            </span>
+                                        </div>
+                                        <div className="text-xs">
+                                            <span className="font-medium text-[#5A6A7E]">
+                                                Robots:
+                                            </span>{' '}
+                                            <span className="text-[#8FA0B4]">
+                                                {previewItem.robotsDirectives || 'index, follow'}
+                                            </span>
+                                        </div>
+                                        <div className="text-xs">
+                                            <span className="font-medium text-[#5A6A7E]">
+                                                Focus Keywords:
+                                            </span>{' '}
+                                            <span className="text-[#8FA0B4]">
+                                                {previewItem.focusKeywords || '—'}
+                                            </span>
+                                        </div>
+                                        <div className="text-xs">
+                                            <span className="font-medium text-[#5A6A7E]">
+                                                H1 Override:
+                                            </span>{' '}
+                                            <span className="text-[#8FA0B4]">
+                                                {previewItem.h1Override || 'Auto'}
+                                            </span>
+                                        </div>
+                                        <div className="text-xs">
+                                            <span className="font-medium text-[#5A6A7E]">
+                                                Image Alt:
+                                            </span>{' '}
+                                            <span className="text-[#8FA0B4]">
+                                                {previewItem.imageAlt || '—'}
+                                            </span>
+                                        </div>
+                                    </div>
 
                                     {/* Info Bar */}
                                     <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[#E8E3E1] text-xs text-[#8FA0B4]">
