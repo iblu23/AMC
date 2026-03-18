@@ -843,8 +843,14 @@ export async function listProcedurePriceList(request: NextRequest) {
                 id: number;
                 slug: string | null;
                 name: string;
+                subcategory: string | null;
+                shortDescription: string | null;
                 description: string | null;
+                additionalFields: Record<string, string> | null;
                 durationMinutes: number | null;
+                exactPrice: number | null;
+                priceRangeMin: number | null;
+                priceRangeMax: number | null;
                 price: string;
                 pricePln: number | null;
                 currency: 'PLN' | 'EUR' | 'USD';
@@ -1026,8 +1032,15 @@ export async function listProcedurePriceList(request: NextRequest) {
                 id: Number(effectiveProcedure.id),
                 slug: (effectiveProcedure.slug as string | null) ?? null,
                 name: String(effectiveProcedure.name),
+                subcategory: (effectiveProcedure.subcategory as string | null) ?? null,
+                shortDescription: (effectiveProcedure.short_description as string | null) ?? null,
                 description: (effectiveProcedure.description as string | null) ?? null,
+                additionalFields:
+                    (effectiveProcedure.additional_fields as Record<string, string> | null) ?? null,
                 durationMinutes: (effectiveProcedure.duration_minutes as number | null) ?? null,
+                exactPrice: (effectiveProcedure.exact_price as number | null) ?? null,
+                priceRangeMin: (effectiveProcedure.price_range_min as number | null) ?? null,
+                priceRangeMax: (effectiveProcedure.price_range_max as number | null) ?? null,
                 price: formattedPrice,
                 pricePln: baseDisplayPricePln,
                 currency: effectiveCurrency,

@@ -319,10 +319,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         assignments: DoctorPriceAssignment[]
     ) => {
         for (const da of assignments) {
-            const effectiveText =
-                da.priceMode === 'range' && da.priceRangeText.trim()
-                    ? da.priceRangeText.trim()
-                    : da.priceText.trim() || null;
+            const effectiveText = da.priceText.trim() || null;
 
             const existing = await adminApi.getProcedureDoctorPrices({
                 staffId: da.doctorId,
@@ -373,12 +370,18 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             );
             const sanitizedConfig = sanitizePricingConfig(baseConfig);
 
-            const effectivePriceText =
-                form.customDisplayPrice.trim() ||
-                (form.priceMode === 'range' && form.priceRangeText.trim()
-                    ? form.priceRangeText.trim()
-                    : form.priceText.trim()) ||
-                null;
+            const derivedRangeText =
+                form.priceMode === 'range' &&
+                form.priceRangeMin != null &&
+                form.priceRangeMax != null
+                    ? `${form.priceRangeMin.toLocaleString('pl-PL')} – ${form.priceRangeMax.toLocaleString('pl-PL')} zł`
+                    : null;
+
+            const effectivePriceText = form.priceText.trim() || derivedRangeText || null;
+
+            const effectiveExactPrice = form.priceMode === 'exact' ? form.exactPrice : null;
+            const effectiveRangeMin = form.priceMode === 'range' ? form.priceRangeMin : null;
+            const effectiveRangeMax = form.priceMode === 'range' ? form.priceRangeMax : null;
 
             if (editor.mode === 'create') {
                 const res = await adminApi.createPriceEntry({
@@ -389,9 +392,9 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     short_description: form.shortDescription.trim() || null,
                     description: form.description.trim() || null,
                     additional_fields: additionalFields,
-                    exact_price: form.exactPrice,
-                    price_range_min: form.priceRangeMin,
-                    price_range_max: form.priceRangeMax,
+                    exact_price: effectiveExactPrice,
+                    price_range_min: effectiveRangeMin,
+                    price_range_max: effectiveRangeMax,
                     duration_minutes: form.durationMinutes,
                     price: form.price,
                     price_text: effectivePriceText,
@@ -417,9 +420,9 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     short_description: form.shortDescription.trim() || null,
                     description: form.description.trim() || null,
                     additional_fields: additionalFields,
-                    exact_price: form.exactPrice,
-                    price_range_min: form.priceRangeMin,
-                    price_range_max: form.priceRangeMax,
+                    exact_price: effectiveExactPrice,
+                    price_range_min: effectiveRangeMin,
+                    price_range_max: effectiveRangeMax,
                 });
 
                 if (form.doctorAssignments.length > 0) {

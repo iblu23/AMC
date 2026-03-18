@@ -14,8 +14,14 @@ export interface UnifiedProcedureRow {
     id: number;
     slug: string | null;
     name: string;
+    subcategory: string | null;
+    shortDescription: string | null;
     description: string | null;
+    additionalFields: Record<string, string> | null;
     durationMinutes: number | null;
+    exactPrice: number | null;
+    priceRangeMin: number | null;
+    priceRangeMax: number | null;
     displayPrice: string;
     displayPricePln: number;
     doctorPrices: DoctorPrice[];
@@ -103,8 +109,14 @@ function buildBaseUnifiedProcedureRow(
         id: item.id,
         slug: item.slug ?? null,
         name: item.name,
+        subcategory: item.subcategory ?? null,
+        shortDescription: item.shortDescription ?? null,
         description: item.description ?? null,
+        additionalFields: item.additionalFields ?? null,
         durationMinutes: item.durationMinutes ?? null,
+        exactPrice: item.exactPrice ?? null,
+        priceRangeMin: item.priceRangeMin ?? null,
+        priceRangeMax: item.priceRangeMax ?? null,
         displayPrice: lowestFormatted,
         displayPricePln: lowestPln,
         doctorPrices,
@@ -138,8 +150,14 @@ export function groupDuplicateProcedures(
 
         grouped.set(procedureKey, {
             ...currentRow,
+            subcategory: currentRow.subcategory ?? nextRow.subcategory,
+            shortDescription: currentRow.shortDescription ?? nextRow.shortDescription,
             description: currentRow.description ?? nextRow.description,
+            additionalFields: currentRow.additionalFields ?? nextRow.additionalFields,
             durationMinutes: currentRow.durationMinutes ?? nextRow.durationMinutes,
+            exactPrice: currentRow.exactPrice ?? nextRow.exactPrice,
+            priceRangeMin: currentRow.priceRangeMin ?? nextRow.priceRangeMin,
+            priceRangeMax: currentRow.priceRangeMax ?? nextRow.priceRangeMax,
             displayPrice: lowestMergedFormatted,
             displayPricePln: lowestMergedPln,
             doctorPrices: mergedDoctorPrices,

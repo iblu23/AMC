@@ -28,7 +28,6 @@ export type DoctorPriceAssignment = {
     price: number;
     priceText: string;
     priceMode: 'exact' | 'range';
-    priceRangeText: string;
 };
 
 export type PriceFormData = {
@@ -47,8 +46,6 @@ export type PriceFormData = {
     pricingConfig: ProcedurePricingConfig;
     isHidden: boolean;
     priceMode: 'exact' | 'range';
-    priceRangeText: string;
-    customDisplayPrice: string;
     doctorAssignments: DoctorPriceAssignment[];
 };
 
@@ -94,8 +91,6 @@ export function createEmptyForm(
         pricingConfig: createDefaultPricingConfig(0, ''),
         isHidden: false,
         priceMode: 'exact',
-        priceRangeText: '',
-        customDisplayPrice: '',
         doctorAssignments: [],
     };
 }
@@ -132,8 +127,6 @@ export function createFormFromEntry(
         ),
         isHidden: !entry.is_active,
         priceMode,
-        priceRangeText: priceMode === 'range' ? (entry.price_text ?? '') : '',
-        customDisplayPrice: '',
         doctorAssignments: [],
     };
 }
@@ -245,7 +238,6 @@ export default function PriceEntryForm({
                     price: prev.price,
                     priceText: prev.priceText,
                     priceMode: 'exact',
-                    priceRangeText: '',
                 },
             ],
         }));
@@ -502,7 +494,15 @@ export default function PriceEntryForm({
                             <button
                                 key={m}
                                 type="button"
-                                onClick={() => setForm((prev) => ({ ...prev, priceMode: m }))}
+                                onClick={() =>
+                                    setForm((prev) => ({
+                                        ...prev,
+                                        priceMode: m,
+                                        exactPrice: m === 'exact' ? prev.exactPrice : null,
+                                        priceRangeMin: m === 'range' ? prev.priceRangeMin : null,
+                                        priceRangeMax: m === 'range' ? prev.priceRangeMax : null,
+                                    }))
+                                }
                                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                                     form.priceMode === m
                                         ? 'bg-[#1D5394] text-white'
@@ -516,93 +516,132 @@ export default function PriceEntryForm({
                 </div>
 
                 {/* Price Fields */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                            {form.priceMode === 'range' ? 'Cena bazowa (PLN)' : 'Cena (PLN)'}
-                        </label>
-                        <input
-                            type="number"
-                            value={form.price}
-                            aria-label="Cena (PLN)"
-                            onChange={(e) => handlePriceChange(parseFloat(e.target.value) || 0)}
-                            min={0}
-                            step={0.01}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                        />
-                    </div>
-                    {form.priceMode === 'range' && (
+                {form.priceMode === 'exact' ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                Zakres cenowy
+                                Cena (PLN)
                             </label>
                             <input
-                                type="text"
-                                value={form.priceRangeText}
-                                onChange={(e) =>
-                                    setForm((prev) => ({ ...prev, priceRangeText: e.target.value }))
-                                }
-                                placeholder="np. 5 000 – 8 000 zł"
+                                type="number"
+                                value={form.price}
+                                aria-label="Cena (PLN)"
+                                onChange={(e) => handlePriceChange(parseFloat(e.target.value) || 0)}
+                                min={0}
+                                step={0.01}
                                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                             />
                         </div>
-                    )}
-                </div>
+                        <div>
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                Cena dokładna (PLN)
+                            </label>
+                            <input
+                                type="number"
+                                value={form.exactPrice ?? ''}
+                                onChange={(e) =>
+                                    setForm((prev) => ({
+                                        ...prev,
+                                        exactPrice:
+                                            e.target.value === '' ? null : Number(e.target.value),
+                                    }))
+                                }
+                                min={0}
+                                step={0.01}
+                                placeholder="Opcjonalna cena dokładna"
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                            />
+                            <p className="text-xs text-[#8FA0B4] mt-1">
+                                Jeśli puste, wyświetlana jest cena bazowa
+                            </p>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                Cena bazowa (PLN)
+                            </label>
+                            <input
+                                type="number"
+                                value={form.price}
+                                aria-label="Cena (PLN)"
+                                onChange={(e) => handlePriceChange(parseFloat(e.target.value) || 0)}
+                                min={0}
+                                step={0.01}
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                Zakres od (PLN)
+                            </label>
+                            <input
+                                type="number"
+                                value={form.priceRangeMin ?? ''}
+                                onChange={(e) =>
+                                    setForm((prev) => ({
+                                        ...prev,
+                                        priceRangeMin:
+                                            e.target.value === '' ? null : Number(e.target.value),
+                                    }))
+                                }
+                                min={0}
+                                step={0.01}
+                                placeholder="np. 5000"
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                Zakres do (PLN)
+                            </label>
+                            <input
+                                type="number"
+                                value={form.priceRangeMax ?? ''}
+                                onChange={(e) =>
+                                    setForm((prev) => ({
+                                        ...prev,
+                                        priceRangeMax:
+                                            e.target.value === '' ? null : Number(e.target.value),
+                                    }))
+                                }
+                                min={0}
+                                step={0.01}
+                                placeholder="np. 8000"
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                            />
+                        </div>
+                    </div>
+                )}
 
                 {/* Display price text */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                            Cena wyświetlana (tekst własny)
-                        </label>
-                        <input
-                            type="text"
-                            value={form.customDisplayPrice}
-                            onChange={(e) => {
-                                const v = e.target.value;
-                                setSyncPriceText(v.trim().length === 0);
-                                setForm((prev) => ({
-                                    ...prev,
-                                    customDisplayPrice: v,
-                                    priceText: v || prev.priceText,
-                                    pricingConfig: syncBasePricingConfig(
-                                        prev.pricingConfig,
-                                        prev.price,
-                                        v || prev.priceText
-                                    ),
-                                }));
-                            }}
-                            placeholder="np. od 5 000 zł + znieczulenie"
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
-                        />
-                        <p className="text-xs text-[#8FA0B4] mt-1">
-                            Opcjonalnie: własny tekst wyświetlany pacjentom
-                        </p>
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                            Cena (tekst wyświetlany)
-                        </label>
-                        <input
-                            type="text"
-                            value={form.priceText}
-                            onChange={(e) => {
-                                const v = e.target.value;
-                                setSyncPriceText(v.trim().length === 0);
-                                setForm((prev) => ({
-                                    ...prev,
-                                    priceText: v,
-                                    pricingConfig: syncBasePricingConfig(
-                                        prev.pricingConfig,
-                                        prev.price,
-                                        v
-                                    ),
-                                }));
-                            }}
-                            placeholder="np. 39.000 zł + klej tkankowy"
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
-                        />
-                    </div>
+                <div>
+                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                        Cena wyświetlana (tekst własny)
+                    </label>
+                    <input
+                        type="text"
+                        value={form.priceText}
+                        onChange={(e) => {
+                            const v = e.target.value;
+                            setSyncPriceText(v.trim().length === 0);
+                            setForm((prev) => ({
+                                ...prev,
+                                priceText: v,
+                                pricingConfig: syncBasePricingConfig(
+                                    prev.pricingConfig,
+                                    prev.price,
+                                    v
+                                ),
+                            }));
+                        }}
+                        placeholder="np. od 5 000 zł + znieczulenie"
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                    />
+                    <p className="text-xs text-[#8FA0B4] mt-1">
+                        Opcjonalnie: własny tekst wyświetlany pacjentom zamiast ceny numerycznej
+                    </p>
                 </div>
 
                 {/* Description */}
@@ -647,66 +686,6 @@ export default function PriceEntryForm({
                         placeholder={'np. znieczulenie: od 1200 zł\nrekonwalescencja: 7-10 dni'}
                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y text-sm"
                     />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                            Cena dokładna (PLN)
-                        </label>
-                        <input
-                            type="number"
-                            value={form.exactPrice ?? ''}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    exactPrice:
-                                        e.target.value === '' ? null : Number(e.target.value),
-                                }))
-                            }
-                            min={0}
-                            step={0.01}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                            Zakres od (PLN)
-                        </label>
-                        <input
-                            type="number"
-                            value={form.priceRangeMin ?? ''}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    priceRangeMin:
-                                        e.target.value === '' ? null : Number(e.target.value),
-                                }))
-                            }
-                            min={0}
-                            step={0.01}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
-                        />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                            Zakres do (PLN)
-                        </label>
-                        <input
-                            type="number"
-                            value={form.priceRangeMax ?? ''}
-                            onChange={(e) =>
-                                setForm((prev) => ({
-                                    ...prev,
-                                    priceRangeMax:
-                                        e.target.value === '' ? null : Number(e.target.value),
-                                }))
-                            }
-                            min={0}
-                            step={0.01}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
-                        />
-                    </div>
                 </div>
 
                 {/* Hide checkbox */}
@@ -822,24 +801,15 @@ export default function PriceEntryForm({
                                         </div>
                                         <div>
                                             <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
-                                                {da.priceMode === 'range'
-                                                    ? 'Zakres cenowy'
-                                                    : 'Tekst ceny'}
+                                                Cena wyświetlana (tekst)
                                             </label>
                                             <input
                                                 type="text"
-                                                value={
-                                                    da.priceMode === 'range'
-                                                        ? da.priceRangeText
-                                                        : da.priceText
-                                                }
+                                                value={da.priceText}
                                                 onChange={(e) =>
-                                                    handleUpdateDoctor(
-                                                        idx,
-                                                        da.priceMode === 'range'
-                                                            ? { priceRangeText: e.target.value }
-                                                            : { priceText: e.target.value }
-                                                    )
+                                                    handleUpdateDoctor(idx, {
+                                                        priceText: e.target.value,
+                                                    })
                                                 }
                                                 placeholder={
                                                     da.priceMode === 'range'

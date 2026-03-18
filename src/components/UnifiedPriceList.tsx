@@ -14,7 +14,7 @@ import {
     normalizeDisplayCurrency,
     type DisplayCurrency,
 } from '@/lib/currency';
-import { User, ChevronDown, ChevronRight } from 'lucide-react';
+import { User, ChevronDown, ChevronRight, Clock, Info } from 'lucide-react';
 import {
     groupDuplicateProcedures,
     type DoctorPrice,
@@ -124,9 +124,27 @@ function ProcedureRow({
 }) {
     const [expanded, setExpanded] = useState(false);
     const namedDoctors = procedure.doctorPrices.filter((d) => d.staffName.length > 0);
-    const hasExpandableContent = namedDoctors.length > 0;
+    const subcategory = procedure.subcategory?.trim() ?? '';
+    const shortDescription = procedure.shortDescription?.trim() ?? '';
+    const description = procedure.description?.trim() ?? '';
+    const additionalFieldEntries = Object.entries(procedure.additionalFields ?? {}).filter(
+        ([key, value]) => key.trim().length > 0 && String(value).trim().length > 0
+    );
+    const hasExpandableContent =
+        namedDoctors.length > 0 ||
+        shortDescription.length > 0 ||
+        description.length > 0 ||
+        additionalFieldEntries.length > 0;
     const hasMultipleDoctors = namedDoctors.length > 1;
     const duplicateDetected = procedure.duplicateCount > 1;
+    const hasPriceRange = procedure.priceRangeMin != null && procedure.priceRangeMax != null;
+
+    const formatPriceRange = () => {
+        if (!hasPriceRange) return null;
+        const min = procedure.priceRangeMin!.toLocaleString('pl-PL');
+        const max = procedure.priceRangeMax!.toLocaleString('pl-PL');
+        return `${min} – ${max} zł`;
+    };
 
     return (
         <motion.div
@@ -137,13 +155,13 @@ function ProcedureRow({
             className="group/proc"
         >
             {/* Collapsed row */}
-            <div className="relative flex items-center gap-2">
+            <div className="relative flex items-start gap-2">
                 {/* Expand toggle */}
                 {hasExpandableContent ? (
                     <button
                         type="button"
                         onClick={() => setExpanded((p) => !p)}
-                        className="shrink-0 w-7 h-7 flex items-center justify-center rounded-lg transition-colors duration-200 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        className="shrink-0 w-7 h-7 mt-3 flex items-center justify-center rounded-lg transition-colors duration-200 hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                         aria-label={
                             expanded
                                 ? t('unifiedPricing.collapse', 'Collapse')
@@ -159,22 +177,53 @@ function ProcedureRow({
                         </motion.div>
                     </button>
                 ) : (
-                    <div className="shrink-0 w-7" aria-hidden />
+                    <div className="shrink-0 w-7 mt-3" aria-hidden />
                 )}
 
                 {/* Procedure info row */}
                 <div
-                    className="relative flex-1 flex items-center justify-between py-3.5 px-4 rounded-xl transition-all duration-300 hover:bg-white/8 hover:backdrop-blur-xl text-left min-w-0"
+                    className="relative flex-1 flex items-start justify-between py-3.5 px-4 rounded-xl transition-all duration-300 hover:bg-white/8 hover:backdrop-blur-xl text-left min-w-0"
                     aria-label={`${procedure.name} — ${procedure.displayPrice}`}
                 >
                     {/* Hover background */}
                     <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-transparent via-white/3 to-transparent opacity-0 group-hover/proc:opacity-100 transition-opacity duration-300" />
 
-                    {/* Left: name + physician indicator */}
+                    {/* Left: name + meta */}
                     <div className="relative z-10 min-w-0 flex-shrink pr-4">
-                        <span className="text-base lg:text-lg font-light text-foreground/80 group-hover/proc:text-foreground/95 transition-colors duration-300 block truncate">
+                        <span className="text-base lg:text-lg font-light text-foreground/80 group-hover/proc:text-foreground/95 transition-colors duration-300 block">
                             {procedure.name}
                         </span>
+
+                        {/* Meta row: subcategory + duration */}
+                        {(subcategory || procedure.durationMinutes) && (
+                            <div className="flex items-center gap-3 mt-1.5 flex-wrap">
+                                {subcategory && (
+                                    <span className="inline-flex rounded-full bg-violet-500/10 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-violet-600/80">
+                                        {subcategory}
+                                    </span>
+                                )}
+                                {procedure.durationMinutes && (
+                                    <span className="inline-flex items-center gap-1 text-[11px] text-foreground/50">
+                                        <Clock className="w-3 h-3" />
+                                        {procedure.durationMinutes} min
+                                    </span>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Short description */}
+                        {shortDescription && (
+                            <p className="mt-1.5 text-[12px] leading-relaxed text-foreground/55 line-clamp-2">
+                                {shortDescription}
+                            </p>
+                        )}
+
+                        {/* Price range indicator */}
+                        {hasPriceRange && (
+                            <span className="inline-flex mt-1.5 rounded-full bg-primary/8 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-primary/70">
+                                {formatPriceRange()}
+                            </span>
+                        )}
 
                         {duplicateDetected && (
                             <span className="inline-flex mt-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-amber-700">
@@ -182,9 +231,9 @@ function ProcedureRow({
                             </span>
                         )}
 
-                        {/* Physician indicator (unified for single and multiple doctors) */}
-                        {hasExpandableContent && (
-                            <div className="flex items-center gap-1.5 mt-1">
+                        {/* Physician indicator */}
+                        {namedDoctors.length > 0 && (
+                            <div className="flex items-center gap-1.5 mt-1.5">
                                 <div className="flex -space-x-1.5">
                                     {namedDoctors.slice(0, 3).map((dp) => {
                                         const d = allDoctors.find((doc) => doc.id === dp.staffId);
@@ -216,14 +265,14 @@ function ProcedureRow({
                     </div>
 
                     {/* Connector line */}
-                    <div className="flex-1 mx-4 h-px relative overflow-hidden hidden sm:block">
+                    <div className="flex-1 mx-4 h-px relative overflow-hidden hidden sm:block mt-3">
                         <div className="absolute inset-0 bg-gradient-to-r from-primary/12 via-primary/6 to-primary/12" />
                     </div>
 
                     {/* Right: price */}
-                    <div className="relative z-10 flex shrink-0 flex-col items-end gap-1">
+                    <div className="relative z-10 flex shrink-0 flex-col items-end gap-1 mt-0.5">
                         <div className="flex items-baseline gap-2">
-                            {hasMultipleDoctors && (
+                            {(hasMultipleDoctors || hasPriceRange) && (
                                 <span className="text-[11px] font-medium uppercase tracking-[0.15em] text-foreground/50">
                                     {t('unifiedPricing.from', 'from')}
                                 </span>
@@ -232,6 +281,11 @@ function ProcedureRow({
                                 {procedure.displayPrice}
                             </span>
                         </div>
+                        {procedure.exactPrice != null && !hasPriceRange && (
+                            <span className="text-[10px] text-foreground/40">
+                                {procedure.exactPrice.toLocaleString('pl-PL')} zł
+                            </span>
+                        )}
                         {hasExpandableContent && (
                             <button
                                 type="button"
@@ -242,10 +296,10 @@ function ProcedureRow({
                                 className="text-[10px] font-medium uppercase tracking-[0.18em] text-primary/70 hover:text-primary transition-colors flex items-center gap-1"
                             >
                                 {expanded
-                                    ? t('unifiedPricing.hidePrices', 'Hide prices')
+                                    ? t('unifiedPricing.hidePrices', 'Hide details')
                                     : hasMultipleDoctors
                                       ? t('unifiedPricing.comparePrices', 'Compare prices')
-                                      : t('unifiedPricing.viewPhysician', 'View physician')}
+                                      : t('unifiedPricing.viewDetails', 'View details')}
                                 <ChevronDown
                                     className={`w-3 h-3 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
                                 />
@@ -255,7 +309,7 @@ function ProcedureRow({
                 </div>
             </div>
 
-            {/* Expanded physician pricing */}
+            {/* Expanded details */}
             <AnimatePresence>
                 {expanded && hasExpandableContent && (
                     <motion.div
@@ -266,29 +320,76 @@ function ProcedureRow({
                         className="overflow-hidden"
                     >
                         <div className="ml-7 mr-2 mb-3 mt-1 rounded-xl border border-white/15 bg-white/5 backdrop-blur-lg overflow-hidden">
-                            {/* Header */}
-                            <div className="px-4 py-2.5 border-b border-white/10">
-                                <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/50">
-                                    {hasMultipleDoctors
-                                        ? t(
-                                              'unifiedPricing.priceComparison',
-                                              'Price comparison by physician'
-                                          )
-                                        : t('unifiedPricing.physicianPricing', 'Physician pricing')}
-                                </span>
-                            </div>
+                            {/* Description section */}
+                            {description && (
+                                <div className="px-4 py-3 border-b border-white/8">
+                                    <p className="text-[12px] leading-relaxed text-foreground/65">
+                                        {description}
+                                    </p>
+                                </div>
+                            )}
 
-                            {/* Doctor rows */}
-                            <div className="divide-y divide-white/5">
-                                {namedDoctors.map((dp) => (
-                                    <DoctorPriceRow
-                                        key={dp.staffId ?? dp.staffName}
-                                        dp={dp}
-                                        allDoctors={allDoctors}
-                                        t={t}
-                                    />
-                                ))}
-                            </div>
+                            {/* Additional fields */}
+                            {additionalFieldEntries.length > 0 && (
+                                <div className="px-4 py-3 border-b border-white/8">
+                                    <div className="flex items-center gap-1.5 mb-2">
+                                        <Info className="w-3 h-3 text-foreground/40" />
+                                        <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-foreground/45">
+                                            {t(
+                                                'unifiedPricing.additionalInfo',
+                                                'Additional information'
+                                            )}
+                                        </span>
+                                    </div>
+                                    <div className="grid gap-1.5">
+                                        {additionalFieldEntries.map(([key, value]) => (
+                                            <div
+                                                key={key}
+                                                className="flex items-baseline justify-between gap-3"
+                                            >
+                                                <span className="text-[11px] text-foreground/50 shrink-0">
+                                                    {key}
+                                                </span>
+                                                <div className="flex-1 h-px bg-white/8 mx-1 mt-2" />
+                                                <span className="text-[11px] font-medium text-foreground/70 shrink-0">
+                                                    {String(value).trim()}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Physician pricing header */}
+                            {namedDoctors.length > 0 && (
+                                <>
+                                    <div className="px-4 py-2.5 border-b border-white/10">
+                                        <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/50">
+                                            {hasMultipleDoctors
+                                                ? t(
+                                                      'unifiedPricing.priceComparison',
+                                                      'Price comparison by physician'
+                                                  )
+                                                : t(
+                                                      'unifiedPricing.physicianPricing',
+                                                      'Physician pricing'
+                                                  )}
+                                        </span>
+                                    </div>
+
+                                    {/* Doctor rows */}
+                                    <div className="divide-y divide-white/5">
+                                        {namedDoctors.map((dp) => (
+                                            <DoctorPriceRow
+                                                key={dp.staffId ?? dp.staffName}
+                                                dp={dp}
+                                                allDoctors={allDoctors}
+                                                t={t}
+                                            />
+                                        ))}
+                                    </div>
+                                </>
+                            )}
                         </div>
                     </motion.div>
                 )}

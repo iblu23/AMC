@@ -38,8 +38,14 @@ interface PriceItem {
     id: number;
     slug: string | null;
     name: string;
+    subcategory: string | null;
+    shortDescription: string | null;
     description: string | null;
+    additionalFields: Record<string, string> | null;
     durationMinutes: number | null;
+    exactPrice: number | null;
+    priceRangeMin: number | null;
+    priceRangeMax: number | null;
     price: string;
     pricePln: number | null;
     currency: 'PLN' | 'EUR' | 'USD';
