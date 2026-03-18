@@ -77,12 +77,10 @@ function DoctorAvatar({
 function DoctorPriceRow({
     dp,
     allDoctors,
-    isLowest,
     t,
 }: {
     dp: DoctorPrice;
     allDoctors: PricingDoctor[];
-    isLowest: boolean;
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
 }) {
     const doctor = allDoctors.find((d) => d.id === dp.staffId);
@@ -108,11 +106,6 @@ function DoctorPriceRow({
                 <span className="text-sm font-medium text-primary tracking-wide">
                     {dp.formattedPrice}
                 </span>
-                {isLowest && (
-                    <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.15em] text-emerald-600">
-                        {t('unifiedPricing.lowestBadge', 'Lowest')}
-                    </span>
-                )}
             </div>
         </div>
     );
@@ -134,7 +127,6 @@ function ProcedureRow({
     const namedDoctors = procedure.doctorPrices.filter((d) => d.staffName.length > 0);
     const hasExpandableContent = namedDoctors.length > 0;
     const hasMultipleDoctors = namedDoctors.length > 1;
-    const lowestPln = procedure.doctorPrices[0]?.pricePln ?? procedure.displayPricePln;
     const duplicateDetected = procedure.duplicateCount > 1;
 
     const getDoctorOptionKey = useCallback(
@@ -363,7 +355,6 @@ function ProcedureRow({
                                         key={getDoctorOptionKey(dp)}
                                         dp={dp}
                                         allDoctors={allDoctors}
-                                        isLowest={dp.pricePln === lowestPln}
                                         t={t}
                                     />
                                 ))}

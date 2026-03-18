@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { listProcedurePriceList } from '@/server/controllers/procedures';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { applyCacheControl, CACHE_CONTROL } from '@/lib/cache/policies';
-import { cacheFetch, buildCacheKey, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache';
+import { cacheFetch, buildCacheKey, CACHE_PREFIX } from '@/lib/cache';
 
 export const runtime = 'nodejs';
 
@@ -25,7 +25,10 @@ export async function GET(request: NextRequest) {
     const url = new URL(request.url);
     const cacheKey = buildPriceListCacheKey(url.searchParams);
 
-    // Use server-side caching with 5-minute TTL (same as PROCEDURES_LIST)
+    // Short server-side cache (60 s) so admin mutations reflect quickly.
+    // invalidateProceduresContent() clears this on every price write.
+    const PRICE_LIST_TTL_SECONDS = 60;
+
     const cachedData = await cacheFetch<{ body: string; status: number; contentType: string }>(
         cacheKey,
         async () => {
@@ -39,15 +42,15 @@ export async function GET(request: NextRequest) {
                     response.headers.get('content-type') ?? 'application/json; charset=utf-8',
             };
         },
-        { ttlSeconds: CACHE_TTL.PROCEDURES_LIST }
+        { ttlSeconds: PRICE_LIST_TTL_SECONDS }
     );
 
     const response = new NextResponse(cachedData.body, { status: cachedData.status });
     response.headers.set('content-type', cachedData.contentType);
 
-    // Use longer cache duration now that we have server-side caching
-    // Vary by Accept-Language for internationalization
-    applyCacheControl(response.headers, CACHE_CONTROL.SEMI_DYNAMIC_SWR, 'Accept-Language');
+    // Use short-lived private cache so price changes appear quickly on the
+    // frontend — consistent with how staff and news endpoints behave.
+    applyCacheControl(response.headers, CACHE_CONTROL.PRIVATE_SHORT_LIVED, 'Accept-Language');
     return response;
 }
 

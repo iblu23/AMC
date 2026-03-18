@@ -61,10 +61,15 @@ export function invalidateProceduresContent(slug?: string): void {
 
     revalidateLocalizedPaths(localizedLegacyPaths);
 
+    // Price list page — shares the PROCEDURES cache prefix
+    revalidatePath('/cennik');
+    revalidateLocalizedPaths(['/cennik']);
+
     revalidatePath('/sitemap.xml');
     revalidatePath('/api/sitemap/index');
     revalidatePath('/api/sitemap/procedures');
     revalidateTag('procedures');
+    revalidateTag('price-list');
 }
 
 export function invalidateStaffContent(): void {
