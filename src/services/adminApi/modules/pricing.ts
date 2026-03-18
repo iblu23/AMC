@@ -361,6 +361,13 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         });
     },
 
+    reorderManagedCategories(ids: number[]) {
+        return client.request<ManagedCategoryOption[]>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'reorder-categories', ids }),
+        });
+    },
+
     // ─── Managed Procedure Name CRUD ─────────────
 
     getManagedProcedureNames() {

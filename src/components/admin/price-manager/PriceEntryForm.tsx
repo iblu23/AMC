@@ -7,7 +7,7 @@ import {
     type SetStateAction,
     type ComponentType,
 } from 'react';
-import { Plus, Save, X, Trash2, Check, UserPlus } from 'lucide-react';
+import { Plus, Save, X, Trash2, Check, UserPlus, ChevronUp, ChevronDown } from 'lucide-react';
 import { buildDisplayPriceText } from '@/components/admin/pricingDisplay';
 import {
     createDefaultPricingConfig,
@@ -68,6 +68,10 @@ export type PriceEntryFormProps = {
     onCancel: () => void;
     onCreateCategory: (name: string) => Promise<void>;
     onCreateProcedureName: (name: string) => Promise<void>;
+    onMoveCategoryUp: () => void;
+    onMoveCategoryDown: () => void;
+    canMoveCategoryUp: boolean;
+    canMoveCategoryDown: boolean;
     PricingConfigEditor: ComponentType<PricingConfigEditorProps>;
 };
 
@@ -147,6 +151,10 @@ export default function PriceEntryForm({
     onCancel,
     onCreateCategory,
     onCreateProcedureName,
+    onMoveCategoryUp,
+    onMoveCategoryDown,
+    canMoveCategoryUp,
+    canMoveCategoryDown,
     PricingConfigEditor,
 }: PriceEntryFormProps) {
     const isCreate = mode === 'create';
@@ -367,6 +375,24 @@ export default function PriceEntryForm({
                                     title="Dodaj nową kategorię"
                                 >
                                     <Plus size={16} />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={onMoveCategoryUp}
+                                    disabled={!canMoveCategoryUp}
+                                    className="p-2 text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+                                    title="Przenieś kategorię wyżej"
+                                >
+                                    <ChevronUp size={16} />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={onMoveCategoryDown}
+                                    disabled={!canMoveCategoryDown}
+                                    className="p-2 text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg flex-shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+                                    title="Przenieś kategorię niżej"
+                                >
+                                    <ChevronDown size={16} />
                                 </button>
                             </div>
                         )}

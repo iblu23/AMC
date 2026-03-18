@@ -150,7 +150,13 @@ describe('PriceManagerUnified', () => {
                 if (url.includes('/api/price-management?action=manage-categories')) {
                     return jsonResponse({
                         success: true,
-                        data: [{ id: 1, name: 'Chirurgia plastyczna' }],
+                        data: [
+                            {
+                                id: 1,
+                                name: 'Chirurgia plastyczna',
+                                order_index: 0,
+                            },
+                        ],
                     });
                 }
 
@@ -299,7 +305,7 @@ describe('PriceManagerUnified', () => {
 
         expect(screen.getByText('Plastyka powiek')).toBeInTheDocument();
         expect(screen.getByText('Konsultacja specjalistyczna')).toBeInTheDocument();
-        expect(screen.getByText('Chirurgia plastyczna')).toBeInTheDocument();
+        expect(screen.getAllByText('Chirurgia plastyczna').length).toBeGreaterThan(0);
     });
 
     it('opens create form when clicking the add button', async () => {

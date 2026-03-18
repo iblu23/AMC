@@ -574,6 +574,7 @@ export interface PriceDropdownOptions {
 export interface ManagedCategoryOption {
     id: number;
     name: string;
+    order_index: number;
     created_at: string;
     updated_at: string;
 }

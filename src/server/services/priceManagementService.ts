@@ -23,6 +23,7 @@ import {
     createPriceManagerCategory as repoCreateCategory,
     updatePriceManagerCategory as repoUpdateCategory,
     deletePriceManagerCategory as repoDeleteCategory,
+    reorderPriceManagerCategories as repoReorderCategories,
     listPriceManagerProcedureNames as repoListProcNames,
     createPriceManagerProcedureName as repoCreateProcName,
     updatePriceManagerProcedureName as repoUpdateProcName,
@@ -275,11 +276,16 @@ export async function listPriceCategories(): Promise<
         SELECT 
             COALESCE(pc.category, 'Inne') as category,
             COUNT(*) as count,
-            COALESCE(AVG(CAST(pc.price AS numeric)), 0) as avg_price
+            COALESCE(AVG(CAST(pc.price AS numeric)), 0) as avg_price,
+            MIN(pmco.order_index) as category_order
         FROM price_catalog_entries pc
+        LEFT JOIN price_manager_category_options pmco ON LOWER(pmco.name) = LOWER(pc.category)
         WHERE pc.is_archived = 0
         GROUP BY pc.category
-        ORDER BY pc.category ASC
+        ORDER BY
+            CASE WHEN MIN(pmco.order_index) IS NULL THEN 1 ELSE 0 END ASC,
+            MIN(pmco.order_index) ASC,
+            COALESCE(pc.category, 'Inne') ASC
     `);
 
     return result.rows.map((row) => ({
@@ -1178,6 +1184,12 @@ export async function managedUpdateCategory(
 
 export async function managedDeleteCategory(id: number): Promise<void> {
     return withManagedOptionError(() => repoDeleteCategory(id));
+}
+
+export async function managedReorderCategories(
+    ids: number[]
+): Promise<PriceManagerCategoryOption[]> {
+    return withManagedOptionError(() => repoReorderCategories(ids));
 }
 
 // ─── Procedure Name Management CRUD ─────────────

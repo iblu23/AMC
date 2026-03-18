@@ -16,6 +16,7 @@ import {
     managedCreateCategory,
     managedUpdateCategory,
     managedDeleteCategory,
+    managedReorderCategories,
     managedListProcedureNames,
     managedCreateProcedureName,
     managedUpdateProcedureName,
@@ -128,6 +129,14 @@ export async function POST(request: NextRequest) {
             const id = typeof body.id === 'number' ? body.id : 0;
             await managedDeleteCategory(id);
             return NextResponse.json({ success: true });
+        }
+
+        if (action === 'reorder-categories') {
+            const ids = Array.isArray(body.ids)
+                ? body.ids.filter((value: unknown): value is number => typeof value === 'number')
+                : [];
+            const result = await managedReorderCategories(ids);
+            return NextResponse.json({ success: true, data: result });
         }
 
         if (action === 'create-procedure-name') {

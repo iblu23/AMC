@@ -151,11 +151,35 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     // ─── Derived ─────────────
 
     const allCategories = useMemo(() => {
-        const s = new Set<string>();
-        for (const c of categories) if (c.category?.trim()) s.add(c.category.trim());
-        for (const c of dropdownCategories) if (c?.trim()) s.add(c.trim());
-        for (const c of managedCategories) if (c.name?.trim()) s.add(c.name.trim());
-        return [...s].sort((a, b) => a.localeCompare(b, 'pl'));
+        const managedOrdered = [...managedCategories]
+            .filter((category) => category.name?.trim())
+            .sort(
+                (left, right) =>
+                    left.order_index - right.order_index ||
+                    left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' })
+            )
+            .map((category) => category.name.trim());
+
+        const managedKeys = new Set(managedOrdered.map((name) => name.toLocaleLowerCase('pl-PL')));
+
+        const fallback = new Set<string>();
+        for (const c of categories) {
+            const normalized = c.category?.trim();
+            if (!normalized) continue;
+            if (!managedKeys.has(normalized.toLocaleLowerCase('pl-PL'))) {
+                fallback.add(normalized);
+            }
+        }
+        for (const c of dropdownCategories) {
+            const normalized = c?.trim();
+            if (!normalized) continue;
+            if (!managedKeys.has(normalized.toLocaleLowerCase('pl-PL'))) {
+                fallback.add(normalized);
+            }
+        }
+
+        const fallbackSorted = [...fallback].sort((a, b) => a.localeCompare(b, 'pl'));
+        return [...managedOrdered, ...fallbackSorted];
     }, [categories, dropdownCategories, managedCategories]);
 
     const allProcedureNames = useMemo(() => {
@@ -165,18 +189,39 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         return [...s].sort((a, b) => a.localeCompare(b, 'pl'));
     }, [procedureNameOptions, managedProcNames]);
 
-    const groupedEntries = useMemo(
-        () =>
-            entries.reduce(
-                (acc, entry) => {
-                    const cat = entry.category || 'Inne';
-                    (acc[cat] ??= []).push(entry);
-                    return acc;
-                },
-                {} as Record<string, PriceManagerEntry[]>
-            ),
-        [entries]
-    );
+    const groupedEntries = useMemo(() => {
+        const grouped: Record<string, PriceManagerEntry[]> = {};
+
+        for (const categoryName of allCategories) {
+            grouped[categoryName] = [];
+        }
+
+        for (const entry of entries) {
+            const categoryName = entry.category || 'Inne';
+            if (!grouped[categoryName]) {
+                grouped[categoryName] = [];
+            }
+            grouped[categoryName].push(entry);
+        }
+
+        return Object.fromEntries(
+            Object.entries(grouped).filter(([, categoryEntries]) => categoryEntries.length > 0)
+        );
+    }, [allCategories, entries]);
+
+    const selectedManagedCategoryIndex = useMemo(() => {
+        const selectedCategory = form.category.trim();
+        if (!selectedCategory) return -1;
+
+        const normalized = selectedCategory.toLocaleLowerCase('pl-PL');
+        return [...managedCategories]
+            .sort(
+                (left, right) =>
+                    left.order_index - right.order_index ||
+                    left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' })
+            )
+            .findIndex((category) => category.name.toLocaleLowerCase('pl-PL') === normalized);
+    }, [form.category, managedCategories]);
 
     // ─── Data Loading ─────────────
 
@@ -299,8 +344,41 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         async (name: string) => {
             await adminApi.createManagedCategory(name);
             await loadManagedData();
+            await loadData();
         },
-        [loadManagedData]
+        [loadData, loadManagedData]
+    );
+
+    const handleMoveSelectedCategory = useCallback(
+        async (direction: 'up' | 'down') => {
+            const selectedCategory = form.category.trim();
+            if (!selectedCategory) return;
+
+            const normalized = selectedCategory.toLocaleLowerCase('pl-PL');
+            const orderedManaged = [...managedCategories]
+                .filter((category) => category.name?.trim())
+                .sort(
+                    (left, right) =>
+                        left.order_index - right.order_index ||
+                        left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' })
+                );
+
+            const index = orderedManaged.findIndex(
+                (category) => category.name.toLocaleLowerCase('pl-PL') === normalized
+            );
+            if (index === -1) return;
+
+            const targetIndex = direction === 'up' ? index - 1 : index + 1;
+            if (targetIndex < 0 || targetIndex >= orderedManaged.length) return;
+
+            const [moved] = orderedManaged.splice(index, 1);
+            orderedManaged.splice(targetIndex, 0, moved);
+
+            await adminApi.reorderManagedCategories(orderedManaged.map((category) => category.id));
+            await loadManagedData();
+            await loadData();
+        },
+        [form.category, loadData, loadManagedData, managedCategories]
     );
 
     const handleCreateProcedureName = useCallback(
@@ -684,6 +762,13 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     onCancel={handleCloseEditor}
                     onCreateCategory={handleCreateCategory}
                     onCreateProcedureName={handleCreateProcedureName}
+                    onMoveCategoryUp={() => void handleMoveSelectedCategory('up')}
+                    onMoveCategoryDown={() => void handleMoveSelectedCategory('down')}
+                    canMoveCategoryUp={selectedManagedCategoryIndex > 0}
+                    canMoveCategoryDown={
+                        selectedManagedCategoryIndex >= 0 &&
+                        selectedManagedCategoryIndex < managedCategories.length - 1
+                    }
                     PricingConfigEditor={ConfigEditor}
                 />
             )}

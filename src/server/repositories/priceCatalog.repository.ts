@@ -307,6 +307,7 @@ export async function ensurePriceCatalogStorage() {
                 CREATE TABLE IF NOT EXISTS price_manager_category_options (
                     id SERIAL PRIMARY KEY,
                     name TEXT NOT NULL,
+                    order_index INTEGER NOT NULL DEFAULT 0,
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
                 )
@@ -326,6 +327,7 @@ export async function ensurePriceCatalogStorage() {
             await query(`
                 ALTER TABLE price_manager_category_options
                 ADD COLUMN IF NOT EXISTS name TEXT,
+                ADD COLUMN IF NOT EXISTS order_index INTEGER NOT NULL DEFAULT 0,
                 ADD COLUMN IF NOT EXISTS created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
             `);
@@ -391,6 +393,11 @@ export async function ensurePriceCatalogStorage() {
             `);
 
             await query(`
+                CREATE INDEX IF NOT EXISTS price_manager_category_options_order_idx
+                    ON price_manager_category_options (order_index)
+            `);
+
+            await query(`
                 CREATE UNIQUE INDEX IF NOT EXISTS price_manager_procedure_name_options_name_proc_unique_idx
                     ON price_manager_procedure_name_options (LOWER(name), COALESCE(procedure_id, 0))
             `);
@@ -415,6 +422,31 @@ export async function ensurePriceCatalogStorage() {
                 FROM procedures
                 WHERE category IS NOT NULL AND LENGTH(TRIM(category)) > 0
                 ON CONFLICT (LOWER(name)) DO NOTHING
+            `);
+
+            await query(`
+                DO $$
+                BEGIN
+                    IF EXISTS (
+                        SELECT 1
+                        FROM price_manager_category_options
+                        HAVING COUNT(*) > 1
+                           AND COUNT(DISTINCT order_index) = 1
+                           AND MIN(order_index) = 0
+                    ) THEN
+                        WITH ranked AS (
+                            SELECT
+                                id,
+                                ROW_NUMBER() OVER (ORDER BY LOWER(name) ASC, id ASC) - 1 AS next_order
+                            FROM price_manager_category_options
+                        )
+                        UPDATE price_manager_category_options AS pmco
+                        SET order_index = ranked.next_order,
+                            updated_at = CURRENT_TIMESTAMP
+                        FROM ranked
+                        WHERE pmco.id = ranked.id;
+                    END IF;
+                END $$;
             `);
 
             // Backfill procedure-name options from current data
@@ -457,8 +489,13 @@ export async function upsertPriceManagerCategoryOption(category: string | null |
     if (!normalized) return;
 
     await query(
-        `INSERT INTO price_manager_category_options (name, created_at, updated_at)
-         VALUES ($1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        `INSERT INTO price_manager_category_options (name, order_index, created_at, updated_at)
+         VALUES (
+             $1,
+             (SELECT COALESCE(MAX(order_index), -1) + 1 FROM price_manager_category_options),
+             CURRENT_TIMESTAMP,
+             CURRENT_TIMESTAMP
+         )
          ON CONFLICT (LOWER(name)) DO UPDATE
          SET updated_at = CURRENT_TIMESTAMP`,
         [normalized]
@@ -511,7 +548,7 @@ export async function listPriceManagerDropdownOptions(): Promise<{
         query<{ name: string }>(
             `SELECT name
              FROM price_manager_category_options
-             ORDER BY LOWER(name) ASC`
+             ORDER BY order_index ASC, LOWER(name) ASC`
         ),
         query<{ name: string }>(
             `SELECT DISTINCT name
@@ -531,6 +568,7 @@ export async function listPriceManagerDropdownOptions(): Promise<{
 export interface PriceManagerCategoryOption {
     id: number;
     name: string;
+    order_index: number;
     created_at: string;
     updated_at: string;
 }
@@ -539,9 +577,9 @@ export async function listPriceManagerCategories(): Promise<PriceManagerCategory
     await ensurePriceCatalogReady();
 
     const result = await query<PriceManagerCategoryOption>(
-        `SELECT id, name, created_at::text, updated_at::text
+        `SELECT id, name, order_index, created_at::text, updated_at::text
          FROM price_manager_category_options
-         ORDER BY LOWER(name) ASC`
+            ORDER BY order_index ASC, LOWER(name) ASC`
     );
 
     return result.rows;
@@ -567,9 +605,14 @@ export async function createPriceManagerCategory(
     }
 
     const result = await query<PriceManagerCategoryOption>(
-        `INSERT INTO price_manager_category_options (name, created_at, updated_at)
-         VALUES ($1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-         RETURNING id, name, created_at::text, updated_at::text`,
+        `INSERT INTO price_manager_category_options (name, order_index, created_at, updated_at)
+         VALUES (
+            $1,
+            (SELECT COALESCE(MAX(order_index), -1) + 1 FROM price_manager_category_options),
+            CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP
+         )
+         RETURNING id, name, order_index, created_at::text, updated_at::text`,
         [trimmed]
     );
 
@@ -611,7 +654,7 @@ export async function updatePriceManagerCategory(
         `UPDATE price_manager_category_options
          SET name = $1, updated_at = CURRENT_TIMESTAMP
          WHERE id = $2
-         RETURNING id, name, created_at::text, updated_at::text`,
+         RETURNING id, name, order_index, created_at::text, updated_at::text`,
         [trimmed, id]
     );
 
@@ -636,6 +679,50 @@ export async function deletePriceManagerCategory(id: number): Promise<void> {
     if (Number(result.rowCount) === 0) {
         throw new Error('Category not found');
     }
+}
+
+export async function reorderPriceManagerCategories(
+    ids: number[]
+): Promise<PriceManagerCategoryOption[]> {
+    await ensurePriceCatalogReady();
+
+    const normalizedIds = ids.filter((id) => Number.isInteger(id) && id > 0);
+    if (normalizedIds.length === 0 || normalizedIds.length !== ids.length) {
+        throw new Error('Invalid category order payload');
+    }
+
+    const uniqueIds = new Set(normalizedIds);
+    if (uniqueIds.size !== normalizedIds.length) {
+        throw new Error('Category order contains duplicates');
+    }
+
+    const existing = await query<{ id: number }>(
+        `SELECT id
+         FROM price_manager_category_options
+         ORDER BY order_index ASC, LOWER(name) ASC`
+    );
+
+    const existingIds = existing.rows.map((row) => row.id);
+    if (existingIds.length !== normalizedIds.length) {
+        throw new Error('Category order does not match current categories');
+    }
+
+    const existingSet = new Set(existingIds);
+    if (!normalizedIds.every((id) => existingSet.has(id))) {
+        throw new Error('Category order contains unknown category id');
+    }
+
+    for (let index = 0; index < normalizedIds.length; index += 1) {
+        await query(
+            `UPDATE price_manager_category_options
+             SET order_index = $1,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $2`,
+            [index, normalizedIds[index]]
+        );
+    }
+
+    return listPriceManagerCategories();
 }
 
 // ─── Procedure Name CRUD ─────────────
