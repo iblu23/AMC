@@ -641,6 +641,16 @@ export async function listProcedureTranslations(lang: string, ids: number[]) {
     return rows;
 }
 
+export async function listPriceCatalogEntryTranslations(lang: string, ids: number[]) {
+    const { rows } = await query<TranslationRow>(
+        `SELECT entity_id, field_name, value
+         FROM content_translations
+         WHERE entity_type = 'price_catalog_entries' AND lang = $1 AND entity_id = ANY($2)`,
+        [lang, ids]
+    );
+    return rows;
+}
+
 export async function findProcedureBySlugOrId(slugOrId: string, routeId: number) {
     const { rows } = await query(
         `SELECT 

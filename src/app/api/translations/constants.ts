@@ -48,5 +48,13 @@ export const TRANSLATABLE_FIELDS: Record<string, string[]> = {
     procedure_steps: ['title', 'instructions'],
     gallery_sections: ['title', 'description'],
     patient_content: ['title', 'summary', 'content'],
+    price_catalog_entries: [
+        'name',
+        'category',
+        'subcategory',
+        'short_description',
+        'description',
+        'price_text',
+    ],
     content_locations: ['title_variant', 'description_variant', 'content_variant'],
 };

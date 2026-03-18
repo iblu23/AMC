@@ -34,6 +34,7 @@ export const TRANSLATION_PERMISSIONS: Record<string, TranslationPermission> = {
 const CONTENT_PERMISSION_BY_ENTITY: Record<string, ContentPermission> = {
     staff: 'content:staff:manage',
     procedures: 'content:procedures:manage',
+    price_catalog_entries: 'content:procedures:manage',
     news: 'content:news:manage',
     services: 'content:services:manage',
     procedure_steps: 'content:procedure_steps:manage',

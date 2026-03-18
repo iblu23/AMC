@@ -23,6 +23,7 @@ import {
     listProcedureStepWithImageById,
     listProcedures,
     listProcedureTranslations,
+    listPriceCatalogEntryTranslations,
     listStepsForProcedure,
     listStepTranslations,
     reorderProcedureStep,
@@ -93,11 +94,30 @@ export async function listPriceListInService(lang?: string) {
         }));
 
     if (lang && lang !== 'pl' && rows.length > 0) {
-        const translations = await listProcedureTranslations(
-            lang,
-            rows.map((row) => row.id)
-        );
-        return mapPricingConfig(applyTranslations(rows, translations));
+        const procedureIds = rows
+            .map((row) => Number(row.procedure_id))
+            .filter((id): id is number => Number.isInteger(id) && id > 0);
+
+        const [procedureTranslations, priceEntryTranslations] = await Promise.all([
+            procedureIds.length > 0
+                ? listProcedureTranslations(lang, procedureIds)
+                : Promise.resolve([]),
+            listPriceCatalogEntryTranslations(
+                lang,
+                rows.map((row) => row.id)
+            ),
+        ]);
+
+        const procedureTranslated =
+            procedureTranslations.length > 0
+                ? applyTranslations(rows, procedureTranslations)
+                : rows;
+        const merged =
+            priceEntryTranslations.length > 0
+                ? applyTranslations(procedureTranslated, priceEntryTranslations)
+                : procedureTranslated;
+
+        return mapPricingConfig(merged);
     }
     return mapPricingConfig(rows);
 }

@@ -20,6 +20,7 @@ import {
     type ManagedProcedureNameOption,
 } from '@/services/adminApi';
 import { syncBasePricingConfig } from '../ProcedurePricingConfigEditor';
+import TranslationTabs from '@/components/admin/TranslationTabs';
 import PriceFilters from './PriceFilters';
 import PriceEntryList from './PriceEntryList';
 import PriceEntryForm, {
@@ -748,29 +749,62 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
             {/* Editor (create or edit) */}
             {editor.mode !== 'closed' && (
-                <PriceEntryForm
-                    mode={editor.mode}
-                    form={form}
-                    setForm={setForm}
-                    categories={allCategories}
-                    procedureNames={allProcedureNames}
-                    availableDoctors={pricingDoctors}
-                    exchangeRates={exchangeRates}
-                    saving={saving}
-                    editingEntry={editor.mode === 'edit' ? editor.entry : null}
-                    onSave={() => void handleSave()}
-                    onCancel={handleCloseEditor}
-                    onCreateCategory={handleCreateCategory}
-                    onCreateProcedureName={handleCreateProcedureName}
-                    onMoveCategoryUp={() => void handleMoveSelectedCategory('up')}
-                    onMoveCategoryDown={() => void handleMoveSelectedCategory('down')}
-                    canMoveCategoryUp={selectedManagedCategoryIndex > 0}
-                    canMoveCategoryDown={
-                        selectedManagedCategoryIndex >= 0 &&
-                        selectedManagedCategoryIndex < managedCategories.length - 1
-                    }
-                    PricingConfigEditor={ConfigEditor}
-                />
+                <div className="space-y-3">
+                    <PriceEntryForm
+                        mode={editor.mode}
+                        form={form}
+                        setForm={setForm}
+                        categories={allCategories}
+                        procedureNames={allProcedureNames}
+                        availableDoctors={pricingDoctors}
+                        exchangeRates={exchangeRates}
+                        saving={saving}
+                        editingEntry={editor.mode === 'edit' ? editor.entry : null}
+                        onSave={() => void handleSave()}
+                        onCancel={handleCloseEditor}
+                        onCreateCategory={handleCreateCategory}
+                        onCreateProcedureName={handleCreateProcedureName}
+                        onMoveCategoryUp={() => void handleMoveSelectedCategory('up')}
+                        onMoveCategoryDown={() => void handleMoveSelectedCategory('down')}
+                        canMoveCategoryUp={selectedManagedCategoryIndex > 0}
+                        canMoveCategoryDown={
+                            selectedManagedCategoryIndex >= 0 &&
+                            selectedManagedCategoryIndex < managedCategories.length - 1
+                        }
+                        PricingConfigEditor={ConfigEditor}
+                    />
+
+                    {editor.mode === 'edit' && (
+                        <TranslationTabs
+                            entityType="price_catalog_entries"
+                            entityId={editor.entry.id}
+                            fields={[
+                                { key: 'name', label: 'Nazwa', type: 'text' },
+                                { key: 'category', label: 'Kategoria', type: 'text' },
+                                { key: 'subcategory', label: 'Podkategoria', type: 'text' },
+                                {
+                                    key: 'short_description',
+                                    label: 'Krótki opis',
+                                    type: 'textarea',
+                                },
+                                { key: 'description', label: 'Opis', type: 'textarea' },
+                                {
+                                    key: 'price_text',
+                                    label: 'Cena wyświetlana',
+                                    type: 'text',
+                                },
+                            ]}
+                            sourceValues={{
+                                name: form.name,
+                                category: form.category,
+                                subcategory: form.subcategory,
+                                short_description: form.shortDescription,
+                                description: form.description,
+                                price_text: form.priceText,
+                            }}
+                        />
+                    )}
+                </div>
             )}
 
             {/* Filters */}
