@@ -332,9 +332,9 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                             </motion.header>
 
                             {/* ═══ BODY: Two-column layout ═══ */}
-                            <div className="flex flex-col md:flex-row md:gap-10 px-6 sm:px-8 xl:px-12 pb-6">
-                                {/* Left Column — Photo + Details (30-40%) */}
-                                <div className="relative md:w-[35%] xl:w-[33%] flex-shrink-0 mb-6 md:mb-0">
+                            <div className="flex flex-col md:flex-row md:gap-8 px-6 sm:px-8 xl:px-12 pb-6">
+                                {/* Left Column — Photo + Details (~35%) */}
+                                <div className="relative md:w-[35%] flex-shrink-0 mb-6 md:mb-0">
                                     {(rotatingImages.length > 0 || selectedItem.image) && (
                                         <div className="relative aspect-[3/4] rounded-2xl overflow-hidden">
                                             {rotatingImages.length > 0 ? (
@@ -407,8 +407,8 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                     </div>
                                 </div>
 
-                                {/* Right Column — Bio + Extended profile (60-70%) */}
-                                <div className="flex-1 min-w-0">
+                                {/* Right Column — Bio + Extended profile (60%) */}
+                                <div className="md:w-[60%] min-w-0">
                                     {/* Bio / Description — primary content */}
                                     {selectedItem.bio && (
                                         <motion.div
