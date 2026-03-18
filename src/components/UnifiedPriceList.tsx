@@ -6,9 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { usePriceList } from '../hooks/useApi';
 import { usePricingDoctors } from '../hooks/useDoctorPricing';
-import { apiService, type PriceItem, type PricingDoctor } from '@/services/api';
+import { apiService, type PricingDoctor } from '@/services/api';
 import { logger } from '@/lib/client-logger';
-import PriceDetailModal from './PriceDetailModal';
 import SectionIntroBackground from './SectionIntroBackground';
 import {
     detectPreferredCurrencyFromBrowser,
@@ -122,13 +121,11 @@ function DoctorPriceRow({
 function ProcedureRow({
     procedure,
     allDoctors,
-    onDetailClick,
     t,
     animDelay,
 }: {
     procedure: UnifiedProcedureRow;
     allDoctors: PricingDoctor[];
-    onDetailClick: (item: PriceItem) => void;
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
     animDelay: number;
 }) {
@@ -206,11 +203,9 @@ function ProcedureRow({
                     <div className="shrink-0 w-7" aria-hidden />
                 )}
 
-                {/* Main clickable area */}
-                <button
-                    type="button"
-                    onClick={() => onDetailClick(procedure.raw)}
-                    className="relative flex-1 flex items-center justify-between py-3.5 px-4 rounded-xl transition-all duration-300 hover:bg-white/8 hover:backdrop-blur-xl cursor-pointer text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent min-w-0"
+                {/* Procedure info row */}
+                <div
+                    className="relative flex-1 flex items-center justify-between py-3.5 px-4 rounded-xl transition-all duration-300 hover:bg-white/8 hover:backdrop-blur-xl text-left min-w-0"
                     aria-label={`${procedure.name} — ${procedure.displayPrice}`}
                 >
                     {/* Hover background */}
@@ -298,7 +293,7 @@ function ProcedureRow({
                             </button>
                         )}
                     </div>
-                </button>
+                </div>
             </div>
 
             {/* Expanded physician pricing */}
@@ -453,22 +448,6 @@ export default function UnifiedPriceList() {
 
     const usingFallbackCurrency =
         priceListMeta?.fallbackApplied ?? selectedCurrency !== effectiveCurrency;
-
-    /* ---- detail modal ---- */
-    const [selectedProcedureId, setSelectedProcedureId] = useState<number | null>(null);
-    const [selectedProcedureName, setSelectedProcedureName] = useState('');
-    const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-
-    const handleItemClick = useCallback((item: PriceItem) => {
-        setSelectedProcedureId(item.id);
-        setSelectedProcedureName(item.name);
-        setIsDetailModalOpen(true);
-    }, []);
-
-    const handleCloseDetailModal = useCallback(() => {
-        setIsDetailModalOpen(false);
-        setSelectedProcedureId(null);
-    }, []);
 
     useEffect(() => {
         if (error) {
@@ -809,7 +788,6 @@ export default function UnifiedPriceList() {
                                                 key={proc.id}
                                                 procedure={proc}
                                                 allDoctors={pricingDoctors}
-                                                onDetailClick={handleItemClick}
                                                 t={t}
                                                 animDelay={catIdx * 0.08 + procIdx * 0.04 + 0.25}
                                             />
@@ -837,15 +815,6 @@ export default function UnifiedPriceList() {
                     </motion.p>
                 )}
             </div>
-
-            <PriceDetailModal
-                isOpen={isDetailModalOpen}
-                onClose={handleCloseDetailModal}
-                procedureId={selectedProcedureId}
-                procedureName={selectedProcedureName}
-                currency={selectedCurrency}
-                lang={activeLang}
-            />
         </section>
     );
 }
