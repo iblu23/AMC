@@ -137,6 +137,10 @@ function DoctorPriceRow({
 }) {
     const doctor = allDoctors.find((d) => d.id === dp.staffId);
     const displayName = dp.staffName || t('unifiedPricing.clinicDefault', 'Clinic default');
+    const customDisplayPrice =
+        typeof dp.description === 'string' && dp.description.trim().length > 0
+            ? dp.description.trim()
+            : null;
 
     return (
         <div className="flex items-center justify-between gap-4 py-3 px-4 rounded-lg transition-colors duration-200 hover:bg-white/6">
@@ -159,7 +163,7 @@ function DoctorPriceRow({
                     className="text-sm font-medium text-primary tracking-wide"
                     style={{ fontVariantNumeric: 'tabular-nums' }}
                 >
-                    {dp.formattedPrice}
+                    {customDisplayPrice ?? dp.formattedPrice}
                 </span>
             </div>
         </div>
