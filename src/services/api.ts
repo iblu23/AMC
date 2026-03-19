@@ -1,6 +1,7 @@
 import { runtimeEnv } from '../lib/runtimeEnv';
 import { buildRequestHeaders } from '../lib/buildRequestHeaders';
 import { logger } from '../lib/client-logger';
+import { type DisplayCurrency } from '@/lib/currency';
 
 const API_BASE_URL = runtimeEnv.apiUrl;
 
@@ -423,7 +424,7 @@ class ApiService {
     }
 
     async updateCurrencyPreference(
-        currency: 'PLN' | 'EUR' | 'USD'
+        currency: DisplayCurrency
     ): Promise<ApiResponse<CurrencyPreferenceSnapshot>> {
         return this.request('/user/preferences/currency', {
             method: 'PUT',
@@ -433,7 +434,7 @@ class ApiService {
 
     async getPriceCatalogDetail(
         id: number,
-        currency?: 'PLN' | 'EUR' | 'USD',
+        currency?: DisplayCurrency,
         lang?: string,
         staffId?: number
     ): Promise<ApiResponse<PriceCatalogDetail>> {

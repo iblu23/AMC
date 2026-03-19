@@ -3,7 +3,7 @@ import {
     upsertExchangeRate,
     type ExchangeRateRow,
 } from '@/server/repositories/exchangeRates.repository';
-import { type ExchangeRatesMap } from '@/lib/currency';
+import { type ExchangeRatesMap, type ServerExchangeRateCurrency } from '@/lib/currency';
 import {
     insertExchangeRateAuditLog,
     listExchangeRatesWithSettings,
@@ -13,10 +13,26 @@ import {
 const MEMORY_TTL_MS = 5 * 60 * 1000;
 const STALE_AFTER_MS = 12 * 60 * 60 * 1000;
 const EXTERNAL_REFRESH_COOLDOWN_MS = 60 * 60 * 1000;
-// Use NBP Table A as the external authoritative source for EUR/USD rates
+// Use NBP Table A as the external authoritative source for exchange rates
 const EXTERNAL_EXCHANGE_RATE_URL = 'https://api.nbp.pl/api/exchangerates/tables/A?format=json';
 
-type TargetCurrency = 'EUR' | 'USD';
+// Supported target currencies for exchange rate management
+// These are the currencies shown in the frontend selector and used for display
+const SUPPORTED_TARGET_CURRENCIES: ServerExchangeRateCurrency[] = [
+    'EUR',
+    'USD',
+    'GBP',
+    'CHF',
+    'CZK',
+    'SEK',
+    'NOK',
+    'DKK',
+    'JPY',
+    'CAD',
+    'AUD',
+];
+
+type TargetCurrency = ServerExchangeRateCurrency;
 
 type RateSettings = {
     marginBps: number;
@@ -63,18 +79,15 @@ function parseFreshestTimestamp(rows: ExchangeRateRow[]): number | null {
 }
 
 function defaultSettings(): Record<TargetCurrency, RateSettings> {
-    return {
-        EUR: {
+    const defaults: Record<string, RateSettings> = {};
+    for (const currency of SUPPORTED_TARGET_CURRENCIES) {
+        defaults[currency] = {
             marginBps: 0,
             roundingMode: 'HALF_UP',
             roundingIncrement: 0.01,
-        },
-        USD: {
-            marginBps: 0,
-            roundingMode: 'HALF_UP',
-            roundingIncrement: 0.01,
-        },
-    };
+        };
+    }
+    return defaults as Record<TargetCurrency, RateSettings>;
 }
 
 function applyMargin(rate: number, marginBps: number): number {
@@ -116,10 +129,20 @@ function roundAmount(
 }
 
 function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
+    // Initialize with required keys plus all supported currencies as null
     const rates: ExchangeRatesMap = {
         PLN: 1,
         EUR: null,
         USD: null,
+        GBP: null,
+        CHF: null,
+        CZK: null,
+        SEK: null,
+        NOK: null,
+        DKK: null,
+        JPY: null,
+        CAD: null,
+        AUD: null,
     };
 
     const settings = defaultSettings();
@@ -128,13 +151,23 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
         PLN: 1,
         EUR: null,
         USD: null,
+        GBP: null,
+        CHF: null,
+        CZK: null,
+        SEK: null,
+        NOK: null,
+        DKK: null,
+        JPY: null,
+        CAD: null,
+        AUD: null,
     };
 
     let source = 'manual';
 
     for (const row of rows) {
-        if (row.target_currency === 'EUR' || row.target_currency === 'USD') {
-            rates[row.target_currency] = row.rate_value;
+        const targetCurrency = row.target_currency as ServerExchangeRateCurrency;
+        if (SUPPORTED_TARGET_CURRENCIES.includes(targetCurrency)) {
+            rates[targetCurrency] = row.rate_value;
 
             const rowWithOptionalSettings = row as ExchangeRateRow & {
                 margin_bps?: number;
@@ -142,15 +175,15 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
                 rounding_increment?: number;
             };
 
-            settings[row.target_currency] = {
+            settings[targetCurrency] = {
                 marginBps: rowWithOptionalSettings.margin_bps ?? 0,
                 roundingMode: rowWithOptionalSettings.rounding_mode ?? 'HALF_UP',
                 roundingIncrement: rowWithOptionalSettings.rounding_increment ?? 0.01,
             };
 
-            effectiveRates[row.target_currency] = applyMargin(
+            effectiveRates[targetCurrency] = applyMargin(
                 row.rate_value,
-                settings[row.target_currency].marginBps
+                settings[targetCurrency].marginBps
             );
         }
         if (row.source) {
@@ -161,7 +194,8 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
     const oldestTimestamp = parseFreshestTimestamp(rows);
     const fetchedAt = oldestTimestamp != null ? new Date(oldestTimestamp).toISOString() : null;
     const staleByTime = oldestTimestamp == null || Date.now() - oldestTimestamp > STALE_AFTER_MS;
-    const missingRates = rates.EUR == null || rates.USD == null;
+    // Check if any of the supported rates are missing
+    const missingRates = SUPPORTED_TARGET_CURRENCIES.some((c) => rates[c] == null);
 
     return {
         baseCurrency: 'PLN',

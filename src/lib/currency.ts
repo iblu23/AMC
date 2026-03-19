@@ -1,15 +1,88 @@
-export type DisplayCurrency = 'PLN' | 'EUR' | 'USD';
+/**
+ * ISO 4217 3-letter currency code.
+ * Common values listed for autocomplete; any valid 3-letter code is accepted.
+ */
+export type DisplayCurrency =
+    | 'PLN'
+    | 'EUR'
+    | 'USD'
+    | 'GBP'
+    | 'CHF'
+    | 'CZK'
+    | 'SEK'
+    | 'NOK'
+    | 'DKK'
+    | 'JPY'
+    | 'CAD'
+    | 'AUD'
+    | 'HUF'
+    | 'TRY'
+    | 'RON'
+    | 'BGN'
+    | 'ISK'
+    | 'BRL'
+    | 'MXN'
+    | 'SGD'
+    | 'HKD'
+    | 'NZD'
+    | 'KRW'
+    | 'CNY'
+    | 'INR'
+    | 'ZAR'
+    | 'ILS'
+    | 'THB'
+    | (string & Record<never, never>);
+
+/** Currencies supported for server-side admin exchange-rate management */
+export type ServerExchangeRateCurrency =
+    | 'EUR'
+    | 'USD'
+    | 'GBP'
+    | 'CHF'
+    | 'CZK'
+    | 'SEK'
+    | 'NOK'
+    | 'DKK'
+    | 'JPY'
+    | 'CAD'
+    | 'AUD';
 
 export type ExchangeRatesMap = {
     PLN: number;
     EUR: number | null;
     USD: number | null;
+    [code: string]: number | null;
 };
 
-const CURRENCY_LOCALE: Record<DisplayCurrency, string> = {
+const CURRENCY_LOCALE: Record<string, string> = {
     PLN: 'pl-PL',
     EUR: 'de-DE',
     USD: 'en-US',
+    GBP: 'en-GB',
+    CHF: 'de-CH',
+    CZK: 'cs-CZ',
+    SEK: 'sv-SE',
+    NOK: 'nb-NO',
+    DKK: 'da-DK',
+    JPY: 'ja-JP',
+    CAD: 'en-CA',
+    AUD: 'en-AU',
+    HUF: 'hu-HU',
+    TRY: 'tr-TR',
+    RON: 'ro-RO',
+    BGN: 'bg-BG',
+    ISK: 'is-IS',
+    BRL: 'pt-BR',
+    MXN: 'es-MX',
+    SGD: 'en-SG',
+    HKD: 'zh-HK',
+    NZD: 'en-NZ',
+    KRW: 'ko-KR',
+    CNY: 'zh-CN',
+    INR: 'hi-IN',
+    ZAR: 'en-ZA',
+    ILS: 'he-IL',
+    THB: 'th-TH',
 };
 
 const EURO_REGION_CODES = new Set([
@@ -37,11 +110,15 @@ const EURO_REGION_CODES = new Set([
 
 const EURO_LANGUAGE_PREFIXES = new Set(['de', 'fr', 'es', 'it', 'nl', 'pt', 'el', 'fi']);
 
+/**
+ * Validates and normalises an arbitrary string to a DisplayCurrency.
+ * Accepts any ISO 4217 3-letter alphabetic code (e.g. PLN, GBP, CHF…).
+ */
 export function normalizeDisplayCurrency(value: string | null | undefined): DisplayCurrency | null {
     if (!value) return null;
     const normalized = value.trim().toUpperCase();
-    if (normalized === 'PLN' || normalized === 'EUR' || normalized === 'USD') {
-        return normalized;
+    if (normalized.length === 3 && /^[A-Z]{3}$/.test(normalized)) {
+        return normalized as DisplayCurrency;
     }
     return null;
 }
@@ -51,12 +128,18 @@ export function formatCurrencyValue(
     currency: DisplayCurrency,
     locale?: string
 ): string {
-    return new Intl.NumberFormat(locale ?? CURRENCY_LOCALE[currency], {
-        style: 'currency',
-        currency,
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
-    }).format(amount);
+    const effectiveLocale = locale ?? CURRENCY_LOCALE[currency] ?? 'en-US';
+    try {
+        return new Intl.NumberFormat(effectiveLocale, {
+            style: 'currency',
+            currency,
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+        }).format(amount);
+    } catch {
+        // Fallback for truly unknown currency codes
+        return `${amount.toFixed(2)} ${currency}`;
+    }
 }
 
 export function convertPlnAmount(

@@ -73,6 +73,35 @@ interface CreateLocationBody {
     nearbyLandmarks?: string[];
 }
 
+function parseOptionalIntegerField(
+    value: number | string | null | undefined,
+    fieldName: string
+): { value: number | null; error?: string } {
+    if (value === undefined || value === null || value === '') {
+        return { value: null };
+    }
+
+    if (typeof value === 'number') {
+        if (!Number.isFinite(value) || !Number.isInteger(value)) {
+            return { value: null, error: `${fieldName} must be an integer` };
+        }
+
+        return { value };
+    }
+
+    const trimmed = value.trim();
+    if (!/^[-+]?\d+$/.test(trimmed)) {
+        return { value: null, error: `${fieldName} must be an integer` };
+    }
+
+    const parsed = Number.parseInt(trimmed, 10);
+    if (!Number.isSafeInteger(parsed)) {
+        return { value: null, error: `${fieldName} is out of range` };
+    }
+
+    return { value: parsed };
+}
+
 async function resolveUniqueLocationSlug(baseInput: string): Promise<string> {
     const baseSlug = generateSeoSlug(baseInput) || `location-${Date.now()}`;
     let candidate = baseSlug;
@@ -196,6 +225,33 @@ export const POST = withErrorHandling(
             );
         }
 
+        const populationResult = parseOptionalIntegerField(body.population, 'population');
+        if (populationResult.error) {
+            return NextResponse.json(
+                { success: false, error: populationResult.error },
+                { status: 400 }
+            );
+        }
+
+        const distanceResult = parseOptionalIntegerField(
+            body.distanceFromClinicKm,
+            'distanceFromClinicKm'
+        );
+        if (distanceResult.error) {
+            return NextResponse.json(
+                { success: false, error: distanceResult.error },
+                { status: 400 }
+            );
+        }
+
+        const orderIndexResult = parseOptionalIntegerField(body.orderIndex, 'orderIndex');
+        if (orderIndexResult.error) {
+            return NextResponse.json(
+                { success: false, error: orderIndexResult.error },
+                { status: 400 }
+            );
+        }
+
         const requestedSlug = body.slug?.trim();
         const finalSlug = await resolveUniqueLocationSlug(requestedSlug || body.name);
 
@@ -219,11 +275,11 @@ export const POST = withErrorHandling(
                 body.postalCode ?? null,
                 body.latitude ?? null,
                 body.longitude ?? null,
-                body.population ?? null,
-                body.distanceFromClinicKm ?? null,
+                populationResult.value,
+                distanceResult.value,
                 (body.isActive ?? true) ? 1 : 0,
                 (body.isPrimary ?? false) ? 1 : 0,
-                body.orderIndex ?? 0,
+                orderIndexResult.value ?? 0,
                 body.metaTitle ?? null,
                 body.metaDescription ?? null,
                 body.seoKeywords ?? null,

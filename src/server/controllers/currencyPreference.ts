@@ -136,7 +136,7 @@ export async function getCurrencyPreferenceController(request: NextRequest) {
 }
 
 export async function updateCurrencyPreferenceController(request: NextRequest) {
-    let payload: { currency: 'PLN' | 'EUR' | 'USD' } | undefined;
+    let payload: { currency: string } | undefined;
     let visitorToken: string | undefined;
     const adminUserId = getAdminUserId(request);
 

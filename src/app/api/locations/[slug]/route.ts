@@ -71,6 +71,35 @@ interface UpdateLocationBody {
     nearbyLandmarks?: string[];
 }
 
+function parseOptionalIntegerField(
+    value: number | string | null | undefined,
+    fieldName: string
+): { value: number | null; error?: string } {
+    if (value === undefined || value === null || value === '') {
+        return { value: null };
+    }
+
+    if (typeof value === 'number') {
+        if (!Number.isFinite(value) || !Number.isInteger(value)) {
+            return { value: null, error: `${fieldName} must be an integer` };
+        }
+
+        return { value };
+    }
+
+    const trimmed = value.trim();
+    if (!/^[-+]?\d+$/.test(trimmed)) {
+        return { value: null, error: `${fieldName} must be an integer` };
+    }
+
+    const parsed = Number.parseInt(trimmed, 10);
+    if (!Number.isSafeInteger(parsed)) {
+        return { value: null, error: `${fieldName} is out of range` };
+    }
+
+    return { value: parsed };
+}
+
 async function resolveUniqueLocationSlug(baseInput: string, currentSlug: string): Promise<string> {
     const baseSlug = generateSeoSlug(baseInput) || `location-${Date.now()}`;
     let candidate = baseSlug;
@@ -157,6 +186,33 @@ export const PUT = withErrorHandling(
         const { slug } = await params;
         const body: UpdateLocationBody = await request.json();
 
+        const populationResult = parseOptionalIntegerField(body.population, 'population');
+        if (populationResult.error) {
+            return NextResponse.json(
+                { success: false, error: populationResult.error },
+                { status: 400 }
+            );
+        }
+
+        const distanceResult = parseOptionalIntegerField(
+            body.distanceFromClinicKm,
+            'distanceFromClinicKm'
+        );
+        if (distanceResult.error) {
+            return NextResponse.json(
+                { success: false, error: distanceResult.error },
+                { status: 400 }
+            );
+        }
+
+        const orderIndexResult = parseOptionalIntegerField(body.orderIndex, 'orderIndex');
+        if (orderIndexResult.error) {
+            return NextResponse.json(
+                { success: false, error: orderIndexResult.error },
+                { status: 400 }
+            );
+        }
+
         // Check if location exists
         const existing = await query<LocationRow>('SELECT id FROM locations WHERE slug = $1', [
             slug,
@@ -213,11 +269,11 @@ export const PUT = withErrorHandling(
                 body.postalCode ?? null,
                 body.latitude ?? null,
                 body.longitude ?? null,
-                body.population ?? null,
-                body.distanceFromClinicKm ?? null,
+                populationResult.value,
+                distanceResult.value,
                 body.isActive !== undefined ? (body.isActive ? 1 : 0) : null,
                 body.isPrimary !== undefined ? (body.isPrimary ? 1 : 0) : null,
-                body.orderIndex ?? null,
+                orderIndexResult.value,
                 body.metaTitle ?? null,
                 body.metaDescription ?? null,
                 body.seoKeywords ?? null,
