@@ -91,7 +91,7 @@ const HeartbeatSeparator = memo(() => {
                         />
                     </pattern>
 
-                    {/* EKG pattern — white-to-gold stroke (shimmer overlay) */}
+                    {/* EKG pattern — beige/off-white stroke (shimmer core) */}
                     <pattern
                         id={shimmerPatternId}
                         patternUnits="userSpaceOnUse"
@@ -101,14 +101,14 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgPath}
                             fill="none"
-                            stroke="rgba(206,162,119,0.95)"
+                            stroke="rgba(250,245,238,0.95)"
                             strokeWidth="2"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         />
                     </pattern>
 
-                    {/* EKG pattern — off-white glow halo behind gold */}
+                    {/* EKG pattern — gold glow halo around beige/white */}
                     <pattern
                         id={shimmerGlowPatternId}
                         patternUnits="userSpaceOnUse"
@@ -118,8 +118,8 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgPath}
                             fill="none"
-                            stroke="rgba(255,250,242,0.7)"
-                            strokeWidth="4"
+                            stroke="rgba(206,162,119,0.6)"
+                            strokeWidth="5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         />
@@ -161,10 +161,10 @@ const HeartbeatSeparator = memo(() => {
                 {/* Layer 2: static EKG waveform — soft plum */}
                 <rect x="0" y="0" width="1200" height="40" fill={`url(#${plumPatternId})`} />
 
-                {/* Layer 3: off-white glow halo + gold shimmer gliding over plum EKG */}
+                {/* Layer 3: gold glow halo + beige/off-white shimmer */}
                 {!prefersReducedMotion && (
                     <g mask={`url(#${maskId})`}>
-                        {/* Off-white glow halo (wider, softer) */}
+                        {/* Gold glow halo (wider, softer) */}
                         <g filter={`url(#${glowSoftId})`}>
                             <rect
                                 x="0"
@@ -174,7 +174,7 @@ const HeartbeatSeparator = memo(() => {
                                 fill={`url(#${shimmerGlowPatternId})`}
                             />
                         </g>
-                        {/* Gold shimmer core */}
+                        {/* Beige/off-white shimmer core */}
                         <g filter={`url(#${glowId})`}>
                             <rect
                                 x="0"

@@ -44,6 +44,7 @@ export default function MarketingShell({ year }: MarketingShellProps) {
 
     return (
         <>
+            <div className="mt-10" />
             <HeartbeatSeparator />
             <Suspense fallback={<div className="min-h-[200px]" aria-hidden="true" />}>
                 <Footer year={year} />
