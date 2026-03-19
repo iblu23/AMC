@@ -898,42 +898,6 @@ export default function UnifiedPriceList() {
                     </div>
                 </div>
 
-                {/* Rate meta */}
-                {(priceListMeta || selectedCurrency !== 'PLN') && (
-                    <div className="text-right text-xs text-foreground/60 space-y-1 mb-6">
-                        {selectedCurrency !== 'PLN' && (
-                            <div>
-                                {t('pricing.rateMeta', {
-                                    source:
-                                        exchangeRates.source === 'nbp'
-                                            ? 'NBP ' + exchangeRates.effectiveDate
-                                            : t('pricing.rateSourceUnavailable'),
-                                    rate:
-                                        exchangeRates.rates
-                                            .find((r) => r.code === selectedCurrency)
-                                            ?.mid?.toFixed(4) ?? '-',
-                                    currency: selectedCurrency,
-                                })}
-                            </div>
-                        )}
-                        {ratesError && (
-                            <div className="text-amber-600">
-                                {t('pricing.ratesUsingFallback')}
-                                <button
-                                    type="button"
-                                    onClick={() => refreshRates()}
-                                    className="ml-1 hover:underline"
-                                >
-                                    {t('pricing.retry')}
-                                </button>
-                            </div>
-                        )}
-                        {priceListMeta && priceListMeta.ratesStale && (
-                            <div>{t('pricing.staleRateWarning')}</div>
-                        )}
-                    </div>
-                )}
-
                 {usingFallbackCurrency && (
                     <div className="text-right text-xs text-foreground/60 mb-6">
                         {t('pricing.currencyFallbackNotice')}
