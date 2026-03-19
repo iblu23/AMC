@@ -1,14 +1,11 @@
 'use client';
 
 import { useRef, useState, useEffect, useMemo, memo } from 'react';
+import Image from 'next/image';
 import { adminApi } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
-import {
-    buildOptimizedImageUrl,
-    buildOptimizedSrcSet,
-    normalizeImageSource,
-} from '../utils/responsiveImageUrl';
+import { buildOptimizedImageUrl, normalizeImageSource } from '../utils/responsiveImageUrl';
 import { getContainedTileWidth } from '../utils/galleryImageLayout';
 import './PhotoGridCarousel.css';
 
@@ -380,50 +377,29 @@ const PhotoCarouselRow = memo(
                                     transform: 'scale(1.08)',
                                 }}
                             />
-                            <picture className="relative z-10 block h-full w-full">
+                            <div className="relative z-10 block h-full w-full">
                                 {showImages && (
-                                    <>
-                                        <source
-                                            type="image/avif"
-                                            srcSet={buildOptimizedSrcSet(
-                                                src,
-                                                [150, 300],
-                                                'avif',
-                                                45
-                                            )}
-                                            sizes={`${displayWidth}px`}
-                                        />
-                                        <source
-                                            type="image/webp"
-                                            srcSet={buildOptimizedSrcSet(
-                                                src,
-                                                [150, 300],
-                                                'webp',
-                                                55
-                                            )}
-                                            sizes={`${displayWidth}px`}
-                                        />
-                                        <img
-                                            src={buildOptimizedImageUrl(src, 150, 'jpeg', 60)}
-                                            alt=""
-                                            width={200}
-                                            height={150}
-                                            loading={PHOTO_GRID_IMAGE_LOADING}
-                                            fetchPriority="low"
-                                            decoding="async"
-                                            style={{
-                                                width: '100%',
-                                                height: '100%',
-                                                objectFit: 'contain',
-                                                objectPosition: 'center center',
-                                                display: 'block',
-                                                filter: 'brightness(0.98) contrast(1.02)',
-                                                padding: '6px 8px',
-                                            }}
-                                        />
-                                    </>
+                                    <Image
+                                        src={buildOptimizedImageUrl(src, 150, 'jpeg', 60)}
+                                        alt=""
+                                        width={200}
+                                        height={150}
+                                        loading={PHOTO_GRID_IMAGE_LOADING}
+                                        fetchPriority="low"
+                                        decoding="async"
+                                        unoptimized
+                                        style={{
+                                            width: '100%',
+                                            height: '100%',
+                                            objectFit: 'contain',
+                                            objectPosition: 'center center',
+                                            display: 'block',
+                                            filter: 'brightness(0.98) contrast(1.02)',
+                                            padding: '6px 8px',
+                                        }}
+                                    />
                                 )}
-                            </picture>
+                            </div>
                         </div>
                     ))}
                 </div>

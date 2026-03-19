@@ -549,7 +549,7 @@ export default function UnifiedPriceList() {
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
     // Always fetch prices in PLN (base currency) for client-side conversion
-    const { data: prices, meta: priceListMeta, loading, error } = usePriceList('PLN');
+    const { data: prices, loading, error } = usePriceList('PLN');
     const { doctors: pricingDoctors, loading: doctorsLoading } = usePricingDoctors();
 
     // Fetch exchange rates from NBP API for real-time conversion
@@ -557,7 +557,6 @@ export default function UnifiedPriceList() {
         rates: exchangeRates,
         isLoading: ratesLoading,
         isError: ratesError,
-        refresh: refreshRates,
     } = useExchangeRates();
 
     /* ---- currency preference ---- */
