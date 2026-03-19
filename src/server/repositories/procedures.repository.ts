@@ -1114,6 +1114,18 @@ export async function listPriceList() {
             pce.short_description,
             pce.description,
             pce.additional_fields,
+            COALESCE(
+                CASE WHEN jsonb_typeof(pce.additional_costs) = 'array' AND jsonb_array_length(pce.additional_costs) > 0
+                     THEN pce.additional_costs
+                     ELSE NULL
+                END,
+                (SELECT COALESCE(jsonb_agg(
+                    jsonb_build_object('label', pac.label, 'amount', (pac.amount::float8))
+                    ORDER BY pac.sort_order, pac.id
+                ), '[]'::jsonb)
+                 FROM price_catalog_additional_costs pac
+                 WHERE pac.price_catalog_entry_id = pce.id)
+            ) as additional_costs,
             pce.duration,
             pce.duration_minutes,
             pce.image_url,
