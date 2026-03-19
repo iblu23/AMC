@@ -48,6 +48,18 @@ Make careful, minimal, production-safe changes only.
 - TypeScript strict, never use `any`
 - Small components, reusable hooks/services
 - Descriptive naming, explicit types
+
+---
+
+## Agent Skills
+
+For domain-specific work, load the relevant skill from `.agents/skills/`:
+
+- **Engineering**: `.agents/skills/amc-engineering/SKILL.md`
+- **Design/UI**: `.agents/skills/amc-design/SKILL.md`
+- **Medical UX**: `.agents/skills/amc-medical/SKILL.md`
+- **Security**: `.agents/skills/amc-security/SKILL.md`
+- **Orchestration**: `.agents/skills/antigravity-orchestrator/SKILL.md`
 - Proper error handling, no silent failures
 - No console.logs in production
 - No dead code, no TODOs, no partial work
@@ -190,29 +202,29 @@ When working with domain modules (e.g., `src/domains/medical-travel/`):
 - **Email Verification**: Admin user email verification
 - **Superadmin Bootstrap**: Fallback logic and SUPERADMIN_PASSWORD requirement
 - **Auth Core Module**: New modular structure in `src/server/services/auth/core/`:
-  - `tokens.ts` - JWT signing, verification, and request parsing
-  - `session.ts` - Login, logout, session overview, termination
-  - `passwords.ts` - Registration, password change, strength validation
-  - `webauthn.ts` - 2FA/WebAuthn registration and authentication
-  - `legacy.ts` - Backward compatibility wrapper
+    - `tokens.ts` - JWT signing, verification, and request parsing
+    - `session.ts` - Login, logout, session overview, termination
+    - `passwords.ts` - Registration, password change, strength validation
+    - `webauthn.ts` - 2FA/WebAuthn registration and authentication
+    - `legacy.ts` - Backward compatibility wrapper
 
 ### Password Security (2026-03-16)
 
 - **Password Policy Engine**: `src/server/security/passwordPolicy.ts`
-  - NIST SP 800-63B compliance
-  - 14+ character minimum with complexity requirements
-  - HaveIBeenPwned breach detection
-  - Common password deny-list (200+ passwords)
-  - Repeating pattern detection
+    - NIST SP 800-63B compliance
+    - 14+ character minimum with complexity requirements
+    - HaveIBeenPwned breach detection
+    - Common password deny-list (200+ passwords)
+    - Repeating pattern detection
 
 - **Audit Sanitizer**: `src/server/security/auditSanitizer.ts`
-  - PII redaction for audit logs
-  - JWT/Bearer token scrubbing
-  - GDPR/HIPAA/ISO 27001 compliance
+    - PII redaction for audit logs
+    - JWT/Bearer token scrubbing
+    - GDPR/HIPAA/ISO 27001 compliance
 
 - **Password History**: `scripts/add-password-history-table.sql`
-  - Reuse prevention table
-  - Retention configurable via `AUTH_PASSWORD_HISTORY_DEPTH`
+    - Reuse prevention table
+    - Retention configurable via `AUTH_PASSWORD_HISTORY_DEPTH`
 
 ### Pricing System
 

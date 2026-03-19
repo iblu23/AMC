@@ -124,6 +124,22 @@ Do not introduce new frameworks unless explicitly required.
 
 ---
 
+# AGENT SKILLS
+
+Specialized domain skills in `.agents/skills/`. Load the relevant skill before working in its domain.
+
+| Skill                    | File                                               | When to Use                                     |
+| ------------------------ | -------------------------------------------------- | ----------------------------------------------- |
+| amc-engineering          | `.agents/skills/amc-engineering/SKILL.md`          | Architecture, SSR/ISR, performance, DB, testing |
+| amc-design               | `.agents/skills/amc-design/SKILL.md`               | Glassmorphism, UI components, theme, animations |
+| amc-medical              | `.agents/skills/amc-medical/SKILL.md`              | Luxury medical UX, branding, accessibility      |
+| amc-security             | `.agents/skills/amc-security/SKILL.md`             | WAF, auth, compliance, threat modeling          |
+| antigravity-orchestrator | `.agents/skills/antigravity-orchestrator/SKILL.md` | Multi-step tasks, visual validation, research   |
+
+**Usage**: Read the SKILL.md file for the relevant domain before starting work.
+
+---
+
 # ENGINEERING STANDARDS
 
 ## Code
@@ -307,6 +323,18 @@ CI, envs, upgrades, pipelines, rollbacks.
 
 ---
 
+## DESIGN
+
+UI/UX and visual design only.
+
+Focus:
+glassmorphism, theme tokens, animations, accessibility, responsive design
+
+Load `.agents/skills/amc-design/SKILL.md` first.
+Follow `.kilocode/rules/design.md`.
+
+---
+
 # MODE SELECTION
 
 Keywords → Mode
@@ -318,6 +346,7 @@ secure/auth/protect → SECURITY
 cleanup/refactor/structure → REFACTOR
 tests/coverage → TEST
 deploy/build/ci → DEVOPS
+ui/design/theme/glass/animation → DESIGN
 else → STANDARD
 
 ---

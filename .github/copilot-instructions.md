@@ -61,9 +61,26 @@ For ANY task, follow this workflow:
 | Debug        | `.kilocode/rules/debug.md`     | Bug investigation and fixing             |
 | Review       | `.kilocode/rules/review.md`    | Code review, analysis                    |
 | Security     | `.kilocode/rules/security.md`  | Security hardening, vulnerability fixes  |
+| Design       | `.kilocode/rules/design.md`    | Glassmorphism, UI components, theme      |
 | Ask          | —                              | Explanations, questions                  |
 | Orchestrator | —                              | Complex multi-step tasks                 |
 | DevOps       | —                              | Build/deploy, CI/CD                      |
+
+---
+
+## Agent Skills
+
+Specialized domain skills are available in `.agents/skills/`. Load the relevant skill before working in its domain.
+
+| Skill                    | File                                               | When to Use                                     |
+| ------------------------ | -------------------------------------------------- | ----------------------------------------------- |
+| amc-engineering          | `.agents/skills/amc-engineering/SKILL.md`          | Architecture, SSR/ISR, performance, DB, testing |
+| amc-design               | `.agents/skills/amc-design/SKILL.md`               | Glassmorphism, UI components, theme, animations |
+| amc-medical              | `.agents/skills/amc-medical/SKILL.md`              | Luxury medical UX, branding, accessibility      |
+| amc-security             | `.agents/skills/amc-security/SKILL.md`             | WAF, auth, compliance, threat modeling          |
+| antigravity-orchestrator | `.agents/skills/antigravity-orchestrator/SKILL.md` | Multi-step tasks, visual validation, research   |
+
+**Usage**: Read the SKILL.md file for the relevant domain before starting work. Skills contain implementation details, patterns, and constraints not covered in these instructions.
 
 ---
 
@@ -261,6 +278,7 @@ src/domains/{domain}/
 - **Animations**: Framer Motion, scroll-triggered, reduced-motion support
 
 See `ai-docs/architecture.md` for full design system details.
+**For implementation details**: Read `.agents/skills/amc-design/SKILL.md` before any UI/design work.
 
 ---
 
