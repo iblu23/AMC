@@ -663,7 +663,10 @@ export default function UnifiedPriceList() {
                         : null,
                 doctorPrices: proc.doctorPrices.map((dp) => ({
                     ...dp,
-                    formattedPrice: convert(dp.pricePln),
+                    formattedPrice:
+                        dp.priceRangeMaxPln > dp.priceRangeMinPln
+                            ? `${convert(dp.priceRangeMinPln)} – ${convert(dp.priceRangeMaxPln)}`
+                            : convert(dp.pricePln),
                 })),
                 additionalFields: convertAdditionalFieldsClient(
                     proc.additionalFields,

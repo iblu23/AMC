@@ -154,4 +154,36 @@ describe('groupDuplicateProcedures', () => {
         );
         expect(grouped[0].additionalCosts).toHaveLength(2);
     });
+
+    it('keeps physician price range values when available in payload', () => {
+        const items: PriceItem[] = [
+            createItem({
+                id: 401,
+                slug: 'rhino-consult',
+                name: 'Rhinoplasty consultation',
+                availablePrices: [
+                    {
+                        description: null,
+                        price: '1000 PLN – 1400 PLN',
+                        pricePln: 1000,
+                        priceRangeMinPln: 1000,
+                        priceRangeMaxPln: 1400,
+                        currency: 'PLN',
+                        staffNames: ['Dr A'],
+                    },
+                ],
+            }),
+        ];
+
+        const grouped = groupDuplicateProcedures(items, doctors);
+
+        expect(grouped).toHaveLength(1);
+        expect(grouped[0].doctorPrices).toHaveLength(1);
+        expect(grouped[0].doctorPrices[0]).toMatchObject({
+            staffName: 'Dr A',
+            formattedPrice: '1000 PLN – 1400 PLN',
+            priceRangeMinPln: 1000,
+            priceRangeMaxPln: 1400,
+        });
+    });
 });

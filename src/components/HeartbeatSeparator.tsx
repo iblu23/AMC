@@ -77,7 +77,7 @@ const HeartbeatSeparator = memo(() => {
 
     /* ── Timing ─────────────────────────────────────────── */
     const CYCLE = 3.84; // seconds per sweep
-    const SHIMMER = 260; // px width of the traveling window
+    const SHIMMER = 52; // px width of the traveling window (80% smaller)
     const W = 1400;
     const H = 60;
 

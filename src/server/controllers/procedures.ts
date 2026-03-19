@@ -943,6 +943,10 @@ export async function listProcedurePriceList(request: NextRequest) {
                     description: string | null;
                     price: string;
                     pricePln: number;
+                    priceRangeMinPln?: number;
+                    priceRangeMaxPln?: number;
+                    priceRangeMin?: number;
+                    priceRangeMax?: number;
                     currency: 'PLN' | 'EUR' | 'USD';
                     staffNames: string[];
                 }>;
@@ -958,7 +962,8 @@ export async function listProcedurePriceList(request: NextRequest) {
                 string,
                 {
                     description: string | null;
-                    pricePln: number;
+                    minPricePln: number;
+                    maxPricePln: number;
                     override: (typeof procedureDoctorOverrides)[number];
                     staffNames: Set<string>;
                 }
@@ -972,13 +977,22 @@ export async function listProcedurePriceList(request: NextRequest) {
                 const previous = deduplicatedDoctorPrices.get(key);
                 const candidatePrice = Number(override.price) || 0;
 
-                if (!previous || candidatePrice < previous.pricePln) {
+                if (!previous) {
                     deduplicatedDoctorPrices.set(key, {
                         description,
-                        pricePln: candidatePrice,
+                        minPricePln: candidatePrice,
+                        maxPricePln: candidatePrice,
                         override,
-                        staffNames: new Set(previous?.staffNames ?? []),
+                        staffNames: new Set(),
                     });
+                } else {
+                    const isNewMinimum = candidatePrice < previous.minPricePln;
+                    previous.minPricePln = Math.min(previous.minPricePln, candidatePrice);
+                    previous.maxPricePln = Math.max(previous.maxPricePln, candidatePrice);
+
+                    if (isNewMinimum) {
+                        previous.override = override;
+                    }
                 }
 
                 const current = deduplicatedDoctorPrices.get(key);
@@ -988,7 +1002,7 @@ export async function listProcedurePriceList(request: NextRequest) {
             }
 
             const deduplicatedDoctorPriceList = Array.from(deduplicatedDoctorPrices.values()).sort(
-                (left, right) => left.pricePln - right.pricePln
+                (left, right) => left.minPricePln - right.minPricePln
             );
             const selectedLowestDoctorPrice = deduplicatedDoctorPriceList[0] ?? null;
             const resolvedProcedure =
@@ -1236,14 +1250,24 @@ export async function listProcedurePriceList(request: NextRequest) {
                 availablePrices:
                     deduplicatedDoctorPriceList.length > 0
                         ? deduplicatedDoctorPriceList.map((entry) => {
-                              const convertedAmount =
-                                  convertPriceValue(entry.pricePln, effectiveCurrency, rates) ??
-                                  entry.pricePln;
+                              const convertedMin =
+                                  convertPriceValue(entry.minPricePln, effectiveCurrency, rates) ??
+                                  entry.minPricePln;
+                              const convertedMax =
+                                  convertPriceValue(entry.maxPricePln, effectiveCurrency, rates) ??
+                                  entry.maxPricePln;
+                              const hasRange = entry.maxPricePln > entry.minPricePln;
 
                               return {
                                   description: entry.description,
-                                  price: formatCurrencyValue(convertedAmount, effectiveCurrency),
-                                  pricePln: entry.pricePln,
+                                  price: hasRange
+                                      ? `${formatCurrencyValue(convertedMin, effectiveCurrency)} – ${formatCurrencyValue(convertedMax, effectiveCurrency)}`
+                                      : formatCurrencyValue(convertedMin, effectiveCurrency),
+                                  pricePln: entry.minPricePln,
+                                  priceRangeMinPln: entry.minPricePln,
+                                  priceRangeMaxPln: entry.maxPricePln,
+                                  priceRangeMin: convertedMin,
+                                  priceRangeMax: convertedMax,
                                   currency: effectiveCurrency,
                                   staffNames: Array.from(entry.staffNames),
                               };

@@ -78,6 +78,10 @@ interface PriceItem {
         description: string | null;
         price: string;
         pricePln: number;
+        priceRangeMinPln?: number;
+        priceRangeMaxPln?: number;
+        priceRangeMin?: number;
+        priceRangeMax?: number;
         currency: 'PLN' | 'EUR' | 'USD';
         staffNames: string[];
     }>;

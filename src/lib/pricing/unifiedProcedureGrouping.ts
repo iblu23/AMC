@@ -6,6 +6,8 @@ export interface DoctorPrice {
     staffName: string;
     formattedPrice: string;
     pricePln: number;
+    priceRangeMinPln: number;
+    priceRangeMaxPln: number;
     currency: DisplayCurrency;
     description: string | null;
 }
@@ -53,6 +55,8 @@ function extractDoctorPrices(item: PriceItem, allDoctors: PricingDoctor[]): Doct
                     staffName,
                     formattedPrice: ap.price,
                     pricePln: ap.pricePln,
+                    priceRangeMinPln: ap.priceRangeMinPln ?? ap.pricePln,
+                    priceRangeMaxPln: ap.priceRangeMaxPln ?? ap.pricePln,
                     currency: ap.currency as DisplayCurrency,
                     description: ap.description,
                 });
@@ -66,6 +70,8 @@ function extractDoctorPrices(item: PriceItem, allDoctors: PricingDoctor[]): Doct
                 staffName: item.staffName ?? '',
                 formattedPrice: ap.price,
                 pricePln: ap.pricePln,
+                priceRangeMinPln: ap.priceRangeMinPln ?? ap.pricePln,
+                priceRangeMaxPln: ap.priceRangeMaxPln ?? ap.pricePln,
                 currency: ap.currency as DisplayCurrency,
                 description: ap.description,
             });
@@ -79,7 +85,7 @@ function doctorPriceDedupKey(doctorPrice: DoctorPrice): string {
     const normalizedName = doctorPrice.staffName.trim().toLowerCase();
     const staffKey =
         doctorPrice.staffId != null ? `id:${doctorPrice.staffId}` : `name:${normalizedName}`;
-    return `${staffKey}::${doctorPrice.pricePln}::${doctorPrice.currency}`;
+    return `${staffKey}::${doctorPrice.priceRangeMinPln}::${doctorPrice.priceRangeMaxPln}::${doctorPrice.currency}`;
 }
 
 function dedupeAndSortDoctorPrices(doctorPrices: DoctorPrice[]): DoctorPrice[] {
