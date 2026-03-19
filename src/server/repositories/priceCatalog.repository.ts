@@ -567,6 +567,111 @@ export async function ensurePriceCatalogStorage() {
                 WHERE name IS NOT NULL AND LENGTH(TRIM(name)) > 0
                 ON CONFLICT (LOWER(name), COALESCE(procedure_id, 0)) DO NOTHING
             `);
+
+            // Persistent dropdown options for additional-cost labels
+            await query(`
+                CREATE TABLE IF NOT EXISTS price_manager_additional_cost_label_options (
+                    id SERIAL PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    order_index INTEGER NOT NULL DEFAULT 0,
+                    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )
+            `);
+
+            await query(`
+                ALTER TABLE price_manager_additional_cost_label_options
+                ADD COLUMN IF NOT EXISTS name TEXT,
+                ADD COLUMN IF NOT EXISTS order_index INTEGER NOT NULL DEFAULT 0,
+                ADD COLUMN IF NOT EXISTS created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            `);
+
+            await query(`
+                DELETE FROM price_manager_additional_cost_label_options
+                WHERE name IS NULL OR LENGTH(TRIM(name)) = 0
+            `);
+
+            await query(`
+                WITH ranked AS (
+                    SELECT
+                        id,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY LOWER(name)
+                            ORDER BY id ASC
+                        ) AS rn
+                    FROM price_manager_additional_cost_label_options
+                )
+                DELETE FROM price_manager_additional_cost_label_options
+                WHERE id IN (
+                    SELECT id FROM ranked WHERE rn > 1
+                )
+            `);
+
+            await query(`
+                CREATE UNIQUE INDEX IF NOT EXISTS price_manager_additional_cost_label_options_name_unique_idx
+                    ON price_manager_additional_cost_label_options (LOWER(name))
+            `);
+
+            await query(`
+                CREATE INDEX IF NOT EXISTS price_manager_additional_cost_label_options_order_idx
+                    ON price_manager_additional_cost_label_options (order_index)
+            `);
+
+            // Backfill additional-cost labels from existing JSONB data
+            await query(`
+                INSERT INTO price_manager_additional_cost_label_options (name)
+                SELECT DISTINCT TRIM(cost_item->>'label')
+                FROM price_catalog_entries,
+                     LATERAL jsonb_array_elements(
+                         CASE
+                             WHEN jsonb_typeof(additional_costs) = 'array' THEN additional_costs
+                             ELSE '[]'::jsonb
+                         END
+                     ) AS cost_item
+                WHERE cost_item->>'label' IS NOT NULL
+                  AND LENGTH(TRIM(cost_item->>'label')) > 0
+                ON CONFLICT (LOWER(name)) DO NOTHING
+            `);
+
+            // Backfill from dedicated additional-costs table
+            try {
+                await query(`
+                    INSERT INTO price_manager_additional_cost_label_options (name)
+                    SELECT DISTINCT TRIM(label)
+                    FROM price_catalog_additional_costs
+                    WHERE label IS NOT NULL
+                      AND LENGTH(TRIM(label)) > 0
+                    ON CONFLICT (LOWER(name)) DO NOTHING
+                `);
+            } catch {
+                /* table may not exist yet */
+            }
+
+            await query(`
+                DO $$
+                BEGIN
+                    IF EXISTS (
+                        SELECT 1
+                        FROM price_manager_additional_cost_label_options
+                        HAVING COUNT(*) > 1
+                           AND COUNT(DISTINCT order_index) = 1
+                           AND MIN(order_index) = 0
+                    ) THEN
+                        WITH ranked AS (
+                            SELECT
+                                id,
+                                ROW_NUMBER() OVER (ORDER BY LOWER(name) ASC, id ASC) - 1 AS next_order
+                            FROM price_manager_additional_cost_label_options
+                        )
+                        UPDATE price_manager_additional_cost_label_options AS t
+                        SET order_index = ranked.next_order,
+                            updated_at = CURRENT_TIMESTAMP
+                        FROM ranked
+                        WHERE t.id = ranked.id;
+                    END IF;
+                END $$;
+            `);
         })().catch((error) => {
             storageReadyPromise = null;
             throw error;
@@ -643,10 +748,11 @@ export async function removePriceManagerProcedureNameOptionsByProcedureIds(proce
 export async function listPriceManagerDropdownOptions(): Promise<{
     categories: string[];
     procedureNames: string[];
+    additionalCostLabels: string[];
 }> {
     await ensurePriceCatalogReady();
 
-    const [categoriesResult, namesResult] = await Promise.all([
+    const [categoriesResult, namesResult, costLabelsResult] = await Promise.all([
         query<{ name: string }>(
             `SELECT name
              FROM price_manager_category_options
@@ -657,11 +763,17 @@ export async function listPriceManagerDropdownOptions(): Promise<{
              FROM price_manager_procedure_name_options
              ORDER BY LOWER(name) ASC`
         ),
+        query<{ name: string }>(
+            `SELECT name
+             FROM price_manager_additional_cost_label_options
+             ORDER BY order_index ASC, LOWER(name) ASC`
+        ),
     ]);
 
     return {
         categories: categoriesResult.rows.map((row) => row.name),
         procedureNames: namesResult.rows.map((row) => row.name),
+        additionalCostLabels: costLabelsResult.rows.map((row) => row.name),
     };
 }
 
@@ -943,4 +1055,132 @@ export async function deletePriceManagerProcedureName(id: number): Promise<void>
     if (Number(result.rowCount) === 0) {
         throw new Error('Procedure name option not found');
     }
+}
+
+// ─── Additional Cost Label CRUD ─────────────
+
+export interface PriceManagerAdditionalCostLabelOption {
+    id: number;
+    name: string;
+    order_index: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export async function listPriceManagerAdditionalCostLabels(): Promise<
+    PriceManagerAdditionalCostLabelOption[]
+> {
+    await ensurePriceCatalogReady();
+
+    const result = await query<PriceManagerAdditionalCostLabelOption>(
+        `SELECT id, name, order_index, created_at::text, updated_at::text
+         FROM price_manager_additional_cost_label_options
+         ORDER BY order_index ASC, LOWER(name) ASC`
+    );
+
+    return result.rows;
+}
+
+export async function createPriceManagerAdditionalCostLabel(
+    name: string
+): Promise<PriceManagerAdditionalCostLabelOption> {
+    await ensurePriceCatalogReady();
+
+    const trimmed = name.trim();
+    if (!trimmed) {
+        throw new Error('Additional cost label is required');
+    }
+
+    const existing = await query<{ id: number }>(
+        'SELECT id FROM price_manager_additional_cost_label_options WHERE LOWER(name) = LOWER($1)',
+        [trimmed]
+    );
+
+    if (existing.rows.length > 0) {
+        throw new Error('Additional cost label already exists');
+    }
+
+    const result = await query<PriceManagerAdditionalCostLabelOption>(
+        `INSERT INTO price_manager_additional_cost_label_options (name, order_index, created_at, updated_at)
+         VALUES (
+            $1,
+            (SELECT COALESCE(MAX(order_index), -1) + 1 FROM price_manager_additional_cost_label_options),
+            CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP
+         )
+         RETURNING id, name, order_index, created_at::text, updated_at::text`,
+        [trimmed]
+    );
+
+    return result.rows[0];
+}
+
+export async function updatePriceManagerAdditionalCostLabel(
+    id: number,
+    name: string
+): Promise<PriceManagerAdditionalCostLabelOption> {
+    await ensurePriceCatalogReady();
+
+    const trimmed = name.trim();
+    if (!trimmed) {
+        throw new Error('Additional cost label is required');
+    }
+
+    const duplicate = await query<{ id: number }>(
+        'SELECT id FROM price_manager_additional_cost_label_options WHERE LOWER(name) = LOWER($1) AND id != $2',
+        [trimmed, id]
+    );
+
+    if (duplicate.rows.length > 0) {
+        throw new Error('Another additional cost label with this name already exists');
+    }
+
+    const result = await query<PriceManagerAdditionalCostLabelOption>(
+        `UPDATE price_manager_additional_cost_label_options
+         SET name = $1, updated_at = CURRENT_TIMESTAMP
+         WHERE id = $2
+         RETURNING id, name, order_index, created_at::text, updated_at::text`,
+        [trimmed, id]
+    );
+
+    if (result.rows.length === 0) {
+        throw new Error('Additional cost label not found');
+    }
+
+    return result.rows[0];
+}
+
+export async function deletePriceManagerAdditionalCostLabel(id: number): Promise<void> {
+    await ensurePriceCatalogReady();
+
+    const result = await query(
+        'DELETE FROM price_manager_additional_cost_label_options WHERE id = $1',
+        [id]
+    );
+
+    if (Number(result.rowCount) === 0) {
+        throw new Error('Additional cost label not found');
+    }
+}
+
+export async function upsertPriceManagerAdditionalCostLabelOption(
+    name: string | null | undefined
+): Promise<void> {
+    await ensurePriceCatalogReady();
+
+    const normalized = name?.trim();
+    if (!normalized) return;
+
+    await query(
+        `INSERT INTO price_manager_additional_cost_label_options (name, order_index, created_at, updated_at)
+         VALUES (
+             $1,
+             (SELECT COALESCE(MAX(order_index), -1) + 1 FROM price_manager_additional_cost_label_options),
+             CURRENT_TIMESTAMP,
+             CURRENT_TIMESTAMP
+         )
+         ON CONFLICT (LOWER(name)) DO UPDATE
+         SET updated_at = CURRENT_TIMESTAMP`,
+        [normalized]
+    );
 }

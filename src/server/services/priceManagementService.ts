@@ -29,8 +29,13 @@ import {
     createPriceManagerProcedureName as repoCreateProcName,
     updatePriceManagerProcedureName as repoUpdateProcName,
     deletePriceManagerProcedureName as repoDeleteProcName,
+    listPriceManagerAdditionalCostLabels as repoListCostLabels,
+    createPriceManagerAdditionalCostLabel as repoCreateCostLabel,
+    updatePriceManagerAdditionalCostLabel as repoUpdateCostLabel,
+    deletePriceManagerAdditionalCostLabel as repoDeleteCostLabel,
     type PriceManagerCategoryOption,
     type PriceManagerProcedureNameOption,
+    type PriceManagerAdditionalCostLabelOption,
 } from '@/server/repositories/priceCatalog.repository';
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 
@@ -417,6 +422,7 @@ export async function listPriceCategories(): Promise<
 export async function listPriceDropdownOptions(): Promise<{
     categories: string[];
     procedureNames: string[];
+    additionalCostLabels: string[];
 }> {
     return listPriceManagerDropdownOptions();
 }
@@ -1362,4 +1368,31 @@ export async function managedUpdateProcedureName(
 
 export async function managedDeleteProcedureName(id: number): Promise<void> {
     return withManagedOptionError(() => repoDeleteProcName(id));
+}
+
+// ─── Additional Cost Label Management CRUD ─────────────
+
+export type { PriceManagerAdditionalCostLabelOption };
+
+export async function managedListAdditionalCostLabels(): Promise<
+    PriceManagerAdditionalCostLabelOption[]
+> {
+    return withManagedOptionError(() => repoListCostLabels());
+}
+
+export async function managedCreateAdditionalCostLabel(
+    name: string
+): Promise<PriceManagerAdditionalCostLabelOption> {
+    return withManagedOptionError(() => repoCreateCostLabel(name));
+}
+
+export async function managedUpdateAdditionalCostLabel(
+    id: number,
+    name: string
+): Promise<PriceManagerAdditionalCostLabelOption> {
+    return withManagedOptionError(() => repoUpdateCostLabel(id, name));
+}
+
+export async function managedDeleteAdditionalCostLabel(id: number): Promise<void> {
+    return withManagedOptionError(() => repoDeleteCostLabel(id));
 }

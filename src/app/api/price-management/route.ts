@@ -21,6 +21,10 @@ import {
     managedCreateProcedureName,
     managedUpdateProcedureName,
     managedDeleteProcedureName,
+    managedListAdditionalCostLabels,
+    managedCreateAdditionalCostLabel,
+    managedUpdateAdditionalCostLabel,
+    managedDeleteAdditionalCostLabel,
 } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { invalidateProceduresContent } from '@/lib/cache';
@@ -75,6 +79,11 @@ export async function GET(request: NextRequest) {
         if (action === 'manage-procedure-names') {
             const names = await managedListProcedureNames();
             return NextResponse.json({ success: true, data: names });
+        }
+
+        if (action === 'manage-additional-cost-labels') {
+            const labels = await managedListAdditionalCostLabels();
+            return NextResponse.json({ success: true, data: labels });
         }
 
         // Default: list price entries with filters
@@ -156,6 +165,25 @@ export async function POST(request: NextRequest) {
         if (action === 'delete-procedure-name') {
             const id = typeof body.id === 'number' ? body.id : 0;
             await managedDeleteProcedureName(id);
+            return NextResponse.json({ success: true });
+        }
+
+        if (action === 'create-additional-cost-label') {
+            const name = typeof body.name === 'string' ? body.name : '';
+            const result = await managedCreateAdditionalCostLabel(name);
+            return NextResponse.json({ success: true, data: result }, { status: 201 });
+        }
+
+        if (action === 'update-additional-cost-label') {
+            const id = typeof body.id === 'number' ? body.id : 0;
+            const name = typeof body.name === 'string' ? body.name : '';
+            const result = await managedUpdateAdditionalCostLabel(id, name);
+            return NextResponse.json({ success: true, data: result });
+        }
+
+        if (action === 'delete-additional-cost-label') {
+            const id = typeof body.id === 'number' ? body.id : 0;
+            await managedDeleteAdditionalCostLabel(id);
             return NextResponse.json({ success: true });
         }
 

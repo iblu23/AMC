@@ -71,6 +71,7 @@ export type PriceEntryFormProps = {
     setForm: Dispatch<SetStateAction<PriceFormData>>;
     categories: string[];
     procedureNames: string[];
+    additionalCostLabels: string[];
     availableDoctors: Staff[];
     exchangeRates: ExchangeRatesSnapshot | null;
     saving: boolean;
@@ -79,6 +80,7 @@ export type PriceEntryFormProps = {
     onCancel: () => void;
     onCreateCategory: (name: string) => Promise<void>;
     onCreateProcedureName: (name: string) => Promise<void>;
+    onCreateAdditionalCostLabel: (name: string) => Promise<void>;
     onMoveCategoryUp: () => void;
     onMoveCategoryDown: () => void;
     canMoveCategoryUp: boolean;
@@ -160,6 +162,7 @@ export default function PriceEntryForm({
     setForm,
     categories,
     procedureNames,
+    additionalCostLabels,
     availableDoctors,
     exchangeRates,
     saving,
@@ -168,6 +171,7 @@ export default function PriceEntryForm({
     onCancel,
     onCreateCategory,
     onCreateProcedureName,
+    onCreateAdditionalCostLabel,
     onMoveCategoryUp,
     onMoveCategoryDown,
     canMoveCategoryUp,
@@ -184,6 +188,10 @@ export default function PriceEntryForm({
     const [addingProcName, setAddingProcName] = useState(false);
     const [newProcName, setNewProcName] = useState('');
     const [creatingProcName, setCreatingProcName] = useState(false);
+
+    const [addingCostLabelIndex, setAddingCostLabelIndex] = useState<number | null>(null);
+    const [newCostLabelName, setNewCostLabelName] = useState('');
+    const [creatingCostLabel, setCreatingCostLabel] = useState(false);
 
     // Track auto-sync pricing text
     const [syncPriceText, setSyncPriceText] = useState(true);
@@ -223,6 +231,32 @@ export default function PriceEntryForm({
             setCreatingProcName(false);
         }
     }, [newProcName, onCreateProcedureName, setForm]);
+
+    const handleInlineCreateCostLabel = useCallback(
+        async (index: number) => {
+            const trimmed = newCostLabelName.trim();
+            if (!trimmed) return;
+            setCreatingCostLabel(true);
+            try {
+                await onCreateAdditionalCostLabel(trimmed);
+                setForm((prev) => ({
+                    ...prev,
+                    additionalCosts: prev.additionalCosts.map((item, i) =>
+                        i === index ? { ...item, label: trimmed } : item
+                    ),
+                }));
+                setNewCostLabelName('');
+                setAddingCostLabelIndex(null);
+            } catch (error) {
+                const msg =
+                    error instanceof Error ? error.message : 'Nie udało się dodać etykiety kosztu';
+                alert(msg);
+            } finally {
+                setCreatingCostLabel(false);
+            }
+        },
+        [newCostLabelName, onCreateAdditionalCostLabel, setForm]
+    );
 
     const handlePriceChange = useCallback(
         (nextPrice: number) => {
@@ -860,17 +894,83 @@ export default function PriceEntryForm({
                                     key={`cost-${index}`}
                                     className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_180px_auto]"
                                 >
-                                    <input
-                                        type="text"
-                                        value={cost.label}
-                                        onChange={(e) =>
-                                            handleAdditionalCostChange(index, {
-                                                label: e.target.value,
-                                            })
-                                        }
-                                        placeholder="Nazwa kosztu (np. badania)"
-                                        className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
-                                    />
+                                    {addingCostLabelIndex === index ? (
+                                        <div className="flex items-center gap-2">
+                                            <input
+                                                type="text"
+                                                value={newCostLabelName}
+                                                onChange={(e) => setNewCostLabelName(e.target.value)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter')
+                                                        void handleInlineCreateCostLabel(index);
+                                                    if (e.key === 'Escape') {
+                                                        setAddingCostLabelIndex(null);
+                                                        setNewCostLabelName('');
+                                                    }
+                                                }}
+                                                autoFocus
+                                                placeholder="Nazwa nowej etykiety kosztu..."
+                                                className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => void handleInlineCreateCostLabel(index)}
+                                                disabled={creatingCostLabel || !newCostLabelName.trim()}
+                                                className="p-2 text-green-600 hover:bg-green-50 rounded-lg disabled:opacity-50"
+                                                title="Utwórz"
+                                            >
+                                                <Check size={16} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setAddingCostLabelIndex(null);
+                                                    setNewCostLabelName('');
+                                                }}
+                                                className="p-2 text-[#8FA0B4] hover:bg-[#E8ECF0] rounded-lg"
+                                                title="Anuluj"
+                                            >
+                                                <X size={16} />
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <div className="flex items-center gap-2">
+                                            <select
+                                                value={cost.label}
+                                                aria-label="Etykieta kosztu"
+                                                onChange={(e) =>
+                                                    handleAdditionalCostChange(index, {
+                                                        label: e.target.value,
+                                                    })
+                                                }
+                                                className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white text-sm"
+                                            >
+                                                <option value="">Wybierz etykietę kosztu</option>
+                                                {additionalCostLabels.map((label) => (
+                                                    <option key={label} value={label}>
+                                                        {label}
+                                                    </option>
+                                                ))}
+                                                {cost.label.trim() &&
+                                                    !additionalCostLabels.includes(cost.label) && (
+                                                        <option value={cost.label}>
+                                                            {cost.label}
+                                                        </option>
+                                                    )}
+                                            </select>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setAddingCostLabelIndex(index);
+                                                    setNewCostLabelName('');
+                                                }}
+                                                className="p-2 text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg flex-shrink-0"
+                                                title="Dodaj nową etykietę kosztu"
+                                            >
+                                                <Plus size={16} />
+                                            </button>
+                                        </div>
+                                    )}
                                     <input
                                         type="number"
                                         min={0}

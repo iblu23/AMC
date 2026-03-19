@@ -570,6 +570,7 @@ export interface PriceCategoryInfo {
 export interface PriceDropdownOptions {
     categories: string[];
     procedureNames: string[];
+    additionalCostLabels: string[];
 }
 
 export interface ManagedCategoryOption {
@@ -584,6 +585,14 @@ export interface ManagedProcedureNameOption {
     id: number;
     name: string;
     procedure_id: number | null;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface ManagedAdditionalCostLabelOption {
+    id: number;
+    name: string;
+    order_index: number;
     created_at: string;
     updated_at: string;
 }

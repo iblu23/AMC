@@ -1186,6 +1186,23 @@ export const priceManagerCategoryOptions = pgTable(
     })
 );
 
+export const priceManagerAdditionalCostLabelOptions = pgTable(
+    'price_manager_additional_cost_label_options',
+    {
+        id: serial('id').primaryKey(),
+        name: text('name').notNull(),
+        orderIndex: integer('order_index').default(0).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        nameIdx: index('price_manager_additional_cost_label_options_name_idx').on(table.name),
+        orderIdx: index('price_manager_additional_cost_label_options_order_idx').on(
+            table.orderIndex
+        ),
+    })
+);
+
 export const priceManagerProcedureNameOptions = pgTable(
     'price_manager_procedure_name_options',
     {

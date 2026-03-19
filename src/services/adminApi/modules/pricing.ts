@@ -17,6 +17,7 @@ import type {
     Staff,
     ManagedCategoryOption,
     ManagedProcedureNameOption,
+    ManagedAdditionalCostLabelOption,
 } from '../types';
 
 export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request'>) => ({
@@ -400,6 +401,35 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         return client.request<void>('/price-management', {
             method: 'POST',
             body: JSON.stringify({ action: 'delete-procedure-name', id }),
+        });
+    },
+
+    // ─── Managed Additional Cost Label CRUD ─────────────
+
+    getManagedAdditionalCostLabels() {
+        return client.request<ManagedAdditionalCostLabelOption[]>(
+            '/price-management?action=manage-additional-cost-labels'
+        );
+    },
+
+    createManagedAdditionalCostLabel(name: string) {
+        return client.request<ManagedAdditionalCostLabelOption>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'create-additional-cost-label', name }),
+        });
+    },
+
+    updateManagedAdditionalCostLabel(id: number, name: string) {
+        return client.request<ManagedAdditionalCostLabelOption>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'update-additional-cost-label', id, name }),
+        });
+    },
+
+    deleteManagedAdditionalCostLabel(id: number) {
+        return client.request<void>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'delete-additional-cost-label', id }),
         });
     },
 });

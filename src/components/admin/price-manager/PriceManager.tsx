@@ -142,6 +142,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const [categories, setCategories] = useState<PriceCategoryInfo[]>([]);
     const [dropdownCategories, setDropdownCategories] = useState<string[]>([]);
     const [procedureNameOptions, setProcedureNameOptions] = useState<string[]>([]);
+    const [additionalCostLabels, setAdditionalCostLabels] = useState<string[]>([]);
     const [pricingDoctors, setPricingDoctors] = useState<Staff[]>([]);
     const [managedCategories, setManagedCategories] = useState<ManagedCategoryOption[]>([]);
     const [managedProcNames, setManagedProcNames] = useState<ManagedProcedureNameOption[]>([]);
@@ -289,6 +290,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             if (dropdownRes.status === 'fulfilled') {
                 setDropdownCategories(dropdownRes.value.data?.categories || []);
                 setProcedureNameOptions(dropdownRes.value.data?.procedureNames || []);
+                setAdditionalCostLabels(dropdownRes.value.data?.additionalCostLabels || []);
             } else logger.error('Failed to load dropdowns:', { error: dropdownRes.reason });
 
             if (ratesRes.status === 'fulfilled' && ratesRes.value.data) {
@@ -406,6 +408,14 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             await loadManagedData();
         },
         [loadManagedData]
+    );
+
+    const handleCreateAdditionalCostLabel = useCallback(
+        async (name: string) => {
+            await adminApi.createManagedAdditionalCostLabel(name);
+            await loadData();
+        },
+        [loadData]
     );
 
     // ─── Save Logic ─────────────
@@ -777,6 +787,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         setForm={setForm}
                         categories={allCategories}
                         procedureNames={allProcedureNames}
+                        additionalCostLabels={additionalCostLabels}
                         availableDoctors={pricingDoctors}
                         exchangeRates={exchangeRates}
                         saving={saving}
@@ -785,6 +796,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         onCancel={handleCloseEditor}
                         onCreateCategory={handleCreateCategory}
                         onCreateProcedureName={handleCreateProcedureName}
+                        onCreateAdditionalCostLabel={handleCreateAdditionalCostLabel}
                         onMoveCategoryUp={() => void handleMoveSelectedCategory('up')}
                         onMoveCategoryDown={() => void handleMoveSelectedCategory('down')}
                         canMoveCategoryUp={selectedManagedCategoryIndex > 0}
