@@ -1,6 +1,6 @@
 import { query } from '@/db/drizzle';
 
-export type ExchangeRateSettingTarget = 'EUR' | 'USD';
+export type ExchangeRateSettingTarget = string;
 export type ExchangeRateRoundingMode = 'HALF_UP' | 'UP' | 'DOWN';
 
 export interface ExchangeRateSettingRow {
@@ -35,9 +35,8 @@ export async function listExchangeRateSettings(baseCurrency: 'PLN' = 'PLN') {
             updated_at
          FROM exchange_rate_settings
          WHERE base_currency = $1
-           AND target_currency = ANY($2)
          ORDER BY target_currency ASC`,
-        [baseCurrency, ['EUR', 'USD']]
+        [baseCurrency]
     );
 
     return rows;
@@ -59,12 +58,11 @@ export async function listExchangeRatesWithSettings(baseCurrency: 'PLN' = 'PLN')
            AND ers.target_currency = er.target_currency
            AND ers.is_active = 1
          WHERE er.base_currency = $1
-           AND er.target_currency = ANY($2)
          ORDER BY er.fetched_at DESC`,
-        [baseCurrency, ['EUR', 'USD']]
+        [baseCurrency]
     );
 
-    const uniqueByCurrency = new Map<ExchangeRateSettingTarget, ExchangeRateWithMarginRow>();
+    const uniqueByCurrency = new Map<string, ExchangeRateWithMarginRow>();
     for (const row of rows) {
         if (!uniqueByCurrency.has(row.target_currency)) {
             uniqueByCurrency.set(row.target_currency, row);

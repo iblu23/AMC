@@ -1,7 +1,7 @@
 import { query } from '@/db/drizzle';
 
 export interface ExchangeRateRow {
-    target_currency: 'EUR' | 'USD';
+    target_currency: string;
     rate_value: number;
     source: string;
     fetched_at: string;
@@ -16,12 +16,11 @@ export async function listExchangeRates(baseCurrency: 'PLN' = 'PLN'): Promise<Ex
             fetched_at
          FROM exchange_rates
          WHERE base_currency = $1
-           AND target_currency = ANY($2)
          ORDER BY fetched_at DESC`,
-        [baseCurrency, ['EUR', 'USD']]
+        [baseCurrency]
     );
 
-    const uniqueByCurrency = new Map<'EUR' | 'USD', ExchangeRateRow>();
+    const uniqueByCurrency = new Map<string, ExchangeRateRow>();
     for (const row of rows) {
         if (!uniqueByCurrency.has(row.target_currency)) {
             uniqueByCurrency.set(row.target_currency, row);
@@ -33,7 +32,7 @@ export async function listExchangeRates(baseCurrency: 'PLN' = 'PLN'): Promise<Ex
 
 export async function upsertExchangeRate(input: {
     baseCurrency?: 'PLN';
-    targetCurrency: 'EUR' | 'USD';
+    targetCurrency: string;
     rateValue: number;
     source: string;
     updatedBy?: number | null;

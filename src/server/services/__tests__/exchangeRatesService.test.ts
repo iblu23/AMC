@@ -3,12 +3,22 @@ import { convertFromPln, type ExchangeRatesSnapshot } from '@/server/services/ex
 
 function buildSnapshot(
     overrides?: Omit<Partial<ExchangeRatesSnapshot>, 'settings'> & {
-        settings?: Partial<ExchangeRatesSnapshot['settings']>;
+        settings?: Record<
+            string,
+            {
+                marginBps: number;
+                roundingMode: 'HALF_UP' | 'UP' | 'DOWN';
+                roundingIncrement: number;
+            }
+        >;
     }
 ): ExchangeRatesSnapshot {
     const { settings: settingsOverrides, ...restOverrides } = overrides ?? {};
 
-    const defaultSettings: ExchangeRatesSnapshot['settings'] = {
+    const defaultSettings: Record<
+        string,
+        { marginBps: number; roundingMode: 'HALF_UP' | 'UP' | 'DOWN'; roundingIncrement: number }
+    > = {
         EUR: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
         USD: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
         GBP: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },

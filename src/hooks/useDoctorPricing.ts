@@ -5,18 +5,10 @@ import type { DisplayCurrency } from '@/lib/currency';
 import { STALE } from '@/lib/queryClient';
 import { getPriceList } from '@/domains/procedures/services/client';
 
-type PriceListCurrency = 'PLN' | 'EUR' | 'USD';
+type PriceListCurrency = DisplayCurrency;
 
 function toPriceListCurrency(currency: DisplayCurrency): PriceListCurrency {
-    if (currency === 'EUR') {
-        return 'EUR';
-    }
-
-    if (currency === 'USD') {
-        return 'USD';
-    }
-
-    return 'PLN';
+    return currency;
 }
 
 /* ───────── Types ───────── */

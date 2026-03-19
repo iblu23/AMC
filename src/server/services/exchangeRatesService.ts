@@ -18,6 +18,7 @@ const EXTERNAL_EXCHANGE_RATE_URL = 'https://api.nbp.pl/api/exchangerates/tables/
 
 // Supported target currencies for exchange rate management
 // These are the currencies shown in the frontend selector and used for display
+// Matches all currencies available from NBP Table A
 const SUPPORTED_TARGET_CURRENCIES: ServerExchangeRateCurrency[] = [
     'EUR',
     'USD',
@@ -30,6 +31,27 @@ const SUPPORTED_TARGET_CURRENCIES: ServerExchangeRateCurrency[] = [
     'JPY',
     'CAD',
     'AUD',
+    'HUF',
+    'TRY',
+    'RON',
+    'BGN',
+    'ISK',
+    'BRL',
+    'MXN',
+    'SGD',
+    'HKD',
+    'NZD',
+    'KRW',
+    'CNY',
+    'INR',
+    'ZAR',
+    'ILS',
+    'THB',
+    'UAH',
+    'CLP',
+    'PHP',
+    'MYR',
+    'IDR',
 ];
 
 type TargetCurrency = ServerExchangeRateCurrency;
@@ -44,7 +66,7 @@ export interface ExchangeRatesSnapshot {
     baseCurrency: 'PLN';
     rates: ExchangeRatesMap;
     effectiveRates: ExchangeRatesMap;
-    settings: Record<TargetCurrency, RateSettings>;
+    settings: Record<string, RateSettings>;
     fetchedAt: string | null;
     source: string;
     stale: boolean;
@@ -129,38 +151,16 @@ function roundAmount(
 }
 
 function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
-    // Initialize with required keys plus all supported currencies as null
-    const rates: ExchangeRatesMap = {
-        PLN: 1,
-        EUR: null,
-        USD: null,
-        GBP: null,
-        CHF: null,
-        CZK: null,
-        SEK: null,
-        NOK: null,
-        DKK: null,
-        JPY: null,
-        CAD: null,
-        AUD: null,
-    };
+    // Initialize with PLN base and all supported currencies as null
+    const rates: ExchangeRatesMap = { PLN: 1, EUR: null, USD: null };
+    const effectiveRates: ExchangeRatesMap = { PLN: 1, EUR: null, USD: null };
+
+    for (const code of SUPPORTED_TARGET_CURRENCIES) {
+        rates[code] = null;
+        effectiveRates[code] = null;
+    }
 
     const settings = defaultSettings();
-
-    const effectiveRates: ExchangeRatesMap = {
-        PLN: 1,
-        EUR: null,
-        USD: null,
-        GBP: null,
-        CHF: null,
-        CZK: null,
-        SEK: null,
-        NOK: null,
-        DKK: null,
-        JPY: null,
-        CAD: null,
-        AUD: null,
-    };
 
     let source = 'manual';
 
@@ -265,7 +265,7 @@ async function fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
     return mapRowsToSnapshot(rows as Array<ExchangeRateRow>);
 }
 
-async function fetchExternalRatesFromProvider(): Promise<{ eur: number; usd: number }> {
+async function fetchExternalRatesFromProvider(): Promise<Record<string, number>> {
     // NBP returns an array with table objects; table A contains `rates` with `mid` values
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 7000);
@@ -293,25 +293,25 @@ async function fetchExternalRatesFromProvider(): Promise<{ eur: number; usd: num
         }
 
         const ratesList = data[0].rates;
-        const eurEntry = ratesList.find((r) => r.code === 'EUR');
-        const usdEntry = ratesList.find((r) => r.code === 'USD');
+        const result: Record<string, number> = {};
 
-        const eurMid = eurEntry?.mid ?? null;
-        const usdMid = usdEntry?.mid ?? null;
-
-        if (!eurMid || !Number.isFinite(eurMid) || eurMid <= 0) {
-            throw new Error('NBP FX API missing valid EUR mid rate');
+        for (const entry of ratesList) {
+            if (
+                entry.code &&
+                typeof entry.mid === 'number' &&
+                Number.isFinite(entry.mid) &&
+                entry.mid > 0 &&
+                SUPPORTED_TARGET_CURRENCIES.includes(entry.code as ServerExchangeRateCurrency)
+            ) {
+                result[entry.code] = roundToSix(1 / entry.mid);
+            }
         }
 
-        if (!usdMid || !Number.isFinite(usdMid) || usdMid <= 0) {
-            throw new Error('NBP FX API missing valid USD mid rate');
+        if (Object.keys(result).length === 0) {
+            throw new Error('NBP FX API returned no valid rates');
         }
 
-        // Convert NBP PLN-per-1-unit to the multiplier used across the app (amountPln * multiplier)
-        const eurMultiplier = roundToSix(1 / eurMid);
-        const usdMultiplier = roundToSix(1 / usdMid);
-
-        return { eur: eurMultiplier, usd: usdMultiplier };
+        return result;
     } finally {
         clearTimeout(timeout);
     }
@@ -329,20 +329,16 @@ export async function refreshExchangeRatesFromExternal() {
         refreshInFlight = (async () => {
             const rates = await fetchExternalRatesFromProvider();
 
-            await Promise.all([
-                upsertExchangeRate({
-                    targetCurrency: 'EUR',
-                    rateValue: rates.eur,
-                    source: 'external-feed',
-                    updatedBy: null,
-                }),
-                upsertExchangeRate({
-                    targetCurrency: 'USD',
-                    rateValue: rates.usd,
-                    source: 'external-feed',
-                    updatedBy: null,
-                }),
-            ]);
+            await Promise.all(
+                Object.entries(rates).map(([currency, multiplier]) =>
+                    upsertExchangeRate({
+                        targetCurrency: currency,
+                        rateValue: multiplier,
+                        source: 'external-feed',
+                        updatedBy: null,
+                    })
+                )
+            );
 
             clearCache();
         })().finally(() => {
@@ -440,7 +436,7 @@ export async function updateExchangeRatesManually(input: {
 
 export function convertFromPln(
     amountPln: number,
-    currency: 'PLN' | TargetCurrency,
+    currency: string,
     rates: ExchangeRatesSnapshot
 ): number | null {
     if (currency === 'PLN') return amountPln;

@@ -30,17 +30,10 @@ import {
 
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 
-type PriceListCurrency = 'PLN' | 'EUR' | 'USD';
-
-function toPriceListCurrency(currency: DisplayCurrency | null | undefined): PriceListCurrency {
-    if (currency === 'EUR') {
-        return 'EUR';
+function toValidCurrency(currency: DisplayCurrency | null | undefined): DisplayCurrency {
+    if (currency && typeof currency === 'string' && currency.length === 3) {
+        return currency;
     }
-
-    if (currency === 'USD') {
-        return 'USD';
-    }
-
     return 'PLN';
 }
 
@@ -686,7 +679,7 @@ function LazyCategoryCard({
 
 export default function UnifiedPriceList() {
     const { t, i18n } = useTranslation();
-    const [selectedCurrency, setSelectedCurrency] = useState<PriceListCurrency>('PLN');
+    const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
     // Adaptive performance system — GPU detection + FPS monitoring
@@ -706,14 +699,14 @@ export default function UnifiedPriceList() {
                 const response = await apiService.getCurrencyPreference();
                 const apiCurrency = normalizeDisplayCurrency(response.data?.currency);
                 setSelectedCurrency(
-                    toPriceListCurrency(
+                    toValidCurrency(
                         apiCurrency ?? storedCurrency ?? detectPreferredCurrencyFromBrowser()
                     )
                 );
             } catch (err) {
                 logger.warn('Failed to load preferred currency', { error: err });
                 setSelectedCurrency(
-                    toPriceListCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser())
+                    toValidCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser())
                 );
             }
         };
@@ -721,7 +714,7 @@ export default function UnifiedPriceList() {
     }, []);
 
     const handleCurrencyChange = useCallback(async (currency: DisplayCurrency) => {
-        const normalized = toPriceListCurrency(currency);
+        const normalized = toValidCurrency(currency);
         setSelectedCurrency(normalized);
         if (typeof window !== 'undefined') {
             window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);

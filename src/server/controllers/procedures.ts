@@ -160,18 +160,10 @@ function parseJsonNumberArray(input: string): number[] {
     }
 }
 
-type PriceListCurrency = 'PLN' | 'EUR' | 'USD';
+type PriceListCurrency = DisplayCurrency;
 
 function toPriceListCurrency(currency: DisplayCurrency): PriceListCurrency {
-    if (currency === 'EUR') {
-        return 'EUR';
-    }
-
-    if (currency === 'USD') {
-        return 'USD';
-    }
-
-    return 'PLN';
+    return currency;
 }
 
 async function getRequestedExchangeRates(currency: PriceListCurrency) {
@@ -917,7 +909,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                     amountMin?: number;
                     amountMax?: number;
                     formattedAmount: string;
-                    currency: 'PLN' | 'EUR' | 'USD';
+                    currency: string;
                 }> | null;
                 durationMinutes: number | null;
                 exactPrice: number | null;
@@ -925,9 +917,9 @@ export async function listProcedurePriceList(request: NextRequest) {
                 priceRangeMax: number | null;
                 price: string;
                 pricePln: number | null;
-                currency: 'PLN' | 'EUR' | 'USD';
+                currency: string;
                 priceText: string | null;
-                requestedCurrency: 'PLN' | 'EUR' | 'USD';
+                requestedCurrency: string;
                 convertedPrice: number | null;
                 conversionRateUsed: number | null;
                 conversionSource: string | null;
@@ -947,7 +939,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                     priceRangeMaxPln?: number;
                     priceRangeMin?: number;
                     priceRangeMax?: number;
-                    currency: 'PLN' | 'EUR' | 'USD';
+                    currency: string;
                     staffNames: string[];
                 }>;
             }>
@@ -1191,7 +1183,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                               amountMin?: number;
                               amountMax?: number;
                               formattedAmount: string;
-                              currency: 'PLN' | 'EUR' | 'USD';
+                              currency: string;
                           }> = [];
 
                           for (const rawItem of effectiveProcedure.additional_costs as Array<{

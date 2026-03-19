@@ -412,7 +412,7 @@ class ApiService {
     // Price list
     async getPriceList(
         lang?: string,
-        currency?: 'PLN' | 'EUR' | 'USD',
+        currency?: DisplayCurrency,
         staffId?: number
     ): Promise<ApiResponse<PriceCategory[]> & { meta?: PriceListMeta }> {
         const searchParams = new URLSearchParams();

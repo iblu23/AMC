@@ -11,6 +11,7 @@ import {
 } from '../services/api';
 import { getPriceList } from '@/domains/procedures/services/client';
 import { STALE } from '@/lib/queryClient';
+import type { DisplayCurrency } from '@/lib/currency';
 
 interface UseApiState<T> {
     data: T | null;
@@ -142,7 +143,7 @@ export function useHealthCheck() {
     return { healthy, checking, checkHealth };
 }
 
-export function usePriceList(currency?: 'PLN' | 'EUR' | 'USD', staffId?: number) {
+export function usePriceList(currency?: DisplayCurrency, staffId?: number) {
     const { i18n } = useTranslation();
     const lang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 

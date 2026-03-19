@@ -31,9 +31,14 @@ export type DisplayCurrency =
     | 'ZAR'
     | 'ILS'
     | 'THB'
+    | 'UAH'
+    | 'CLP'
+    | 'PHP'
+    | 'MYR'
+    | 'IDR'
     | (string & Record<never, never>);
 
-/** Currencies supported for server-side admin exchange-rate management */
+/** Currencies supported for server-side exchange-rate management (all NBP Table A currencies) */
 export type ServerExchangeRateCurrency =
     | 'EUR'
     | 'USD'
@@ -45,7 +50,28 @@ export type ServerExchangeRateCurrency =
     | 'DKK'
     | 'JPY'
     | 'CAD'
-    | 'AUD';
+    | 'AUD'
+    | 'HUF'
+    | 'TRY'
+    | 'RON'
+    | 'BGN'
+    | 'ISK'
+    | 'BRL'
+    | 'MXN'
+    | 'SGD'
+    | 'HKD'
+    | 'NZD'
+    | 'KRW'
+    | 'CNY'
+    | 'INR'
+    | 'ZAR'
+    | 'ILS'
+    | 'THB'
+    | 'UAH'
+    | 'CLP'
+    | 'PHP'
+    | 'MYR'
+    | 'IDR';
 
 export type ExchangeRatesMap = {
     PLN: number;
@@ -83,6 +109,11 @@ const CURRENCY_LOCALE: Record<string, string> = {
     ZAR: 'en-ZA',
     ILS: 'he-IL',
     THB: 'th-TH',
+    UAH: 'uk-UA',
+    CLP: 'es-CL',
+    PHP: 'fil-PH',
+    MYR: 'ms-MY',
+    IDR: 'id-ID',
 };
 
 const EURO_REGION_CODES = new Set([
