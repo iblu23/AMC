@@ -191,6 +191,15 @@ export default function DoctorPriceOverridesManager({
         }
 
         setFormData((prev) => {
+            const hasRangeDisplayMode = prev.pricing_config?.displayMode === 'from';
+            const hasExistingRangeLikeText =
+                typeof prev.price_text === 'string' &&
+                (prev.price_text.includes('–') || prev.price_text.includes('-'));
+
+            if (hasRangeDisplayMode && hasExistingRangeLikeText) {
+                return prev;
+            }
+
             const nextPriceText = buildDisplayPriceText(prev.price, exchangeRatesSnapshot);
             if (prev.price_text === nextPriceText) {
                 return prev;

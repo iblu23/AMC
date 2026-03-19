@@ -22,6 +22,7 @@ import {
     formatCurrencyValue,
     type DisplayCurrency,
 } from '@/lib/currency';
+import { resolvePrimaryDisplayPrice } from '@/lib/pricing/displayPrice';
 import { User, ChevronDown, ChevronRight, Clock, Info } from 'lucide-react';
 import {
     groupDuplicateProcedures,
@@ -193,14 +194,13 @@ function ProcedureRow({
         additionalCostEntries.length > 0;
     const hasMultipleDoctors = namedDoctors.length > 1;
     const duplicateDetected = procedure.duplicateCount > 1;
-    const hasPriceRange = procedure.priceRangeMin != null && procedure.priceRangeMax != null;
-
-    const formatPriceRange = () => {
-        if (!hasPriceRange) return null;
-        const min = formatCurrencyValue(procedure.priceRangeMin!, selectedCurrency);
-        const max = formatCurrencyValue(procedure.priceRangeMax!, selectedCurrency);
-        return `${min} – ${max}`;
-    };
+    const { primaryDisplayPrice, rangeDisplayPrice } = resolvePrimaryDisplayPrice({
+        displayPrice: procedure.displayPrice,
+        priceRangeMin: procedure.priceRangeMin,
+        priceRangeMax: procedure.priceRangeMax,
+        currency: selectedCurrency,
+    });
+    const hasPriceRange = rangeDisplayPrice != null;
 
     return (
         <motion.div
@@ -239,7 +239,7 @@ function ProcedureRow({
                 {/* Procedure info row */}
                 <div
                     className="relative flex-1 flex items-start justify-between py-3.5 px-4 rounded-xl transition-all duration-300 hover:bg-white/8 hover:backdrop-blur-xl text-left min-w-0"
-                    aria-label={`${procedure.name} — ${procedure.displayPrice}`}
+                    aria-label={`${procedure.name} — ${primaryDisplayPrice}`}
                 >
                     {/* Hover background */}
                     <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-transparent via-white/3 to-transparent opacity-0 group-hover/proc:opacity-100 transition-opacity duration-300" />
@@ -275,12 +275,12 @@ function ProcedureRow({
                         )}
 
                         {/* Price range indicator */}
-                        {hasPriceRange && (
+                        {rangeDisplayPrice && (
                             <span
                                 className="inline-flex mt-1.5 rounded-full bg-primary/8 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-primary/70"
                                 style={{ fontVariantNumeric: 'tabular-nums' }}
                             >
-                                {formatPriceRange()}
+                                {rangeDisplayPrice}
                             </span>
                         )}
 
@@ -337,7 +337,7 @@ function ProcedureRow({
                     {/* Right: price */}
                     <div className="relative z-10 flex shrink-0 flex-col items-end gap-1 mt-0.5">
                         <div className="flex items-baseline gap-2">
-                            {(hasMultipleDoctors || hasPriceRange) && (
+                            {hasMultipleDoctors && (
                                 <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-foreground/45">
                                     {t('unifiedPricing.from', 'from')}
                                 </span>
@@ -349,7 +349,7 @@ function ProcedureRow({
                                     fontFeatureSettings: '"tnum" 1, "liga" 1',
                                 }}
                             >
-                                {procedure.displayPrice}
+                                {primaryDisplayPrice}
                             </span>
                         </div>
                         {procedure.exactPrice != null && !hasPriceRange && (

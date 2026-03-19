@@ -298,7 +298,7 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(245,242,238,0.95)"
+                            stroke="rgba(245,242,238,0.66)"
                             strokeWidth="2.1"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -310,7 +310,7 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(250,248,245,0.55)"
+                            stroke="rgba(250,248,245,0.39)"
                             strokeWidth="6.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -322,7 +322,7 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(255,255,255,0.30)"
+                            stroke="rgba(255,255,255,0.21)"
                             strokeWidth="14"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -340,7 +340,7 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgRef}
                             fill="none"
-                            stroke="rgba(240,236,230,0.48)"
+                            stroke="rgba(240,236,230,0.34)"
                             strokeWidth="1.8"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -405,7 +405,7 @@ const HeartbeatSeparator = memo(() => {
                             <rect x="0" y="0" width={W} height={H} fill={`url(#${id('sc')})`} />
                         </g>
                         {/* Ref lead lit by same shimmer */}
-                        <g filter={`url(#${id('gmd')})`} opacity="0.45">
+                        <g filter={`url(#${id('gmd')})`} opacity="0.32">
                             <rect x="0" y="0" width={W} height={H} fill={`url(#${id('rs')})`} />
                         </g>
                     </g>
