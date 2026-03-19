@@ -23,6 +23,10 @@ const HeartbeatSeparator = memo(() => {
     const ref = useRef<HTMLDivElement>(null);
     const isInView = useInView(ref, { once: true, amount: 0.3 });
     const prefersReducedMotion = useReducedMotion();
+    const pathRef = useRef<SVGPathElement>(null);
+    const dotRef = useRef<SVGCircleElement>(null);
+    const tailRef = useRef<SVGPolylineElement>(null);
+    const maskRectRef = useRef<SVGRectElement>(null);
 
     /* ── Live BPM drift ─────────────────────────────────── */
     const [bpm, setBpm] = useState(72);
@@ -80,6 +84,83 @@ const HeartbeatSeparator = memo(() => {
     const SHIMMER = 12; // px width of the traveling window (dot-like sweep)
     const W = 1400;
     const H = 60;
+
+    /* ── Path-following shimmer + dot animation ─────────── */
+    useEffect(() => {
+        if (prefersReducedMotion || !isInView) return;
+        const path = pathRef.current;
+        const dot = dotRef.current;
+        const tail = tailRef.current;
+        const maskRect = maskRectRef.current;
+        if (!path || !dot || !maskRect || !tail) return;
+
+        /* Sample the single-tile EKG path to build an x→y lookup */
+        const totalLen = path.getTotalLength();
+        const numSamples = 2000;
+        const sampled: { x: number; y: number }[] = [];
+        for (let i = 0; i <= numSamples; i++) {
+            const pt = path.getPointAtLength((i / numSamples) * totalLen);
+            sampled.push({ x: pt.x, y: pt.y });
+        }
+
+        /* Integer-indexed lookup: x (0..TILE) → y */
+        const lookup = new Float32Array(TILE + 1);
+        lookup.fill(BL);
+        let si = 0;
+        for (let xi = 0; xi <= TILE; xi++) {
+            while (si < sampled.length - 1 && sampled[si + 1].x < xi) si++;
+            if (si < sampled.length - 1) {
+                const p0 = sampled[si];
+                const p1 = sampled[si + 1];
+                const dx = p1.x - p0.x;
+                const t = dx === 0 ? 0 : (xi - p0.x) / dx;
+                lookup[xi] = p0.y + t * (p1.y - p0.y);
+            }
+        }
+
+        /* Synchronized rAF loop drives mask window, dot, and tail */
+        const cycleMs = CYCLE * 1000;
+        const range = W + SHIMMER * 2;
+        const TAIL_LEN = 30; // px of trailing EKG line behind dot
+        const TAIL_STEPS = 20; // number of polyline sample points in the tail
+        let rafId: number;
+        let start: number | null = null;
+
+        const getY = (globalX: number): number => {
+            if (globalX < 0 || globalX > W) return BL;
+            const localX = ((globalX % TILE) + TILE) % TILE;
+            const xi = Math.min(TILE, Math.max(0, Math.round(localX)));
+            return lookup[xi];
+        };
+
+        const tick = (ts: number) => {
+            if (start === null) start = ts;
+            const progress = ((ts - start) % cycleMs) / cycleMs;
+            const x = -SHIMMER + progress * range;
+
+            /* Move shimmer reveal window */
+            maskRect.setAttribute('x', String(x));
+
+            /* Compute y from tiled waveform */
+            const y = getY(x);
+            dot.setAttribute('cx', String(x));
+            dot.setAttribute('cy', String(y));
+
+            /* Build trailing EKG tail polyline */
+            let pts = '';
+            for (let i = TAIL_STEPS; i >= 0; i--) {
+                const tx = x - (TAIL_LEN * i) / TAIL_STEPS;
+                const ty = getY(tx);
+                pts += `${tx},${ty} `;
+            }
+            tail.setAttribute('points', pts);
+
+            rafId = requestAnimationFrame(tick);
+        };
+
+        rafId = requestAnimationFrame(tick);
+        return () => cancelAnimationFrame(rafId);
+    }, [isInView, prefersReducedMotion, CYCLE, SHIMMER, W, TILE, BL]);
 
     return (
         <div
@@ -347,23 +428,31 @@ const HeartbeatSeparator = memo(() => {
                         />
                     </pattern>
 
+                    {/* Tail fade gradient — for masking the trailing EKG line */}
+                    <linearGradient id={id('tf')} x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stopColor="white" stopOpacity="0" />
+                        <stop offset="0.6" stopColor="white" stopOpacity="0.5" />
+                        <stop offset="1" stopColor="white" stopOpacity="1" />
+                    </linearGradient>
+                    <mask id={id('tm')} maskContentUnits="objectBoundingBox">
+                        <rect x="0" y="0" width="1" height="1" fill={`url(#${id('tf')})`} />
+                    </mask>
+
+                    {/* Hidden measurement path for dot tracking */}
+                    <path ref={pathRef} d={ekgMain} fill="none" stroke="none" />
+
                     {/* Shimmer mask */}
                     <mask id={id('mk')}>
                         <rect x="0" y="0" width={W} height={H} fill="black" />
                         {!prefersReducedMotion && (
-                            <motion.rect
+                            <rect
+                                ref={maskRectRef}
+                                x={-SHIMMER}
                                 y="0"
                                 width={SHIMMER}
                                 height={H}
                                 fill={`url(#${id('sg')})`}
                                 rx="3"
-                                initial={{ x: -SHIMMER }}
-                                animate={{ x: [-SHIMMER, W + SHIMMER] }}
-                                transition={{
-                                    duration: CYCLE,
-                                    repeat: Infinity,
-                                    ease: 'linear',
-                                }}
                             />
                         )}
                     </mask>
@@ -411,26 +500,36 @@ const HeartbeatSeparator = memo(() => {
                     </g>
                 )}
 
-                {/* Tracking dot — off-white with white corona */}
+                {/* Trailing EKG tail — gold/beige fading line */}
                 {!prefersReducedMotion && (
-                    <motion.circle
-                        cy={BL}
-                        r="3.1"
-                        fill="rgba(245,242,238,0.96)"
+                    <polyline
+                        ref={tailRef}
+                        points=""
+                        fill="none"
+                        stroke="rgba(206,162,119,0.55)"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        mask={`url(#${id('tm')})`}
                         style={{
-                            filter: 'drop-shadow(0 0 4px rgba(245,242,238,0.92)) drop-shadow(0 0 10px rgba(252,250,248,0.68)) drop-shadow(0 0 20px rgba(255,255,255,0.54))',
-                        }}
-                        initial={{ cx: -12 }}
-                        animate={{ cx: [-12, W + SHIMMER] }}
-                        transition={{
-                            duration: CYCLE,
-                            repeat: Infinity,
-                            ease: 'linear',
+                            filter: 'drop-shadow(0 0 2px rgba(206,162,119,0.3))',
                         }}
                     />
                 )}
 
-                {/* Comet tail removed to keep a clean dot-travel effect */}
+                {/* Tracking dot — gold/beige with subtle warm corona */}
+                {!prefersReducedMotion && (
+                    <circle
+                        ref={dotRef}
+                        cx={-SHIMMER}
+                        cy={BL}
+                        r="2.6"
+                        fill="rgba(206,162,119,0.92)"
+                        style={{
+                            filter: 'drop-shadow(0 0 3px rgba(206,162,119,0.7)) drop-shadow(0 0 6px rgba(206,162,119,0.35))',
+                        }}
+                    />
+                )}
             </motion.svg>
         </div>
     );
