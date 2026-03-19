@@ -790,26 +790,22 @@ export default function UnifiedPriceList() {
                     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
                         <div className="relative max-w-4xl mx-auto">
                             {/* Layer 0: Deep ambient glow */}
-                            {animConfig.showGlowLayers && (
-                                <div
-                                    className="absolute -inset-8 rounded-[3rem] blur-3xl"
-                                    style={{
-                                        background:
-                                            'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.05) 40%, transparent 70%)',
-                                    }}
-                                />
-                            )}
+                            <div
+                                className="absolute -inset-8 rounded-[3rem] blur-3xl"
+                                style={{
+                                    background:
+                                        'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.05) 40%, transparent 70%)',
+                                }}
+                            />
 
                             {/* Layer 1: Secondary warmth glow */}
-                            {animConfig.showGlowLayers && (
-                                <div
-                                    className="absolute -inset-4 rounded-[2.5rem] blur-2xl"
-                                    style={{
-                                        background:
-                                            'radial-gradient(ellipse at 30% 20%, rgba(206, 162, 119, 0.12) 0%, transparent 50%)',
-                                    }}
-                                />
-                            )}
+                            <div
+                                className="absolute -inset-4 rounded-[2.5rem] blur-2xl"
+                                style={{
+                                    background:
+                                        'radial-gradient(ellipse at 30% 20%, rgba(206, 162, 119, 0.12) 0%, transparent 50%)',
+                                }}
+                            />
 
                             {/* Main Glass Panel Container */}
                             <motion.div
@@ -843,22 +839,20 @@ export default function UnifiedPriceList() {
 
                                     {/* Glass background layers */}
                                     <div
-                                        className={`relative rounded-[2rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/5 dark:to-white/15 ${animConfig.perf.enableBackdropBlur ? 'backdrop-blur-xl' : ''}`}
+                                        className="relative rounded-[2rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/5 dark:to-white/15 backdrop-blur-xl"
                                         style={{
                                             boxShadow:
                                                 '0 8px 32px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.3)',
                                         }}
                                     >
                                         {/* Subtle inner glow */}
-                                        {animConfig.showGlowLayers && (
-                                            <div
-                                                className="absolute inset-0 rounded-[2rem] pointer-events-none"
-                                                style={{
-                                                    background:
-                                                        'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.2) 0%, transparent 60%)',
-                                                }}
-                                            />
-                                        )}
+                                        <div
+                                            className="absolute inset-0 rounded-[2rem] pointer-events-none"
+                                            style={{
+                                                background:
+                                                    'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.2) 0%, transparent 60%)',
+                                            }}
+                                        />
 
                                         {/* Content */}
                                         <div className="relative z-10 px-6 py-10 md:px-12 md:py-14">
