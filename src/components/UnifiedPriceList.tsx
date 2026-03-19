@@ -481,7 +481,7 @@ function ProcedureRow({
                                                         <div className="w-full h-full bg-gradient-to-r from-white/5 via-white/10 to-white/5" />
                                                     </div>
                                                     <span
-                                                        className="text-[12px] font-semibold tracking-wide shrink-0 text-foreground"
+                                                        className="text-[12px] font-semibold tracking-wide shrink-0 text-primary"
                                                         style={{
                                                             fontVariantNumeric: 'tabular-nums',
                                                             fontFeatureSettings: '"tnum" 1',
@@ -515,7 +515,7 @@ function ProcedureRow({
                                                     )}
                                                 </span>
                                                 <span
-                                                    className="text-[14px] font-semibold tracking-wide text-foreground"
+                                                    className="text-[14px] font-semibold tracking-wide text-primary"
                                                     style={{
                                                         fontVariantNumeric: 'tabular-nums',
                                                         fontFeatureSettings: '"tnum" 1',
