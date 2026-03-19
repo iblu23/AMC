@@ -493,54 +493,6 @@ function ProcedureRow({
                                             ))}
                                         </div>
                                     )}
-
-                                    {/* Total additional costs (range: 0 if none selected – sum if all selected) */}
-                                    {additionalCostEntries.length >= 1 && (
-                                        <div className="relative z-10 mt-4 pt-3">
-                                            {/* Premium separator */}
-                                            <div className="absolute top-0 left-3 right-3 h-px">
-                                                <div
-                                                    className="w-full h-full"
-                                                    style={{
-                                                        background:
-                                                            'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.25) 20%, rgba(139, 92, 246, 0.2) 50%, rgba(139, 92, 246, 0.25) 80%, transparent 100%)',
-                                                    }}
-                                                />
-                                            </div>
-                                            <div className="flex items-baseline justify-between gap-3 px-3">
-                                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground/50">
-                                                    {t(
-                                                        'unifiedPricing.additionalCostsTotal',
-                                                        'Total additional'
-                                                    )}
-                                                </span>
-                                                <span
-                                                    className="text-[14px] font-semibold tracking-wide text-primary"
-                                                    style={{
-                                                        fontVariantNumeric: 'tabular-nums',
-                                                        fontFeatureSettings: '"tnum" 1',
-                                                    }}
-                                                >
-                                                    {(() => {
-                                                        const totalMax = additionalCostEntries.reduce(
-                                                            (sum, cost) => sum + (cost.amount ?? 0),
-                                                            0
-                                                        );
-                                                        const totalMin = 0;
-                                                        const minFormatted = formatCurrencyValue(
-                                                            totalMin,
-                                                            selectedCurrency
-                                                        );
-                                                        const maxFormatted = formatCurrencyValue(
-                                                            totalMax,
-                                                            selectedCurrency
-                                                        );
-                                                        return `${minFormatted} – ${maxFormatted}`;
-                                                    })()}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    )}
                                 </div>
                             )}
 

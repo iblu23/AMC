@@ -1025,19 +1025,6 @@ export default function PriceEntryForm({
                                             />
                                             Wliczony w minimum
                                         </label>
-                                        <label className="inline-flex items-center gap-2 text-xs text-[#5A6A7E]">
-                                            <input
-                                                type="checkbox"
-                                                checked={cost.countsTowardMax ?? false}
-                                                onChange={(e) =>
-                                                    handleAdditionalCostChange(index, {
-                                                        countsTowardMax: e.target.checked,
-                                                    })
-                                                }
-                                                className="h-3.5 w-3.5 rounded text-[#1D5394]"
-                                            />
-                                            Liczy się do maksimum
-                                        </label>
                                     </div>
                                 </div>
                             ))}
