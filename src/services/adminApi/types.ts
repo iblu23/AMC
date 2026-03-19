@@ -459,6 +459,9 @@ export interface ProcedureDoctorPriceOverride {
     price: number;
     price_text?: string | null;
     pricing_config?: ProcedurePricingConfig | null;
+    price_mode: 'exact' | 'range';
+    price_range_min?: number | null;
+    price_range_max?: number | null;
     default_price: number | null;
     default_price_text?: string | null;
     default_pricing_config?: ProcedurePricingConfig | null;

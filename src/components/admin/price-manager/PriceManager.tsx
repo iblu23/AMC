@@ -530,6 +530,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 staff_id: da.doctorId,
                 price: da.price,
                 price_text: effectiveText,
+                price_mode: da.priceMode,
             };
 
             if (da.overrideId != null) {

@@ -110,6 +110,9 @@ describe('procedureDoctorPricesService', () => {
                 default_pricing_config: null,
                 staff_name: 'Dr Anna Kowalska',
                 staff_title: 'Chirurg plastyczny',
+                price_mode: 'exact' as const,
+                price_range_min: null,
+                price_range_max: null,
             }
         );
 
@@ -215,6 +218,9 @@ describe('procedureDoctorPricesService', () => {
             default_pricing_config: null,
             staff_name: 'Dr Anna Kowalska',
             staff_title: 'Chirurg plastyczny',
+            price_mode: 'exact' as const,
+            price_range_min: null,
+            price_range_max: null,
         });
 
         await createProcedureDoctorPriceInService({
@@ -280,6 +286,9 @@ describe('procedureDoctorPricesService', () => {
             default_pricing_config: null,
             staff_name: 'Dr Jan Nowak',
             staff_title: 'Lekarz',
+            price_mode: 'exact' as const,
+            price_range_min: null,
+            price_range_max: null,
         });
 
         await createProcedureDoctorPriceInService({

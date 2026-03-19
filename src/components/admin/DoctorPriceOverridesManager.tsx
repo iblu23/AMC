@@ -31,6 +31,9 @@ interface DoctorPriceFormState {
     price: number;
     price_text: string;
     pricing_config: ProcedurePricingConfig;
+    price_mode: 'exact' | 'range';
+    price_range_min: number | null;
+    price_range_max: number | null;
 }
 
 function getProcedureDefaultConfig(
@@ -77,6 +80,9 @@ function createDoctorPriceFormState(
                 resolvedPrice,
                 resolvedPriceText
             ),
+        price_mode: doctorPrice?.price_mode ?? 'exact',
+        price_range_min: doctorPrice?.price_range_min ?? null,
+        price_range_max: doctorPrice?.price_range_max ?? null,
     };
 }
 
@@ -286,6 +292,16 @@ export default function DoctorPriceOverridesManager({
             return;
         }
 
+        if (
+            formData.price_mode === 'range' &&
+            formData.price_range_min != null &&
+            formData.price_range_max != null &&
+            formData.price_range_min > formData.price_range_max
+        ) {
+            alert('Zakres cenowy jest nieprawidłowy: wartość „od" nie może być większa niż „do".');
+            return;
+        }
+
         setSaving(true);
 
         try {
@@ -295,6 +311,9 @@ export default function DoctorPriceOverridesManager({
                 price: formData.price,
                 price_text: formData.price_text,
                 pricing_config: formData.pricing_config,
+                price_mode: formData.price_mode,
+                price_range_min: formData.price_mode === 'range' ? formData.price_range_min : null,
+                price_range_max: formData.price_mode === 'range' ? formData.price_range_max : null,
             };
 
             if (editingDoctorPrice) {
@@ -496,8 +515,12 @@ export default function DoctorPriceOverridesManager({
                                     </td>
                                     <td className="px-4 py-3 text-right">
                                         <div className="font-semibold text-[#1D5394]">
-                                            {doctorPrice.price_text ||
-                                                formatCurrencyValue(doctorPrice.price, 'PLN')}
+                                            {doctorPrice.price_mode === 'range' &&
+                                            doctorPrice.price_range_min != null &&
+                                            doctorPrice.price_range_max != null
+                                                ? `${formatCurrencyValue(doctorPrice.price_range_min, 'PLN')} – ${formatCurrencyValue(doctorPrice.price_range_max, 'PLN')}`
+                                                : doctorPrice.price_text ||
+                                                  formatCurrencyValue(doctorPrice.price, 'PLN')}
                                         </div>
                                         <div className="text-xs text-[#0F7A52]">
                                             Cena przypisana lekarzowi
@@ -639,71 +662,210 @@ export default function DoctorPriceOverridesManager({
                                 </div>
                             ) : null}
 
-                            <div className="grid gap-4 md:grid-cols-2">
-                                <div>
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Cena lekarza (PLN) *
-                                    </label>
-                                    <input
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        value={formData.price}
-                                        onChange={(event) => {
-                                            const nextPrice =
-                                                Number.parseFloat(event.target.value) || 0;
-                                            setFormData((prev) => ({
-                                                ...prev,
-                                                price: nextPrice,
-                                                price_text: syncPriceTextWithRates
-                                                    ? buildDisplayPriceText(
-                                                          nextPrice,
-                                                          exchangeRatesSnapshot
-                                                      )
-                                                    : prev.price_text,
-                                                pricing_config: syncBasePricingConfig(
-                                                    prev.pricing_config,
-                                                    nextPrice,
-                                                    syncPriceTextWithRates
+                            <div>
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
+                                    Typ ceny
+                                </label>
+                                <div className="flex gap-2">
+                                    {(['exact', 'range'] as const).map((m) => (
+                                        <button
+                                            key={m}
+                                            type="button"
+                                            onClick={() =>
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    price_mode: m,
+                                                    price_range_min:
+                                                        m === 'range' ? prev.price_range_min : null,
+                                                    price_range_max:
+                                                        m === 'range' ? prev.price_range_max : null,
+                                                }))
+                                            }
+                                            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                                                formData.price_mode === m
+                                                    ? 'bg-[#1D5394] text-white'
+                                                    : 'bg-[#F0F4F8] text-[#5A6A7E] hover:bg-[#E8ECF0]'
+                                            }`}
+                                        >
+                                            {m === 'exact' ? 'Cena dokładna' : 'Zakres cenowy'}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            {formData.price_mode === 'exact' ? (
+                                <div className="grid gap-4 md:grid-cols-2">
+                                    <div>
+                                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                            Cena lekarza (PLN) *
+                                        </label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            value={formData.price}
+                                            onChange={(event) => {
+                                                const nextPrice =
+                                                    Number.parseFloat(event.target.value) || 0;
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    price: nextPrice,
+                                                    price_text: syncPriceTextWithRates
                                                         ? buildDisplayPriceText(
                                                               nextPrice,
                                                               exchangeRatesSnapshot
                                                           )
-                                                        : prev.price_text
-                                                ),
-                                            }));
-                                        }}
-                                        required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
-                                </div>
+                                                        : prev.price_text,
+                                                    pricing_config: syncBasePricingConfig(
+                                                        prev.pricing_config,
+                                                        nextPrice,
+                                                        syncPriceTextWithRates
+                                                            ? buildDisplayPriceText(
+                                                                  nextPrice,
+                                                                  exchangeRatesSnapshot
+                                                              )
+                                                            : prev.price_text
+                                                    ),
+                                                }));
+                                            }}
+                                            required
+                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                        />
+                                    </div>
 
-                                <div>
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Cena lekarza (tekst)
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={formData.price_text}
-                                        onChange={(event) => {
-                                            const nextValue = event.target.value;
-                                            const shouldAutoSync = nextValue.trim().length === 0;
-                                            setSyncPriceTextWithRates(shouldAutoSync);
-                                            setFormData((prev) => ({
-                                                ...prev,
-                                                price_text: nextValue,
-                                                pricing_config: syncBasePricingConfig(
-                                                    prev.pricing_config,
-                                                    prev.price,
-                                                    nextValue
-                                                ),
-                                            }));
-                                        }}
-                                        placeholder="np. 12 900 PLN • konsultacja w cenie"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
+                                    <div>
+                                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                            Cena lekarza (tekst)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={formData.price_text}
+                                            onChange={(event) => {
+                                                const nextValue = event.target.value;
+                                                const shouldAutoSync =
+                                                    nextValue.trim().length === 0;
+                                                setSyncPriceTextWithRates(shouldAutoSync);
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    price_text: nextValue,
+                                                    pricing_config: syncBasePricingConfig(
+                                                        prev.pricing_config,
+                                                        prev.price,
+                                                        nextValue
+                                                    ),
+                                                }));
+                                            }}
+                                            placeholder="np. 12 900 PLN • konsultacja w cenie"
+                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                        />
+                                    </div>
                                 </div>
-                            </div>
+                            ) : (
+                                <div className="space-y-4">
+                                    <div className="grid gap-4 md:grid-cols-3">
+                                        <div>
+                                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                                Cena bazowa (PLN) *
+                                            </label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                step="0.01"
+                                                value={formData.price}
+                                                onChange={(event) => {
+                                                    const nextPrice =
+                                                        Number.parseFloat(event.target.value) || 0;
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        price: nextPrice,
+                                                        pricing_config: syncBasePricingConfig(
+                                                            prev.pricing_config,
+                                                            nextPrice,
+                                                            prev.price_text
+                                                        ),
+                                                    }));
+                                                }}
+                                                required
+                                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                                Zakres od (PLN)
+                                            </label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                step="0.01"
+                                                value={formData.price_range_min ?? ''}
+                                                onChange={(event) =>
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        price_range_min:
+                                                            event.target.value === ''
+                                                                ? null
+                                                                : Number(event.target.value),
+                                                    }))
+                                                }
+                                                placeholder="np. 5000"
+                                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                                Zakres do (PLN)
+                                            </label>
+                                            <input
+                                                type="number"
+                                                min="0"
+                                                step="0.01"
+                                                value={formData.price_range_max ?? ''}
+                                                onChange={(event) =>
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        price_range_max:
+                                                            event.target.value === ''
+                                                                ? null
+                                                                : Number(event.target.value),
+                                                    }))
+                                                }
+                                                placeholder="np. 8000"
+                                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                                            />
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                            Cena lekarza (tekst)
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={formData.price_text}
+                                            onChange={(event) => {
+                                                const nextValue = event.target.value;
+                                                const shouldAutoSync =
+                                                    nextValue.trim().length === 0;
+                                                setSyncPriceTextWithRates(shouldAutoSync);
+                                                setFormData((prev) => ({
+                                                    ...prev,
+                                                    price_text: nextValue,
+                                                    pricing_config: syncBasePricingConfig(
+                                                        prev.pricing_config,
+                                                        prev.price,
+                                                        nextValue
+                                                    ),
+                                                }));
+                                            }}
+                                            placeholder="np. 5 000 – 8 000 zł"
+                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                        />
+                                        <p className="text-xs text-[#8FA0B4] mt-1">
+                                            Jeśli puste, tekst zostanie wygenerowany automatycznie z
+                                            zakresu
+                                        </p>
+                                    </div>
+                                </div>
+                            )}
 
                             <ProcedurePricingConfigEditor
                                 value={formData.pricing_config}

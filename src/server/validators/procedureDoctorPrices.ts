@@ -22,6 +22,9 @@ export const procedureDoctorPriceCreateSchema = z.object({
     price: z.coerce.number().finite().min(0),
     price_text: nullableString,
     pricing_config: normalizedProcedurePricingConfigSchema.optional(),
+    price_mode: z.enum(['exact', 'range']).optional().default('exact'),
+    price_range_min: z.coerce.number().finite().min(0).nullable().optional(),
+    price_range_max: z.coerce.number().finite().min(0).nullable().optional(),
 });
 
 export const procedureDoctorPriceUpdateSchema = z
@@ -31,6 +34,9 @@ export const procedureDoctorPriceUpdateSchema = z
         price: z.coerce.number().finite().min(0).optional(),
         price_text: nullableString,
         pricing_config: normalizedProcedurePricingConfigSchema.optional(),
+        price_mode: z.enum(['exact', 'range']).optional(),
+        price_range_min: z.coerce.number().finite().min(0).nullable().optional(),
+        price_range_max: z.coerce.number().finite().min(0).nullable().optional(),
     })
     .refine(
         (value) =>

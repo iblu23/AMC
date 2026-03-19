@@ -46,6 +46,9 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         price: number;
         price_text?: string | null;
         pricing_config?: ProcedurePricingConfig | null;
+        price_mode?: 'exact' | 'range';
+        price_range_min?: number | null;
+        price_range_max?: number | null;
     }) {
         return client.request<ProcedureDoctorPriceOverride>('/procedures/doctor-prices', {
             method: 'POST',
@@ -61,6 +64,9 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
             price?: number;
             price_text?: string | null;
             pricing_config?: ProcedurePricingConfig | null;
+            price_mode?: 'exact' | 'range';
+            price_range_min?: number | null;
+            price_range_max?: number | null;
         }
     ) {
         return client.request<ProcedureDoctorPriceOverride>(`/procedures/doctor-prices/${id}`, {

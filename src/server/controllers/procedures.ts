@@ -977,18 +977,28 @@ export async function listProcedurePriceList(request: NextRequest) {
                 const previous = deduplicatedDoctorPrices.get(key);
                 const candidatePrice = Number(override.price) || 0;
 
+                const overridePriceMode = (override as Record<string, unknown>).price_mode;
+                const overrideRangeMin =
+                    Number((override as Record<string, unknown>).price_range_min) || 0;
+                const overrideRangeMax =
+                    Number((override as Record<string, unknown>).price_range_max) || 0;
+                const isRange = overridePriceMode === 'range' && overrideRangeMin > 0;
+                const candidateMin = isRange ? overrideRangeMin : candidatePrice;
+                const candidateMax =
+                    isRange && overrideRangeMax > 0 ? overrideRangeMax : candidatePrice;
+
                 if (!previous) {
                     deduplicatedDoctorPrices.set(key, {
                         description,
-                        minPricePln: candidatePrice,
-                        maxPricePln: candidatePrice,
+                        minPricePln: candidateMin,
+                        maxPricePln: candidateMax,
                         override,
                         staffNames: new Set(),
                     });
                 } else {
-                    const isNewMinimum = candidatePrice < previous.minPricePln;
-                    previous.minPricePln = Math.min(previous.minPricePln, candidatePrice);
-                    previous.maxPricePln = Math.max(previous.maxPricePln, candidatePrice);
+                    const isNewMinimum = candidateMin < previous.minPricePln;
+                    previous.minPricePln = Math.min(previous.minPricePln, candidateMin);
+                    previous.maxPricePln = Math.max(previous.maxPricePln, candidateMax);
 
                     if (isNewMinimum) {
                         previous.override = override;

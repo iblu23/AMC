@@ -99,8 +99,8 @@
         "terms": "Warunki Korzystania",
         "copyright": "© {year} Art Medical Center. Stworzone z precyzją.",
         "hoursTitle": "Godziny Otwarcia",
-        "hoursWeekdays": "Pon – Pt: 9:00 – 18:00",
-        "hoursSaturday": "Sob: 9:00 – 14:00",
+        "hoursWeekdays": "Pon – Pt: 10:00 – 17:00",
+        "hoursSaturday": "Sob – Nd: nieczynne",
         "newsletterTitle": "Bądź na bieżąco",
         "newsletterDescription": "Ekskluzywne informacje o medycynie estetycznej i wellness prosto na Twoją skrzynkę.",
         "newsletterPlaceholder": "Twój adres e-mail",
@@ -435,8 +435,8 @@
                 "hours": "Godziny Otwarcia"
             },
             "hours": {
-                "weekdays": "Pon - Pt: 09:00 - 20:00",
-                "saturday": "Soboty: 10:00 - 15:00"
+                "weekdays": "Pon - Pt: 10:00 - 17:00",
+                "saturday": "Sob - Nd: nieczynne"
             }
         },
         "form": {

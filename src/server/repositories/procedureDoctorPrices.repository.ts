@@ -10,6 +10,9 @@ export interface ProcedureDoctorPriceRecord {
     price: number;
     price_text: string | null;
     pricing_config: unknown;
+    price_mode: 'exact' | 'range';
+    price_range_min: number | null;
+    price_range_max: number | null;
     created_at: string;
     updated_at: string;
     procedure_name: string;
@@ -127,6 +130,9 @@ export async function listProcedureDoctorPrices(filters?: {
             pcdo.price::float8 AS price,
             pcdo.price_text,
             pcdo.pricing_config,
+            COALESCE(pcdo.price_mode, 'exact') AS price_mode,
+            pcdo.price_range_min::float8 AS price_range_min,
+            pcdo.price_range_max::float8 AS price_range_max,
             pcdo.created_at,
             pcdo.updated_at,
                 COALESCE(p.name, pce.name) AS procedure_name,
@@ -162,6 +168,9 @@ export async function findProcedureDoctorPriceById(id: number) {
             pcdo.price::float8 AS price,
             pcdo.price_text,
             pcdo.pricing_config,
+            COALESCE(pcdo.price_mode, 'exact') AS price_mode,
+            pcdo.price_range_min::float8 AS price_range_min,
+            pcdo.price_range_max::float8 AS price_range_max,
             pcdo.created_at,
             pcdo.updated_at,
                 COALESCE(p.name, pce.name) AS procedure_name,
@@ -200,6 +209,9 @@ export async function findProcedureDoctorPriceForStaffAndProcedure(
             pcdo.price::float8 AS price,
             pcdo.price_text,
             pcdo.pricing_config,
+            COALESCE(pcdo.price_mode, 'exact') AS price_mode,
+            pcdo.price_range_min::float8 AS price_range_min,
+            pcdo.price_range_max::float8 AS price_range_max,
             pcdo.created_at,
             pcdo.updated_at,
                 COALESCE(p.name, pce.name) AS procedure_name,
@@ -229,6 +241,9 @@ export async function createProcedureDoctorPrice(input: {
     price: number;
     priceText: string | null;
     pricingConfig: unknown;
+    priceMode?: 'exact' | 'range';
+    priceRangeMin?: number | null;
+    priceRangeMax?: number | null;
 }) {
     await ensurePriceCatalogReady();
 
@@ -247,10 +262,13 @@ export async function createProcedureDoctorPrice(input: {
             price,
             price_text,
             pricing_config,
+            price_mode,
+            price_range_min,
+            price_range_max,
             created_at,
             updated_at
          )
-            VALUES ($1, $2, $3, $4, $5, $6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
          RETURNING id`,
         [
             targetCatalogEntry.id,
@@ -259,6 +277,9 @@ export async function createProcedureDoctorPrice(input: {
             input.price,
             input.priceText,
             input.pricingConfig ? JSON.stringify(input.pricingConfig) : null,
+            input.priceMode ?? 'exact',
+            input.priceRangeMin ?? null,
+            input.priceRangeMax ?? null,
         ]
     );
 
@@ -273,6 +294,9 @@ export async function updateProcedureDoctorPrice(
         price: number;
         priceText: string | null;
         pricingConfig: unknown;
+        priceMode?: 'exact' | 'range';
+        priceRangeMin?: number | null;
+        priceRangeMax?: number | null;
     }
 ) {
     await ensurePriceCatalogReady();
@@ -292,8 +316,11 @@ export async function updateProcedureDoctorPrice(
              price = $4,
              price_text = $5,
              pricing_config = $6,
+             price_mode = $7,
+             price_range_min = $8,
+             price_range_max = $9,
              updated_at = CURRENT_TIMESTAMP
-         WHERE id = $7`,
+         WHERE id = $10`,
         [
             targetCatalogEntry.id,
             targetCatalogEntry.procedure_id,
@@ -301,6 +328,9 @@ export async function updateProcedureDoctorPrice(
             input.price,
             input.priceText,
             input.pricingConfig ? JSON.stringify(input.pricingConfig) : null,
+            input.priceMode ?? 'exact',
+            input.priceRangeMin ?? null,
+            input.priceRangeMax ?? null,
             id,
         ]
     );

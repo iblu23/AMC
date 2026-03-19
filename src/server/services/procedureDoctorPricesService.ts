@@ -329,6 +329,9 @@ export async function createProcedureDoctorPriceInService(
         price: number;
         price_text?: string | null;
         pricing_config?: unknown;
+        price_mode?: 'exact' | 'range';
+        price_range_min?: number | null;
+        price_range_max?: number | null;
     },
     auditContext?: PriceAuditActor
 ) {
@@ -374,12 +377,21 @@ export async function createProcedureDoctorPriceInService(
         overridePricingConfig: syncedPricing.pricingConfig,
     });
 
+    const effectivePriceMode = input.price_mode ?? 'exact';
+    const effectiveRangeMin =
+        effectivePriceMode === 'range' ? (input.price_range_min ?? null) : null;
+    const effectiveRangeMax =
+        effectivePriceMode === 'range' ? (input.price_range_max ?? null) : null;
+
     const createdId = await createProcedureDoctorPrice({
         procedureId: input.procedure_id,
         staffId: input.staff_id,
         price: syncedPricing.price,
         priceText: syncedPricing.priceText,
         pricingConfig,
+        priceMode: effectivePriceMode,
+        priceRangeMin: effectiveRangeMin,
+        priceRangeMax: effectiveRangeMax,
     });
 
     if (!createdId) {
@@ -434,6 +446,9 @@ export async function updateProcedureDoctorPriceInService(
         price?: number;
         price_text?: string | null;
         pricing_config?: unknown;
+        price_mode?: 'exact' | 'range';
+        price_range_min?: number | null;
+        price_range_max?: number | null;
     },
     auditContext?: PriceAuditActor
 ) {
@@ -492,12 +507,29 @@ export async function updateProcedureDoctorPriceInService(
         overridePricingConfig: syncedPricing.pricingConfig,
     });
 
+    const nextPriceMode = input.price_mode ?? existing.price_mode ?? 'exact';
+    const nextRangeMin =
+        nextPriceMode === 'range'
+            ? input.price_range_min !== undefined
+                ? input.price_range_min
+                : (existing.price_range_min ?? null)
+            : null;
+    const nextRangeMax =
+        nextPriceMode === 'range'
+            ? input.price_range_max !== undefined
+                ? input.price_range_max
+                : (existing.price_range_max ?? null)
+            : null;
+
     await updateProcedureDoctorPrice(id, {
         procedureId: nextProcedureId,
         staffId: nextStaffId,
         price: syncedPricing.price,
         priceText: syncedPricing.priceText,
         pricingConfig,
+        priceMode: nextPriceMode,
+        priceRangeMin: nextRangeMin,
+        priceRangeMax: nextRangeMax,
     });
 
     const updated = await findProcedureDoctorPriceById(id);
