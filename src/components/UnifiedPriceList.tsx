@@ -119,11 +119,13 @@ function ProcedureRow({
     allDoctors,
     t,
     animDelay,
+    selectedCurrency,
 }: {
     procedure: UnifiedProcedureRow;
     allDoctors: PricingDoctor[];
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
     animDelay: number;
+    selectedCurrency: DisplayCurrency;
 }) {
     const [expanded, setExpanded] = useState(false);
     const namedDoctors = procedure.doctorPrices.filter((d) => d.staffName.length > 0);
@@ -148,9 +150,9 @@ function ProcedureRow({
 
     const formatPriceRange = () => {
         if (!hasPriceRange) return null;
-        const min = procedure.priceRangeMin!.toLocaleString('pl-PL');
-        const max = procedure.priceRangeMax!.toLocaleString('pl-PL');
-        return `${min} – ${max} zł`;
+        const min = formatCurrencyValue(procedure.priceRangeMin!, selectedCurrency);
+        const max = formatCurrencyValue(procedure.priceRangeMax!, selectedCurrency);
+        return `${min} – ${max}`;
     };
 
     return (
@@ -290,7 +292,7 @@ function ProcedureRow({
                         </div>
                         {procedure.exactPrice != null && !hasPriceRange && (
                             <span className="text-[10px] text-foreground/40">
-                                {procedure.exactPrice.toLocaleString('pl-PL')} zł
+                                {formatCurrencyValue(procedure.exactPrice, selectedCurrency)}
                             </span>
                         )}
                         {hasExpandableContent && (
@@ -367,34 +369,68 @@ function ProcedureRow({
                                 </div>
                             )}
 
-                            {/* Additional costs */}
+                            {/* Additional costs — premium glassmorphism section */}
                             {additionalCostEntries.length > 0 && (
-                                <div className="px-4 py-3 border-b border-white/8">
-                                    <div className="flex items-center gap-1.5 mb-2">
-                                        <Info className="w-3 h-3 text-foreground/40" />
-                                        <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-foreground/45">
+                                <div className="relative px-4 py-4 border-b border-white/8 overflow-hidden">
+                                    {/* Subtle gradient accent background */}
+                                    <div
+                                        className="absolute inset-0 pointer-events-none"
+                                        style={{
+                                            background:
+                                                'linear-gradient(135deg, rgba(206, 162, 119, 0.04) 0%, rgba(139, 92, 246, 0.03) 100%)',
+                                        }}
+                                    />
+
+                                    {/* Header */}
+                                    <div className="relative z-10 flex items-center gap-2 mb-3">
+                                        <div className="flex items-center justify-center w-5 h-5 rounded-md bg-primary/10">
+                                            <Info className="w-3 h-3 text-primary/60" />
+                                        </div>
+                                        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary/70">
                                             {t(
                                                 'unifiedPricing.additionalCosts',
                                                 'Additional costs'
                                             )}
                                         </span>
                                     </div>
-                                    <div className="grid gap-1.5">
+
+                                    {/* Cost items */}
+                                    <div className="relative z-10 grid gap-2">
                                         {additionalCostEntries.map((cost, index) => (
                                             <div
                                                 key={index}
-                                                className="flex items-baseline justify-between gap-3"
+                                                className="flex items-baseline justify-between gap-3 py-1 px-2 rounded-lg hover:bg-white/5 transition-colors duration-200"
                                             >
-                                                <span className="text-[11px] text-foreground/50 shrink-0">
+                                                <span className="text-[11px] text-foreground/60 shrink-0">
                                                     {cost.label.trim()}
                                                 </span>
-                                                <div className="flex-1 h-px bg-white/8 mx-1 mt-2" />
-                                                <span className="text-[11px] font-medium text-foreground/70 shrink-0">
+                                                <div className="flex-1 h-px bg-gradient-to-r from-white/6 via-white/10 to-white/6 mx-1 mt-2" />
+                                                <span className="text-[12px] font-medium text-primary/90 tracking-wide shrink-0">
                                                     {cost.formattedAmount}
                                                 </span>
                                             </div>
                                         ))}
                                     </div>
+
+                                    {/* Total additional costs */}
+                                    {additionalCostEntries.length > 1 && (
+                                        <div className="relative z-10 mt-3 pt-2.5 border-t border-white/10">
+                                            <div className="flex items-baseline justify-between gap-3 px-2">
+                                                <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-foreground/50">
+                                                    {t('unifiedPricing.additionalCostsTotal', 'Total additional')}
+                                                </span>
+                                                <span className="text-[13px] font-semibold text-primary tracking-wide">
+                                                    {formatCurrencyValue(
+                                                        additionalCostEntries.reduce(
+                                                            (sum, cost) => sum + (cost.amount ?? 0),
+                                                            0
+                                                        ),
+                                                        selectedCurrency
+                                                    )}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             )}
 
@@ -538,9 +574,30 @@ export default function UnifiedPriceList() {
             procedures: cat.procedures.map((proc) => ({
                 ...proc,
                 displayPrice: convert(proc.displayPricePln),
-                exactPrice: proc.exactPrice,
-                priceRangeMin: proc.priceRangeMin,
-                priceRangeMax: proc.priceRangeMax,
+                exactPrice:
+                    proc.exactPrice != null
+                        ? (convertFromPln(
+                              proc.exactPrice,
+                              selectedCurrency,
+                              exchangeRates.rates
+                          ) ?? proc.exactPrice)
+                        : null,
+                priceRangeMin:
+                    proc.priceRangeMin != null
+                        ? (convertFromPln(
+                              proc.priceRangeMin,
+                              selectedCurrency,
+                              exchangeRates.rates
+                          ) ?? proc.priceRangeMin)
+                        : null,
+                priceRangeMax:
+                    proc.priceRangeMax != null
+                        ? (convertFromPln(
+                              proc.priceRangeMax,
+                              selectedCurrency,
+                              exchangeRates.rates
+                          ) ?? proc.priceRangeMax)
+                        : null,
                 doctorPrices: proc.doctorPrices.map((dp) => ({
                     ...dp,
                     formattedPrice: convert(dp.pricePln),
@@ -931,6 +988,7 @@ export default function UnifiedPriceList() {
                                                 allDoctors={pricingDoctors}
                                                 t={t}
                                                 animDelay={catIdx * 0.08 + procIdx * 0.04 + 0.25}
+                                                selectedCurrency={selectedCurrency}
                                             />
                                         ))}
                                     </div>
