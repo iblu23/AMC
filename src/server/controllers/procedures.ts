@@ -38,7 +38,11 @@ import {
 } from '@/server/validators/procedures';
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 import { buildCacheKey, cacheFetch, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache/distributed';
-import { formatCurrencyValue, normalizeDisplayCurrency } from '@/lib/currency';
+import {
+    formatCurrencyValue,
+    normalizeDisplayCurrency,
+    type DisplayCurrency,
+} from '@/lib/currency';
 import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
 import {
     calculateProcedurePricing,
@@ -156,7 +160,21 @@ function parseJsonNumberArray(input: string): number[] {
     }
 }
 
-async function getRequestedExchangeRates(currency: 'PLN' | 'EUR' | 'USD') {
+type PriceListCurrency = 'PLN' | 'EUR' | 'USD';
+
+function toPriceListCurrency(currency: DisplayCurrency): PriceListCurrency {
+    if (currency === 'EUR') {
+        return 'EUR';
+    }
+
+    if (currency === 'USD') {
+        return 'USD';
+    }
+
+    return 'PLN';
+}
+
+async function getRequestedExchangeRates(currency: PriceListCurrency) {
     if (currency === 'PLN') {
         return null;
     }
@@ -170,7 +188,7 @@ async function getRequestedExchangeRates(currency: 'PLN' | 'EUR' | 'USD') {
 
 function convertPriceValue(
     amountPln: number,
-    currency: 'PLN' | 'EUR' | 'USD',
+    currency: PriceListCurrency,
     rates: Awaited<ReturnType<typeof getCurrentExchangeRates>> | null
 ) {
     if (currency === 'PLN' || !rates) {
@@ -188,7 +206,7 @@ function normalizePriceDescriptionKey(value: string | null | undefined) {
 async function buildProcedurePricingResponse(input: {
     procedure: Record<string, unknown>;
     lang?: string;
-    requestedCurrency: 'PLN' | 'EUR' | 'USD';
+    requestedCurrency: PriceListCurrency;
     pricingDate?: string;
     staffId?: number;
     selections?: Record<string, { selected?: boolean; quantity?: number }>;
@@ -762,8 +780,9 @@ export async function listProcedurePriceList(request: NextRequest) {
             ReturnType<typeof listProcedureDoctorPricesInService>
         >[number];
 
-        const requestedCurrency =
-            normalizeDisplayCurrency(url.searchParams.get('currency')) ?? 'PLN';
+        const requestedCurrency = toPriceListCurrency(
+            normalizeDisplayCurrency(url.searchParams.get('currency')) ?? 'PLN'
+        );
         const procedures = (await listPriceListInService(lang)) as Array<Record<string, unknown>>;
         const doctorOverrideMap = new Map<number, DoctorOverride>();
         const selectedDoctorOverrides = staffId

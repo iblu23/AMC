@@ -1,19 +1,39 @@
 import { describe, expect, it } from 'vitest';
 import { convertFromPln, type ExchangeRatesSnapshot } from '@/server/services/exchangeRatesService';
 
-function buildSnapshot(overrides?: Partial<ExchangeRatesSnapshot>): ExchangeRatesSnapshot {
+function buildSnapshot(
+    overrides?: Omit<Partial<ExchangeRatesSnapshot>, 'settings'> & {
+        settings?: Partial<ExchangeRatesSnapshot['settings']>;
+    }
+): ExchangeRatesSnapshot {
+    const { settings: settingsOverrides, ...restOverrides } = overrides ?? {};
+
+    const defaultSettings: ExchangeRatesSnapshot['settings'] = {
+        EUR: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
+        USD: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
+        GBP: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
+        CHF: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
+        CZK: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
+        SEK: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
+        NOK: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
+        DKK: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
+        JPY: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
+        CAD: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
+        AUD: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
+    };
+
     return {
         baseCurrency: 'PLN',
         rates: { PLN: 1, EUR: 0.25, USD: 0.2 },
         effectiveRates: { PLN: 1, EUR: 0.25, USD: 0.2 },
         settings: {
-            EUR: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
-            USD: { marginBps: 0, roundingMode: 'HALF_UP', roundingIncrement: 0.01 },
+            ...defaultSettings,
+            ...(settingsOverrides ?? {}),
         },
         fetchedAt: new Date().toISOString(),
         source: 'test',
         stale: false,
-        ...overrides,
+        ...restOverrides,
     };
 }
 

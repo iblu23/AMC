@@ -5,6 +5,20 @@ import type { DisplayCurrency } from '@/lib/currency';
 import { STALE } from '@/lib/queryClient';
 import { getPriceList } from '@/domains/procedures/services/client';
 
+type PriceListCurrency = 'PLN' | 'EUR' | 'USD';
+
+function toPriceListCurrency(currency: DisplayCurrency): PriceListCurrency {
+    if (currency === 'EUR') {
+        return 'EUR';
+    }
+
+    if (currency === 'USD') {
+        return 'USD';
+    }
+
+    return 'PLN';
+}
+
 /* ───────── Types ───────── */
 
 export interface DoctorPriceOption {
@@ -93,6 +107,7 @@ export function useProcedureDoctorOptions({
     enabled = true,
 }: UseProcedureDoctorOptionsParams): UseProcedureDoctorOptionsResult {
     const { doctors, loading: doctorsLoading } = usePricingDoctors();
+    const priceListCurrency = useMemo(() => toPriceListCurrency(currency), [currency]);
 
     const isReady = enabled && procedureId != null && procedureId > 0 && !doctorsLoading;
 
@@ -109,15 +124,15 @@ export function useProcedureDoctorOptions({
             enabled: boolean;
         }> = [
             {
-                queryKey: ['price-list', lang, currency, null] as const,
-                queryFn: () => getPriceList(lang, currency),
+                queryKey: ['price-list', lang, priceListCurrency, null] as const,
+                queryFn: () => getPriceList(lang, priceListCurrency),
                 staleTime: STALE.content,
                 refetchOnWindowFocus: false,
                 enabled: true,
             },
             ...doctors.map((doctor) => ({
-                queryKey: ['price-list', lang, currency, doctor.id] as const,
-                queryFn: () => getPriceList(lang, currency, doctor.id),
+                queryKey: ['price-list', lang, priceListCurrency, doctor.id] as const,
+                queryFn: () => getPriceList(lang, priceListCurrency, doctor.id),
                 staleTime: STALE.content,
                 refetchOnWindowFocus: false,
                 enabled: true,
@@ -125,7 +140,7 @@ export function useProcedureDoctorOptions({
         ];
 
         return specs;
-    }, [isReady, lang, currency, doctors]);
+    }, [isReady, lang, priceListCurrency, doctors]);
 
     const queries = useQueries({ queries: querySpecs });
 
