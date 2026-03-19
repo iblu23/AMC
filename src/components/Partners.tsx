@@ -146,7 +146,6 @@ const Partners = () => {
     const { t } = useTranslation();
     const sectionRef = useRef<HTMLElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
-    const prefersReducedMotion = useReducedMotion();
 
     return (
         <section
@@ -333,43 +332,6 @@ const Partners = () => {
                         <PartnerLogo key={partner.name} partner={partner} index={index} />
                     ))}
                 </div>
-
-                {/* Bottom accent with shimmer */}
-                <motion.div
-                    className="mt-16 relative overflow-hidden"
-                    initial={{ opacity: 0 }}
-                    animate={isInView ? { opacity: 1 } : {}}
-                    transition={{ duration: 0.8, delay: 0.8 }}
-                >
-                    <div
-                        className="h-px w-full"
-                        style={{
-                            background:
-                                'linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.15), rgba(206, 162, 119, 0.2), rgba(139, 92, 246, 0.15), transparent)',
-                        }}
-                    />
-
-                    {/* Shimmer effect */}
-                    {!prefersReducedMotion && (
-                        <motion.div
-                            className="absolute top-0 h-px w-24"
-                            style={{
-                                background:
-                                    'linear-gradient(90deg, transparent, hsl(var(--accent)), transparent)',
-                            }}
-                            animate={{
-                                x: ['-100%', '200%'],
-                                left: ['0%', '100%'],
-                            }}
-                            transition={{
-                                duration: 3,
-                                repeat: Infinity,
-                                ease: 'linear',
-                                delay: 1.5,
-                            }}
-                        />
-                    )}
-                </motion.div>
             </div>
         </section>
     );
