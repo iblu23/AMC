@@ -24,6 +24,9 @@ export type PriceEntryStatus = 'active' | 'inactive' | 'archived';
 export interface PriceAdditionalCostItem {
     label: string;
     amount: number;
+    amountMode?: 'exact' | 'range';
+    amountMin?: number;
+    amountMax?: number;
     /** Included in minimum total sum; always selected when computing min */
     required?: boolean;
     /** Counts toward maximum allowed amount (e.g. optional anesthesia); selected for max calculation */

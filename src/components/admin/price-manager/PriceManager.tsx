@@ -94,7 +94,7 @@ const mapAdditionalFields = (rows: AdditionalFieldInput[]): Record<string, strin
         }
 
         if (result[key]) {
-            throw new Error(`Pole „${key}" zostało podane więcej niż raz.`);
+            throw new Error(`Pole „${key}” zostało podane więcej niż raz.`);
         }
 
         result[key] = value;
@@ -107,13 +107,19 @@ const mapAdditionalCosts = (
     rows: AdditionalCostInput[]
 ): Array<{
     label: string;
+    amountMode?: 'exact' | 'range';
     amount: number;
+    amountMin?: number;
+    amountMax?: number;
     required?: boolean;
     countsTowardMax?: boolean;
 }> | null => {
     const result: Array<{
         label: string;
+        amountMode?: 'exact' | 'range';
         amount: number;
+        amountMin?: number;
+        amountMax?: number;
         required?: boolean;
         countsTowardMax?: boolean;
     }> = [];
@@ -121,15 +127,62 @@ const mapAdditionalCosts = (
     for (const row of rows) {
         const label = row.label.trim();
         const amountRaw = row.amount.trim();
+        const amountMinRaw = row.amountMin.trim();
+        const amountMaxRaw = row.amountMax.trim();
+        const mode = row.amountMode ?? 'exact';
+        const hasAnyValue = Boolean(label || amountRaw || amountMinRaw || amountMaxRaw);
 
-        if (!label && !amountRaw) continue;
-        if (!label || !amountRaw) {
+        if (!hasAnyValue) continue;
+        if (!label) {
+            throw new Error('Każdy dodatkowy koszt wymaga nazwy.');
+        }
+
+        const isRange = mode === 'range' || amountMinRaw.length > 0 || amountMaxRaw.length > 0;
+
+        if (isRange) {
+            if (!amountMinRaw || !amountMaxRaw) {
+                throw new Error(`Zakres kosztu „${label}” wymaga kwoty minimalnej i maksymalnej.`);
+            }
+
+            const amountMin = Number.parseFloat(amountMinRaw.replace(',', '.'));
+            const amountMax = Number.parseFloat(amountMaxRaw.replace(',', '.'));
+
+            if (!Number.isFinite(amountMin) || amountMin < 0) {
+                throw new Error(
+                    `Kwota minimalna dla kosztu „${label}” musi być prawidłową liczbą >= 0.`
+                );
+            }
+            if (!Number.isFinite(amountMax) || amountMax < 0) {
+                throw new Error(
+                    `Kwota maksymalna dla kosztu „${label}” musi być prawidłową liczbą >= 0.`
+                );
+            }
+            if (amountMin > amountMax) {
+                throw new Error(
+                    `Zakres kosztu „${label}” jest nieprawidłowy: „od” nie może być większe niż „do”.`
+                );
+            }
+
+            result.push({
+                label,
+                amountMode: 'range',
+                amount: Math.round(amountMin * 100) / 100,
+                amountMin: Math.round(amountMin * 100) / 100,
+                amountMax: Math.round(amountMax * 100) / 100,
+                ...(row.required && { required: true }),
+                ...(row.countsTowardMax && { countsTowardMax: true }),
+            });
+
+            continue;
+        }
+
+        if (!amountRaw) {
             throw new Error('Każdy dodatkowy koszt wymaga nazwy i kwoty.');
         }
 
         const amount = Number.parseFloat(amountRaw.replace(',', '.'));
         if (!Number.isFinite(amount) || amount < 0) {
-            throw new Error(`Kwota dla kosztu „${label}" musi być prawidłową liczbą >= 0.`);
+            throw new Error(`Kwota dla kosztu „${label}” musi być prawidłową liczbą >= 0.`);
         }
 
         result.push({

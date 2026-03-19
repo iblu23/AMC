@@ -204,7 +204,10 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         additional_fields?: Record<string, string> | null;
         additional_costs?: Array<{
             label: string;
+            amountMode?: 'exact' | 'range';
             amount: number;
+            amountMin?: number;
+            amountMax?: number;
             required?: boolean;
             countsTowardMax?: boolean;
         }> | null;
@@ -238,11 +241,14 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
             description?: string | null;
             additional_fields?: Record<string, string> | null;
             additional_costs?: Array<{
-            label: string;
-            amount: number;
-            required?: boolean;
-            countsTowardMax?: boolean;
-        }> | null;
+                label: string;
+                amountMode?: 'exact' | 'range';
+                amount: number;
+                amountMin?: number;
+                amountMax?: number;
+                required?: boolean;
+                countsTowardMax?: boolean;
+            }> | null;
             exact_price?: number | null;
             price_range_min?: number | null;
             price_range_max?: number | null;

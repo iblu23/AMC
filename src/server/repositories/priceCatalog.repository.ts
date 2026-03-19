@@ -215,6 +215,9 @@ export async function ensurePriceCatalogStorage() {
                     price_catalog_entry_id INTEGER NOT NULL REFERENCES price_catalog_entries(id) ON DELETE CASCADE,
                     label TEXT NOT NULL,
                     amount DECIMAL(10, 2) NOT NULL,
+                    amount_mode TEXT NOT NULL DEFAULT 'exact',
+                    amount_min DECIMAL(10, 2),
+                    amount_max DECIMAL(10, 2),
                     sort_order INTEGER NOT NULL DEFAULT 0,
                     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
                     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -229,8 +232,17 @@ export async function ensurePriceCatalogStorage() {
             // Ensure required/counts_toward_max columns exist (for min/max selection logic)
             await query(`
                 ALTER TABLE price_catalog_additional_costs
+                ADD COLUMN IF NOT EXISTS amount_mode TEXT,
+                ADD COLUMN IF NOT EXISTS amount_min DECIMAL(10, 2),
+                ADD COLUMN IF NOT EXISTS amount_max DECIMAL(10, 2),
                 ADD COLUMN IF NOT EXISTS required INTEGER NOT NULL DEFAULT 0,
                 ADD COLUMN IF NOT EXISTS counts_toward_max INTEGER NOT NULL DEFAULT 0
+            `);
+
+            await query(`
+                UPDATE price_catalog_additional_costs
+                SET amount_mode = COALESCE(NULLIF(amount_mode, ''), 'exact')
+                WHERE amount_mode IS NULL OR amount_mode = ''
             `);
 
             // Backfill additional_fields JSONB into dedicated rows (idempotent)
@@ -266,6 +278,9 @@ export async function ensurePriceCatalogStorage() {
                     price_catalog_entry_id,
                     label,
                     amount,
+                    amount_mode,
+                    amount_min,
+                    amount_max,
                     sort_order,
                     created_at,
                     updated_at
@@ -273,7 +288,20 @@ export async function ensurePriceCatalogStorage() {
                 SELECT
                     pce.id,
                     elem->>'label',
-                    COALESCE(NULLIF(elem->>'amount', '')::numeric, 0),
+                    COALESCE(
+                        NULLIF(elem->>'amount', '')::numeric,
+                        NULLIF(elem->>'amountMin', '')::numeric,
+                        0
+                    ),
+                    CASE
+                        WHEN LOWER(COALESCE(elem->>'amountMode', '')) = 'range'
+                             OR elem ? 'amountMin'
+                             OR elem ? 'amountMax'
+                        THEN 'range'
+                        ELSE 'exact'
+                    END,
+                    NULLIF(elem->>'amountMin', '')::numeric,
+                    NULLIF(elem->>'amountMax', '')::numeric,
                     elem_ord - 1,
                     NOW(),
                     NOW()
@@ -290,6 +318,45 @@ export async function ensurePriceCatalogStorage() {
                     FROM price_catalog_additional_costs existing
                     WHERE existing.price_catalog_entry_id = pce.id
                   )
+            `);
+
+            await query(`
+                WITH expanded_json_costs AS (
+                    SELECT
+                        pce.id AS price_catalog_entry_id,
+                        (elem_ord - 1) AS sort_order,
+                        CASE
+                            WHEN LOWER(COALESCE(elem->>'amountMode', '')) = 'range'
+                                 OR elem ? 'amountMin'
+                                 OR elem ? 'amountMax'
+                            THEN 'range'
+                            ELSE 'exact'
+                        END AS amount_mode,
+                        NULLIF(elem->>'amountMin', '')::numeric AS amount_min,
+                        NULLIF(elem->>'amountMax', '')::numeric AS amount_max
+                    FROM price_catalog_entries pce
+                    CROSS JOIN LATERAL jsonb_array_elements(
+                        CASE
+                            WHEN jsonb_typeof(pce.additional_costs) = 'array' THEN pce.additional_costs
+                            ELSE '[]'::jsonb
+                        END
+                    ) WITH ORDINALITY AS je(elem, elem_ord)
+                )
+                UPDATE price_catalog_additional_costs pac
+                SET
+                    amount_mode = COALESCE(expanded_json_costs.amount_mode, pac.amount_mode, 'exact'),
+                    amount_min = COALESCE(expanded_json_costs.amount_min, pac.amount_min),
+                    amount_max = COALESCE(expanded_json_costs.amount_max, pac.amount_max),
+                    amount = CASE
+                        WHEN COALESCE(expanded_json_costs.amount_mode, pac.amount_mode, 'exact') = 'range'
+                             AND COALESCE(expanded_json_costs.amount_min, pac.amount_min) IS NOT NULL
+                        THEN COALESCE(expanded_json_costs.amount_min, pac.amount_min)
+                        ELSE pac.amount
+                    END,
+                    updated_at = CURRENT_TIMESTAMP
+                FROM expanded_json_costs
+                WHERE pac.price_catalog_entry_id = expanded_json_costs.price_catalog_entry_id
+                  AND pac.sort_order = expanded_json_costs.sort_order
             `);
 
             // Doctor overrides table
@@ -804,16 +871,11 @@ export async function listPriceManagerDropdownOptions(): Promise<{
             ),
         ]);
 
-    const optionsSet = new Set(
-        costLabelsFromOptions.rows.map((r) => r.name.trim().toLowerCase())
-    );
+    const optionsSet = new Set(costLabelsFromOptions.rows.map((r) => r.name.trim().toLowerCase()));
     const fromCatalog = costLabelsFromCatalog.rows
         .map((r) => r.name.trim())
         .filter((n) => n && !optionsSet.has(n.toLowerCase()));
-    const additionalCostLabels = [
-        ...costLabelsFromOptions.rows.map((r) => r.name),
-        ...fromCatalog,
-    ];
+    const additionalCostLabels = [...costLabelsFromOptions.rows.map((r) => r.name), ...fromCatalog];
 
     return {
         categories: categoriesResult.rows.map((row) => row.name),

@@ -226,9 +226,9 @@ const LandingHeader = memo(() => {
                 </motion.div>
 
                 <div className="relative w-full mx-auto px-3 sm:px-4 lg:px-5 xl:px-6">
-                    <div className="relative flex items-center justify-between">
+                    <div className="relative flex items-center justify-between xl:grid xl:grid-cols-[1fr_auto_1fr] xl:justify-normal">
                         {/* ── Left: CTA + Logo ── */}
-                        <div className="flex items-center gap-2 xl:gap-3 flex-shrink-0 relative z-50">
+                        <div className="flex items-center gap-2 xl:gap-3 flex-shrink-0 relative z-50 xl:justify-self-start">
                             <div className="hidden xl:block">
                                 <TransitionLink to="/konsultacje">
                                     <motion.span
@@ -292,11 +292,11 @@ const LandingHeader = memo(() => {
                         {/* ── Center: Navigation ── */}
                         <div
                             ref={navBarRef}
-                            className="hidden xl:flex flex-1 min-w-0 items-center justify-center mx-1 xl:mx-2 z-40 overflow-visible"
+                            className="hidden xl:flex min-w-0 items-center justify-center mx-1 xl:mx-2 z-40 overflow-visible"
                         >
                             <nav
                                 ref={desktopNavScroll.navRef}
-                                className="desktop-nav-scroll flex items-center gap-0.5 xl:gap-1 overflow-visible"
+                                className="desktop-nav-scroll flex items-center gap-0.5 xl:gap-0.5 2xl:gap-1.5 overflow-visible"
                                 style={{ scrollbarWidth: 'none' }}
                             >
                                 {navItems.map((item) => {
@@ -323,7 +323,7 @@ const LandingHeader = memo(() => {
                                                         item.skipLocalePrefix === true
                                                     )
                                                 }
-                                                className="nav-glow-pill group relative block rounded-full px-4 xl:px-5 py-2.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
+                                                className="nav-glow-pill group relative block rounded-full px-3.5 xl:px-4 2xl:px-6 py-2.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
                                                 style={createPurpleGlassPillStyle(isActive)}
                                             >
                                                 <motion.span
@@ -365,7 +365,7 @@ const LandingHeader = memo(() => {
                         </div>
 
                         {/* ── Right: Language + Mobile Menu ── */}
-                        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 relative z-50">
+                        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 relative z-50 xl:justify-self-end">
                             <div className="relative">
                                 <motion.button
                                     onClick={() => setLangOpen(!langOpen)}

@@ -16,14 +16,45 @@ const additionalFieldsSchema = z
 
 const additionalCostsSchema = z
     .array(
-        z.object({
-            label: z.string().trim().min(1).max(200),
-            amount: z.coerce.number().finite().min(0),
-            /** Included in minimum total; always selected for min sum */
-            required: z.boolean().optional(),
-            /** Counts toward maximum (e.g. optional anesthesia) */
-            countsTowardMax: z.boolean().optional(),
-        })
+        z
+            .object({
+                label: z.string().trim().min(1).max(200),
+                amount: z.coerce.number().finite().min(0),
+                amountMode: z.enum(['exact', 'range']).optional(),
+                amountMin: z.coerce.number().finite().min(0).optional(),
+                amountMax: z.coerce.number().finite().min(0).optional(),
+                /** Included in minimum total; always selected for min sum */
+                required: z.boolean().optional(),
+                /** Counts toward maximum (e.g. optional anesthesia) */
+                countsTowardMax: z.boolean().optional(),
+            })
+            .superRefine((value, ctx) => {
+                const isRange =
+                    value.amountMode === 'range' ||
+                    value.amountMin !== undefined ||
+                    value.amountMax !== undefined;
+
+                if (!isRange) {
+                    return;
+                }
+
+                if (value.amountMin === undefined || value.amountMax === undefined) {
+                    ctx.addIssue({
+                        code: z.ZodIssueCode.custom,
+                        message: 'Range additional cost requires both amountMin and amountMax',
+                        path: ['amountMin'],
+                    });
+                    return;
+                }
+
+                if (value.amountMin > value.amountMax) {
+                    ctx.addIssue({
+                        code: z.ZodIssueCode.custom,
+                        message: 'amountMin must be less than or equal to amountMax',
+                        path: ['amountMin'],
+                    });
+                }
+            })
     )
     .max(20)
     .nullable();

@@ -1129,6 +1129,9 @@ export const priceCatalogAdditionalCosts = pgTable(
             .notNull(),
         label: text('label').notNull(),
         amount: decimal('amount', { precision: 10, scale: 2 }).notNull(),
+        amountMode: text('amount_mode').default('exact').notNull(),
+        amountMin: decimal('amount_min', { precision: 10, scale: 2 }),
+        amountMax: decimal('amount_max', { precision: 10, scale: 2 }),
         sortOrder: integer('sort_order').default(0).notNull(),
         /** Included in minimum total (base + required costs); always selected for min sum */
         required: integer('required').default(0).notNull(),

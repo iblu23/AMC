@@ -91,11 +91,15 @@ function normalizeAdditionalCosts(value: unknown): PriceAdditionalCostItem[] | n
 
             const record = item as {
                 label?: unknown;
+                amountMode?: unknown;
                 amount?: unknown;
+                amountMin?: unknown;
+                amountMax?: unknown;
                 required?: unknown;
                 countsTowardMax?: unknown;
             };
             const label = typeof record.label === 'string' ? record.label.trim() : '';
+            const amountMode = record.amountMode === 'range' ? 'range' : 'exact';
 
             let amount = Number.NaN;
             if (typeof record.amount === 'number') {
@@ -104,13 +108,56 @@ function normalizeAdditionalCosts(value: unknown): PriceAdditionalCostItem[] | n
                 amount = Number.parseFloat(record.amount);
             }
 
+            let amountMin = Number.NaN;
+            if (typeof record.amountMin === 'number') {
+                amountMin = record.amountMin;
+            } else if (typeof record.amountMin === 'string') {
+                amountMin = Number.parseFloat(record.amountMin);
+            }
+
+            let amountMax = Number.NaN;
+            if (typeof record.amountMax === 'number') {
+                amountMax = record.amountMax;
+            } else if (typeof record.amountMax === 'string') {
+                amountMax = Number.parseFloat(record.amountMax);
+            }
+
+            const isRange =
+                amountMode === 'range' || Number.isFinite(amountMin) || Number.isFinite(amountMax);
+
+            if (isRange) {
+                if (
+                    !label ||
+                    !Number.isFinite(amountMin) ||
+                    amountMin < 0 ||
+                    !Number.isFinite(amountMax) ||
+                    amountMax < 0 ||
+                    amountMin > amountMax
+                ) {
+                    return null;
+                }
+
+                const required = record.required === true || record.required === 1;
+                const countsTowardMax =
+                    record.countsTowardMax === true || record.countsTowardMax === 1;
+
+                return {
+                    label,
+                    amountMode: 'range',
+                    amount: Math.round(amountMin * 100) / 100,
+                    amountMin: Math.round(amountMin * 100) / 100,
+                    amountMax: Math.round(amountMax * 100) / 100,
+                    ...(required && { required: true }),
+                    ...(countsTowardMax && { countsTowardMax: true }),
+                } as PriceAdditionalCostItem;
+            }
+
             if (!label || !Number.isFinite(amount) || amount < 0) {
                 return null;
             }
 
             const required = record.required === true || record.required === 1;
-            const countsTowardMax =
-                record.countsTowardMax === true || record.countsTowardMax === 1;
+            const countsTowardMax = record.countsTowardMax === true || record.countsTowardMax === 1;
 
             return {
                 label,
@@ -178,21 +225,43 @@ async function replaceEntryAdditionalCosts(
         for (let index = 0; index < costs.length; index += 1) {
             const cost = costs[index];
             const required = cost.required === true ? 1 : 0;
-            const countsTowardMax =
-                cost.required === true || cost.countsTowardMax === true ? 1 : 0;
+            const countsTowardMax = cost.required === true || cost.countsTowardMax === true ? 1 : 0;
+            const persistedAmount =
+                cost.amountMode === 'range' && typeof cost.amountMin === 'number'
+                    ? cost.amountMin
+                    : cost.amount;
+            const persistedAmountMode =
+                cost.amountMode === 'range' ||
+                typeof cost.amountMin === 'number' ||
+                typeof cost.amountMax === 'number'
+                    ? 'range'
+                    : 'exact';
             await query(
                 `INSERT INTO price_catalog_additional_costs (
                     price_catalog_entry_id,
                     label,
                     amount,
+                    amount_mode,
+                    amount_min,
+                    amount_max,
                     sort_order,
                     required,
                     counts_toward_max,
                     created_at,
                     updated_at
                 )
-                VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())`,
-                [entryId, cost.label, cost.amount, index, required, countsTowardMax]
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW(), NOW())`,
+                [
+                    entryId,
+                    cost.label,
+                    persistedAmount,
+                    persistedAmountMode,
+                    cost.amountMode === 'range' ? (cost.amountMin ?? null) : null,
+                    cost.amountMode === 'range' ? (cost.amountMax ?? null) : null,
+                    index,
+                    required,
+                    countsTowardMax,
+                ]
             );
         }
     } catch (error) {
@@ -295,6 +364,9 @@ export async function listPriceEntries(
                     jsonb_build_object(
                         'label', pac.label,
                         'amount', (pac.amount::float8),
+                        'amountMode', COALESCE(NULLIF(pac.amount_mode, ''), 'exact'),
+                        'amountMin', (pac.amount_min::float8),
+                        'amountMax', (pac.amount_max::float8),
                         'required', COALESCE(pac.required, 0) = 1,
                         'countsTowardMax', COALESCE(pac.counts_toward_max, 0) = 1
                     )

@@ -42,7 +42,10 @@ export type AdditionalFieldInput = {
 
 export type AdditionalCostInput = {
     label: string;
+    amountMode: 'exact' | 'range';
     amount: string;
+    amountMin: string;
+    amountMax: string;
     /** Included in minimum total sum; always selected when computing min */
     required?: boolean;
     /** Counts toward maximum allowed amount (e.g. optional anesthesia) */
@@ -108,7 +111,9 @@ export function createEmptyForm(
         shortDescription: '',
         description: '',
         additionalFields: [{ key: '', value: '' }],
-        additionalCosts: [{ label: '', amount: '' }],
+        additionalCosts: [
+            { label: '', amountMode: 'exact', amount: '', amountMin: '', amountMax: '' },
+        ],
         durationMinutes: 60,
         price: 0,
         exactPrice: null,
@@ -134,7 +139,18 @@ export function createFormFromEntry(
     const additionalCosts = entry.additional_costs
         ? entry.additional_costs.map((cost) => ({
               label: cost.label,
-              amount: String(cost.amount),
+              amountMode:
+                  cost.amountMode === 'range' || cost.amountMin != null || cost.amountMax != null
+                      ? ('range' as const)
+                      : ('exact' as const),
+              amount:
+                  cost.amount != null
+                      ? String(cost.amount)
+                      : cost.amountMin != null
+                        ? String(cost.amountMin)
+                        : '',
+              amountMin: cost.amountMin != null ? String(cost.amountMin) : '',
+              amountMax: cost.amountMax != null ? String(cost.amountMax) : '',
               required: cost.required ?? false,
               countsTowardMax: cost.countsTowardMax ?? false,
           }))
@@ -147,7 +163,10 @@ export function createFormFromEntry(
         shortDescription: entry.short_description ?? '',
         description: entry.description ?? '',
         additionalFields: additionalFields.length > 0 ? additionalFields : [{ key: '', value: '' }],
-        additionalCosts: additionalCosts.length > 0 ? additionalCosts : [{ label: '', amount: '' }],
+        additionalCosts:
+            additionalCosts.length > 0
+                ? additionalCosts
+                : [{ label: '', amountMode: 'exact', amount: '', amountMin: '', amountMax: '' }],
         durationMinutes: entry.duration_minutes ?? 60,
         price: entry.price,
         exactPrice: entry.exact_price,
@@ -449,7 +468,10 @@ export default function PriceEntryForm({
     const handleAddAdditionalCost = useCallback(() => {
         setForm((prev) => ({
             ...prev,
-            additionalCosts: [...prev.additionalCosts, { label: '', amount: '' }],
+            additionalCosts: [
+                ...prev.additionalCosts,
+                { label: '', amountMode: 'exact', amount: '', amountMin: '', amountMax: '' },
+            ],
         }));
     }, [setForm]);
 
@@ -459,7 +481,18 @@ export default function PriceEntryForm({
                 const next = prev.additionalCosts.filter((_, itemIndex) => itemIndex !== index);
                 return {
                     ...prev,
-                    additionalCosts: next.length > 0 ? next : [{ label: '', amount: '' }],
+                    additionalCosts:
+                        next.length > 0
+                            ? next
+                            : [
+                                  {
+                                      label: '',
+                                      amountMode: 'exact',
+                                      amount: '',
+                                      amountMin: '',
+                                      amountMax: '',
+                                  },
+                              ],
                 };
             });
         },
@@ -1060,6 +1093,69 @@ export default function PriceEntryForm({
                                                 </button>
                                             </div>
                                         )}
+                                        <select
+                                            value={cost.amountMode ?? 'exact'}
+                                            aria-label="Typ kosztu"
+                                            onChange={(e) => {
+                                                const nextMode = e.target.value as
+                                                    | 'exact'
+                                                    | 'range';
+                                                handleAdditionalCostChange(index, {
+                                                    amountMode: nextMode,
+                                                    amount: nextMode === 'exact' ? cost.amount : '',
+                                                    amountMin:
+                                                        nextMode === 'range'
+                                                            ? cost.amountMin || cost.amount
+                                                            : '',
+                                                    amountMax:
+                                                        nextMode === 'range' ? cost.amountMax : '',
+                                                });
+                                            }}
+                                            className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
+                                        >
+                                            <option value="exact">Kwota</option>
+                                            <option value="range">Zakres</option>
+                                        </select>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleRemoveAdditionalCost(index)}
+                                            className="inline-flex h-10 items-center justify-center rounded-lg border border-[#F3D2D2] px-3 text-[#C44A4A] hover:bg-[#FFF3F3]"
+                                            aria-label="Usuń dodatkowy koszt"
+                                        >
+                                            <Trash2 size={14} />
+                                        </button>
+                                    </div>
+
+                                    {cost.amountMode === 'range' ? (
+                                        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                                            <input
+                                                type="number"
+                                                min={0}
+                                                step={0.01}
+                                                value={cost.amountMin}
+                                                onChange={(e) =>
+                                                    handleAdditionalCostChange(index, {
+                                                        amountMin: e.target.value,
+                                                    })
+                                                }
+                                                placeholder="Kwota od (PLN)"
+                                                className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
+                                            />
+                                            <input
+                                                type="number"
+                                                min={0}
+                                                step={0.01}
+                                                value={cost.amountMax}
+                                                onChange={(e) =>
+                                                    handleAdditionalCostChange(index, {
+                                                        amountMax: e.target.value,
+                                                    })
+                                                }
+                                                placeholder="Kwota do (PLN)"
+                                                className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
+                                            />
+                                        </div>
+                                    ) : (
                                         <input
                                             type="number"
                                             min={0}
@@ -1070,18 +1166,11 @@ export default function PriceEntryForm({
                                                     amount: e.target.value,
                                                 })
                                             }
-                                            placeholder="Kwota PLN"
+                                            placeholder="Kwota (PLN)"
                                             className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
                                         />
-                                        <button
-                                            type="button"
-                                            onClick={() => handleRemoveAdditionalCost(index)}
-                                            className="inline-flex h-10 items-center justify-center rounded-lg border border-[#F3D2D2] px-3 text-[#C44A4A] hover:bg-[#FFF3F3]"
-                                            aria-label="Usuń dodatkowy koszt"
-                                        >
-                                            <Trash2 size={14} />
-                                        </button>
-                                    </div>
+                                    )}
+
                                     <div className="flex flex-wrap gap-4 pt-1">
                                         <label className="inline-flex items-center gap-2 text-xs text-[#5A6A7E]">
                                             <input
@@ -1101,7 +1190,7 @@ export default function PriceEntryForm({
                             ))}
                         </div>
                         <p className="text-xs text-[#8FA0B4]">
-                            Każdy koszt zapisuje się jako osobna pozycja: nazwa + kwota w PLN.
+                            Każdy koszt możesz zapisać jako pojedynczą kwotę lub zakres kwot.
                         </p>
                     </div>
                 </div>

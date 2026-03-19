@@ -1123,6 +1123,9 @@ export async function listPriceList() {
                     jsonb_build_object(
                         'label', pac.label,
                         'amount', (pac.amount::float8),
+                        'amountMode', COALESCE(NULLIF(pac.amount_mode, ''), 'exact'),
+                        'amountMin', (pac.amount_min::float8),
+                        'amountMax', (pac.amount_max::float8),
                         'required', COALESCE(pac.required, 0) = 1,
                         'countsTowardMax', COALESCE(pac.counts_toward_max, 0) = 1
                     )

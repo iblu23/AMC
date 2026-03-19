@@ -1123,7 +1123,6 @@ export async function listProcedurePriceList(request: NextRequest) {
                                       : typeof item?.amount === 'string'
                                         ? Number.parseFloat(item.amount)
                                         : Number.NaN;
-
                               if (!label || !Number.isFinite(amountPln) || amountPln < 0) {
                                   return null;
                               }

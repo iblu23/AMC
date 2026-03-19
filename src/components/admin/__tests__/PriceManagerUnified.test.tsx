@@ -143,6 +143,7 @@ describe('PriceManagerUnified', () => {
                         data: {
                             categories: ['Chirurgia plastyczna'],
                             procedureNames: ['Plastyka powiek', 'Konsultacja specjalistyczna'],
+                            additionalCostLabels: ['Znieczulenie'],
                         },
                     });
                 }
@@ -459,6 +460,53 @@ describe('PriceManagerUnified', () => {
             const payload = JSON.parse(String((postCall?.[1] as RequestInit).body));
             expect(payload.name).toBe('Plastyka powiek');
             expect(payload.category).toBe('Chirurgia plastyczna');
+        });
+    });
+
+    it('submits additional cost range in create payload', async () => {
+        const user = userEvent.setup();
+        const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
+
+        render(<PriceManagerUnified />);
+
+        await waitFor(() => {
+            expect(screen.getByText('Zarządzanie cenami')).toBeInTheDocument();
+        });
+
+        await user.click(screen.getByText('Dodaj pozycję'));
+
+        await user.selectOptions(screen.getByLabelText('Kategoria'), 'Chirurgia plastyczna');
+        await user.selectOptions(screen.getByLabelText('Nazwa zabiegu'), 'Plastyka powiek');
+
+        await user.selectOptions(screen.getByLabelText('Etykieta kosztu'), 'Znieczulenie');
+        await user.selectOptions(screen.getByLabelText('Typ kosztu'), 'Zakres');
+        await user.type(screen.getByPlaceholderText('Kwota od (PLN)'), '600');
+        await user.type(screen.getByPlaceholderText('Kwota do (PLN)'), '1200');
+
+        await user.click(screen.getByText('Utwórz pozycję'));
+
+        await waitFor(() => {
+            const calls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls;
+            const postCall = calls.find(
+                ([fetchUrl, fetchInit]) =>
+                    String(fetchUrl).endsWith('/api/price-management') &&
+                    (fetchInit as RequestInit | undefined)?.method === 'POST'
+            );
+
+            expect(postCall).toBeTruthy();
+
+            const payload = JSON.parse(String((postCall?.[1] as RequestInit).body));
+            expect(payload.additional_costs).toEqual(
+                expect.arrayContaining([
+                    expect.objectContaining({
+                        label: 'Znieczulenie',
+                        amountMode: 'range',
+                        amount: 600,
+                        amountMin: 600,
+                        amountMax: 1200,
+                    }),
+                ])
+            );
         });
     });
 

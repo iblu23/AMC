@@ -529,7 +529,10 @@ export interface PriceManagerEntry {
     additional_fields: Record<string, string> | null;
     additional_costs: Array<{
         label: string;
+        amountMode?: 'exact' | 'range';
         amount: number;
+        amountMin?: number;
+        amountMax?: number;
         required?: boolean;
         countsTowardMax?: boolean;
     }> | null;
