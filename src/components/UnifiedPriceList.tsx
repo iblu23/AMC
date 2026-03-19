@@ -90,7 +90,7 @@ function DoctorPriceRow({
     const displayName = dp.staffName || t('unifiedPricing.clinicDefault', 'Clinic default');
 
     return (
-        <div className="flex items-center justify-between gap-4 py-2.5 px-4 rounded-lg transition-colors duration-200 hover:bg-white/6">
+        <div className="flex items-center justify-between gap-4 py-3 px-4 rounded-lg transition-colors duration-200 hover:bg-white/6">
             <div className="flex items-center gap-3 min-w-0 flex-1">
                 <DoctorAvatar name={displayName} imageUrl={doctor?.image_url} size={32} />
                 <div className="min-w-0">
@@ -106,7 +106,10 @@ function DoctorPriceRow({
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-                <span className="text-sm font-medium text-primary tracking-wide">
+                <span
+                    className="text-sm font-medium text-primary tracking-wide"
+                    style={{ fontVariantNumeric: 'tabular-nums' }}
+                >
                     {dp.formattedPrice}
                 </span>
             </div>
@@ -199,7 +202,7 @@ function ProcedureRow({
 
                     {/* Left: name + meta */}
                     <div className="relative z-10 min-w-0 flex-shrink pr-4">
-                        <span className="text-base lg:text-lg font-light text-foreground/80 group-hover/proc:text-foreground/95 transition-colors duration-300 block">
+                        <span className="text-base lg:text-[17px] font-light text-foreground/80 group-hover/proc:text-foreground/95 transition-colors duration-300 block leading-snug">
                             {procedure.name}
                         </span>
 
@@ -229,7 +232,10 @@ function ProcedureRow({
 
                         {/* Price range indicator */}
                         {hasPriceRange && (
-                            <span className="inline-flex mt-1.5 rounded-full bg-primary/8 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-primary/70">
+                            <span
+                                className="inline-flex mt-1.5 rounded-full bg-primary/8 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-primary/70"
+                                style={{ fontVariantNumeric: 'tabular-nums' }}
+                            >
                                 {formatPriceRange()}
                             </span>
                         )}
@@ -275,23 +281,38 @@ function ProcedureRow({
 
                     {/* Connector line */}
                     <div className="flex-1 mx-4 h-px relative overflow-hidden hidden sm:block mt-3">
-                        <div className="absolute inset-0 bg-gradient-to-r from-primary/12 via-primary/6 to-primary/12" />
+                        <div
+                            className="absolute inset-0"
+                            style={{
+                                background:
+                                    'linear-gradient(90deg, rgba(139, 92, 246, 0.12) 0%, rgba(206, 162, 119, 0.1) 40%, rgba(139, 92, 246, 0.08) 60%, rgba(139, 92, 246, 0.12) 100%)',
+                            }}
+                        />
                     </div>
 
                     {/* Right: price */}
                     <div className="relative z-10 flex shrink-0 flex-col items-end gap-1 mt-0.5">
                         <div className="flex items-baseline gap-2">
                             {(hasMultipleDoctors || hasPriceRange) && (
-                                <span className="text-[11px] font-medium uppercase tracking-[0.15em] text-foreground/50">
+                                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-foreground/45">
                                     {t('unifiedPricing.from', 'from')}
                                 </span>
                             )}
-                            <span className="text-lg lg:text-xl font-medium text-primary tracking-wide">
+                            <span
+                                className="text-lg lg:text-xl font-medium text-primary tracking-wide"
+                                style={{
+                                    fontVariantNumeric: 'tabular-nums',
+                                    fontFeatureSettings: '"tnum" 1, "liga" 1',
+                                }}
+                            >
                                 {procedure.displayPrice}
                             </span>
                         </div>
                         {procedure.exactPrice != null && !hasPriceRange && (
-                            <span className="text-[10px] text-foreground/40">
+                            <span
+                                className="text-[10px] text-foreground/40"
+                                style={{ fontVariantNumeric: 'tabular-nums' }}
+                            >
                                 {formatCurrencyValue(procedure.exactPrice, selectedCurrency)}
                             </span>
                         )}
@@ -328,39 +349,44 @@ function ProcedureRow({
                         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                         className="overflow-hidden"
                     >
-                        <div className="ml-7 mr-2 mb-3 mt-1 rounded-xl border border-white/15 bg-white/5 backdrop-blur-lg overflow-hidden">
+                        <div className="ml-7 mr-2 mb-3 mt-1 rounded-xl border border-white/12 bg-white/[0.04] backdrop-blur-xl overflow-hidden shadow-[0_4px_24px_-8px_rgba(45,32,44,0.15)]">
                             {/* Description section */}
                             {description && (
-                                <div className="px-4 py-3 border-b border-white/8">
-                                    <p className="text-[12px] leading-relaxed text-foreground/65">
+                                <div className="px-5 py-4 border-b border-white/8">
+                                    <p className="text-[12px] leading-[1.7] text-foreground/65 tracking-[0.01em]">
                                         {description}
                                     </p>
                                 </div>
                             )}
 
-                            {/* Additional fields */}
+                            {/* Additional fields — premium info section */}
                             {additionalFieldEntries.length > 0 && (
-                                <div className="px-4 py-3 border-b border-white/8">
-                                    <div className="flex items-center gap-1.5 mb-2">
-                                        <Info className="w-3 h-3 text-foreground/40" />
-                                        <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-foreground/45">
+                                <div className="px-5 py-4 border-b border-white/8">
+                                    <div className="flex items-center gap-2 mb-3">
+                                        <div className="flex items-center justify-center w-4 h-4 rounded-sm bg-foreground/5">
+                                            <Info className="w-3 h-3 text-foreground/40" />
+                                        </div>
+                                        <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground/45">
                                             {t(
                                                 'unifiedPricing.additionalInfo',
                                                 'Additional information'
                                             )}
                                         </span>
                                     </div>
-                                    <div className="grid gap-1.5">
+                                    <div className="grid gap-2">
                                         {additionalFieldEntries.map(([key, value]) => (
                                             <div
                                                 key={key}
-                                                className="flex items-baseline justify-between gap-3"
+                                                className="flex items-baseline justify-between gap-3 py-0.5"
                                             >
-                                                <span className="text-[11px] text-foreground/50 shrink-0">
+                                                <span className="text-[11px] text-foreground/55 shrink-0 tracking-wide">
                                                     {key}
                                                 </span>
-                                                <div className="flex-1 h-px bg-white/8 mx-1 mt-2" />
-                                                <span className="text-[11px] font-medium text-foreground/70 shrink-0">
+                                                <div className="flex-1 h-px mx-2 mt-2 bg-gradient-to-r from-white/4 via-white/8 to-white/4" />
+                                                <span
+                                                    className="text-[11px] font-medium text-foreground/75 shrink-0"
+                                                    style={{ fontVariantNumeric: 'tabular-nums' }}
+                                                >
                                                     {String(value).trim()}
                                                 </span>
                                             </div>
@@ -369,43 +395,66 @@ function ProcedureRow({
                                 </div>
                             )}
 
-                            {/* Additional costs — premium glassmorphism section */}
+                            {/* Additional costs — premium distinguished section */}
                             {additionalCostEntries.length > 0 && (
-                                <div className="relative px-4 py-4 border-b border-white/8 overflow-hidden">
-                                    {/* Subtle gradient accent background */}
+                                <div className="relative px-5 py-5 border-b border-white/8 overflow-hidden">
+                                    {/* Multi-layer accent background */}
                                     <div
                                         className="absolute inset-0 pointer-events-none"
                                         style={{
                                             background:
-                                                'linear-gradient(135deg, rgba(206, 162, 119, 0.04) 0%, rgba(139, 92, 246, 0.03) 100%)',
+                                                'linear-gradient(135deg, rgba(206, 162, 119, 0.05) 0%, rgba(139, 92, 246, 0.03) 50%, rgba(206, 162, 119, 0.04) 100%)',
+                                        }}
+                                    />
+                                    {/* Left accent edge */}
+                                    <div
+                                        className="absolute left-0 top-3 bottom-3 w-[2px] rounded-full pointer-events-none"
+                                        style={{
+                                            background:
+                                                'linear-gradient(180deg, transparent 0%, rgba(206, 162, 119, 0.5) 30%, rgba(139, 92, 246, 0.3) 70%, transparent 100%)',
                                         }}
                                     />
 
                                     {/* Header */}
-                                    <div className="relative z-10 flex items-center gap-2 mb-3">
-                                        <div className="flex items-center justify-center w-5 h-5 rounded-md bg-primary/10">
-                                            <Info className="w-3 h-3 text-primary/60" />
+                                    <div className="relative z-10 flex items-center gap-2.5 mb-4">
+                                        <div className="flex items-center justify-center w-5 h-5 rounded-md bg-gradient-to-br from-primary/15 to-primary/8">
+                                            <span
+                                                className="text-[10px] font-bold text-primary/70"
+                                                aria-hidden="true"
+                                            >
+                                                +
+                                            </span>
                                         </div>
-                                        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary/70">
+                                        <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-primary/65">
                                             {t(
                                                 'unifiedPricing.additionalCosts',
                                                 'Additional costs'
                                             )}
                                         </span>
+                                        <div className="flex-1 h-px bg-gradient-to-r from-primary/10 to-transparent" />
                                     </div>
 
                                     {/* Cost items */}
-                                    <div className="relative z-10 grid gap-2">
+                                    <div className="relative z-10 grid gap-1">
                                         {additionalCostEntries.map((cost, index) => (
                                             <div
                                                 key={index}
-                                                className="flex items-baseline justify-between gap-3 py-1 px-2 rounded-lg hover:bg-white/5 transition-colors duration-200"
+                                                className="flex items-baseline justify-between gap-3 py-1.5 px-3 rounded-lg hover:bg-white/5 transition-colors duration-200"
                                             >
-                                                <span className="text-[11px] text-foreground/60 shrink-0">
+                                                <span className="text-[11px] text-foreground/60 shrink-0 tracking-wide">
                                                     {cost.label.trim()}
                                                 </span>
-                                                <div className="flex-1 h-px bg-gradient-to-r from-white/6 via-white/10 to-white/6 mx-1 mt-2" />
-                                                <span className="text-[12px] font-medium text-primary/90 tracking-wide shrink-0">
+                                                <div className="flex-1 h-px mx-1 mt-2">
+                                                    <div className="w-full h-full bg-gradient-to-r from-white/5 via-white/10 to-white/5" />
+                                                </div>
+                                                <span
+                                                    className="text-[12px] font-semibold tracking-wide shrink-0"
+                                                    style={{
+                                                        fontVariantNumeric: 'tabular-nums',
+                                                        fontFeatureSettings: '"tnum" 1',
+                                                        color: 'rgba(206, 162, 119, 0.9)',
+                                                    }}
+                                                >
                                                     {cost.formattedAmount}
                                                 </span>
                                             </div>
@@ -414,12 +463,32 @@ function ProcedureRow({
 
                                     {/* Total additional costs */}
                                     {additionalCostEntries.length > 1 && (
-                                        <div className="relative z-10 mt-3 pt-2.5 border-t border-white/10">
-                                            <div className="flex items-baseline justify-between gap-3 px-2">
-                                                <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-foreground/50">
-                                                    {t('unifiedPricing.additionalCostsTotal', 'Total additional')}
+                                        <div className="relative z-10 mt-4 pt-3">
+                                            {/* Premium separator */}
+                                            <div className="absolute top-0 left-3 right-3 h-px">
+                                                <div
+                                                    className="w-full h-full"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(90deg, transparent 0%, rgba(206, 162, 119, 0.25) 20%, rgba(139, 92, 246, 0.2) 50%, rgba(206, 162, 119, 0.25) 80%, transparent 100%)',
+                                                    }}
+                                                />
+                                            </div>
+                                            <div className="flex items-baseline justify-between gap-3 px-3">
+                                                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground/50">
+                                                    {t(
+                                                        'unifiedPricing.additionalCostsTotal',
+                                                        'Total additional'
+                                                    )}
                                                 </span>
-                                                <span className="text-[13px] font-semibold text-primary tracking-wide">
+                                                <span
+                                                    className="text-[14px] font-semibold tracking-wide"
+                                                    style={{
+                                                        fontVariantNumeric: 'tabular-nums',
+                                                        fontFeatureSettings: '"tnum" 1',
+                                                        color: 'rgba(206, 162, 119, 0.95)',
+                                                    }}
+                                                >
                                                     {formatCurrencyValue(
                                                         additionalCostEntries.reduce(
                                                             (sum, cost) => sum + (cost.amount ?? 0),
@@ -437,18 +506,23 @@ function ProcedureRow({
                             {/* Physician pricing header */}
                             {namedDoctors.length > 0 && (
                                 <>
-                                    <div className="px-4 py-2.5 border-b border-white/10">
-                                        <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-foreground/50">
-                                            {hasMultipleDoctors
-                                                ? t(
-                                                      'unifiedPricing.priceComparison',
-                                                      'Price comparison by physician'
-                                                  )
-                                                : t(
-                                                      'unifiedPricing.physicianPricing',
-                                                      'Physician pricing'
-                                                  )}
-                                        </span>
+                                    <div className="px-5 py-3 border-b border-white/10">
+                                        <div className="flex items-center gap-2">
+                                            <div className="flex items-center justify-center w-4 h-4 rounded-sm bg-violet-500/8">
+                                                <User className="w-2.5 h-2.5 text-violet-500/50" />
+                                            </div>
+                                            <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground/50">
+                                                {hasMultipleDoctors
+                                                    ? t(
+                                                          'unifiedPricing.priceComparison',
+                                                          'Price comparison by physician'
+                                                      )
+                                                    : t(
+                                                          'unifiedPricing.physicianPricing',
+                                                          'Physician pricing'
+                                                      )}
+                                            </span>
+                                        </div>
                                     </div>
 
                                     {/* Doctor rows */}
@@ -576,11 +650,8 @@ export default function UnifiedPriceList() {
                 displayPrice: convert(proc.displayPricePln),
                 exactPrice:
                     proc.exactPrice != null
-                        ? (convertFromPln(
-                              proc.exactPrice,
-                              selectedCurrency,
-                              exchangeRates.rates
-                          ) ?? proc.exactPrice)
+                        ? (convertFromPln(proc.exactPrice, selectedCurrency, exchangeRates.rates) ??
+                          proc.exactPrice)
                         : null,
                 priceRangeMin:
                     proc.priceRangeMin != null
