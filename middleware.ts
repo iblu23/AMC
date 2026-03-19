@@ -6,6 +6,11 @@ import { routing } from './src/app/i18n/routing';
 import { evaluateWafRequest } from './src/server/security/waf';
 import { getJwtSecret as resolveJwtSecret } from './src/server/security/jwtSecret';
 import { getMarketFromGeoCountry, isCountryMarketPath } from './src/lib/internationalMarkets';
+import {
+    detectEdgeSignals,
+    EDGE_HEADER_DEVICE_TIER,
+    EDGE_HEADER_NETWORK_SPEED,
+} from './src/lib/performance/edgeDetection';
 
 type Locale = 'pl' | 'en' | 'de';
 type LegacyInternationalLanding = {
@@ -84,6 +89,8 @@ function appendRequestOverrideHeaders(
     overrideSet.add('x-request-id');
     overrideSet.add('x-geo-country');
     overrideSet.add('x-csp-nonce');
+    overrideSet.add(EDGE_HEADER_DEVICE_TIER);
+    overrideSet.add(EDGE_HEADER_NETWORK_SPEED);
 
     response.headers.set('x-middleware-override-headers', Array.from(overrideSet).join(','));
     response.headers.set('x-middleware-request-x-request-id', requestId);
@@ -94,6 +101,18 @@ function appendRequestOverrideHeaders(
         response.headers.set(
             'x-middleware-request-x-geo-country',
             response.headers.get('x-geo-country')!
+        );
+    }
+    if (response.headers.has(EDGE_HEADER_DEVICE_TIER)) {
+        response.headers.set(
+            `x-middleware-request-${EDGE_HEADER_DEVICE_TIER}`,
+            response.headers.get(EDGE_HEADER_DEVICE_TIER)!
+        );
+    }
+    if (response.headers.has(EDGE_HEADER_NETWORK_SPEED)) {
+        response.headers.set(
+            `x-middleware-request-${EDGE_HEADER_NETWORK_SPEED}`,
+            response.headers.get(EDGE_HEADER_NETWORK_SPEED)!
         );
     }
 }
@@ -408,6 +427,10 @@ export default async function middleware(request: NextRequest): Promise<NextResp
     if (geoCountry) {
         requestHeaders.set('x-geo-country', geoCountry);
     }
+
+    const edgeSignals = detectEdgeSignals(requestHeaders);
+    requestHeaders.set(EDGE_HEADER_DEVICE_TIER, edgeSignals.deviceTier);
+    requestHeaders.set(EDGE_HEADER_NETWORK_SPEED, edgeSignals.networkSpeed);
 
     log.info('Request started', {
         route: pathname,
