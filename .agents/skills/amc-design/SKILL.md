@@ -1,4 +1,3 @@
-````skill
 ---
 name: amc-design
 description: Implements and enforces the AMC luxury glassmorphism design system including multi-layer glass panels, transparent headers, theme tokens, animations, responsive patterns, and WCAG AA accessibility for a premium medical aesthetics platform.
@@ -133,5 +132,3 @@ whileHover={{ scale: 1.005, y: -4, transition: { duration: 0.3, ease: 'easeOut' 
 - WCAG 2.1 AA contrast ratios met.
 - Reduced motion variant works.
 - Visual consistency with existing components.
-
-````

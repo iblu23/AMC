@@ -31,43 +31,6 @@ export default function DeferredHomeSections() {
     useEffect(() => {
         if (typeof window === 'undefined') return;
 
-        let newsTimeout: ReturnType<typeof globalThis.setTimeout> | null = null;
-        let testimonialsTimeout: ReturnType<typeof globalThis.setTimeout> | null = null;
-
-        const run = () => {
-            setShowProcedures(true);
-            newsTimeout = globalThis.setTimeout(() => setShowNews(true), 250);
-            testimonialsTimeout = globalThis.setTimeout(() => setShowTestimonials(true), 500);
-        };
-
-        if ('requestIdleCallback' in window) {
-            const idleWindow = window as Window & {
-                requestIdleCallback: (
-                    callback: () => void,
-                    options?: { timeout: number }
-                ) => number;
-                cancelIdleCallback?: (id: number) => void;
-            };
-
-            const idleId = idleWindow.requestIdleCallback(run, { timeout: 2000 });
-            return () => {
-                idleWindow.cancelIdleCallback?.(idleId);
-                if (newsTimeout) globalThis.clearTimeout(newsTimeout);
-                if (testimonialsTimeout) globalThis.clearTimeout(testimonialsTimeout);
-            };
-        }
-
-        const timeoutId = globalThis.setTimeout(run, 900);
-        return () => {
-            globalThis.clearTimeout(timeoutId);
-            if (newsTimeout) globalThis.clearTimeout(newsTimeout);
-            if (testimonialsTimeout) globalThis.clearTimeout(testimonialsTimeout);
-        };
-    }, []);
-
-    useEffect(() => {
-        if (typeof window === 'undefined') return;
-
         const observer = new IntersectionObserver(
             (entries) => {
                 for (const entry of entries) {

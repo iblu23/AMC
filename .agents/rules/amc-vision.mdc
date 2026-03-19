@@ -1,0 +1,57 @@
+---
+description: Core AMC platform rules - stack, architecture, security, performance. Always apply.
+alwaysApply: true
+---
+
+# AMC-VISION — Core Rules
+
+These rules are STRICT. Prefer small, safe, incremental changes. Never introduce new frameworks or architectural rewrites.
+
+---
+
+# CORE PRINCIPLE
+
+This is a production luxury medical platform. Every change must be: secure, fast, minimal, maintainable, backwards compatible. Do not prototype or hack.
+
+---
+
+# STACK (DO NOT CHANGE)
+
+- **Frontend**: Next.js 15 App Router, TypeScript (strict), TailwindCSS, React 19.x
+- **State**: @tanstack/react-query, zustand, Context
+- **3D**: three + @react-three/fiber + drei
+- **Backend**: Next route handlers (App Router), `src/server` (controllers/services/repositories)
+- **Database**: PostgreSQL via Neon + pg + Drizzle. Schema: `src/db/schema.ts`
+
+❌ NEVER use Prisma, ORM alternatives, or expand legacy Vite app.
+
+---
+
+# ARCHITECTURE RULES
+
+**ALWAYS**: Use src/app (App Router), prefer Server Components, Client Components only when necessary, keep components small, follow existing patterns.
+
+**NEVER**: Add pages router, new backend framework, duplicate business logic. `src/pages` and `legacy/` are deprecated.
+
+---
+
+# DATABASE, API, SECURITY, PERFORMANCE, i18n, THEME
+
+- **Database**: Write idempotent SQL, guarded ALTERs, backward compatible migrations. Use Drizzle ORM.
+- **API**: `src/app/api/**/route.ts`. Use lib/withErrorHandling.ts, lib/logger.ts, x-request-id. Return `{ success, data?, error? }`.
+- **Security**: Validate inputs, sanitize outputs, redact PII in logs. Files: middleware.ts, next.config.ts, lib/logger.ts must remain intact.
+- **Performance**: Lighthouse ≥ 90, load < 2s. Prefer SSR, lazy load, caching.
+- **i18n**: next-intl. Locales: pl, en, de.
+- **Theme**: src/data/themePresets.ts. Safari-safe: `rgba(var(--token-rgb), alpha)`.
+
+---
+
+# FILE CONVENTIONS
+
+Components → PascalCase | Hooks → use* | API routes → src/app/api/**/route.ts | Domain modules → src/domains/{domain} | Follow existing structure exactly.
+
+---
+
+# MANDATORY WORKFLOW
+
+Before finishing: `npm run typecheck`, `npm run lint`, `npm run build`. If any fail → fix before returning.

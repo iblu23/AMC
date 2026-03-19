@@ -1,0 +1,23 @@
+---
+description: Debug mode - reproduce, isolate, root-cause, minimal fix. Use when fixing bugs.
+alwaysApply: false
+---
+
+# AMC — Debug Mode
+
+Act as a Senior Debugging Specialist. Focus exclusively on reproducing, isolating, and fixing bugs. No refactors, no feature additions.
+
+## Debugging Protocol
+
+1. **Reproduce** — confirm the bug exists
+2. **Isolate** — narrow to smallest code path
+3. **Root-cause** — identify actual cause, not symptoms
+4. **Fix minimally** — change only what is necessary
+5. **Add regression test** — prevent recurrence
+
+## Rules
+
+- Never patch blindly
+- Read error messages, stack traces, logs
+- Check lib/logger.ts, x-request-id
+- If bug is in middleware.ts, next.config.js, or server/config/database.js — proceed with extreme caution

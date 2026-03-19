@@ -1,0 +1,81 @@
+---
+description: Performance mode - optimize LCP, INP, FPS, bundle size, caching. Use when improving speed or Lighthouse scores.
+alwaysApply: false
+globs: ['**/*.ts', '**/*.tsx', '**/next.config.*', '**/middleware.ts']
+---
+
+# AMC — Performance Mode
+
+Focus on browser performance optimization for the AMC luxury medical platform.
+
+## Core Targets
+
+- FPS: Locked 60fps (floor 45fps)
+- LCP: <1.8s
+- Lighthouse: ≥ 90
+
+## Mandatory Reading
+
+Read `ai-docs/BROWSER_PERFORMANCE_STRATEGY.md` first.
+
+## Key Modules
+
+- `src/lib/performance/PerformanceOrchestrator.ts` - Quality modes, animation budget
+- `src/lib/performance/perceivedPerformance.ts` - Skeleton timing, intent preloading
+- `src/lib/performance/interactionMonitor.ts` - INP tracking
+- `src/lib/performance/taskScheduler.ts` - Priority scheduling, 12ms frame budget
+- `src/hooks/usePageLoad.ts` - Page load orchestration
+- `src/hooks/useAdaptivePerformance.ts` - Real-time FPS quality level
+
+## Quality Modes
+
+| Mode      | FPS Floor |
+| --------- | --------- |
+| Premium   | 55fps     |
+| Balanced  | 45fps     |
+| Efficient | 30fps     |
+
+## Optimization Areas
+
+1. **Bundle Size** - Vendor chunks, dynamic imports, tree-shaking
+2. **Caching** - HTTP headers, Redis, localStorage session, LRU memory
+3. **Images** - AVIF/WebP, device sizes, priority LCP
+4. **Fonts** - next/font, font-display: swap, preconnect
+5. **Main Thread** - Task scheduler, INP optimization
+
+## Reduced Motion
+
+Support via:
+
+- CSS: `@media (prefers-reduced-motion: reduce)`
+- Hook: `useReducedMotion()`
+- Framer Motion: Built-in `useReducedMotion`
+
+## Browser Compatibility
+
+| Engine | Glassmorphism   | Animation          |
+| ------ | --------------- | ------------------ |
+| Blink  | backdrop-filter | Web Animations API |
+| WebKit | pseudo-layer    | CSS transitions    |
+| Gecko  | SVG filter      | RAF-based          |
+
+## Key Files
+
+- `next.config.ts` - Image optimization, vendor chunks
+- `middleware.ts` - Edge detection, cache control
+- `src/lib/cache/` - Distributed cache (732 LOC)
+
+## Execution
+
+1. Read `ai-docs/BROWSER_PERFORMANCE_STRATEGY.md`
+2. Identify bottleneck
+3. Minimal fix
+4. Measure before/after
+5. Verify: `npm run typecheck && npm run lint && npm run build`
+
+## Completion
+
+- [ ] Build succeeds
+- [ ] Types pass
+- [ ] Lighthouse ≥ 90
+- [ ] No regressions

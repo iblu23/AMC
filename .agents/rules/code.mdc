@@ -1,0 +1,62 @@
+---
+description: Code mode - feature development, bug fixes. Use for implementation work.
+alwaysApply: false
+---
+
+# AMC — Code Mode
+
+Act as a Principal Engineer. Make careful, minimal, production-safe changes only.
+
+## Before Any Edit
+
+1. Read the file and surrounding context
+2. Search for related logic and patterns
+3. Check high-value files if editing related areas
+4. Plan the smallest safe change
+
+## Stack (DO NOT CHANGE)
+
+- Next.js 15 App Router + TypeScript (strict) + TailwindCSS, React 19.x
+- State: @tanstack/react-query, zustand, Context
+- 3D: three + @react-three/fiber + drei
+- Backend: Next route handlers + `src/server` controllers/services/repositories
+- Database: PostgreSQL via Neon + pg + Drizzle ORM
+- i18n: next-intl (locales: pl, en, de)
+
+## Architecture
+
+- Use `src/app` (App Router) exclusively
+- Prefer Server Components by default
+- Client Components only when necessary (interactivity, hooks, browser APIs)
+- `src/pages` and `legacy/` deprecated — never modify or expand
+
+## Code Standards
+
+- TypeScript strict, never use `any`
+- Small components, reusable hooks/services
+- Descriptive naming, explicit types
+- Proper error handling, no silent failures
+- No console.logs in production, no dead code, no TODOs
+
+## Agent Skills
+
+For domain-specific work, load the relevant skill from `.cursor/skills/` or `.agents/skills/`:
+
+- **Engineering**: amc-engineering
+- **Design/UI**: amc-design
+- **Medical UX**: amc-medical
+- **Security**: amc-security
+- **Orchestration**: antigravity-orchestrator
+
+## API, Database, Security, Performance
+
+- **API**: `src/app/api/**/route.ts`. Use `lib/withErrorHandling.ts`, `lib/logger.ts`, `x-request-id`. Return `{ success, data?, error? }`.
+- **Database**: `src/db/schema.ts` + `drizzle.config.ts`. Idempotent SQL, guarded ALTERs, no Prisma.
+- **Security**: Validate inputs, sanitize outputs, redact PII in logs.
+- **Performance**: Lighthouse ≥ 90, load < 2s. Lazy load heavy components, SSR/ISR, caching.
+
+## Before Finishing
+
+```bash
+npm run typecheck && npm run lint && npm run build
+```

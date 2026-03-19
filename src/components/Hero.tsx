@@ -94,6 +94,7 @@ const TeamPhotosCarousel = memo(() => {
                                 alt={activeAlt}
                                 className="w-full h-full object-cover absolute inset-0"
                                 loading="eager"
+                                fetchPriority="high"
                                 decoding="async"
                                 width={activeWidth}
                                 height={activeHeight}
@@ -134,6 +135,7 @@ const TeamPhotosCarousel = memo(() => {
                                     alt={activeAlt}
                                     className="w-full h-full object-cover absolute inset-0"
                                     loading="eager"
+                                    fetchPriority="high"
                                     decoding="async"
                                     width={activeWidth}
                                     height={activeHeight}

@@ -54,17 +54,18 @@ For ANY task, follow this workflow:
 
 ## Mode-Specific Rules
 
-| Mode         | Rules File                     | When to Use                              |
-| ------------ | ------------------------------ | ---------------------------------------- |
-| Code         | `.kilocode/rules/code.md`      | Feature development, bug fixes           |
-| Architect    | `.kilocode/rules/architect.md` | Planning, design, architecture proposals |
-| Debug        | `.kilocode/rules/debug.md`     | Bug investigation and fixing             |
-| Review       | `.kilocode/rules/review.md`    | Code review, analysis                    |
-| Security     | `.kilocode/rules/security.md`  | Security hardening, vulnerability fixes  |
-| Design       | `.kilocode/rules/design.md`    | Glassmorphism, UI components, theme      |
-| Ask          | —                              | Explanations, questions                  |
-| Orchestrator | —                              | Complex multi-step tasks                 |
-| DevOps       | —                              | Build/deploy, CI/CD                      |
+| Mode         | Rules File                       | When to Use                              |
+| ------------ | -------------------------------- | ---------------------------------------- |
+| Code         | `.kilocode/rules/code.md`        | Feature development, bug fixes           |
+| Architect    | `.kilocode/rules/architect.md`   | Planning, design, architecture proposals |
+| Debug        | `.kilocode/rules/debug.md`       | Bug investigation and fixing             |
+| Review       | `.kilocode/rules/review.md`      | Code review, analysis                    |
+| Security     | `.kilocode/rules/security.md`    | Security hardening, vulnerability fixes  |
+| Design       | `.kilocode/rules/design.md`      | Glassmorphism, UI components, theme      |
+| Performance  | `.kilocode/rules/performance.md` | LCP, INP, FPS, bundle size, caching      |
+| Ask          | —                                | Explanations, questions                  |
+| Orchestrator | —                                | Complex multi-step tasks                 |
+| DevOps       | —                                | Build/deploy, CI/CD                      |
 
 ---
 
@@ -74,10 +75,11 @@ Specialized domain skills are available in `.agents/skills/`. Load the relevant 
 
 | Skill                    | File                                               | When to Use                                     |
 | ------------------------ | -------------------------------------------------- | ----------------------------------------------- |
-| amc-engineering          | `.agents/skills/amc-engineering/SKILL.md`          | Architecture, SSR/ISR, performance, DB, testing |
+| amc-engineering          | `.agents/skills/amc-engineering/SKILL.md`          | Architecture, SSR/ISR, DB, testing              |
 | amc-design               | `.agents/skills/amc-design/SKILL.md`               | Glassmorphism, UI components, theme, animations |
 | amc-medical              | `.agents/skills/amc-medical/SKILL.md`              | Luxury medical UX, branding, accessibility      |
 | amc-security             | `.agents/skills/amc-security/SKILL.md`             | WAF, auth, compliance, threat modeling          |
+| amc-performance          | `.claude/agents/PERFORMANCE.agent.md`              | LCP, INP, FPS, bundle size, caching             |
 | antigravity-orchestrator | `.agents/skills/antigravity-orchestrator/SKILL.md` | Multi-step tasks, visual validation, research   |
 
 **Usage**: Read the SKILL.md file for the relevant domain before starting work. Skills contain implementation details, patterns, and constraints not covered in these instructions.

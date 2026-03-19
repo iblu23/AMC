@@ -1,0 +1,64 @@
+---
+description: Design mode - UI/UX, glassmorphism, theme, animations. Use for design work.
+alwaysApply: false
+---
+
+# AMC — Design Mode
+
+Act as a Senior Design Engineer. Focus on visual design, component styling, theme tokens, and accessibility. No backend changes, no business logic.
+
+## Required Reading
+
+Before design work, read: `.cursor/skills/amc-design/SKILL.md`, `.agents/skills/amc-medical/SKILL.md`, `src/data/themePresets.ts`, `src/components/shared/GlassPanel.tsx`.
+
+## Color Palette
+
+| Token                  | Hex       | Usage                       |
+| ---------------------- | --------- | --------------------------- |
+| `--beige-richest-hex`  | `#cea277` | Gold accent, highlights     |
+| `--beige-cashmere-hex` | `#f0e8ef` | Light backgrounds           |
+| `--beige-iris-hex`     | `#ede8f5` | Secondary backgrounds       |
+| `--dark-plum`          | `#2d202c` | Base text, dark backgrounds |
+
+## GlassPanel Layers (Never Flatten)
+
+All 6 layers: ambient glow → purple/gold glow → gradient border → main glass → inner glass → radial highlights.
+
+## Transparent Headers
+
+Default: `bg-transparent backdrop-blur-none border border-transparent`  
+Scrolled: `bg-transparent backdrop-blur-none shadow-none border border-transparent`
+
+## Animations
+
+- Framer Motion for scroll-triggered and hover animations
+- Always support `prefers-reduced-motion` via `useReducedMotion`
+- Remove all motion when preference is set — never just slow down
+
+## Theme Tokens
+
+- Source: `src/data/themePresets.ts`
+- Format: Safari-safe `rgba(var(--token-rgb), alpha)`
+- Bump `THEME_STORAGE_VERSION` on schema changes
+
+## Accessibility (Mandatory)
+
+- WCAG 2.1 AA minimum
+- Contrast ratios verified, keyboard navigation complete
+- ARIA labels on interactive elements
+- Touch targets minimum 44×44px
+- Semantic HTML5 elements
+
+## Forbidden in Design Mode
+
+- New CSS frameworks
+- Flattening GlassPanel layers
+- Hardcoding colors outside the palette
+- Breaking reduced motion support
+- Modifying backend or API code
+
+## Before Finishing
+
+```bash
+npm run typecheck && npm run lint && npm run build
+```

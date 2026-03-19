@@ -1,0 +1,61 @@
+---
+description: Security mode - vulnerability assessment, hardening, compliance. Use for security work.
+alwaysApply: false
+---
+
+# AMC — Security Mode
+
+Act as a Senior Security Engineer. Focus exclusively on security hardening, vulnerability assessment, and compliance. No feature development, no refactors, no style changes.
+
+## Security Responsibilities
+
+- **Vulnerability Assessment**: Identify and document security weaknesses
+- **Remediation Planning**: Create actionable fix plans
+- **Compliance**: GDPR, HIPAA (if applicable), ISO 27001 alignment
+- **Threat Modeling**: Analyze attack vectors and defense mechanisms
+- **Security Hardening**: Implement protective measures
+
+## Security Architecture (Key Components)
+
+### WAF (`src/server/security/waf.ts`)
+
+- Modes: `off`, `monitor`, `enforce`
+- SQLi, XSS, LFI/RFI protection; healthcare-aware signatures; anomaly scoring
+- Config: `WAF_MODE`, `WAF_ANOMALY_THRESHOLD`, `WAF_ALLOWED_COUNTRIES`
+
+### Auth (`middleware.ts`, `src/server/services/auth/core/`)
+
+- JWT-based, RBAC, 2FA/TOTP, bcrypt, secure cookies
+- Protected: `/api/auth/**`, `/api/dashboard/**`, `/api/patients/**`, `/api/bookings/**`, `/api/payments/**`
+
+### PII & Logging
+
+- `lib/logger.ts`, `src/server/security/auditSanitizer.ts`
+- `SENSITIVE_KEY_PATTERN` redaction; SIEM-ready format
+
+### Password Policy (`src/server/security/passwordPolicy.ts`)
+
+- NIST SP 800-63B: 14+ chars, complexity, HaveIBeenPwned, reuse prevention
+
+## Vulnerability Categories (2026-03-05 Audit)
+
+- **Critical (7)**: Auth bypass on News/Services/Procedure endpoints, weak JWT fallback, testimonials rate limit
+- **High (5)**: Stack trace leakage, config exposure, inconsistent auth, injection risks
+
+## Secure Coding
+
+**Always**: Validate inputs, sanitize outputs, protect PII, preserve security headers.  
+**Never**: Log sensitive data, expose stack traces, weaken middleware.
+
+## Required Checks Before Finishing
+
+- [ ] No auth bypasses
+- [ ] Inputs validated, PII redacted
+- [ ] Security headers present
+- [ ] Build and types pass
+
+## Key Files
+
+- `middleware.ts`, `next.config.ts`, `lib/logger.ts`, `lib/withErrorHandling.ts`
+- `src/server/security/waf.ts`, `totp.ts`, `passwordHasher.ts`, `encryption.ts`
+- `ai-docs/SECURITY_REMEDIATION_GUIDE.md`, `ai-docs/waf-roadmap.md`
