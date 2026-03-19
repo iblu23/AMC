@@ -35,7 +35,7 @@ const HeartbeatSeparator = memo(() => {
             aria-hidden="true"
             style={{ height: '2.5rem' }}
         >
-            {/* Ambient glow — dark plum base with warm gold centre */}
+            {/* Ambient glow — dark plum base */}
             <motion.div
                 className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-6 blur-2xl"
                 initial={{ opacity: 0 }}
@@ -43,7 +43,7 @@ const HeartbeatSeparator = memo(() => {
                 transition={{ duration: 1.2, ease: 'easeOut' }}
                 style={{
                     background:
-                        'linear-gradient(90deg, transparent 5%, rgba(45,32,44,0.18) 25%, rgba(206,162,119,0.14) 50%, rgba(45,32,44,0.18) 75%, transparent 95%)',
+                        'linear-gradient(90deg, transparent 5%, rgba(120,85,115,0.14) 25%, rgba(140,100,135,0.10) 50%, rgba(120,85,115,0.14) 75%, transparent 95%)',
                 }}
             />
 
@@ -56,14 +56,14 @@ const HeartbeatSeparator = memo(() => {
                 transition={{ duration: 1.2, ease: 'easeOut' }}
             >
                 <defs>
-                    {/* Stroke gradient: dark plum base, symmetric fade */}
+                    {/* Stroke gradient: soft plum base, symmetric fade */}
                     <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
                         <stop offset="0%" stopColor="transparent" />
-                        <stop offset="8%" stopColor="rgba(45,32,44,0.20)" />
-                        <stop offset="30%" stopColor="rgba(45,32,44,0.38)" />
-                        <stop offset="50%" stopColor="rgba(45,32,44,0.45)" />
-                        <stop offset="70%" stopColor="rgba(45,32,44,0.38)" />
-                        <stop offset="92%" stopColor="rgba(45,32,44,0.20)" />
+                        <stop offset="8%" stopColor="rgba(140,100,135,0.18)" />
+                        <stop offset="30%" stopColor="rgba(120,85,115,0.32)" />
+                        <stop offset="50%" stopColor="rgba(110,75,105,0.40)" />
+                        <stop offset="70%" stopColor="rgba(120,85,115,0.32)" />
+                        <stop offset="92%" stopColor="rgba(140,100,135,0.18)" />
                         <stop offset="100%" stopColor="transparent" />
                     </linearGradient>
 
@@ -124,13 +124,13 @@ const HeartbeatSeparator = memo(() => {
                     </mask>
                 </defs>
 
-                {/* Layer 1: subtle dark plum baseline */}
+                {/* Layer 1: subtle soft plum baseline */}
                 <line
                     x1="0"
                     y1="20"
                     x2="1200"
                     y2="20"
-                    stroke="rgba(45,32,44,0.10)"
+                    stroke="rgba(140,100,135,0.12)"
                     strokeWidth="0.5"
                 />
 
