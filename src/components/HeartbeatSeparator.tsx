@@ -19,8 +19,10 @@ const HeartbeatSeparator = memo(() => {
     const prefersReducedMotion = useReducedMotion();
 
     const glowId = `ekg-gl-${uid}`;
+    const glowSoftId = `ekg-gls-${uid}`;
     const plumPatternId = `ekg-pp-${uid}`;
     const shimmerPatternId = `ekg-sp-${uid}`;
+    const shimmerGlowPatternId = `ekg-sgp-${uid}`;
     const maskId = `ekg-m-${uid}`;
 
     // Seamless EKG tile: flat → P-wave → QRS spike → T-wave → flat (100 units wide, centred y=20)
@@ -64,6 +66,14 @@ const HeartbeatSeparator = memo(() => {
                         </feMerge>
                     </filter>
 
+                    {/* Wider off-white glow filter for halo effect */}
+                    <filter id={glowSoftId} x="-8%" y="-80%" width="116%" height="260%">
+                        <feGaussianBlur stdDeviation="3.5" result="softBlur" />
+                        <feMerge>
+                            <feMergeNode in="softBlur" />
+                        </feMerge>
+                    </filter>
+
                     {/* EKG pattern — soft plum stroke (static base line) */}
                     <pattern
                         id={plumPatternId}
@@ -93,6 +103,23 @@ const HeartbeatSeparator = memo(() => {
                             fill="none"
                             stroke="rgba(206,162,119,0.95)"
                             strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        />
+                    </pattern>
+
+                    {/* EKG pattern — off-white glow halo behind gold */}
+                    <pattern
+                        id={shimmerGlowPatternId}
+                        patternUnits="userSpaceOnUse"
+                        width={100}
+                        height="40"
+                    >
+                        <path
+                            d={ekgPath}
+                            fill="none"
+                            stroke="rgba(255,250,242,0.7)"
+                            strokeWidth="4"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         />
@@ -134,16 +161,29 @@ const HeartbeatSeparator = memo(() => {
                 {/* Layer 2: static EKG waveform — soft plum */}
                 <rect x="0" y="0" width="1200" height="40" fill={`url(#${plumPatternId})`} />
 
-                {/* Layer 3: beige/off-white shimmer gliding over the plum EKG */}
+                {/* Layer 3: off-white glow halo + gold shimmer gliding over plum EKG */}
                 {!prefersReducedMotion && (
-                    <g mask={`url(#${maskId})`} filter={`url(#${glowId})`}>
-                        <rect
-                            x="0"
-                            y="0"
-                            width="1200"
-                            height="40"
-                            fill={`url(#${shimmerPatternId})`}
-                        />
+                    <g mask={`url(#${maskId})`}>
+                        {/* Off-white glow halo (wider, softer) */}
+                        <g filter={`url(#${glowSoftId})`}>
+                            <rect
+                                x="0"
+                                y="0"
+                                width="1200"
+                                height="40"
+                                fill={`url(#${shimmerGlowPatternId})`}
+                            />
+                        </g>
+                        {/* Gold shimmer core */}
+                        <g filter={`url(#${glowId})`}>
+                            <rect
+                                x="0"
+                                y="0"
+                                width="1200"
+                                height="40"
+                                fill={`url(#${shimmerPatternId})`}
+                            />
+                        </g>
                     </g>
                 )}
             </motion.svg>

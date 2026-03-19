@@ -30,35 +30,6 @@ const News = () => {
             ref={sectionRef}
             className="py-0 bg-transparent relative overflow-hidden"
         >
-            {/* Background Layer - matching hero/testimonials */}
-            <div className="absolute inset-0 pointer-events-none">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-100/25 via-transparent to-transparent dark:from-purple-900/08" />
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-amber-50/25 via-transparent to-transparent dark:from-amber-900/06" />
-                {/* Subtle glow orbs */}
-                <motion.div
-                    className="absolute top-1/4 right-1/3 w-[400px] h-[400px] rounded-full pointer-events-none"
-                    style={{
-                        background:
-                            'radial-gradient(circle, rgba(139, 92, 246, 0.06) 0%, transparent 70%)',
-                        filter: 'blur(50px)',
-                    }}
-                    initial={{ opacity: 0 }}
-                    animate={isInView ? { opacity: 1 } : {}}
-                    transition={{ duration: 1.5 }}
-                />
-                <motion.div
-                    className="absolute bottom-1/4 left-1/3 w-[350px] h-[350px] rounded-full pointer-events-none"
-                    style={{
-                        background:
-                            'radial-gradient(circle, rgba(206, 162, 119, 0.05) 0%, transparent 70%)',
-                        filter: 'blur(50px)',
-                    }}
-                    initial={{ opacity: 0 }}
-                    animate={isInView ? { opacity: 1 } : {}}
-                    transition={{ duration: 1.5, delay: 0.3 }}
-                />
-            </div>
-
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 relative z-10">
                 {/* Premium Header - Hero-style Glass Panel */}
                 <motion.div

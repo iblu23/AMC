@@ -149,35 +149,6 @@ const Partners = () => {
 
     return (
         <section ref={sectionRef} data-bp="partners" className="py-0 relative overflow-hidden">
-            {/* Background Layer - matches hero */}
-            <div className="absolute inset-0 pointer-events-none">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-100/30 via-transparent to-transparent dark:from-purple-900/10" />
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-amber-50/30 via-transparent to-transparent dark:from-amber-900/08" />
-                {/* Subtle glow orbs */}
-                <motion.div
-                    className="absolute top-1/3 left-1/4 w-[500px] h-[500px] rounded-full pointer-events-none"
-                    style={{
-                        background:
-                            'radial-gradient(circle, rgba(139, 92, 246, 0.08) 0%, transparent 70%)',
-                        filter: 'blur(60px)',
-                    }}
-                    initial={{ opacity: 0 }}
-                    animate={isInView ? { opacity: 1 } : {}}
-                    transition={{ duration: 1.5 }}
-                />
-                <motion.div
-                    className="absolute bottom-1/3 right-1/4 w-[400px] h-[400px] rounded-full pointer-events-none"
-                    style={{
-                        background:
-                            'radial-gradient(circle, rgba(206, 162, 119, 0.06) 0%, transparent 70%)',
-                        filter: 'blur(60px)',
-                    }}
-                    initial={{ opacity: 0 }}
-                    animate={isInView ? { opacity: 1 } : {}}
-                    transition={{ duration: 1.5, delay: 0.3 }}
-                />
-            </div>
-
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 relative z-10">
                 {/* Premium Header - Hero-style Glass Panel */}
                 <motion.div
