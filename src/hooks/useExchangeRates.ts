@@ -1,27 +1,14 @@
 /**
  * Exchange Rates Hook - Client-side fetching and caching of NBP exchange rates
  *
- * Fetches live exchange rates from NBP API with client-side caching to minimize API calls.
- * Provides real-time currency conversion for the price list.
+ * Fetches live exchange rates from the backend exchange-rates endpoint
+ * (which is backed by NBP and shared with price-list conversion logic).
  */
 
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-
-export interface NbpRate {
-    currency: string;
-    code: string;
-    mid: number;
-}
-
-export interface NbpTableResponse {
-    table: string;
-    no: string;
-    effectiveDate: string;
-    rates: NbpRate[];
-}
 
 export interface ExchangeRate {
     code: string;
@@ -36,7 +23,21 @@ export interface ExchangeRatesData {
     effectiveDate: string;
     rates: ExchangeRate[];
     fetchedAt: string;
-    source: 'nbp' | 'fallback';
+    source: 'nbp' | 'backend' | 'fallback';
+}
+
+interface ExchangeRatesApiSnapshot {
+    baseCurrency: 'PLN';
+    rates: Record<string, number | null>;
+    effectiveRates: Record<string, number | null>;
+    fetchedAt: string | null;
+    source: string;
+}
+
+interface ExchangeRatesApiResponse {
+    success: boolean;
+    data?: ExchangeRatesApiSnapshot;
+    error?: string;
 }
 
 // Fallback rates in case NBP API is unavailable
@@ -88,18 +89,53 @@ function setCachedRates(data: ExchangeRatesData): void {
     }
 }
 
-async function fetchExchangeRatesFromNbp(): Promise<ExchangeRatesData> {
+const CURRENCY_NAME_MAP: Record<string, string> = {
+    PLN: 'Polish Złoty',
+    EUR: 'Euro',
+    USD: 'US Dollar',
+    GBP: 'British Pound',
+    CHF: 'Swiss Franc',
+    CZK: 'Czech Koruna',
+    SEK: 'Swedish Krona',
+    NOK: 'Norwegian Krone',
+    DKK: 'Danish Krone',
+    JPY: 'Japanese Yen',
+    CAD: 'Canadian Dollar',
+    AUD: 'Australian Dollar',
+    HUF: 'Hungarian Forint',
+    TRY: 'Turkish Lira',
+    RON: 'Romanian Leu',
+    BGN: 'Bulgarian Lev',
+    ISK: 'Icelandic Króna',
+    BRL: 'Brazilian Real',
+    MXN: 'Mexican Peso',
+    SGD: 'Singapore Dollar',
+    HKD: 'Hong Kong Dollar',
+    NZD: 'New Zealand Dollar',
+    KRW: 'South Korean Won',
+    CNY: 'Chinese Yuan',
+    INR: 'Indian Rupee',
+    ZAR: 'South African Rand',
+    ILS: 'Israeli New Shekel',
+    THB: 'Thai Baht',
+    UAH: 'Ukrainian Hryvnia',
+    CLP: 'Chilean Peso',
+    PHP: 'Philippine Peso',
+    MYR: 'Malaysian Ringgit',
+    IDR: 'Indonesian Rupiah',
+};
+
+async function fetchExchangeRatesFromBackend(): Promise<ExchangeRatesData> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
 
     try {
-        const response = await fetch('https://api.nbp.pl/api/exchangerates/tables/A?format=json', {
+        const response = await fetch('/api/exchange-rates', {
             signal: controller.signal,
             headers: {
                 Accept: 'application/json',
             },
-            // Cache for 1 hour using Next.js data cache
-            next: { revalidate: 3600 },
+            cache: 'no-store',
         });
 
         clearTimeout(timeout);
@@ -108,18 +144,36 @@ async function fetchExchangeRatesFromNbp(): Promise<ExchangeRatesData> {
             throw new Error(`NBP API error: ${response.status}`);
         }
 
-        const data: NbpTableResponse[] = await response.json();
-
-        if (!data || data.length === 0 || !data[0].rates) {
-            throw new Error('Invalid NBP API response');
+        const payload = (await response.json()) as ExchangeRatesApiResponse;
+        if (!payload.success || !payload.data) {
+            throw new Error(payload.error || 'Invalid exchange-rates response');
         }
 
-        const rates: ExchangeRate[] = data[0].rates.map((rate) => ({
-            code: rate.code,
-            currency: rate.currency,
-            mid: rate.mid,
-            multiplier: 1 / rate.mid,
-        }));
+        const snapshot = payload.data;
+        const effectiveRates = snapshot.effectiveRates ?? snapshot.rates;
+        const rates: ExchangeRate[] = Object.entries(effectiveRates)
+            .filter(([code, multiplier]) => {
+                if (code === 'PLN') return true;
+                return (
+                    typeof multiplier === 'number' && Number.isFinite(multiplier) && multiplier > 0
+                );
+            })
+            .map(([code, multiplier]) => {
+                const normalizedCode = code.toUpperCase();
+                const numericMultiplier =
+                    normalizedCode === 'PLN'
+                        ? 1
+                        : typeof multiplier === 'number' && Number.isFinite(multiplier)
+                          ? multiplier
+                          : 0;
+
+                return {
+                    code: normalizedCode,
+                    currency: CURRENCY_NAME_MAP[normalizedCode] ?? normalizedCode,
+                    mid: numericMultiplier > 0 ? 1 / numericMultiplier : 0,
+                    multiplier: numericMultiplier,
+                };
+            });
 
         // Always include PLN as base currency
         const hasPln = rates.some((r) => r.code === 'PLN');
@@ -134,10 +188,10 @@ async function fetchExchangeRatesFromNbp(): Promise<ExchangeRatesData> {
 
         const result: ExchangeRatesData = {
             baseCurrency: 'PLN',
-            effectiveDate: data[0].effectiveDate,
+            effectiveDate: (snapshot.fetchedAt ?? new Date().toISOString()).slice(0, 10),
             rates: rates.sort((a, b) => a.code.localeCompare(b.code)),
             fetchedAt: new Date().toISOString(),
-            source: 'nbp',
+            source: 'backend',
         };
 
         // Cache the result
@@ -183,8 +237,8 @@ export function useExchangeRates(options?: { refreshInterval?: number }) {
                 return cached;
             }
 
-            // Fetch from NBP API
-            return fetchExchangeRatesFromNbp();
+            // Fetch from backend API (NBP-backed)
+            return fetchExchangeRatesFromBackend();
         },
         staleTime: CACHE_DURATION_MS,
         gcTime: CACHE_DURATION_MS * 2,

@@ -53,7 +53,7 @@ interface PriceItem {
         amountMin?: number;
         amountMax?: number;
         formattedAmount: string;
-        currency: 'PLN' | 'EUR' | 'USD';
+        currency: DisplayCurrency;
     }> | null;
     durationMinutes: number | null;
     exactPrice: number | null;
@@ -61,9 +61,9 @@ interface PriceItem {
     priceRangeMax: number | null;
     price: string;
     pricePln: number | null;
-    currency: 'PLN' | 'EUR' | 'USD';
+    currency: DisplayCurrency;
     priceText?: string | null;
-    requestedCurrency?: 'PLN' | 'EUR' | 'USD';
+    requestedCurrency?: DisplayCurrency;
     convertedPrice?: number | null;
     conversionRateUsed?: number | null;
     conversionSource?: string | null;
@@ -82,7 +82,7 @@ interface PriceItem {
         priceRangeMaxPln?: number;
         priceRangeMin?: number;
         priceRangeMax?: number;
-        currency: 'PLN' | 'EUR' | 'USD';
+        currency: DisplayCurrency;
         staffNames: string[];
     }>;
     pricingSummary?: {
@@ -98,7 +98,7 @@ interface PriceItem {
         included?: string;
         additional?: string;
         pricingNote?: string | null;
-        currency?: 'PLN' | 'EUR' | 'USD';
+        currency?: DisplayCurrency;
     } | null;
 }
 
@@ -109,8 +109,8 @@ interface PriceCategory {
 
 interface PriceListMeta {
     baseCurrency: 'PLN';
-    requestedCurrency: 'PLN' | 'EUR' | 'USD';
-    effectiveCurrency: 'PLN' | 'EUR' | 'USD';
+    requestedCurrency: DisplayCurrency;
+    effectiveCurrency: DisplayCurrency;
     rateSource: string | null;
     ratesFetchedAt: string | null;
     ratesStale: boolean;
@@ -129,7 +129,7 @@ interface PricingDoctor {
 }
 
 interface CurrencyPreferenceSnapshot {
-    currency: 'PLN' | 'EUR' | 'USD';
+    currency: DisplayCurrency;
     source: 'admin-user' | 'visitor-token' | 'default';
     updatedAt: string | null;
     visitorToken: string;

@@ -89,4 +89,53 @@ describe('GET /api/procedures/price-list', () => {
         expect(response.status).toBe(400);
         expect(payload).toEqual(expectedPayload);
     });
+
+    it('keeps non-EUR/USD currencies wired through cache key and response payload', async () => {
+        const expectedPayload = {
+            success: true,
+            data: [
+                {
+                    category: 'Surgery',
+                    items: [
+                        {
+                            id: 101,
+                            name: 'Test procedure',
+                            price: '£250.35',
+                            currency: 'GBP',
+                            requestedCurrency: 'GBP',
+                        },
+                    ],
+                },
+            ],
+            meta: {
+                baseCurrency: 'PLN',
+                requestedCurrency: 'GBP',
+                effectiveCurrency: 'GBP',
+                rateSource: 'external-feed',
+                ratesFetchedAt: '2026-03-19T12:00:00.000Z',
+                ratesStale: false,
+                fallbackApplied: false,
+                marginBps: 0,
+            },
+        };
+
+        listProcedurePriceListMock.mockResolvedValue(NextResponse.json(expectedPayload));
+        buildCacheKeyMock.mockReturnValue('procedures:price-list:gbp');
+        cacheFetchMock.mockImplementation(async (_key, fetcher) => fetcher());
+
+        const request = new NextRequest('http://localhost/api/procedures/price-list?currency=GBP');
+
+        const response = await GET(request);
+        const payload = await response.json();
+
+        expect(buildCacheKeyMock).toHaveBeenCalledWith(
+            'procedures',
+            expect.objectContaining({
+                price_list: '1',
+                currency: 'GBP',
+            })
+        );
+        expect(response.status).toBe(200);
+        expect(payload).toEqual(expectedPayload);
+    });
 });

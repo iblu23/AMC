@@ -3,7 +3,7 @@ import {
     upsertExchangeRate,
     type ExchangeRateRow,
 } from '@/server/repositories/exchangeRates.repository';
-import { type ExchangeRatesMap, type ServerExchangeRateCurrency } from '@/lib/currency';
+import { type ExchangeRatesMap } from '@/lib/currency';
 import {
     insertExchangeRateAuditLog,
     listExchangeRatesWithSettings,
@@ -15,46 +15,9 @@ const STALE_AFTER_MS = 12 * 60 * 60 * 1000;
 const EXTERNAL_REFRESH_COOLDOWN_MS = 60 * 60 * 1000;
 // Use NBP Table A as the external authoritative source for exchange rates
 const EXTERNAL_EXCHANGE_RATE_URL = 'https://api.nbp.pl/api/exchangerates/tables/A?format=json';
+const MIN_REQUIRED_CURRENCIES = ['EUR', 'USD'] as const;
 
-// Supported target currencies for exchange rate management
-// These are the currencies shown in the frontend selector and used for display
-// Matches all currencies available from NBP Table A
-const SUPPORTED_TARGET_CURRENCIES: ServerExchangeRateCurrency[] = [
-    'EUR',
-    'USD',
-    'GBP',
-    'CHF',
-    'CZK',
-    'SEK',
-    'NOK',
-    'DKK',
-    'JPY',
-    'CAD',
-    'AUD',
-    'HUF',
-    'TRY',
-    'RON',
-    'BGN',
-    'ISK',
-    'BRL',
-    'MXN',
-    'SGD',
-    'HKD',
-    'NZD',
-    'KRW',
-    'CNY',
-    'INR',
-    'ZAR',
-    'ILS',
-    'THB',
-    'UAH',
-    'CLP',
-    'PHP',
-    'MYR',
-    'IDR',
-];
-
-type TargetCurrency = ServerExchangeRateCurrency;
+type TargetCurrency = string;
 
 type RateSettings = {
     marginBps: number;
@@ -101,15 +64,18 @@ function parseFreshestTimestamp(rows: ExchangeRateRow[]): number | null {
 }
 
 function defaultSettings(): Record<TargetCurrency, RateSettings> {
-    const defaults: Record<string, RateSettings> = {};
-    for (const currency of SUPPORTED_TARGET_CURRENCIES) {
-        defaults[currency] = {
+    return {
+        EUR: {
             marginBps: 0,
             roundingMode: 'HALF_UP',
             roundingIncrement: 0.01,
-        };
-    }
-    return defaults as Record<TargetCurrency, RateSettings>;
+        },
+        USD: {
+            marginBps: 0,
+            roundingMode: 'HALF_UP',
+            roundingIncrement: 0.01,
+        },
+    };
 }
 
 function applyMargin(rate: number, marginBps: number): number {
@@ -151,22 +117,17 @@ function roundAmount(
 }
 
 function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
-    // Initialize with PLN base and all supported currencies as null
+    // Initialize with PLN base and required display currencies.
     const rates: ExchangeRatesMap = { PLN: 1, EUR: null, USD: null };
     const effectiveRates: ExchangeRatesMap = { PLN: 1, EUR: null, USD: null };
-
-    for (const code of SUPPORTED_TARGET_CURRENCIES) {
-        rates[code] = null;
-        effectiveRates[code] = null;
-    }
 
     const settings = defaultSettings();
 
     let source = 'manual';
 
     for (const row of rows) {
-        const targetCurrency = row.target_currency as ServerExchangeRateCurrency;
-        if (SUPPORTED_TARGET_CURRENCIES.includes(targetCurrency)) {
+        const targetCurrency = row.target_currency.trim().toUpperCase();
+        if (/^[A-Z]{3}$/.test(targetCurrency) && targetCurrency !== 'PLN') {
             rates[targetCurrency] = row.rate_value;
 
             const rowWithOptionalSettings = row as ExchangeRateRow & {
@@ -194,8 +155,7 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
     const oldestTimestamp = parseFreshestTimestamp(rows);
     const fetchedAt = oldestTimestamp != null ? new Date(oldestTimestamp).toISOString() : null;
     const staleByTime = oldestTimestamp == null || Date.now() - oldestTimestamp > STALE_AFTER_MS;
-    // Check if any of the supported rates are missing
-    const missingRates = SUPPORTED_TARGET_CURRENCIES.some((c) => rates[c] == null);
+    const missingRates = MIN_REQUIRED_CURRENCIES.some((currency) => rates[currency] == null);
 
     return {
         baseCurrency: 'PLN',
@@ -301,7 +261,8 @@ async function fetchExternalRatesFromProvider(): Promise<Record<string, number>>
                 typeof entry.mid === 'number' &&
                 Number.isFinite(entry.mid) &&
                 entry.mid > 0 &&
-                SUPPORTED_TARGET_CURRENCIES.includes(entry.code as ServerExchangeRateCurrency)
+                /^[A-Z]{3}$/.test(entry.code) &&
+                entry.code !== 'PLN'
             ) {
                 result[entry.code] = roundToSix(1 / entry.mid);
             }
