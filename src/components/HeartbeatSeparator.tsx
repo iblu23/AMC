@@ -318,36 +318,36 @@ const HeartbeatSeparator = memo(() => {
                         />
                     </pattern>
 
-                    {/* Shimmer: dark plum core */}
+                    {/* Shimmer: purple core */}
                     <pattern id={id('sc')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(22,12,28,0.97)"
+                            stroke="rgba(120,80,160,0.95)"
                             strokeWidth="2.1"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         />
                     </pattern>
 
-                    {/* Shimmer: dark plum mid-glow */}
+                    {/* Shimmer: purple mid-glow */}
                     <pattern id={id('sm')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(22,12,28,0.55)"
+                            stroke="rgba(120,80,160,0.50)"
                             strokeWidth="6.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         />
                     </pattern>
 
-                    {/* Shimmer: dark plum ultra-halo */}
+                    {/* Shimmer: purple ultra-halo */}
                     <pattern id={id('su')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(22,12,28,0.22)"
+                            stroke="rgba(120,80,160,0.20)"
                             strokeWidth="14"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -365,7 +365,7 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgRef}
                             fill="none"
-                            stroke="rgba(60,35,55,0.55)"
+                            stroke="rgba(130,90,170,0.50)"
                             strokeWidth="1.8"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -436,14 +436,14 @@ const HeartbeatSeparator = memo(() => {
                     </g>
                 )}
 
-                {/* Tracking dot — deep plum with cream corona */}
+                {/* Tracking dot — purple with cream corona */}
                 {!prefersReducedMotion && (
                     <motion.circle
                         cy={BL}
                         r="2.8"
-                        fill="rgba(22,12,28,0.96)"
+                        fill="rgba(110,70,150,0.96)"
                         style={{
-                            filter: 'drop-shadow(0 0 4px rgba(22,12,28,0.90)) drop-shadow(0 0 10px rgba(22,12,28,0.55)) drop-shadow(0 0 20px rgba(218,202,182,0.45))',
+                            filter: 'drop-shadow(0 0 4px rgba(120,80,160,0.85)) drop-shadow(0 0 10px rgba(120,80,160,0.50)) drop-shadow(0 0 20px rgba(218,202,182,0.40))',
                         }}
                         initial={{ cx: -12 }}
                         animate={{ cx: [-12, W + SHIMMER] }}
@@ -460,7 +460,7 @@ const HeartbeatSeparator = memo(() => {
                     <motion.line
                         y1={BL}
                         y2={BL}
-                        stroke="rgba(22,12,28,0.18)"
+                        stroke="rgba(120,80,160,0.18)"
                         strokeWidth="1.2"
                         strokeLinecap="round"
                         style={{ filter: 'blur(1px)' }}

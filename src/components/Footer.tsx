@@ -1,19 +1,9 @@
 'use client';
 
-import {
-    Facebook,
-    Instagram,
-    Mail,
-    MapPin,
-    Phone,
-    Smartphone,
-    Clock,
-    ArrowRight,
-    Heart,
-} from 'lucide-react';
+import { Facebook, Instagram, Mail, MapPin, Phone, Smartphone, Clock } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
-import { memo, useRef, useCallback, useState } from 'react';
+import { memo, useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { TransitionLink } from './TransitionLink';
 import { SharedElement } from './motion/SharedElement';
@@ -94,20 +84,6 @@ const Footer = memo(({ year }: FooterProps) => {
     const isInView = useInView(footerRef, { once: true, amount: 0.1 });
     const prefersReducedMotion = useReducedMotion();
 
-    const [email, setEmail] = useState('');
-    const [subscribed, setSubscribed] = useState(false);
-
-    const handleSubscribe = useCallback(
-        (e: React.FormEvent) => {
-            e.preventDefault();
-            if (!email.trim()) return;
-            setSubscribed(true);
-            setEmail('');
-            globalThis.setTimeout(() => setSubscribed(false), 4000);
-        },
-        [email]
-    );
-
     const navigationLinks = [
         { to: '/nasze-centrum', labelKey: 'nav.about' },
         { to: '/zabiegi', labelKey: 'nav.procedures' },
@@ -146,95 +122,30 @@ const Footer = memo(({ year }: FooterProps) => {
 
             {/* ── Content ────────────────────────────────────── */}
             <div className="relative w-full px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20 2xl:px-28 pt-12 pb-8 lg:pt-14 lg:pb-10">
-                {/* ── Top: Logo + Description | Newsletter ───── */}
-                <div className="max-w-[1600px] mx-auto mb-12 lg:mb-14">
-                    <motion.div
-                        className="flex flex-col lg:flex-row lg:items-center gap-8 lg:gap-10"
-                        {...stagger}
-                    >
-                        {/* Logo — compact */}
-                        <motion.div className="flex-shrink-0" {...anim}>
-                            <TransitionLink to="/" className="inline-flex items-center">
-                                <SharedElement layoutId="brand-mark-footer">
-                                    <Image
-                                        src="/Kwiatek.png"
-                                        alt="Art Medical Center"
-                                        width={120}
-                                        height={36}
-                                        className="h-9 w-auto"
-                                        loading="lazy"
-                                    />
-                                </SharedElement>
-                            </TransitionLink>
-                        </motion.div>
-
-                        {/* Description */}
-                        <motion.p
-                            className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed tracking-wide max-w-sm flex-shrink-0"
-                            {...anim}
-                        >
-                            {t('footer.description')}
-                        </motion.p>
-
-                        {/* Newsletter — pushed right */}
-                        <motion.div
-                            className="flex-1 w-full lg:w-auto lg:max-w-sm lg:ml-auto"
-                            {...anim}
-                        >
-                            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-slate-800 dark:text-[var(--beige-richest-hex,#cea277)] mb-1.5">
-                                {t('footer.newsletterTitle')}
-                            </p>
-                            <p className="text-slate-500 dark:text-slate-500 text-xs mb-3 leading-relaxed">
-                                {t('footer.newsletterDescription')}
-                            </p>
-                            <form
-                                onSubmit={handleSubscribe}
-                                className="flex items-stretch rounded-full overflow-hidden border border-slate-200/80 dark:border-white/10 focus-within:border-[var(--beige-richest-hex,#cea277)]/50 transition-colors duration-300 bg-white/50 dark:bg-white/[0.03] backdrop-blur-sm"
-                            >
-                                <label htmlFor="footer-email" className="sr-only">
-                                    {t('footer.newsletterPlaceholder')}
-                                </label>
-                                <input
-                                    id="footer-email"
-                                    type="email"
-                                    required
-                                    value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
-                                    placeholder={t('footer.newsletterPlaceholder')}
-                                    className="flex-1 bg-transparent text-sm text-slate-800 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 px-5 py-2.5 outline-none min-w-0"
-                                />
-                                <button
-                                    type="submit"
-                                    aria-label={t('footer.newsletterButton')}
-                                    className="px-5 flex items-center justify-center text-[var(--beige-richest-hex,#cea277)] hover:text-white hover:bg-[var(--beige-richest-hex,#cea277)]/80 rounded-r-full transition-all duration-300"
-                                >
-                                    <ArrowRight size={16} />
-                                </button>
-                            </form>
-                            {subscribed && (
-                                <p className="text-emerald-400 text-xs mt-2 flex items-center gap-1.5">
-                                    <Heart size={12} className="fill-emerald-400" />
-                                    {t('footer.newsletterSuccess')}
-                                </p>
-                            )}
-                        </motion.div>
-                    </motion.div>
-                </div>
-
-                {/* ── Subtle divider ────────────────────────────── */}
-                <div
-                    className="max-w-[1600px] mx-auto h-px mb-12 lg:mb-14"
-                    style={{
-                        background:
-                            'linear-gradient(90deg, transparent 0%, rgba(206,162,119,0.25) 20%, rgba(206,162,119,0.15) 50%, rgba(206,162,119,0.25) 80%, transparent 100%)',
-                    }}
-                />
-
-                {/* ── Four-column grid ────────────────────────── */}
+                {/* ── Five-column grid ────────────────────────── */}
                 <motion.div
-                    className="max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 mb-12 lg:mb-14"
+                    className="max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_1fr] gap-8 lg:gap-10 mb-12 lg:mb-14"
                     {...stagger}
                 >
+                    {/* Brand */}
+                    <motion.div {...anim}>
+                        <TransitionLink to="/" className="inline-flex items-center mb-5">
+                            <SharedElement layoutId="brand-mark-footer">
+                                <Image
+                                    src="/Kwiatek.png"
+                                    alt="Art Medical Center"
+                                    width={100}
+                                    height={30}
+                                    className="h-7 w-auto"
+                                    loading="lazy"
+                                />
+                            </SharedElement>
+                        </TransitionLink>
+                        <p className="text-slate-500 dark:text-slate-400 text-[13px] leading-relaxed tracking-wide">
+                            {t('footer.description')}
+                        </p>
+                    </motion.div>
+
                     {/* Navigation */}
                     <motion.div {...anim}>
                         <FooterHeading>{t('footer.navigationTitle')}</FooterHeading>
