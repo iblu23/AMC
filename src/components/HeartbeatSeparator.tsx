@@ -275,12 +275,12 @@ const HeartbeatSeparator = memo(() => {
 
                     {/* ── Waveform patterns ── */}
 
-                    {/* Ghost afterimage (warm beige, offset) */}
+                    {/* Ghost afterimage (light purple, offset) */}
                     <pattern id={id('gh')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(185,168,145,0.13)"
+                            stroke="rgba(180,160,210,0.13)"
                             strokeWidth="1"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -288,12 +288,12 @@ const HeartbeatSeparator = memo(() => {
                         />
                     </pattern>
 
-                    {/* Static base trace — muted beige on cream */}
+                    {/* Static base trace — light purple on cream */}
                     <pattern id={id('pp')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(170,148,120,0.40)"
+                            stroke="rgba(170,145,200,0.40)"
                             strokeWidth="1.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -311,7 +311,7 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgRef}
                             fill="none"
-                            stroke="rgba(155,135,110,0.15)"
+                            stroke="rgba(155,130,185,0.15)"
                             strokeWidth="1"
                             strokeLinecap="round"
                             strokeLinejoin="round"
