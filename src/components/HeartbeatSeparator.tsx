@@ -35,15 +35,15 @@ const HeartbeatSeparator = memo(() => {
             aria-hidden="true"
             style={{ height: '2.5rem' }}
         >
-            {/* Ambient glow — warm purple-gold-beige presence */}
+            {/* Ambient glow — dark plum base with warm gold centre */}
             <motion.div
                 className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-6 blur-2xl"
                 initial={{ opacity: 0 }}
-                animate={isInView ? { opacity: 0.25 } : { opacity: 0 }}
+                animate={isInView ? { opacity: 0.3 } : { opacity: 0 }}
                 transition={{ duration: 1.2, ease: 'easeOut' }}
                 style={{
                     background:
-                        'linear-gradient(90deg, transparent 5%, rgba(45,32,44,0.10) 20%, rgba(139,92,246,0.12) 35%, rgba(206,162,119,0.14) 50%, rgba(139,92,246,0.12) 65%, rgba(45,32,44,0.10) 80%, transparent 95%)',
+                        'linear-gradient(90deg, transparent 5%, rgba(45,32,44,0.18) 25%, rgba(206,162,119,0.14) 50%, rgba(45,32,44,0.18) 75%, transparent 95%)',
                 }}
             />
 
@@ -56,27 +56,25 @@ const HeartbeatSeparator = memo(() => {
                 transition={{ duration: 1.2, ease: 'easeOut' }}
             >
                 <defs>
-                    {/* Stroke gradient: transparent → plum → purple → gold → beige → purple → plum → transparent */}
+                    {/* Stroke gradient: dark plum base, symmetric fade */}
                     <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
                         <stop offset="0%" stopColor="transparent" />
-                        <stop offset="6%" stopColor="rgba(45,32,44,0.12)" />
-                        <stop offset="15%" stopColor="rgba(139,92,246,0.22)" />
-                        <stop offset="30%" stopColor="rgba(206,162,119,0.30)" />
-                        <stop offset="50%" stopColor="rgba(240,232,239,0.28)" />
-                        <stop offset="70%" stopColor="rgba(206,162,119,0.30)" />
-                        <stop offset="85%" stopColor="rgba(139,92,246,0.22)" />
-                        <stop offset="94%" stopColor="rgba(45,32,44,0.12)" />
+                        <stop offset="8%" stopColor="rgba(45,32,44,0.20)" />
+                        <stop offset="30%" stopColor="rgba(45,32,44,0.38)" />
+                        <stop offset="50%" stopColor="rgba(45,32,44,0.45)" />
+                        <stop offset="70%" stopColor="rgba(45,32,44,0.38)" />
+                        <stop offset="92%" stopColor="rgba(45,32,44,0.20)" />
                         <stop offset="100%" stopColor="transparent" />
                     </linearGradient>
 
-                    {/* Shimmer highlight gradient — purple-gold-beige bright band */}
+                    {/* Shimmer highlight — gold/beige moving accent */}
                     <linearGradient id={shimmerGradId} x1="0%" y1="0%" x2="100%" y2="0%">
                         <stop offset="0%" stopColor="transparent" />
-                        <stop offset="20%" stopColor="rgba(45,32,44,0.5)" />
-                        <stop offset="35%" stopColor="rgba(139,92,246,0.65)" />
-                        <stop offset="50%" stopColor="rgba(206,162,119,0.8)" />
-                        <stop offset="65%" stopColor="rgba(139,92,246,0.65)" />
-                        <stop offset="80%" stopColor="rgba(45,32,44,0.5)" />
+                        <stop offset="15%" stopColor="rgba(206,162,119,0.3)" />
+                        <stop offset="35%" stopColor="rgba(206,162,119,0.75)" />
+                        <stop offset="50%" stopColor="rgba(222,190,155,0.9)" />
+                        <stop offset="65%" stopColor="rgba(206,162,119,0.75)" />
+                        <stop offset="85%" stopColor="rgba(206,162,119,0.3)" />
                         <stop offset="100%" stopColor="transparent" />
                     </linearGradient>
 
@@ -124,17 +122,17 @@ const HeartbeatSeparator = memo(() => {
                     </mask>
                 </defs>
 
-                {/* Layer 1: very subtle warm baseline */}
+                {/* Layer 1: subtle dark plum baseline */}
                 <line
                     x1="0"
                     y1="20"
                     x2="1200"
                     y2="20"
-                    stroke="rgba(206,162,119,0.08)"
+                    stroke="rgba(45,32,44,0.10)"
                     strokeWidth="0.5"
                 />
 
-                {/* Layer 2: static EKG waveform — soft base */}
+                {/* Layer 2: static EKG waveform — dark plum */}
                 <g style={{ color: `url(#${gradId})` }}>
                     <rect
                         x="0"
@@ -142,11 +140,11 @@ const HeartbeatSeparator = memo(() => {
                         width="1200"
                         height="40"
                         fill={`url(#${patternId})`}
-                        opacity="0.5"
+                        opacity="0.6"
                     />
                 </g>
 
-                {/* Layer 3: bright shimmer sliding across the EKG path — matches original shimmer feel */}
+                {/* Layer 3: gold/beige shimmer gliding across the dark plum EKG path */}
                 {!prefersReducedMotion && (
                     <g mask={`url(#${maskId})`}>
                         <g style={{ color: `url(#${shimmerGradId})` }} filter={`url(#${glowId})`}>
@@ -156,7 +154,7 @@ const HeartbeatSeparator = memo(() => {
                                 width="1200"
                                 height="40"
                                 fill={`url(#${patternId})`}
-                                opacity="0.85"
+                                opacity="0.9"
                             />
                         </g>
                     </g>
