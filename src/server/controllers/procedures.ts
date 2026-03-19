@@ -198,6 +198,47 @@ function convertPriceValue(
     return convertFromPln(amountPln, currency, rates);
 }
 
+/**
+ * Matches PLN amounts in free-text strings (e.g. "2500 zł", "2 500 PLN", "od 1500zł")
+ * and replaces them with the converted + formatted target currency value.
+ * Non-price text passes through unchanged.
+ */
+function convertAdditionalFieldValue(
+    value: string,
+    currency: PriceListCurrency,
+    rates: Awaited<ReturnType<typeof getCurrentExchangeRates>> | null
+): string {
+    if (currency === 'PLN' || !rates) return value;
+
+    // Pattern: optional thousands-separator spaces, digits, optional decimals, then zł or PLN
+    const plnPattern = /(\d[\d\s]*(?:[.,]\d{1,2})?)\s*(?:zł|PLN)/gi;
+
+    return value.replace(plnPattern, (match, rawAmount: string) => {
+        const cleaned = rawAmount.replace(/\s/g, '').replace(',', '.');
+        const amountPln = Number.parseFloat(cleaned);
+        if (!Number.isFinite(amountPln) || amountPln < 0) return match;
+
+        const converted = convertPriceValue(amountPln, currency, rates);
+        if (converted == null) return match;
+
+        return formatCurrencyValue(converted, currency);
+    });
+}
+
+function convertAdditionalFields(
+    fields: Record<string, string> | null,
+    currency: PriceListCurrency,
+    rates: Awaited<ReturnType<typeof getCurrentExchangeRates>> | null
+): Record<string, string> | null {
+    if (!fields || currency === 'PLN' || !rates) return fields;
+
+    const converted: Record<string, string> = {};
+    for (const [key, value] of Object.entries(fields)) {
+        converted[key] = convertAdditionalFieldValue(String(value), currency, rates);
+    }
+    return converted;
+}
+
 function normalizePriceDescriptionKey(value: string | null | undefined) {
     const normalized = value?.trim().toLocaleLowerCase() ?? '';
     return normalized.length > 0 ? normalized : '__default__';
@@ -1061,8 +1102,11 @@ export async function listProcedurePriceList(request: NextRequest) {
                 subcategory: (effectiveProcedure.subcategory as string | null) ?? null,
                 shortDescription: (effectiveProcedure.short_description as string | null) ?? null,
                 description: (effectiveProcedure.description as string | null) ?? null,
-                additionalFields:
+                additionalFields: convertAdditionalFields(
                     (effectiveProcedure.additional_fields as Record<string, string> | null) ?? null,
+                    effectiveCurrency,
+                    rates
+                ),
                 additionalCosts: Array.isArray(effectiveProcedure.additional_costs)
                     ? (
                           effectiveProcedure.additional_costs as Array<{
