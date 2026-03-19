@@ -215,6 +215,30 @@ describe('PriceManagerUnified', () => {
                 // Doctor prices GET with specific lookup
                 if (
                     url.includes('/api/procedures/doctor-prices') &&
+                    url.includes('procedure_id=11') &&
+                    method === 'GET'
+                ) {
+                    return jsonResponse({
+                        success: true,
+                        data: [
+                            {
+                                id: 101,
+                                procedure_id: 11,
+                                staff_id: 7,
+                                staff_name: 'Dr Anna Kowalska',
+                                staff_title: 'Chirurg plastyczny',
+                                price: 4200,
+                                price_text: '4 200 zł',
+                                pricing_config: { version: 1, baseCurrency: 'PLN', groups: [] },
+                                created_at: '2026-03-12T10:00:00.000Z',
+                                updated_at: '2026-03-12T10:00:00.000Z',
+                            },
+                        ],
+                    });
+                }
+
+                if (
+                    url.includes('/api/procedures/doctor-prices') &&
                     url.includes('staff_id=7') &&
                     url.includes('procedure_id=11') &&
                     method === 'GET'
@@ -384,6 +408,42 @@ describe('PriceManagerUnified', () => {
             const payload = JSON.parse(String((postCall?.[1] as RequestInit).body));
             expect(payload.name).toBe('Plastyka powiek');
             expect(payload.category).toBe('Chirurgia plastyczna');
+        });
+    });
+
+    it('updates existing doctor override on edit without creating duplicate override', async () => {
+        const user = userEvent.setup();
+        const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
+
+        render(<PriceManagerUnified />);
+
+        await waitFor(() => {
+            expect(screen.getByText('Plastyka powiek')).toBeInTheDocument();
+        });
+
+        await user.click(screen.getAllByTitle('Edytuj')[0]);
+
+        await waitFor(() => {
+            expect(screen.getByText('Edytuj pozycję cennika')).toBeInTheDocument();
+        });
+
+        await user.click(screen.getByText('Zapisz zmiany'));
+
+        await waitFor(() => {
+            const calls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls;
+            const updateCall = calls.find(
+                ([fetchUrl, fetchInit]) =>
+                    String(fetchUrl).includes('/api/procedures/doctor-prices/101') &&
+                    (fetchInit as RequestInit | undefined)?.method === 'PUT'
+            );
+            expect(updateCall).toBeTruthy();
+
+            const createCalls = calls.filter(
+                ([fetchUrl, fetchInit]) =>
+                    String(fetchUrl).endsWith('/api/procedures/doctor-prices') &&
+                    (fetchInit as RequestInit | undefined)?.method === 'POST'
+            );
+            expect(createCalls.length).toBe(0);
         });
     });
 

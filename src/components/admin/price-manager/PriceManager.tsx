@@ -11,6 +11,7 @@ import {
 } from 'react';
 import {
     adminApi,
+    AdminApiError,
     type PriceManagerEntry,
     type PriceCategoryInfo,
     type ExchangeRatesSnapshot,
@@ -104,7 +105,12 @@ const mapAdditionalFields = (rows: AdditionalFieldInput[]): Record<string, strin
 
 const mapAdditionalCosts = (
     rows: AdditionalCostInput[]
-): Array<{ label: string; amount: number; required?: boolean; countsTowardMax?: boolean }> | null => {
+): Array<{
+    label: string;
+    amount: number;
+    required?: boolean;
+    countsTowardMax?: boolean;
+}> | null => {
     const result: Array<{
         label: string;
         amount: number;
@@ -218,6 +224,33 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         for (const n of managedProcNames) if (n.name?.trim()) s.add(n.name.trim());
         return [...s].sort((a, b) => a.localeCompare(b, 'pl'));
     }, [procedureNameOptions, managedProcNames]);
+
+    const allAdditionalCostLabels = useMemo(() => {
+        const uniqueByLower = new Map<string, string>();
+
+        for (const label of additionalCostLabels) {
+            const normalized = label?.trim();
+            if (!normalized) continue;
+            const key = normalized.toLocaleLowerCase('pl-PL');
+            if (!uniqueByLower.has(key)) {
+                uniqueByLower.set(key, normalized);
+            }
+        }
+
+        for (const entry of entries) {
+            if (!entry.additional_costs) continue;
+            for (const cost of entry.additional_costs) {
+                const normalized = cost.label?.trim();
+                if (!normalized) continue;
+                const key = normalized.toLocaleLowerCase('pl-PL');
+                if (!uniqueByLower.has(key)) {
+                    uniqueByLower.set(key, normalized);
+                }
+            }
+        }
+
+        return [...uniqueByLower.values()].sort((a, b) => a.localeCompare(b, 'pl'));
+    }, [additionalCostLabels, entries]);
 
     const groupedEntries = useMemo(() => {
         const grouped: Record<string, PriceManagerEntry[]> = {};
@@ -435,29 +468,51 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         procedureId: number | null,
         assignments: DoctorPriceAssignment[]
     ) => {
+        const effectiveProcedureId = procedureId ?? entryId;
+
         for (const da of assignments) {
             const effectiveText = da.priceText.trim() || null;
+            const payload = {
+                procedure_id: effectiveProcedureId,
+                staff_id: da.doctorId,
+                price: da.price,
+                price_text: effectiveText,
+            };
+
+            if (da.overrideId != null) {
+                await adminApi.updateProcedureDoctorPrice(da.overrideId, payload);
+                continue;
+            }
 
             const existing = await adminApi.getProcedureDoctorPrices({
                 staffId: da.doctorId,
-                procedureId: procedureId ?? entryId,
+                procedureId: effectiveProcedureId,
             });
 
             const record = existing.data?.[0] ?? null;
             if (record) {
-                await adminApi.updateProcedureDoctorPrice(record.id, {
-                    procedure_id: procedureId ?? entryId,
-                    staff_id: da.doctorId,
-                    price: da.price,
-                    price_text: effectiveText,
-                });
+                await adminApi.updateProcedureDoctorPrice(record.id, payload);
             } else {
-                await adminApi.createProcedureDoctorPrice({
-                    procedure_id: procedureId ?? entryId,
-                    staff_id: da.doctorId,
-                    price: da.price,
-                    price_text: effectiveText,
-                });
+                try {
+                    await adminApi.createProcedureDoctorPrice(payload);
+                } catch (error) {
+                    if (
+                        error instanceof AdminApiError &&
+                        error.status === 409 &&
+                        error.message.includes('already has a custom price')
+                    ) {
+                        const conflict = await adminApi.getProcedureDoctorPrices({
+                            staffId: da.doctorId,
+                            procedureId: effectiveProcedureId,
+                        });
+                        const conflictRecord = conflict.data?.[0] ?? null;
+                        if (conflictRecord) {
+                            await adminApi.updateProcedureDoctorPrice(conflictRecord.id, payload);
+                            continue;
+                        }
+                    }
+                    throw error;
+                }
             }
         }
     };
@@ -797,7 +852,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         setForm={setForm}
                         categories={allCategories}
                         procedureNames={allProcedureNames}
-                        additionalCostLabels={additionalCostLabels}
+                        additionalCostLabels={allAdditionalCostLabels}
                         availableDoctors={pricingDoctors}
                         exchangeRates={exchangeRates}
                         saving={saving}

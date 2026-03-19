@@ -27,6 +27,7 @@ import {
 // ─── Types ─────────────
 
 export type DoctorPriceAssignment = {
+    overrideId?: number;
     doctorId: number;
     doctorName: string;
     price: number;
@@ -206,7 +207,19 @@ export default function PriceEntryForm({
                 const res = await adminApi.getProcedureDoctorPrices({
                     procedureId: procedureOrEntryId,
                 });
-                const overrides = (res as { data?: Array<{ staff_id: number; staff_name: string; staff_title?: string | null; price: number; price_text?: string | null }> })?.data ?? [];
+                const overrides =
+                    (
+                        res as {
+                            data?: Array<{
+                                id?: number;
+                                staff_id: number;
+                                staff_name: string;
+                                staff_title?: string | null;
+                                price: number;
+                                price_text?: string | null;
+                            }>;
+                        }
+                    )?.data ?? [];
 
                 setForm((prev) => {
                     // Only update if still editing the same entry (avoid race if user switched quickly)
@@ -214,8 +227,11 @@ export default function PriceEntryForm({
                     return {
                         ...prev,
                         doctorAssignments: overrides.map((o) => ({
+                            overrideId: o.id,
                             doctorId: o.staff_id,
-                            doctorName: [o.staff_name, o.staff_title].filter(Boolean).join(' — ') || o.staff_name,
+                            doctorName:
+                                [o.staff_name, o.staff_title].filter(Boolean).join(' — ') ||
+                                o.staff_name,
                             price: o.price,
                             priceText: o.price_text ?? '',
                             priceMode: 'exact' as const,
@@ -965,98 +981,107 @@ export default function PriceEntryForm({
                                 >
                                     <div className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_180px_auto]">
                                         {addingCostLabelIndex === index ? (
-                                        <div className="flex items-center gap-2">
-                                            <input
-                                                type="text"
-                                                value={newCostLabelName}
-                                                onChange={(e) => setNewCostLabelName(e.target.value)}
-                                                onKeyDown={(e) => {
-                                                    if (e.key === 'Enter')
-                                                        void handleInlineCreateCostLabel(index);
-                                                    if (e.key === 'Escape') {
+                                            <div className="flex items-center gap-2">
+                                                <input
+                                                    type="text"
+                                                    value={newCostLabelName}
+                                                    onChange={(e) =>
+                                                        setNewCostLabelName(e.target.value)
+                                                    }
+                                                    onKeyDown={(e) => {
+                                                        if (e.key === 'Enter')
+                                                            void handleInlineCreateCostLabel(index);
+                                                        if (e.key === 'Escape') {
+                                                            setAddingCostLabelIndex(null);
+                                                            setNewCostLabelName('');
+                                                        }
+                                                    }}
+                                                    autoFocus
+                                                    placeholder="Nazwa nowej etykiety kosztu..."
+                                                    className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        void handleInlineCreateCostLabel(index)
+                                                    }
+                                                    disabled={
+                                                        creatingCostLabel ||
+                                                        !newCostLabelName.trim()
+                                                    }
+                                                    className="p-2 text-green-600 hover:bg-green-50 rounded-lg disabled:opacity-50"
+                                                    title="Utwórz"
+                                                >
+                                                    <Check size={16} />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
                                                         setAddingCostLabelIndex(null);
                                                         setNewCostLabelName('');
+                                                    }}
+                                                    className="p-2 text-[#8FA0B4] hover:bg-[#E8ECF0] rounded-lg"
+                                                    title="Anuluj"
+                                                >
+                                                    <X size={16} />
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <div className="flex items-center gap-2">
+                                                <select
+                                                    value={cost.label}
+                                                    aria-label="Etykieta kosztu"
+                                                    onChange={(e) =>
+                                                        handleAdditionalCostChange(index, {
+                                                            label: e.target.value,
+                                                        })
                                                     }
-                                                }}
-                                                autoFocus
-                                                placeholder="Nazwa nowej etykiety kosztu..."
-                                                className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => void handleInlineCreateCostLabel(index)}
-                                                disabled={creatingCostLabel || !newCostLabelName.trim()}
-                                                className="p-2 text-green-600 hover:bg-green-50 rounded-lg disabled:opacity-50"
-                                                title="Utwórz"
-                                            >
-                                                <Check size={16} />
-                                            </button>
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setAddingCostLabelIndex(null);
-                                                    setNewCostLabelName('');
-                                                }}
-                                                className="p-2 text-[#8FA0B4] hover:bg-[#E8ECF0] rounded-lg"
-                                                title="Anuluj"
-                                            >
-                                                <X size={16} />
-                                            </button>
-                                        </div>
-                                    ) : (
-                                        <div className="flex items-center gap-2">
-                                            <select
-                                                value={cost.label}
-                                                aria-label="Etykieta kosztu"
-                                                onChange={(e) =>
-                                                    handleAdditionalCostChange(index, {
-                                                        label: e.target.value,
-                                                    })
-                                                }
-                                                className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white text-sm"
-                                            >
-                                                <option value="">Wybierz etykietę kosztu</option>
-                                                {costLabelOptions.map((label) => (
-                                                    <option key={label} value={label}>
-                                                        {label}
+                                                    className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white text-sm"
+                                                >
+                                                    <option value="">
+                                                        Wybierz etykietę kosztu
                                                     </option>
-                                                ))}
-                                            </select>
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setAddingCostLabelIndex(index);
-                                                    setNewCostLabelName('');
-                                                }}
-                                                className="p-2 text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg flex-shrink-0"
-                                                title="Dodaj nową etykietę kosztu"
-                                            >
-                                                <Plus size={16} />
-                                            </button>
-                                        </div>
-                                    )}
-                                    <input
-                                        type="number"
-                                        min={0}
-                                        step={0.01}
-                                        value={cost.amount}
-                                        onChange={(e) =>
-                                            handleAdditionalCostChange(index, {
-                                                amount: e.target.value,
-                                            })
-                                        }
-                                        placeholder="Kwota PLN"
-                                        className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => handleRemoveAdditionalCost(index)}
-                                        className="inline-flex h-10 items-center justify-center rounded-lg border border-[#F3D2D2] px-3 text-[#C44A4A] hover:bg-[#FFF3F3]"
-                                        aria-label="Usuń dodatkowy koszt"
-                                    >
-                                        <Trash2 size={14} />
-                                    </button>
-                                </div>
+                                                    {costLabelOptions.map((label) => (
+                                                        <option key={label} value={label}>
+                                                            {label}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setAddingCostLabelIndex(index);
+                                                        setNewCostLabelName('');
+                                                    }}
+                                                    className="p-2 text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg flex-shrink-0"
+                                                    title="Dodaj nową etykietę kosztu"
+                                                >
+                                                    <Plus size={16} />
+                                                </button>
+                                            </div>
+                                        )}
+                                        <input
+                                            type="number"
+                                            min={0}
+                                            step={0.01}
+                                            value={cost.amount}
+                                            onChange={(e) =>
+                                                handleAdditionalCostChange(index, {
+                                                    amount: e.target.value,
+                                                })
+                                            }
+                                            placeholder="Kwota PLN"
+                                            className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => handleRemoveAdditionalCost(index)}
+                                            className="inline-flex h-10 items-center justify-center rounded-lg border border-[#F3D2D2] px-3 text-[#C44A4A] hover:bg-[#FFF3F3]"
+                                            aria-label="Usuń dodatkowy koszt"
+                                        >
+                                            <Trash2 size={14} />
+                                        </button>
+                                    </div>
                                     <div className="flex flex-wrap gap-4 pt-1">
                                         <label className="inline-flex items-center gap-2 text-xs text-[#5A6A7E]">
                                             <input
