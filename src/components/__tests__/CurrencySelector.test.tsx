@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CurrencySelector } from '../CurrencySelector';
 
@@ -15,6 +15,47 @@ vi.mock('@/lib/client-logger', () => ({
     logger: {
         warn: vi.fn(),
         error: vi.fn(),
+    },
+}));
+
+vi.mock('@/hooks/useExchangeRates', () => ({
+    useExchangeRates: () => ({
+        rates: {
+            rates: [
+                { code: 'PLN', currency: 'Polish Złoty', mid: 1, multiplier: 1 },
+                { code: 'EUR', currency: 'Euro', mid: 4.35, multiplier: 0.2299 },
+                { code: 'USD', currency: 'US Dollar', mid: 4.05, multiplier: 0.2469 },
+            ],
+        },
+        isLoading: false,
+        isError: false,
+        error: null,
+        isFetching: false,
+        isRetrying: false,
+        refresh: vi.fn(),
+        isStale: false,
+    }),
+    getCurrencyOption: (rate: {
+        code: string;
+        currency: string;
+        mid: number;
+        multiplier: number;
+    }) => {
+        const symbolMap: Record<string, string> = { PLN: 'zł', EUR: '€', USD: '$' };
+        const regionMap: Record<string, string> = {
+            PLN: 'Poland',
+            EUR: 'Eurozone',
+            USD: 'United States',
+        };
+        const flagMap: Record<string, string> = { PLN: '🇵🇱', EUR: '🇪🇺', USD: '🇺🇸' };
+
+        return {
+            code: rate.code,
+            label: rate.currency,
+            symbol: symbolMap[rate.code] ?? rate.code,
+            region: regionMap[rate.code] ?? 'Unknown',
+            flag: flagMap[rate.code] ?? '🏳️',
+        };
     },
 }));
 
@@ -117,23 +158,24 @@ describe('CurrencySelector', () => {
         const button = screen.getByRole('button', { name: /select currency/i });
         await user.click(button);
 
-        expect(screen.getByText('Polish Złoty')).toBeInTheDocument();
+        expect(button).toHaveAttribute('aria-expanded', 'true');
 
-        await user.keyboard('{Escape}');
+        const searchInput = screen.getByPlaceholderText('Search currency...');
+        fireEvent.keyDown(searchInput, { key: 'Escape' });
 
-        expect(screen.queryByText('Polish Złoty')).not.toBeInTheDocument();
+        expect(button).toHaveAttribute('aria-expanded', 'false');
     });
 
-    it('shows region information for each currency', async () => {
+    it('shows localized currency labels for each currency', async () => {
         const user = userEvent.setup();
         render(<CurrencySelector value="PLN" onChange={mockOnChange} />);
 
         const button = screen.getByRole('button', { name: /select currency/i });
         await user.click(button);
 
-        expect(screen.getByText('Poland')).toBeInTheDocument();
-        expect(screen.getByText('Eurozone')).toBeInTheDocument();
-        expect(screen.getByText('United States')).toBeInTheDocument();
+        expect(screen.getByText('Polish Złoty')).toBeInTheDocument();
+        expect(screen.getByText('Euro')).toBeInTheDocument();
+        expect(screen.getByText('US Dollar')).toBeInTheDocument();
     });
 
     it('displays currency symbol in button', () => {

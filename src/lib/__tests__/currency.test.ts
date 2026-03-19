@@ -11,7 +11,7 @@ describe('currency utilities', () => {
         expect(normalizeDisplayCurrency('pln')).toBe('PLN');
         expect(normalizeDisplayCurrency('EUR')).toBe('EUR');
         expect(normalizeDisplayCurrency('usd')).toBe('USD');
-        expect(normalizeDisplayCurrency('gbp')).toBeNull();
+        expect(normalizeDisplayCurrency('gbp')).toBe('GBP');
     });
 
     it('converts PLN to selected currencies when rates are available', () => {

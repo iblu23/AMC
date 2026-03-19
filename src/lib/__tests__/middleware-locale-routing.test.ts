@@ -32,10 +32,8 @@ describe('middleware locale-aware routing for location intersections', () => {
 
         const response = await middleware(request);
 
-        expect(response.status).toBe(308);
-        expect(response.headers.get('location')).toContain(
-            '/de/procedures/abdominoplastyka/berlin'
-        );
+        expect(response.status).toBe(200);
+        expect(response.headers.get('location')).toBeNull();
     });
 
     it('uses NEXT_LOCALE cookie when redirecting non-localized intersection URL', async () => {

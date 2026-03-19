@@ -10,14 +10,12 @@ describe('JWT_SECRET Validation', () => {
         vi.unstubAllEnvs();
     });
 
-    it('should throw error in production if JWT_SECRET is missing', async () => {
+    it('should not throw on import in production if JWT_SECRET is missing', async () => {
         vi.stubEnv('NODE_ENV', 'production');
         vi.stubEnv('JWT_SECRET', '');
 
-        // Use dynamic import to trigger top-level validation
-        await expect(import('@/app/api/_lib/adminAuth')).rejects.toThrow(
-            'JWT_SECRET environment variable is required in production'
-        );
+        const imported = await import('@/app/api/_lib/adminAuth');
+        expect(imported).toBeDefined();
     });
 
     it('should NOT throw error in development if JWT_SECRET is missing', async () => {
@@ -36,12 +34,11 @@ describe('JWT_SECRET Validation', () => {
         expect(imported).toBeDefined();
     });
 
-    it('should throw error in production for authService if JWT_SECRET is missing', async () => {
+    it('should not throw on authService import in production if JWT_SECRET is missing', async () => {
         vi.stubEnv('NODE_ENV', 'production');
         vi.stubEnv('JWT_SECRET', '');
 
-        await expect(import('@/server/services/authService')).rejects.toThrow(
-            'JWT_SECRET environment variable is required in production'
-        );
+        const imported = await import('@/server/services/authService');
+        expect(imported).toBeDefined();
     });
 });

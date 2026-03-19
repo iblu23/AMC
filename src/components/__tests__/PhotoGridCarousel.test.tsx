@@ -117,7 +117,7 @@ describe('PhotoGridCarousel', () => {
         vi.clearAllMocks();
     });
 
-    it('renders background images with eager loading so moving tiles do not appear blank', async () => {
+    it('renders background images with lazy loading and low fetch priority', async () => {
         const { container } = render(<PhotoGridCarousel />);
 
         await waitFor(() => {
@@ -131,7 +131,7 @@ describe('PhotoGridCarousel', () => {
         );
 
         expect(images.length).toBeGreaterThan(0);
-        expect(images.every((image) => image.getAttribute('loading') === 'eager')).toBe(true);
+        expect(images.every((image) => image.getAttribute('loading') === 'lazy')).toBe(true);
         expect(images.every((image) => image.getAttribute('fetchpriority') === 'low')).toBe(true);
     });
 });

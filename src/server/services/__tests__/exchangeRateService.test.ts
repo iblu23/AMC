@@ -17,7 +17,7 @@ interface NbpTableResponse {
 
 // Mock the logger
 vi.mock('@/lib/logger', () => ({
-    logger: {
+    log: {
         warn: vi.fn(),
         error: vi.fn(),
     },
