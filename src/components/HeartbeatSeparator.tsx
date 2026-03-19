@@ -228,7 +228,7 @@ const HeartbeatSeparator = memo(() => {
                     className="w-full h-full"
                     style={{
                         background:
-                            'linear-gradient(90deg, transparent 5%, rgba(160,115,195,0.14) 20%, rgba(206,162,119,0.18) 38%, rgba(245,238,228,0.12) 50%, rgba(206,162,119,0.18) 62%, rgba(160,115,195,0.14) 80%, transparent 95%)',
+                            'linear-gradient(90deg, transparent 5%, rgba(155,105,210,0.16) 25%, rgba(245,240,248,0.12) 50%, rgba(155,105,210,0.16) 75%, transparent 95%)',
                     }}
                 />
             </motion.div>
@@ -275,12 +275,12 @@ const HeartbeatSeparator = memo(() => {
 
                     {/* ── Waveform patterns ── */}
 
-                    {/* Ghost afterimage (warm muted, offset) */}
+                    {/* Ghost afterimage (lavender, offset) */}
                     <pattern id={id('gh')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(180,160,130,0.13)"
+                            stroke="rgba(160,130,190,0.13)"
                             strokeWidth="1"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -318,36 +318,36 @@ const HeartbeatSeparator = memo(() => {
                         />
                     </pattern>
 
-                    {/* Shimmer: gold core */}
+                    {/* Shimmer: purple core */}
                     <pattern id={id('sc')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(206,162,119,0.95)"
+                            stroke="rgba(145,95,200,0.95)"
                             strokeWidth="2.1"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         />
                     </pattern>
 
-                    {/* Shimmer: purple-gold mid-glow */}
+                    {/* Shimmer: soft lavender mid-glow */}
                     <pattern id={id('sm')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(185,145,185,0.50)"
+                            stroke="rgba(200,180,230,0.50)"
                             strokeWidth="6.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         />
                     </pattern>
 
-                    {/* Shimmer: lavender-cream ultra-halo */}
+                    {/* Shimmer: off-white ultra-halo */}
                     <pattern id={id('su')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(225,215,235,0.25)"
+                            stroke="rgba(245,240,248,0.28)"
                             strokeWidth="14"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -359,7 +359,7 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(155,105,210,0.40)"
+                            stroke="rgba(165,120,220,0.42)"
                             strokeWidth="3.8"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -377,7 +377,7 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgRef}
                             fill="none"
-                            stroke="rgba(190,160,210,0.45)"
+                            stroke="rgba(185,160,220,0.45)"
                             strokeWidth="1.8"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -426,14 +426,14 @@ const HeartbeatSeparator = memo(() => {
                 {/* Static main trace — dusty lavender */}
                 <rect x="0" y="0" width={W} height={H} fill={`url(#${id('pp')})`} />
 
-                {/* ── Four-layer shimmer stack (gold → purple → cream) ── */}
+                {/* ── Four-layer shimmer stack (purple → off-white) ── */}
                 {!prefersReducedMotion && (
                     <g mask={`url(#${id('mk')})`}>
-                        {/* Layer A — lavender-cream ultra halo */}
+                        {/* Layer A — off-white ultra halo */}
                         <g filter={`url(#${id('gbg')})`}>
                             <rect x="0" y="0" width={W} height={H} fill={`url(#${id('su')})`} />
                         </g>
-                        {/* Layer B — purple-gold mid glow */}
+                        {/* Layer B — soft lavender mid glow */}
                         <g filter={`url(#${id('gmd')})`}>
                             <rect x="0" y="0" width={W} height={H} fill={`url(#${id('sm')})`} />
                         </g>
@@ -441,7 +441,7 @@ const HeartbeatSeparator = memo(() => {
                         <g filter={`url(#${id('glo')})`} opacity="0.65">
                             <rect x="0" y="0" width={W} height={H} fill={`url(#${id('sp')})`} />
                         </g>
-                        {/* Layer C — gold sharp core */}
+                        {/* Layer C — purple sharp core */}
                         <g filter={`url(#${id('glo')})`}>
                             <rect x="0" y="0" width={W} height={H} fill={`url(#${id('sc')})`} />
                         </g>
@@ -452,14 +452,14 @@ const HeartbeatSeparator = memo(() => {
                     </g>
                 )}
 
-                {/* Tracking dot — gold with purple-cream corona */}
+                {/* Tracking dot — purple with off-white corona */}
                 {!prefersReducedMotion && (
                     <motion.circle
                         cy={BL}
                         r="2.8"
-                        fill="rgba(206,162,119,0.96)"
+                        fill="rgba(145,95,200,0.96)"
                         style={{
-                            filter: 'drop-shadow(0 0 3px rgba(206,162,119,0.90)) drop-shadow(0 0 8px rgba(155,105,210,0.55)) drop-shadow(0 0 18px rgba(240,232,224,0.45))',
+                            filter: 'drop-shadow(0 0 3px rgba(145,95,200,0.90)) drop-shadow(0 0 8px rgba(190,165,230,0.55)) drop-shadow(0 0 18px rgba(245,240,248,0.50))',
                         }}
                         initial={{ cx: -12 }}
                         animate={{ cx: [-12, W + SHIMMER] }}
@@ -476,7 +476,7 @@ const HeartbeatSeparator = memo(() => {
                     <motion.line
                         y1={BL}
                         y2={BL}
-                        stroke="rgba(195,170,215,0.22)"
+                        stroke="rgba(190,170,225,0.22)"
                         strokeWidth="1.2"
                         strokeLinecap="round"
                         style={{ filter: 'blur(1px)' }}
