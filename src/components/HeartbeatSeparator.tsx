@@ -81,7 +81,7 @@ const HeartbeatSeparator = memo(() => {
                         />
                     </pattern>
 
-                    {/* EKG pattern — beige/off-white stroke (shimmer overlay) */}
+                    {/* EKG pattern — white-to-gold stroke (shimmer overlay) */}
                     <pattern
                         id={shimmerPatternId}
                         patternUnits="userSpaceOnUse"
@@ -91,7 +91,7 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgPath}
                             fill="none"
-                            stroke="rgba(240,232,222,0.95)"
+                            stroke="rgba(206,162,119,0.95)"
                             strokeWidth="2"
                             strokeLinecap="round"
                             strokeLinejoin="round"
