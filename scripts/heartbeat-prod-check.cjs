@@ -1,3 +1,4 @@
+/* global document, window, getComputedStyle */
 const { chromium } = require('playwright');
 
 const PROD_URL = process.argv[2] || 'https://artmedicalcenter-lj1krxb3a-artmedicalcenter.vercel.app';
