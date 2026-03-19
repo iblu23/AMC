@@ -4,6 +4,7 @@ import { logger } from '@/lib/client-logger';
 import { useEffect, useMemo, useState } from 'react';
 import {
     adminApi,
+    AdminApiError,
     type ExchangeRatesSnapshot,
     type Procedure,
     type ProcedureDoctorPriceOverride,
@@ -113,16 +114,19 @@ export default function DoctorPriceOverridesManager({
 
     const availableProcedures = useMemo(() => {
         const query = procedureSearchQuery.trim().toLowerCase();
-        const blockedProcedureIds = new Set(
+        const blockedIds = new Set(
             doctorPrices
                 .filter(
                     (doctorPrice) => !editingDoctorPrice || doctorPrice.id !== editingDoctorPrice.id
                 )
-                .map((doctorPrice) => doctorPrice.procedure_id)
+                .flatMap((doctorPrice) => [
+                    doctorPrice.procedure_id,
+                    doctorPrice.price_catalog_entry_id,
+                ])
         );
 
         return procedures.filter((procedure) => {
-            if (blockedProcedureIds.has(procedure.id)) {
+            if (blockedIds.has(procedure.id)) {
                 return false;
             }
 
@@ -287,7 +291,26 @@ export default function DoctorPriceOverridesManager({
             if (editingDoctorPrice) {
                 await adminApi.updateProcedureDoctorPrice(editingDoctorPrice.id, payload);
             } else {
-                await adminApi.createProcedureDoctorPrice(payload);
+                try {
+                    await adminApi.createProcedureDoctorPrice(payload);
+                } catch (createError) {
+                    if (
+                        createError instanceof AdminApiError &&
+                        createError.status === 409 &&
+                        createError.message.includes('already has a custom price')
+                    ) {
+                        const existingRes = await adminApi.getProcedureDoctorPrices({
+                            staffId: formData.staff_id,
+                            procedureId: formData.procedure_id,
+                        });
+                        const existing = (existingRes.data ?? [])[0];
+                        if (existing) {
+                            openEditForm(existing);
+                            return;
+                        }
+                    }
+                    throw createError;
+                }
             }
 
             const response = await adminApi.getProcedureDoctorPrices({
