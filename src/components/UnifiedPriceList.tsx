@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
@@ -29,6 +29,10 @@ import {
     type DoctorPrice,
     type UnifiedProcedureRow,
 } from '@/lib/pricing/unifiedProcedureGrouping';
+import {
+    usePricelistAnimations,
+    type PricelistAnimationConfig,
+} from '@/hooks/usePricelistAnimations';
 
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 
@@ -166,14 +170,18 @@ function ProcedureRow({
     procedure,
     allDoctors,
     t,
-    animDelay,
+    catIndex,
+    procIndex,
     selectedCurrency,
+    animConfig,
 }: {
     procedure: UnifiedProcedureRow;
     allDoctors: PricingDoctor[];
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
-    animDelay: number;
+    catIndex: number;
+    procIndex: number;
     selectedCurrency: DisplayCurrency;
+    animConfig: PricelistAnimationConfig;
 }) {
     const [expanded, setExpanded] = useState(false);
     const namedDoctors = procedure.doctorPrices.filter((d) => d.staffName.length > 0);
@@ -202,13 +210,14 @@ function ProcedureRow({
     });
     const hasPriceRange = rangeDisplayPrice != null;
 
+    const entrance = animConfig.procedureEntrance(catIndex, procIndex);
+
     return (
         <motion.div
-            initial={{ opacity: 0, x: 16 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.45, delay: animDelay, ease: [0.22, 1, 0.36, 1] }}
+            {...entrance}
             className="group/proc"
+            style={animConfig.gpuStyle}
+            whileHover={animConfig.procedureHover}
         >
             {/* Collapsed row */}
             <div className="relative flex items-start gap-2">
@@ -380,7 +389,7 @@ function ProcedureRow({
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                        transition={animConfig.expandTransition}
                         className="overflow-hidden"
                     >
                         <div className="ml-7 mr-2 mb-3 mt-1 rounded-xl border border-white/12 bg-white/[0.04] backdrop-blur-xl overflow-hidden shadow-[0_4px_24px_-8px_rgba(45,32,44,0.15)]">
@@ -530,6 +539,147 @@ function ProcedureRow({
 }
 
 /* ------------------------------------------------------------------ */
+/*  Lazy Category Card — defers rendering until near viewport          */
+/* ------------------------------------------------------------------ */
+
+function LazyCategoryCard({
+    cat,
+    catIdx,
+    pricingDoctors,
+    t,
+    selectedCurrency,
+    animConfig,
+}: {
+    cat: UnifiedCategory;
+    catIdx: number;
+    pricingDoctors: PricingDoctor[];
+    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
+    selectedCurrency: DisplayCurrency;
+    animConfig: PricelistAnimationConfig;
+}) {
+    const sentinelRef = useRef<HTMLDivElement>(null);
+    const [isVisible, setIsVisible] = useState(false);
+
+    useEffect(() => {
+        const el = sentinelRef.current;
+        if (!el) return;
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setIsVisible(true);
+                    observer.disconnect();
+                }
+            },
+            { rootMargin: animConfig.preloadMargin }
+        );
+
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [animConfig.preloadMargin]);
+
+    const entrance = animConfig.categoryEntrance(catIdx);
+
+    if (!isVisible) {
+        return <div ref={sentinelRef} className="min-h-[120px]" aria-hidden />;
+    }
+
+    return (
+        <motion.div
+            ref={sentinelRef}
+            {...entrance}
+            className="relative group"
+            style={animConfig.gpuStyle}
+        >
+            {/* Ambient glow (conditionally rendered for performance) */}
+            {animConfig.showGlowLayers && (
+                <>
+                    <div
+                        className="absolute -inset-4 rounded-[2.5rem] blur-2xl opacity-0 group-hover:opacity-100 transition-all duration-700"
+                        style={{
+                            background:
+                                'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.08) 0%, rgba(206, 162, 119, 0.05) 50%, transparent 70%)',
+                        }}
+                    />
+                    <div
+                        className="absolute -inset-2 rounded-[2rem] blur-xl opacity-60 group-hover:opacity-80 transition-all duration-500"
+                        style={{
+                            background:
+                                'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(206, 162, 119, 0.08) 40%, rgba(139, 92, 246, 0.06) 100%)',
+                        }}
+                    />
+                </>
+            )}
+
+            {/* Glassmorphism card (adaptive glass classes) */}
+            <div
+                className={`relative overflow-hidden rounded-[1.75rem] ${animConfig.glassClasses.card}`}
+            >
+                {/* Inner highlights */}
+                {animConfig.showGlowLayers && (
+                    <div
+                        className="absolute inset-0 rounded-[1.75rem] pointer-events-none"
+                        style={{
+                            background: `
+                                radial-gradient(ellipse at 20% 0%, rgba(255,255,255,0.15) 0%, transparent 50%),
+                                radial-gradient(ellipse at 80% 100%, rgba(206, 162, 119, 0.06) 0%, transparent 40%)
+                            `,
+                        }}
+                    />
+                )}
+
+                <div className="relative z-10 p-8 lg:p-10">
+                    {/* Category header */}
+                    <div className="flex items-center justify-between mb-8 pb-6">
+                        <h3 className="text-2xl lg:text-3xl font-light tracking-wide text-foreground/90 mr-4">
+                            {cat.category}
+                        </h3>
+                        {animConfig.showDecorativeLines && (
+                            <div className="flex-1 h-px relative overflow-hidden ml-6">
+                                <div
+                                    className="absolute inset-0"
+                                    style={{
+                                        background:
+                                            'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.3) 20%, rgba(206, 162, 119, 0.4) 50%, rgba(139, 92, 246, 0.3) 80%, transparent 100%)',
+                                    }}
+                                />
+                            </div>
+                        )}
+                        <div className="flex items-center gap-2 ml-6">
+                            <span className="rounded-full bg-white/30 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.15em] text-foreground/60">
+                                {cat.procedures.length}
+                            </span>
+                            <div className="w-2 h-2 rounded-full bg-primary/40 group-hover:bg-primary/60 transition-colors duration-300" />
+                        </div>
+                    </div>
+
+                    {/* Procedure rows */}
+                    <div className="grid gap-1">
+                        {cat.procedures.map((proc, procIdx) => (
+                            <ProcedureRow
+                                key={proc.id}
+                                procedure={proc}
+                                allDoctors={pricingDoctors}
+                                t={t}
+                                catIndex={catIdx}
+                                procIndex={procIdx}
+                                selectedCurrency={selectedCurrency}
+                                animConfig={animConfig}
+                            />
+                        ))}
+                    </div>
+                </div>
+
+                {/* Bottom accent */}
+                {animConfig.showDecorativeLines && (
+                    <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/10 to-transparent" />
+                )}
+            </div>
+        </motion.div>
+    );
+}
+
+/* ------------------------------------------------------------------ */
 /*  Main component                                                     */
 /* ------------------------------------------------------------------ */
 
@@ -537,6 +687,9 @@ export default function UnifiedPriceList() {
     const { t, i18n } = useTranslation();
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+
+    // Adaptive performance system — GPU detection + FPS monitoring
+    const animConfig = usePricelistAnimations();
 
     // Always fetch prices in PLN (base currency) for client-side conversion
     const { data: prices, loading, error } = usePriceList('PLN');
@@ -757,30 +910,44 @@ export default function UnifiedPriceList() {
                     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
                         <div className="relative max-w-4xl mx-auto">
                             {/* Layer 0: Deep ambient glow */}
-                            <div
-                                className="absolute -inset-8 rounded-[3rem] blur-3xl"
-                                style={{
-                                    background:
-                                        'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.05) 40%, transparent 70%)',
-                                }}
-                            />
+                            {animConfig.showGlowLayers && (
+                                <div
+                                    className="absolute -inset-8 rounded-[3rem] blur-3xl"
+                                    style={{
+                                        background:
+                                            'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.05) 40%, transparent 70%)',
+                                    }}
+                                />
+                            )}
 
                             {/* Layer 1: Secondary warmth glow */}
-                            <div
-                                className="absolute -inset-4 rounded-[2.5rem] blur-2xl"
-                                style={{
-                                    background:
-                                        'radial-gradient(ellipse at 30% 20%, rgba(206, 162, 119, 0.12) 0%, transparent 50%)',
-                                }}
-                            />
+                            {animConfig.showGlowLayers && (
+                                <div
+                                    className="absolute -inset-4 rounded-[2.5rem] blur-2xl"
+                                    style={{
+                                        background:
+                                            'radial-gradient(ellipse at 30% 20%, rgba(206, 162, 119, 0.12) 0%, transparent 50%)',
+                                    }}
+                                />
+                            )}
 
                             {/* Main Glass Panel Container */}
                             <motion.div
                                 className="relative group"
-                                initial={{ opacity: 0, y: 40 }}
+                                style={animConfig.gpuStyle}
+                                initial={
+                                    animConfig.perf.disableAnimations
+                                        ? { opacity: 1, y: 0 }
+                                        : { opacity: 0, y: 40 }
+                                }
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
-                                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                                transition={{
+                                    duration: animConfig.perf.disableAnimations
+                                        ? 0
+                                        : 0.9 * animConfig.perf.durationScale,
+                                    ease: [0.22, 1, 0.36, 1],
+                                }}
                             >
                                 <div className="relative rounded-[2rem] overflow-hidden">
                                     {/* Gradient border effect */}
@@ -796,30 +963,43 @@ export default function UnifiedPriceList() {
 
                                     {/* Glass background layers */}
                                     <div
-                                        className="relative rounded-[2rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/5 dark:to-white/15 backdrop-blur-xl"
+                                        className={`relative rounded-[2rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/5 dark:to-white/15 ${animConfig.perf.enableBackdropBlur ? 'backdrop-blur-xl' : ''}`}
                                         style={{
                                             boxShadow:
                                                 '0 8px 32px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.3)',
                                         }}
                                     >
                                         {/* Subtle inner glow */}
-                                        <div
-                                            className="absolute inset-0 rounded-[2rem] pointer-events-none"
-                                            style={{
-                                                background:
-                                                    'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.2) 0%, transparent 60%)',
-                                            }}
-                                        />
+                                        {animConfig.showGlowLayers && (
+                                            <div
+                                                className="absolute inset-0 rounded-[2rem] pointer-events-none"
+                                                style={{
+                                                    background:
+                                                        'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.2) 0%, transparent 60%)',
+                                                }}
+                                            />
+                                        )}
 
                                         {/* Content */}
                                         <div className="relative z-10 px-6 py-10 md:px-12 md:py-14">
                                             {/* Logo */}
                                             <motion.div
                                                 className="flex justify-center mb-8"
-                                                initial={{ opacity: 0, scale: 0.8 }}
+                                                initial={
+                                                    animConfig.perf.disableAnimations
+                                                        ? { opacity: 1, scale: 1 }
+                                                        : { opacity: 0, scale: 0.8 }
+                                                }
                                                 whileInView={{ opacity: 1, scale: 1 }}
                                                 viewport={{ once: true }}
-                                                transition={{ duration: 0.6, delay: 0.2 }}
+                                                transition={{
+                                                    duration: animConfig.perf.disableAnimations
+                                                        ? 0
+                                                        : 0.6,
+                                                    delay: animConfig.perf.disableAnimations
+                                                        ? 0
+                                                        : 0.2,
+                                                }}
                                             >
                                                 <div className="relative w-12 h-12 md:w-14 md:h-14">
                                                     <Image
@@ -842,10 +1022,21 @@ export default function UnifiedPriceList() {
                                             {/* Title */}
                                             <motion.h1
                                                 className="font-script text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-[1.25] text-center mb-8"
-                                                initial={{ opacity: 0, y: 25 }}
+                                                initial={
+                                                    animConfig.perf.disableAnimations
+                                                        ? { opacity: 1, y: 0 }
+                                                        : { opacity: 0, y: 25 }
+                                                }
                                                 whileInView={{ opacity: 1, y: 0 }}
                                                 viewport={{ once: true }}
-                                                transition={{ duration: 0.7, delay: 0.4 }}
+                                                transition={{
+                                                    duration: animConfig.perf.disableAnimations
+                                                        ? 0
+                                                        : 0.7,
+                                                    delay: animConfig.perf.disableAnimations
+                                                        ? 0
+                                                        : 0.4,
+                                                }}
                                             >
                                                 <span className="text-foreground">
                                                     {t('pricing.title')}{' '}
@@ -856,10 +1047,21 @@ export default function UnifiedPriceList() {
                                             {/* Decorative line */}
                                             <motion.div
                                                 className="flex justify-center mb-8"
-                                                initial={{ opacity: 0, scaleX: 0 }}
+                                                initial={
+                                                    animConfig.perf.disableAnimations
+                                                        ? { opacity: 1, scaleX: 1 }
+                                                        : { opacity: 0, scaleX: 0 }
+                                                }
                                                 whileInView={{ opacity: 1, scaleX: 1 }}
                                                 viewport={{ once: true }}
-                                                transition={{ duration: 0.8, delay: 0.5 }}
+                                                transition={{
+                                                    duration: animConfig.perf.disableAnimations
+                                                        ? 0
+                                                        : 0.8,
+                                                    delay: animConfig.perf.disableAnimations
+                                                        ? 0
+                                                        : 0.5,
+                                                }}
                                             >
                                                 <div className="h-px w-24 relative overflow-hidden">
                                                     <div
@@ -875,10 +1077,21 @@ export default function UnifiedPriceList() {
                                             {/* Subtitle */}
                                             <motion.p
                                                 className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed text-center"
-                                                initial={{ opacity: 0, y: 20 }}
+                                                initial={
+                                                    animConfig.perf.disableAnimations
+                                                        ? { opacity: 1, y: 0 }
+                                                        : { opacity: 0, y: 20 }
+                                                }
                                                 whileInView={{ opacity: 1, y: 0 }}
                                                 viewport={{ once: true }}
-                                                transition={{ duration: 0.7, delay: 0.6 }}
+                                                transition={{
+                                                    duration: animConfig.perf.disableAnimations
+                                                        ? 0
+                                                        : 0.7,
+                                                    delay: animConfig.perf.disableAnimations
+                                                        ? 0
+                                                        : 0.6,
+                                                }}
                                             >
                                                 <span className="text-foreground/85">
                                                     {t('pricing.subtitle')}
@@ -888,10 +1101,21 @@ export default function UnifiedPriceList() {
                                             {/* Bottom decorative element */}
                                             <motion.div
                                                 className="flex justify-center mt-10"
-                                                initial={{ opacity: 0 }}
+                                                initial={
+                                                    animConfig.perf.disableAnimations
+                                                        ? { opacity: 1 }
+                                                        : { opacity: 0 }
+                                                }
                                                 whileInView={{ opacity: 1 }}
                                                 viewport={{ once: true }}
-                                                transition={{ duration: 0.6, delay: 0.7 }}
+                                                transition={{
+                                                    duration: animConfig.perf.disableAnimations
+                                                        ? 0
+                                                        : 0.6,
+                                                    delay: animConfig.perf.disableAnimations
+                                                        ? 0
+                                                        : 0.7,
+                                                }}
                                             >
                                                 <div className="flex items-center gap-3">
                                                     <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/30" />
@@ -977,95 +1201,15 @@ export default function UnifiedPriceList() {
                 {/* ─── Category cards ─── */}
                 <div className="space-y-8">
                     {categoriesWithConvertedPrices.map((cat, catIdx) => (
-                        <motion.div
+                        <LazyCategoryCard
                             key={cat.category}
-                            initial={{ opacity: 0, y: 40 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{
-                                duration: 0.7,
-                                delay: catIdx * 0.08,
-                                ease: [0.22, 1, 0.36, 1],
-                            }}
-                            className="relative group"
-                        >
-                            {/* Ambient glow */}
-                            <div
-                                className="absolute -inset-4 rounded-[2.5rem] blur-2xl opacity-0 group-hover:opacity-100 transition-all duration-700"
-                                style={{
-                                    background:
-                                        'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.08) 0%, rgba(206, 162, 119, 0.05) 50%, transparent 70%)',
-                                }}
-                            />
-                            <div
-                                className="absolute -inset-2 rounded-[2rem] blur-xl opacity-60 group-hover:opacity-80 transition-all duration-500"
-                                style={{
-                                    background:
-                                        'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(206, 162, 119, 0.08) 40%, rgba(139, 92, 246, 0.06) 100%)',
-                                }}
-                            />
-
-                            {/* Glassmorphism card */}
-                            <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-white/20 via-white/10 to-white/25 dark:from-white/8 dark:via-white/4 dark:to-white/12 backdrop-blur-2xl border border-white/20 dark:border-white/10 shadow-2xl">
-                                {/* Inner highlights */}
-                                <div
-                                    className="absolute inset-0 rounded-[1.75rem] pointer-events-none"
-                                    style={{
-                                        background: `
-                                            radial-gradient(ellipse at 20% 0%, rgba(255,255,255,0.15) 0%, transparent 50%),
-                                            radial-gradient(ellipse at 80% 100%, rgba(206, 162, 119, 0.06) 0%, transparent 40%)
-                                        `,
-                                    }}
-                                />
-
-                                <div className="relative z-10 p-8 lg:p-10">
-                                    {/* Category header */}
-                                    <motion.div
-                                        className="flex items-center justify-between mb-8 pb-6"
-                                        initial={{ opacity: 0, x: -20 }}
-                                        whileInView={{ opacity: 1, x: 0 }}
-                                        viewport={{ once: true }}
-                                        transition={{ duration: 0.6, delay: catIdx * 0.08 + 0.15 }}
-                                    >
-                                        <h3 className="text-2xl lg:text-3xl font-light tracking-wide text-foreground/90 mr-4">
-                                            {cat.category}
-                                        </h3>
-                                        <div className="flex-1 h-px relative overflow-hidden ml-6">
-                                            <div
-                                                className="absolute inset-0"
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.3) 20%, rgba(206, 162, 119, 0.4) 50%, rgba(139, 92, 246, 0.3) 80%, transparent 100%)',
-                                                }}
-                                            />
-                                        </div>
-                                        <div className="flex items-center gap-2 ml-6">
-                                            <span className="rounded-full bg-white/30 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.15em] text-foreground/60">
-                                                {cat.procedures.length}
-                                            </span>
-                                            <div className="w-2 h-2 rounded-full bg-primary/40 group-hover:bg-primary/60 transition-colors duration-300" />
-                                        </div>
-                                    </motion.div>
-
-                                    {/* Procedure rows */}
-                                    <div className="grid gap-1">
-                                        {cat.procedures.map((proc, procIdx) => (
-                                            <ProcedureRow
-                                                key={proc.id}
-                                                procedure={proc}
-                                                allDoctors={pricingDoctors}
-                                                t={t}
-                                                animDelay={catIdx * 0.08 + procIdx * 0.04 + 0.25}
-                                                selectedCurrency={selectedCurrency}
-                                            />
-                                        ))}
-                                    </div>
-                                </div>
-
-                                {/* Bottom accent */}
-                                <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/10 to-transparent" />
-                            </div>
-                        </motion.div>
+                            cat={cat}
+                            catIdx={catIdx}
+                            pricingDoctors={pricingDoctors}
+                            t={t}
+                            selectedCurrency={selectedCurrency}
+                            animConfig={animConfig}
+                        />
                     ))}
                 </div>
 
@@ -1073,10 +1217,10 @@ export default function UnifiedPriceList() {
                 {!isLoading && totalProcedures > 0 && (
                     <motion.p
                         className="mt-10 text-center text-xs text-foreground/50"
-                        initial={{ opacity: 0 }}
+                        initial={animConfig.perf.disableAnimations ? { opacity: 1 } : { opacity: 0 }}
                         whileInView={{ opacity: 1 }}
                         viewport={{ once: true }}
-                        transition={{ duration: 0.6, delay: 0.3 }}
+                        transition={{ duration: animConfig.perf.disableAnimations ? 0 : 0.6, delay: animConfig.perf.disableAnimations ? 0 : 0.3 }}
                     >
                         {t('pricing.disclaimer')}
                     </motion.p>
