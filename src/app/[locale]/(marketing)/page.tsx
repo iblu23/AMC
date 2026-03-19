@@ -67,7 +67,6 @@ const GalleryAboutSection = dynamic(() => import('@/components/landing/GalleryAb
 });
 
 const Partners = dynamic(() => import('@/components/Partners'), {
-    ssr: false,
     loading: () => <div className="min-h-[260px]" aria-hidden="true" />,
 });
 

@@ -216,35 +216,7 @@ img[width][height]{height:auto}
 @keyframes heroSlideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 `;
 
-/**
- * Inline script that converts Next.js CSS stylesheet links to non-render-blocking.
- *
- * Strategy: During HTML parsing, after the inline critical CSS is available,
- * this script sets media="print" on all Next.js CSS <link> tags. This prevents
- * the browser from blocking rendering on those files. When each CSS file finishes
- * loading, the onload handler switches media back to "all" for full styling.
- *
- * The comprehensive inline critical CSS above provides enough styling for
- * a meaningful first paint (above-fold hero, header, layout, typography).
- *
- * Fallback: <noscript> tags ensure CSS loads normally without JavaScript.
- *
- * @see https://web.dev/defer-non-critical-css/
- */
-const STYLESHEET_DEFERRAL_SCRIPT = `(function(){
-var ls=document.querySelectorAll('link[rel="stylesheet"][href*="/_next/static/css/"]');
-for(var i=0;i<ls.length;i++){
-var l=ls[i];
-var h=l.href;
-l.media='print';
-l.dataset.deferred='1';
-l.onload=function(){this.media='all';this.dataset.deferred='';};
-var p=document.createElement('link');
-p.rel='preload';p.as='style';p.href=h;
-if(l.nonce)p.nonce=l.nonce;
-l.parentNode.insertBefore(p,l);
-}
-})();`;
+
 
 export const metadata: Metadata = {
     metadataBase: new URL(SEO_CONFIG.siteUrl),
@@ -321,12 +293,7 @@ export default async function RootLayout({
                     nonce={cspNonce}
                     dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }}
                 />
-                {/* Defer render-blocking CSS files — inline critical CSS above
-                    provides enough styling for meaningful first paint */}
-                <script
-                    nonce={cspNonce}
-                    dangerouslySetInnerHTML={{ __html: STYLESHEET_DEFERRAL_SCRIPT }}
-                />
+
                 {cspNonce ? <meta name="csp-nonce" content={cspNonce} /> : null}
                 <meta
                     name="description"
