@@ -8,6 +8,7 @@ const {
     findStaffByIdMock,
     recordPriceAuditEntryMock,
     queryMock,
+    invalidateProceduresContentMock,
 } = vi.hoisted(() => ({
     requireServicesManageMock: vi.fn(),
     verifyTokenFromRequestMock: vi.fn(),
@@ -15,6 +16,7 @@ const {
     findStaffByIdMock: vi.fn(),
     recordPriceAuditEntryMock: vi.fn(),
     queryMock: vi.fn(),
+    invalidateProceduresContentMock: vi.fn(),
 }));
 
 vi.mock('@/app/api/procedures/auth', () => ({
@@ -41,6 +43,10 @@ vi.mock('@/db/drizzle', () => ({
     query: queryMock,
 }));
 
+vi.mock('@/lib/cache/invalidation', () => ({
+    invalidateProceduresContent: invalidateProceduresContentMock,
+}));
+
 import { POST } from './route';
 
 describe('POST /api/procedures/doctor-prices', () => {
@@ -57,6 +63,7 @@ describe('POST /api/procedures/doctor-prices', () => {
         ensurePriceCatalogReadyMock.mockResolvedValue(undefined);
         findStaffByIdMock.mockResolvedValue({ id: 5, is_active: 1, is_doctor: 1 });
         recordPriceAuditEntryMock.mockResolvedValue(undefined);
+        invalidateProceduresContentMock.mockReturnValue(undefined);
 
         queryMock.mockImplementation(async (sql: string) => {
             if (sql.includes('id AS price_catalog_entry_id')) {

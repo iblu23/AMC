@@ -1098,6 +1098,46 @@ export const priceCatalogEntries = pgTable(
     })
 );
 
+export const priceCatalogAdditionalFields = pgTable(
+    'price_catalog_additional_fields',
+    {
+        id: serial('id').primaryKey(),
+        priceCatalogEntryId: integer('price_catalog_entry_id')
+            .references(() => priceCatalogEntries.id, { onDelete: 'cascade' })
+            .notNull(),
+        fieldKey: text('field_key').notNull(),
+        fieldValue: text('field_value').notNull(),
+        sortOrder: integer('sort_order').default(0).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        entryIdx: index('price_catalog_additional_fields_entry_idx').on(table.priceCatalogEntryId),
+        uniqueEntryKeyIdx: uniqueIndex('price_catalog_additional_fields_entry_key_unique_idx').on(
+            table.priceCatalogEntryId,
+            table.fieldKey
+        ),
+    })
+);
+
+export const priceCatalogAdditionalCosts = pgTable(
+    'price_catalog_additional_costs',
+    {
+        id: serial('id').primaryKey(),
+        priceCatalogEntryId: integer('price_catalog_entry_id')
+            .references(() => priceCatalogEntries.id, { onDelete: 'cascade' })
+            .notNull(),
+        label: text('label').notNull(),
+        amount: decimal('amount', { precision: 10, scale: 2 }).notNull(),
+        sortOrder: integer('sort_order').default(0).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        entryIdx: index('price_catalog_additional_costs_entry_idx').on(table.priceCatalogEntryId),
+    })
+);
+
 export const priceCatalogDoctorOverrides = pgTable(
     'price_catalog_doctor_overrides',
     {

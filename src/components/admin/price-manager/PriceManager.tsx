@@ -28,6 +28,8 @@ import PriceEntryForm, {
     createFormFromEntry,
     type PriceFormData,
     type DoctorPriceAssignment,
+    type AdditionalFieldInput,
+    type AdditionalCostInput,
 } from './PriceEntryForm';
 import { Plus, Download, FileText } from 'lucide-react';
 
@@ -78,29 +80,20 @@ const sanitizePricingConfig = (
     };
 };
 
-const parseAdditionalFieldsText = (raw: string): Record<string, string> | null => {
-    const lines = raw
-        .split('\n')
-        .map((line) => line.trim())
-        .filter((line) => line.length > 0);
-
-    if (lines.length === 0) {
-        return null;
-    }
-
+const mapAdditionalFields = (rows: AdditionalFieldInput[]): Record<string, string> | null => {
     const result: Record<string, string> = {};
 
-    for (const line of lines) {
-        const separatorIndex = line.indexOf(':');
-        if (separatorIndex <= 0) {
-            throw new Error('Każda linia dodatkowych pól musi mieć format „klucz: wartość”.');
+    for (const row of rows) {
+        const key = row.key.trim();
+        const value = row.value.trim();
+
+        if (!key && !value) continue;
+        if (!key || !value) {
+            throw new Error('Każde dodatkowe pole wymaga klucza i wartości.');
         }
 
-        const key = line.slice(0, separatorIndex).trim();
-        const value = line.slice(separatorIndex + 1).trim();
-
-        if (!key || !value) {
-            throw new Error('Klucz i wartość w dodatkowych polach nie mogą być puste.');
+        if (result[key]) {
+            throw new Error(`Pole „${key}" zostało podane więcej niż raz.`);
         }
 
         result[key] = value;
@@ -109,37 +102,26 @@ const parseAdditionalFieldsText = (raw: string): Record<string, string> | null =
     return Object.keys(result).length > 0 ? result : null;
 };
 
-const parseAdditionalCostsText = (raw: string): Array<{ label: string; amount: number }> | null => {
-    const lines = raw
-        .split('\n')
-        .map((line) => line.trim())
-        .filter((line) => line.length > 0);
-
-    if (lines.length === 0) {
-        return null;
-    }
-
+const mapAdditionalCosts = (
+    rows: AdditionalCostInput[]
+): Array<{ label: string; amount: number }> | null => {
     const result: Array<{ label: string; amount: number }> = [];
 
-    for (const line of lines) {
-        const separatorIndex = line.indexOf(':');
-        if (separatorIndex <= 0) {
-            throw new Error('Kazda linia dodatkowych kosztow musi miec format nazwa: kwota');
+    for (const row of rows) {
+        const label = row.label.trim();
+        const amountRaw = row.amount.trim();
+
+        if (!label && !amountRaw) continue;
+        if (!label || !amountRaw) {
+            throw new Error('Każdy dodatkowy koszt wymaga nazwy i kwoty.');
         }
 
-        const label = line.slice(0, separatorIndex).trim();
-        const amountStr = line.slice(separatorIndex + 1).trim();
-
-        if (!label) {
-            throw new Error('Nazwa dodatkowego kosztu nie moze byc pusta.');
+        const amount = Number.parseFloat(amountRaw.replace(',', '.'));
+        if (!Number.isFinite(amount) || amount < 0) {
+            throw new Error(`Kwota dla kosztu „${label}" musi być prawidłową liczbą >= 0.`);
         }
 
-        const amount = parseFloat(amountStr.replace(/[,s]/g, ''));
-        if (isNaN(amount) || amount < 0) {
-            throw new Error('Kwota dodatkowego kosztu musi byc prawidlowa liczba dodatnia.');
-        }
-
-        result.push({ label, amount });
+        result.push({ label, amount: Math.round(amount * 100) / 100 });
     }
 
     return result.length > 0 ? result : null;
@@ -477,8 +459,8 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
         setSaving(true);
         try {
-            const additionalFields = parseAdditionalFieldsText(form.additionalFieldsText);
-            const additionalCosts = parseAdditionalCostsText(form.additionalCostsText);
+            const additionalFields = mapAdditionalFields(form.additionalFields);
+            const additionalCosts = mapAdditionalCosts(form.additionalCosts);
             const baseConfig = syncBasePricingConfig(
                 form.pricingConfig,
                 form.price,

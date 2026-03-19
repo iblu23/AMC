@@ -30,14 +30,24 @@ export type DoctorPriceAssignment = {
     priceMode: 'exact' | 'range';
 };
 
+export type AdditionalFieldInput = {
+    key: string;
+    value: string;
+};
+
+export type AdditionalCostInput = {
+    label: string;
+    amount: string;
+};
+
 export type PriceFormData = {
     name: string;
     category: string;
     subcategory: string;
     shortDescription: string;
     description: string;
-    additionalFieldsText: string;
-    additionalCostsText: string;
+    additionalFields: AdditionalFieldInput[];
+    additionalCosts: AdditionalCostInput[];
     durationMinutes: number;
     price: number;
     exactPrice: number | null;
@@ -86,8 +96,8 @@ export function createEmptyForm(
         subcategory: '',
         shortDescription: '',
         description: '',
-        additionalFieldsText: '',
-        additionalCostsText: '',
+        additionalFields: [{ key: '', value: '' }],
+        additionalCosts: [{ label: '', amount: '' }],
         durationMinutes: 60,
         price: 0,
         exactPrice: null,
@@ -107,16 +117,15 @@ export function createFormFromEntry(
 ): PriceFormData {
     const priceMode =
         entry.price_range_min != null || entry.price_range_max != null ? 'range' : 'exact';
-    const additionalFieldsText = entry.additional_fields
-        ? Object.entries(entry.additional_fields)
-              .map(([key, value]) => `${key}: ${value}`)
-              .join('\n')
-        : '';
-
-    // Parse additional_costs array to text format (label: amount)
-    const additionalCostsText = entry.additional_costs
-        ? entry.additional_costs.map((cost) => `${cost.label}: ${cost.amount}`).join('\n')
-        : '';
+    const additionalFields = entry.additional_fields
+        ? Object.entries(entry.additional_fields).map(([key, value]) => ({ key, value }))
+        : [];
+    const additionalCosts = entry.additional_costs
+        ? entry.additional_costs.map((cost) => ({
+              label: cost.label,
+              amount: String(cost.amount),
+          }))
+        : [];
 
     return {
         name: entry.name,
@@ -124,8 +133,8 @@ export function createFormFromEntry(
         subcategory: entry.subcategory ?? '',
         shortDescription: entry.short_description ?? '',
         description: entry.description ?? '',
-        additionalFieldsText,
-        additionalCostsText,
+        additionalFields: additionalFields.length > 0 ? additionalFields : [{ key: '', value: '' }],
+        additionalCosts: additionalCosts.length > 0 ? additionalCosts : [{ label: '', amount: '' }],
         durationMinutes: entry.duration_minutes ?? 60,
         price: entry.price,
         exactPrice: entry.exact_price,
@@ -286,6 +295,70 @@ export default function PriceEntryForm({
                 ...prev,
                 doctorAssignments: prev.doctorAssignments.filter((_, i) => i !== index),
             }));
+        },
+        [setForm]
+    );
+
+    const handleAdditionalFieldChange = useCallback(
+        (index: number, patch: Partial<AdditionalFieldInput>) => {
+            setForm((prev) => ({
+                ...prev,
+                additionalFields: prev.additionalFields.map((item, itemIndex) =>
+                    itemIndex === index ? { ...item, ...patch } : item
+                ),
+            }));
+        },
+        [setForm]
+    );
+
+    const handleAddAdditionalField = useCallback(() => {
+        setForm((prev) => ({
+            ...prev,
+            additionalFields: [...prev.additionalFields, { key: '', value: '' }],
+        }));
+    }, [setForm]);
+
+    const handleRemoveAdditionalField = useCallback(
+        (index: number) => {
+            setForm((prev) => {
+                const next = prev.additionalFields.filter((_, itemIndex) => itemIndex !== index);
+                return {
+                    ...prev,
+                    additionalFields: next.length > 0 ? next : [{ key: '', value: '' }],
+                };
+            });
+        },
+        [setForm]
+    );
+
+    const handleAdditionalCostChange = useCallback(
+        (index: number, patch: Partial<AdditionalCostInput>) => {
+            setForm((prev) => ({
+                ...prev,
+                additionalCosts: prev.additionalCosts.map((item, itemIndex) =>
+                    itemIndex === index ? { ...item, ...patch } : item
+                ),
+            }));
+        },
+        [setForm]
+    );
+
+    const handleAddAdditionalCost = useCallback(() => {
+        setForm((prev) => ({
+            ...prev,
+            additionalCosts: [...prev.additionalCosts, { label: '', amount: '' }],
+        }));
+    }, [setForm]);
+
+    const handleRemoveAdditionalCost = useCallback(
+        (index: number) => {
+            setForm((prev) => {
+                const next = prev.additionalCosts.filter((_, itemIndex) => itemIndex !== index);
+                return {
+                    ...prev,
+                    additionalCosts: next.length > 0 ? next : [{ label: '', amount: '' }],
+                };
+            });
         },
         [setForm]
     );
@@ -707,37 +780,125 @@ export default function PriceEntryForm({
                     />
                 </div>
 
-                <div>
-                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                        Dodatkowe pola (jedna linia = klucz: wartość)
-                    </label>
-                    <textarea
-                        value={form.additionalFieldsText}
-                        onChange={(e) =>
-                            setForm((prev) => ({ ...prev, additionalFieldsText: e.target.value }))
-                        }
-                        rows={3}
-                        placeholder={'np. znieczulenie: od 1200 zł\nrekonwalescencja: 7-10 dni'}
-                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y text-sm"
-                    />
-                </div>
+                <div className="space-y-4 rounded-xl border border-[#E8ECF0] bg-[#F9FBFD] p-4">
+                    <h4 className="text-sm font-semibold text-[#1A2332]">
+                        Dodatkowe informacje i koszty
+                    </h4>
 
-                <div>
-                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                        Dodatkowe koszty (jedna linia = nazwa: kwota)
-                    </label>
-                    <textarea
-                        value={form.additionalCostsText}
-                        onChange={(e) =>
-                            setForm((prev) => ({ ...prev, additionalCostsText: e.target.value }))
-                        }
-                        rows={3}
-                        placeholder={'np. znieczulenie: 1200\nbadania: 500'}
-                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y text-sm"
-                    />
-                    <p className="text-xs text-[#8FA0B4] mt-1">
-                        Podaj nazwę kosztu i kwotę w PLN oddzielone dwukropkiem
-                    </p>
+                    <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                            <label className="block text-sm font-medium text-[#5A6A7E]">
+                                Dodatkowe pola
+                            </label>
+                            <button
+                                type="button"
+                                onClick={handleAddAdditionalField}
+                                className="inline-flex items-center gap-1 rounded-lg bg-[#EAF1FB] px-2.5 py-1 text-xs font-medium text-[#1D5394] hover:bg-[#D6E5F8]"
+                            >
+                                <Plus size={12} /> Dodaj pole
+                            </button>
+                        </div>
+
+                        <div className="space-y-2">
+                            {form.additionalFields.map((field, index) => (
+                                <div
+                                    key={`field-${index}`}
+                                    className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_1fr_auto]"
+                                >
+                                    <input
+                                        type="text"
+                                        value={field.key}
+                                        onChange={(e) =>
+                                            handleAdditionalFieldChange(index, {
+                                                key: e.target.value,
+                                            })
+                                        }
+                                        placeholder="Klucz (np. znieczulenie)"
+                                        className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
+                                    />
+                                    <input
+                                        type="text"
+                                        value={field.value}
+                                        onChange={(e) =>
+                                            handleAdditionalFieldChange(index, {
+                                                value: e.target.value,
+                                            })
+                                        }
+                                        placeholder="Wartość (np. od 1200 zł)"
+                                        className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => handleRemoveAdditionalField(index)}
+                                        className="inline-flex h-10 items-center justify-center rounded-lg border border-[#F3D2D2] px-3 text-[#C44A4A] hover:bg-[#FFF3F3]"
+                                        aria-label="Usuń dodatkowe pole"
+                                    >
+                                        <Trash2 size={14} />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                            <label className="block text-sm font-medium text-[#5A6A7E]">
+                                Dodatkowe koszty
+                            </label>
+                            <button
+                                type="button"
+                                onClick={handleAddAdditionalCost}
+                                className="inline-flex items-center gap-1 rounded-lg bg-[#EAF1FB] px-2.5 py-1 text-xs font-medium text-[#1D5394] hover:bg-[#D6E5F8]"
+                            >
+                                <Plus size={12} /> Dodaj koszt
+                            </button>
+                        </div>
+
+                        <div className="space-y-2">
+                            {form.additionalCosts.map((cost, index) => (
+                                <div
+                                    key={`cost-${index}`}
+                                    className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_180px_auto]"
+                                >
+                                    <input
+                                        type="text"
+                                        value={cost.label}
+                                        onChange={(e) =>
+                                            handleAdditionalCostChange(index, {
+                                                label: e.target.value,
+                                            })
+                                        }
+                                        placeholder="Nazwa kosztu (np. badania)"
+                                        className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
+                                    />
+                                    <input
+                                        type="number"
+                                        min={0}
+                                        step={0.01}
+                                        value={cost.amount}
+                                        onChange={(e) =>
+                                            handleAdditionalCostChange(index, {
+                                                amount: e.target.value,
+                                            })
+                                        }
+                                        placeholder="Kwota PLN"
+                                        className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
+                                    />
+                                    <button
+                                        type="button"
+                                        onClick={() => handleRemoveAdditionalCost(index)}
+                                        className="inline-flex h-10 items-center justify-center rounded-lg border border-[#F3D2D2] px-3 text-[#C44A4A] hover:bg-[#FFF3F3]"
+                                        aria-label="Usuń dodatkowy koszt"
+                                    >
+                                        <Trash2 size={14} />
+                                    </button>
+                                </div>
+                            ))}
+                        </div>
+                        <p className="text-xs text-[#8FA0B4]">
+                            Każdy koszt zapisuje się jako osobna pozycja: nazwa + kwota w PLN.
+                        </p>
+                    </div>
                 </div>
 
                 {/* Hide checkbox */}

@@ -108,6 +108,88 @@ function normalizeAdditionalCosts(value: unknown): PriceAdditionalCostItem[] | n
     return normalized.length > 0 ? normalized : null;
 }
 
+async function replaceEntryAdditionalFields(
+    entryId: number,
+    fields: Record<string, string> | null
+): Promise<void> {
+    try {
+        await query(
+            'DELETE FROM price_catalog_additional_fields WHERE price_catalog_entry_id = $1',
+            [entryId]
+        );
+
+        if (!fields || Object.keys(fields).length === 0) {
+            return;
+        }
+
+        const entries = Object.entries(fields);
+        for (let index = 0; index < entries.length; index += 1) {
+            const [fieldKey, fieldValue] = entries[index];
+            await query(
+                `INSERT INTO price_catalog_additional_fields (
+                    price_catalog_entry_id,
+                    field_key,
+                    field_value,
+                    sort_order,
+                    created_at,
+                    updated_at
+                )
+                VALUES ($1, $2, $3, $4, NOW(), NOW())`,
+                [entryId, fieldKey, fieldValue, index]
+            );
+        }
+    } catch (error) {
+        if (!isUndefinedTableError(error, 'price_catalog_additional_fields')) {
+            throw error;
+        }
+    }
+}
+
+async function replaceEntryAdditionalCosts(
+    entryId: number,
+    costs: PriceAdditionalCostItem[] | null
+): Promise<void> {
+    try {
+        await query(
+            'DELETE FROM price_catalog_additional_costs WHERE price_catalog_entry_id = $1',
+            [entryId]
+        );
+
+        if (!costs || costs.length === 0) {
+            return;
+        }
+
+        for (let index = 0; index < costs.length; index += 1) {
+            const cost = costs[index];
+            await query(
+                `INSERT INTO price_catalog_additional_costs (
+                    price_catalog_entry_id,
+                    label,
+                    amount,
+                    sort_order,
+                    created_at,
+                    updated_at
+                )
+                VALUES ($1, $2, $3, $4, NOW(), NOW())`,
+                [entryId, cost.label, cost.amount, index]
+            );
+        }
+    } catch (error) {
+        if (!isUndefinedTableError(error, 'price_catalog_additional_costs')) {
+            throw error;
+        }
+    }
+}
+
+async function syncEntryAdditionalData(
+    entryId: number,
+    additionalFields: Record<string, string> | null,
+    additionalCosts: PriceAdditionalCostItem[] | null
+): Promise<void> {
+    await replaceEntryAdditionalFields(entryId, additionalFields);
+    await replaceEntryAdditionalCosts(entryId, additionalCosts);
+}
+
 // ─── Price Entries ─────────────
 
 export async function listPriceEntries(
@@ -382,6 +464,9 @@ export async function createPriceEntry(
         priceTextPolicy: 'preserve',
     });
 
+    const normalizedAdditionalFields = normalizeAdditionalFields(input.additional_fields);
+    const normalizedAdditionalCosts = normalizeAdditionalCosts(input.additional_costs);
+
     const result = await query(
         `INSERT INTO price_catalog_entries (
             procedure_name, name, slug, category, subcategory, short_description, description,
@@ -400,8 +485,8 @@ export async function createPriceEntry(
             input.subcategory ?? null,
             input.short_description ?? null,
             input.description ?? null,
-            input.additional_fields ? JSON.stringify(input.additional_fields) : null,
-            input.additional_costs ? JSON.stringify(input.additional_costs) : null,
+            normalizedAdditionalFields ? JSON.stringify(normalizedAdditionalFields) : null,
+            normalizedAdditionalCosts ? JSON.stringify(normalizedAdditionalCosts) : null,
             input.exact_price ?? null,
             input.price_range_min ?? null,
             input.price_range_max ?? null,
@@ -417,6 +502,8 @@ export async function createPriceEntry(
     if (!Number.isInteger(newId)) {
         throw new PriceManagementError('Failed to create price entry', 500);
     }
+
+    await syncEntryAdditionalData(newId, normalizedAdditionalFields, normalizedAdditionalCosts);
 
     await recordPriceAuditEntry({
         procedureId: null,
@@ -621,6 +708,8 @@ export async function updatePriceEntry(
             entryId,
         ]
     );
+
+    await syncEntryAdditionalData(entryId, nextAdditionalFields, nextAdditionalCosts);
 
     await recordPriceAuditEntry({
         procedureId: null,
@@ -894,6 +983,8 @@ export async function duplicatePriceEntry(
     const oldPrice = src.price != null ? Number(src.price) || 0 : 0;
     const oldPriceText = (src.price_text as string | null) ?? null;
     const oldPricingConfig = src.pricing_config;
+    const normalizedSourceAdditionalFields = normalizeAdditionalFields(src.additional_fields);
+    const normalizedSourceAdditionalCosts = normalizeAdditionalCosts(src.additional_costs);
     const newPrice = Math.round(oldPrice * priceMultiplier * 100) / 100;
     const nextPricing = syncProcedurePricingFields({
         existing: {
@@ -927,8 +1018,12 @@ export async function duplicatePriceEntry(
             src.subcategory,
             src.short_description,
             src.description,
-            src.additional_fields ? JSON.stringify(src.additional_fields) : null,
-            src.additional_costs ? JSON.stringify(src.additional_costs) : null,
+            normalizedSourceAdditionalFields
+                ? JSON.stringify(normalizedSourceAdditionalFields)
+                : null,
+            normalizedSourceAdditionalCosts
+                ? JSON.stringify(normalizedSourceAdditionalCosts)
+                : null,
             src.exact_price,
             src.price_range_min,
             src.price_range_max,
@@ -942,6 +1037,12 @@ export async function duplicatePriceEntry(
     );
 
     const newId = insertResult.rows[0].id as number;
+
+    await syncEntryAdditionalData(
+        newId,
+        normalizedSourceAdditionalFields,
+        normalizedSourceAdditionalCosts
+    );
 
     await recordPriceAuditEntry({
         procedureId: null,
