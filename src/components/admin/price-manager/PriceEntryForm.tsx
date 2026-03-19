@@ -4,6 +4,8 @@ import {
     useState,
     useCallback,
     useMemo,
+    useEffect,
+    useRef,
     type Dispatch,
     type SetStateAction,
     type ComponentType,
@@ -14,11 +16,12 @@ import {
     createDefaultPricingConfig,
     syncBasePricingConfig,
 } from '@/components/admin/ProcedurePricingConfigEditor';
-import type {
-    ExchangeRatesSnapshot,
-    PriceManagerEntry,
-    ProcedurePricingConfig,
-    Staff,
+import {
+    adminApi,
+    type ExchangeRatesSnapshot,
+    type PriceManagerEntry,
+    type ProcedurePricingConfig,
+    type Staff,
 } from '@/services/adminApi';
 
 // ─── Types ─────────────
@@ -186,6 +189,49 @@ export default function PriceEntryForm({
     PricingConfigEditor,
 }: PriceEntryFormProps) {
     const isCreate = mode === 'create';
+
+    // Track which entry we're fetching for to avoid applying stale results
+    const fetchingEntryIdRef = useRef<number | null>(null);
+
+    // Load doctor assignments when editing an entry
+    useEffect(() => {
+        if (!editingEntry) return;
+
+        const procedureOrEntryId = editingEntry.procedure_id ?? editingEntry.id;
+        const entryId = editingEntry.id;
+        fetchingEntryIdRef.current = entryId;
+
+        const loadDoctorAssignments = async () => {
+            try {
+                const res = await adminApi.getProcedureDoctorPrices({
+                    procedureId: procedureOrEntryId,
+                });
+                const overrides = (res as { data?: Array<{ staff_id: number; staff_name: string; staff_title?: string | null; price: number; price_text?: string | null }> })?.data ?? [];
+
+                setForm((prev) => {
+                    // Only update if still editing the same entry (avoid race if user switched quickly)
+                    if (fetchingEntryIdRef.current !== entryId) return prev;
+                    return {
+                        ...prev,
+                        doctorAssignments: overrides.map((o) => ({
+                            doctorId: o.staff_id,
+                            doctorName: [o.staff_name, o.staff_title].filter(Boolean).join(' — ') || o.staff_name,
+                            price: o.price,
+                            priceText: o.price_text ?? '',
+                            priceMode: 'exact' as const,
+                        })),
+                    };
+                });
+            } catch {
+                // Silently ignore – doctor section will stay empty, user can add manually
+            }
+        };
+
+        void loadDoctorAssignments();
+        return () => {
+            fetchingEntryIdRef.current = null;
+        };
+    }, [editingEntry?.id, editingEntry?.procedure_id, setForm]);
 
     // Inline add states
     const [addingCategory, setAddingCategory] = useState(false);
