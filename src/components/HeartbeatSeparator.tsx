@@ -1,44 +1,39 @@
 'use client';
 
-import { memo, useId, useRef, useState, useEffect } from 'react';
+import { memo, useId, useRef, useEffect, useCallback } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { usePerformanceMode } from '../hooks/useReducedMotion';
 
 /**
  * HeartbeatSeparator — Enhanced EKG cardiac-rhythm footer divider.
  *
- * Enhancements over original:
- * ① Inverted palette: warm cream background, deep plum shimmer trace
- * ② Medically accurate PQRST with U-wave, proper PR/ST segments
- * ③ Dual-trace: main lead II + offset ghost lead III (staggered pattern)
- * ④ Authentic EKG paper grid (large 50px + small 10px subdivisions)
- * ⑤ Animated BPM readout with realistic HR drift
- * ⑥ "LEAD II" label and SpO2 display on opposite side
- * ⑦ Breathing ambient glow synced to cycle duration
- * ⑧ Ultra + soft + core three-layer shimmer glow stack
- * ⑨ Dashed isoelectric baseline reference line
- * ⑩ Reduced-motion: clean static waveform, no shimmer
+ * Performance-adaptive: integrates with usePerformanceMode to scale
+ * complexity based on device capability.
+ *
+ * Tiers:
+ *   full      — All shimmer layers + filters + dot/tail animation + BPM drift
+ *   reduced   — Single shimmer layer, no heavy filters, BPM drift
+ *   minimal   — Static waveform only, no animation
  */
 const HeartbeatSeparator = memo(() => {
     const uid = useId();
     const ref = useRef<HTMLDivElement>(null);
     const isInView = useInView(ref, { once: true, amount: 0.3 });
     const prefersReducedMotion = useReducedMotion();
+    const { isMobile, shouldReduceAnimations, shouldUseSimpleEffects } = usePerformanceMode();
     const pathRef = useRef<SVGPathElement>(null);
     const dotRef = useRef<SVGCircleElement>(null);
     const tailRef = useRef<SVGPolylineElement>(null);
     const maskRectRef = useRef<SVGRectElement>(null);
+    const bpmRef = useRef<HTMLSpanElement>(null);
 
-    /* ── Live BPM drift ─────────────────────────────────── */
-    const [bpm, setBpm] = useState(72);
-    const [spo2] = useState(98);
+    /* ── Derived performance tier ───────────────────────── */
+    const isStatic = prefersReducedMotion || shouldUseSimpleEffects;
+    const isReduced = shouldReduceAnimations && !isStatic;
 
-    useEffect(() => {
-        if (!isInView || prefersReducedMotion) return;
-        const interval = setInterval(() => {
-            setBpm((prev) => Math.max(68, Math.min(76, prev + (Math.random() > 0.5 ? 1 : -1))));
-        }, 3200);
-        return () => clearInterval(interval);
-    }, [isInView, prefersReducedMotion]);
+    /* ── BPM drift via DOM mutation (avoids re-renders) ── */
+    const bpmValueRef = useRef(72);
+    const SPO2 = 98;
 
     /* ── Unique SVG IDs ─────────────────────────────────── */
     const id = (name: string) => `ekg-${name}-${uid}`;
@@ -85,18 +80,28 @@ const HeartbeatSeparator = memo(() => {
     const W = 1400;
     const H = 60;
 
-    /* ── Path-following shimmer + dot animation ─────────── */
+    /* ── Unified rAF loop: shimmer + dot + tail + BPM drift ── */
+    const driftBpm = useCallback(() => {
+        const next = Math.max(
+            68,
+            Math.min(76, bpmValueRef.current + (Math.random() > 0.5 ? 1 : -1))
+        );
+        bpmValueRef.current = next;
+        if (bpmRef.current) bpmRef.current.textContent = String(next);
+    }, []);
+
     useEffect(() => {
-        if (prefersReducedMotion || !isInView) return;
+        if (isStatic || !isInView) return;
         const path = pathRef.current;
         const dot = dotRef.current;
         const tail = tailRef.current;
         const maskRect = maskRectRef.current;
         if (!path || !dot || !maskRect || !tail) return;
 
-        /* Sample the single-tile EKG path to build an x→y lookup */
+        /* Sample the single-tile EKG path to build an x→y lookup.
+         * Reduced samples on mobile/reduced tier to cut main-thread work. */
+        const numSamples = isReduced || isMobile ? 500 : 2000;
         const totalLen = path.getTotalLength();
-        const numSamples = 2000;
         const sampled: { x: number; y: number }[] = [];
         for (let i = 0; i <= numSamples; i++) {
             const pt = path.getPointAtLength((i / numSamples) * totalLen);
@@ -118,13 +123,15 @@ const HeartbeatSeparator = memo(() => {
             }
         }
 
-        /* Synchronized rAF loop drives mask window, dot, and tail */
+        /* Synchronized rAF loop drives mask window, dot, tail, and BPM */
         const cycleMs = CYCLE * 1000;
         const range = W + SHIMMER * 2;
-        const TAIL_LEN = 30; // px of trailing EKG line behind dot
-        const TAIL_STEPS = 20; // number of polyline sample points in the tail
+        const TAIL_LEN = isReduced ? 20 : 30;
+        const TAIL_STEPS = isReduced ? 12 : 20;
         let rafId: number;
         let start: number | null = null;
+        let lastBpmUpdate = 0;
+        const BPM_INTERVAL = 3200; // ms between BPM drift ticks
 
         const getY = (globalX: number): number => {
             if (globalX < 0 || globalX > W) return BL;
@@ -155,12 +162,18 @@ const HeartbeatSeparator = memo(() => {
             }
             tail.setAttribute('points', pts);
 
+            /* BPM drift — driven by rAF, replaces setInterval */
+            if (ts - lastBpmUpdate >= BPM_INTERVAL) {
+                lastBpmUpdate = ts;
+                driftBpm();
+            }
+
             rafId = requestAnimationFrame(tick);
         };
 
         rafId = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(rafId);
-    }, [isInView, prefersReducedMotion, CYCLE, SHIMMER, W, TILE, BL]);
+    }, [isInView, isStatic, isReduced, isMobile, driftBpm, CYCLE, SHIMMER, W, TILE, BL]);
 
     return (
         <div
@@ -217,20 +230,18 @@ const HeartbeatSeparator = memo(() => {
                 >
                     HR BPM
                 </div>
-                <motion.div
-                    key={bpm}
+                <span
+                    ref={bpmRef}
                     style={{
+                        display: 'block',
                         color: 'rgba(45,32,44,0.82)',
                         fontSize: '0.85rem',
                         letterSpacing: '0.06em',
                         fontVariantNumeric: 'tabular-nums',
                     }}
-                    initial={{ opacity: 0.55 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.25 }}
                 >
-                    {bpm}
-                </motion.div>
+                    {bpmValueRef.current}
+                </span>
             </motion.div>
 
             {/* ⑥ SpO2 + LEAD label — right */}
@@ -258,7 +269,7 @@ const HeartbeatSeparator = memo(() => {
                         letterSpacing: '0.06em',
                     }}
                 >
-                    {spo2}
+                    {SPO2}
                 </div>
                 <div
                     style={{
@@ -272,22 +283,24 @@ const HeartbeatSeparator = memo(() => {
                 </div>
             </motion.div>
 
-            {/* ⑦ Breathing ambient glow */}
-            <motion.div
-                className="absolute inset-x-32 top-1/2 -translate-y-1/2 blur-3xl"
-                style={{ height: '2rem' }}
-                initial={{ opacity: 0 }}
-                animate={isInView ? { opacity: [0.15, 0.38, 0.15] } : { opacity: 0 }}
-                transition={{ duration: CYCLE, repeat: Infinity, ease: 'easeInOut' }}
-            >
-                <div
-                    className="w-full h-full"
-                    style={{
-                        background:
-                            'linear-gradient(90deg, transparent 5%, rgba(200,180,155,0.16) 25%, rgba(248,244,238,0.14) 50%, rgba(200,180,155,0.16) 75%, transparent 95%)',
-                    }}
-                />
-            </motion.div>
+            {/* ⑦ Breathing ambient glow — skipped on reduced/static tiers */}
+            {!isStatic && !isReduced && (
+                <motion.div
+                    className="absolute inset-x-32 top-1/2 -translate-y-1/2 blur-3xl"
+                    style={{ height: '2rem' }}
+                    initial={{ opacity: 0 }}
+                    animate={isInView ? { opacity: [0.15, 0.38, 0.15] } : { opacity: 0 }}
+                    transition={{ duration: CYCLE, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                    <div
+                        className="w-full h-full"
+                        style={{
+                            background:
+                                'linear-gradient(90deg, transparent 5%, rgba(200,180,155,0.16) 25%, rgba(248,244,238,0.14) 50%, rgba(200,180,155,0.16) 75%, transparent 95%)',
+                        }}
+                    />
+                </motion.div>
+            )}
 
             {/* ⑧ Main waveform SVG */}
             <motion.svg
@@ -299,26 +312,41 @@ const HeartbeatSeparator = memo(() => {
                 transition={{ duration: 1.3, ease: 'easeOut' }}
             >
                 <defs>
-                    {/* Glow filters — three sizes for layered halo */}
-                    <filter id={id('glo')} x="-5%" y="-100%" width="110%" height="300%">
-                        <feGaussianBlur stdDeviation="1.2" result="b" />
-                        <feMerge>
-                            <feMergeNode in="b" />
-                            <feMergeNode in="SourceGraphic" />
-                        </feMerge>
-                    </filter>
-                    <filter id={id('gmd')} x="-10%" y="-160%" width="120%" height="420%">
-                        <feGaussianBlur stdDeviation="4.5" result="b" />
-                        <feMerge>
-                            <feMergeNode in="b" />
-                        </feMerge>
-                    </filter>
-                    <filter id={id('gbg')} x="-15%" y="-250%" width="130%" height="600%">
-                        <feGaussianBlur stdDeviation="10" result="b" />
-                        <feMerge>
-                            <feMergeNode in="b" />
-                        </feMerge>
-                    </filter>
+                    {/* Glow filters — only rendered on full tier (GPU-heavy) */}
+                    {!isStatic && !isReduced && (
+                        <>
+                            <filter id={id('glo')} x="-5%" y="-100%" width="110%" height="300%">
+                                <feGaussianBlur stdDeviation="1.2" result="b" />
+                                <feMerge>
+                                    <feMergeNode in="b" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                            <filter id={id('gmd')} x="-10%" y="-160%" width="120%" height="420%">
+                                <feGaussianBlur stdDeviation="4.5" result="b" />
+                                <feMerge>
+                                    <feMergeNode in="b" />
+                                </feMerge>
+                            </filter>
+                            <filter id={id('gbg')} x="-15%" y="-250%" width="130%" height="600%">
+                                <feGaussianBlur stdDeviation="10" result="b" />
+                                <feMerge>
+                                    <feMergeNode in="b" />
+                                </feMerge>
+                            </filter>
+                        </>
+                    )}
+
+                    {/* Reduced tier: single lightweight glow (no heavy blur) */}
+                    {isReduced && (
+                        <filter id={id('glo')} x="-5%" y="-100%" width="110%" height="300%">
+                            <feGaussianBlur stdDeviation="1.2" result="b" />
+                            <feMerge>
+                                <feMergeNode in="b" />
+                                <feMergeNode in="SourceGraphic" />
+                            </feMerge>
+                        </filter>
+                    )}
 
                     {/* Shimmer gradient — soft fade at leading/trailing edge */}
                     <linearGradient id={id('sg')} x1="0" y1="0" x2="1" y2="0">
@@ -444,7 +472,7 @@ const HeartbeatSeparator = memo(() => {
                     {/* Shimmer mask */}
                     <mask id={id('mk')}>
                         <rect x="0" y="0" width={W} height={H} fill="black" />
-                        {!prefersReducedMotion && (
+                        {!isStatic && (
                             <rect
                                 ref={maskRectRef}
                                 x={-SHIMMER}
@@ -469,39 +497,44 @@ const HeartbeatSeparator = memo(() => {
                     strokeDasharray="3 6"
                 />
 
-                {/* Ghost afterimage */}
-                <rect x="0" y="0" width={W} height={H} fill={`url(#${id('gh')})`} />
+                {/* Ghost afterimage — skipped on static tier */}
+                {!isStatic && <rect x="0" y="0" width={W} height={H} fill={`url(#${id('gh')})`} />}
 
-                {/* Reference lead (faint staggered trace) */}
-                <rect x="0" y="0" width={W} height={H} fill={`url(#${id('rf')})`} />
+                {/* Reference lead (faint staggered trace) — skipped on static tier */}
+                {!isStatic && <rect x="0" y="0" width={W} height={H} fill={`url(#${id('rf')})`} />}
 
-                {/* Static main trace — dusty lavender */}
+                {/* Static main trace — dusty lavender (always rendered) */}
                 <rect x="0" y="0" width={W} height={H} fill={`url(#${id('pp')})`} />
 
-                {/* ── Three-layer shimmer stack (off-white → white) ── */}
-                {!prefersReducedMotion && (
+                {/* ── Shimmer stack — tier-adaptive ── */}
+                {/* Full tier: 3-layer shimmer with GPU filters */}
+                {!isStatic && !isReduced && (
                     <g mask={`url(#${id('mk')})`}>
-                        {/* Layer A — white ultra halo */}
                         <g filter={`url(#${id('gbg')})`}>
                             <rect x="0" y="0" width={W} height={H} fill={`url(#${id('su')})`} />
                         </g>
-                        {/* Layer B — near-white mid glow */}
                         <g filter={`url(#${id('gmd')})`}>
                             <rect x="0" y="0" width={W} height={H} fill={`url(#${id('sm')})`} />
                         </g>
-                        {/* Layer C — off-white sharp core */}
                         <g filter={`url(#${id('glo')})`}>
                             <rect x="0" y="0" width={W} height={H} fill={`url(#${id('sc')})`} />
                         </g>
-                        {/* Ref lead lit by same shimmer */}
                         <g filter={`url(#${id('gmd')})`} opacity="0.32">
                             <rect x="0" y="0" width={W} height={H} fill={`url(#${id('rs')})`} />
                         </g>
                     </g>
                 )}
+                {/* Reduced tier: single shimmer core with lightweight filter */}
+                {isReduced && (
+                    <g mask={`url(#${id('mk')})`}>
+                        <g filter={`url(#${id('glo')})`}>
+                            <rect x="0" y="0" width={W} height={H} fill={`url(#${id('sc')})`} />
+                        </g>
+                    </g>
+                )}
 
                 {/* Trailing EKG tail — gold/beige fading line */}
-                {!prefersReducedMotion && (
+                {!isStatic && (
                     <polyline
                         ref={tailRef}
                         points=""
@@ -511,23 +544,31 @@ const HeartbeatSeparator = memo(() => {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         mask={`url(#${id('tm')})`}
-                        style={{
-                            filter: 'drop-shadow(0 0 2px rgba(206,162,119,0.3))',
-                        }}
+                        style={
+                            isReduced
+                                ? undefined
+                                : {
+                                      filter: 'drop-shadow(0 0 2px rgba(206,162,119,0.3))',
+                                  }
+                        }
                     />
                 )}
 
                 {/* Tracking dot — gold/beige with subtle warm corona */}
-                {!prefersReducedMotion && (
+                {!isStatic && (
                     <circle
                         ref={dotRef}
                         cx={-SHIMMER}
                         cy={BL}
                         r="2.6"
                         fill="rgba(206,162,119,0.92)"
-                        style={{
-                            filter: 'drop-shadow(0 0 3px rgba(206,162,119,0.7)) drop-shadow(0 0 6px rgba(206,162,119,0.35))',
-                        }}
+                        style={
+                            isReduced
+                                ? undefined
+                                : {
+                                      filter: 'drop-shadow(0 0 3px rgba(206,162,119,0.7)) drop-shadow(0 0 6px rgba(206,162,119,0.35))',
+                                  }
+                        }
                     />
                 )}
             </motion.svg>
