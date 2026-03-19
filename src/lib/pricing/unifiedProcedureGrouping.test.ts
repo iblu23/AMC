@@ -16,6 +16,7 @@ function createItem(overrides: Partial<PriceItem>): PriceItem {
         shortDescription: null,
         description: null,
         additionalFields: null,
+        additionalCosts: null,
         durationMinutes: 60,
         exactPrice: null,
         priceRangeMin: null,

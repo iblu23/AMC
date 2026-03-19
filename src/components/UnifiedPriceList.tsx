@@ -133,11 +133,15 @@ function ProcedureRow({
     const additionalFieldEntries = Object.entries(procedure.additionalFields ?? {}).filter(
         ([key, value]) => key.trim().length > 0 && String(value).trim().length > 0
     );
+    const additionalCostEntries = (procedure.additionalCosts ?? []).filter(
+        (cost) => cost.label.trim().length > 0
+    );
     const hasExpandableContent =
         namedDoctors.length > 0 ||
         shortDescription.length > 0 ||
         description.length > 0 ||
-        additionalFieldEntries.length > 0;
+        additionalFieldEntries.length > 0 ||
+        additionalCostEntries.length > 0;
     const hasMultipleDoctors = namedDoctors.length > 1;
     const duplicateDetected = procedure.duplicateCount > 1;
     const hasPriceRange = procedure.priceRangeMin != null && procedure.priceRangeMax != null;
@@ -363,6 +367,37 @@ function ProcedureRow({
                                 </div>
                             )}
 
+                            {/* Additional costs */}
+                            {additionalCostEntries.length > 0 && (
+                                <div className="px-4 py-3 border-b border-white/8">
+                                    <div className="flex items-center gap-1.5 mb-2">
+                                        <Info className="w-3 h-3 text-foreground/40" />
+                                        <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-foreground/45">
+                                            {t(
+                                                'unifiedPricing.additionalCosts',
+                                                'Additional costs'
+                                            )}
+                                        </span>
+                                    </div>
+                                    <div className="grid gap-1.5">
+                                        {additionalCostEntries.map((cost, index) => (
+                                            <div
+                                                key={index}
+                                                className="flex items-baseline justify-between gap-3"
+                                            >
+                                                <span className="text-[11px] text-foreground/50 shrink-0">
+                                                    {cost.label.trim()}
+                                                </span>
+                                                <div className="flex-1 h-px bg-white/8 mx-1 mt-2" />
+                                                <span className="text-[11px] font-medium text-foreground/70 shrink-0">
+                                                    {cost.formattedAmount}
+                                                </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
                             {/* Physician pricing header */}
                             {namedDoctors.length > 0 && (
                                 <>
@@ -510,6 +545,29 @@ export default function UnifiedPriceList() {
                     ...dp,
                     formattedPrice: convert(dp.pricePln),
                 })),
+                additionalCosts:
+                    proc.additionalCosts?.map((cost) => ({
+                        ...cost,
+                        amount:
+                            convertFromPln(cost.amountPln, selectedCurrency, exchangeRates.rates) ??
+                            cost.amountPln,
+                        formattedAmount: (() => {
+                            const converted = convertFromPln(
+                                cost.amountPln,
+                                selectedCurrency,
+                                exchangeRates.rates
+                            );
+                            return converted !== null
+                                ? formatConvertedAmount(converted, selectedCurrency)
+                                : cost.formattedAmount;
+                        })(),
+                        currency:
+                            selectedCurrency === 'PLN' ||
+                            selectedCurrency === 'EUR' ||
+                            selectedCurrency === 'USD'
+                                ? (selectedCurrency as 'PLN' | 'EUR' | 'USD')
+                                : 'PLN',
+                    })) ?? null,
             })),
         }));
     }, [unifiedCategories, selectedCurrency, exchangeRates.rates]);
