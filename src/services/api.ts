@@ -47,6 +47,11 @@ interface PriceItem {
         label: string;
         amountPln: number;
         amount: number;
+        amountMode?: 'exact' | 'range';
+        amountMinPln?: number;
+        amountMaxPln?: number;
+        amountMin?: number;
+        amountMax?: number;
         formattedAmount: string;
         currency: 'PLN' | 'EUR' | 'USD';
     }> | null;

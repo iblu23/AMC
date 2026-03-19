@@ -510,6 +510,56 @@ describe('PriceManagerUnified', () => {
         });
     });
 
+    it('submits multiple exact additional costs in create payload', async () => {
+        const user = userEvent.setup();
+        const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
+
+        render(<PriceManagerUnified />);
+
+        await waitFor(() => {
+            expect(screen.getByText('Zarządzanie cenami')).toBeInTheDocument();
+        });
+
+        await user.click(screen.getByText('Dodaj pozycję'));
+
+        await user.selectOptions(screen.getByLabelText('Kategoria'), 'Chirurgia plastyczna');
+        await user.selectOptions(screen.getByLabelText('Nazwa zabiegu'), 'Plastyka powiek');
+
+        const firstLabelSelect = screen.getAllByLabelText('Etykieta kosztu')[0];
+        await user.selectOptions(firstLabelSelect, 'Znieczulenie');
+        const firstAmountInput = screen.getAllByPlaceholderText('Kwota (PLN)')[0];
+        await user.type(firstAmountInput, '600');
+
+        await user.click(screen.getByText('Dodaj koszt'));
+
+        const labelSelects = screen.getAllByLabelText('Etykieta kosztu');
+        await user.selectOptions(labelSelects[1], 'Znieczulenie');
+        const amountInputs = screen.getAllByPlaceholderText('Kwota (PLN)');
+        await user.type(amountInputs[1], '900');
+
+        await user.click(screen.getByText('Utwórz pozycję'));
+
+        await waitFor(() => {
+            const calls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls;
+            const postCall = calls.find(
+                ([fetchUrl, fetchInit]) =>
+                    String(fetchUrl).endsWith('/api/price-management') &&
+                    (fetchInit as RequestInit | undefined)?.method === 'POST'
+            );
+
+            expect(postCall).toBeTruthy();
+
+            const payload = JSON.parse(String((postCall?.[1] as RequestInit).body));
+            expect(payload.additional_costs).toEqual(
+                expect.arrayContaining([
+                    expect.objectContaining({ label: 'Znieczulenie', amount: 600 }),
+                    expect.objectContaining({ label: 'Znieczulenie', amount: 900 }),
+                ])
+            );
+            expect(payload.additional_costs).toHaveLength(2);
+        });
+    });
+
     it('updates existing doctor override on edit without creating duplicate override', async () => {
         const user = userEvent.setup();
         const { default: PriceManagerUnified } = await import('../PriceManagerUnified');

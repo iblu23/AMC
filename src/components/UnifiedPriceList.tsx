@@ -671,28 +671,59 @@ export default function UnifiedPriceList() {
                     exchangeRates.rates
                 ),
                 additionalCosts:
-                    proc.additionalCosts?.map((cost) => ({
-                        ...cost,
-                        amount:
-                            convertFromPln(cost.amountPln, selectedCurrency, exchangeRates.rates) ??
+                    proc.additionalCosts?.map((cost) => {
+                        const outputCurrency = selectedCurrency as 'PLN' | 'EUR' | 'USD';
+                        const amountMinPln =
+                            typeof cost.amountMinPln === 'number' ? cost.amountMinPln : null;
+                        const amountMaxPln =
+                            typeof cost.amountMaxPln === 'number' ? cost.amountMaxPln : null;
+                        const isRange =
+                            cost.amountMode === 'range' &&
+                            amountMinPln !== null &&
+                            amountMaxPln !== null;
+
+                        if (isRange) {
+                            const convertedMin =
+                                convertFromPln(
+                                    amountMinPln,
+                                    selectedCurrency,
+                                    exchangeRates.rates
+                                ) ?? amountMinPln;
+                            const convertedMax =
+                                convertFromPln(
+                                    amountMaxPln,
+                                    selectedCurrency,
+                                    exchangeRates.rates
+                                ) ?? amountMaxPln;
+
+                            return {
+                                ...cost,
+                                amountMode: 'range' as const,
+                                amount: convertedMin,
+                                amountMin: convertedMin,
+                                amountMax: convertedMax,
+                                formattedAmount: `${formatConvertedAmount(convertedMin, selectedCurrency)} – ${formatConvertedAmount(convertedMax, selectedCurrency)}`,
+                                currency: outputCurrency,
+                            };
+                        }
+
+                        const converted = convertFromPln(
                             cost.amountPln,
-                        formattedAmount: (() => {
-                            const converted = convertFromPln(
-                                cost.amountPln,
-                                selectedCurrency,
-                                exchangeRates.rates
-                            );
-                            return converted !== null
-                                ? formatConvertedAmount(converted, selectedCurrency)
-                                : cost.formattedAmount;
-                        })(),
-                        currency:
-                            selectedCurrency === 'PLN' ||
-                            selectedCurrency === 'EUR' ||
-                            selectedCurrency === 'USD'
-                                ? (selectedCurrency as 'PLN' | 'EUR' | 'USD')
-                                : 'PLN',
-                    })) ?? null,
+                            selectedCurrency,
+                            exchangeRates.rates
+                        );
+
+                        return {
+                            ...cost,
+                            amountMode: 'exact' as const,
+                            amount: converted ?? cost.amountPln,
+                            formattedAmount:
+                                converted !== null
+                                    ? formatConvertedAmount(converted, selectedCurrency)
+                                    : cost.formattedAmount,
+                            currency: outputCurrency,
+                        };
+                    }) ?? null,
             })),
         }));
     }, [unifiedCategories, selectedCurrency, exchangeRates.rates]);

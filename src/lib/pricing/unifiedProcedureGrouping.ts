@@ -98,6 +98,38 @@ function dedupeAndSortDoctorPrices(doctorPrices: DoctorPrice[]): DoctorPrice[] {
     return deduped.sort((a, b) => a.pricePln - b.pricePln);
 }
 
+function additionalCostDedupKey(cost: NonNullable<PriceItem['additionalCosts']>[number]): string {
+    const label = cost.label.trim().toLowerCase();
+    const mode = cost.amountMode === 'range' ? 'range' : 'exact';
+    const min = typeof cost.amountMinPln === 'number' ? cost.amountMinPln : cost.amountPln;
+    const max = typeof cost.amountMaxPln === 'number' ? cost.amountMaxPln : cost.amountPln;
+    return `${label}::${mode}::${min}::${max}`;
+}
+
+function mergeAdditionalCosts(
+    left: PriceItem['additionalCosts'],
+    right: PriceItem['additionalCosts']
+): PriceItem['additionalCosts'] {
+    const merged = [...(left ?? []), ...(right ?? [])];
+    if (merged.length === 0) {
+        return null;
+    }
+
+    const deduped: NonNullable<PriceItem['additionalCosts']> = [];
+    const seen = new Set<string>();
+
+    for (const cost of merged) {
+        const key = additionalCostDedupKey(cost);
+        if (seen.has(key)) {
+            continue;
+        }
+        seen.add(key);
+        deduped.push(cost);
+    }
+
+    return deduped;
+}
+
 function buildBaseUnifiedProcedureRow(
     item: PriceItem,
     allDoctors: PricingDoctor[]
@@ -156,7 +188,10 @@ export function groupDuplicateProcedures(
             shortDescription: currentRow.shortDescription ?? nextRow.shortDescription,
             description: currentRow.description ?? nextRow.description,
             additionalFields: currentRow.additionalFields ?? nextRow.additionalFields,
-            additionalCosts: currentRow.additionalCosts ?? nextRow.additionalCosts,
+            additionalCosts: mergeAdditionalCosts(
+                currentRow.additionalCosts,
+                nextRow.additionalCosts
+            ),
             durationMinutes: currentRow.durationMinutes ?? nextRow.durationMinutes,
             exactPrice: currentRow.exactPrice ?? nextRow.exactPrice,
             priceRangeMin: currentRow.priceRangeMin ?? nextRow.priceRangeMin,

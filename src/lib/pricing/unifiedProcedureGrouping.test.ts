@@ -108,4 +108,50 @@ describe('groupDuplicateProcedures', () => {
         expect(grouped).toHaveLength(1);
         expect(grouped[0].duplicateCount).toBe(2);
     });
+
+    it('preserves multiple exact additional costs across duplicates', () => {
+        const items: PriceItem[] = [
+            createItem({
+                id: 301,
+                slug: 'blepharoplasty',
+                name: 'Blepharoplasty',
+                additionalCosts: [
+                    {
+                        label: 'Znieczulenie',
+                        amountPln: 600,
+                        amount: 600,
+                        amountMode: 'exact',
+                        formattedAmount: '600 PLN',
+                        currency: 'PLN',
+                    },
+                ],
+            }),
+            createItem({
+                id: 302,
+                slug: 'blepharoplasty',
+                name: 'Blepharoplasty',
+                additionalCosts: [
+                    {
+                        label: 'Hospitalizacja',
+                        amountPln: 1200,
+                        amount: 1200,
+                        amountMode: 'exact',
+                        formattedAmount: '1200 PLN',
+                        currency: 'PLN',
+                    },
+                ],
+            }),
+        ];
+
+        const grouped = groupDuplicateProcedures(items, doctors);
+
+        expect(grouped).toHaveLength(1);
+        expect(grouped[0].additionalCosts).toEqual(
+            expect.arrayContaining([
+                expect.objectContaining({ label: 'Znieczulenie', amountPln: 600 }),
+                expect.objectContaining({ label: 'Hospitalizacja', amountPln: 1200 }),
+            ])
+        );
+        expect(grouped[0].additionalCosts).toHaveLength(2);
+    });
 });

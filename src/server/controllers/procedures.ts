@@ -911,6 +911,11 @@ export async function listProcedurePriceList(request: NextRequest) {
                     label: string;
                     amountPln: number;
                     amount: number;
+                    amountMode: 'exact' | 'range';
+                    amountMinPln?: number;
+                    amountMaxPln?: number;
+                    amountMin?: number;
+                    amountMax?: number;
                     formattedAmount: string;
                     currency: 'PLN' | 'EUR' | 'USD';
                 }> | null;
@@ -1108,48 +1113,105 @@ export async function listProcedurePriceList(request: NextRequest) {
                     rates
                 ),
                 additionalCosts: Array.isArray(effectiveProcedure.additional_costs)
-                    ? (
-                          effectiveProcedure.additional_costs as Array<{
+                    ? (() => {
+                          const parseNumeric = (value: unknown): number => {
+                              if (typeof value === 'number') {
+                                  return value;
+                              }
+                              if (typeof value === 'string') {
+                                  return Number.parseFloat(value);
+                              }
+                              return Number.NaN;
+                          };
+
+                          const normalized: Array<{
+                              label: string;
+                              amountPln: number;
+                              amount: number;
+                              amountMode: 'exact' | 'range';
+                              amountMinPln?: number;
+                              amountMaxPln?: number;
+                              amountMin?: number;
+                              amountMax?: number;
+                              formattedAmount: string;
+                              currency: 'PLN' | 'EUR' | 'USD';
+                          }> = [];
+
+                          for (const rawItem of effectiveProcedure.additional_costs as Array<{
                               label?: unknown;
                               amount?: unknown;
-                          }>
-                      )
-                          .map((item) => {
+                              amountMode?: unknown;
+                              amountMin?: unknown;
+                              amountMax?: unknown;
+                          }>) {
                               const label =
-                                  typeof item?.label === 'string' ? item.label.trim() : '';
-                              const amountPln =
-                                  typeof item?.amount === 'number'
-                                      ? item.amount
-                                      : typeof item?.amount === 'string'
-                                        ? Number.parseFloat(item.amount)
-                                        : Number.NaN;
-                              if (!label || !Number.isFinite(amountPln) || amountPln < 0) {
-                                  return null;
+                                  typeof rawItem?.label === 'string' ? rawItem.label.trim() : '';
+                              if (!label) {
+                                  continue;
+                              }
+
+                              const isRange =
+                                  rawItem.amountMode === 'range' ||
+                                  rawItem.amountMin !== undefined ||
+                                  rawItem.amountMax !== undefined;
+
+                              if (isRange) {
+                                  const amountMinPln = parseNumeric(rawItem.amountMin);
+                                  const amountMaxPln = parseNumeric(rawItem.amountMax);
+
+                                  if (
+                                      !Number.isFinite(amountMinPln) ||
+                                      amountMinPln < 0 ||
+                                      !Number.isFinite(amountMaxPln) ||
+                                      amountMaxPln < 0 ||
+                                      amountMinPln > amountMaxPln
+                                  ) {
+                                      continue;
+                                  }
+
+                                  const amountMin =
+                                      convertPriceValue(amountMinPln, effectiveCurrency, rates) ??
+                                      amountMinPln;
+                                  const amountMax =
+                                      convertPriceValue(amountMaxPln, effectiveCurrency, rates) ??
+                                      amountMaxPln;
+
+                                  normalized.push({
+                                      label,
+                                      amountPln: amountMinPln,
+                                      amount: amountMin,
+                                      amountMode: 'range',
+                                      amountMinPln,
+                                      amountMaxPln,
+                                      amountMin,
+                                      amountMax,
+                                      formattedAmount: `${formatCurrencyValue(amountMin, effectiveCurrency)} – ${formatCurrencyValue(amountMax, effectiveCurrency)}`,
+                                      currency: effectiveCurrency,
+                                  });
+                                  continue;
+                              }
+
+                              const amountPln = parseNumeric(rawItem.amount);
+                              if (!Number.isFinite(amountPln) || amountPln < 0) {
+                                  continue;
                               }
 
                               const amount =
                                   convertPriceValue(amountPln, effectiveCurrency, rates) ??
                                   amountPln;
 
-                              return {
+                              normalized.push({
                                   label,
                                   amountPln,
                                   amount,
+                                  amountMode: 'exact',
                                   formattedAmount: formatCurrencyValue(amount, effectiveCurrency),
                                   currency: effectiveCurrency,
-                              };
-                          })
-                          .filter(
-                              (
-                                  item
-                              ): item is {
-                                  label: string;
-                                  amountPln: number;
-                                  amount: number;
-                                  formattedAmount: string;
-                                  currency: 'PLN' | 'EUR' | 'USD';
-                              } => item != null
-                          )
+                              });
+                          }
+
+                          return normalized;
+                      })()
                     : null,
                 durationMinutes: (effectiveProcedure.duration_minutes as number | null) ?? null,
                 exactPrice: (effectiveProcedure.exact_price as number | null) ?? null,
