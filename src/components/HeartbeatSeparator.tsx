@@ -80,7 +80,7 @@ const HeartbeatSeparator = memo(() => {
         `L${TILE},${BL}`;
 
     /* ── Timing ─────────────────────────────────────────── */
-    const CYCLE = 7.2; // seconds per sweep (slower, more readable travel)
+    const CYCLE = 8.64; // seconds per sweep (20% slower)
     const SHIMMER = 12; // px width of the traveling window (dot-like sweep)
     const W = 1400;
     const H = 60;
