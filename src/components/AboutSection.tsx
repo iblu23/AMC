@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { TransitionLink } from './TransitionLink';
 
 const HERO_SECTION_DIVIDER_BACKGROUND =
@@ -11,6 +12,7 @@ const HERO_SECTION_DIVIDER_BACKGROUND =
 
 const AboutSection = () => {
     const { t } = useTranslation();
+    const { shouldReduceAnimations } = usePerformanceMode();
     const sectionRef = useRef<HTMLDivElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.3 });
 
@@ -19,9 +21,11 @@ const AboutSection = () => {
             ref={sectionRef}
             data-bp="about"
             className="relative group h-full"
-            initial={{ opacity: 0, y: 40 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            initial={shouldReduceAnimations ? false : { opacity: 0, y: 40 }}
+            animate={shouldReduceAnimations ? undefined : isInView ? { opacity: 1, y: 0 } : {}}
+            transition={
+                shouldReduceAnimations ? undefined : { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
+            }
         >
             {/* Layer 1: Outer glow - Premium hero style */}
             <div

@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useSectionPhotos } from '../hooks/useGallerySections';
+import { usePerformanceMode } from '../hooks/useReducedMotion';
 import {
     buildOptimizedImageUrl,
     buildOptimizedSrcSet,
@@ -16,6 +17,7 @@ const AUTOPLAY_MS = 5000;
 const FeaturedGallery = () => {
     const { t } = useTranslation();
     const { photos, loading } = useSectionPhotos('home_featured');
+    const { shouldReduceAnimations } = usePerformanceMode();
     const sectionRef = useRef<HTMLDivElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
@@ -50,10 +52,10 @@ const FeaturedGallery = () => {
     const prev = useCallback(() => setCurrent((i) => (i - 1 + count) % count), [count]);
 
     useEffect(() => {
-        if (count <= 1 || isHovering) return;
+        if (count <= 1 || isHovering || shouldReduceAnimations) return;
         const id = setInterval(next, AUTOPLAY_MS);
         return () => clearInterval(id);
-    }, [count, next, isHovering]);
+    }, [count, next, isHovering, shouldReduceAnimations]);
 
     return (
         <motion.div
@@ -61,9 +63,11 @@ const FeaturedGallery = () => {
             data-bp="featured-gallery"
             className={`relative group w-full ${galleryMinHeightClass}`}
             style={{ aspectRatio: previewAspectRatio.toString() }}
-            initial={{ opacity: 0, y: 40 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            initial={shouldReduceAnimations ? false : { opacity: 0, y: 40 }}
+            animate={shouldReduceAnimations ? undefined : isInView ? { opacity: 1, y: 0 } : {}}
+            transition={
+                shouldReduceAnimations ? undefined : { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
+            }
             onMouseEnter={() => setIsHovering(true)}
             onMouseLeave={() => setIsHovering(false)}
         >
@@ -85,10 +89,9 @@ const FeaturedGallery = () => {
             </div>
 
             {/* Layer 3: Main glass panel */}
-            <motion.div
-                className={`relative w-full h-full ${galleryMinHeightClass} overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500`}
+            <div
+                className={`relative w-full h-full ${galleryMinHeightClass} overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500 fine-pointer:hover:scale-[1.005] fine-pointer:hover:-translate-y-0.5`}
                 style={{ aspectRatio: previewAspectRatio.toString() }}
-                whileHover={{ scale: 1.005, y: -2 }}
             >
                 {/* Inner shimmer layers */}
                 <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-20 pointer-events-none z-10" />
@@ -108,15 +111,8 @@ const FeaturedGallery = () => {
 
                 {!loading && count > 0 && (
                     <>
-                        <AnimatePresence>
-                            <motion.div
-                                key={current}
-                                className="absolute inset-0 w-full h-full"
-                                initial={{ opacity: 0, scale: 1.05 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.97 }}
-                                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                            >
+                        {shouldReduceAnimations ? (
+                            <div className="absolute inset-0 w-full h-full">
                                 <div
                                     aria-hidden="true"
                                     className="absolute inset-0 scale-[1.08] opacity-40"
@@ -128,7 +124,6 @@ const FeaturedGallery = () => {
                                         filter: 'blur(28px)',
                                     }}
                                 />
-
                                 <div
                                     className={`absolute inset-0 z-[1] flex items-center justify-center ${imageViewportPaddingClass}`}
                                 >
@@ -160,17 +155,79 @@ const FeaturedGallery = () => {
                                             )}
                                             alt={images[current].alt}
                                             className={`h-full w-full object-center ${galleryLayout.imageFit === 'cover' ? 'object-cover' : 'object-contain'}`}
-                                            loading="eager"
+                                            loading="lazy"
                                             decoding="async"
                                             width={images[current].width}
                                             height={images[current].height}
-                                            fetchPriority="high"
                                             style={{ objectPosition: 'center center' }}
                                         />
                                     </picture>
                                 </div>
-                            </motion.div>
-                        </AnimatePresence>
+                            </div>
+                        ) : (
+                            <AnimatePresence>
+                                <motion.div
+                                    key={current}
+                                    className="absolute inset-0 w-full h-full"
+                                    initial={{ opacity: 0, scale: 1.05 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0.97 }}
+                                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                                >
+                                    <div
+                                        aria-hidden="true"
+                                        className="absolute inset-0 scale-[1.08] opacity-40"
+                                        style={{
+                                            backgroundImage: `url("${buildOptimizedImageUrl(images[current].url, 800, 'webp', 35)}")`,
+                                            backgroundPosition: 'center center',
+                                            backgroundRepeat: 'no-repeat',
+                                            backgroundSize: 'cover',
+                                            filter: 'blur(28px)',
+                                        }}
+                                    />
+
+                                    <div
+                                        className={`absolute inset-0 z-[1] flex items-center justify-center ${imageViewportPaddingClass}`}
+                                    >
+                                        <picture className="block h-full w-full">
+                                            <source
+                                                type="image/avif"
+                                                srcSet={buildOptimizedSrcSet(
+                                                    images[current].url,
+                                                    [640, 960, 1280, 1600],
+                                                    'avif'
+                                                )}
+                                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
+                                            />
+                                            <source
+                                                type="image/webp"
+                                                srcSet={buildOptimizedSrcSet(
+                                                    images[current].url,
+                                                    [640, 960, 1280, 1600],
+                                                    'webp'
+                                                )}
+                                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
+                                            />
+                                            <img
+                                                src={buildOptimizedImageUrl(
+                                                    images[current].url,
+                                                    1280,
+                                                    'jpeg',
+                                                    82
+                                                )}
+                                                alt={images[current].alt}
+                                                className={`h-full w-full object-center ${galleryLayout.imageFit === 'cover' ? 'object-cover' : 'object-contain'}`}
+                                                loading="lazy"
+                                                decoding="async"
+                                                width={images[current].width}
+                                                height={images[current].height}
+                                                style={{ objectPosition: 'center center' }}
+                                            />
+                                        </picture>
+                                    </div>
+                                </motion.div>
+                            </AnimatePresence>
+                        )}
 
                         {/* Warm cinematic vignette - premium */}
                         <div
@@ -181,14 +238,12 @@ const FeaturedGallery = () => {
                             }}
                         />
 
-                        {/* Premium Navigation arrows - glass style */}
+                        {/* Premium Navigation arrows - CSS transitions for perf */}
                         {count > 1 && (
                             <>
-                                <motion.button
+                                <button
                                     onClick={prev}
                                     className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white/90 hover:bg-white/35 hover:scale-110 active:scale-95 transition-all duration-300"
-                                    whileHover={{ scale: 1.08 }}
-                                    whileTap={{ scale: 0.95 }}
                                     aria-label="Previous image"
                                 >
                                     <svg
@@ -204,14 +259,11 @@ const FeaturedGallery = () => {
                                             d="M15 19l-7-7 7-7"
                                         />
                                     </svg>
-                                    {/* Glow on hover */}
                                     <div className="absolute inset-0 rounded-full opacity-0 hover:opacity-100 transition-opacity duration-300 -z-10 blur-md bg-gradient-to-r from-primary/30 to-accent/30" />
-                                </motion.button>
-                                <motion.button
+                                </button>
+                                <button
                                     onClick={next}
                                     className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white/90 hover:bg-white/35 hover:scale-110 active:scale-95 transition-all duration-300"
-                                    whileHover={{ scale: 1.08 }}
-                                    whileTap={{ scale: 0.95 }}
                                     aria-label="Next image"
                                 >
                                     <svg
@@ -227,17 +279,16 @@ const FeaturedGallery = () => {
                                             d="M9 5l7 7-7 7"
                                         />
                                     </svg>
-                                    {/* Glow on hover */}
                                     <div className="absolute inset-0 rounded-full opacity-0 hover:opacity-100 transition-opacity duration-300 -z-10 blur-md bg-gradient-to-r from-primary/30 to-accent/30" />
-                                </motion.button>
+                                </button>
                             </>
                         )}
 
-                        {/* Premium Dot indicators */}
+                        {/* Premium Dot indicators - CSS transitions for perf */}
                         {count > 1 && (
                             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex gap-2 px-3 py-1.5 rounded-full bg-black/20 backdrop-blur-md">
                                 {images.map((_, i) => (
-                                    <motion.button
+                                    <button
                                         key={i}
                                         type="button"
                                         onClick={() => setCurrent(i)}
@@ -245,25 +296,12 @@ const FeaturedGallery = () => {
                                             index: i + 1,
                                             defaultValue: 'Go to image {{index}}',
                                         })}
-                                        className={`relative h-1.5 rounded-full transition-all duration-300 ${
+                                        className={`relative h-1.5 rounded-full transition-all duration-300 hover:scale-[1.2] ${
                                             i === current
                                                 ? 'w-8 bg-gradient-to-r from-white to-white/80'
                                                 : 'w-1.5 bg-white/40 hover:bg-white/60'
                                         }`}
-                                        whileHover={{ scale: 1.2 }}
-                                    >
-                                        {i === current && (
-                                            <motion.div
-                                                className="absolute inset-0 rounded-full bg-white/30"
-                                                layoutId="activeDot"
-                                                transition={{
-                                                    type: 'spring',
-                                                    stiffness: 300,
-                                                    damping: 30,
-                                                }}
-                                            />
-                                        )}
-                                    </motion.button>
+                                    />
                                 ))}
                             </div>
                         )}
@@ -278,7 +316,7 @@ const FeaturedGallery = () => {
                         )}
                     </>
                 )}
-            </motion.div>
+            </div>
         </motion.div>
     );
 };

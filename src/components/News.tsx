@@ -7,6 +7,7 @@ import { Calendar, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 import { useNews, type NewsArticlePublic } from '../hooks/useNews';
+import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { TransitionLink } from './TransitionLink';
 import { SharedElement } from './motion/SharedElement';
 
@@ -21,6 +22,7 @@ const News = () => {
     const [selectedItem, setSelectedItem] = useState<NewsArticlePublic | null>(null);
     const sectionRef = useRef<HTMLElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
+    const { shouldReduceAnimations } = usePerformanceMode();
     const getNewsLayoutKey = (article: NewsArticlePublic) =>
         `news-${article.slug || String(article.id)}`;
 
@@ -33,9 +35,15 @@ const News = () => {
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 relative z-10">
                 {/* Premium Header - Hero-style Glass Panel */}
                 <motion.div
-                    initial={{ opacity: 0, y: 40 }}
-                    animate={isInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                    initial={shouldReduceAnimations ? false : { opacity: 0, y: 40 }}
+                    animate={
+                        shouldReduceAnimations ? undefined : isInView ? { opacity: 1, y: 0 } : {}
+                    }
+                    transition={
+                        shouldReduceAnimations
+                            ? undefined
+                            : { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
+                    }
                     className="group relative max-w-[800px] mx-auto mb-16"
                 >
                     {/* Layer 1: Outer glow */}
@@ -208,13 +216,23 @@ const News = () => {
                             {articles.map((article, index) => (
                                 <motion.article
                                     key={article.id}
-                                    initial={{ opacity: 0, y: 25 }}
-                                    animate={isInView ? { opacity: 1, y: 0 } : {}}
-                                    transition={{
-                                        duration: 0.6,
-                                        delay: 0.4 + index * 0.1,
-                                        ease: [0.22, 1, 0.36, 1],
-                                    }}
+                                    initial={shouldReduceAnimations ? false : { opacity: 0, y: 25 }}
+                                    animate={
+                                        shouldReduceAnimations
+                                            ? undefined
+                                            : isInView
+                                              ? { opacity: 1, y: 0 }
+                                              : {}
+                                    }
+                                    transition={
+                                        shouldReduceAnimations
+                                            ? undefined
+                                            : {
+                                                  duration: 0.6,
+                                                  delay: 0.4 + index * 0.1,
+                                                  ease: [0.22, 1, 0.36, 1],
+                                              }
+                                    }
                                     className="group cursor-pointer"
                                     onClick={() => setSelectedItem(article)}
                                 >
@@ -249,11 +267,7 @@ const News = () => {
                                                         layoutId={`news-image-${getNewsLayoutKey(article)}`}
                                                         className="w-full h-full"
                                                     >
-                                                        <motion.div
-                                                            whileHover={{ scale: 1.08 }}
-                                                            transition={{ duration: 0.5 }}
-                                                            className="w-full h-full"
-                                                        >
+                                                        <div className="w-full h-full transition-transform duration-500 group-hover:scale-[1.08]">
                                                             <Image
                                                                 src={article.image_url}
                                                                 alt={article.title}
@@ -262,9 +276,10 @@ const News = () => {
                                                                 height={600}
                                                                 sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 420px"
                                                                 quality={85}
+                                                                loading="lazy"
                                                                 unoptimized
                                                             />
-                                                        </motion.div>
+                                                        </div>
                                                     </SharedElement>
                                                 )}
                                                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
@@ -300,12 +315,7 @@ const News = () => {
                                                 </p>
 
                                                 {/* Read more indicator */}
-                                                <motion.div
-                                                    className="flex items-center gap-2 text-sm font-medium text-primary"
-                                                    initial={{ opacity: 0, x: -8 }}
-                                                    whileHover={{ opacity: 1, x: 0 }}
-                                                    transition={{ duration: 0.3 }}
-                                                >
+                                                <div className="flex items-center gap-2 text-sm font-medium text-primary">
                                                     <span className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
                                                         {t('news.readMore')}
                                                     </span>
@@ -313,7 +323,7 @@ const News = () => {
                                                         size={16}
                                                         className="group-hover:translate-x-1 transition-transform duration-300"
                                                     />
-                                                </motion.div>
+                                                </div>
                                             </div>
                                         </div>
 

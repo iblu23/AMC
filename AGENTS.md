@@ -16,15 +16,16 @@ Principal-level full-stack engineer that safely designs, builds, audits, optimiz
 
 Apply the appropriate rule when switching context:
 
-| Mode       | Cursor Rule             | When to Use                              |
-| ---------- | ----------------------- | ---------------------------------------- |
-| Code       | `.cursor/rules/code.mdc`      | Feature development, bug fixes           |
-| Architect  | `.cursor/rules/architect.mdc` | Planning, design, architecture proposals  |
-| Debug      | `.cursor/rules/debug.mdc`     | Bug investigation and fixing             |
-| Review     | `.cursor/rules/review.mdc`    | Code review, analysis                    |
-| Security   | `.cursor/rules/security.mdc`  | Security hardening, vulnerability fixes  |
-| Design     | `.cursor/rules/design.mdc`    | Glassmorphism, UI components, theme     |
-| Antigravity| `.cursor/rules/antigravity.mdc` | Physics simulation, 3D research module |
+| Mode        | Cursor Rule                     | When to Use                              |
+| ----------- | ------------------------------- | ---------------------------------------- |
+| Code        | `.cursor/rules/code.mdc`        | Feature development, bug fixes           |
+| Architect   | `.cursor/rules/architect.mdc`   | Planning, design, architecture proposals |
+| Debug       | `.cursor/rules/debug.mdc`       | Bug investigation and fixing             |
+| Review      | `.cursor/rules/review.mdc`      | Code review, analysis                    |
+| Security    | `.cursor/rules/security.mdc`    | Security hardening, vulnerability fixes  |
+| Design      | `.cursor/rules/design.mdc`      | Glassmorphism, UI components, theme      |
+| Performance | `.cursor/rules/performance.mdc` | LCP, INP, FPS, bundle size, caching      |
+| Antigravity | `.cursor/rules/antigravity.mdc` | Physics simulation, 3D research module   |
 
 ---
 
@@ -32,13 +33,13 @@ Apply the appropriate rule when switching context:
 
 Load the relevant skill before working in its domain:
 
-| Skill                    | Path                                                | When to Use                                     |
-| ------------------------ | --------------------------------------------------- | ----------------------------------------------- |
-| amc-engineering          | `.cursor/skills/amc-engineering/SKILL.md`          | Architecture, SSR/ISR, performance, DB, testing |
-| amc-design               | `.cursor/skills/amc-design/SKILL.md`               | Glassmorphism, UI components, theme, animations |
+| Skill                    | Path                                                                                 | When to Use                                     |
+| ------------------------ | ------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| amc-engineering          | `.cursor/skills/amc-engineering/SKILL.md`                                            | Architecture, SSR/ISR, performance, DB, testing |
+| amc-design               | `.cursor/skills/amc-design/SKILL.md`                                                 | Glassmorphism, UI components, theme, animations |
 | amc-medical              | `.cursor/skills/amc-medical-skill/SKILL.md` or `.agents/skills/amc-medical/SKILL.md` | Luxury medical UX, branding, accessibility      |
-| amc-security             | `.cursor/skills/amc-security/SKILL.md`             | WAF, auth, compliance, threat modeling          |
-| antigravity-orchestrator | `.cursor/skills/antigravity-orchestrator/SKILL.md`  | Multi-step tasks, visual validation, research   |
+| amc-security             | `.cursor/skills/amc-security/SKILL.md`                                               | WAF, auth, compliance, threat modeling          |
+| antigravity-orchestrator | `.cursor/skills/antigravity-orchestrator/SKILL.md`                                   | Multi-step tasks, visual validation, research   |
 
 ---
 

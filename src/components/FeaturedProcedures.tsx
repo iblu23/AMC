@@ -287,10 +287,14 @@ const FeaturedProcedures = () => {
 
                 <motion.div
                     className="relative group w-full mb-6 sm:mb-8"
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 30 }}
+                    whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
+                    viewport={prefersReducedMotion ? undefined : { once: true }}
+                    transition={
+                        prefersReducedMotion
+                            ? undefined
+                            : { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
+                    }
                 >
                     <div
                         className="absolute -inset-6 rounded-[3rem] blur-3xl group-hover:blur-[4rem] transition-all duration-700 -z-10"
@@ -391,15 +395,13 @@ const FeaturedProcedures = () => {
 
                             {/* Desktop side navigation */}
                             <div className="absolute -left-4 top-1/2 z-20 hidden -translate-y-1/2 md:block">
-                                <motion.button
+                                <button
                                     type="button"
                                     onClick={() =>
                                         scrollToIndex(carouselState.activeIndex - scrollStep)
                                     }
                                     disabled={!carouselState.canScrollPrev}
                                     className="group/nav relative flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-white/30 shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-white/50 disabled:cursor-not-allowed disabled:opacity-30"
-                                    whileHover={{ scale: 1.08 }}
-                                    whileTap={{ scale: 0.95 }}
                                     aria-label={t(
                                         'home.recommended.previous',
                                         'Poprzednie polecane zabiegi'
@@ -411,19 +413,17 @@ const FeaturedProcedures = () => {
                                         className="text-foreground/70 transition-colors duration-200 group-hover/nav:text-foreground"
                                     />
                                     <div className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-primary/20 to-accent/20 opacity-0 blur-md transition-opacity duration-300 group-hover/nav:opacity-100" />
-                                </motion.button>
+                                </button>
                             </div>
 
                             <div className="absolute -right-4 top-1/2 z-20 hidden -translate-y-1/2 md:block">
-                                <motion.button
+                                <button
                                     type="button"
                                     onClick={() =>
                                         scrollToIndex(carouselState.activeIndex + scrollStep)
                                     }
                                     disabled={!carouselState.canScrollNext}
                                     className="group/nav relative flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-white/30 shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-white/50 disabled:cursor-not-allowed disabled:opacity-30"
-                                    whileHover={{ scale: 1.08 }}
-                                    whileTap={{ scale: 0.95 }}
                                     aria-label={t(
                                         'home.recommended.next',
                                         'Następne polecane zabiegi'
@@ -435,7 +435,7 @@ const FeaturedProcedures = () => {
                                         className="text-foreground/70 transition-colors duration-200 group-hover/nav:text-foreground"
                                     />
                                     <div className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-primary/20 to-accent/20 opacity-0 blur-md transition-opacity duration-300 group-hover/nav:opacity-100" />
-                                </motion.button>
+                                </button>
                             </div>
                         </>
                     )}

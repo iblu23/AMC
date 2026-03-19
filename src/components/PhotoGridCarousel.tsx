@@ -56,9 +56,11 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
         return () => globalThis.clearTimeout(timer);
     }, []);
 
-    // Determine which sections to fetch
-    const activeSectionKeys =
-        sectionKeys && sectionKeys.length > 0 ? sectionKeys : DEFAULT_PHOTO_GRID_SECTIONS;
+    // Determine which sections to fetch — memoized to prevent refetches
+    const activeSectionKeys = useMemo(
+        () => (sectionKeys && sectionKeys.length > 0 ? sectionKeys : DEFAULT_PHOTO_GRID_SECTIONS),
+        [sectionKeys]
+    );
 
     // Fetch all gallery images in a single batched request with retry
     useEffect(() => {

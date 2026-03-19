@@ -1,8 +1,10 @@
 'use client';
 
 import { useRef } from 'react';
-import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import Image from 'next/image';
+import { usePerformanceMode } from '../hooks/useReducedMotion';
 
 // Import partner logos
 const partnerLogos = [
@@ -40,7 +42,7 @@ interface PartnerLogoProps {
 const PartnerLogo = ({ partner, index }: PartnerLogoProps) => {
     const logoRef = useRef<HTMLDivElement>(null);
     const isInView = useInView(logoRef, { once: true, amount: 0.3 });
-    const prefersReducedMotion = useReducedMotion();
+    const { shouldReduceAnimations } = usePerformanceMode();
 
     const delay = index * 0.08;
 
@@ -48,25 +50,35 @@ const PartnerLogo = ({ partner, index }: PartnerLogoProps) => {
         <motion.div
             ref={logoRef}
             className="group/logo relative"
-            initial={{
-                opacity: 0,
-                y: prefersReducedMotion ? 0 : 25,
-                scale: prefersReducedMotion ? 1 : 0.92,
-            }}
-            animate={
-                isInView
-                    ? {
-                          opacity: 1,
-                          y: 0,
-                          scale: 1,
+            initial={
+                shouldReduceAnimations
+                    ? false
+                    : {
+                          opacity: 0,
+                          y: 25,
+                          scale: 0.92,
                       }
-                    : {}
             }
-            transition={{
-                duration: 0.6,
-                delay,
-                ease: [0.22, 1, 0.36, 1],
-            }}
+            animate={
+                shouldReduceAnimations
+                    ? undefined
+                    : isInView
+                      ? {
+                            opacity: 1,
+                            y: 0,
+                            scale: 1,
+                        }
+                      : {}
+            }
+            transition={
+                shouldReduceAnimations
+                    ? undefined
+                    : {
+                          duration: 0.6,
+                          delay,
+                          ease: [0.22, 1, 0.36, 1],
+                      }
+            }
         >
             {/* Layer 1: Outer glow - matches testimonial cards */}
             <div
@@ -86,34 +98,22 @@ const PartnerLogo = ({ partner, index }: PartnerLogoProps) => {
             </div>
 
             {/* Layer 3: Main glass panel - matches hero style */}
-            <motion.div
-                className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] border border-white/15 dark:border-white/05 shadow-lg group-hover/logo:shadow-xl transition-all duration-500"
-                whileHover={{
-                    scale: 1.02,
-                    y: -4,
-                }}
-            >
+            <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] border border-white/15 dark:border-white/05 shadow-lg group-hover/logo:shadow-xl transition-all duration-500 fine-pointer:hover:scale-[1.02] fine-pointer:hover:-translate-y-1">
                 {/* Inner shimmer layers */}
                 <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-25 pointer-events-none" />
                 <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-tl from-white/08 via-transparent to-transparent opacity-15 pointer-events-none" />
 
                 <div className="relative z-10 flex items-center justify-center p-8 min-h-[120px]">
-                    {/* Logo with premium hover effect */}
-                    <motion.div
-                        className="relative"
-                        whileHover={{ scale: 1.05 }}
-                        transition={{ duration: 0.3 }}
-                    >
-                        <motion.img
+                    {/* Logo with premium CSS hover effect */}
+                    <div className="relative group-hover/logo:scale-105 transition-transform duration-300">
+                        <Image
                             src={partner.src}
                             alt={partner.alt}
                             className="max-h-14 w-auto object-contain filter grayscale opacity-70 group-hover/logo:grayscale-0 group-hover/logo:opacity-100 transition-all duration-500"
                             width={140}
                             height={56}
                             loading="lazy"
-                            decoding="async"
-                            initial={{ filter: 'grayscale(100%)', opacity: 0.6 }}
-                            whileHover={{ filter: 'grayscale(0%)' }}
+                            unoptimized
                         />
                         {/* Subtle glow on hover */}
                         <div
@@ -123,21 +123,21 @@ const PartnerLogo = ({ partner, index }: PartnerLogoProps) => {
                                     'radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, transparent 70%)',
                             }}
                         />
-                    </motion.div>
+                    </div>
                 </div>
 
                 {/* Corner accent decoration */}
                 <div className="absolute top-0 right-0 w-16 h-16 overflow-hidden">
                     <div className="absolute top-1 right-1 w-8 h-8 rotate-45 translate-x-4 -translate-y-4 bg-gradient-to-br from-primary/10 to-transparent" />
                 </div>
-            </motion.div>
+            </div>
 
             {/* Partner name on hover */}
-            <motion.div className="absolute -bottom-2 left-1/2 -translate-x-1/2 translate-y-full opacity-0 group-hover/logo:translate-y-0 group-hover/logo:opacity-100 transition-all duration-300">
+            <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 translate-y-full opacity-0 group-hover/logo:translate-y-0 group-hover/logo:opacity-100 transition-all duration-300">
                 <span className="text-xs uppercase tracking-[0.15em] text-foreground/50 whitespace-nowrap">
                     {partner.name}
                 </span>
-            </motion.div>
+            </div>
         </motion.div>
     );
 };
@@ -146,15 +146,22 @@ const Partners = () => {
     const { t } = useTranslation();
     const sectionRef = useRef<HTMLElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
+    const { shouldReduceAnimations } = usePerformanceMode();
 
     return (
         <section ref={sectionRef} data-bp="partners" className="py-0 relative overflow-hidden">
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 relative z-10">
                 {/* Premium Header - Hero-style Glass Panel */}
                 <motion.div
-                    initial={{ opacity: 0, y: 40 }}
-                    animate={isInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                    initial={shouldReduceAnimations ? false : { opacity: 0, y: 40 }}
+                    animate={
+                        shouldReduceAnimations ? undefined : isInView ? { opacity: 1, y: 0 } : {}
+                    }
+                    transition={
+                        shouldReduceAnimations
+                            ? undefined
+                            : { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
+                    }
                     className="group relative max-w-[800px] mx-auto mb-16"
                 >
                     {/* Layer 1: Outer glow */}
