@@ -51,6 +51,7 @@
         "db:drop": "drizzle-kit drop",
         "db:validate": "tsx scripts/validate-drizzle-migration.ts",
         "db:backfill-cost-labels": "node scripts/backfill-additional-cost-labels.js",
+        "db:migrate-additional-costs-flags": "node scripts/run-additional-costs-migration.js",
         "rules:sync": "node scripts/sync-copilot-rules.js",
         "rules:check": "node scripts/sync-copilot-rules.js --check"
     },
