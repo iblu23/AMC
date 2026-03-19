@@ -563,6 +563,7 @@ function LazyCategoryCard({
 }) {
     const sentinelRef = useRef<HTMLDivElement>(null);
     const [isVisible, setIsVisible] = useState(false);
+    const [categoryExpanded, setCategoryExpanded] = useState(false);
 
     useEffect(() => {
         const el = sentinelRef.current;
@@ -633,13 +634,27 @@ function LazyCategoryCard({
                 )}
 
                 <div className="relative z-10 p-8 lg:p-10">
-                    {/* Category header */}
-                    <div className="flex items-center justify-between mb-8 pb-6">
-                        <h3 className="text-2xl lg:text-3xl font-light tracking-wide text-foreground/90 mr-4">
-                            {cat.category}
-                        </h3>
+                    {/* Category header — clickable to expand/collapse */}
+                    <button
+                        type="button"
+                        onClick={() => setCategoryExpanded((p) => !p)}
+                        className={`w-full flex items-center justify-between ${categoryExpanded ? 'mb-8 pb-6' : 'pb-0'} text-left cursor-pointer transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-lg -mx-2 px-2`}
+                        aria-expanded={categoryExpanded}
+                    >
+                        <div className="flex items-center gap-3 min-w-0 mr-4">
+                            <motion.div
+                                animate={{ rotate: categoryExpanded ? 90 : 0 }}
+                                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                                className="shrink-0"
+                            >
+                                <ChevronRight className="w-5 h-5 text-primary/60" />
+                            </motion.div>
+                            <h3 className="text-2xl lg:text-3xl font-light tracking-wide text-foreground/90">
+                                {cat.category}
+                            </h3>
+                        </div>
                         {animConfig.showDecorativeLines && (
-                            <div className="flex-1 h-px relative overflow-hidden ml-6">
+                            <div className="flex-1 h-px relative overflow-hidden ml-6 hidden sm:block">
                                 <div
                                     className="absolute inset-0"
                                     style={{
@@ -649,29 +664,42 @@ function LazyCategoryCard({
                                 />
                             </div>
                         )}
-                        <div className="flex items-center gap-2 ml-6">
+                        <div className="flex items-center gap-2 ml-6 shrink-0">
                             <span className="rounded-full bg-white/30 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.15em] text-foreground/60">
                                 {cat.procedures.length}
                             </span>
                             <div className="w-2 h-2 rounded-full bg-primary/40 group-hover:bg-primary/60 transition-colors duration-300" />
                         </div>
-                    </div>
+                    </button>
 
-                    {/* Procedure rows */}
-                    <div className="grid gap-1">
-                        {cat.procedures.map((proc, procIdx) => (
-                            <ProcedureRow
-                                key={proc.id}
-                                procedure={proc}
-                                allDoctors={pricingDoctors}
-                                t={t}
-                                catIndex={catIdx}
-                                procIndex={procIdx}
-                                selectedCurrency={selectedCurrency}
-                                animConfig={animConfig}
-                            />
-                        ))}
-                    </div>
+                    {/* Procedure rows — expandable */}
+                    <AnimatePresence initial={false}>
+                        {categoryExpanded && (
+                            <motion.div
+                                key="procedures"
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                                className="overflow-hidden"
+                            >
+                                <div className="grid gap-1">
+                                    {cat.procedures.map((proc, procIdx) => (
+                                        <ProcedureRow
+                                            key={proc.id}
+                                            procedure={proc}
+                                            allDoctors={pricingDoctors}
+                                            t={t}
+                                            catIndex={catIdx}
+                                            procIndex={procIdx}
+                                            selectedCurrency={selectedCurrency}
+                                            animConfig={animConfig}
+                                        />
+                                    ))}
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
 
                 {/* Bottom accent */}
@@ -1221,10 +1249,15 @@ export default function UnifiedPriceList() {
                 {!isLoading && totalProcedures > 0 && (
                     <motion.p
                         className="mt-10 text-center text-xs text-foreground/50"
-                        initial={animConfig.perf.disableAnimations ? { opacity: 1 } : { opacity: 0 }}
+                        initial={
+                            animConfig.perf.disableAnimations ? { opacity: 1 } : { opacity: 0 }
+                        }
                         whileInView={{ opacity: 1 }}
                         viewport={{ once: true }}
-                        transition={{ duration: animConfig.perf.disableAnimations ? 0 : 0.6, delay: animConfig.perf.disableAnimations ? 0 : 0.3 }}
+                        transition={{
+                            duration: animConfig.perf.disableAnimations ? 0 : 0.6,
+                            delay: animConfig.perf.disableAnimations ? 0 : 0.3,
+                        }}
                     >
                         {t('pricing.disclaimer')}
                     </motion.p>
