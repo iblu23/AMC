@@ -76,7 +76,7 @@ const HeartbeatSeparator = memo(() => {
         `L${TILE},${BL}`;
 
     /* ── Timing ─────────────────────────────────────────── */
-    const CYCLE = 3.2; // seconds per sweep
+    const CYCLE = 3.84; // seconds per sweep
     const SHIMMER = 260; // px width of the traveling window
     const W = 1400;
     const H = 60;
@@ -288,12 +288,12 @@ const HeartbeatSeparator = memo(() => {
                         />
                     </pattern>
 
-                    {/* Static base trace — light purple on cream */}
+                    {/* Static base trace — balanced mauve-purple */}
                     <pattern id={id('pp')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(170,145,200,0.40)"
+                            stroke="rgba(133,104,115,0.40)"
                             strokeWidth="1.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
