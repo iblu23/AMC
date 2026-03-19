@@ -3,6 +3,7 @@
 import {
     useState,
     useCallback,
+    useMemo,
     type Dispatch,
     type SetStateAction,
     type ComponentType,
@@ -398,6 +399,22 @@ export default function PriceEntryForm({
     );
 
     const assignedDoctorIds = new Set(form.doctorAssignments.map((d) => d.doctorId));
+
+    // Merge global labels with saved labels from current form so dropdown always shows saved values.
+    // Use exact-match check so saved labels with different casing (e.g. "znieczulenie" vs "Znieczulenie")
+    // are included, since HTML select matches option value exactly.
+    const costLabelOptions = useMemo(() => {
+        const result = [...additionalCostLabels];
+        const inResult = new Set(result);
+        for (const cost of form.additionalCosts) {
+            const label = cost.label?.trim();
+            if (label && !inResult.has(label)) {
+                result.push(label);
+                inResult.add(label);
+            }
+        }
+        return result;
+    }, [additionalCostLabels, form.additionalCosts]);
 
     return (
         <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] overflow-hidden">
@@ -946,17 +963,11 @@ export default function PriceEntryForm({
                                                 className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white text-sm"
                                             >
                                                 <option value="">Wybierz etykietę kosztu</option>
-                                                {additionalCostLabels.map((label) => (
+                                                {costLabelOptions.map((label) => (
                                                     <option key={label} value={label}>
                                                         {label}
                                                     </option>
                                                 ))}
-                                                {cost.label.trim() &&
-                                                    !additionalCostLabels.includes(cost.label) && (
-                                                        <option value={cost.label}>
-                                                            {cost.label}
-                                                        </option>
-                                                    )}
                                             </select>
                                             <button
                                                 type="button"

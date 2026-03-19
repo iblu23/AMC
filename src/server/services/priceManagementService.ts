@@ -269,7 +269,19 @@ export async function listPriceEntries(
     const dataResult = await query(
         `SELECT 
             pc.id, pc.procedure_name, pc.name, pc.slug, pc.category, pc.subcategory,
-            pc.short_description, pc.description, pc.additional_fields, pc.additional_costs,
+            pc.short_description, pc.description, pc.additional_fields,
+            COALESCE(
+                CASE WHEN jsonb_typeof(pc.additional_costs) = 'array' AND jsonb_array_length(pc.additional_costs) > 0
+                     THEN pc.additional_costs
+                     ELSE NULL
+                END,
+                (SELECT COALESCE(jsonb_agg(
+                    jsonb_build_object('label', pac.label, 'amount', (pac.amount::float8))
+                    ORDER BY pac.sort_order, pac.id
+                ), '[]'::jsonb)
+                 FROM price_catalog_additional_costs pac
+                 WHERE pac.price_catalog_entry_id = pc.id)
+            )::jsonb as additional_costs,
             pc.exact_price, pc.price_range_min, pc.price_range_max,
             pc.price, pc.price_text, pc.pricing_config, pc.duration_minutes,
             pc.image_url, pc.is_active, pc.is_archived,

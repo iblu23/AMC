@@ -494,8 +494,8 @@ function ProcedureRow({
                                         </div>
                                     )}
 
-                                    {/* Total additional costs */}
-                                    {additionalCostEntries.length > 1 && (
+                                    {/* Total additional costs (range: 0 if none selected – sum if all selected) */}
+                                    {additionalCostEntries.length >= 1 && (
                                         <div className="relative z-10 mt-4 pt-3">
                                             {/* Premium separator */}
                                             <div className="absolute top-0 left-3 right-3 h-px">
@@ -521,13 +521,22 @@ function ProcedureRow({
                                                         fontFeatureSettings: '"tnum" 1',
                                                     }}
                                                 >
-                                                    {formatCurrencyValue(
-                                                        additionalCostEntries.reduce(
+                                                    {(() => {
+                                                        const totalMax = additionalCostEntries.reduce(
                                                             (sum, cost) => sum + (cost.amount ?? 0),
                                                             0
-                                                        ),
-                                                        selectedCurrency
-                                                    )}
+                                                        );
+                                                        const totalMin = 0;
+                                                        const minFormatted = formatCurrencyValue(
+                                                            totalMin,
+                                                            selectedCurrency
+                                                        );
+                                                        const maxFormatted = formatCurrencyValue(
+                                                            totalMax,
+                                                            selectedCurrency
+                                                        );
+                                                        return `${minFormatted} – ${maxFormatted}`;
+                                                    })()}
                                                 </span>
                                             </div>
                                         </div>
