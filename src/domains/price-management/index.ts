@@ -18,7 +18,11 @@ export type {
     PriceArchiveRequest,
     TaxConfig,
     InsuranceBillingInfo,
+    PriceAdditionalCostItem,
+    PriceAdditionalCostSelection,
 } from './types';
+
+export { getAdditionalCostSelection } from './types';
 
 export {
     priceUpdateSchema,

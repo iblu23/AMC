@@ -24,6 +24,32 @@ export type PriceEntryStatus = 'active' | 'inactive' | 'archived';
 export interface PriceAdditionalCostItem {
     label: string;
     amount: number;
+    /** Included in minimum total sum; always selected when computing min */
+    required?: boolean;
+    /** Counts toward maximum allowed amount (e.g. optional anesthesia); selected for max calculation */
+    countsTowardMax?: boolean;
+}
+
+/** Computed selection flags for additional costs */
+export interface PriceAdditionalCostSelection {
+    selectedForMin: boolean;
+    selectedForMax: boolean;
+}
+
+/**
+ * Determines which additional costs should be auto-selected for min/max totals.
+ * - selectedForMin: cost is required and included in minimum total
+ * - selectedForMax: cost is required OR counts toward max (e.g. optional anesthesia)
+ */
+export function getAdditionalCostSelection(
+    cost: PriceAdditionalCostItem
+): PriceAdditionalCostSelection {
+    const required = cost.required === true;
+    const countsTowardMax = cost.countsTowardMax === true;
+    return {
+        selectedForMin: required,
+        selectedForMax: required || countsTowardMax,
+    };
 }
 
 /** Price audit log entry */

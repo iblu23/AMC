@@ -89,7 +89,12 @@ function normalizeAdditionalCosts(value: unknown): PriceAdditionalCostItem[] | n
                 return null;
             }
 
-            const record = item as { label?: unknown; amount?: unknown };
+            const record = item as {
+                label?: unknown;
+                amount?: unknown;
+                required?: unknown;
+                countsTowardMax?: unknown;
+            };
             const label = typeof record.label === 'string' ? record.label.trim() : '';
 
             let amount = Number.NaN;
@@ -103,9 +108,15 @@ function normalizeAdditionalCosts(value: unknown): PriceAdditionalCostItem[] | n
                 return null;
             }
 
+            const required = record.required === true || record.required === 1;
+            const countsTowardMax =
+                record.countsTowardMax === true || record.countsTowardMax === 1;
+
             return {
                 label,
                 amount: Math.round(amount * 100) / 100,
+                ...(required && { required: true }),
+                ...(countsTowardMax && { countsTowardMax: true }),
             } as PriceAdditionalCostItem;
         })
         .filter((item): item is PriceAdditionalCostItem => item != null);
@@ -166,17 +177,22 @@ async function replaceEntryAdditionalCosts(
 
         for (let index = 0; index < costs.length; index += 1) {
             const cost = costs[index];
+            const required = cost.required === true ? 1 : 0;
+            const countsTowardMax =
+                cost.required === true || cost.countsTowardMax === true ? 1 : 0;
             await query(
                 `INSERT INTO price_catalog_additional_costs (
                     price_catalog_entry_id,
                     label,
                     amount,
                     sort_order,
+                    required,
+                    counts_toward_max,
                     created_at,
                     updated_at
                 )
-                VALUES ($1, $2, $3, $4, NOW(), NOW())`,
-                [entryId, cost.label, cost.amount, index]
+                VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())`,
+                [entryId, cost.label, cost.amount, index, required, countsTowardMax]
             );
         }
     } catch (error) {
@@ -276,7 +292,12 @@ export async function listPriceEntries(
                      ELSE NULL
                 END,
                 (SELECT COALESCE(jsonb_agg(
-                    jsonb_build_object('label', pac.label, 'amount', (pac.amount::float8))
+                    jsonb_build_object(
+                        'label', pac.label,
+                        'amount', (pac.amount::float8),
+                        'required', COALESCE(pac.required, 0) = 1,
+                        'countsTowardMax', COALESCE(pac.counts_toward_max, 0) = 1
+                    )
                     ORDER BY pac.sort_order, pac.id
                 ), '[]'::jsonb)
                  FROM price_catalog_additional_costs pac

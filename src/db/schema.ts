@@ -1130,6 +1130,10 @@ export const priceCatalogAdditionalCosts = pgTable(
         label: text('label').notNull(),
         amount: decimal('amount', { precision: 10, scale: 2 }).notNull(),
         sortOrder: integer('sort_order').default(0).notNull(),
+        /** Included in minimum total (base + required costs); always selected for min sum */
+        required: integer('required').default(0).notNull(),
+        /** Counts toward maximum allowed amount (optional costs like anesthesia can count toward max) */
+        countsTowardMax: integer('counts_toward_max').default(0).notNull(),
         createdAt: timestamp('created_at').defaultNow().notNull(),
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },

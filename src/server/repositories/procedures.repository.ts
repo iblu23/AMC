@@ -1120,7 +1120,12 @@ export async function listPriceList() {
                      ELSE NULL
                 END,
                 (SELECT COALESCE(jsonb_agg(
-                    jsonb_build_object('label', pac.label, 'amount', (pac.amount::float8))
+                    jsonb_build_object(
+                        'label', pac.label,
+                        'amount', (pac.amount::float8),
+                        'required', COALESCE(pac.required, 0) = 1,
+                        'countsTowardMax', COALESCE(pac.counts_toward_max, 0) = 1
+                    )
                     ORDER BY pac.sort_order, pac.id
                 ), '[]'::jsonb)
                  FROM price_catalog_additional_costs pac

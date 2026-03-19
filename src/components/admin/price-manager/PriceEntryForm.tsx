@@ -39,6 +39,10 @@ export type AdditionalFieldInput = {
 export type AdditionalCostInput = {
     label: string;
     amount: string;
+    /** Included in minimum total sum; always selected when computing min */
+    required?: boolean;
+    /** Counts toward maximum allowed amount (e.g. optional anesthesia) */
+    countsTowardMax?: boolean;
 };
 
 export type PriceFormData = {
@@ -127,6 +131,8 @@ export function createFormFromEntry(
         ? entry.additional_costs.map((cost) => ({
               label: cost.label,
               amount: String(cost.amount),
+              required: cost.required ?? false,
+              countsTowardMax: cost.countsTowardMax ?? false,
           }))
         : [];
 
@@ -905,13 +911,14 @@ export default function PriceEntryForm({
                             </button>
                         </div>
 
-                        <div className="space-y-2">
+                        <div className="space-y-3">
                             {form.additionalCosts.map((cost, index) => (
                                 <div
                                     key={`cost-${index}`}
-                                    className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_180px_auto]"
+                                    className="rounded-lg border border-[#E8ECF0] p-3 space-y-3"
                                 >
-                                    {addingCostLabelIndex === index ? (
+                                    <div className="grid grid-cols-1 gap-2 md:grid-cols-[1fr_180px_auto]">
+                                        {addingCostLabelIndex === index ? (
                                         <div className="flex items-center gap-2">
                                             <input
                                                 type="text"
@@ -1003,6 +1010,35 @@ export default function PriceEntryForm({
                                     >
                                         <Trash2 size={14} />
                                     </button>
+                                </div>
+                                    <div className="flex flex-wrap gap-4 pt-1">
+                                        <label className="inline-flex items-center gap-2 text-xs text-[#5A6A7E]">
+                                            <input
+                                                type="checkbox"
+                                                checked={cost.required ?? false}
+                                                onChange={(e) =>
+                                                    handleAdditionalCostChange(index, {
+                                                        required: e.target.checked,
+                                                    })
+                                                }
+                                                className="h-3.5 w-3.5 rounded text-[#1D5394]"
+                                            />
+                                            Wliczony w minimum
+                                        </label>
+                                        <label className="inline-flex items-center gap-2 text-xs text-[#5A6A7E]">
+                                            <input
+                                                type="checkbox"
+                                                checked={cost.countsTowardMax ?? false}
+                                                onChange={(e) =>
+                                                    handleAdditionalCostChange(index, {
+                                                        countsTowardMax: e.target.checked,
+                                                    })
+                                                }
+                                                className="h-3.5 w-3.5 rounded text-[#1D5394]"
+                                            />
+                                            Liczy się do maksimum
+                                        </label>
+                                    </div>
                                 </div>
                             ))}
                         </div>

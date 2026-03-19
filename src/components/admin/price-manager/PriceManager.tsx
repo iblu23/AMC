@@ -104,8 +104,13 @@ const mapAdditionalFields = (rows: AdditionalFieldInput[]): Record<string, strin
 
 const mapAdditionalCosts = (
     rows: AdditionalCostInput[]
-): Array<{ label: string; amount: number }> | null => {
-    const result: Array<{ label: string; amount: number }> = [];
+): Array<{ label: string; amount: number; required?: boolean; countsTowardMax?: boolean }> | null => {
+    const result: Array<{
+        label: string;
+        amount: number;
+        required?: boolean;
+        countsTowardMax?: boolean;
+    }> = [];
 
     for (const row of rows) {
         const label = row.label.trim();
@@ -121,7 +126,12 @@ const mapAdditionalCosts = (
             throw new Error(`Kwota dla kosztu „${label}" musi być prawidłową liczbą >= 0.`);
         }
 
-        result.push({ label, amount: Math.round(amount * 100) / 100 });
+        result.push({
+            label,
+            amount: Math.round(amount * 100) / 100,
+            ...(row.required && { required: true }),
+            ...(row.countsTowardMax && { countsTowardMax: true }),
+        });
     }
 
     return result.length > 0 ? result : null;

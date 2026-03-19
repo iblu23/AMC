@@ -226,6 +226,13 @@ export async function ensurePriceCatalogStorage() {
                     ON price_catalog_additional_costs (price_catalog_entry_id)
             `);
 
+            // Ensure required/counts_toward_max columns exist (for min/max selection logic)
+            await query(`
+                ALTER TABLE price_catalog_additional_costs
+                ADD COLUMN IF NOT EXISTS required INTEGER NOT NULL DEFAULT 0,
+                ADD COLUMN IF NOT EXISTS counts_toward_max INTEGER NOT NULL DEFAULT 0
+            `);
+
             // Backfill additional_fields JSONB into dedicated rows (idempotent)
             await query(`
                 INSERT INTO price_catalog_additional_fields (

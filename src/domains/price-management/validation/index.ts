@@ -19,6 +19,10 @@ const additionalCostsSchema = z
         z.object({
             label: z.string().trim().min(1).max(200),
             amount: z.coerce.number().finite().min(0),
+            /** Included in minimum total; always selected for min sum */
+            required: z.boolean().optional(),
+            /** Counts toward maximum (e.g. optional anesthesia) */
+            countsTowardMax: z.boolean().optional(),
         })
     )
     .max(20)
