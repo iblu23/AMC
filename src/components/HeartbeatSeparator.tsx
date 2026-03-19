@@ -18,10 +18,9 @@ const HeartbeatSeparator = memo(() => {
     const isInView = useInView(ref, { once: true, amount: 0.3 });
     const prefersReducedMotion = useReducedMotion();
 
-    const gradId = `ekg-g-${uid}`;
     const glowId = `ekg-gl-${uid}`;
-    const shimmerGradId = `ekg-sh-${uid}`;
-    const patternId = `ekg-p-${uid}`;
+    const plumPatternId = `ekg-pp-${uid}`;
+    const shimmerPatternId = `ekg-sp-${uid}`;
     const maskId = `ekg-m-${uid}`;
 
     // Seamless EKG tile: flat → P-wave → QRS spike → T-wave → flat (100 units wide, centred y=20)
@@ -56,31 +55,7 @@ const HeartbeatSeparator = memo(() => {
                 transition={{ duration: 1.2, ease: 'easeOut' }}
             >
                 <defs>
-                    {/* Stroke gradient: soft plum base, symmetric fade */}
-                    <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="transparent" />
-                        <stop offset="8%" stopColor="rgba(140,100,135,0.18)" />
-                        <stop offset="30%" stopColor="rgba(120,85,115,0.32)" />
-                        <stop offset="50%" stopColor="rgba(110,75,105,0.40)" />
-                        <stop offset="70%" stopColor="rgba(120,85,115,0.32)" />
-                        <stop offset="92%" stopColor="rgba(140,100,135,0.18)" />
-                        <stop offset="100%" stopColor="transparent" />
-                    </linearGradient>
-
-                    {/* Shimmer highlight — beige / off-white moving accent */}
-                    <linearGradient id={shimmerGradId} x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="transparent" />
-                        <stop offset="10%" stopColor="rgba(232,221,212,0.25)" />
-                        <stop offset="25%" stopColor="rgba(245,236,227,0.55)" />
-                        <stop offset="40%" stopColor="rgba(250,245,240,0.8)" />
-                        <stop offset="50%" stopColor="rgba(255,252,248,0.95)" />
-                        <stop offset="60%" stopColor="rgba(250,245,240,0.8)" />
-                        <stop offset="75%" stopColor="rgba(245,236,227,0.55)" />
-                        <stop offset="90%" stopColor="rgba(232,221,212,0.25)" />
-                        <stop offset="100%" stopColor="transparent" />
-                    </linearGradient>
-
-                    {/* Soft glow */}
+                    {/* Soft glow filter */}
                     <filter id={glowId} x="-5%" y="-50%" width="110%" height="200%">
                         <feGaussianBlur stdDeviation="1.5" result="blur" />
                         <feMerge>
@@ -89,13 +64,35 @@ const HeartbeatSeparator = memo(() => {
                         </feMerge>
                     </filter>
 
-                    {/* Tiling EKG pattern */}
-                    <pattern id={patternId} patternUnits="userSpaceOnUse" width={100} height="40">
+                    {/* EKG pattern — soft plum stroke (static base line) */}
+                    <pattern
+                        id={plumPatternId}
+                        patternUnits="userSpaceOnUse"
+                        width={100}
+                        height="40"
+                    >
                         <path
                             d={ekgPath}
                             fill="none"
-                            stroke="currentColor"
+                            stroke="rgba(140,105,135,0.55)"
                             strokeWidth="1.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        />
+                    </pattern>
+
+                    {/* EKG pattern — beige/off-white stroke (shimmer overlay) */}
+                    <pattern
+                        id={shimmerPatternId}
+                        patternUnits="userSpaceOnUse"
+                        width={100}
+                        height="40"
+                    >
+                        <path
+                            d={ekgPath}
+                            fill="none"
+                            stroke="rgba(240,232,222,0.95)"
+                            strokeWidth="2"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         />
@@ -107,14 +104,14 @@ const HeartbeatSeparator = memo(() => {
                         {!prefersReducedMotion ? (
                             <motion.rect
                                 y="0"
-                                width="200"
+                                width="240"
                                 height="40"
                                 fill="white"
                                 rx="4"
-                                initial={{ x: -200 }}
-                                animate={{ x: [-200, 1400] }}
+                                initial={{ x: -240 }}
+                                animate={{ x: [-240, 1440] }}
                                 transition={{
-                                    duration: 3,
+                                    duration: 3.5,
                                     repeat: Infinity,
                                     ease: 'linear',
                                     repeatDelay: 0,
@@ -134,31 +131,19 @@ const HeartbeatSeparator = memo(() => {
                     strokeWidth="0.5"
                 />
 
-                {/* Layer 2: static EKG waveform — dark plum */}
-                <g style={{ color: `url(#${gradId})` }}>
-                    <rect
-                        x="0"
-                        y="0"
-                        width="1200"
-                        height="40"
-                        fill={`url(#${patternId})`}
-                        opacity="0.6"
-                    />
-                </g>
+                {/* Layer 2: static EKG waveform — soft plum */}
+                <rect x="0" y="0" width="1200" height="40" fill={`url(#${plumPatternId})`} />
 
-                {/* Layer 3: beige/off-white shimmer gliding across the dark plum EKG path */}
+                {/* Layer 3: beige/off-white shimmer gliding over the plum EKG */}
                 {!prefersReducedMotion && (
-                    <g mask={`url(#${maskId})`}>
-                        <g style={{ color: `url(#${shimmerGradId})` }} filter={`url(#${glowId})`}>
-                            <rect
-                                x="0"
-                                y="0"
-                                width="1200"
-                                height="40"
-                                fill={`url(#${patternId})`}
-                                opacity="0.9"
-                            />
-                        </g>
+                    <g mask={`url(#${maskId})`} filter={`url(#${glowId})`}>
+                        <rect
+                            x="0"
+                            y="0"
+                            width="1200"
+                            height="40"
+                            fill={`url(#${shimmerPatternId})`}
+                        />
                     </g>
                 )}
             </motion.svg>
