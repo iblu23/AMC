@@ -1067,6 +1067,7 @@ export const priceCatalogEntries = pgTable(
         shortDescription: text('short_description'),
         description: text('description'),
         additionalFields: json('additional_fields'),
+        additionalCosts: json('additional_costs'),
         duration: text('duration'),
         durationMinutes: integer('duration_minutes'),
         imageUrl: text('image_url'),

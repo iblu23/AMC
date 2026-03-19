@@ -18,6 +18,7 @@ export interface UnifiedProcedureRow {
     shortDescription: string | null;
     description: string | null;
     additionalFields: Record<string, string> | null;
+    additionalCosts: PriceItem['additionalCosts'];
     durationMinutes: number | null;
     exactPrice: number | null;
     priceRangeMin: number | null;
@@ -113,6 +114,7 @@ function buildBaseUnifiedProcedureRow(
         shortDescription: item.shortDescription ?? null,
         description: item.description ?? null,
         additionalFields: item.additionalFields ?? null,
+        additionalCosts: item.additionalCosts ?? null,
         durationMinutes: item.durationMinutes ?? null,
         exactPrice: item.exactPrice ?? null,
         priceRangeMin: item.priceRangeMin ?? null,
@@ -154,6 +156,7 @@ export function groupDuplicateProcedures(
             shortDescription: currentRow.shortDescription ?? nextRow.shortDescription,
             description: currentRow.description ?? nextRow.description,
             additionalFields: currentRow.additionalFields ?? nextRow.additionalFields,
+            additionalCosts: currentRow.additionalCosts ?? nextRow.additionalCosts,
             durationMinutes: currentRow.durationMinutes ?? nextRow.durationMinutes,
             exactPrice: currentRow.exactPrice ?? nextRow.exactPrice,
             priceRangeMin: currentRow.priceRangeMin ?? nextRow.priceRangeMin,

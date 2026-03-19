@@ -37,6 +37,7 @@ export type PriceFormData = {
     shortDescription: string;
     description: string;
     additionalFieldsText: string;
+    additionalCostsText: string;
     durationMinutes: number;
     price: number;
     exactPrice: number | null;
@@ -86,6 +87,7 @@ export function createEmptyForm(
         shortDescription: '',
         description: '',
         additionalFieldsText: '',
+        additionalCostsText: '',
         durationMinutes: 60,
         price: 0,
         exactPrice: null,
@@ -111,6 +113,11 @@ export function createFormFromEntry(
               .join('\n')
         : '';
 
+    // Parse additional_costs array to text format (label: amount)
+    const additionalCostsText = entry.additional_costs
+        ? entry.additional_costs.map((cost) => `${cost.label}: ${cost.amount}`).join('\n')
+        : '';
+
     return {
         name: entry.name,
         category: entry.category ?? '',
@@ -118,6 +125,7 @@ export function createFormFromEntry(
         shortDescription: entry.short_description ?? '',
         description: entry.description ?? '',
         additionalFieldsText,
+        additionalCostsText,
         durationMinutes: entry.duration_minutes ?? 60,
         price: entry.price,
         exactPrice: entry.exact_price,
@@ -712,6 +720,24 @@ export default function PriceEntryForm({
                         placeholder={'np. znieczulenie: od 1200 zł\nrekonwalescencja: 7-10 dni'}
                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y text-sm"
                     />
+                </div>
+
+                <div>
+                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                        Dodatkowe koszty (jedna linia = nazwa: kwota)
+                    </label>
+                    <textarea
+                        value={form.additionalCostsText}
+                        onChange={(e) =>
+                            setForm((prev) => ({ ...prev, additionalCostsText: e.target.value }))
+                        }
+                        rows={3}
+                        placeholder={'np. znieczulenie: 1200\nbadania: 500'}
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y text-sm"
+                    />
+                    <p className="text-xs text-[#8FA0B4] mt-1">
+                        Podaj nazwę kosztu i kwotę w PLN oddzielone dwukropkiem
+                    </p>
                 </div>
 
                 {/* Hide checkbox */}

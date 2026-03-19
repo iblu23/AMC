@@ -109,6 +109,42 @@ const parseAdditionalFieldsText = (raw: string): Record<string, string> | null =
     return Object.keys(result).length > 0 ? result : null;
 };
 
+const parseAdditionalCostsText = (raw: string): Array<{ label: string; amount: number }> | null => {
+    const lines = raw
+        .split('\n')
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+
+    if (lines.length === 0) {
+        return null;
+    }
+
+    const result: Array<{ label: string; amount: number }> = [];
+
+    for (const line of lines) {
+        const separatorIndex = line.indexOf(':');
+        if (separatorIndex <= 0) {
+            throw new Error('Kazda linia dodatkowych kosztow musi miec format nazwa: kwota');
+        }
+
+        const label = line.slice(0, separatorIndex).trim();
+        const amountStr = line.slice(separatorIndex + 1).trim();
+
+        if (!label) {
+            throw new Error('Nazwa dodatkowego kosztu nie moze byc pusta.');
+        }
+
+        const amount = parseFloat(amountStr.replace(/[,s]/g, ''));
+        if (isNaN(amount) || amount < 0) {
+            throw new Error('Kwota dodatkowego kosztu musi byc prawidlowa liczba dodatnia.');
+        }
+
+        result.push({ label, amount });
+    }
+
+    return result.length > 0 ? result : null;
+};
+
 // ─── Component ─────────────
 
 export default function PriceManager({ userRole, PricingConfigEditor }: PriceManagerProps) {
@@ -442,6 +478,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         setSaving(true);
         try {
             const additionalFields = parseAdditionalFieldsText(form.additionalFieldsText);
+            const additionalCosts = parseAdditionalCostsText(form.additionalCostsText);
             const baseConfig = syncBasePricingConfig(
                 form.pricingConfig,
                 form.price,
@@ -471,6 +508,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     short_description: form.shortDescription.trim() || null,
                     description: form.description.trim() || null,
                     additional_fields: additionalFields,
+                    additional_costs: additionalCosts,
                     exact_price: effectiveExactPrice,
                     price_range_min: effectiveRangeMin,
                     price_range_max: effectiveRangeMax,
@@ -499,6 +537,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     short_description: form.shortDescription.trim() || null,
                     description: form.description.trim() || null,
                     additional_fields: additionalFields,
+                    additional_costs: additionalCosts,
                     exact_price: effectiveExactPrice,
                     price_range_min: effectiveRangeMin,
                     price_range_max: effectiveRangeMax,

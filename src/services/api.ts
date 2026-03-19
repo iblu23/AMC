@@ -43,6 +43,13 @@ interface PriceItem {
     shortDescription: string | null;
     description: string | null;
     additionalFields: Record<string, string> | null;
+    additionalCosts: Array<{
+        label: string;
+        amountPln: number;
+        amount: number;
+        formattedAmount: string;
+        currency: 'PLN' | 'EUR' | 'USD';
+    }> | null;
     durationMinutes: number | null;
     exactPrice: number | null;
     priceRangeMin: number | null;

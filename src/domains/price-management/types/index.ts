@@ -21,6 +21,11 @@ export type TaxMode = 'gross' | 'net';
 /** Price entry status */
 export type PriceEntryStatus = 'active' | 'inactive' | 'archived';
 
+export interface PriceAdditionalCostItem {
+    label: string;
+    amount: number;
+}
+
 /** Price audit log entry */
 export interface PriceAuditEntry {
     id: number;
@@ -64,6 +69,7 @@ export interface PriceEntry {
     short_description: string | null;
     description: string | null;
     additional_fields: Record<string, string> | null;
+    additional_costs: PriceAdditionalCostItem[] | null;
     exact_price: number | null;
     price_range_min: number | null;
     price_range_max: number | null;
@@ -179,6 +185,7 @@ export interface PriceCreateRequest {
     short_description?: string | null;
     description?: string | null;
     additional_fields?: Record<string, string> | null;
+    additional_costs?: PriceAdditionalCostItem[] | null;
     exact_price?: number | null;
     price_range_min?: number | null;
     price_range_max?: number | null;

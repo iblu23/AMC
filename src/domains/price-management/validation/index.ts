@@ -14,6 +14,16 @@ const additionalFieldsSchema = z
     .record(z.string().trim().max(200), z.string().trim().max(1000))
     .nullable();
 
+const additionalCostsSchema = z
+    .array(
+        z.object({
+            label: z.string().trim().min(1).max(200),
+            amount: z.coerce.number().finite().min(0),
+        })
+    )
+    .max(20)
+    .nullable();
+
 /** Validate a single price update */
 export const priceUpdateSchema = z
     .object({
@@ -23,6 +33,7 @@ export const priceUpdateSchema = z
         short_description: z.string().trim().max(1000).nullish(),
         description: z.string().trim().max(5000).nullish(),
         additional_fields: additionalFieldsSchema.optional(),
+        additional_costs: additionalCostsSchema.optional(),
         exact_price: z.coerce.number().finite().min(0).nullish(),
         price_range_min: z.coerce.number().finite().min(0).nullish(),
         price_range_max: z.coerce.number().finite().min(0).nullish(),
@@ -46,6 +57,7 @@ export const priceUpdateSchema = z
             value.short_description !== undefined ||
             value.description !== undefined ||
             value.additional_fields !== undefined ||
+            value.additional_costs !== undefined ||
             value.exact_price !== undefined ||
             value.price_range_min !== undefined ||
             value.price_range_max !== undefined,
@@ -135,6 +147,7 @@ export const priceCreateRequestSchema = z
         short_description: z.string().trim().max(1000).optional().nullable(),
         description: z.string().trim().max(5000).optional().nullable(),
         additional_fields: additionalFieldsSchema.optional(),
+        additional_costs: additionalCostsSchema.optional(),
         exact_price: z.coerce.number().finite().min(0).optional().nullable(),
         price_range_min: z.coerce.number().finite().min(0).optional().nullable(),
         price_range_max: z.coerce.number().finite().min(0).optional().nullable(),
