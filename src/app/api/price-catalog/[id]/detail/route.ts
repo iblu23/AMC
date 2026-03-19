@@ -14,6 +14,7 @@ import {
     formatCurrencyValue,
     normalizeDisplayCurrency,
     type DisplayCurrency,
+    type ServerExchangeRateCurrency,
 } from '@/lib/currency';
 import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
 import { methodNotAllowed } from '@/app/api/_lib/methodNotAllowed';
@@ -22,9 +23,29 @@ import { applyCacheControl, CACHE_CONTROL } from '@/lib/cache/policies';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const SERVER_EXCHANGE_RATE_CURRENCIES = new Set<ServerExchangeRateCurrency>([
+    'EUR',
+    'USD',
+    'GBP',
+    'CHF',
+    'CZK',
+    'SEK',
+    'NOK',
+    'DKK',
+    'JPY',
+    'CAD',
+    'AUD',
+]);
+
+function isServerExchangeRateCurrency(
+    currency: DisplayCurrency
+): currency is ServerExchangeRateCurrency {
+    return SERVER_EXCHANGE_RATE_CURRENCIES.has(currency as ServerExchangeRateCurrency);
+}
+
 function convertPriceValue(
     amountPln: number,
-    currency: DisplayCurrency,
+    currency: 'PLN' | ServerExchangeRateCurrency,
     rates: Awaited<ReturnType<typeof getCurrentExchangeRates>> | null
 ) {
     if (currency === 'PLN' || !rates) {
@@ -89,8 +110,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         }
 
         const row = result.rows[0] as Record<string, unknown>;
-        const linkedProcedureId =
-            row.procedure_id != null ? Number(row.procedure_id) : null;
+        const linkedProcedureId = row.procedure_id != null ? Number(row.procedure_id) : null;
 
         const resolvedProcedure =
             staffId != null && linkedProcedureId != null
@@ -119,14 +139,17 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         });
 
         const rates =
-            requestedCurrency !== 'PLN'
+            requestedCurrency !== 'PLN' && isServerExchangeRateCurrency(requestedCurrency)
                 ? await getCurrentExchangeRates({ allowExternalRefresh: true }).catch(() => null)
                 : null;
 
         const effectiveCurrency =
-            requestedCurrency !== 'PLN' && (rates == null || rates.rates[requestedCurrency] == null)
-                ? 'PLN'
-                : requestedCurrency;
+            requestedCurrency !== 'PLN' &&
+            isServerExchangeRateCurrency(requestedCurrency) &&
+            rates != null &&
+            rates.rates[requestedCurrency] != null
+                ? requestedCurrency
+                : 'PLN';
 
         if (!config) {
             const basePrice = rawPrice ?? 0;
