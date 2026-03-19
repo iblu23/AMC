@@ -236,6 +236,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     // Selection
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
+    const [categoryOrder, setCategoryOrder] = useState<string[]>([]);
 
     // ─── Derived ─────────────
 
@@ -433,6 +434,11 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         void loadManagedData();
     }, [loadManagedData]);
 
+    // Sync category order with allCategories
+    useEffect(() => {
+        setCategoryOrder(allCategories);
+    }, [allCategories]);
+
     useEffect(() => {
         setEntriesPage(1);
         setSelectedIds(new Set());
@@ -496,6 +502,51 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             await loadData();
         },
         [form.category, loadData, loadManagedData, managedCategories]
+    );
+
+    const handleCategoryDragEnd = useCallback(
+        async (activeId: string, overId: string) => {
+            const oldIndex = categoryOrder.indexOf(activeId);
+            const newIndex = categoryOrder.indexOf(overId);
+            if (oldIndex === -1 || newIndex === -1) return;
+
+            const newOrder = [...categoryOrder];
+            const [removed] = newOrder.splice(oldIndex, 1);
+            newOrder.splice(newIndex, 0, removed);
+
+            setCategoryOrder(newOrder);
+
+            // Find managed categories and their IDs for the new order
+            const orderedManaged = [...managedCategories]
+                .filter((category) => category.name?.trim())
+                .sort(
+                    (left, right) =>
+                        left.order_index - right.order_index ||
+                        left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' })
+                );
+
+            // Create a map of category name -> id
+            const categoryIdMap = new Map<string, number>();
+            for (const cat of orderedManaged) {
+                const normalizedName = cat.name.trim();
+                categoryIdMap.set(normalizedName.toLocaleLowerCase('pl-PL'), cat.id);
+            }
+
+            // Build new order based on the new category order
+            const newCategoryIds: number[] = [];
+            for (const catName of newOrder) {
+                const id = categoryIdMap.get(catName.toLocaleLowerCase('pl-PL'));
+                if (id != null) {
+                    newCategoryIds.push(id);
+                }
+            }
+
+            if (newCategoryIds.length > 0) {
+                await adminApi.reorderManagedCategories(newCategoryIds);
+                await loadManagedData();
+            }
+        },
+        [categoryOrder, managedCategories, loadManagedData]
     );
 
     const handleCreateProcedureName = useCallback(
@@ -1040,6 +1091,9 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 entriesTotalPages={entriesTotalPages}
                 loading={loading}
                 onEntriesPageChange={setEntriesPage}
+                categoryIds={categoryOrder}
+                onCategoryDragEnd={handleCategoryDragEnd}
+                canManage={canManage}
             />
         </div>
     );

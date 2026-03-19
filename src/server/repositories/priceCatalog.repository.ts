@@ -840,7 +840,7 @@ export async function listPriceManagerDropdownOptions(): Promise<{
                  ORDER BY order_index ASC, LOWER(name) ASC`
             ),
             query<{ name: string }>(
-                `SELECT DISTINCT name
+                `SELECT DISTINCT LOWER(name) AS name
                  FROM price_manager_procedure_name_options
                  ORDER BY LOWER(name) ASC`
             ),
