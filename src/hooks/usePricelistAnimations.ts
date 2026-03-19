@@ -30,12 +30,18 @@ export interface PricelistAnimationConfig {
     };
 
     /** Hover effect for procedure rows */
-    procedureHover: Record<string, unknown> | undefined;
+    procedureHover?: {
+        scale?: number;
+        transition?: {
+            duration?: number;
+            ease?: [number, number, number, number];
+        };
+    };
 
     /** Expand/collapse transition config */
-    expandTransition: {
-        duration: number;
-        ease: number[];
+    expandTransition?: {
+        duration?: number;
+        ease?: [number, number, number, number];
     };
 
     /** Glassmorphism classes (adaptive) */
@@ -138,9 +144,12 @@ export function usePricelistAnimations(): PricelistAnimationConfig {
             : undefined;
 
         /* ---- Expand/collapse ---- */
-        const expandTransition = {
+        const expandTransition: {
+            duration: number;
+            ease: [number, number, number, number];
+        } = {
             duration: disableAnimations ? 0 : 0.3 * scale,
-            ease: LUXURY_EASE,
+            ease: LUXURY_EASE as [number, number, number, number],
         };
 
         /* ---- Glassmorphism classes ---- */

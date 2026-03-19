@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useHardwareCapabilities, type HardwareTier } from './useHardwareCapabilities';
 import { useReducedMotion, useLowPowerMode } from './useReducedMotion';
 
