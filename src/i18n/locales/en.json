@@ -100,7 +100,16 @@
         "privacyPolicy": "Privacy Policy",
         "cookiePolicy": "Cookie Policy",
         "terms": "Terms of Use",
-        "copyright": "© {year} Art Medical Center. Crafted with Precision."
+        "copyright": "© {year} Art Medical Center. Crafted with Precision.",
+        "hoursTitle": "Opening Hours",
+        "hoursWeekdays": "Mon – Fri: 9:00 – 18:00",
+        "hoursSaturday": "Sat: 9:00 – 14:00",
+        "newsletterTitle": "Stay Informed",
+        "newsletterDescription": "Exclusive insights on aesthetic medicine & wellness delivered to your inbox.",
+        "newsletterPlaceholder": "Your email address",
+        "newsletterButton": "Subscribe",
+        "newsletterSuccess": "Thank you for subscribing!",
+        "legalLinksLabel": "Legal links"
     },
     "language": {
         "switcherLabel": "Change language to {language}",

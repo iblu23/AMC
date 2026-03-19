@@ -1,11 +1,21 @@
 'use client';
 
-import { Facebook, Instagram, Mail, MapPin, Phone, Smartphone, ArrowRight } from 'lucide-react';
+import {
+    Facebook,
+    Instagram,
+    Mail,
+    MapPin,
+    Phone,
+    Smartphone,
+    Clock,
+    ArrowRight,
+} from 'lucide-react';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { memo, useState, type FormEvent } from 'react';
 import { TransitionLink } from './TransitionLink';
 import { SharedElement } from './motion/SharedElement';
+import HeartbeatSeparator from './HeartbeatSeparator';
 
 interface FooterProps {
     year?: number;
@@ -33,26 +43,28 @@ const Footer = memo(({ year }: FooterProps) => {
     };
 
     return (
-        <footer className="bg-transparent border-none pt-6 pb-4 mt-auto relative z-10">
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                {/* Top row: Logo + Description + Newsletter aligned */}
-                <div className="flex flex-col lg:flex-row items-start lg:items-center gap-6 lg:gap-10 mb-8 pb-8 border-b border-slate-200/60 dark:border-slate-700/40">
+        <footer className="bg-transparent border-none pt-6 pb-4 mt-auto relative z-10" role="contentinfo">
+            <HeartbeatSeparator />
+
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 pt-10">
+                {/* Top row: Logo + Description + Newsletter — all in one line on desktop */}
+                <div className="flex flex-col lg:flex-row items-start lg:items-center gap-6 lg:gap-10 mb-10 pb-8 border-b border-slate-200/40 dark:border-slate-700/30">
                     {/* Logo */}
                     <TransitionLink to="/" className="flex-shrink-0">
                         <SharedElement layoutId="brand-mark-footer">
                             <Image
                                 src="/Kwiatek.png"
                                 alt="Art Medical Center"
-                                width={120}
-                                height={36}
-                                className="h-9 w-auto"
+                                width={100}
+                                height={30}
+                                className="h-8 w-auto"
                                 loading="lazy"
                             />
                         </SharedElement>
                     </TransitionLink>
 
                     {/* Description */}
-                    <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-md flex-shrink-0">
+                    <p className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed max-w-sm flex-shrink-0">
                         {t('footer.description')}
                     </p>
 
@@ -65,13 +77,17 @@ const Footer = memo(({ year }: FooterProps) => {
                             {t('footer.newsletterDescription')}
                         </p>
                         <form onSubmit={handleNewsletterSubmit} className="flex gap-2">
+                            <label htmlFor="footer-email" className="sr-only">
+                                {t('footer.newsletterPlaceholder')}
+                            </label>
                             <input
+                                id="footer-email"
                                 type="email"
                                 required
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder={t('footer.newsletterPlaceholder')}
-                                className="flex-1 px-4 py-2.5 rounded-xl bg-white/60 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-slate-700 dark:text-slate-300 text-sm placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all"
+                                className="flex-1 px-4 py-2.5 rounded-xl bg-white/60 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/40 text-slate-700 dark:text-slate-300 text-sm placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all"
                             />
                             <button
                                 type="submit"
@@ -85,10 +101,10 @@ const Footer = memo(({ year }: FooterProps) => {
                 </div>
 
                 {/* Main columns */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                    {/* Links */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10 mb-10">
+                    {/* Navigation */}
                     <div>
-                        <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-6">
+                        <h3 className="text-slate-800 dark:text-slate-200 font-medium uppercase tracking-widest text-xs mb-6">
                             {t('footer.navigationTitle')}
                         </h3>
                         <ul className="space-y-3">
@@ -107,7 +123,7 @@ const Footer = memo(({ year }: FooterProps) => {
 
                     {/* Procedures */}
                     <div>
-                        <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-6">
+                        <h3 className="text-slate-800 dark:text-slate-200 font-medium uppercase tracking-widest text-xs mb-6">
                             {t('footer.proceduresTitle')}
                         </h3>
                         <ul className="space-y-3">
@@ -126,79 +142,95 @@ const Footer = memo(({ year }: FooterProps) => {
 
                     {/* Contact */}
                     <div>
-                        <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-6">
+                        <h3 className="text-slate-800 dark:text-slate-200 font-medium uppercase tracking-widest text-xs mb-6">
                             {t('footer.contactTitle')}
                         </h3>
                         <ul className="space-y-4">
                             <li className="flex items-start gap-3">
-                                <div className="text-primary mt-0.5">
-                                    <MapPin size={16} />
-                                </div>
-                                <span className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed">
+                                <MapPin size={16} className="text-primary mt-0.5 shrink-0" />
+                                <span className="text-slate-500 dark:text-slate-400 text-sm leading-relaxed whitespace-pre-line">
                                     {t('footer.address')}
                                 </span>
                             </li>
                             <li className="flex items-center gap-3">
-                                <div className="text-primary">
-                                    <Phone size={16} />
-                                </div>
-                                <span className="text-slate-500 dark:text-slate-400 text-sm">
+                                <Phone size={16} className="text-primary shrink-0" />
+                                <a
+                                    href={`tel:${t('footer.phone').replace(/\s/g, '')}`}
+                                    className="text-slate-500 dark:text-slate-400 text-sm hover:text-primary transition-colors"
+                                >
                                     {t('footer.phone')}
-                                </span>
+                                </a>
                             </li>
                             <li className="flex items-center gap-3">
-                                <div className="text-primary">
-                                    <Smartphone size={16} />
-                                </div>
-                                <span className="text-slate-500 dark:text-slate-400 text-sm">
+                                <Smartphone size={16} className="text-primary shrink-0" />
+                                <a
+                                    href={`tel:${t('footer.phone2').replace(/\s/g, '')}`}
+                                    className="text-slate-500 dark:text-slate-400 text-sm hover:text-primary transition-colors"
+                                >
                                     {t('footer.phone2')}
-                                </span>
+                                </a>
                             </li>
                             <li className="flex items-center gap-3">
-                                <div className="text-primary">
-                                    <Mail size={16} />
-                                </div>
-                                <span className="text-slate-500 dark:text-slate-400 text-sm">
+                                <Mail size={16} className="text-primary shrink-0" />
+                                <a
+                                    href={`mailto:${t('footer.email')}`}
+                                    className="text-slate-500 dark:text-slate-400 text-sm hover:text-primary transition-colors"
+                                >
                                     {t('footer.email')}
-                                </span>
+                                </a>
                             </li>
                         </ul>
                     </div>
 
-                    {/* Social */}
+                    {/* Hours & Social */}
                     <div>
-                        <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-6">
-                            Social
+                        <h3 className="text-slate-800 dark:text-slate-200 font-medium uppercase tracking-widest text-xs mb-6">
+                            {t('footer.hoursTitle')}
                         </h3>
-                        <div className="flex gap-3">
+                        <ul className="space-y-3 mb-6">
+                            <li className="flex items-center gap-3">
+                                <Clock size={16} className="text-primary shrink-0" />
+                                <span className="text-slate-500 dark:text-slate-400 text-sm">
+                                    {t('footer.hoursWeekdays')}
+                                </span>
+                            </li>
+                            <li className="flex items-center gap-3">
+                                <Clock size={16} className="text-primary shrink-0" />
+                                <span className="text-slate-500 dark:text-slate-400 text-sm">
+                                    {t('footer.hoursSaturday')}
+                                </span>
+                            </li>
+                        </ul>
+
+                        <div className="flex items-center gap-3">
                             <a
                                 href="https://www.facebook.com/AmcArtMedicalCenter"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="Facebook"
-                                className="w-10 h-10 rounded-xl bg-white/60 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/40 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:scale-105 transition-all"
+                                className="w-10 h-10 rounded-xl bg-white/60 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-700/30 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-primary hover:scale-105 transition-all"
                             >
-                                <Facebook size={18} />
+                                <Facebook size={16} />
                             </a>
                             <a
                                 href="https://www.instagram.com/amcartmedicalcenter"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label="Instagram"
-                                className="w-10 h-10 rounded-xl bg-white/60 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/40 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:scale-105 transition-all"
+                                className="w-10 h-10 rounded-xl bg-white/60 dark:bg-slate-800/40 border border-slate-200/50 dark:border-slate-700/30 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-primary hover:scale-105 transition-all"
                             >
-                                <Instagram size={18} />
+                                <Instagram size={16} />
                             </a>
                         </div>
                     </div>
                 </div>
 
                 {/* Bottom bar */}
-                <div className="pt-6 border-t border-slate-200/60 dark:border-slate-700/40 flex flex-col md:flex-row justify-between items-center gap-4">
-                    <p className="text-slate-400 dark:text-slate-500 text-sm">
+                <div className="pt-6 border-t border-slate-200/40 dark:border-slate-700/30 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <p className="text-slate-400 dark:text-slate-500 text-xs">
                         {t('footer.copyright', { year: currentYear })}
                     </p>
-                    <div className="flex gap-8">
+                    <nav aria-label={t('footer.legalLinksLabel')} className="flex flex-wrap items-center gap-6">
                         <TransitionLink
                             to="/polityka-prywatnosci"
                             className="text-slate-400 hover:text-primary text-xs font-medium uppercase tracking-widest transition-colors"
@@ -211,7 +243,13 @@ const Footer = memo(({ year }: FooterProps) => {
                         >
                             {t('footer.cookiePolicy')}
                         </TransitionLink>
-                    </div>
+                        <TransitionLink
+                            to="/regulamin"
+                            className="text-slate-400 hover:text-primary text-xs font-medium uppercase tracking-widest transition-colors"
+                        >
+                            {t('footer.terms')}
+                        </TransitionLink>
+                    </nav>
                 </div>
             </div>
         </footer>

@@ -97,7 +97,16 @@
         "privacyPolicy": "Polityka Prywatności",
         "cookiePolicy": "Polityka Cookies",
         "terms": "Warunki Korzystania",
-        "copyright": "© {year} Art Medical Center. Stworzone z precyzją."
+        "copyright": "© {year} Art Medical Center. Stworzone z precyzją.",
+        "hoursTitle": "Godziny Otwarcia",
+        "hoursWeekdays": "Pon – Pt: 9:00 – 18:00",
+        "hoursSaturday": "Sob: 9:00 – 14:00",
+        "newsletterTitle": "Bądź na bieżąco",
+        "newsletterDescription": "Ekskluzywne informacje o medycynie estetycznej i wellness prosto na Twoją skrzynkę.",
+        "newsletterPlaceholder": "Twój adres e-mail",
+        "newsletterButton": "Zapisz się",
+        "newsletterSuccess": "Dziękujemy za subskrypcję!",
+        "legalLinksLabel": "Linki prawne"
     },
     "language": {
         "switcherLabel": "Zmień język na {language}",
