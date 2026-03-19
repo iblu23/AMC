@@ -1,0 +1,339 @@
+/**
+ * Exchange Rates Hook - Client-side fetching and caching of NBP exchange rates
+ *
+ * Fetches live exchange rates from NBP API with client-side caching to minimize API calls.
+ * Provides real-time currency conversion for the price list.
+ */
+
+'use client';
+
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+
+export interface NbpRate {
+    currency: string;
+    code: string;
+    mid: number;
+}
+
+export interface NbpTableResponse {
+    table: string;
+    no: string;
+    effectiveDate: string;
+    rates: NbpRate[];
+}
+
+export interface ExchangeRate {
+    code: string;
+    currency: string;
+    mid: number;
+    // Calculated multiplier (1 / mid) for converting from PLN
+    multiplier: number;
+}
+
+export interface ExchangeRatesData {
+    baseCurrency: string;
+    effectiveDate: string;
+    rates: ExchangeRate[];
+    fetchedAt: string;
+    source: 'nbp' | 'fallback';
+}
+
+// Fallback rates in case NBP API is unavailable
+const FALLBACK_RATES: ExchangeRate[] = [
+    { code: 'PLN', currency: 'Polish Złoty', mid: 1, multiplier: 1 },
+    { code: 'EUR', currency: 'Euro', mid: 4.35, multiplier: 0.2299 },
+    { code: 'USD', currency: 'US Dollar', mid: 4.05, multiplier: 0.2469 },
+];
+
+// Cache key for localStorage
+const RATES_CACHE_KEY = 'amc-exchange-rates-cache';
+const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour
+
+interface CachedRates {
+    data: ExchangeRatesData;
+    expiresAt: number;
+}
+
+function getCachedRates(): ExchangeRatesData | null {
+    if (typeof window === 'undefined') return null;
+
+    try {
+        const cached = localStorage.getItem(RATES_CACHE_KEY);
+        if (!cached) return null;
+
+        const parsed: CachedRates = JSON.parse(cached);
+        if (Date.now() > parsed.expiresAt) {
+            localStorage.removeItem(RATES_CACHE_KEY);
+            return null;
+        }
+
+        return parsed.data;
+    } catch {
+        return null;
+    }
+}
+
+function setCachedRates(data: ExchangeRatesData): void {
+    if (typeof window === 'undefined') return;
+
+    try {
+        const cached: CachedRates = {
+            data,
+            expiresAt: Date.now() + CACHE_DURATION_MS,
+        };
+        localStorage.setItem(RATES_CACHE_KEY, JSON.stringify(cached));
+    } catch {
+        // Silently fail if localStorage is not available
+    }
+}
+
+async function fetchExchangeRatesFromNbp(): Promise<ExchangeRatesData> {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
+    try {
+        const response = await fetch('https://api.nbp.pl/api/exchangerates/tables/A?format=json', {
+            signal: controller.signal,
+            headers: {
+                Accept: 'application/json',
+            },
+            // Cache for 1 hour using Next.js data cache
+            next: { revalidate: 3600 },
+        });
+
+        clearTimeout(timeout);
+
+        if (!response.ok) {
+            throw new Error(`NBP API error: ${response.status}`);
+        }
+
+        const data: NbpTableResponse[] = await response.json();
+
+        if (!data || data.length === 0 || !data[0].rates) {
+            throw new Error('Invalid NBP API response');
+        }
+
+        const rates: ExchangeRate[] = data[0].rates.map((rate) => ({
+            code: rate.code,
+            currency: rate.currency,
+            mid: rate.mid,
+            multiplier: 1 / rate.mid,
+        }));
+
+        // Always include PLN as base currency
+        const hasPln = rates.some((r) => r.code === 'PLN');
+        if (!hasPln) {
+            rates.unshift({
+                code: 'PLN',
+                currency: 'Polish Złoty',
+                mid: 1,
+                multiplier: 1,
+            });
+        }
+
+        const result: ExchangeRatesData = {
+            baseCurrency: 'PLN',
+            effectiveDate: data[0].effectiveDate,
+            rates: rates.sort((a, b) => a.code.localeCompare(b.code)),
+            fetchedAt: new Date().toISOString(),
+            source: 'nbp',
+        };
+
+        // Cache the result
+        setCachedRates(result);
+
+        return result;
+    } catch (error) {
+        clearTimeout(timeout);
+        throw error;
+    }
+}
+
+function getFallbackRates(): ExchangeRatesData {
+    return {
+        baseCurrency: 'PLN',
+        effectiveDate: new Date().toISOString().split('T')[0],
+        rates: FALLBACK_RATES,
+        fetchedAt: new Date().toISOString(),
+        source: 'fallback',
+    };
+}
+
+/**
+ * Hook to fetch and manage exchange rates from NBP API
+ *
+ * Features:
+ * - Fetches live rates from NBP API
+ * - Client-side caching to minimize API calls
+ * - Fallback to cached rates on failure
+ * - Supports manual refresh
+ *
+ * @param options.refreshInterval - Optional interval to auto-refresh rates (in ms)
+ */
+export function useExchangeRates(options?: { refreshInterval?: number }) {
+    const [isRetrying, setIsRetrying] = useState(false);
+
+    const query = useQuery({
+        queryKey: ['exchange-rates', 'nbp'],
+        queryFn: async () => {
+            // First check localStorage cache
+            const cached = getCachedRates();
+            if (cached) {
+                return cached;
+            }
+
+            // Fetch from NBP API
+            return fetchExchangeRatesFromNbp();
+        },
+        staleTime: CACHE_DURATION_MS,
+        gcTime: CACHE_DURATION_MS * 2,
+        refetchOnWindowFocus: false,
+        retry: 2,
+        retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),
+    });
+
+    // Handle errors with fallback
+    const data = useMemo<ExchangeRatesData>(() => {
+        if (query.data) {
+            return query.data;
+        }
+        return getFallbackRates();
+    }, [query.data]);
+
+    // Manual refresh function
+    const refresh = useCallback(async () => {
+        setIsRetrying(true);
+        try {
+            // Clear cache and refetch
+            if (typeof window !== 'undefined') {
+                localStorage.removeItem(RATES_CACHE_KEY);
+            }
+            await query.refetch();
+        } finally {
+            setIsRetrying(false);
+        }
+    }, [query]);
+
+    // Auto-refresh if interval is specified
+    useEffect(() => {
+        if (!options?.refreshInterval || options.refreshInterval <= 0) return;
+
+        const interval = setInterval(() => {
+            refresh();
+        }, options.refreshInterval);
+
+        return () => clearInterval(interval);
+    }, [options?.refreshInterval, refresh]);
+
+    return {
+        rates: data,
+        isLoading: query.isLoading,
+        isError: query.isError,
+        error: query.error,
+        isFetching: query.isFetching,
+        isRetrying,
+        refresh,
+        isStale: query.isStale,
+    };
+}
+
+/**
+ * Convert amount from PLN to target currency
+ */
+export function convertFromPln(
+    amountPln: number,
+    targetCurrency: string,
+    rates: ExchangeRate[]
+): number | null {
+    if (targetCurrency === 'PLN') return amountPln;
+
+    const rate = rates.find((r) => r.code === targetCurrency);
+    if (!rate || !Number.isFinite(rate.multiplier) || rate.multiplier <= 0) {
+        return null;
+    }
+
+    return amountPln * rate.multiplier;
+}
+
+/**
+ * Format converted amount with proper locale and currency
+ */
+export function formatConvertedAmount(amount: number, currency: string, locale?: string): string {
+    const localeMap: Record<string, string> = {
+        PLN: 'pl-PL',
+        EUR: 'de-DE',
+        USD: 'en-US',
+        GBP: 'en-GB',
+        CHF: 'de-CH',
+        CZK: 'cs-CZ',
+        SEK: 'sv-SE',
+        NOK: 'nb-NO',
+        DKK: 'da-DK',
+    };
+
+    const formatterLocale = locale ?? localeMap[currency] ?? 'en-US';
+
+    try {
+        return new Intl.NumberFormat(formatterLocale, {
+            style: 'currency',
+            currency,
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+        }).format(amount);
+    } catch {
+        // Fallback for unsupported currencies
+        return `${amount.toFixed(2)} ${currency}`;
+    }
+}
+
+/**
+ * Get currency option for display in dropdown
+ */
+export function getCurrencyOption(rate: ExchangeRate): {
+    code: string;
+    label: string;
+    symbol: string;
+    region: string;
+    flag: string;
+} {
+    const symbolMap: Record<string, string> = {
+        PLN: 'zł',
+        EUR: '€',
+        USD: '$',
+        GBP: '£',
+        CHF: 'CHF',
+        CZK: 'Kč',
+        SEK: 'kr',
+        NOK: 'kr',
+        DKK: 'kr',
+        JPY: '¥',
+        CAD: 'C$',
+        AUD: 'A$',
+    };
+
+    const flagMap: Record<string, string> = {
+        PLN: '🇵🇱',
+        EUR: '🇪🇺',
+        USD: '🇺🇸',
+        GBP: '🇬🇧',
+        CHF: '🇨🇭',
+        CZK: '🇨🇿',
+        SEK: '🇸🇪',
+        NOK: '🇳🇴',
+        DKK: '🇩🇰',
+        JPY: '🇯🇵',
+        CAD: '🇨🇦',
+        AUD: '🇦🇺',
+    };
+
+    return {
+        code: rate.code,
+        label: rate.currency,
+        symbol: symbolMap[rate.code] ?? rate.code,
+        region: rate.currency,
+        flag: flagMap[rate.code] ?? '🏳️',
+    };
+}
+
+export default useExchangeRates;

@@ -6,12 +6,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { usePriceList } from '../hooks/useApi';
 import { usePricingDoctors } from '../hooks/useDoctorPricing';
+import { useExchangeRates, convertFromPln, formatConvertedAmount } from '@/hooks/useExchangeRates';
 import { apiService, type PricingDoctor } from '@/services/api';
 import { logger } from '@/lib/client-logger';
 import SectionIntroBackground from './SectionIntroBackground';
+import CurrencySelector from './CurrencySelector';
 import {
     detectPreferredCurrencyFromBrowser,
     normalizeDisplayCurrency,
+    formatCurrencyValue,
     type DisplayCurrency,
 } from '@/lib/currency';
 import { User, ChevronDown, ChevronRight, Clock, Info } from 'lucide-react';
@@ -407,10 +410,17 @@ export default function UnifiedPriceList() {
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
-    // Fetch the default (no-doctor) price list – this returns all procedures with
-    // `availablePrices` populated with every doctor's individual price.
-    const { data: prices, meta: priceListMeta, loading, error } = usePriceList(selectedCurrency);
+    // Always fetch prices in PLN (base currency) for client-side conversion
+    const { data: prices, meta: priceListMeta, loading, error } = usePriceList('PLN');
     const { doctors: pricingDoctors, loading: doctorsLoading } = usePricingDoctors();
+
+    // Fetch exchange rates from NBP API for real-time conversion
+    const {
+        rates: exchangeRates,
+        isLoading: ratesLoading,
+        isError: ratesError,
+        refresh: refreshRates,
+    } = useExchangeRates();
 
     /* ---- currency preference ---- */
     useEffect(() => {
@@ -448,6 +458,24 @@ export default function UnifiedPriceList() {
         }
     }, []);
 
+    const _convertPrice = useCallback(
+        (pricePln: number | null): { converted: number | null; formatted: string } => {
+            if (pricePln === null) {
+                return { converted: null, formatted: '-' };
+            }
+            if (selectedCurrency === 'PLN') {
+                return { converted: pricePln, formatted: formatCurrencyValue(pricePln, 'PLN') };
+            }
+            const converted = convertFromPln(pricePln, selectedCurrency, exchangeRates.rates);
+            if (converted === null) {
+                return { converted: null, formatted: formatCurrencyValue(pricePln, 'PLN') };
+            }
+            const formatted = formatConvertedAmount(converted, selectedCurrency);
+            return { converted, formatted };
+        },
+        [selectedCurrency, exchangeRates.rates]
+    );
+
     /* ---- build unified data model ---- */
     const unifiedCategories = useMemo<UnifiedCategory[]>(() => {
         if (!prices || prices.length === 0) return [];
@@ -457,19 +485,42 @@ export default function UnifiedPriceList() {
         }));
     }, [prices, pricingDoctors]);
 
+    // Build display prices with real-time conversion
+    const categoriesWithConvertedPrices = useMemo<UnifiedCategory[]>(() => {
+        if (!unifiedCategories.length || selectedCurrency === 'PLN') {
+            return unifiedCategories;
+        }
+
+        const convert = (pricePln: number | null): string => {
+            if (pricePln === null) return '-';
+            const converted = convertFromPln(pricePln, selectedCurrency, exchangeRates.rates);
+            if (converted === null) return formatCurrencyValue(pricePln, 'PLN');
+            return formatConvertedAmount(converted, selectedCurrency);
+        };
+
+        return unifiedCategories.map((cat) => ({
+            ...cat,
+            procedures: cat.procedures.map((proc) => ({
+                ...proc,
+                displayPrice: convert(proc.displayPricePln),
+                exactPrice: proc.exactPrice,
+                priceRangeMin: proc.priceRangeMin,
+                priceRangeMax: proc.priceRangeMax,
+                doctorPrices: proc.doctorPrices.map((dp) => ({
+                    ...dp,
+                    formattedPrice: convert(dp.pricePln),
+                })),
+            })),
+        }));
+    }, [unifiedCategories, selectedCurrency, exchangeRates.rates]);
+
     const totalProcedures = useMemo(
-        () => unifiedCategories.reduce((sum, c) => sum + c.procedures.length, 0),
-        [unifiedCategories]
+        () => categoriesWithConvertedPrices.reduce((sum, c) => sum + c.procedures.length, 0),
+        [categoriesWithConvertedPrices]
     );
 
-    const effectiveCurrency = useMemo<DisplayCurrency>(() => {
-        if (!prices || prices.length === 0) return selectedCurrency;
-        const first = prices[0]?.items?.[0]?.currency;
-        return normalizeDisplayCurrency(first) ?? selectedCurrency;
-    }, [prices, selectedCurrency]);
-
-    const usingFallbackCurrency =
-        priceListMeta?.fallbackApplied ?? selectedCurrency !== effectiveCurrency;
+    // For client-side conversion, we always use the selected currency
+    const usingFallbackCurrency = ratesError;
 
     useEffect(() => {
         if (error) {
@@ -652,40 +703,50 @@ export default function UnifiedPriceList() {
                 {/* ─── Controls bar ─── */}
                 <div className="flex flex-wrap items-end justify-end gap-4 mb-8 mt-20">
                     {/* Currency selector */}
-                    <div>
-                        <label
-                            htmlFor="unified-currency-select"
-                            className="mb-1 block text-sm text-foreground/70"
-                        >
-                            {t('pricing.currencyLabel')}
-                        </label>
-                        <select
-                            id="unified-currency-select"
+                    <div className="w-full sm:w-auto">
+                        <CurrencySelector
                             value={selectedCurrency}
-                            onChange={(e) =>
-                                handleCurrencyChange(e.target.value as DisplayCurrency)
-                            }
-                            className="w-full min-w-[180px] rounded-xl border border-white/30 bg-white/25 px-4 py-2.5 text-sm text-foreground backdrop-blur-xl focus:outline-none focus:ring-2 focus:ring-primary/40"
-                        >
-                            <option value="PLN">{t('pricing.currencyOptions.PLN')}</option>
-                            <option value="EUR">{t('pricing.currencyOptions.EUR')}</option>
-                            <option value="USD">{t('pricing.currencyOptions.USD')}</option>
-                        </select>
+                            onChange={handleCurrencyChange}
+                            loading={ratesLoading}
+                            label={t('pricing.currencyLabel')}
+                            searchable={true}
+                        />
                     </div>
                 </div>
 
                 {/* Rate meta */}
-                {priceListMeta && (
+                {(priceListMeta || selectedCurrency !== 'PLN') && (
                     <div className="text-right text-xs text-foreground/60 space-y-1 mb-6">
-                        <div>
-                            {t('pricing.rateMeta', {
-                                source:
-                                    priceListMeta.rateSource ?? t('pricing.rateSourceUnavailable'),
-                                margin: (priceListMeta.marginBps / 100).toFixed(2),
-                                currency: priceListMeta.effectiveCurrency,
-                            })}
-                        </div>
-                        {priceListMeta.ratesStale && <div>{t('pricing.staleRateWarning')}</div>}
+                        {selectedCurrency !== 'PLN' && (
+                            <div>
+                                {t('pricing.rateMeta', {
+                                    source:
+                                        exchangeRates.source === 'nbp'
+                                            ? 'NBP ' + exchangeRates.effectiveDate
+                                            : t('pricing.rateSourceUnavailable'),
+                                    rate:
+                                        exchangeRates.rates
+                                            .find((r) => r.code === selectedCurrency)
+                                            ?.mid?.toFixed(4) ?? '-',
+                                    currency: selectedCurrency,
+                                })}
+                            </div>
+                        )}
+                        {ratesError && (
+                            <div className="text-amber-600">
+                                {t('pricing.ratesUsingFallback')}
+                                <button
+                                    type="button"
+                                    onClick={() => refreshRates()}
+                                    className="ml-1 hover:underline"
+                                >
+                                    {t('pricing.retry')}
+                                </button>
+                            </div>
+                        )}
+                        {priceListMeta && priceListMeta.ratesStale && (
+                            <div>{t('pricing.staleRateWarning')}</div>
+                        )}
                     </div>
                 )}
 
@@ -732,7 +793,7 @@ export default function UnifiedPriceList() {
 
                 {/* ─── Category cards ─── */}
                 <div className="space-y-8">
-                    {unifiedCategories.map((cat, catIdx) => (
+                    {categoriesWithConvertedPrices.map((cat, catIdx) => (
                         <motion.div
                             key={cat.category}
                             initial={{ opacity: 0, y: 40 }}
