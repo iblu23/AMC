@@ -274,16 +274,6 @@ function ProcedureRow({
                             </p>
                         )}
 
-                        {/* Price range indicator */}
-                        {rangeDisplayPrice && (
-                            <span
-                                className="inline-flex mt-1.5 rounded-full bg-primary/8 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-primary/70"
-                                style={{ fontVariantNumeric: 'tabular-nums' }}
-                            >
-                                {rangeDisplayPrice}
-                            </span>
-                        )}
-
                         {duplicateDetected && (
                             <span className="inline-flex mt-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-amber-700">
                                 {t('unifiedPricing.comparePrices', 'Compare prices')}
