@@ -29,7 +29,7 @@ export default function SerpPreview({
             <div className="space-y-0.5">
                 <p
                     className="truncate text-lg leading-snug text-blue-700 dark:text-blue-400"
-                    style={{ fontFamily: 'Arial, sans-serif' }}
+                    style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
                     aria-label="SERP title preview"
                 >
                     {displayTitle}
@@ -41,13 +41,13 @@ export default function SerpPreview({
                 </p>
                 <p
                     className="text-sm text-green-700 dark:text-green-500"
-                    style={{ fontFamily: 'Arial, sans-serif' }}
+                    style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
                 >
                     {displayUrl}
                 </p>
                 <p
                     className="line-clamp-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400"
-                    style={{ fontFamily: 'Arial, sans-serif' }}
+                    style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
                     aria-label="SERP description preview"
                 >
                     {displayDesc}

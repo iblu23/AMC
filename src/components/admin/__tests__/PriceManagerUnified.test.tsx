@@ -101,6 +101,7 @@ const MOCK_ARCHIVED_ENTRIES = [
 describe('PriceManagerUnified', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        let staff8ConflictObserved = false;
         vi.stubGlobal(
             'confirm',
             vi.fn(() => true)
@@ -208,6 +209,12 @@ describe('PriceManagerUnified', () => {
                                 title: 'Chirurg plastyczny',
                                 specialization: 'Twarz',
                             },
+                            {
+                                id: 8,
+                                name: 'Dr Jan Nowak',
+                                title: 'Chirurg plastyczny',
+                                specialization: 'Ciało',
+                            },
                         ],
                     });
                 }
@@ -261,14 +268,58 @@ describe('PriceManagerUnified', () => {
                     });
                 }
 
+                if (
+                    url.includes('/api/procedures/doctor-prices') &&
+                    url.includes('staff_id=8') &&
+                    url.includes('procedure_id=77') &&
+                    method === 'GET'
+                ) {
+                    if (!staff8ConflictObserved) {
+                        return jsonResponse({ success: true, data: [] });
+                    }
+
+                    return jsonResponse({
+                        success: true,
+                        data: [
+                            {
+                                id: 202,
+                                procedure_id: 11,
+                                staff_id: 8,
+                                staff_name: 'Dr Jan Nowak',
+                                price: 4200,
+                                price_text: '4 200 zł',
+                                pricing_config: { version: 1, baseCurrency: 'PLN', groups: [] },
+                                created_at: '2026-03-12T10:00:00.000Z',
+                                updated_at: '2026-03-12T10:00:00.000Z',
+                            },
+                        ],
+                    });
+                }
+
                 // Doctor prices POST
                 if (url.includes('/api/procedures/doctor-prices') && method === 'POST') {
+                    const body = init?.body ? JSON.parse(String(init.body)) : null;
+                    if (body?.staff_id === 8 && body?.procedure_id === 77) {
+                        staff8ConflictObserved = true;
+                        return jsonResponse(
+                            {
+                                success: false,
+                                error: 'Doctor already has a custom price for this procedure',
+                            },
+                            { ok: false, status: 409 }
+                        );
+                    }
+
                     return jsonResponse({ success: true, data: { id: 101 } }, { status: 201 });
                 }
 
                 // Doctor prices PUT
                 if (url.includes('/api/procedures/doctor-prices/101') && method === 'PUT') {
                     return jsonResponse({ success: true, data: { id: 101 } });
+                }
+
+                if (url.includes('/api/procedures/doctor-prices/202') && method === 'PUT') {
+                    return jsonResponse({ success: true, data: { id: 202 } });
                 }
 
                 // Generic doctor prices GET
@@ -444,6 +495,51 @@ describe('PriceManagerUnified', () => {
                     (fetchInit as RequestInit | undefined)?.method === 'POST'
             );
             expect(createCalls.length).toBe(0);
+        });
+    });
+
+    it('falls back to update when creating doctor override returns 409 conflict', async () => {
+        const user = userEvent.setup();
+        const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
+
+        render(<PriceManagerUnified />);
+
+        await waitFor(() => {
+            expect(screen.getByText('Zarządzanie cenami')).toBeInTheDocument();
+        });
+
+        await user.click(screen.getByText('Dodaj pozycję'));
+
+        const categorySelect = screen.getByLabelText('Kategoria');
+        await user.selectOptions(categorySelect, 'Chirurgia plastyczna');
+        const nameSelect = screen.getByLabelText('Nazwa zabiegu');
+        await user.selectOptions(nameSelect, 'Plastyka powiek');
+
+        await user.click(screen.getByRole('button', { name: /Dodaj lekarza/i }));
+        await user.click(screen.getByRole('button', { name: /Dodaj lekarza/i }));
+
+        await user.click(screen.getByText('Utwórz pozycję'));
+
+        await waitFor(() => {
+            const calls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls;
+
+            const conflictCreateCall = calls.find(
+                ([fetchUrl, fetchInit]) =>
+                    String(fetchUrl).endsWith('/api/procedures/doctor-prices') &&
+                    (fetchInit as RequestInit | undefined)?.method === 'POST' &&
+                    JSON.parse(String((fetchInit as RequestInit | undefined)?.body ?? '{}'))
+                        .staff_id === 8 &&
+                    JSON.parse(String((fetchInit as RequestInit | undefined)?.body ?? '{}'))
+                        .procedure_id === 77
+            );
+            expect(conflictCreateCall).toBeTruthy();
+
+            const fallbackUpdateCall = calls.find(
+                ([fetchUrl, fetchInit]) =>
+                    String(fetchUrl).includes('/api/procedures/doctor-prices/202') &&
+                    (fetchInit as RequestInit | undefined)?.method === 'PUT'
+            );
+            expect(fallbackUpdateCall).toBeTruthy();
         });
     });
 

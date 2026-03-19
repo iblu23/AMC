@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 import {
     Cormorant,
-    Playfair_Display,
+    Poltawski_Nowy,
     Lato,
     Josefin_Sans,
     Raleway,
@@ -17,12 +17,12 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { DEFAULT_FONT_FAMILIES } from '@/config/fonts';
 import { SEO_CONFIG } from '@/lib/seoConfig';
 
-const headingFont = Playfair_Display({
+const headingFont = Poltawski_Nowy({
     subsets: ['latin', 'latin-ext'],
     weight: ['400', '500', '600', '700'],
     display: 'swap',
     preload: false,
-    variable: '--font-playfair-display',
+    variable: '--font-poltawski-nowy',
 });
 
 const bodyFont = Lato({
@@ -119,8 +119,8 @@ const CRITICAL_ABOVE_FOLD_CSS = `
 --beige-richest-rgb:206,162,119;--beige-orchid-rgb:225,199,220;
 --beige-plum-rgb:216,175,206;--beige-iris-rgb:232,226,240;
 --beige-cashmere-rgb:229,221,227;
---font-heading:var(--font-playfair-display),serif;
---font-body:var(--font-open-sans),sans-serif;
+--font-heading:var(--font-poltawski-nowy),serif;
+--font-body:var(--font-lato),sans-serif;
 --font-accent:var(--font-cormorant),serif;
 --fluid-5xl:clamp(2rem,1.4rem + 3vw,3rem);
 --fluid-6xl:clamp(2.25rem,1.5rem + 3.75vw,3.75rem);
@@ -132,7 +132,7 @@ const CRITICAL_ABOVE_FOLD_CSS = `
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%;-webkit-text-size-adjust:100%;min-height:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;background:transparent;color:hsl(var(--foreground));font-family:var(--font-body,sans-serif);font-weight:var(--font-body-weight,400);-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
-h1,h2,h3,h4,h5,h6{font-family:var(--font-heading,serif);font-weight:var(--font-heading-weight,600);line-height:var(--font-heading-line-height,1.2);color:hsl(var(--heading-color,var(--foreground)))}
+h1,h2,h3,h4,h5,h6{font-family:var(--font-heading,serif);font-weight:var(--font-heading-weight,600);line-height:var(--font-heading-line-height,1.2);letter-spacing:var(--font-heading-letter-spacing,0);text-transform:var(--font-heading-text-transform,none);color:hsl(var(--heading-color,var(--foreground)))}
 h1{font-size:var(--fluid-7xl,2.25rem)}
 p{font-weight:var(--font-body-weight,400);line-height:var(--font-body-line-height,1.6);color:hsl(var(--body-color,var(--foreground)))}
 img{max-width:100%;height:auto}

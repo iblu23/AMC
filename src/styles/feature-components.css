@@ -622,7 +622,7 @@
     font-size: 4rem;
     line-height: 1;
     color: rgba(206, 162, 119, 0.35);
-    font-family: Georgia, serif;
+    font-family: var(--font-accent, serif);
 }
 
 .news-content-wrapper .expert-quote p {

@@ -311,8 +311,8 @@ const defaultState = {
     typography: {
         baseSize: 16,
         scaleRatio: 1.618,
-        headingFont: 'Playfair Display',
-        bodyFont: 'Inter',
+        headingFont: 'Poltawski Nowy',
+        bodyFont: 'Lato',
         kerningH1: 0,
         kerningH2: 0,
         kerningH3: 0,

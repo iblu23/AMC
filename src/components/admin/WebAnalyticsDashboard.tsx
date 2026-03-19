@@ -796,7 +796,7 @@ export default function WebAnalyticsDashboard() {
                 <head>
                     <title>AI Analytics Report</title>
                     <style>
-                        body { font-family: Arial, sans-serif; padding: 24px; color: #1A2332; }
+                        body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 24px; color: #1A2332; }
                         h1, h2 { margin: 0 0 10px 0; }
                         p { margin: 0 0 12px 0; line-height: 1.5; }
                         ul { margin: 0 0 14px 18px; }
@@ -908,7 +908,7 @@ export default function WebAnalyticsDashboard() {
                 <head>
                     <title>Analytics Report</title>
                     <style>
-                        body { font-family: Arial, sans-serif; padding: 24px; color: #1A2332; }
+                        body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 24px; color: #1A2332; }
                         h1 { margin-bottom: 8px; }
                         table { border-collapse: collapse; width: 100%; margin-top: 16px; }
                         th, td { border: 1px solid #d9e2ec; padding: 8px; text-align: left; }

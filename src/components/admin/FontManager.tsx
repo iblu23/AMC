@@ -19,6 +19,8 @@ import {
     GOOGLE_FONTS,
     FONT_WEIGHTS,
     LINE_HEIGHT_OPTIONS,
+    TEXT_TRANSFORM_OPTIONS,
+    LETTER_SPACING_OPTIONS,
     buildGoogleFontsUrl,
     calculateTypeScale,
     isBundledDefaultFontSet,
@@ -177,7 +179,7 @@ export default function FontManager() {
             key: 'clean-trustworthy',
             label: 'Clean & Trustworthy',
             config: {
-                headingFont: 'Playfair Display',
+                headingFont: 'Poltawski Nowy',
                 bodyFont: 'Lato',
                 accentFont: 'Cormorant',
             },
@@ -548,6 +550,103 @@ export default function FontManager() {
                         </div>
                     </CollapsibleSection>
 
+                    {/* Letter Spacing */}
+                    <CollapsibleSection
+                        title="Rozstaw liter"
+                        icon={<Type className="w-5 h-5 text-purple-600" />}
+                        defaultOpen={false}
+                    >
+                        <div className="space-y-4">
+                            <SelectField
+                                label="Rozstaw liter nagłówków"
+                                value={config.headingLetterSpacing}
+                                options={LETTER_SPACING_OPTIONS}
+                                onChange={(v) => updateConfig('headingLetterSpacing', v)}
+                            />
+                            <SelectField
+                                label="Rozstaw liter tekstu"
+                                value={config.bodyLetterSpacing}
+                                options={LETTER_SPACING_OPTIONS}
+                                onChange={(v) => updateConfig('bodyLetterSpacing', v)}
+                            />
+                            <SelectField
+                                label="Rozstaw liter akcentu"
+                                value={config.accentLetterSpacing}
+                                options={LETTER_SPACING_OPTIONS}
+                                onChange={(v) => updateConfig('accentLetterSpacing', v)}
+                            />
+                        </div>
+                    </CollapsibleSection>
+
+                    {/* Text Transform */}
+                    <CollapsibleSection
+                        title="Transformacja tekstu"
+                        icon={<Type className="w-5 h-5 text-teal-600" />}
+                        defaultOpen={false}
+                    >
+                        <div className="space-y-4">
+                            <SelectField
+                                label="Transformacja nagłówków"
+                                value={config.headingTextTransform}
+                                options={TEXT_TRANSFORM_OPTIONS}
+                                onChange={(v) => updateConfig('headingTextTransform', v)}
+                            />
+                            <SelectField
+                                label="Transformacja tekstu"
+                                value={config.bodyTextTransform}
+                                options={TEXT_TRANSFORM_OPTIONS}
+                                onChange={(v) => updateConfig('bodyTextTransform', v)}
+                            />
+                            <SelectField
+                                label="Transformacja akcentu"
+                                value={config.accentTextTransform}
+                                options={TEXT_TRANSFORM_OPTIONS}
+                                onChange={(v) => updateConfig('accentTextTransform', v)}
+                            />
+                        </div>
+                    </CollapsibleSection>
+
+                    {/* Accent Typography */}
+                    <CollapsibleSection
+                        title="Typografia akcentowa"
+                        icon={<Type className="w-5 h-5 text-pink-600" />}
+                        defaultOpen={false}
+                    >
+                        <div className="space-y-4">
+                            <SelectField
+                                label="Grubość akcentu"
+                                value={config.accentWeight}
+                                options={FONT_WEIGHTS}
+                                onChange={(v) => updateConfig('accentWeight', v)}
+                            />
+                            <SelectField
+                                label="Interlinia akcentu"
+                                value={config.accentLineHeight}
+                                options={LINE_HEIGHT_OPTIONS}
+                                onChange={(v) => updateConfig('accentLineHeight', v)}
+                            />
+                        </div>
+                    </CollapsibleSection>
+
+                    {/* Paragraph Spacing */}
+                    <CollapsibleSection
+                        title="Odstęp akapitów"
+                        icon={<Type className="w-5 h-5 text-cyan-600" />}
+                        defaultOpen={false}
+                    >
+                        <div className="space-y-4">
+                            <RangeField
+                                label="Odstęp między akapitami"
+                                value={config.paragraphSpacing}
+                                min={0}
+                                max={3}
+                                step={0.1}
+                                unit="em"
+                                onChange={(v) => updateConfig('paragraphSpacing', v)}
+                            />
+                        </div>
+                    </CollapsibleSection>
+
                     {/* Google Fonts URL */}
                     <CollapsibleSection
                         title="Google Fonts URL"
@@ -588,6 +687,9 @@ export default function FontManager() {
                                         fontWeight: parseInt(config.headingWeight),
                                         lineHeight: config.headingLineHeight,
                                         fontSize: `${sizes.h1}px`,
+                                        letterSpacing: `${config.headingLetterSpacing}em`,
+                                        textTransform:
+                                            config.headingTextTransform as React.CSSProperties['textTransform'],
                                     }}
                                     className="text-[#1A2332]"
                                 >
@@ -599,6 +701,9 @@ export default function FontManager() {
                                         fontWeight: parseInt(config.headingWeight),
                                         lineHeight: config.headingLineHeight,
                                         fontSize: `${sizes.h2}px`,
+                                        letterSpacing: `${config.headingLetterSpacing}em`,
+                                        textTransform:
+                                            config.headingTextTransform as React.CSSProperties['textTransform'],
                                     }}
                                     className="text-[#1A2332]"
                                 >
@@ -610,6 +715,9 @@ export default function FontManager() {
                                         fontWeight: parseInt(config.headingWeight),
                                         lineHeight: config.headingLineHeight,
                                         fontSize: `${sizes.h3}px`,
+                                        letterSpacing: `${config.headingLetterSpacing}em`,
+                                        textTransform:
+                                            config.headingTextTransform as React.CSSProperties['textTransform'],
                                     }}
                                     className="text-[#5A6A7E]"
                                 >
@@ -618,13 +726,23 @@ export default function FontManager() {
                             </div>
 
                             {/* Body text preview */}
-                            <div className="space-y-3 mb-8">
+                            <div
+                                className="mb-8"
+                                style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: `${config.paragraphSpacing}em`,
+                                }}
+                            >
                                 <p
                                     style={{
                                         fontFamily: resolveConfiguredFontStack('body', config),
                                         fontWeight: parseInt(config.bodyWeight),
                                         lineHeight: config.bodyLineHeight,
                                         fontSize: `${sizes.body}px`,
+                                        letterSpacing: `${config.bodyLetterSpacing}em`,
+                                        textTransform:
+                                            config.bodyTextTransform as React.CSSProperties['textTransform'],
                                     }}
                                     className="text-[#5A6A7E]"
                                 >
@@ -638,6 +756,9 @@ export default function FontManager() {
                                         fontWeight: parseInt(config.bodyWeight),
                                         lineHeight: config.bodyLineHeight,
                                         fontSize: `${sizes.small}px`,
+                                        letterSpacing: `${config.bodyLetterSpacing}em`,
+                                        textTransform:
+                                            config.bodyTextTransform as React.CSSProperties['textTransform'],
                                     }}
                                     className="text-[#5A6A7E]"
                                 >
@@ -653,9 +774,13 @@ export default function FontManager() {
                                 <p
                                     style={{
                                         fontFamily: resolveConfiguredFontStack('accent', config),
-                                        fontWeight: 400,
+                                        fontWeight: parseInt(config.accentWeight),
+                                        lineHeight: config.accentLineHeight,
                                         fontSize: `${parseFloat(sizes.h4)}px`,
                                         fontStyle: 'italic',
+                                        letterSpacing: `${config.accentLetterSpacing}em`,
+                                        textTransform:
+                                            config.accentTextTransform as React.CSSProperties['textTransform'],
                                     }}
                                     className="text-[#5A6A7E]"
                                 >

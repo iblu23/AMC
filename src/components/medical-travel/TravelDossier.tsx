@@ -176,7 +176,7 @@ export function TravelDossier() {
                 <head>
                     <title>AMC Travel Dossier</title>
                     <style>
-                        body { font-family: Inter, Arial, sans-serif; padding: 24px; color: #222; }
+                        body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 24px; color: #222; }
                         h1 { font-size: 20px; margin-bottom: 8px; }
                         p { font-size: 12px; color: #666; margin-bottom: 16px; }
                         pre { font-size: 11px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; border: 1px solid #ddd; border-radius: 8px; padding: 12px; }

@@ -65,8 +65,8 @@ img[width][height] {
 
 @layer base {
     :root {
-        --font-heading: var(--font-playfair-display), serif;
-        --font-body: var(--font-open-sans), sans-serif;
+        --font-heading: var(--font-poltawski-nowy), serif;
+        --font-body: var(--font-lato), sans-serif;
         --font-accent: var(--font-cormorant), serif;
 
         /* Core brand palette (Royal Wellness — Deep Plum & Warm Champagne) */
@@ -221,6 +221,8 @@ img[width][height] {
         @apply bg-transparent text-foreground;
         font-family: var(--font-body, sans-serif);
         font-weight: var(--font-body-weight, 400);
+        letter-spacing: var(--font-body-letter-spacing, 0);
+        text-transform: var(--font-body-text-transform, none);
         -webkit-tap-highlight-color: transparent;
         font-feature-settings: 'kern' 1;
         -webkit-font-feature-settings: 'kern' 1;
@@ -241,6 +243,8 @@ img[width][height] {
         font-family: var(--font-heading, serif);
         font-weight: var(--font-heading-weight, 600);
         line-height: var(--font-heading-line-height, 1.2);
+        letter-spacing: var(--font-heading-letter-spacing, 0);
+        text-transform: var(--font-heading-text-transform, none);
         color: hsl(var(--heading-color, var(--foreground)));
         @apply font-semibold;
         text-size-adjust: 100%;
@@ -275,6 +279,8 @@ img[width][height] {
     p {
         font-weight: var(--font-body-weight, 400);
         line-height: var(--font-body-line-height, 1.6);
+        letter-spacing: var(--font-body-letter-spacing, 0);
+        text-transform: var(--font-body-text-transform, none);
         color: hsl(var(--body-color, var(--foreground)));
         @apply font-medium leading-relaxed;
     }

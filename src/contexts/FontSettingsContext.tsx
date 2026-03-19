@@ -55,8 +55,23 @@ function applyFontSettings(config: FontConfig) {
     // Weights & line heights
     setVar('--font-heading-weight', config.headingWeight);
     setVar('--font-body-weight', config.bodyWeight);
+    setVar('--font-accent-weight', config.accentWeight);
     setVar('--font-heading-line-height', config.headingLineHeight);
     setVar('--font-body-line-height', config.bodyLineHeight);
+    setVar('--font-accent-line-height', config.accentLineHeight);
+
+    // Letter spacing
+    setVar('--font-heading-letter-spacing', `${config.headingLetterSpacing}em`);
+    setVar('--font-body-letter-spacing', `${config.bodyLetterSpacing}em`);
+    setVar('--font-accent-letter-spacing', `${config.accentLetterSpacing}em`);
+
+    // Text transform
+    setVar('--font-heading-text-transform', config.headingTextTransform);
+    setVar('--font-body-text-transform', config.bodyTextTransform);
+    setVar('--font-accent-text-transform', config.accentTextTransform);
+
+    // Paragraph spacing
+    setVar('--font-paragraph-spacing', `${config.paragraphSpacing}em`);
 
     // Type scale
     setVar('--font-h1-size', `${sizes.h1}px`);

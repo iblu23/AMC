@@ -9,8 +9,17 @@ export interface FontConfig {
     accentFont: string;
     headingWeight: string;
     bodyWeight: string;
+    accentWeight: string;
     headingLineHeight: string;
     bodyLineHeight: string;
+    accentLineHeight: string;
+    headingLetterSpacing: string;
+    bodyLetterSpacing: string;
+    accentLetterSpacing: string;
+    headingTextTransform: string;
+    bodyTextTransform: string;
+    accentTextTransform: string;
+    paragraphSpacing: string;
     baseFontSize: string;
     scaleRatio: string;
     googleFontsUrl: string;
@@ -24,13 +33,13 @@ export const FONT_SETTINGS_REFRESH_EVENT = 'amc:font-settings-updated';
 export const FONT_SETTINGS_REFRESH_STORAGE_KEY = 'amc-font-settings-updated-at';
 
 export const DEFAULT_FONT_FAMILIES = {
-    heading: 'Playfair Display',
+    heading: 'Poltawski Nowy',
     body: 'Lato',
     accent: 'Cormorant',
 } as const;
 
 export const BUNDLED_FONT_VARIABLES: Record<FontSlot, string> = {
-    heading: '--font-playfair-display',
+    heading: '--font-poltawski-nowy',
     body: '--font-lato',
     accent: '--font-cormorant',
 };
@@ -41,8 +50,17 @@ export const DEFAULT_FONT_CONFIG: FontConfig = {
     accentFont: DEFAULT_FONT_FAMILIES.accent,
     headingWeight: '600',
     bodyWeight: '400',
+    accentWeight: '400',
     headingLineHeight: '1.2',
     bodyLineHeight: '1.6',
+    accentLineHeight: '1.3',
+    headingLetterSpacing: '0',
+    bodyLetterSpacing: '0',
+    accentLetterSpacing: '0',
+    headingTextTransform: 'none',
+    bodyTextTransform: 'none',
+    accentTextTransform: 'none',
+    paragraphSpacing: '1',
     baseFontSize: '16',
     scaleRatio: '1.25',
     googleFontsUrl: buildGoogleFontsUrl(
@@ -72,11 +90,44 @@ export function normalizeFontConfig(raw: unknown): FontConfig {
     const accentFont = ensureString(config.accentFont, DEFAULT_FONT_CONFIG.accentFont);
     const headingWeight = ensureString(config.headingWeight, DEFAULT_FONT_CONFIG.headingWeight);
     const bodyWeight = ensureString(config.bodyWeight, DEFAULT_FONT_CONFIG.bodyWeight);
+    const accentWeight = ensureString(config.accentWeight, DEFAULT_FONT_CONFIG.accentWeight);
     const headingLineHeight = ensureString(
         config.headingLineHeight,
         DEFAULT_FONT_CONFIG.headingLineHeight
     );
     const bodyLineHeight = ensureString(config.bodyLineHeight, DEFAULT_FONT_CONFIG.bodyLineHeight);
+    const accentLineHeight = ensureString(
+        config.accentLineHeight,
+        DEFAULT_FONT_CONFIG.accentLineHeight
+    );
+    const headingLetterSpacing = ensureString(
+        config.headingLetterSpacing,
+        DEFAULT_FONT_CONFIG.headingLetterSpacing
+    );
+    const bodyLetterSpacing = ensureString(
+        config.bodyLetterSpacing,
+        DEFAULT_FONT_CONFIG.bodyLetterSpacing
+    );
+    const accentLetterSpacing = ensureString(
+        config.accentLetterSpacing,
+        DEFAULT_FONT_CONFIG.accentLetterSpacing
+    );
+    const headingTextTransform = ensureString(
+        config.headingTextTransform,
+        DEFAULT_FONT_CONFIG.headingTextTransform
+    );
+    const bodyTextTransform = ensureString(
+        config.bodyTextTransform,
+        DEFAULT_FONT_CONFIG.bodyTextTransform
+    );
+    const accentTextTransform = ensureString(
+        config.accentTextTransform,
+        DEFAULT_FONT_CONFIG.accentTextTransform
+    );
+    const paragraphSpacing = ensureString(
+        config.paragraphSpacing,
+        DEFAULT_FONT_CONFIG.paragraphSpacing
+    );
     const baseFontSize = ensureString(config.baseFontSize, DEFAULT_FONT_CONFIG.baseFontSize);
     const scaleRatio = ensureString(config.scaleRatio, DEFAULT_FONT_CONFIG.scaleRatio);
     const fallbackGoogleFontsUrl = buildGoogleFontsUrl(headingFont, bodyFont, accentFont);
@@ -88,8 +139,17 @@ export function normalizeFontConfig(raw: unknown): FontConfig {
         accentFont,
         headingWeight,
         bodyWeight,
+        accentWeight,
         headingLineHeight,
         bodyLineHeight,
+        accentLineHeight,
+        headingLetterSpacing,
+        bodyLetterSpacing,
+        accentLetterSpacing,
+        headingTextTransform,
+        bodyTextTransform,
+        accentTextTransform,
+        paragraphSpacing,
         baseFontSize,
         scaleRatio,
         googleFontsUrl,
@@ -195,6 +255,24 @@ export const LINE_HEIGHT_OPTIONS: { value: string; label: string }[] = [
     { value: '1.6', label: 'Loose (1.6)' },
     { value: '1.75', label: 'Very Loose (1.75)' },
     { value: '2', label: 'Double (2.0)' },
+];
+
+export const TEXT_TRANSFORM_OPTIONS: { value: string; label: string }[] = [
+    { value: 'none', label: 'Brak (none)' },
+    { value: 'uppercase', label: 'WIELKIMI LITERAMI' },
+    { value: 'lowercase', label: 'małymi literami' },
+    { value: 'capitalize', label: 'Pierwsza Wielka' },
+];
+
+export const LETTER_SPACING_OPTIONS: { value: string; label: string }[] = [
+    { value: '-0.05', label: 'Ciasny (-0.05em)' },
+    { value: '-0.025', label: 'Zbity (-0.025em)' },
+    { value: '0', label: 'Normalny (0)' },
+    { value: '0.025', label: 'Szeroki (0.025em)' },
+    { value: '0.05', label: 'Szerszy (0.05em)' },
+    { value: '0.1', label: 'Najszerszy (0.1em)' },
+    { value: '0.15', label: 'Ultra szeroki (0.15em)' },
+    { value: '0.25', label: 'Ekstra szeroki (0.25em)' },
 ];
 
 /**
