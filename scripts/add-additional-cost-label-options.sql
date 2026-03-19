@@ -39,8 +39,9 @@ CREATE INDEX IF NOT EXISTS price_manager_additional_cost_label_options_order_idx
     ON price_manager_additional_cost_label_options (order_index);
 
 -- 6. Backfill from existing additional_costs JSONB in price_catalog_entries
-INSERT INTO price_manager_additional_cost_label_options (name)
-SELECT DISTINCT TRIM(cost_item->>'label')
+-- Uses WHERE NOT EXISTS for compatibility (avoids ON CONFLICT with expression index)
+INSERT INTO price_manager_additional_cost_label_options (name, order_index, created_at, updated_at)
+SELECT DISTINCT TRIM(cost_item->>'label'), 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
 FROM price_catalog_entries,
      LATERAL jsonb_array_elements(
          CASE
@@ -50,15 +51,21 @@ FROM price_catalog_entries,
      ) AS cost_item
 WHERE cost_item->>'label' IS NOT NULL
   AND LENGTH(TRIM(cost_item->>'label')) > 0
-ON CONFLICT (LOWER(name)) DO NOTHING;
+  AND NOT EXISTS (
+      SELECT 1 FROM price_manager_additional_cost_label_options o
+      WHERE LOWER(TRIM(o.name)) = LOWER(TRIM(cost_item->>'label'))
+  );
 
 -- 7. Backfill from dedicated additional-costs table (if populated)
-INSERT INTO price_manager_additional_cost_label_options (name)
-SELECT DISTINCT TRIM(label)
-FROM price_catalog_additional_costs
-WHERE label IS NOT NULL
-  AND LENGTH(TRIM(label)) > 0
-ON CONFLICT (LOWER(name)) DO NOTHING;
+INSERT INTO price_manager_additional_cost_label_options (name, order_index, created_at, updated_at)
+SELECT DISTINCT TRIM(pac.label), 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+FROM price_catalog_additional_costs pac
+WHERE pac.label IS NOT NULL
+  AND LENGTH(TRIM(pac.label)) > 0
+  AND NOT EXISTS (
+      SELECT 1 FROM price_manager_additional_cost_label_options o
+      WHERE LOWER(TRIM(o.name)) = LOWER(TRIM(pac.label))
+  );
 
 -- 8. Assign incremental order_index where all are zero
 DO $$

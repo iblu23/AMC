@@ -618,10 +618,10 @@ export async function ensurePriceCatalogStorage() {
                     ON price_manager_additional_cost_label_options (order_index)
             `);
 
-            // Backfill additional-cost labels from existing JSONB data
+            // Backfill additional-cost labels from existing JSONB data (WHERE NOT EXISTS for compat)
             await query(`
-                INSERT INTO price_manager_additional_cost_label_options (name)
-                SELECT DISTINCT TRIM(cost_item->>'label')
+                INSERT INTO price_manager_additional_cost_label_options (name, order_index, created_at, updated_at)
+                SELECT DISTINCT TRIM(cost_item->>'label'), 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
                 FROM price_catalog_entries,
                      LATERAL jsonb_array_elements(
                          CASE
@@ -631,18 +631,24 @@ export async function ensurePriceCatalogStorage() {
                      ) AS cost_item
                 WHERE cost_item->>'label' IS NOT NULL
                   AND LENGTH(TRIM(cost_item->>'label')) > 0
-                ON CONFLICT (LOWER(name)) DO NOTHING
+                  AND NOT EXISTS (
+                      SELECT 1 FROM price_manager_additional_cost_label_options o
+                      WHERE LOWER(TRIM(o.name)) = LOWER(TRIM(cost_item->>'label'))
+                  )
             `);
 
             // Backfill from dedicated additional-costs table
             try {
                 await query(`
-                    INSERT INTO price_manager_additional_cost_label_options (name)
-                    SELECT DISTINCT TRIM(label)
-                    FROM price_catalog_additional_costs
-                    WHERE label IS NOT NULL
-                      AND LENGTH(TRIM(label)) > 0
-                    ON CONFLICT (LOWER(name)) DO NOTHING
+                    INSERT INTO price_manager_additional_cost_label_options (name, order_index, created_at, updated_at)
+                    SELECT DISTINCT TRIM(pac.label), 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+                    FROM price_catalog_additional_costs pac
+                    WHERE pac.label IS NOT NULL
+                      AND LENGTH(TRIM(pac.label)) > 0
+                      AND NOT EXISTS (
+                          SELECT 1 FROM price_manager_additional_cost_label_options o
+                          WHERE LOWER(TRIM(o.name)) = LOWER(TRIM(pac.label))
+                      )
                 `);
             } catch {
                 /* table may not exist yet */
@@ -752,28 +758,60 @@ export async function listPriceManagerDropdownOptions(): Promise<{
 }> {
     await ensurePriceCatalogReady();
 
-    const [categoriesResult, namesResult, costLabelsResult] = await Promise.all([
-        query<{ name: string }>(
-            `SELECT name
-             FROM price_manager_category_options
-             ORDER BY order_index ASC, LOWER(name) ASC`
-        ),
-        query<{ name: string }>(
-            `SELECT DISTINCT name
-             FROM price_manager_procedure_name_options
-             ORDER BY LOWER(name) ASC`
-        ),
-        query<{ name: string }>(
-            `SELECT name
-             FROM price_manager_additional_cost_label_options
-             ORDER BY order_index ASC, LOWER(name) ASC`
-        ),
-    ]);
+    const [categoriesResult, namesResult, costLabelsFromOptions, costLabelsFromCatalog] =
+        await Promise.all([
+            query<{ name: string }>(
+                `SELECT name
+                 FROM price_manager_category_options
+                 ORDER BY order_index ASC, LOWER(name) ASC`
+            ),
+            query<{ name: string }>(
+                `SELECT DISTINCT name
+                 FROM price_manager_procedure_name_options
+                 ORDER BY LOWER(name) ASC`
+            ),
+            query<{ name: string }>(
+                `SELECT name
+                 FROM price_manager_additional_cost_label_options
+                 ORDER BY order_index ASC, LOWER(name) ASC`
+            ),
+            // Backwards compat: include labels from actual price entries (JSONB + normalized table)
+            query<{ name: string }>(
+                `SELECT DISTINCT TRIM(lbl.label) AS name
+                 FROM (
+                     SELECT cost_item->>'label' AS label
+                     FROM price_catalog_entries,
+                          LATERAL jsonb_array_elements(
+                              CASE WHEN jsonb_typeof(additional_costs) = 'array'
+                                   THEN additional_costs ELSE '[]'::jsonb END
+                          ) AS cost_item
+                     WHERE cost_item->>'label' IS NOT NULL
+                       AND LENGTH(TRIM(cost_item->>'label')) > 0
+                     UNION
+                     SELECT pac.label
+                     FROM price_catalog_additional_costs pac
+                     WHERE pac.label IS NOT NULL AND LENGTH(TRIM(pac.label)) > 0
+                 ) AS lbl(label)
+                 WHERE lbl.label IS NOT NULL AND LENGTH(TRIM(lbl.label)) > 0
+                 ORDER BY LOWER(TRIM(lbl.label)) ASC`
+            ),
+        ]);
+
+    const optionsSet = new Set(
+        costLabelsFromOptions.rows.map((r) => r.name.trim().toLowerCase())
+    );
+    const fromCatalog = costLabelsFromCatalog.rows
+        .map((r) => r.name.trim())
+        .filter((n) => n && !optionsSet.has(n.toLowerCase()));
+    const additionalCostLabels = [
+        ...costLabelsFromOptions.rows.map((r) => r.name),
+        ...fromCatalog,
+    ];
 
     return {
         categories: categoriesResult.rows.map((row) => row.name),
         procedureNames: namesResult.rows.map((row) => row.name),
-        additionalCostLabels: costLabelsResult.rows.map((row) => row.name),
+        additionalCostLabels,
     };
 }
 
@@ -1091,13 +1129,15 @@ export async function createPriceManagerAdditionalCostLabel(
         throw new Error('Additional cost label is required');
     }
 
-    const existing = await query<{ id: number }>(
-        'SELECT id FROM price_manager_additional_cost_label_options WHERE LOWER(name) = LOWER($1)',
+    // Get-or-create: return existing if label already exists (backwards compat with existing entries)
+    const existing = await query<PriceManagerAdditionalCostLabelOption>(
+        `SELECT id, name, order_index, created_at::text, updated_at::text
+         FROM price_manager_additional_cost_label_options WHERE LOWER(name) = LOWER($1)`,
         [trimmed]
     );
 
     if (existing.rows.length > 0) {
-        throw new Error('Additional cost label already exists');
+        return existing.rows[0];
     }
 
     const result = await query<PriceManagerAdditionalCostLabelOption>(
