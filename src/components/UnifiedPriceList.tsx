@@ -898,6 +898,18 @@ export default function UnifiedPriceList() {
                     </div>
                 </div>
 
+                {/* Rate source (when non-PLN currency selected) */}
+                {selectedCurrency !== 'PLN' && (
+                    <div className="text-right text-xs text-foreground/60 mb-6">
+                        {t('pricing.rateSource', {
+                            source:
+                                exchangeRates.source === 'nbp'
+                                    ? 'NBP ' + exchangeRates.effectiveDate
+                                    : t('pricing.rateSourceUnavailable'),
+                        })}
+                    </div>
+                )}
+
                 {usingFallbackCurrency && (
                     <div className="text-right text-xs text-foreground/60 mb-6">
                         {t('pricing.currencyFallbackNotice')}

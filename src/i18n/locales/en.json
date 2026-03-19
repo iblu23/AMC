@@ -297,7 +297,7 @@
         "defaultPricesLabel": "default prices",
         "currencyLabel": "Display currency",
         "currencyFallbackNotice": "Exchange rates are currently unavailable. Showing prices in PLN.",
-        "rateMeta": "Rate source: {source} • Margin: {margin}% • Effective currency: {currency}",
+        "rateSource": "Rate source: {source}",
         "staleRateWarning": "Exchange rates may be stale. Display values are informational.",
         "emptyDoctorState": "No price list entries are currently assigned to {doctor}.",
         "emptyState": "The price menu is being curated. Please check back shortly.",

@@ -297,7 +297,7 @@
         "defaultPricesLabel": "ceny domyślne",
         "currencyLabel": "Waluta wyświetlania",
         "currencyFallbackNotice": "Nie udało się pobrać kursów walut. Wyświetlamy ceny w PLN.",
-        "rateMeta": "Źródło kursu: {source} • Marża: {margin}% • Aktywna waluta: {currency}",
+        "rateSource": "Źródło kursu: {source}",
         "staleRateWarning": "Kursy walut mogą być nieaktualne. Wyświetlane wartości mają charakter informacyjny.",
         "emptyDoctorState": "Brak pozycji cennika przypisanych obecnie do lekarza {doctor}.",
         "emptyState": "Menu cennika jest aktualnie przygotowywane. Sprawdź ponownie wkrótce.",
