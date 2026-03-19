@@ -420,7 +420,7 @@ function ProcedureRow({
                                         className="absolute left-0 top-3 bottom-3 w-[2px] rounded-full pointer-events-none"
                                         style={{
                                             background:
-                                                'linear-gradient(180deg, transparent 0%, rgba(206, 162, 119, 0.5) 30%, rgba(139, 92, 246, 0.3) 70%, transparent 100%)',
+                                                'linear-gradient(180deg, transparent 0%, rgba(139, 92, 246, 0.4) 30%, rgba(139, 92, 246, 0.3) 70%, transparent 100%)',
                                         }}
                                     />
 
@@ -457,7 +457,7 @@ function ProcedureRow({
                                                         style={{
                                                             fontVariantNumeric: 'tabular-nums',
                                                             fontFeatureSettings: '"tnum" 1',
-                                                            color: 'rgba(206, 162, 119, 0.9)',
+                                                            color: 'rgba(139, 92, 246, 0.9)',
                                                         }}
                                                     >
                                                         {String(value).trim()}
@@ -486,7 +486,7 @@ function ProcedureRow({
                                                         style={{
                                                             fontVariantNumeric: 'tabular-nums',
                                                             fontFeatureSettings: '"tnum" 1',
-                                                            color: 'rgba(206, 162, 119, 0.9)',
+                                                            color: 'rgba(139, 92, 246, 0.9)',
                                                         }}
                                                     >
                                                         {cost.formattedAmount}
@@ -505,7 +505,7 @@ function ProcedureRow({
                                                     className="w-full h-full"
                                                     style={{
                                                         background:
-                                                            'linear-gradient(90deg, transparent 0%, rgba(206, 162, 119, 0.25) 20%, rgba(139, 92, 246, 0.2) 50%, rgba(206, 162, 119, 0.25) 80%, transparent 100%)',
+                                                            'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.25) 20%, rgba(139, 92, 246, 0.2) 50%, rgba(139, 92, 246, 0.25) 80%, transparent 100%)',
                                                     }}
                                                 />
                                             </div>
@@ -521,7 +521,7 @@ function ProcedureRow({
                                                     style={{
                                                         fontVariantNumeric: 'tabular-nums',
                                                         fontFeatureSettings: '"tnum" 1',
-                                                        color: 'rgba(206, 162, 119, 0.95)',
+                                                        color: 'rgba(139, 92, 246, 0.95)',
                                                     }}
                                                 >
                                                     {formatCurrencyValue(
