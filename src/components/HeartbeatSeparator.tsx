@@ -67,14 +67,16 @@ const HeartbeatSeparator = memo(() => {
                         <stop offset="100%" stopColor="transparent" />
                     </linearGradient>
 
-                    {/* Shimmer highlight — gold/beige moving accent */}
+                    {/* Shimmer highlight — beige / off-white moving accent */}
                     <linearGradient id={shimmerGradId} x1="0%" y1="0%" x2="100%" y2="0%">
                         <stop offset="0%" stopColor="transparent" />
-                        <stop offset="15%" stopColor="rgba(206,162,119,0.3)" />
-                        <stop offset="35%" stopColor="rgba(206,162,119,0.75)" />
-                        <stop offset="50%" stopColor="rgba(222,190,155,0.9)" />
-                        <stop offset="65%" stopColor="rgba(206,162,119,0.75)" />
-                        <stop offset="85%" stopColor="rgba(206,162,119,0.3)" />
+                        <stop offset="10%" stopColor="rgba(232,221,212,0.25)" />
+                        <stop offset="25%" stopColor="rgba(245,236,227,0.55)" />
+                        <stop offset="40%" stopColor="rgba(250,245,240,0.8)" />
+                        <stop offset="50%" stopColor="rgba(255,252,248,0.95)" />
+                        <stop offset="60%" stopColor="rgba(250,245,240,0.8)" />
+                        <stop offset="75%" stopColor="rgba(245,236,227,0.55)" />
+                        <stop offset="90%" stopColor="rgba(232,221,212,0.25)" />
                         <stop offset="100%" stopColor="transparent" />
                     </linearGradient>
 
@@ -144,7 +146,7 @@ const HeartbeatSeparator = memo(() => {
                     />
                 </g>
 
-                {/* Layer 3: gold/beige shimmer gliding across the dark plum EKG path */}
+                {/* Layer 3: beige/off-white shimmer gliding across the dark plum EKG path */}
                 {!prefersReducedMotion && (
                     <g mask={`url(#${maskId})`}>
                         <g style={{ color: `url(#${shimmerGradId})` }} filter={`url(#${glowId})`}>

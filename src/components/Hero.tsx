@@ -236,7 +236,7 @@ const Hero = memo(() => {
         <section
             id="start"
             data-bp="hero"
-            className="relative isolate min-h-screen flex items-center justify-center pt-32 pb-20 overflow-hidden"
+            className="relative isolate min-h-screen flex items-center justify-center pt-32 pb-0 overflow-hidden"
         >
             {/* Background Layer Group - Z-0 */}
             <div

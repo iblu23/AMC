@@ -144,7 +144,7 @@ const Testimonials = () => {
     };
 
     return (
-        <section data-bp="testimonials" className="py-16 md:py-24 bg-transparent overflow-hidden">
+        <section data-bp="testimonials" className="py-0 bg-transparent overflow-hidden">
             <div className="container mx-auto px-4 md:px-6 max-w-[1400px]">
                 {/* Header Section - Hero-style Glass Panel */}
                 <motion.div

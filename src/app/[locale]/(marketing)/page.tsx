@@ -54,7 +54,7 @@ const GalleryAboutSection = dynamic(() => import('@/components/landing/GalleryAb
     loading: () => (
         <section
             className="bg-transparent relative z-10 contain-content min-h-[200px]"
-            style={{ paddingTop: 'var(--section-gap-hero-gallery, 1rem)' }}
+            style={{ paddingTop: 0 }}
         >
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-[40%_60%] xl:grid-cols-[42%_58%] xl:gap-8">

@@ -148,11 +148,7 @@ const Partners = () => {
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
     return (
-        <section
-            ref={sectionRef}
-            data-bp="partners"
-            className="py-16 md:py-24 relative overflow-hidden"
-        >
+        <section ref={sectionRef} data-bp="partners" className="py-0 relative overflow-hidden">
             {/* Background Layer - matches hero */}
             <div className="absolute inset-0 pointer-events-none">
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-100/30 via-transparent to-transparent dark:from-purple-900/10" />

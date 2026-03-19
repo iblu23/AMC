@@ -113,7 +113,7 @@ export default function DeferredHomeSections() {
                 ref={proceduresRef}
                 data-bp="featured-procedures"
                 className="content-defer"
-                style={{ paddingBottom: 'var(--section-gap-procedures-news, 0)' }}
+                style={{ paddingBottom: 0 }}
             >
                 {showProcedures ? (
                     <ScrollNarrativeSection
@@ -130,7 +130,7 @@ export default function DeferredHomeSections() {
                 ref={newsRef}
                 data-bp="news"
                 className="content-defer"
-                style={{ paddingBottom: 'var(--section-gap-news-partners, 4rem)' }}
+                style={{ paddingBottom: 0 }}
             >
                 {showNews ? (
                     <ScrollNarrativeSection

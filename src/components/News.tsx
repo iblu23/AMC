@@ -28,7 +28,7 @@ const News = () => {
         <section
             id="aktualnosci"
             ref={sectionRef}
-            className="py-16 md:py-24 bg-transparent relative overflow-hidden"
+            className="py-0 bg-transparent relative overflow-hidden"
         >
             {/* Background Layer - matching hero/testimonials */}
             <div className="absolute inset-0 pointer-events-none">

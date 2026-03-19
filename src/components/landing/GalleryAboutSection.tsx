@@ -79,8 +79,8 @@ export default function GalleryAboutSection() {
                         data-bp="gallery-about"
                         className="bg-transparent relative z-10 contain-content"
                         style={{
-                            paddingTop: 'var(--section-gap-hero-gallery, 1rem)',
-                            paddingBottom: 'var(--section-gap-gallery-procedures, 0)',
+                            paddingTop: 0,
+                            paddingBottom: 0,
                         }}
                     >
                         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
@@ -96,7 +96,7 @@ export default function GalleryAboutSection() {
             ) : (
                 <section
                     className="bg-transparent relative z-10 contain-content"
-                    style={{ paddingTop: 'var(--section-gap-hero-gallery, 1rem)' }}
+                    style={{ paddingTop: 0 }}
                 >
                     <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
                         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[40%_60%] xl:grid-cols-[42%_58%] xl:gap-8">
