@@ -88,14 +88,7 @@ const HeartbeatSeparator = memo(() => {
             aria-hidden="true"
             style={{ height: '5rem' }}
         >
-            {/* ① Monitor background — warm cream strip */}
-            <div
-                className="absolute inset-0"
-                style={{
-                    background:
-                        'linear-gradient(180deg, rgba(218,202,182,0.55) 0%, rgba(230,216,196,0.82) 50%, rgba(218,202,182,0.55) 100%)',
-                }}
-            />
+            {/* Background removed — native page background shows through */}
 
             {/* ② EKG paper grid — two-level (large squares + subdivisions) */}
             <svg
@@ -108,7 +101,7 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d="M10,0 L0,0 0,10"
                             fill="none"
-                            stroke="rgba(80,50,70,0.06)"
+                            stroke="rgba(80,50,70,0.04)"
                             strokeWidth="0.5"
                         />
                     </pattern>
@@ -117,31 +110,13 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d="M50,0 L0,0 0,50"
                             fill="none"
-                            stroke="rgba(80,50,70,0.14)"
+                            stroke="rgba(80,50,70,0.08)"
                             strokeWidth="0.8"
                         />
                     </pattern>
                 </defs>
                 <rect width={W} height={H} fill={`url(#${id('glg')})`} />
             </svg>
-
-            {/* ③ CRT scanlines */}
-            <div
-                className="absolute inset-0"
-                style={{
-                    background:
-                        'repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 3px)',
-                }}
-            />
-
-            {/* ④ Vignette — lighter edges */}
-            <div
-                className="absolute inset-0"
-                style={{
-                    background:
-                        'radial-gradient(ellipse 100% 100% at 50% 50%, transparent 25%, rgba(240,230,220,0.55) 100%)',
-                }}
-            />
 
             {/* ⑤ BPM readout — left */}
             <motion.div
@@ -280,7 +255,7 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(180,160,210,0.13)"
+                            stroke="rgba(150,125,165,0.15)"
                             strokeWidth="1"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -288,12 +263,12 @@ const HeartbeatSeparator = memo(() => {
                         />
                     </pattern>
 
-                    {/* Static base trace — balanced mauve-purple */}
+                    {/* Static base trace — darker mauve-purple */}
                     <pattern id={id('pp')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(133,104,115,0.40)"
+                            stroke="rgba(115,85,100,0.45)"
                             strokeWidth="1.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -311,7 +286,7 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgRef}
                             fill="none"
-                            stroke="rgba(155,130,185,0.15)"
+                            stroke="rgba(125,100,145,0.18)"
                             strokeWidth="1"
                             strokeLinecap="round"
                             strokeLinejoin="round"
