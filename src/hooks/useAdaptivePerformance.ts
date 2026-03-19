@@ -46,6 +46,7 @@ function useFPSMonitor(enabled: boolean): number {
     const framesRef = useRef<number[]>([]);
     const rafRef = useRef<number>(0);
     const lastTimeRef = useRef(0);
+    const frameCountRef = useRef(0);
 
     useEffect(() => {
         if (!enabled || typeof requestAnimationFrame === 'undefined') return;
@@ -55,16 +56,18 @@ function useFPSMonitor(enabled: boolean): number {
                 const delta = now - lastTimeRef.current;
                 framesRef.current.push(delta);
 
-                // Keep a rolling window of 30 frames (~0.5s at 60fps)
-                if (framesRef.current.length > 30) {
+                // Keep a rolling window of 20 frames (~0.33s at 60fps) - reduced from 30
+                if (framesRef.current.length > 20) {
                     framesRef.current.shift();
                 }
 
-                // Update state every 15 frames to avoid thrashing
-                if (framesRef.current.length % 15 === 0 && framesRef.current.length >= 15) {
+                // Update state every 20 frames to reduce overhead
+                frameCountRef.current += 1;
+                if (frameCountRef.current >= 20 && framesRef.current.length >= 10) {
                     const avg =
                         framesRef.current.reduce((a, b) => a + b, 0) / framesRef.current.length;
                     setFps(Math.round(1000 / avg));
+                    frameCountRef.current = 0;
                 }
             }
             lastTimeRef.current = now;
@@ -95,12 +98,12 @@ function resolveQuality(
 
     // If FPS measurement is available and sustained low, downgrade
     if (fps > 0 && fps < 30) return 'low';
-    if (fps > 0 && fps < 48) return 'medium';
+    if (fps > 0 && fps < 45) return 'medium';
 
     // Static tier-based default while FPS warms up
-    if (tier === 'high') return fps >= 55 ? 'ultra' : 'high';
-    if (tier === 'mid') return 'high';
-    return 'medium';
+    if (tier === 'high') return 'high';
+    if (tier === 'mid') return 'medium';
+    return 'low';
 }
 
 /* ------------------------------------------------------------------ */
@@ -112,8 +115,8 @@ export function useAdaptivePerformance(): AdaptivePerformanceState {
     const reducedMotion = useReducedMotion();
     const lowPower = useLowPowerMode();
 
-    // Only monitor FPS on high/mid tier (avoids wasting cycles on low-end)
-    const shouldMonitorFPS = hw.tier !== 'low' && !reducedMotion;
+    // Only monitor FPS on high tier (avoid wasting cycles on mid/low tiers)
+    const shouldMonitorFPS = hw.tier === 'high' && !reducedMotion;
     const fps = useFPSMonitor(shouldMonitorFPS);
 
     const quality = useMemo(
@@ -149,9 +152,9 @@ export function useAdaptivePerformance(): AdaptivePerformanceState {
                     useGPUAcceleration: true,
                     enableBackdropBlur: true,
                     enableGlowEffects: true,
-                    maxAnimatedElements: 30,
+                    maxAnimatedElements: 25,
                     blurClass: 'backdrop-blur-xl',
-                    durationScale: 1,
+                    durationScale: 0.9,
                     enableStagger: true,
                     enableHoverEffects: true,
                 };
@@ -164,9 +167,9 @@ export function useAdaptivePerformance(): AdaptivePerformanceState {
                     useGPUAcceleration: true,
                     enableBackdropBlur: true,
                     enableGlowEffects: false,
-                    maxAnimatedElements: 15,
+                    maxAnimatedElements: 10,
                     blurClass: 'backdrop-blur-md',
-                    durationScale: 1.15,
+                    durationScale: 1,
                     enableStagger: true,
                     enableHoverEffects: false,
                 };

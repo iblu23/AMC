@@ -98,13 +98,16 @@ export function usePricelistAnimations(): PricelistAnimationConfig {
                 };
             }
 
+            // Reduced delay: first 2 categories appear immediately, then stagger
+            const staggerDelay = enableStagger ? Math.min(index, 2) * 0.04 : 0;
+
             return {
-                initial: { opacity: 0, y: 40 },
+                initial: { opacity: 0, y: 32 },
                 whileInView: { opacity: 1, y: 0 },
                 viewport: { once: true, margin: '-50px' },
                 transition: {
-                    duration: 0.7 * scale,
-                    delay: enableStagger ? Math.min(index, 8) * 0.08 : 0,
+                    duration: 0.5 * scale,
+                    delay: staggerDelay,
                     ease: LUXURY_EASE,
                 },
             };
@@ -121,17 +124,22 @@ export function usePricelistAnimations(): PricelistAnimationConfig {
                 };
             }
 
+            // Reduced delay: first 10 procedures per category appear quickly
             const clampedProc = Math.min(procIndex, perf.maxAnimatedElements);
+            // First 3 rows in each category show immediately (0 delay)
+            const showImmediately = procIndex < 3;
             const delay = enableStagger
-                ? Math.min(catIndex, 8) * 0.08 + clampedProc * 0.04 + 0.25
+                ? showImmediately
+                    ? 0
+                    : Math.min(catIndex, 2) * 0.03 + (clampedProc - 3) * 0.02 + 0.1
                 : 0;
 
             return {
-                initial: { opacity: 0, x: 16 },
+                initial: { opacity: 0, x: 12 },
                 whileInView: { opacity: 1, x: 0 },
                 viewport: { once: true },
                 transition: {
-                    duration: 0.45 * scale,
+                    duration: 0.35 * scale,
                     delay,
                     ease: LUXURY_EASE,
                 },
