@@ -1036,11 +1036,15 @@ export async function listProcedurePriceList(request: NextRequest) {
             const category = (effectiveProcedure.category as string) || 'Inne';
             if (!grouped[category]) grouped[category] = [];
 
-            const priceText = (effectiveProcedure.price_text as string | null) ?? null;
+            const rawPriceText = (effectiveProcedure.price_text as string | null) ?? null;
+            const priceText =
+                rawPriceText && rawPriceText.trim().length > 0
+                    ? convertAdditionalFieldValue(rawPriceText.trim(), effectiveCurrency, rates)
+                    : rawPriceText;
             const rawPrice = effectiveProcedure.price as number | null | undefined;
             const resolvedPricingConfig = resolveProcedurePricingConfig({
                 price: rawPrice,
-                price_text: priceText,
+                price_text: rawPriceText,
                 pricing_config: effectiveProcedure.pricing_config,
             });
             let baseDisplayPricePln = rawPrice ?? 0;
@@ -1123,6 +1127,35 @@ export async function listProcedurePriceList(request: NextRequest) {
                 formattedPrice = priceText.trim();
                 fallbackApplied = requestedCurrency !== effectiveCurrency;
             }
+
+            const exactPriceRaw =
+                effectiveProcedure.exact_price == null
+                    ? null
+                    : Number(effectiveProcedure.exact_price);
+            const exactPrice =
+                exactPriceRaw != null && Number.isFinite(exactPriceRaw)
+                    ? (convertPriceValue(exactPriceRaw, effectiveCurrency, rates) ?? exactPriceRaw)
+                    : null;
+
+            const priceRangeMinRaw =
+                effectiveProcedure.price_range_min == null
+                    ? null
+                    : Number(effectiveProcedure.price_range_min);
+            const priceRangeMin =
+                priceRangeMinRaw != null && Number.isFinite(priceRangeMinRaw)
+                    ? (convertPriceValue(priceRangeMinRaw, effectiveCurrency, rates) ??
+                      priceRangeMinRaw)
+                    : null;
+
+            const priceRangeMaxRaw =
+                effectiveProcedure.price_range_max == null
+                    ? null
+                    : Number(effectiveProcedure.price_range_max);
+            const priceRangeMax =
+                priceRangeMaxRaw != null && Number.isFinite(priceRangeMaxRaw)
+                    ? (convertPriceValue(priceRangeMaxRaw, effectiveCurrency, rates) ??
+                      priceRangeMaxRaw)
+                    : null;
 
             grouped[category].push({
                 id: Number(effectiveProcedure.id),
@@ -1238,9 +1271,9 @@ export async function listProcedurePriceList(request: NextRequest) {
                       })()
                     : null,
                 durationMinutes: (effectiveProcedure.duration_minutes as number | null) ?? null,
-                exactPrice: (effectiveProcedure.exact_price as number | null) ?? null,
-                priceRangeMin: (effectiveProcedure.price_range_min as number | null) ?? null,
-                priceRangeMax: (effectiveProcedure.price_range_max as number | null) ?? null,
+                exactPrice,
+                priceRangeMin,
+                priceRangeMax,
                 price: formattedPrice,
                 pricePln: baseDisplayPricePln,
                 currency: effectiveCurrency,
@@ -1269,7 +1302,14 @@ export async function listProcedurePriceList(request: NextRequest) {
                               const hasRange = entry.maxPricePln > entry.minPricePln;
 
                               return {
-                                  description: entry.description,
+                                  description:
+                                      entry.description && entry.description.trim().length > 0
+                                          ? convertAdditionalFieldValue(
+                                                entry.description,
+                                                effectiveCurrency,
+                                                rates
+                                            )
+                                          : entry.description,
                                   price: hasRange
                                       ? `${formatCurrencyValue(convertedMin, effectiveCurrency)} – ${formatCurrencyValue(convertedMax, effectiveCurrency)}`
                                       : formatCurrencyValue(convertedMin, effectiveCurrency),

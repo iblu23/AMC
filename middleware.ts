@@ -42,13 +42,26 @@ function detectLocale(request: NextRequest): 'pl' | 'en' | 'de' {
 
     const acceptLanguage = request.headers.get('accept-language');
     if (acceptLanguage) {
-        const normalized = acceptLanguage.toLowerCase();
-        if (normalized.includes('de')) return 'de';
-        if (normalized.includes('en')) return 'en';
-        if (normalized.includes('pl')) return 'pl';
+        const parsed = acceptLanguage
+            .split(',')
+            .map((entry) => {
+                const [langTag, ...params] = entry.trim().split(';');
+                const qParam = params.find((p) => p.trim().startsWith('q='));
+                const q = qParam ? parseFloat(qParam.trim().substring(2)) : 1.0;
+                return { lang: langTag.trim().toLowerCase(), q: Number.isNaN(q) ? 0 : q };
+            })
+            .filter(({ q }) => q > 0)
+            .sort((a, b) => b.q - a.q);
+
+        for (const { lang } of parsed) {
+            const primary = lang.split('-')[0];
+            if (routing.locales.includes(primary as 'pl' | 'en' | 'de')) {
+                return primary as 'pl' | 'en' | 'de';
+            }
+        }
     }
 
-    return routing.defaultLocale;
+    return 'pl';
 }
 
 const STATIC_FILE_PATTERN =

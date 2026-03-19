@@ -6,12 +6,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { usePriceList } from '../hooks/useApi';
 import { usePricingDoctors } from '../hooks/useDoctorPricing';
-import {
-    useExchangeRates,
-    convertFromPln,
-    formatConvertedAmount,
-    type ExchangeRate,
-} from '@/hooks/useExchangeRates';
 import { apiService, type PricingDoctor } from '@/services/api';
 import { logger } from '@/lib/client-logger';
 import SectionIntroBackground from './SectionIntroBackground';
@@ -36,43 +30,18 @@ import {
 
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 
-/**
- * Parse PLN amounts embedded in free-text strings (e.g. "2500 zł", "2 500 PLN")
- * and replace them with the converted + formatted target currency value.
- */
-function convertPlnTextToTargetCurrency(
-    value: string,
-    targetCurrency: DisplayCurrency,
-    rates: ExchangeRate[]
-): string {
-    if (targetCurrency === 'PLN') return value;
+type PriceListCurrency = 'PLN' | 'EUR' | 'USD';
 
-    const plnPattern = /(\d[\d\s]*(?:[.,]\d{1,2})?)\s*(?:zł|PLN)/gi;
-
-    return value.replace(plnPattern, (match, rawAmount: string) => {
-        const cleaned = rawAmount.replace(/\s/g, '').replace(',', '.');
-        const amountPln = Number.parseFloat(cleaned);
-        if (!Number.isFinite(amountPln) || amountPln < 0) return match;
-
-        const converted = convertFromPln(amountPln, targetCurrency, rates);
-        if (converted === null) return match;
-
-        return formatConvertedAmount(converted, targetCurrency);
-    });
-}
-
-function convertAdditionalFieldsClient(
-    fields: Record<string, string> | null,
-    targetCurrency: DisplayCurrency,
-    rates: ExchangeRate[]
-): Record<string, string> | null {
-    if (!fields || targetCurrency === 'PLN') return fields;
-
-    const converted: Record<string, string> = {};
-    for (const [key, val] of Object.entries(fields)) {
-        converted[key] = convertPlnTextToTargetCurrency(String(val), targetCurrency, rates);
+function toPriceListCurrency(currency: DisplayCurrency | null | undefined): PriceListCurrency {
+    if (currency === 'EUR') {
+        return 'EUR';
     }
-    return converted;
+
+    if (currency === 'USD') {
+        return 'USD';
+    }
+
+    return 'PLN';
 }
 
 /* ------------------------------------------------------------------ */
@@ -717,22 +686,14 @@ function LazyCategoryCard({
 
 export default function UnifiedPriceList() {
     const { t, i18n } = useTranslation();
-    const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
+    const [selectedCurrency, setSelectedCurrency] = useState<PriceListCurrency>('PLN');
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
     // Adaptive performance system — GPU detection + FPS monitoring
     const animConfig = usePricelistAnimations();
 
-    // Always fetch prices in PLN (base currency) for client-side conversion
-    const { data: prices, loading, error } = usePriceList('PLN');
+    const { data: prices, meta: priceListMeta, loading, error } = usePriceList(selectedCurrency);
     const { doctors: pricingDoctors, loading: doctorsLoading } = usePricingDoctors();
-
-    // Fetch exchange rates from NBP API for real-time conversion
-    const {
-        rates: exchangeRates,
-        isLoading: ratesLoading,
-        isError: ratesError,
-    } = useExchangeRates();
 
     /* ---- currency preference ---- */
     useEffect(() => {
@@ -745,48 +706,35 @@ export default function UnifiedPriceList() {
                 const response = await apiService.getCurrencyPreference();
                 const apiCurrency = normalizeDisplayCurrency(response.data?.currency);
                 setSelectedCurrency(
-                    apiCurrency ?? storedCurrency ?? detectPreferredCurrencyFromBrowser()
+                    toPriceListCurrency(
+                        apiCurrency ?? storedCurrency ?? detectPreferredCurrencyFromBrowser()
+                    )
                 );
             } catch (err) {
                 logger.warn('Failed to load preferred currency', { error: err });
-                setSelectedCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser());
+                setSelectedCurrency(
+                    toPriceListCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser())
+                );
             }
         };
         void loadPreference();
     }, []);
 
     const handleCurrencyChange = useCallback(async (currency: DisplayCurrency) => {
-        setSelectedCurrency(currency);
+        const normalized = toPriceListCurrency(currency);
+        setSelectedCurrency(normalized);
         if (typeof window !== 'undefined') {
-            window.localStorage.setItem(PREFERRED_CURRENCY_KEY, currency);
+            window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
         }
         try {
-            await apiService.updateCurrencyPreference(currency);
+            await apiService.updateCurrencyPreference(normalized);
         } catch (err) {
             logger.warn('Failed to persist currency preference', {
                 error: err,
-                selectedCurrency: currency,
+                selectedCurrency: normalized,
             });
         }
     }, []);
-
-    const _convertPrice = useCallback(
-        (pricePln: number | null): { converted: number | null; formatted: string } => {
-            if (pricePln === null) {
-                return { converted: null, formatted: '-' };
-            }
-            if (selectedCurrency === 'PLN') {
-                return { converted: pricePln, formatted: formatCurrencyValue(pricePln, 'PLN') };
-            }
-            const converted = convertFromPln(pricePln, selectedCurrency, exchangeRates.rates);
-            if (converted === null) {
-                return { converted: null, formatted: formatCurrencyValue(pricePln, 'PLN') };
-            }
-            const formatted = formatConvertedAmount(converted, selectedCurrency);
-            return { converted, formatted };
-        },
-        [selectedCurrency, exchangeRates.rates]
-    );
 
     /* ---- build unified data model ---- */
     const unifiedCategories = useMemo<UnifiedCategory[]>(() => {
@@ -797,122 +745,29 @@ export default function UnifiedPriceList() {
         }));
     }, [prices, pricingDoctors]);
 
-    // Build display prices with real-time conversion
-    const categoriesWithConvertedPrices = useMemo<UnifiedCategory[]>(() => {
-        if (!unifiedCategories.length || selectedCurrency === 'PLN') {
-            return unifiedCategories;
-        }
-
-        const convert = (pricePln: number | null): string => {
-            if (pricePln === null) return '-';
-            const converted = convertFromPln(pricePln, selectedCurrency, exchangeRates.rates);
-            if (converted === null) return formatCurrencyValue(pricePln, 'PLN');
-            return formatConvertedAmount(converted, selectedCurrency);
-        };
-
-        return unifiedCategories.map((cat) => ({
-            ...cat,
-            procedures: cat.procedures.map((proc) => ({
-                ...proc,
-                displayPrice: convert(proc.displayPricePln),
-                exactPrice:
-                    proc.exactPrice != null
-                        ? (convertFromPln(proc.exactPrice, selectedCurrency, exchangeRates.rates) ??
-                          proc.exactPrice)
-                        : null,
-                priceRangeMin:
-                    proc.priceRangeMin != null
-                        ? (convertFromPln(
-                              proc.priceRangeMin,
-                              selectedCurrency,
-                              exchangeRates.rates
-                          ) ?? proc.priceRangeMin)
-                        : null,
-                priceRangeMax:
-                    proc.priceRangeMax != null
-                        ? (convertFromPln(
-                              proc.priceRangeMax,
-                              selectedCurrency,
-                              exchangeRates.rates
-                          ) ?? proc.priceRangeMax)
-                        : null,
-                doctorPrices: proc.doctorPrices.map((dp) => ({
-                    ...dp,
-                    formattedPrice:
-                        dp.priceRangeMaxPln > dp.priceRangeMinPln
-                            ? `${convert(dp.priceRangeMinPln)} – ${convert(dp.priceRangeMaxPln)}`
-                            : convert(dp.pricePln),
-                })),
-                additionalFields: convertAdditionalFieldsClient(
-                    proc.additionalFields,
-                    selectedCurrency,
-                    exchangeRates.rates
-                ),
-                additionalCosts:
-                    proc.additionalCosts?.map((cost) => {
-                        const outputCurrency = selectedCurrency as 'PLN' | 'EUR' | 'USD';
-                        const amountMinPln =
-                            typeof cost.amountMinPln === 'number' ? cost.amountMinPln : null;
-                        const amountMaxPln =
-                            typeof cost.amountMaxPln === 'number' ? cost.amountMaxPln : null;
-                        const isRange =
-                            cost.amountMode === 'range' &&
-                            amountMinPln !== null &&
-                            amountMaxPln !== null;
-
-                        if (isRange) {
-                            const convertedMin =
-                                convertFromPln(
-                                    amountMinPln,
-                                    selectedCurrency,
-                                    exchangeRates.rates
-                                ) ?? amountMinPln;
-                            const convertedMax =
-                                convertFromPln(
-                                    amountMaxPln,
-                                    selectedCurrency,
-                                    exchangeRates.rates
-                                ) ?? amountMaxPln;
-
-                            return {
-                                ...cost,
-                                amountMode: 'range' as const,
-                                amount: convertedMin,
-                                amountMin: convertedMin,
-                                amountMax: convertedMax,
-                                formattedAmount: `${formatConvertedAmount(convertedMin, selectedCurrency)} – ${formatConvertedAmount(convertedMax, selectedCurrency)}`,
-                                currency: outputCurrency,
-                            };
-                        }
-
-                        const converted = convertFromPln(
-                            cost.amountPln,
-                            selectedCurrency,
-                            exchangeRates.rates
-                        );
-
-                        return {
-                            ...cost,
-                            amountMode: 'exact' as const,
-                            amount: converted ?? cost.amountPln,
-                            formattedAmount:
-                                converted !== null
-                                    ? formatConvertedAmount(converted, selectedCurrency)
-                                    : cost.formattedAmount,
-                            currency: outputCurrency,
-                        };
-                    }) ?? null,
-            })),
-        }));
-    }, [unifiedCategories, selectedCurrency, exchangeRates.rates]);
-
     const totalProcedures = useMemo(
-        () => categoriesWithConvertedPrices.reduce((sum, c) => sum + c.procedures.length, 0),
-        [categoriesWithConvertedPrices]
+        () => unifiedCategories.reduce((sum, c) => sum + c.procedures.length, 0),
+        [unifiedCategories]
     );
 
-    // For client-side conversion, we always use the selected currency
-    const usingFallbackCurrency = ratesError;
+    const usingFallbackCurrency =
+        selectedCurrency !== 'PLN' && (priceListMeta?.fallbackApplied ?? false);
+
+    const rateSourceLabel = useMemo(() => {
+        if (selectedCurrency === 'PLN') {
+            return null;
+        }
+
+        if (!priceListMeta?.rateSource) {
+            return t('pricing.rateSourceUnavailable');
+        }
+
+        const dateSuffix = priceListMeta.ratesFetchedAt
+            ? ` ${priceListMeta.ratesFetchedAt.slice(0, 10)}`
+            : '';
+
+        return `${priceListMeta.rateSource}${dateSuffix}`;
+    }, [selectedCurrency, priceListMeta, t]);
 
     useEffect(() => {
         if (error) {
@@ -1170,7 +1025,7 @@ export default function UnifiedPriceList() {
                         <CurrencySelector
                             value={selectedCurrency}
                             onChange={handleCurrencyChange}
-                            loading={ratesLoading}
+                            loading={loading}
                             label={t('pricing.currencyLabel')}
                             searchable={true}
                         />
@@ -1181,10 +1036,7 @@ export default function UnifiedPriceList() {
                 {selectedCurrency !== 'PLN' && (
                     <div className="text-right text-xs text-foreground/60 mb-6">
                         {t('pricing.rateSource', {
-                            source:
-                                exchangeRates.source === 'nbp'
-                                    ? 'NBP ' + exchangeRates.effectiveDate
-                                    : t('pricing.rateSourceUnavailable'),
+                            source: rateSourceLabel ?? t('pricing.rateSourceUnavailable'),
                         })}
                     </div>
                 )}
@@ -1232,7 +1084,7 @@ export default function UnifiedPriceList() {
 
                 {/* ─── Category cards ─── */}
                 <div className="space-y-8">
-                    {categoriesWithConvertedPrices.map((cat, catIdx) => (
+                    {unifiedCategories.map((cat, catIdx) => (
                         <LazyCategoryCard
                             key={cat.category}
                             cat={cat}
