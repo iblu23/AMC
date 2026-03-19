@@ -429,7 +429,7 @@ function ProcedureRow({
                                         <div className="flex items-center justify-center w-5 h-5 rounded-md bg-gradient-to-br from-primary/15 to-primary/8">
                                             <Info className="w-3 h-3 text-primary/70" />
                                         </div>
-                                        <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-primary/65">
+                                        <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-foreground">
                                             {t(
                                                 'unifiedPricing.additionalInfo',
                                                 'Additional information'
@@ -453,11 +453,10 @@ function ProcedureRow({
                                                         <div className="w-full h-full bg-gradient-to-r from-white/5 via-white/10 to-white/5" />
                                                     </div>
                                                     <span
-                                                        className="text-[12px] font-semibold tracking-wide shrink-0"
+                                                        className="text-[12px] font-semibold tracking-wide shrink-0 text-foreground"
                                                         style={{
                                                             fontVariantNumeric: 'tabular-nums',
                                                             fontFeatureSettings: '"tnum" 1',
-                                                            color: 'rgba(139, 92, 246, 0.9)',
                                                         }}
                                                     >
                                                         {String(value).trim()}
@@ -482,11 +481,10 @@ function ProcedureRow({
                                                         <div className="w-full h-full bg-gradient-to-r from-white/5 via-white/10 to-white/5" />
                                                     </div>
                                                     <span
-                                                        className="text-[12px] font-semibold tracking-wide shrink-0"
+                                                        className="text-[12px] font-semibold tracking-wide shrink-0 text-foreground"
                                                         style={{
                                                             fontVariantNumeric: 'tabular-nums',
                                                             fontFeatureSettings: '"tnum" 1',
-                                                            color: 'rgba(139, 92, 246, 0.9)',
                                                         }}
                                                     >
                                                         {cost.formattedAmount}
@@ -517,11 +515,10 @@ function ProcedureRow({
                                                     )}
                                                 </span>
                                                 <span
-                                                    className="text-[14px] font-semibold tracking-wide"
+                                                    className="text-[14px] font-semibold tracking-wide text-foreground"
                                                     style={{
                                                         fontVariantNumeric: 'tabular-nums',
                                                         fontFeatureSettings: '"tnum" 1',
-                                                        color: 'rgba(139, 92, 246, 0.95)',
                                                     }}
                                                 >
                                                     {formatCurrencyValue(
