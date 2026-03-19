@@ -228,7 +228,7 @@ const HeartbeatSeparator = memo(() => {
                     className="w-full h-full"
                     style={{
                         background:
-                            'linear-gradient(90deg, transparent 5%, rgba(155,105,210,0.16) 25%, rgba(245,240,248,0.12) 50%, rgba(155,105,210,0.16) 75%, transparent 95%)',
+                            'linear-gradient(90deg, transparent 5%, rgba(200,180,155,0.16) 25%, rgba(248,244,238,0.14) 50%, rgba(200,180,155,0.16) 75%, transparent 95%)',
                     }}
                 />
             </motion.div>
@@ -275,12 +275,12 @@ const HeartbeatSeparator = memo(() => {
 
                     {/* ── Waveform patterns ── */}
 
-                    {/* Ghost afterimage (lavender, offset) */}
+                    {/* Ghost afterimage (warm beige, offset) */}
                     <pattern id={id('gh')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(160,130,190,0.13)"
+                            stroke="rgba(185,168,145,0.13)"
                             strokeWidth="1"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -288,12 +288,12 @@ const HeartbeatSeparator = memo(() => {
                         />
                     </pattern>
 
-                    {/* Static base trace — muted plum on cream */}
+                    {/* Static base trace — muted beige on cream */}
                     <pattern id={id('pp')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(100,65,120,0.38)"
+                            stroke="rgba(170,148,120,0.40)"
                             strokeWidth="1.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -311,31 +311,31 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgRef}
                             fill="none"
-                            stroke="rgba(90,55,110,0.15)"
+                            stroke="rgba(155,135,110,0.15)"
                             strokeWidth="1"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         />
                     </pattern>
 
-                    {/* Shimmer: purple core */}
+                    {/* Shimmer: warm beige core */}
                     <pattern id={id('sc')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(145,95,200,0.95)"
+                            stroke="rgba(195,175,148,0.95)"
                             strokeWidth="2.1"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         />
                     </pattern>
 
-                    {/* Shimmer: soft lavender mid-glow */}
+                    {/* Shimmer: soft cream mid-glow */}
                     <pattern id={id('sm')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(200,180,230,0.50)"
+                            stroke="rgba(225,215,200,0.52)"
                             strokeWidth="6.5"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -347,20 +347,8 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgMain}
                             fill="none"
-                            stroke="rgba(245,240,248,0.28)"
+                            stroke="rgba(248,244,238,0.28)"
                             strokeWidth="14"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        />
-                    </pattern>
-
-                    {/* Shimmer: purple accent inner glow */}
-                    <pattern id={id('sp')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
-                        <path
-                            d={ekgMain}
-                            fill="none"
-                            stroke="rgba(165,120,220,0.42)"
-                            strokeWidth="3.8"
                             strokeLinecap="round"
                             strokeLinejoin="round"
                         />
@@ -377,7 +365,7 @@ const HeartbeatSeparator = memo(() => {
                         <path
                             d={ekgRef}
                             fill="none"
-                            stroke="rgba(185,160,220,0.45)"
+                            stroke="rgba(210,195,175,0.45)"
                             strokeWidth="1.8"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -426,22 +414,18 @@ const HeartbeatSeparator = memo(() => {
                 {/* Static main trace — dusty lavender */}
                 <rect x="0" y="0" width={W} height={H} fill={`url(#${id('pp')})`} />
 
-                {/* ── Four-layer shimmer stack (purple → off-white) ── */}
+                {/* ── Three-layer shimmer stack (beige → off-white) ── */}
                 {!prefersReducedMotion && (
                     <g mask={`url(#${id('mk')})`}>
                         {/* Layer A — off-white ultra halo */}
                         <g filter={`url(#${id('gbg')})`}>
                             <rect x="0" y="0" width={W} height={H} fill={`url(#${id('su')})`} />
                         </g>
-                        {/* Layer B — soft lavender mid glow */}
+                        {/* Layer B — soft cream mid glow */}
                         <g filter={`url(#${id('gmd')})`}>
                             <rect x="0" y="0" width={W} height={H} fill={`url(#${id('sm')})`} />
                         </g>
-                        {/* Layer B² — purple accent inner glow */}
-                        <g filter={`url(#${id('glo')})`} opacity="0.65">
-                            <rect x="0" y="0" width={W} height={H} fill={`url(#${id('sp')})`} />
-                        </g>
-                        {/* Layer C — purple sharp core */}
+                        {/* Layer C — beige sharp core */}
                         <g filter={`url(#${id('glo')})`}>
                             <rect x="0" y="0" width={W} height={H} fill={`url(#${id('sc')})`} />
                         </g>
@@ -452,14 +436,14 @@ const HeartbeatSeparator = memo(() => {
                     </g>
                 )}
 
-                {/* Tracking dot — purple with off-white corona */}
+                {/* Tracking dot — beige with off-white corona */}
                 {!prefersReducedMotion && (
                     <motion.circle
                         cy={BL}
                         r="2.8"
-                        fill="rgba(145,95,200,0.96)"
+                        fill="rgba(195,175,148,0.96)"
                         style={{
-                            filter: 'drop-shadow(0 0 3px rgba(145,95,200,0.90)) drop-shadow(0 0 8px rgba(190,165,230,0.55)) drop-shadow(0 0 18px rgba(245,240,248,0.50))',
+                            filter: 'drop-shadow(0 0 3px rgba(195,175,148,0.90)) drop-shadow(0 0 8px rgba(230,222,210,0.60)) drop-shadow(0 0 18px rgba(248,244,238,0.50))',
                         }}
                         initial={{ cx: -12 }}
                         animate={{ cx: [-12, W + SHIMMER] }}
@@ -476,7 +460,7 @@ const HeartbeatSeparator = memo(() => {
                     <motion.line
                         y1={BL}
                         y2={BL}
-                        stroke="rgba(190,170,225,0.22)"
+                        stroke="rgba(220,210,195,0.22)"
                         strokeWidth="1.2"
                         strokeLinecap="round"
                         style={{ filter: 'blur(1px)' }}
