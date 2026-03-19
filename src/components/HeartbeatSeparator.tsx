@@ -76,8 +76,8 @@ const HeartbeatSeparator = memo(() => {
         `L${TILE},${BL}`;
 
     /* ── Timing ─────────────────────────────────────────── */
-    const CYCLE = 3.84; // seconds per sweep
-    const SHIMMER = 32; // px width of the traveling window (near-pinpoint)
+    const CYCLE = 7.2; // seconds per sweep (slower, more readable travel)
+    const SHIMMER = 12; // px width of the traveling window (dot-like sweep)
     const W = 1400;
     const H = 60;
 
@@ -242,9 +242,9 @@ const HeartbeatSeparator = memo(() => {
                     {/* Shimmer gradient — soft fade at leading/trailing edge */}
                     <linearGradient id={id('sg')} x1="0" y1="0" x2="1" y2="0">
                         <stop offset="0" stopColor="white" stopOpacity="0" />
-                        <stop offset="0.07" stopColor="white" stopOpacity="0.55" />
-                        <stop offset="0.30" stopColor="white" stopOpacity="1" />
-                        <stop offset="0.82" stopColor="white" stopOpacity="1" />
+                        <stop offset="0.35" stopColor="white" stopOpacity="0.72" />
+                        <stop offset="0.50" stopColor="white" stopOpacity="1" />
+                        <stop offset="0.65" stopColor="white" stopOpacity="0.72" />
                         <stop offset="1" stopColor="white" stopOpacity="0" />
                     </linearGradient>
 
@@ -415,10 +415,10 @@ const HeartbeatSeparator = memo(() => {
                 {!prefersReducedMotion && (
                     <motion.circle
                         cy={BL}
-                        r="2.8"
+                        r="3.1"
                         fill="rgba(245,242,238,0.96)"
                         style={{
-                            filter: 'drop-shadow(0 0 3px rgba(245,242,238,0.90)) drop-shadow(0 0 8px rgba(252,250,248,0.65)) drop-shadow(0 0 18px rgba(255,255,255,0.50))',
+                            filter: 'drop-shadow(0 0 4px rgba(245,242,238,0.92)) drop-shadow(0 0 10px rgba(252,250,248,0.68)) drop-shadow(0 0 20px rgba(255,255,255,0.54))',
                         }}
                         initial={{ cx: -12 }}
                         animate={{ cx: [-12, W + SHIMMER] }}
@@ -430,27 +430,7 @@ const HeartbeatSeparator = memo(() => {
                     />
                 )}
 
-                {/* Trailing comet tail behind tracking dot */}
-                {!prefersReducedMotion && (
-                    <motion.line
-                        y1={BL}
-                        y2={BL}
-                        stroke="rgba(250,248,245,0.24)"
-                        strokeWidth="1.2"
-                        strokeLinecap="round"
-                        style={{ filter: 'blur(1px)' }}
-                        initial={{ x1: -50, x2: -12 }}
-                        animate={{
-                            x1: [-50, W + SHIMMER - 38],
-                            x2: [-12, W + SHIMMER],
-                        }}
-                        transition={{
-                            duration: CYCLE,
-                            repeat: Infinity,
-                            ease: 'linear',
-                        }}
-                    />
-                )}
+                {/* Comet tail removed to keep a clean dot-travel effect */}
             </motion.svg>
         </div>
     );
