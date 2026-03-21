@@ -873,11 +873,11 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
     }
 
     if (passwordCheck.requiresRehash) {
-        const migratedHash = await hashAdminPassword(input.password);
         try {
+            const migratedHash = await hashAdminPassword(input.password);
             await updateAdminUserPassword(user.id, migratedHash);
         } catch {
-            // best-effort migration
+            // best-effort migration — rehash failure must not block login
         }
     }
 

@@ -213,7 +213,9 @@ function handleControllerError(
 
     log.error('Auth controller error', {
         route,
-        error,
+        errorName: error instanceof Error ? error.constructor.name : typeof error,
+        errorMessage: error instanceof Error ? error.message : String(error),
+        errorStack: error instanceof Error ? error.stack : undefined,
     });
 
     return NextResponse.json(

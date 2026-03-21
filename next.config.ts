@@ -330,6 +330,7 @@ const nextConfig: NextConfig = {
         'pg',
         'express',
         '@neondatabase/serverless',
+        '@node-rs/argon2',
         'drizzle-orm',
     ],
 
