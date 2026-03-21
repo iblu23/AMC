@@ -212,28 +212,6 @@ const Testimonials = () => {
                                     {t('nav.testimonials', 'Rekomendacje')}
                                 </motion.p>
 
-                                {/* Quote icon — centered */}
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.8 }}
-                                    whileInView={{ opacity: 1, scale: 1 }}
-                                    viewport={{ once: true }}
-                                    transition={{ duration: 0.6, delay: 0.2 }}
-                                    className="flex justify-center"
-                                >
-                                    <div className="relative">
-                                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/10 via-primary/5 to-transparent flex items-center justify-center border border-primary/15">
-                                            <Quote className="w-4 h-4 text-primary/50" />
-                                        </div>
-                                        <div
-                                            className="absolute inset-0 rounded-full -z-10 blur-md"
-                                            style={{
-                                                background:
-                                                    'radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%)',
-                                            }}
-                                        />
-                                    </div>
-                                </motion.div>
-
                                 {/* Title — centered */}
                                 <motion.h3
                                     initial={{ opacity: 0, y: 15 }}
