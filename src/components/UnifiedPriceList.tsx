@@ -374,54 +374,123 @@ function ProcedureRow({
                             {/* Unified additional information & costs section */}
                             {(additionalFieldEntries.length > 0 ||
                                 additionalCostEntries.length > 0) && (
-                                <div className="relative px-5 py-5 border-b border-white/8 overflow-hidden">
-                                    {/* Multi-layer accent background */}
+                                <div className="relative px-6 py-6 border-b border-white/8 overflow-hidden">
+                                    {/* Layer 0: Radial ambient tint */}
                                     <div
                                         className="absolute inset-0 pointer-events-none"
                                         style={{
                                             background:
-                                                'linear-gradient(135deg, rgba(206, 162, 119, 0.05) 0%, rgba(139, 92, 246, 0.03) 50%, rgba(206, 162, 119, 0.04) 100%)',
+                                                'radial-gradient(ellipse at 8% 50%, rgba(206, 162, 119, 0.08) 0%, transparent 55%), radial-gradient(ellipse at 92% 15%, rgba(139, 92, 246, 0.05) 0%, transparent 45%), linear-gradient(160deg, rgba(206, 162, 119, 0.04) 0%, rgba(139, 92, 246, 0.025) 100%)',
                                         }}
                                     />
-                                    {/* Left accent edge */}
+                                    {/* Left accent edge — dual-tone gold/violet */}
                                     <div
-                                        className="absolute left-0 top-3 bottom-3 w-[2px] rounded-full pointer-events-none"
+                                        className="absolute left-0 top-0 bottom-0 w-[2px] pointer-events-none"
                                         style={{
                                             background:
-                                                'linear-gradient(180deg, transparent 0%, rgba(139, 92, 246, 0.4) 30%, rgba(139, 92, 246, 0.3) 70%, transparent 100%)',
+                                                'linear-gradient(180deg, transparent 0%, rgba(206, 162, 119, 0.55) 22%, rgba(139, 92, 246, 0.45) 58%, rgba(206, 162, 119, 0.45) 82%, transparent 100%)',
+                                        }}
+                                    />
+                                    {/* Left edge soft glow */}
+                                    <div
+                                        className="absolute left-0 top-6 bottom-6 w-5 pointer-events-none"
+                                        style={{
+                                            background:
+                                                'linear-gradient(90deg, rgba(206, 162, 119, 0.1) 0%, transparent 100%)',
+                                            filter: 'blur(4px)',
                                         }}
                                     />
 
                                     {/* Header */}
-                                    <div className="relative z-10 flex items-center gap-2.5 mb-5">
-                                        <div className="flex items-center justify-center w-6 h-6 rounded-md bg-gradient-to-br from-primary/15 to-primary/8">
-                                            <Info className="w-3.5 h-3.5 text-primary/70" />
+                                    <div className="relative z-10 flex items-center gap-3 mb-5">
+                                        {/* Gold icon container */}
+                                        <div
+                                            className="flex items-center justify-center w-7 h-7 rounded-lg shrink-0"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(135deg, rgba(206, 162, 119, 0.22) 0%, rgba(139, 92, 246, 0.1) 100%)',
+                                                boxShadow:
+                                                    '0 1px 6px rgba(206, 162, 119, 0.18), inset 0 1px 0 rgba(255,255,255,0.12)',
+                                            }}
+                                        >
+                                            <Info className="w-3.5 h-3.5 text-[#cea277]/85" />
                                         </div>
-                                        <span className="text-xs font-bold uppercase tracking-[0.22em] text-foreground">
+                                        {/* Label */}
+                                        <span
+                                            className="text-xs font-bold uppercase tracking-[0.26em]"
+                                            style={{ color: 'rgba(206, 162, 119, 0.85)' }}
+                                        >
                                             {t(
                                                 'unifiedPricing.additionalInfo',
                                                 'Additional information'
                                             )}
                                         </span>
-                                        <div className="flex-1 h-px bg-gradient-to-r from-primary/10 to-transparent" />
+                                        {/* Count badge */}
+                                        {additionalFieldEntries.length +
+                                            additionalCostEntries.length >
+                                            0 && (
+                                            <span
+                                                className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-semibold shrink-0"
+                                                style={{
+                                                    background: 'rgba(206, 162, 119, 0.12)',
+                                                    color: 'rgba(206, 162, 119, 0.7)',
+                                                    border: '1px solid rgba(206, 162, 119, 0.2)',
+                                                }}
+                                            >
+                                                {additionalFieldEntries.length +
+                                                    additionalCostEntries.length}
+                                            </span>
+                                        )}
+                                        {/* Fade rule */}
+                                        <div
+                                            className="flex-1 h-px ml-1"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(90deg, rgba(206, 162, 119, 0.22) 0%, rgba(139, 92, 246, 0.1) 50%, transparent 100%)',
+                                            }}
+                                        />
                                     </div>
 
                                     {/* Info field rows */}
                                     {additionalFieldEntries.length > 0 && (
-                                        <div className="relative z-10 grid gap-1 mb-1">
-                                            {additionalFieldEntries.map(([key, value]) => (
+                                        <div className="relative z-10 space-y-0.5 mb-1">
+                                            {additionalFieldEntries.map(([key, value], idx) => (
                                                 <div
                                                     key={key}
-                                                    className="flex items-baseline justify-between gap-3 py-1.5 px-3 rounded-lg hover:bg-white/5 transition-colors duration-200"
+                                                    className="group/row flex items-center justify-between gap-4 py-2.5 px-3.5 rounded-xl transition-all duration-200 hover:bg-white/[0.04]"
+                                                    style={
+                                                        idx % 2 === 0
+                                                            ? {
+                                                                  background:
+                                                                      'rgba(255,255,255,0.022)',
+                                                              }
+                                                            : undefined
+                                                    }
                                                 >
-                                                    <span className="text-xs text-foreground/60 shrink-0 tracking-wide">
-                                                        {key}
-                                                    </span>
-                                                    <div className="flex-1 h-px mx-1 mt-2">
-                                                        <div className="w-full h-full bg-gradient-to-r from-white/5 via-white/10 to-white/5" />
+                                                    {/* Key label with dot */}
+                                                    <div className="flex items-center gap-2 min-w-0 shrink-0 max-w-[55%]">
+                                                        <div
+                                                            className="w-1.5 h-1.5 rounded-full shrink-0 transition-colors duration-200 group-hover/row:opacity-100"
+                                                            style={{
+                                                                background:
+                                                                    'rgba(139, 92, 246, 0.35)',
+                                                            }}
+                                                        />
+                                                        <span className="text-xs font-medium text-foreground/55 tracking-wide truncate">
+                                                            {key}
+                                                        </span>
                                                     </div>
+                                                    {/* Hover-reveal connector */}
+                                                    <div
+                                                        className="flex-1 h-px mx-2 opacity-0 group-hover/row:opacity-100 transition-opacity duration-300"
+                                                        style={{
+                                                            background:
+                                                                'linear-gradient(90deg, rgba(255,255,255,0.04), rgba(255,255,255,0.14), rgba(255,255,255,0.04))',
+                                                        }}
+                                                    />
+                                                    {/* Value */}
                                                     <span
-                                                        className="text-sm font-semibold tracking-wide shrink-0 text-foreground"
+                                                        className="text-sm font-semibold text-foreground/88 shrink-0"
                                                         style={{
                                                             fontVariantNumeric: 'tabular-nums',
                                                             fontFeatureSettings: '"tnum" 1',
@@ -434,25 +503,56 @@ function ProcedureRow({
                                         </div>
                                     )}
 
+                                    {/* Divider between info fields and cost entries */}
+                                    {additionalFieldEntries.length > 0 &&
+                                        additionalCostEntries.length > 0 && (
+                                            <div className="relative z-10 my-3.5 mx-1">
+                                                <div
+                                                    className="h-px"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(90deg, transparent 0%, rgba(206, 162, 119, 0.18) 20%, rgba(139, 92, 246, 0.12) 60%, transparent 100%)',
+                                                    }}
+                                                />
+                                            </div>
+                                        )}
+
                                     {/* Cost rows */}
                                     {additionalCostEntries.length > 0 && (
-                                        <div className="relative z-10 grid gap-1">
+                                        <div className="relative z-10 space-y-0.5">
                                             {additionalCostEntries.map((cost, index) => (
                                                 <div
                                                     key={`cost-${index}`}
-                                                    className="flex items-baseline justify-between gap-3 py-1.5 px-3 rounded-lg hover:bg-white/5 transition-colors duration-200"
+                                                    className="group/costrow flex items-center justify-between gap-4 py-2.5 px-3.5 rounded-xl transition-all duration-200 hover:bg-[rgba(206,162,119,0.04)]"
                                                 >
-                                                    <span className="text-xs text-foreground/60 shrink-0 tracking-wide">
-                                                        {cost.label.trim()}
-                                                    </span>
-                                                    <div className="flex-1 h-px mx-1 mt-2">
-                                                        <div className="w-full h-full bg-gradient-to-r from-white/5 via-white/10 to-white/5" />
+                                                    {/* Label with gold dot */}
+                                                    <div className="flex items-center gap-2 min-w-0 shrink-0 max-w-[55%]">
+                                                        <div
+                                                            className="w-1.5 h-1.5 rounded-full shrink-0"
+                                                            style={{
+                                                                background:
+                                                                    'rgba(206, 162, 119, 0.5)',
+                                                            }}
+                                                        />
+                                                        <span className="text-xs font-medium text-foreground/55 tracking-wide truncate">
+                                                            {cost.label.trim()}
+                                                        </span>
                                                     </div>
+                                                    {/* Hover-reveal connector */}
+                                                    <div
+                                                        className="flex-1 h-px mx-2 opacity-0 group-hover/costrow:opacity-100 transition-opacity duration-300"
+                                                        style={{
+                                                            background:
+                                                                'linear-gradient(90deg, transparent, rgba(206, 162, 119, 0.22), transparent)',
+                                                        }}
+                                                    />
+                                                    {/* Amount — gold accent */}
                                                     <span
-                                                        className="text-sm font-semibold tracking-wide shrink-0 text-primary"
+                                                        className="text-sm font-semibold shrink-0"
                                                         style={{
                                                             fontVariantNumeric: 'tabular-nums',
                                                             fontFeatureSettings: '"tnum" 1',
+                                                            color: 'rgba(206, 162, 119, 0.9)',
                                                         }}
                                                     >
                                                         {cost.formattedAmount}
