@@ -1,7 +1,7 @@
 import { db } from '@/db/drizzle';
 import { staff, priceCatalogDoctorOverrides, priceCatalogEntries, procedures } from '@/db/schema';
 import { eq, and, or, sql, asc } from 'drizzle-orm';
-import { ensurePriceCatalogReady } from '@/server/repositories/priceCatalog.repository';
+import { assertSchemaReady } from '@/server/repositories/priceCatalog.repository';
 
 export interface ProcedureDoctorPriceRecord {
     id: number;
@@ -80,7 +80,7 @@ function buildDoctorOverrideBaseQuery() {
 }
 
 export async function listPricingDoctors() {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const rows = await db
         .select({
@@ -143,7 +143,7 @@ export async function listPricingDoctors() {
 }
 
 async function resolvePriceCatalogEntryForProcedureOrEntryId(identifier: number) {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const rows = await db
         .select({
@@ -167,7 +167,7 @@ export async function listProcedureDoctorPrices(filters?: {
     staffId?: number;
     procedureId?: number;
 }) {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const conditions = [];
 
@@ -201,7 +201,7 @@ export async function listProcedureDoctorPrices(filters?: {
 }
 
 export async function findProcedureDoctorPriceById(id: number) {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const rows = await buildDoctorOverrideBaseQuery()
         .where(eq(priceCatalogDoctorOverrides.id, id))
@@ -214,7 +214,7 @@ export async function findProcedureDoctorPriceForStaffAndProcedure(
     staffId: number,
     procedureId: number
 ) {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const rows = await buildDoctorOverrideBaseQuery()
         .where(
@@ -241,7 +241,7 @@ export async function createProcedureDoctorPrice(input: {
     priceRangeMin?: number | null;
     priceRangeMax?: number | null;
 }) {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const targetCatalogEntry = await resolvePriceCatalogEntryForProcedureOrEntryId(
         input.procedureId
@@ -281,7 +281,7 @@ export async function updateProcedureDoctorPrice(
         priceRangeMax?: number | null;
     }
 ) {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const targetCatalogEntry = await resolvePriceCatalogEntryForProcedureOrEntryId(
         input.procedureId
@@ -308,6 +308,6 @@ export async function updateProcedureDoctorPrice(
 }
 
 export async function deleteProcedureDoctorPrice(id: number) {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
     await db.delete(priceCatalogDoctorOverrides).where(eq(priceCatalogDoctorOverrides.id, id));
 }

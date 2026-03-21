@@ -29,7 +29,7 @@ import { syncProcedurePricingFields } from '@/server/services/procedurePricingSy
 import type { JwtPayload } from '@/server/services/authService';
 import { generateSeoSlug } from '@/lib/procedureSeo';
 import {
-    ensurePriceCatalogReady,
+    assertSchemaReady,
     listPriceManagerDropdownOptions,
     listPriceManagerCategories as repoListCategories,
     createPriceManagerCategory as repoCreateCategory,
@@ -576,7 +576,7 @@ async function enrichPriceEntries(rows: PriceCatalogBaseRow[]): Promise<PriceEnt
 export async function listPriceEntries(
     filters: PriceEntryFiltersInput
 ): Promise<PaginatedResponse<PriceEntry>> {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const page = filters.page ?? 1;
     const limit = filters.limit ?? 50;
@@ -705,7 +705,7 @@ export async function listPriceEntries(
 // ─── Dashboard Stats ─────────────
 
 export async function getPriceManagerStats(): Promise<PriceManagerStats> {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const [entries, overrideRows] = await Promise.all([
         db
@@ -768,7 +768,7 @@ export async function getPriceManagerStats(): Promise<PriceManagerStats> {
 export async function listPriceCategories(): Promise<
     { category: string; count: number; avgPrice: number }[]
 > {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const [entries, managedCategories] = await Promise.all([
         db
@@ -850,7 +850,7 @@ export async function createPriceEntry(
     user: JwtPayload | null,
     ipAddress: string | null
 ): Promise<{ id: number }> {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const linkedProcedure = await resolveLinkedProcedure(input.procedure_id);
     const resolvedName = input.name.trim() || linkedProcedure?.name || input.name;
@@ -967,7 +967,7 @@ export async function updatePriceEntry(
     userName: string | null,
     ipAddress: string | null
 ): Promise<void> {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const current = await db
         .select({
@@ -1194,7 +1194,7 @@ export async function bulkUpdatePriceEntries(
     userName: string | null,
     ipAddress: string | null
 ): Promise<{ updated: number }> {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const bulkUpdateId = crypto.randomUUID();
 
@@ -1277,7 +1277,7 @@ export async function archivePriceEntries(
     userName: string | null,
     ipAddress: string | null
 ): Promise<{ archived: number }> {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     if (ids.length > 0) {
         await db
@@ -1318,7 +1318,7 @@ export async function restorePriceEntries(
     userName: string | null,
     ipAddress: string | null
 ): Promise<{ restored: number }> {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     if (ids.length > 0) {
         await db
@@ -1354,7 +1354,7 @@ export async function restorePriceEntries(
 }
 
 export async function permanentlyDeletePriceEntries(ids: number[]): Promise<{ deleted: number }> {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const catalogEntriesResult = await db
         .select({ id: priceCatalogEntries.id, is_archived: priceCatalogEntries.isArchived })
@@ -1418,7 +1418,7 @@ export async function duplicatePriceEntry(
     userName: string | null,
     ipAddress: string | null
 ): Promise<{ id: number }> {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const source = await db
         .select({
@@ -1539,7 +1539,7 @@ export async function duplicatePriceEntry(
 export async function listPriceAuditLog(
     filters: PriceAuditFiltersInput
 ): Promise<PaginatedResponse<PriceAuditEntry>> {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const page = filters.page ?? 1;
     const limit = filters.limit ?? 50;
@@ -1679,7 +1679,7 @@ export async function exportPriceData(
     status: string | undefined,
     currency: 'PLN' | 'EUR' | 'USD'
 ): Promise<PriceExportRow[]> {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const conditions = [];
 

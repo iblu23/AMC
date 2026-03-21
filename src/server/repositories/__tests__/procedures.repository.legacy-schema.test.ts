@@ -22,7 +22,7 @@ vi.mock('@/lib/logger', () => ({
 }));
 
 vi.mock('@/server/repositories/priceCatalog.repository', () => ({
-    ensurePriceCatalogReady: vi.fn(),
+    assertSchemaReady: vi.fn(),
 }));
 
 import { createProcedure } from '@/server/repositories/procedures.repository';

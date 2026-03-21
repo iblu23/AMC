@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
-import { ensurePriceCatalogReady } from '@/server/repositories/priceCatalog.repository';
+import { assertSchemaReady } from '@/server/repositories/priceCatalog.repository';
 import {
     resolveProcedurePricingConfig,
     calculateProcedurePricing,
@@ -65,7 +65,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             );
         }
 
-        await ensurePriceCatalogReady();
+        await assertSchemaReady();
 
         const url = new URL(request.url);
         const requestedCurrency =

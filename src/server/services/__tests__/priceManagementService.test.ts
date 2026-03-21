@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const {
-    ensurePriceCatalogReadyMock,
+    assertSchemaReadyMock,
     recordPriceAuditEntryMock,
     invalidateMock,
     upsertCategoryOptionMock,
@@ -22,7 +22,7 @@ const {
     updateMock,
     deleteMock,
 } = vi.hoisted(() => ({
-    ensurePriceCatalogReadyMock: vi.fn(),
+    assertSchemaReadyMock: vi.fn(),
     recordPriceAuditEntryMock: vi.fn(),
     invalidateMock: vi.fn(),
     upsertCategoryOptionMock: vi.fn(),
@@ -66,7 +66,7 @@ vi.mock('@/db/drizzle', () => ({
 }));
 
 vi.mock('@/server/repositories/priceCatalog.repository', () => ({
-    ensurePriceCatalogReady: ensurePriceCatalogReadyMock,
+    assertSchemaReady: assertSchemaReadyMock,
     upsertPriceManagerCategoryOption: upsertCategoryOptionMock,
     upsertPriceManagerProcedureNameOption: upsertProcedureNameOptionMock,
     listPriceManagerDropdownOptions: vi.fn(),
@@ -97,7 +97,7 @@ import {
 
 describe('priceManagementService cache invalidation', () => {
     beforeEach(() => {
-        ensurePriceCatalogReadyMock.mockResolvedValue(undefined);
+        assertSchemaReadyMock.mockResolvedValue(undefined);
         recordPriceAuditEntryMock.mockResolvedValue(undefined);
         upsertCategoryOptionMock.mockResolvedValue(undefined);
         upsertProcedureNameOptionMock.mockResolvedValue(undefined);

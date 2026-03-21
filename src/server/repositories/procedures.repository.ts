@@ -17,7 +17,7 @@ import {
     priceManagerCategoryOptions,
 } from '@/db/schema';
 import { eq, and, ne, asc, desc, sql, inArray, isNotNull, getTableColumns } from 'drizzle-orm';
-import { ensurePriceCatalogReady } from '@/server/repositories/priceCatalog.repository';
+import { assertSchemaReady } from '@/server/repositories/priceCatalog.repository';
 import { generateSlug } from '@/db/helpers';
 
 type TranslationRow = {
@@ -601,7 +601,7 @@ export async function updateProcedureOrder(id: number, orderIndex: number) {
 }
 
 export async function listPriceList() {
-    await ensurePriceCatalogReady();
+    await assertSchemaReady();
 
     const baseRows = await db
         .select({

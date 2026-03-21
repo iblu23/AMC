@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 const {
     requireServicesManageMock,
     verifyTokenFromRequestMock,
-    ensurePriceCatalogReadyMock,
+    assertSchemaReadyMock,
     findStaffByIdMock,
     recordPriceAuditEntryMock,
     queryMock,
@@ -12,7 +12,7 @@ const {
 } = vi.hoisted(() => ({
     requireServicesManageMock: vi.fn(),
     verifyTokenFromRequestMock: vi.fn(),
-    ensurePriceCatalogReadyMock: vi.fn(),
+    assertSchemaReadyMock: vi.fn(),
     findStaffByIdMock: vi.fn(),
     recordPriceAuditEntryMock: vi.fn(),
     queryMock: vi.fn(),
@@ -28,7 +28,7 @@ vi.mock('@/server/services/authService', () => ({
 }));
 
 vi.mock('@/server/repositories/priceCatalog.repository', () => ({
-    ensurePriceCatalogReady: ensurePriceCatalogReadyMock,
+    assertSchemaReady: assertSchemaReadyMock,
 }));
 
 vi.mock('@/server/repositories/staff.repository', () => ({
@@ -60,7 +60,7 @@ describe('POST /api/procedures/doctor-prices', () => {
             response: NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 }),
         });
         verifyTokenFromRequestMock.mockReturnValue({ id: 1, email: 'admin@amc.test' });
-        ensurePriceCatalogReadyMock.mockResolvedValue(undefined);
+        assertSchemaReadyMock.mockResolvedValue(undefined);
         findStaffByIdMock.mockResolvedValue({ id: 5, is_active: 1, is_doctor: 1 });
         recordPriceAuditEntryMock.mockResolvedValue(undefined);
         invalidateProceduresContentMock.mockReturnValue(undefined);
