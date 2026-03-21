@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const {
-    queryMock,
     ensurePriceCatalogReadyMock,
     recordPriceAuditEntryMock,
     invalidateMock,
@@ -16,8 +15,13 @@ const {
     createPriceManagerProcedureNameMock,
     updatePriceManagerProcedureNameMock,
     deletePriceManagerProcedureNameMock,
+    selectLimitMock,
+    updateWhereMock,
+    deleteWhereMock,
+    selectMock,
+    updateMock,
+    deleteMock,
 } = vi.hoisted(() => ({
-    queryMock: vi.fn(),
     ensurePriceCatalogReadyMock: vi.fn(),
     recordPriceAuditEntryMock: vi.fn(),
     invalidateMock: vi.fn(),
@@ -32,10 +36,33 @@ const {
     createPriceManagerProcedureNameMock: vi.fn(),
     updatePriceManagerProcedureNameMock: vi.fn(),
     deletePriceManagerProcedureNameMock: vi.fn(),
+    selectLimitMock: vi.fn(),
+    updateWhereMock: vi.fn(),
+    deleteWhereMock: vi.fn(),
+    selectMock: vi.fn(() => ({
+        from: vi.fn(() => ({
+            where: vi.fn(() => ({
+                limit: selectLimitMock,
+            })),
+        })),
+    })),
+    updateMock: vi.fn(() => ({
+        set: vi.fn(() => ({
+            where: updateWhereMock,
+        })),
+    })),
+    deleteMock: vi.fn(() => ({
+        where: deleteWhereMock,
+    })),
 }));
 
 vi.mock('@/db/drizzle', () => ({
-    query: queryMock,
+    db: {
+        select: selectMock,
+        update: updateMock,
+        delete: deleteMock,
+        insert: vi.fn(),
+    },
 }));
 
 vi.mock('@/server/repositories/priceCatalog.repository', () => ({
@@ -74,6 +101,8 @@ describe('priceManagementService cache invalidation', () => {
         recordPriceAuditEntryMock.mockResolvedValue(undefined);
         upsertCategoryOptionMock.mockResolvedValue(undefined);
         upsertProcedureNameOptionMock.mockResolvedValue(undefined);
+        updateWhereMock.mockResolvedValue(undefined);
+        deleteWhereMock.mockResolvedValue(undefined);
     });
 
     afterEach(() => {
@@ -81,21 +110,27 @@ describe('priceManagementService cache invalidation', () => {
     });
 
     it('invalidates procedures cache after a successful price update', async () => {
-        queryMock
-            .mockResolvedValueOnce({
-                rows: [
-                    {
-                        id: 101,
-                        name: 'Test Entry',
-                        price: 1200,
-                        price_text: '1 200 PLN',
-                        pricing_config: null,
-                        is_active: 1,
-                        category: 'Test',
-                    },
-                ],
-            })
-            .mockResolvedValueOnce({ rows: [] });
+        selectLimitMock.mockResolvedValueOnce([
+            {
+                id: 101,
+                procedure_id: null,
+                procedure_name: null,
+                name: 'Test Entry',
+                price: '1200',
+                price_text: '1 200 PLN',
+                pricing_config: null,
+                is_active: 1,
+                category: 'Test',
+                subcategory: null,
+                short_description: null,
+                description: null,
+                additional_fields: null,
+                additional_costs: null,
+                exact_price: null,
+                price_range_min: null,
+                price_range_max: null,
+            },
+        ]);
 
         await updatePriceEntry(101, { price: 1300 }, 1, 'admin@example.com', '127.0.0.1');
 
@@ -104,25 +139,34 @@ describe('priceManagementService cache invalidation', () => {
     });
 
     it('does not invalidate cache when update payload results in no changes', async () => {
-        queryMock.mockResolvedValueOnce({
-            rows: [
-                {
-                    id: 202,
-                    name: 'Unchanged Entry',
-                    price: 1200,
-                    price_text: '1 200 PLN',
-                    pricing_config: null,
-                    is_active: 1,
-                    category: 'Test',
-                },
-            ],
-        });
+        selectLimitMock.mockResolvedValueOnce([
+            {
+                id: 202,
+                procedure_id: null,
+                procedure_name: null,
+                name: 'Unchanged Entry',
+                price: '1200',
+                price_text: '1 200 PLN',
+                pricing_config: null,
+                is_active: 1,
+                category: 'Test',
+                subcategory: null,
+                short_description: null,
+                description: null,
+                additional_fields: null,
+                additional_costs: null,
+                exact_price: null,
+                price_range_min: null,
+                price_range_max: null,
+            },
+        ]);
 
         await updatePriceEntry(202, {}, 1, 'admin@example.com', '127.0.0.1');
 
         expect(invalidateMock).not.toHaveBeenCalled();
         expect(recordPriceAuditEntryMock).not.toHaveBeenCalled();
-        expect(queryMock).toHaveBeenCalledTimes(1);
+        expect(selectMock).toHaveBeenCalledTimes(1);
+        expect(updateMock).not.toHaveBeenCalled();
     });
 });
 

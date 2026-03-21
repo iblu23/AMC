@@ -1,4 +1,5 @@
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import { priceAuditLog } from '@/db/schema';
 import type { PriceAuditMetadata, PriceChangeType } from '@/domains/price-management/types';
 
 export type PriceAuditActor = {
@@ -23,29 +24,22 @@ export type PriceAuditPayload = {
 
 export async function recordPriceAuditEntry(entry: PriceAuditPayload): Promise<void> {
     try {
-        await query(
-            `INSERT INTO price_audit_log
-                (procedure_id, staff_id, change_type, old_price, new_price,
-                 old_price_text, new_price_text, old_pricing_config, new_pricing_config,
-                 metadata, changed_by, changed_by_name, ip_address, user_agent, created_at)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW())`,
-            [
-                entry.procedureId,
-                entry.staffId,
-                entry.changeType,
-                entry.oldPrice,
-                entry.newPrice,
-                entry.oldPriceText,
-                entry.newPriceText,
-                entry.oldPricingConfig ? JSON.stringify(entry.oldPricingConfig) : null,
-                entry.newPricingConfig ? JSON.stringify(entry.newPricingConfig) : null,
-                entry.metadata ? JSON.stringify(entry.metadata) : null,
-                entry.changedBy,
-                entry.changedByName,
-                entry.ipAddress,
-                entry.userAgent,
-            ]
-        );
+        await db.insert(priceAuditLog).values({
+            procedureId: entry.procedureId,
+            staffId: entry.staffId,
+            changeType: entry.changeType,
+            oldPrice: entry.oldPrice != null ? String(entry.oldPrice) : null,
+            newPrice: entry.newPrice != null ? String(entry.newPrice) : null,
+            oldPriceText: entry.oldPriceText,
+            newPriceText: entry.newPriceText,
+            oldPricingConfig: entry.oldPricingConfig ?? null,
+            newPricingConfig: entry.newPricingConfig ?? null,
+            metadata: entry.metadata ?? null,
+            changedBy: entry.changedBy,
+            changedByName: entry.changedByName,
+            ipAddress: entry.ipAddress,
+            userAgent: entry.userAgent,
+        });
     } catch {
         // Audit failures must never block the main mutation path.
     }

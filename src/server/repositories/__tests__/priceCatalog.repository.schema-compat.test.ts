@@ -5,6 +5,7 @@ const { queryMock } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/db/drizzle', () => ({
+    db: {},
     query: queryMock,
 }));
 

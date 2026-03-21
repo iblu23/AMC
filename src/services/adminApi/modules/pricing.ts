@@ -201,6 +201,7 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
 
     createPriceEntry(data: {
         name: string;
+        procedure_id?: number | null;
         procedure_name?: string | null;
         slug?: string;
         category?: string | null;
@@ -235,6 +236,7 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
     updatePriceEntry(
         id: number,
         data: {
+            procedure_id?: number | null;
             procedure_name?: string | null;
             name?: string;
             price?: number;

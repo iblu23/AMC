@@ -79,6 +79,18 @@ describe('GET /api/price-management', () => {
         listPriceDropdownOptionsMock.mockResolvedValue({
             categories: ['Twarz', 'Ciało'],
             procedureNames: ['Konsultacja premium', 'Modelowanie ust'],
+            procedureOptions: [
+                {
+                    id: 11,
+                    name: 'Konsultacja premium',
+                    slug: 'konsultacja-premium',
+                    category: 'Twarz',
+                    subcategory: null,
+                    duration_minutes: 30,
+                    is_active: true,
+                },
+            ],
+            additionalCostLabels: ['Znieczulenie'],
         });
 
         const request = new NextRequest(
@@ -97,6 +109,18 @@ describe('GET /api/price-management', () => {
             data: {
                 categories: ['Twarz', 'Ciało'],
                 procedureNames: ['Konsultacja premium', 'Modelowanie ust'],
+                procedureOptions: [
+                    {
+                        id: 11,
+                        name: 'Konsultacja premium',
+                        slug: 'konsultacja-premium',
+                        category: 'Twarz',
+                        subcategory: null,
+                        duration_minutes: 30,
+                        is_active: true,
+                    },
+                ],
+                additionalCostLabels: ['Znieczulenie'],
             },
         });
         expect(listPriceDropdownOptionsMock).toHaveBeenCalledTimes(1);

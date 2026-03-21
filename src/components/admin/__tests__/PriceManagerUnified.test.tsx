@@ -143,6 +143,26 @@ describe('PriceManagerUnified', () => {
                         data: {
                             categories: ['Chirurgia plastyczna'],
                             procedureNames: ['Plastyka powiek', 'Konsultacja specjalistyczna'],
+                            procedureOptions: [
+                                {
+                                    id: 11,
+                                    name: 'Plastyka powiek',
+                                    slug: 'plastyka-powiek',
+                                    category: 'Chirurgia plastyczna',
+                                    subcategory: 'Twarz',
+                                    duration_minutes: 90,
+                                    is_active: true,
+                                },
+                                {
+                                    id: 12,
+                                    name: 'Konsultacja specjalistyczna',
+                                    slug: 'konsultacja-specjalistyczna',
+                                    category: 'Chirurgia plastyczna',
+                                    subcategory: 'Konsultacje',
+                                    duration_minutes: 30,
+                                    is_active: true,
+                                },
+                            ],
                             additionalCostLabels: ['Znieczulenie'],
                         },
                     });
@@ -431,13 +451,9 @@ describe('PriceManagerUnified', () => {
 
         await user.click(screen.getByText('Dodaj pozycję'));
 
-        // Select category
-        const categorySelect = screen.getByLabelText('Kategoria');
-        await user.selectOptions(categorySelect, 'Chirurgia plastyczna');
-
-        // Select procedure name
-        const nameSelect = screen.getByLabelText('Nazwa zabiegu');
-        await user.selectOptions(nameSelect, 'Plastyka powiek');
+        // Link a canonical procedure and let the form prefill fields.
+        const linkedProcedureSelect = screen.getByLabelText('Powiązana procedura');
+        await user.selectOptions(linkedProcedureSelect, '11');
 
         // Enter price
         const priceInput = screen.getByLabelText('Cena (PLN)');
@@ -459,6 +475,7 @@ describe('PriceManagerUnified', () => {
 
             const payload = JSON.parse(String((postCall?.[1] as RequestInit).body));
             expect(payload.name).toBe('Plastyka powiek');
+            expect(payload.procedure_id).toBe(11);
             expect(payload.category).toBe('Chirurgia plastyczna');
         });
     });

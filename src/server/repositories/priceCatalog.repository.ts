@@ -1,6 +1,68 @@
-import { query } from '@/db/drizzle';
+import { db, query } from '@/db/drizzle';
+import {
+    priceCatalogEntries,
+    priceManagerAdditionalCostLabelOptions,
+    priceManagerCategoryOptions,
+    priceManagerProcedureNameOptions,
+    procedures,
+} from '@/db/schema';
+import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
 
 let storageReadyPromise: Promise<void> | null = null;
+
+const priceManagerCategoryOptionSelect = {
+    id: priceManagerCategoryOptions.id,
+    name: priceManagerCategoryOptions.name,
+    order_index: priceManagerCategoryOptions.orderIndex,
+    created_at: sql<string>`${priceManagerCategoryOptions.createdAt}::text`.as('created_at'),
+    updated_at: sql<string>`${priceManagerCategoryOptions.updatedAt}::text`.as('updated_at'),
+};
+
+const priceManagerProcedureNameOptionSelect = {
+    id: priceManagerProcedureNameOptions.id,
+    name: priceManagerProcedureNameOptions.name,
+    procedure_id: priceManagerProcedureNameOptions.procedureId,
+    created_at: sql<string>`${priceManagerProcedureNameOptions.createdAt}::text`.as('created_at'),
+    updated_at: sql<string>`${priceManagerProcedureNameOptions.updatedAt}::text`.as('updated_at'),
+};
+
+const priceManagerAdditionalCostLabelOptionSelect = {
+    id: priceManagerAdditionalCostLabelOptions.id,
+    name: priceManagerAdditionalCostLabelOptions.name,
+    order_index: priceManagerAdditionalCostLabelOptions.orderIndex,
+    created_at: sql<string>`${priceManagerAdditionalCostLabelOptions.createdAt}::text`.as(
+        'created_at'
+    ),
+    updated_at: sql<string>`${priceManagerAdditionalCostLabelOptions.updatedAt}::text`.as(
+        'updated_at'
+    ),
+};
+
+async function getNextCategoryOrderIndex() {
+    const [row] = await db
+        .select({
+            next_order:
+                sql<number>`COALESCE(MAX(${priceManagerCategoryOptions.orderIndex}), -1) + 1`.as(
+                    'next_order'
+                ),
+        })
+        .from(priceManagerCategoryOptions);
+
+    return Number(row?.next_order ?? 0);
+}
+
+async function getNextAdditionalCostLabelOrderIndex() {
+    const [row] = await db
+        .select({
+            next_order:
+                sql<number>`COALESCE(MAX(${priceManagerAdditionalCostLabelOptions.orderIndex}), -1) + 1`.as(
+                    'next_order'
+                ),
+        })
+        .from(priceManagerAdditionalCostLabelOptions);
+
+    return Number(row?.next_order ?? 0);
+}
 
 export async function ensurePriceCatalogStorage() {
     if (!storageReadyPromise) {
@@ -775,18 +837,24 @@ export async function upsertPriceManagerCategoryOption(category: string | null |
     const normalized = category?.trim();
     if (!normalized) return;
 
-    await query(
-        `INSERT INTO price_manager_category_options (name, order_index, created_at, updated_at)
-         VALUES (
-             $1,
-             (SELECT COALESCE(MAX(order_index), -1) + 1 FROM price_manager_category_options),
-             CURRENT_TIMESTAMP,
-             CURRENT_TIMESTAMP
-         )
-         ON CONFLICT (LOWER(name)) DO UPDATE
-         SET updated_at = CURRENT_TIMESTAMP`,
-        [normalized]
-    );
+    const existing = await db
+        .select({ id: priceManagerCategoryOptions.id })
+        .from(priceManagerCategoryOptions)
+        .where(sql`LOWER(${priceManagerCategoryOptions.name}) = LOWER(${normalized})`)
+        .limit(1);
+
+    if (existing[0]) {
+        await db
+            .update(priceManagerCategoryOptions)
+            .set({ updatedAt: new Date() })
+            .where(eq(priceManagerCategoryOptions.id, existing[0].id));
+        return;
+    }
+
+    await db.insert(priceManagerCategoryOptions).values({
+        name: normalized,
+        orderIndex: await getNextCategoryOrderIndex(),
+    });
 }
 
 export async function upsertPriceManagerProcedureNameOption(input: {
@@ -803,13 +871,29 @@ export async function upsertPriceManagerProcedureNameOption(input: {
             ? input.procedureId
             : null;
 
-    await query(
-        `INSERT INTO price_manager_procedure_name_options (name, procedure_id, created_at, updated_at)
-         VALUES ($1, $2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-         ON CONFLICT (LOWER(name), COALESCE(procedure_id, 0)) DO UPDATE
-         SET updated_at = CURRENT_TIMESTAMP`,
-        [normalizedName, normalizedProcedureId]
-    );
+    const existing = await db
+        .select({ id: priceManagerProcedureNameOptions.id })
+        .from(priceManagerProcedureNameOptions)
+        .where(
+            and(
+                sql`LOWER(${priceManagerProcedureNameOptions.name}) = LOWER(${normalizedName})`,
+                sql`COALESCE(${priceManagerProcedureNameOptions.procedureId}, 0) = ${normalizedProcedureId ?? 0}`
+            )
+        )
+        .limit(1);
+
+    if (existing[0]) {
+        await db
+            .update(priceManagerProcedureNameOptions)
+            .set({ updatedAt: new Date() })
+            .where(eq(priceManagerProcedureNameOptions.id, existing[0].id));
+        return;
+    }
+
+    await db.insert(priceManagerProcedureNameOptions).values({
+        name: normalizedName,
+        procedureId: normalizedProcedureId,
+    });
 }
 
 export async function removePriceManagerProcedureNameOptionsByProcedureIds(procedureIds: number[]) {
@@ -818,40 +902,70 @@ export async function removePriceManagerProcedureNameOptionsByProcedureIds(proce
     const normalizedIds = procedureIds.filter((id) => Number.isInteger(id) && id > 0);
     if (normalizedIds.length === 0) return;
 
-    await query(
-        `DELETE FROM price_manager_procedure_name_options
-         WHERE procedure_id = ANY($1::int[])`,
-        [normalizedIds]
-    );
+    await db
+        .delete(priceManagerProcedureNameOptions)
+        .where(inArray(priceManagerProcedureNameOptions.procedureId, normalizedIds));
 }
 
 export async function listPriceManagerDropdownOptions(): Promise<{
     categories: string[];
     procedureNames: string[];
+    procedureOptions: Array<{
+        id: number;
+        name: string;
+        slug: string;
+        category: string | null;
+        subcategory: string | null;
+        duration_minutes: number | null;
+        is_active: boolean;
+    }>;
     additionalCostLabels: string[];
 }> {
     await ensurePriceCatalogReady();
 
-    const [categoriesResult, namesResult, costLabelsFromOptions, costLabelsFromCatalog] =
-        await Promise.all([
-            query<{ name: string }>(
-                `SELECT name
-                 FROM price_manager_category_options
-                 ORDER BY order_index ASC, LOWER(name) ASC`
+    const [
+        categoriesResult,
+        namesResult,
+        procedureOptionsResult,
+        costLabelsFromOptions,
+        costLabelsFromCatalog,
+    ] = await Promise.all([
+        db
+            .select({ name: priceManagerCategoryOptions.name })
+            .from(priceManagerCategoryOptions)
+            .orderBy(
+                asc(priceManagerCategoryOptions.orderIndex),
+                sql`LOWER(${priceManagerCategoryOptions.name}) ASC`
             ),
-            query<{ name: string }>(
-                `SELECT DISTINCT LOWER(name) AS name
-                 FROM price_manager_procedure_name_options
-                 ORDER BY LOWER(name) ASC`
+        db
+            .selectDistinct({
+                name: sql<string>`LOWER(${priceManagerProcedureNameOptions.name})`.as('name'),
+            })
+            .from(priceManagerProcedureNameOptions)
+            .orderBy(sql`LOWER(${priceManagerProcedureNameOptions.name}) ASC`),
+        db
+            .select({
+                id: procedures.id,
+                name: procedures.name,
+                slug: procedures.slug,
+                category: procedures.category,
+                subcategory: procedures.subcategory,
+                duration_minutes: procedures.durationMinutes,
+                is_active: procedures.isActive,
+            })
+            .from(procedures)
+            .where(eq(procedures.isArchived, 0))
+            .orderBy(sql`LOWER(${procedures.name}) ASC`, asc(procedures.id)),
+        db
+            .select({ name: priceManagerAdditionalCostLabelOptions.name })
+            .from(priceManagerAdditionalCostLabelOptions)
+            .orderBy(
+                asc(priceManagerAdditionalCostLabelOptions.orderIndex),
+                sql`LOWER(${priceManagerAdditionalCostLabelOptions.name}) ASC`
             ),
-            query<{ name: string }>(
-                `SELECT name
-                 FROM price_manager_additional_cost_label_options
-                 ORDER BY order_index ASC, LOWER(name) ASC`
-            ),
-            // Backwards compat: include labels from actual price entries (JSONB + normalized table)
-            query<{ name: string }>(
-                `SELECT DISTINCT TRIM(lbl.label) AS name
+        // Backwards compat: include labels from actual price entries (JSONB + normalized table)
+        query<{ name: string }>(
+            `SELECT DISTINCT TRIM(lbl.label) AS name
                  FROM (
                      SELECT cost_item->>'label' AS label
                      FROM price_catalog_entries,
@@ -868,18 +982,43 @@ export async function listPriceManagerDropdownOptions(): Promise<{
                  ) AS lbl(label)
                  WHERE lbl.label IS NOT NULL AND LENGTH(TRIM(lbl.label)) > 0
                  ORDER BY LOWER(TRIM(lbl.label)) ASC`
-            ),
-        ]);
+        ),
+    ]);
 
-    const optionsSet = new Set(costLabelsFromOptions.rows.map((r) => r.name.trim().toLowerCase()));
+    const optionsSet = new Set(costLabelsFromOptions.map((r) => r.name.trim().toLowerCase()));
     const fromCatalog = costLabelsFromCatalog.rows
         .map((r) => r.name.trim())
         .filter((n) => n && !optionsSet.has(n.toLowerCase()));
-    const additionalCostLabels = [...costLabelsFromOptions.rows.map((r) => r.name), ...fromCatalog];
+    const additionalCostLabels = [...costLabelsFromOptions.map((r) => r.name), ...fromCatalog];
+
+    const procedureNameSet = new Set<string>();
+    for (const row of namesResult) {
+        const normalized = row.name.trim();
+        if (normalized) {
+            procedureNameSet.add(normalized);
+        }
+    }
+    for (const row of procedureOptionsResult) {
+        const normalized = row.name.trim();
+        if (normalized) {
+            procedureNameSet.add(normalized);
+        }
+    }
 
     return {
-        categories: categoriesResult.rows.map((row) => row.name),
-        procedureNames: namesResult.rows.map((row) => row.name),
+        categories: categoriesResult.map((row) => row.name),
+        procedureNames: [...procedureNameSet].sort((left, right) =>
+            left.localeCompare(right, 'pl', { sensitivity: 'base' })
+        ),
+        procedureOptions: procedureOptionsResult.map((row) => ({
+            id: row.id,
+            name: row.name,
+            slug: row.slug,
+            category: row.category,
+            subcategory: row.subcategory,
+            duration_minutes: row.duration_minutes,
+            is_active: row.is_active === 1,
+        })),
         additionalCostLabels,
     };
 }
@@ -897,13 +1036,13 @@ export interface PriceManagerCategoryOption {
 export async function listPriceManagerCategories(): Promise<PriceManagerCategoryOption[]> {
     await ensurePriceCatalogReady();
 
-    const result = await query<PriceManagerCategoryOption>(
-        `SELECT id, name, order_index, created_at::text, updated_at::text
-         FROM price_manager_category_options
-            ORDER BY order_index ASC, LOWER(name) ASC`
-    );
-
-    return result.rows;
+    return db
+        .select(priceManagerCategoryOptionSelect)
+        .from(priceManagerCategoryOptions)
+        .orderBy(
+            asc(priceManagerCategoryOptions.orderIndex),
+            sql`LOWER(${priceManagerCategoryOptions.name}) ASC`
+        );
 }
 
 export async function createPriceManagerCategory(
@@ -916,28 +1055,25 @@ export async function createPriceManagerCategory(
         throw new Error('Category name is required');
     }
 
-    const existing = await query<{ id: number }>(
-        'SELECT id FROM price_manager_category_options WHERE LOWER(name) = LOWER($1)',
-        [trimmed]
-    );
+    const existing = await db
+        .select({ id: priceManagerCategoryOptions.id })
+        .from(priceManagerCategoryOptions)
+        .where(sql`LOWER(${priceManagerCategoryOptions.name}) = LOWER(${trimmed})`)
+        .limit(1);
 
-    if (existing.rows.length > 0) {
+    if (existing.length > 0) {
         throw new Error('Category with this name already exists');
     }
 
-    const result = await query<PriceManagerCategoryOption>(
-        `INSERT INTO price_manager_category_options (name, order_index, created_at, updated_at)
-         VALUES (
-            $1,
-            (SELECT COALESCE(MAX(order_index), -1) + 1 FROM price_manager_category_options),
-            CURRENT_TIMESTAMP,
-            CURRENT_TIMESTAMP
-         )
-         RETURNING id, name, order_index, created_at::text, updated_at::text`,
-        [trimmed]
-    );
+    const result = await db
+        .insert(priceManagerCategoryOptions)
+        .values({
+            name: trimmed,
+            orderIndex: await getNextCategoryOrderIndex(),
+        })
+        .returning(priceManagerCategoryOptionSelect);
 
-    return result.rows[0];
+    return result[0];
 }
 
 export async function updatePriceManagerCategory(
@@ -951,53 +1087,60 @@ export async function updatePriceManagerCategory(
         throw new Error('Category name is required');
     }
 
-    const duplicate = await query<{ id: number }>(
-        'SELECT id FROM price_manager_category_options WHERE LOWER(name) = LOWER($1) AND id != $2',
-        [trimmed, id]
-    );
+    const duplicate = await db
+        .select({ id: priceManagerCategoryOptions.id })
+        .from(priceManagerCategoryOptions)
+        .where(
+            and(
+                sql`LOWER(${priceManagerCategoryOptions.name}) = LOWER(${trimmed})`,
+                ne(priceManagerCategoryOptions.id, id)
+            )
+        )
+        .limit(1);
 
-    if (duplicate.rows.length > 0) {
+    if (duplicate.length > 0) {
         throw new Error('Another category with this name already exists');
     }
 
-    const oldRow = await query<{ name: string }>(
-        'SELECT name FROM price_manager_category_options WHERE id = $1',
-        [id]
-    );
+    const oldRow = await db
+        .select({ name: priceManagerCategoryOptions.name })
+        .from(priceManagerCategoryOptions)
+        .where(eq(priceManagerCategoryOptions.id, id))
+        .limit(1);
 
-    if (oldRow.rows.length === 0) {
+    if (oldRow.length === 0) {
         throw new Error('Category not found');
     }
 
-    const oldName = oldRow.rows[0].name;
+    const oldName = oldRow[0].name;
 
-    const result = await query<PriceManagerCategoryOption>(
-        `UPDATE price_manager_category_options
-         SET name = $1, updated_at = CURRENT_TIMESTAMP
-         WHERE id = $2
-         RETURNING id, name, order_index, created_at::text, updated_at::text`,
-        [trimmed, id]
-    );
+    const result = await db
+        .update(priceManagerCategoryOptions)
+        .set({ name: trimmed, updatedAt: new Date() })
+        .where(eq(priceManagerCategoryOptions.id, id))
+        .returning(priceManagerCategoryOptionSelect);
 
-    if (result.rows.length === 0) {
+    if (result.length === 0) {
         throw new Error('Category not found');
     }
 
-    // Update category name in price_catalog_entries that use the old name
-    await query(
-        'UPDATE price_catalog_entries SET category = $1, updated_at = NOW() WHERE LOWER(category) = LOWER($2)',
-        [trimmed, oldName]
-    );
+    await db
+        .update(priceCatalogEntries)
+        .set({ category: trimmed, updatedAt: new Date() })
+        .where(sql`LOWER(${priceCatalogEntries.category}) = LOWER(${oldName})`);
 
-    return result.rows[0];
+    return result[0];
 }
 
 export async function deletePriceManagerCategory(id: number): Promise<void> {
     await ensurePriceCatalogReady();
 
-    const result = await query('DELETE FROM price_manager_category_options WHERE id = $1', [id]);
+    const result = await db
+        .delete(priceManagerCategoryOptions)
+        .where(eq(priceManagerCategoryOptions.id, id))
+        .returning({ id: priceManagerCategoryOptions.id });
 
-    if (Number(result.rowCount) === 0) {
+    if (result.length === 0) {
         throw new Error('Category not found');
     }
 }
@@ -1017,13 +1160,15 @@ export async function reorderPriceManagerCategories(
         throw new Error('Category order contains duplicates');
     }
 
-    const existing = await query<{ id: number }>(
-        `SELECT id
-         FROM price_manager_category_options
-         ORDER BY order_index ASC, LOWER(name) ASC`
-    );
+    const existing = await db
+        .select({ id: priceManagerCategoryOptions.id })
+        .from(priceManagerCategoryOptions)
+        .orderBy(
+            asc(priceManagerCategoryOptions.orderIndex),
+            sql`LOWER(${priceManagerCategoryOptions.name}) ASC`
+        );
 
-    const existingIds = existing.rows.map((row) => row.id);
+    const existingIds = existing.map((row) => row.id);
     if (existingIds.length !== normalizedIds.length) {
         throw new Error('Category order does not match current categories');
     }
@@ -1034,13 +1179,10 @@ export async function reorderPriceManagerCategories(
     }
 
     for (let index = 0; index < normalizedIds.length; index += 1) {
-        await query(
-            `UPDATE price_manager_category_options
-             SET order_index = $1,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $2`,
-            [index, normalizedIds[index]]
-        );
+        await db
+            .update(priceManagerCategoryOptions)
+            .set({ orderIndex: index, updatedAt: new Date() })
+            .where(eq(priceManagerCategoryOptions.id, normalizedIds[index]));
     }
 
     return listPriceManagerCategories();
@@ -1059,13 +1201,10 @@ export interface PriceManagerProcedureNameOption {
 export async function listPriceManagerProcedureNames(): Promise<PriceManagerProcedureNameOption[]> {
     await ensurePriceCatalogReady();
 
-    const result = await query<PriceManagerProcedureNameOption>(
-        `SELECT id, name, procedure_id, created_at::text, updated_at::text
-         FROM price_manager_procedure_name_options
-         ORDER BY LOWER(name) ASC`
-    );
-
-    return result.rows;
+    return db
+        .select(priceManagerProcedureNameOptionSelect)
+        .from(priceManagerProcedureNameOptions)
+        .orderBy(sql`LOWER(${priceManagerProcedureNameOptions.name}) ASC`);
 }
 
 export async function createPriceManagerProcedureName(
@@ -1082,24 +1221,27 @@ export async function createPriceManagerProcedureName(
     const normalizedProcedureId =
         typeof procedureId === 'number' && Number.isInteger(procedureId) ? procedureId : null;
 
-    const existing = await query<{ id: number }>(
-        `SELECT id FROM price_manager_procedure_name_options
-         WHERE LOWER(name) = LOWER($1) AND COALESCE(procedure_id, 0) = COALESCE($2, 0)`,
-        [trimmed, normalizedProcedureId]
-    );
+    const existing = await db
+        .select({ id: priceManagerProcedureNameOptions.id })
+        .from(priceManagerProcedureNameOptions)
+        .where(
+            and(
+                sql`LOWER(${priceManagerProcedureNameOptions.name}) = LOWER(${trimmed})`,
+                sql`COALESCE(${priceManagerProcedureNameOptions.procedureId}, 0) = ${normalizedProcedureId ?? 0}`
+            )
+        )
+        .limit(1);
 
-    if (existing.rows.length > 0) {
+    if (existing.length > 0) {
         throw new Error('Procedure name already exists');
     }
 
-    const result = await query<PriceManagerProcedureNameOption>(
-        `INSERT INTO price_manager_procedure_name_options (name, procedure_id, created_at, updated_at)
-         VALUES ($1, $2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-         RETURNING id, name, procedure_id, created_at::text, updated_at::text`,
-        [trimmed, normalizedProcedureId]
-    );
+    const result = await db
+        .insert(priceManagerProcedureNameOptions)
+        .values({ name: trimmed, procedureId: normalizedProcedureId })
+        .returning(priceManagerProcedureNameOptionSelect);
 
-    return result.rows[0];
+    return result[0];
 }
 
 export async function updatePriceManagerProcedureName(
@@ -1113,53 +1255,61 @@ export async function updatePriceManagerProcedureName(
         throw new Error('Procedure name is required');
     }
 
-    const oldRow = await query<{ name: string; procedure_id: number | null }>(
-        'SELECT name, procedure_id FROM price_manager_procedure_name_options WHERE id = $1',
-        [id]
-    );
+    const oldRow = await db
+        .select({
+            name: priceManagerProcedureNameOptions.name,
+            procedure_id: priceManagerProcedureNameOptions.procedureId,
+        })
+        .from(priceManagerProcedureNameOptions)
+        .where(eq(priceManagerProcedureNameOptions.id, id))
+        .limit(1);
 
-    if (oldRow.rows.length === 0) {
+    if (oldRow.length === 0) {
         throw new Error('Procedure name option not found');
     }
 
-    const procedureId = oldRow.rows[0].procedure_id;
-    const oldName = oldRow.rows[0].name;
+    const procedureId = oldRow[0].procedure_id;
+    const oldName = oldRow[0].name;
 
-    const duplicate = await query<{ id: number }>(
-        `SELECT id FROM price_manager_procedure_name_options
-         WHERE LOWER(name) = LOWER($1) AND COALESCE(procedure_id, 0) = COALESCE($2, 0) AND id != $3`,
-        [trimmed, procedureId, id]
-    );
+    const duplicate = await db
+        .select({ id: priceManagerProcedureNameOptions.id })
+        .from(priceManagerProcedureNameOptions)
+        .where(
+            and(
+                sql`LOWER(${priceManagerProcedureNameOptions.name}) = LOWER(${trimmed})`,
+                sql`COALESCE(${priceManagerProcedureNameOptions.procedureId}, 0) = ${procedureId ?? 0}`,
+                ne(priceManagerProcedureNameOptions.id, id)
+            )
+        )
+        .limit(1);
 
-    if (duplicate.rows.length > 0) {
+    if (duplicate.length > 0) {
         throw new Error('Another procedure name with this value already exists');
     }
 
-    const result = await query<PriceManagerProcedureNameOption>(
-        `UPDATE price_manager_procedure_name_options
-         SET name = $1, updated_at = CURRENT_TIMESTAMP
-         WHERE id = $2
-         RETURNING id, name, procedure_id, created_at::text, updated_at::text`,
-        [trimmed, id]
-    );
+    const result = await db
+        .update(priceManagerProcedureNameOptions)
+        .set({ name: trimmed, updatedAt: new Date() })
+        .where(eq(priceManagerProcedureNameOptions.id, id))
+        .returning(priceManagerProcedureNameOptionSelect);
 
-    // Update name in price_catalog_entries that use the old name
-    await query(
-        'UPDATE price_catalog_entries SET name = $1, updated_at = NOW() WHERE LOWER(name) = LOWER($2)',
-        [trimmed, oldName]
-    );
+    await db
+        .update(priceCatalogEntries)
+        .set({ name: trimmed, updatedAt: new Date() })
+        .where(sql`LOWER(${priceCatalogEntries.name}) = LOWER(${oldName})`);
 
-    return result.rows[0];
+    return result[0];
 }
 
 export async function deletePriceManagerProcedureName(id: number): Promise<void> {
     await ensurePriceCatalogReady();
 
-    const result = await query('DELETE FROM price_manager_procedure_name_options WHERE id = $1', [
-        id,
-    ]);
+    const result = await db
+        .delete(priceManagerProcedureNameOptions)
+        .where(eq(priceManagerProcedureNameOptions.id, id))
+        .returning({ id: priceManagerProcedureNameOptions.id });
 
-    if (Number(result.rowCount) === 0) {
+    if (result.length === 0) {
         throw new Error('Procedure name option not found');
     }
 }
@@ -1179,13 +1329,13 @@ export async function listPriceManagerAdditionalCostLabels(): Promise<
 > {
     await ensurePriceCatalogReady();
 
-    const result = await query<PriceManagerAdditionalCostLabelOption>(
-        `SELECT id, name, order_index, created_at::text, updated_at::text
-         FROM price_manager_additional_cost_label_options
-         ORDER BY order_index ASC, LOWER(name) ASC`
-    );
-
-    return result.rows;
+    return db
+        .select(priceManagerAdditionalCostLabelOptionSelect)
+        .from(priceManagerAdditionalCostLabelOptions)
+        .orderBy(
+            asc(priceManagerAdditionalCostLabelOptions.orderIndex),
+            sql`LOWER(${priceManagerAdditionalCostLabelOptions.name}) ASC`
+        );
 }
 
 export async function createPriceManagerAdditionalCostLabel(
@@ -1199,29 +1349,25 @@ export async function createPriceManagerAdditionalCostLabel(
     }
 
     // Get-or-create: return existing if label already exists (backwards compat with existing entries)
-    const existing = await query<PriceManagerAdditionalCostLabelOption>(
-        `SELECT id, name, order_index, created_at::text, updated_at::text
-         FROM price_manager_additional_cost_label_options WHERE LOWER(name) = LOWER($1)`,
-        [trimmed]
-    );
+    const existing = await db
+        .select(priceManagerAdditionalCostLabelOptionSelect)
+        .from(priceManagerAdditionalCostLabelOptions)
+        .where(sql`LOWER(${priceManagerAdditionalCostLabelOptions.name}) = LOWER(${trimmed})`)
+        .limit(1);
 
-    if (existing.rows.length > 0) {
-        return existing.rows[0];
+    if (existing.length > 0) {
+        return existing[0];
     }
 
-    const result = await query<PriceManagerAdditionalCostLabelOption>(
-        `INSERT INTO price_manager_additional_cost_label_options (name, order_index, created_at, updated_at)
-         VALUES (
-            $1,
-            (SELECT COALESCE(MAX(order_index), -1) + 1 FROM price_manager_additional_cost_label_options),
-            CURRENT_TIMESTAMP,
-            CURRENT_TIMESTAMP
-         )
-         RETURNING id, name, order_index, created_at::text, updated_at::text`,
-        [trimmed]
-    );
+    const result = await db
+        .insert(priceManagerAdditionalCostLabelOptions)
+        .values({
+            name: trimmed,
+            orderIndex: await getNextAdditionalCostLabelOrderIndex(),
+        })
+        .returning(priceManagerAdditionalCostLabelOptionSelect);
 
-    return result.rows[0];
+    return result[0];
 }
 
 export async function updatePriceManagerAdditionalCostLabel(
@@ -1235,39 +1381,43 @@ export async function updatePriceManagerAdditionalCostLabel(
         throw new Error('Additional cost label is required');
     }
 
-    const duplicate = await query<{ id: number }>(
-        'SELECT id FROM price_manager_additional_cost_label_options WHERE LOWER(name) = LOWER($1) AND id != $2',
-        [trimmed, id]
-    );
+    const duplicate = await db
+        .select({ id: priceManagerAdditionalCostLabelOptions.id })
+        .from(priceManagerAdditionalCostLabelOptions)
+        .where(
+            and(
+                sql`LOWER(${priceManagerAdditionalCostLabelOptions.name}) = LOWER(${trimmed})`,
+                ne(priceManagerAdditionalCostLabelOptions.id, id)
+            )
+        )
+        .limit(1);
 
-    if (duplicate.rows.length > 0) {
+    if (duplicate.length > 0) {
         throw new Error('Another additional cost label with this name already exists');
     }
 
-    const result = await query<PriceManagerAdditionalCostLabelOption>(
-        `UPDATE price_manager_additional_cost_label_options
-         SET name = $1, updated_at = CURRENT_TIMESTAMP
-         WHERE id = $2
-         RETURNING id, name, order_index, created_at::text, updated_at::text`,
-        [trimmed, id]
-    );
+    const result = await db
+        .update(priceManagerAdditionalCostLabelOptions)
+        .set({ name: trimmed, updatedAt: new Date() })
+        .where(eq(priceManagerAdditionalCostLabelOptions.id, id))
+        .returning(priceManagerAdditionalCostLabelOptionSelect);
 
-    if (result.rows.length === 0) {
+    if (result.length === 0) {
         throw new Error('Additional cost label not found');
     }
 
-    return result.rows[0];
+    return result[0];
 }
 
 export async function deletePriceManagerAdditionalCostLabel(id: number): Promise<void> {
     await ensurePriceCatalogReady();
 
-    const result = await query(
-        'DELETE FROM price_manager_additional_cost_label_options WHERE id = $1',
-        [id]
-    );
+    const result = await db
+        .delete(priceManagerAdditionalCostLabelOptions)
+        .where(eq(priceManagerAdditionalCostLabelOptions.id, id))
+        .returning({ id: priceManagerAdditionalCostLabelOptions.id });
 
-    if (Number(result.rowCount) === 0) {
+    if (result.length === 0) {
         throw new Error('Additional cost label not found');
     }
 }
@@ -1280,16 +1430,22 @@ export async function upsertPriceManagerAdditionalCostLabelOption(
     const normalized = name?.trim();
     if (!normalized) return;
 
-    await query(
-        `INSERT INTO price_manager_additional_cost_label_options (name, order_index, created_at, updated_at)
-         VALUES (
-             $1,
-             (SELECT COALESCE(MAX(order_index), -1) + 1 FROM price_manager_additional_cost_label_options),
-             CURRENT_TIMESTAMP,
-             CURRENT_TIMESTAMP
-         )
-         ON CONFLICT (LOWER(name)) DO UPDATE
-         SET updated_at = CURRENT_TIMESTAMP`,
-        [normalized]
-    );
+    const existing = await db
+        .select({ id: priceManagerAdditionalCostLabelOptions.id })
+        .from(priceManagerAdditionalCostLabelOptions)
+        .where(sql`LOWER(${priceManagerAdditionalCostLabelOptions.name}) = LOWER(${normalized})`)
+        .limit(1);
+
+    if (existing[0]) {
+        await db
+            .update(priceManagerAdditionalCostLabelOptions)
+            .set({ updatedAt: new Date() })
+            .where(eq(priceManagerAdditionalCostLabelOptions.id, existing[0].id));
+        return;
+    }
+
+    await db.insert(priceManagerAdditionalCostLabelOptions).values({
+        name: normalized,
+        orderIndex: await getNextAdditionalCostLabelOrderIndex(),
+    });
 }

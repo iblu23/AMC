@@ -578,9 +578,20 @@ export interface PriceCategoryInfo {
     avgPrice: number;
 }
 
+export interface PriceDropdownProcedureOption {
+    id: number;
+    name: string;
+    slug: string;
+    category: string | null;
+    subcategory: string | null;
+    duration_minutes: number | null;
+    is_active: boolean;
+}
+
 export interface PriceDropdownOptions {
     categories: string[];
     procedureNames: string[];
+    procedureOptions: PriceDropdownProcedureOption[];
     additionalCostLabels: string[];
 }
 

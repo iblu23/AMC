@@ -8,7 +8,9 @@ import {
     updateProcedureDoctorPrice,
     type ProcedureDoctorPriceRecord,
 } from '@/server/repositories/procedureDoctorPrices.repository';
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import { priceCatalogEntries, procedures } from '@/db/schema';
+import { eq, or, sql } from 'drizzle-orm';
 import { findStaffById } from '@/server/repositories/staff.repository';
 import {
     resolveProcedurePricingConfig,
@@ -52,21 +54,25 @@ type PriceCatalogBaseEntry = {
 async function findPriceCatalogBaseEntry(
     identifier: number
 ): Promise<PriceCatalogBaseEntry | null> {
-    const result = await query<PriceCatalogBaseEntry>(
-        `SELECT
-            id AS price_catalog_entry_id,
-            procedure_id AS linked_procedure_id,
-            price,
-            price_text,
-            pricing_config
-         FROM price_catalog_entries
-         WHERE id = $1 OR procedure_id = $1
-         ORDER BY CASE WHEN id = $1 THEN 0 ELSE 1 END
-         LIMIT 1`,
-        [identifier]
-    );
+    const rows = await db
+        .select({
+            price_catalog_entry_id: priceCatalogEntries.id,
+            linked_procedure_id: priceCatalogEntries.procedureId,
+            price: priceCatalogEntries.price,
+            price_text: priceCatalogEntries.priceText,
+            pricing_config: priceCatalogEntries.pricingConfig,
+        })
+        .from(priceCatalogEntries)
+        .where(
+            or(
+                eq(priceCatalogEntries.id, identifier),
+                eq(priceCatalogEntries.procedureId, identifier)
+            )
+        )
+        .orderBy(sql`CASE WHEN ${priceCatalogEntries.id} = ${identifier} THEN 0 ELSE 1 END`)
+        .limit(1);
 
-    return result.rows[0] ?? null;
+    return (rows[0] as PriceCatalogBaseEntry | undefined) ?? null;
 }
 
 async function syncBasePriceFromDoctorOverrides(procedureId: number) {
@@ -75,18 +81,19 @@ async function syncBasePriceFromDoctorOverrides(procedureId: number) {
     }
 
     const [baseEntryResult, overrides] = await Promise.all([
-        query<{
-            price: number | null;
-            price_text: string | null;
-            pricing_config: unknown;
-        }>(
-            'SELECT price, price_text, pricing_config FROM price_catalog_entries WHERE procedure_id = $1',
-            [procedureId]
-        ),
+        db
+            .select({
+                price: priceCatalogEntries.price,
+                price_text: priceCatalogEntries.priceText,
+                pricing_config: priceCatalogEntries.pricingConfig,
+            })
+            .from(priceCatalogEntries)
+            .where(eq(priceCatalogEntries.procedureId, procedureId))
+            .limit(1),
         listProcedureDoctorPricesInService({ procedureId }),
     ]);
 
-    const baseEntry = baseEntryResult.rows[0];
+    const baseEntry = baseEntryResult[0];
     if (!baseEntry || overrides.length === 0) {
         return;
     }
@@ -135,25 +142,25 @@ async function syncBasePriceFromDoctorOverrides(procedureId: number) {
         priceTextPolicy: 'preserve',
     });
 
-    await query(
-        'UPDATE price_catalog_entries SET price = $1, price_text = $2, pricing_config = $3, updated_at = NOW() WHERE procedure_id = $4',
-        [
-            synced.price,
-            synced.priceText,
-            synced.pricingConfig ? JSON.stringify(synced.pricingConfig) : null,
-            procedureId,
-        ]
-    );
+    await db
+        .update(priceCatalogEntries)
+        .set({
+            price: String(synced.price),
+            priceText: synced.priceText,
+            pricingConfig: synced.pricingConfig ?? null,
+            updatedAt: new Date(),
+        })
+        .where(eq(priceCatalogEntries.procedureId, procedureId));
 
-    await query(
-        'UPDATE procedures SET price = $1, price_text = $2, pricing_config = $3, updated_at = NOW() WHERE id = $4',
-        [
-            synced.price,
-            synced.priceText,
-            synced.pricingConfig ? JSON.stringify(synced.pricingConfig) : null,
-            procedureId,
-        ]
-    );
+    await db
+        .update(procedures)
+        .set({
+            price: String(synced.price),
+            priceText: synced.priceText,
+            pricingConfig: synced.pricingConfig ?? null,
+            updatedAt: new Date(),
+        })
+        .where(eq(procedures.id, procedureId));
 }
 
 function normalizeNumber(value: unknown): number | null {

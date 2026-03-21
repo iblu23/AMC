@@ -11,7 +11,7 @@ import {
     varchar,
     pgEnum,
 } from 'drizzle-orm/pg-core';
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 
 // Enums
 export const bookingStatusEnum = pgEnum('booking_status', [
@@ -1086,6 +1086,9 @@ export const priceCatalogEntries = pgTable(
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
     (table) => ({
+        uniqueProcedureIdx: uniqueIndex('price_catalog_entries_unique_procedure_idx')
+            .on(table.procedureId)
+            .where(sql`${table.procedureId} IS NOT NULL`),
         procedureIdx: index('price_catalog_entries_procedure_idx').on(table.procedureId),
         nameIdx: index('price_catalog_entries_name_idx').on(table.name),
         slugIdx: index('price_catalog_entries_slug_idx').on(table.slug),
@@ -1226,6 +1229,9 @@ export const priceManagerProcedureNameOptions = pgTable(
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
     (table) => ({
+        uniqueNameProcedureIdx: uniqueIndex(
+            'price_manager_procedure_name_options_name_proc_unique_idx'
+        ).on(table.name, table.procedureId),
         procedureIdx: index('price_manager_procedure_name_options_procedure_idx').on(
             table.procedureId
         ),
@@ -2183,6 +2189,7 @@ export const staffRelations = relations(staff, ({ many }) => ({
     blockedTimes: many(staffBlockedTimes),
     calendar: many(staffCalendar),
     doctorProcedurePrices: many(doctorProcedurePrices),
+    priceCatalogDoctorOverrides: many(priceCatalogDoctorOverrides),
     staffLocations: many(staffLocations),
 }));
 
@@ -2205,6 +2212,9 @@ export const proceduresRelations = relations(procedures, ({ one, many }) => ({
     }),
     staffProcedures: many(staffProcedures),
     doctorProcedurePrices: many(doctorProcedurePrices),
+    priceCatalogEntries: many(priceCatalogEntries),
+    priceCatalogDoctorOverrides: many(priceCatalogDoctorOverrides),
+    managedProcedureNameOptions: many(priceManagerProcedureNameOptions),
     procedureSteps: many(procedureSteps),
     seoMetadata: one(procedureSeoMetadata),
     slugRedirects: many(procedureSlugRedirects),
@@ -2336,6 +2346,64 @@ export const doctorProcedurePricesRelations = relations(doctorProcedurePrices, (
         references: [staff.id],
     }),
 }));
+
+export const priceCatalogEntriesRelations = relations(priceCatalogEntries, ({ one, many }) => ({
+    procedure: one(procedures, {
+        fields: [priceCatalogEntries.procedureId],
+        references: [procedures.id],
+    }),
+    additionalFields: many(priceCatalogAdditionalFields),
+    additionalCosts: many(priceCatalogAdditionalCosts),
+    doctorOverrides: many(priceCatalogDoctorOverrides),
+}));
+
+export const priceCatalogAdditionalFieldsRelations = relations(
+    priceCatalogAdditionalFields,
+    ({ one }) => ({
+        entry: one(priceCatalogEntries, {
+            fields: [priceCatalogAdditionalFields.priceCatalogEntryId],
+            references: [priceCatalogEntries.id],
+        }),
+    })
+);
+
+export const priceCatalogAdditionalCostsRelations = relations(
+    priceCatalogAdditionalCosts,
+    ({ one }) => ({
+        entry: one(priceCatalogEntries, {
+            fields: [priceCatalogAdditionalCosts.priceCatalogEntryId],
+            references: [priceCatalogEntries.id],
+        }),
+    })
+);
+
+export const priceCatalogDoctorOverridesRelations = relations(
+    priceCatalogDoctorOverrides,
+    ({ one }) => ({
+        entry: one(priceCatalogEntries, {
+            fields: [priceCatalogDoctorOverrides.priceCatalogEntryId],
+            references: [priceCatalogEntries.id],
+        }),
+        procedure: one(procedures, {
+            fields: [priceCatalogDoctorOverrides.procedureId],
+            references: [procedures.id],
+        }),
+        staff: one(staff, {
+            fields: [priceCatalogDoctorOverrides.staffId],
+            references: [staff.id],
+        }),
+    })
+);
+
+export const priceManagerProcedureNameOptionsRelations = relations(
+    priceManagerProcedureNameOptions,
+    ({ one }) => ({
+        procedure: one(procedures, {
+            fields: [priceManagerProcedureNameOptions.procedureId],
+            references: [procedures.id],
+        }),
+    })
+);
 
 // ─── Location-Based SEO Relations ───────────────────────────────────────────────
 

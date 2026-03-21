@@ -1,114 +1,125 @@
-import { query } from '@/db/drizzle';
-import { log } from '@/lib/logger';
+import { db } from '@/db/drizzle';
+import {
+    bookings,
+    contentTranslations,
+    news,
+    profilesMedia,
+    staff,
+    staffBlockedTimes,
+    staffCalendar,
+    staffProcedures,
+} from '@/db/schema';
+import { and, asc, eq, inArray, ne, or, sql } from 'drizzle-orm';
 
-let staffColumnsCache: Set<string> | null = null;
-
-const STAFF_OPTIONAL_COLUMN_DEFINITIONS: Record<string, string> = {
-    specialization: 'TEXT',
-    specialties: 'TEXT',
-    top_skills: 'TEXT',
-    achievements: 'TEXT',
-    patient_style: 'TEXT',
-    groups_clubs: 'TEXT',
-    best_procedures: 'TEXT',
-    total_surgeries: 'INTEGER',
-    happy_patients_percent: 'INTEGER',
-    bio: 'TEXT',
-    image_url: 'TEXT',
-    email: 'TEXT',
-    phone: 'TEXT',
-    is_active: 'INTEGER DEFAULT 1 NOT NULL',
-    is_doctor: 'INTEGER DEFAULT 0 NOT NULL',
-    consultation_status: "TEXT DEFAULT 'available'",
-    order_index: 'INTEGER DEFAULT 0 NOT NULL',
-    updated_at: 'TIMESTAMP DEFAULT NOW() NOT NULL',
-    slug: 'TEXT',
-    seo_title: 'TEXT',
-    seo_description: 'TEXT',
-    seo_keywords: 'TEXT',
-    canonical_url: 'TEXT',
-    og_title: 'TEXT',
-    og_description: 'TEXT',
-    og_image_url: 'TEXT',
-    og_image_alt: 'TEXT',
-    image_alt: 'TEXT',
-    seo_score: 'INTEGER DEFAULT 0',
-    seo_data: 'JSONB',
+const staffSelect = {
+    id: staff.id,
+    name: staff.name,
+    title: staff.title,
+    specialization: staff.specialization,
+    specialties: staff.specialties,
+    top_skills: staff.topSkills,
+    achievements: staff.achievements,
+    patient_style: staff.patientStyle,
+    groups_clubs: staff.groupsClubs,
+    best_procedures: staff.bestProcedures,
+    total_surgeries: staff.totalSurgeries,
+    happy_patients_percent: staff.happyPatientsPercent,
+    bio: staff.bio,
+    image_url: staff.imageUrl,
+    email: staff.email,
+    phone: staff.phone,
+    is_active: staff.isActive,
+    is_doctor: staff.isDoctor,
+    consultation_status: staff.consultationStatus,
+    consultation_duration_minutes: staff.consultationDurationMinutes,
+    order_index: staff.orderIndex,
+    slug: staff.slug,
+    seo_title: staff.seoTitle,
+    seo_description: staff.seoDescription,
+    seo_keywords: staff.seoKeywords,
+    canonical_url: staff.canonicalUrl,
+    og_title: staff.ogTitle,
+    og_description: staff.ogDescription,
+    og_image_url: staff.ogImageUrl,
+    og_image_alt: staff.ogImageAlt,
+    image_alt: staff.imageAlt,
+    seo_score: staff.seoScore,
+    seo_data: staff.seoData,
+    created_at: staff.createdAt,
+    updated_at: staff.updatedAt,
 };
 
-async function getStaffColumns(forceRefresh = false): Promise<Set<string>> {
-    if (staffColumnsCache && !forceRefresh) {
-        return staffColumnsCache;
-    }
+const staffCalendarSelect = {
+    id: staffCalendar.id,
+    staff_id: staffCalendar.staffId,
+    day_of_week: staffCalendar.dayOfWeek,
+    start_time: staffCalendar.startTime,
+    end_time: staffCalendar.endTime,
+    is_recurring: staffCalendar.isRecurring,
+    created_at: sql<string>`${staffCalendar.createdAt}::text`.as('created_at'),
+};
 
-    const { rows } = await query<{ column_name: string }>(
-        `SELECT column_name
-         FROM information_schema.columns
-         WHERE table_schema = 'public' AND table_name = 'staff'`
-    );
-
-    staffColumnsCache = new Set(rows.map((row) => row.column_name));
-    return staffColumnsCache;
-}
-
-async function ensureStaffOptionalColumns(columns: string[]) {
-    const supportedMissingColumns = Array.from(new Set(columns)).filter(
-        (column) => STAFF_OPTIONAL_COLUMN_DEFINITIONS[column]
-    );
-
-    if (supportedMissingColumns.length === 0) {
-        return;
-    }
-
-    const alterClauses = supportedMissingColumns.map(
-        (column) =>
-            `ADD COLUMN IF NOT EXISTS ${column} ${STAFF_OPTIONAL_COLUMN_DEFINITIONS[column]}`
-    );
-
-    log.warn('Auto-adding missing staff profile columns', {
-        route: 'staff.repository',
-        table: 'staff',
-        columns: supportedMissingColumns,
-    });
-
-    await query(`ALTER TABLE staff ${alterClauses.join(', ')}`);
-}
+const staffBlockedTimeSelect = {
+    id: staffBlockedTimes.id,
+    staff_id: staffBlockedTimes.staffId,
+    start_datetime: sql<string>`${staffBlockedTimes.startDatetime}::text`.as('start_datetime'),
+    end_datetime: sql<string>`${staffBlockedTimes.endDatetime}::text`.as('end_datetime'),
+    reason: staffBlockedTimes.reason,
+    created_at: sql<string>`${staffBlockedTimes.createdAt}::text`.as('created_at'),
+};
 
 export async function listStaff(activeOnly: boolean) {
-    let sql = 'SELECT * FROM staff';
-    if (activeOnly) sql += ' WHERE is_active = 1';
-    sql += ' ORDER BY order_index ASC, name ASC';
-    const { rows } = await query(sql);
-    return rows;
+    return activeOnly
+        ? db
+              .select(staffSelect)
+              .from(staff)
+              .where(eq(staff.isActive, 1))
+              .orderBy(asc(staff.orderIndex), asc(staff.name))
+        : db.select(staffSelect).from(staff).orderBy(asc(staff.orderIndex), asc(staff.name));
 }
 
 export async function listStaffTranslationsForMany(lang: string, ids: number[]) {
-    const { rows } = await query(
-        `SELECT entity_id, field_name, value
-         FROM content_translations
-         WHERE entity_type = 'staff' AND lang = $1 AND entity_id = ANY($2)`,
-        [lang, ids]
-    );
-    return rows;
+    if (ids.length === 0) return [];
+
+    return db
+        .select({
+            entity_id: contentTranslations.entityId,
+            field_name: contentTranslations.fieldName,
+            value: contentTranslations.value,
+        })
+        .from(contentTranslations)
+        .where(
+            and(
+                eq(contentTranslations.entityType, 'staff'),
+                eq(contentTranslations.lang, lang),
+                inArray(contentTranslations.entityId, ids)
+            )
+        );
 }
 
 export async function listStaffTranslationsForOne(lang: string, staffId: number) {
-    const { rows } = await query<{ field_name: string; value: string }>(
-        `SELECT field_name, value
-         FROM content_translations
-         WHERE entity_type = 'staff' AND lang = $1 AND entity_id = $2`,
-        [lang, staffId]
-    );
-    return rows;
+    return db
+        .select({
+            field_name: contentTranslations.fieldName,
+            value: contentTranslations.value,
+        })
+        .from(contentTranslations)
+        .where(
+            and(
+                eq(contentTranslations.entityType, 'staff'),
+                eq(contentTranslations.lang, lang),
+                eq(contentTranslations.entityId, staffId)
+            )
+        );
 }
 
 export async function findStaffById(staffId: number) {
-    const { rows } = await query('SELECT * FROM staff WHERE id = $1', [staffId]);
+    const rows = await db.select(staffSelect).from(staff).where(eq(staff.id, staffId)).limit(1);
     return rows[0] ?? null;
 }
 
 export async function findStaffBySlug(slug: string) {
-    const { rows } = await query('SELECT * FROM staff WHERE slug = $1 LIMIT 1', [slug]);
+    const rows = await db.select(staffSelect).from(staff).where(eq(staff.slug, slug)).limit(1);
     return rows[0] ?? null;
 }
 
@@ -143,43 +154,41 @@ export async function createStaff(input: {
     seo_score?: number | null;
     seo_data?: unknown;
 }) {
-    const { rows } = await query(
-        `INSERT INTO staff
-            (name, title, specialization, specialties, top_skills, achievements, patient_style, groups_clubs, best_procedures, total_surgeries, happy_patients_percent, bio, image_url, email, phone, order_index, is_doctor, slug, seo_title, seo_description, seo_keywords, canonical_url, og_title, og_description, og_image_url, og_image_alt, image_alt, seo_score, seo_data)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29)
-         RETURNING *`,
-        [
-            input.name,
-            input.title,
-            input.specialization,
-            input.specialties,
-            input.top_skills,
-            input.achievements,
-            input.patient_style,
-            input.groups_clubs,
-            input.best_procedures,
-            input.total_surgeries,
-            input.happy_patients_percent,
-            input.bio,
-            input.image_url,
-            input.email,
-            input.phone,
-            input.order_index,
-            input.is_doctor ?? 0,
-            input.slug ?? null,
-            input.seo_title ?? null,
-            input.seo_description ?? null,
-            input.seo_keywords ?? null,
-            input.canonical_url ?? null,
-            input.og_title ?? null,
-            input.og_description ?? null,
-            input.og_image_url ?? null,
-            input.og_image_alt ?? null,
-            input.image_alt ?? null,
-            input.seo_score ?? 0,
-            input.seo_data ? JSON.stringify(input.seo_data) : null,
-        ]
-    );
+    const rows = await db
+        .insert(staff)
+        .values({
+            name: input.name,
+            title: input.title,
+            specialization: input.specialization,
+            specialties: input.specialties,
+            topSkills: input.top_skills,
+            achievements: input.achievements,
+            patientStyle: input.patient_style,
+            groupsClubs: input.groups_clubs,
+            bestProcedures: input.best_procedures,
+            totalSurgeries: input.total_surgeries,
+            happyPatientsPercent: input.happy_patients_percent,
+            bio: input.bio,
+            imageUrl: input.image_url,
+            email: input.email,
+            phone: input.phone,
+            orderIndex: input.order_index,
+            isDoctor: input.is_doctor ?? 0,
+            slug: input.slug ?? null,
+            seoTitle: input.seo_title ?? null,
+            seoDescription: input.seo_description ?? null,
+            seoKeywords: input.seo_keywords ?? null,
+            canonicalUrl: input.canonical_url ?? null,
+            ogTitle: input.og_title ?? null,
+            ogDescription: input.og_description ?? null,
+            ogImageUrl: input.og_image_url ?? null,
+            ogImageAlt: input.og_image_alt ?? null,
+            imageAlt: input.image_alt ?? null,
+            seoScore: input.seo_score ?? 0,
+            seoData: input.seo_data ?? null,
+        })
+        .returning(staffSelect);
+
     return rows[0] ?? null;
 }
 
@@ -217,171 +226,144 @@ export async function updateStaff(input: {
     seo_score?: number | null;
     seo_data?: unknown;
 }) {
-    let staffColumns = await getStaffColumns();
-
-    const incomingUpdates: Array<{ column: string; value: unknown }> = [
-        { column: 'name', value: input.name },
-        { column: 'title', value: input.title },
-        { column: 'specialization', value: input.specialization },
-        { column: 'specialties', value: input.specialties },
-        { column: 'top_skills', value: input.top_skills },
-        { column: 'achievements', value: input.achievements },
-        { column: 'patient_style', value: input.patient_style },
-        { column: 'groups_clubs', value: input.groups_clubs },
-        { column: 'best_procedures', value: input.best_procedures },
-        { column: 'total_surgeries', value: input.total_surgeries },
-        { column: 'happy_patients_percent', value: input.happy_patients_percent },
-        { column: 'bio', value: input.bio },
-        { column: 'image_url', value: input.image_url },
-        { column: 'email', value: input.email },
-        { column: 'phone', value: input.phone },
-        { column: 'order_index', value: input.order_index },
-        { column: 'is_active', value: input.is_active },
-        { column: 'is_doctor', value: input.is_doctor },
-        { column: 'consultation_status', value: input.consultation_status },
-        { column: 'slug', value: input.slug },
-        { column: 'seo_title', value: input.seo_title },
-        { column: 'seo_description', value: input.seo_description },
-        { column: 'seo_keywords', value: input.seo_keywords },
-        { column: 'canonical_url', value: input.canonical_url },
-        { column: 'og_title', value: input.og_title },
-        { column: 'og_description', value: input.og_description },
-        { column: 'og_image_url', value: input.og_image_url },
-        { column: 'og_image_alt', value: input.og_image_alt },
-        { column: 'image_alt', value: input.image_alt },
-        { column: 'seo_score', value: input.seo_score },
-        { column: 'seo_data', value: input.seo_data ? JSON.stringify(input.seo_data) : null },
-    ];
-
-    const hasMeaningfulValue = (value: unknown) => {
-        if (value === null || value === undefined) {
-            return false;
-        }
-
-        if (typeof value === 'string') {
-            return value.trim().length > 0;
-        }
-
-        return true;
-    };
-
-    const getMissingRequestedColumns = (columns: Set<string>) =>
-        incomingUpdates
-            .filter((entry) => hasMeaningfulValue(entry.value))
-            .map((entry) => entry.column)
-            .filter((column) => !columns.has(column));
-
-    let missingRequestedColumns = getMissingRequestedColumns(staffColumns);
-
-    if (missingRequestedColumns.length > 0) {
-        await ensureStaffOptionalColumns(missingRequestedColumns);
-        staffColumns = await getStaffColumns(true);
-        missingRequestedColumns = getMissingRequestedColumns(staffColumns);
-    }
-
-    if (missingRequestedColumns.length > 0) {
-        const missingList = Array.from(new Set(missingRequestedColumns)).join(', ');
-        throw new Error(
-            `Staff profile columns missing in database: ${missingList}. Run schema migration before updating staff.`
-        );
-    }
-
-    const updateMap: Array<{ column: string; value: unknown }> = incomingUpdates.filter((entry) =>
-        staffColumns.has(entry.column)
-    );
-
-    if (updateMap.length === 0) {
-        return;
-    }
-
-    const values: unknown[] = [];
-    const setClauses: string[] = [];
-
-    for (const entry of updateMap) {
-        values.push(entry.value);
-        setClauses.push(`${entry.column} = $${values.length}`);
-    }
-
-    if (staffColumns.has('updated_at')) {
-        setClauses.push('updated_at = CURRENT_TIMESTAMP');
-    }
-
-    values.push(input.staffId);
-    await query(`UPDATE staff SET ${setClauses.join(', ')} WHERE id = $${values.length}`, values);
+    await db
+        .update(staff)
+        .set({
+            name: input.name,
+            title: input.title,
+            specialization: input.specialization,
+            specialties: input.specialties,
+            topSkills: input.top_skills,
+            achievements: input.achievements,
+            patientStyle: input.patient_style,
+            groupsClubs: input.groups_clubs,
+            bestProcedures: input.best_procedures,
+            totalSurgeries: input.total_surgeries,
+            happyPatientsPercent: input.happy_patients_percent,
+            bio: input.bio,
+            imageUrl: input.image_url,
+            email: input.email,
+            phone: input.phone,
+            orderIndex: input.order_index,
+            isActive: input.is_active,
+            isDoctor: input.is_doctor,
+            consultationStatus: input.consultation_status,
+            slug: input.slug,
+            seoTitle: input.seo_title,
+            seoDescription: input.seo_description,
+            seoKeywords: input.seo_keywords,
+            canonicalUrl: input.canonical_url,
+            ogTitle: input.og_title,
+            ogDescription: input.og_description,
+            ogImageUrl: input.og_image_url,
+            ogImageAlt: input.og_image_alt,
+            imageAlt: input.image_alt,
+            seoScore: input.seo_score,
+            seoData: input.seo_data ?? null,
+            updatedAt: new Date(),
+        })
+        .where(eq(staff.id, input.staffId));
 }
 
 export async function deleteStaffDependencies(staffId: number) {
-    await query("DELETE FROM content_translations WHERE entity_type = 'staff' AND entity_id = $1", [
-        staffId,
-    ]);
-    await query("DELETE FROM profiles_media WHERE entity_type = 'staff' AND entity_id = $1", [
-        staffId,
-    ]);
-    await query('DELETE FROM staff_calendar WHERE staff_id = $1', [staffId]);
-    await query('DELETE FROM staff_blocked_times WHERE staff_id = $1', [staffId]);
-    await query('DELETE FROM staff_procedures WHERE staff_id = $1', [staffId]);
-    await query('UPDATE news SET author_id = NULL WHERE author_id = $1', [staffId]);
+    await db
+        .delete(contentTranslations)
+        .where(
+            and(
+                eq(contentTranslations.entityType, 'staff'),
+                eq(contentTranslations.entityId, staffId)
+            )
+        );
+    await db
+        .delete(profilesMedia)
+        .where(and(eq(profilesMedia.entityType, 'staff'), eq(profilesMedia.entityId, staffId)));
+    await db.delete(staffCalendar).where(eq(staffCalendar.staffId, staffId));
+    await db.delete(staffBlockedTimes).where(eq(staffBlockedTimes.staffId, staffId));
+    await db.delete(staffProcedures).where(eq(staffProcedures.staffId, staffId));
+    await db.update(news).set({ authorId: null }).where(eq(news.authorId, staffId));
 }
 
 export async function deleteStaff(staffId: number) {
-    await query('DELETE FROM staff WHERE id = $1', [staffId]);
+    await db.delete(staff).where(eq(staff.id, staffId));
 }
 
 export async function reorderStaff(order: number[]) {
     for (let index = 0; index < order.length; index += 1) {
-        await query(
-            'UPDATE staff SET order_index = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
-            [index, order[index]]
-        );
+        await db
+            .update(staff)
+            .set({ orderIndex: index, updatedAt: new Date() })
+            .where(eq(staff.id, order[index]));
     }
 }
 
 export async function listAvailableStaff(options?: { doctorsOnly?: boolean }) {
-    let sql = `SELECT * FROM staff
-         WHERE is_active = 1 AND consultation_status = 'available'`;
-    if (options?.doctorsOnly) {
-        sql += ' AND is_doctor = 1';
-    }
-    sql += ' ORDER BY order_index ASC, name ASC';
-    const { rows } = await query(sql);
-    return rows;
+    return db
+        .select(staffSelect)
+        .from(staff)
+        .where(
+            options?.doctorsOnly
+                ? and(
+                      eq(staff.isActive, 1),
+                      eq(staff.consultationStatus, 'available'),
+                      eq(staff.isDoctor, 1)
+                  )
+                : and(eq(staff.isActive, 1), eq(staff.consultationStatus, 'available'))
+        )
+        .orderBy(asc(staff.orderIndex), asc(staff.name));
 }
 
 export async function listCalendarForDay(staffId: number, dayOfWeek: number, time?: string) {
-    const params: unknown[] = [staffId, dayOfWeek];
-    let sql = 'SELECT * FROM staff_calendar WHERE staff_id = $1 AND day_of_week = $2';
-    if (time) {
-        sql += ' AND start_time <= $3 AND end_time > $4';
-        params.push(time, time);
-    }
-    const { rows } = await query(sql, params);
-    return rows;
+    return db
+        .select(staffCalendarSelect)
+        .from(staffCalendar)
+        .where(
+            time
+                ? and(
+                      eq(staffCalendar.staffId, staffId),
+                      eq(staffCalendar.dayOfWeek, dayOfWeek),
+                      sql`${staffCalendar.startTime} <= ${time}`,
+                      sql`${staffCalendar.endTime} > ${time}`
+                  )
+                : and(eq(staffCalendar.staffId, staffId), eq(staffCalendar.dayOfWeek, dayOfWeek))
+        );
 }
 
 export async function hasBlockedAt(staffId: number, dateTime: string) {
-    const { rows } = await query(
-        `SELECT id FROM staff_blocked_times
-         WHERE staff_id = $1 AND start_datetime <= $2 AND end_datetime > $2`,
-        [staffId, dateTime]
-    );
+    const rows = await db
+        .select({ id: staffBlockedTimes.id })
+        .from(staffBlockedTimes)
+        .where(
+            and(
+                eq(staffBlockedTimes.staffId, staffId),
+                sql`${staffBlockedTimes.startDatetime} <= ${dateTime}::timestamp`,
+                sql`${staffBlockedTimes.endDatetime} > ${dateTime}::timestamp`
+            )
+        )
+        .limit(1);
     return Boolean(rows[0]);
 }
 
 export async function hasBookingAt(staffId: number, date: string, time: string) {
-    const { rows } = await query(
-        `SELECT id FROM bookings
-         WHERE staff_id = $1 AND booking_date = $2 AND booking_time = $3 AND status != 'cancelled'`,
-        [staffId, date, time]
-    );
+    const rows = await db
+        .select({ id: bookings.id })
+        .from(bookings)
+        .where(
+            and(
+                eq(bookings.staffId, staffId),
+                eq(bookings.bookingDate, date),
+                eq(bookings.bookingTime, time),
+                ne(bookings.status, 'cancelled')
+            )
+        )
+        .limit(1);
     return Boolean(rows[0]);
 }
 
 export async function listDistinctCalendarDays(staffId: number) {
-    const { rows } = await query(
-        'SELECT DISTINCT day_of_week FROM staff_calendar WHERE staff_id = $1',
-        [staffId]
-    );
-    return rows;
+    return db
+        .selectDistinct({ day_of_week: staffCalendar.dayOfWeek })
+        .from(staffCalendar)
+        .where(eq(staffCalendar.staffId, staffId));
 }
 
 export async function listBlockedInRange(
@@ -389,54 +371,69 @@ export async function listBlockedInRange(
     startDateTime: string,
     endDateTime: string
 ) {
-    const { rows } = await query(
-        `SELECT id FROM staff_blocked_times
-         WHERE staff_id = $1 AND start_datetime <= $2 AND end_datetime >= $3`,
-        [staffId, startDateTime, endDateTime]
-    );
-    return rows;
+    return db
+        .select({ id: staffBlockedTimes.id })
+        .from(staffBlockedTimes)
+        .where(
+            and(
+                eq(staffBlockedTimes.staffId, staffId),
+                sql`${staffBlockedTimes.startDatetime} <= ${endDateTime}::timestamp`,
+                sql`${staffBlockedTimes.endDatetime} >= ${startDateTime}::timestamp`
+            )
+        );
 }
 
 export async function listCalendarByDay(staffId: number, dayOfWeek: number) {
-    const { rows } = await query(
-        'SELECT * FROM staff_calendar WHERE staff_id = $1 AND day_of_week = $2 ORDER BY start_time',
-        [staffId, dayOfWeek]
-    );
-    return rows;
+    return db
+        .select(staffCalendarSelect)
+        .from(staffCalendar)
+        .where(and(eq(staffCalendar.staffId, staffId), eq(staffCalendar.dayOfWeek, dayOfWeek)))
+        .orderBy(asc(staffCalendar.startTime));
 }
 
 export async function listBlockedForDate(staffId: number, dateStart: string, dateEnd: string) {
-    const { rows } = await query(
-        `SELECT * FROM staff_blocked_times
-         WHERE staff_id = $1 AND start_datetime <= $2 AND end_datetime >= $3`,
-        [staffId, dateEnd, dateStart]
-    );
-    return rows;
+    return db
+        .select(staffBlockedTimeSelect)
+        .from(staffBlockedTimes)
+        .where(
+            and(
+                eq(staffBlockedTimes.staffId, staffId),
+                sql`${staffBlockedTimes.startDatetime} <= ${dateEnd}::timestamp`,
+                sql`${staffBlockedTimes.endDatetime} >= ${dateStart}::timestamp`
+            )
+        );
 }
 
 export async function listBookingsForDate(staffId: number, date: string) {
-    const { rows } = await query(
-        `SELECT booking_time, duration_minutes FROM bookings
-         WHERE staff_id = $1 AND booking_date = $2 AND status != 'cancelled'`,
-        [staffId, date]
-    );
-    return rows;
+    return db
+        .select({
+            booking_time: bookings.bookingTime,
+            duration_minutes: bookings.durationMinutes,
+        })
+        .from(bookings)
+        .where(
+            and(
+                eq(bookings.staffId, staffId),
+                eq(bookings.bookingDate, date),
+                ne(bookings.status, 'cancelled')
+            )
+        );
 }
 
 export async function listWeeklySchedule(staffId: number) {
-    const { rows } = await query(
-        'SELECT * FROM staff_calendar WHERE staff_id = $1 ORDER BY day_of_week, start_time',
-        [staffId]
-    );
-    return rows;
+    return db
+        .select(staffCalendarSelect)
+        .from(staffCalendar)
+        .where(eq(staffCalendar.staffId, staffId))
+        .orderBy(asc(staffCalendar.dayOfWeek), asc(staffCalendar.startTime));
 }
 
 export async function listBlockedTimes(staffId: number) {
-    const { rows } = await query(
-        'SELECT * FROM staff_blocked_times WHERE staff_id = $1 ORDER BY start_datetime',
-        [staffId]
-    );
-    return rows;
+    return db
+        .select(staffBlockedTimeSelect)
+        .from(staffBlockedTimes)
+        .where(eq(staffBlockedTimes.staffId, staffId))
+        .orderBy(asc(staffBlockedTimes.startDatetime));
 }
 
 export async function listBlockedTimesInCalendarRange(
@@ -444,18 +441,20 @@ export async function listBlockedTimesInCalendarRange(
     startDate: string,
     endDate: string
 ) {
-    const { rows } = await query(
-        `SELECT * FROM staff_blocked_times
-         WHERE staff_id = $1
-         AND (
-             (start_datetime >= $2 AND start_datetime <= $3) OR
-             (end_datetime >= $2 AND end_datetime <= $3) OR
-             (start_datetime <= $2 AND end_datetime >= $3)
-         )
-         ORDER BY start_datetime`,
-        [staffId, startDate, endDate]
-    );
-    return rows;
+    return db
+        .select(staffBlockedTimeSelect)
+        .from(staffBlockedTimes)
+        .where(
+            and(
+                eq(staffBlockedTimes.staffId, staffId),
+                or(
+                    sql`(${staffBlockedTimes.startDatetime} >= ${startDate}::timestamp AND ${staffBlockedTimes.startDatetime} <= ${endDate}::timestamp)`,
+                    sql`(${staffBlockedTimes.endDatetime} >= ${startDate}::timestamp AND ${staffBlockedTimes.endDatetime} <= ${endDate}::timestamp)`,
+                    sql`(${staffBlockedTimes.startDatetime} <= ${startDate}::timestamp AND ${staffBlockedTimes.endDatetime} >= ${endDate}::timestamp)`
+                )
+            )
+        )
+        .orderBy(asc(staffBlockedTimes.startDatetime));
 }
 
 export async function insertBlockedTime(input: {
@@ -464,42 +463,47 @@ export async function insertBlockedTime(input: {
     endDatetime: string;
     reason: string | null;
 }) {
-    const { rows } = await query(
-        `INSERT INTO staff_blocked_times (staff_id, start_datetime, end_datetime, reason)
-         VALUES ($1, $2, $3, $4) RETURNING *`,
-        [input.staffId, input.startDatetime, input.endDatetime, input.reason]
-    );
+    const rows = await db
+        .insert(staffBlockedTimes)
+        .values({
+            staffId: input.staffId,
+            startDatetime: sql`${input.startDatetime}::timestamp`,
+            endDatetime: sql`${input.endDatetime}::timestamp`,
+            reason: input.reason,
+        })
+        .returning(staffBlockedTimeSelect);
     return rows[0] ?? null;
 }
 
 export async function findBlockedTimeById(staffId: number, blockedTimeId: number) {
-    const { rows } = await query(
-        'SELECT * FROM staff_blocked_times WHERE id = $1 AND staff_id = $2',
-        [blockedTimeId, staffId]
-    );
+    const rows = await db
+        .select(staffBlockedTimeSelect)
+        .from(staffBlockedTimes)
+        .where(and(eq(staffBlockedTimes.id, blockedTimeId), eq(staffBlockedTimes.staffId, staffId)))
+        .limit(1);
     return rows[0] ?? null;
 }
 
 export async function deleteBlockedTime(blockedTimeId: number) {
-    await query('DELETE FROM staff_blocked_times WHERE id = $1', [blockedTimeId]);
+    await db.delete(staffBlockedTimes).where(eq(staffBlockedTimes.id, blockedTimeId));
 }
 
 export async function updateStaffConsultationStatus(staffId: number, status: string) {
-    await query(
-        'UPDATE staff SET consultation_status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
-        [status, staffId]
-    );
+    await db
+        .update(staff)
+        .set({ consultationStatus: status, updatedAt: new Date() })
+        .where(eq(staff.id, staffId));
 }
 
 export async function updateStaffConsultationDuration(staffId: number, duration: number) {
-    await query(
-        'UPDATE staff SET consultation_duration_minutes = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
-        [duration, staffId]
-    );
+    await db
+        .update(staff)
+        .set({ consultationDurationMinutes: duration, updatedAt: new Date() })
+        .where(eq(staff.id, staffId));
 }
 
 export async function clearStaffCalendar(staffId: number) {
-    await query('DELETE FROM staff_calendar WHERE staff_id = $1', [staffId]);
+    await db.delete(staffCalendar).where(eq(staffCalendar.staffId, staffId));
 }
 
 export async function insertStaffCalendarSlot(input: {
@@ -509,9 +513,11 @@ export async function insertStaffCalendarSlot(input: {
     endTime: string;
     isRecurring: number;
 }) {
-    await query(
-        `INSERT INTO staff_calendar (staff_id, day_of_week, start_time, end_time, is_recurring)
-         VALUES ($1, $2, $3, $4, $5)`,
-        [input.staffId, input.dayOfWeek, input.startTime, input.endTime, input.isRecurring]
-    );
+    await db.insert(staffCalendar).values({
+        staffId: input.staffId,
+        dayOfWeek: input.dayOfWeek,
+        startTime: input.startTime,
+        endTime: input.endTime,
+        isRecurring: input.isRecurring,
+    });
 }

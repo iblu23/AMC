@@ -62,6 +62,7 @@ const additionalCostsSchema = z
 /** Validate a single price update */
 export const priceUpdateSchema = z
     .object({
+        procedure_id: z.coerce.number().int().positive().nullish(),
         procedure_name: z.string().trim().max(500).nullish(),
         name: z.string().trim().min(1).max(500).optional(),
         subcategory: z.string().trim().max(200).nullish(),
@@ -82,6 +83,7 @@ export const priceUpdateSchema = z
     .refine(
         (value) =>
             value.name !== undefined ||
+            value.procedure_id !== undefined ||
             value.procedure_name !== undefined ||
             value.price !== undefined ||
             value.price_text !== undefined ||
@@ -175,6 +177,7 @@ export const priceDuplicateRequestSchema = z.object({
 export const priceCreateRequestSchema = z
     .object({
         name: z.string().trim().min(1, 'Name is required').max(500),
+        procedure_id: z.coerce.number().int().positive().optional().nullable(),
         procedure_name: z.string().trim().max(500).optional().nullable(),
         slug: z.string().trim().max(200).optional(),
         category: z.string().trim().max(200).optional().nullable(),

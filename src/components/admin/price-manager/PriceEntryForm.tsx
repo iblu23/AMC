@@ -19,6 +19,7 @@ import {
 import {
     adminApi,
     type ExchangeRatesSnapshot,
+    type PriceDropdownProcedureOption,
     type PriceManagerEntry,
     type ProcedurePricingConfig,
     type Staff,
@@ -53,6 +54,7 @@ export type AdditionalCostInput = {
 };
 
 export type PriceFormData = {
+    selectedProcedureId: number | null;
     name: string;
     category: string;
     subcategory: string;
@@ -82,6 +84,7 @@ export type PriceEntryFormProps = {
     form: PriceFormData;
     setForm: Dispatch<SetStateAction<PriceFormData>>;
     categories: string[];
+    procedureOptions: PriceDropdownProcedureOption[];
     procedureNames: string[];
     additionalCostLabels: string[];
     availableDoctors: Staff[];
@@ -105,6 +108,7 @@ export function createEmptyForm(
     category = ''
 ): PriceFormData {
     return {
+        selectedProcedureId: null,
         name: '',
         category,
         subcategory: '',
@@ -157,6 +161,7 @@ export function createFormFromEntry(
         : [];
 
     return {
+        selectedProcedureId: entry.procedure_id,
         name: entry.name,
         category: entry.category ?? '',
         subcategory: entry.subcategory ?? '',
@@ -191,6 +196,7 @@ export default function PriceEntryForm({
     form,
     setForm,
     categories,
+    procedureOptions,
     procedureNames,
     additionalCostLabels,
     availableDoctors,
@@ -283,6 +289,26 @@ export default function PriceEntryForm({
 
     // Track auto-sync pricing text
     const [syncPriceText, setSyncPriceText] = useState(true);
+
+    const handleProcedureLinkChange = useCallback(
+        (rawValue: string) => {
+            const nextProcedureId = rawValue ? Number.parseInt(rawValue, 10) : null;
+            const linkedProcedure =
+                nextProcedureId != null
+                    ? (procedureOptions.find((option) => option.id === nextProcedureId) ?? null)
+                    : null;
+
+            setForm((prev) => ({
+                ...prev,
+                selectedProcedureId: nextProcedureId,
+                name: linkedProcedure?.name ?? prev.name,
+                category: linkedProcedure?.category ?? prev.category,
+                subcategory: linkedProcedure?.subcategory ?? prev.subcategory,
+                durationMinutes: linkedProcedure?.duration_minutes ?? prev.durationMinutes,
+            }));
+        },
+        [procedureOptions, setForm]
+    );
 
     // ─── Handlers ─────────────
 
@@ -834,6 +860,34 @@ export default function PriceEntryForm({
                         <div>
                             <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                 Zakres od (PLN)
+                                <div>
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                        Powiązana procedura
+                                    </label>
+                                    <select
+                                        value={form.selectedProcedureId ?? ''}
+                                        aria-label="Powiązana procedura"
+                                        onChange={(e) => handleProcedureLinkChange(e.target.value)}
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white text-sm"
+                                    >
+                                        <option value="">Samodzielna pozycja cennika</option>
+                                        {procedureOptions.map((option) => (
+                                            <option key={option.id} value={option.id}>
+                                                {option.name}
+                                                {option.category ? ` • ${option.category}` : ''}
+                                            </option>
+                                        ))}
+                                        {form.selectedProcedureId != null &&
+                                            !procedureOptions.some(
+                                                (option) => option.id === form.selectedProcedureId
+                                            ) && (
+                                                <option value={form.selectedProcedureId}>
+                                                    Aktualnie powiązana procedura #
+                                                    {form.selectedProcedureId}
+                                                </option>
+                                            )}
+                                    </select>
+                                </div>
                             </label>
                             <input
                                 type="number"

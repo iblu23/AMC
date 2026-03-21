@@ -1,4 +1,15 @@
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import {
+    priceCatalogEntries,
+    priceCatalogAdditionalFields,
+    priceCatalogAdditionalCosts,
+    priceCatalogDoctorOverrides,
+    priceAuditLog,
+    procedures,
+    staffProcedures,
+    staff,
+} from '@/db/schema';
+import { and, asc, desc, eq, gte, inArray, lte, ne, sql } from 'drizzle-orm';
 import type {
     PriceEntry,
     PriceAdditionalCostItem,
@@ -171,36 +182,90 @@ function normalizeAdditionalCosts(value: unknown): PriceAdditionalCostItem[] | n
     return normalized.length > 0 ? normalized : null;
 }
 
+type LinkedProcedureRecord = {
+    id: number;
+    name: string;
+    slug: string;
+    category: string | null;
+    subcategory: string | null;
+    description: string | null;
+    duration_minutes: number | null;
+};
+
+async function resolveLinkedProcedure(
+    procedureId: number | null | undefined,
+    excludeEntryId?: number
+): Promise<LinkedProcedureRecord | null> {
+    if (typeof procedureId !== 'number' || !Number.isInteger(procedureId) || procedureId <= 0) {
+        return null;
+    }
+
+    const normalizedProcedureId = procedureId;
+
+    const procedureRows = await db
+        .select({
+            id: procedures.id,
+            name: procedures.name,
+            slug: procedures.slug,
+            category: procedures.category,
+            subcategory: procedures.subcategory,
+            description: procedures.description,
+            duration_minutes: procedures.durationMinutes,
+        })
+        .from(procedures)
+        .where(and(eq(procedures.id, normalizedProcedureId), eq(procedures.isArchived, 0)))
+        .limit(1);
+
+    const procedure = procedureRows[0] ?? null;
+    if (!procedure) {
+        throw new PriceManagementError('Linked procedure not found', 404);
+    }
+
+    const duplicateRows = await db
+        .select({ id: priceCatalogEntries.id })
+        .from(priceCatalogEntries)
+        .where(
+            excludeEntryId != null
+                ? and(
+                      eq(priceCatalogEntries.procedureId, normalizedProcedureId),
+                      ne(priceCatalogEntries.id, excludeEntryId)
+                  )
+                : eq(priceCatalogEntries.procedureId, normalizedProcedureId)
+        )
+        .limit(1);
+
+    if (duplicateRows.length > 0) {
+        throw new PriceManagementError(
+            'Selected procedure is already linked to another price list entry',
+            409
+        );
+    }
+
+    return procedure;
+}
+
 async function replaceEntryAdditionalFields(
     entryId: number,
     fields: Record<string, string> | null
 ): Promise<void> {
     try {
-        await query(
-            'DELETE FROM price_catalog_additional_fields WHERE price_catalog_entry_id = $1',
-            [entryId]
-        );
+        await db
+            .delete(priceCatalogAdditionalFields)
+            .where(eq(priceCatalogAdditionalFields.priceCatalogEntryId, entryId));
 
         if (!fields || Object.keys(fields).length === 0) {
             return;
         }
 
         const entries = Object.entries(fields);
-        for (let index = 0; index < entries.length; index += 1) {
-            const [fieldKey, fieldValue] = entries[index];
-            await query(
-                `INSERT INTO price_catalog_additional_fields (
-                    price_catalog_entry_id,
-                    field_key,
-                    field_value,
-                    sort_order,
-                    created_at,
-                    updated_at
-                )
-                VALUES ($1, $2, $3, $4, NOW(), NOW())`,
-                [entryId, fieldKey, fieldValue, index]
-            );
-        }
+        await db.insert(priceCatalogAdditionalFields).values(
+            entries.map(([fieldKey, fieldValue], index) => ({
+                priceCatalogEntryId: entryId,
+                fieldKey,
+                fieldValue,
+                sortOrder: index,
+            }))
+        );
     } catch (error) {
         if (!isUndefinedTableError(error, 'price_catalog_additional_fields')) {
             throw error;
@@ -213,15 +278,15 @@ async function replaceEntryAdditionalCosts(
     costs: PriceAdditionalCostItem[] | null
 ): Promise<void> {
     try {
-        await query(
-            'DELETE FROM price_catalog_additional_costs WHERE price_catalog_entry_id = $1',
-            [entryId]
-        );
+        await db
+            .delete(priceCatalogAdditionalCosts)
+            .where(eq(priceCatalogAdditionalCosts.priceCatalogEntryId, entryId));
 
         if (!costs || costs.length === 0) {
             return;
         }
 
+        const values = [];
         for (let index = 0; index < costs.length; index += 1) {
             const cost = costs[index];
             const required = cost.required === true ? 1 : 0;
@@ -236,34 +301,26 @@ async function replaceEntryAdditionalCosts(
                 typeof cost.amountMax === 'number'
                     ? 'range'
                     : 'exact';
-            await query(
-                `INSERT INTO price_catalog_additional_costs (
-                    price_catalog_entry_id,
-                    label,
-                    amount,
-                    amount_mode,
-                    amount_min,
-                    amount_max,
-                    sort_order,
-                    required,
-                    counts_toward_max,
-                    created_at,
-                    updated_at
-                )
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW(), NOW())`,
-                [
-                    entryId,
-                    cost.label,
-                    persistedAmount,
-                    persistedAmountMode,
-                    cost.amountMode === 'range' ? (cost.amountMin ?? null) : null,
-                    cost.amountMode === 'range' ? (cost.amountMax ?? null) : null,
-                    index,
-                    required,
-                    countsTowardMax,
-                ]
-            );
+            values.push({
+                priceCatalogEntryId: entryId,
+                label: cost.label,
+                amount: String(persistedAmount),
+                amountMode: persistedAmountMode,
+                amountMin:
+                    cost.amountMode === 'range' && cost.amountMin != null
+                        ? String(cost.amountMin)
+                        : null,
+                amountMax:
+                    cost.amountMode === 'range' && cost.amountMax != null
+                        ? String(cost.amountMax)
+                        : null,
+                sortOrder: index,
+                required,
+                countsTowardMax,
+            });
         }
+
+        await db.insert(priceCatalogAdditionalCosts).values(values);
     } catch (error) {
         if (!isUndefinedTableError(error, 'price_catalog_additional_costs')) {
             throw error;
@@ -280,6 +337,239 @@ async function syncEntryAdditionalData(
     await replaceEntryAdditionalCosts(entryId, additionalCosts);
 }
 
+type PriceCatalogBaseRow = {
+    id: number;
+    procedure_id: number | null;
+    procedure_name: string | null;
+    name: string;
+    slug: string | null;
+    category: string | null;
+    subcategory: string | null;
+    short_description: string | null;
+    description: string | null;
+    additional_fields: unknown;
+    additional_costs: unknown;
+    exact_price: string | null;
+    price_range_min: string | null;
+    price_range_max: string | null;
+    price: string | null;
+    price_text: string | null;
+    pricing_config: unknown;
+    duration_minutes: number | null;
+    image_url: string | null;
+    is_active: number;
+    is_archived: number;
+    is_price_list_only: number;
+    created_at: Date;
+    updated_at: Date;
+};
+
+function toComparableNumber(value: string | number | null | undefined) {
+    if (typeof value === 'number') {
+        return value;
+    }
+
+    if (typeof value === 'string' && value.trim()) {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    return 0;
+}
+
+function compareNullableText(left: string | null, right: string | null) {
+    return (left ?? '').localeCompare(right ?? '', 'pl', { sensitivity: 'base' });
+}
+
+async function loadAdditionalFieldsMap(entryIds: number[]) {
+    const fieldMap = new Map<number, Record<string, string>>();
+
+    if (entryIds.length === 0) {
+        return fieldMap;
+    }
+
+    try {
+        const rows = await db
+            .select({
+                price_catalog_entry_id: priceCatalogAdditionalFields.priceCatalogEntryId,
+                field_key: priceCatalogAdditionalFields.fieldKey,
+                field_value: priceCatalogAdditionalFields.fieldValue,
+            })
+            .from(priceCatalogAdditionalFields)
+            .where(inArray(priceCatalogAdditionalFields.priceCatalogEntryId, entryIds))
+            .orderBy(
+                asc(priceCatalogAdditionalFields.sortOrder),
+                asc(priceCatalogAdditionalFields.id)
+            );
+
+        for (const row of rows) {
+            const current = fieldMap.get(row.price_catalog_entry_id) ?? {};
+            current[row.field_key] = row.field_value;
+            fieldMap.set(row.price_catalog_entry_id, current);
+        }
+    } catch (error) {
+        if (!isUndefinedTableError(error, 'price_catalog_additional_fields')) {
+            throw error;
+        }
+    }
+
+    return fieldMap;
+}
+
+async function loadAdditionalCostsMap(entryIds: number[]) {
+    const costMap = new Map<number, PriceAdditionalCostItem[]>();
+
+    if (entryIds.length === 0) {
+        return costMap;
+    }
+
+    try {
+        const rows = await db
+            .select({
+                price_catalog_entry_id: priceCatalogAdditionalCosts.priceCatalogEntryId,
+                label: priceCatalogAdditionalCosts.label,
+                amount: priceCatalogAdditionalCosts.amount,
+                amount_mode: priceCatalogAdditionalCosts.amountMode,
+                amount_min: priceCatalogAdditionalCosts.amountMin,
+                amount_max: priceCatalogAdditionalCosts.amountMax,
+                required: priceCatalogAdditionalCosts.required,
+                counts_toward_max: priceCatalogAdditionalCosts.countsTowardMax,
+            })
+            .from(priceCatalogAdditionalCosts)
+            .where(inArray(priceCatalogAdditionalCosts.priceCatalogEntryId, entryIds))
+            .orderBy(
+                asc(priceCatalogAdditionalCosts.sortOrder),
+                asc(priceCatalogAdditionalCosts.id)
+            );
+
+        for (const row of rows) {
+            const current = costMap.get(row.price_catalog_entry_id) ?? [];
+            current.push({
+                label: row.label,
+                amount: toComparableNumber(row.amount),
+                amountMode: row.amount_mode === 'range' ? 'range' : 'exact',
+                amountMin: row.amount_min != null ? toComparableNumber(row.amount_min) : undefined,
+                amountMax: row.amount_max != null ? toComparableNumber(row.amount_max) : undefined,
+                ...(row.required === 1 ? { required: true } : {}),
+                ...(row.counts_toward_max === 1 ? { countsTowardMax: true } : {}),
+            });
+            costMap.set(row.price_catalog_entry_id, current);
+        }
+    } catch (error) {
+        if (!isUndefinedTableError(error, 'price_catalog_additional_costs')) {
+            throw error;
+        }
+    }
+
+    return costMap;
+}
+
+async function loadAssignedStaffIdsMap(procedureIds: number[]) {
+    const staffMap = new Map<number, number[]>();
+
+    if (procedureIds.length === 0) {
+        return staffMap;
+    }
+
+    const rows = await db
+        .select({
+            procedure_id: staffProcedures.procedureId,
+            staff_id: staffProcedures.staffId,
+        })
+        .from(staffProcedures)
+        .where(inArray(staffProcedures.procedureId, procedureIds))
+        .orderBy(asc(staffProcedures.staffId));
+
+    for (const row of rows) {
+        const current = staffMap.get(row.procedure_id) ?? [];
+        current.push(row.staff_id);
+        staffMap.set(row.procedure_id, current);
+    }
+
+    return staffMap;
+}
+
+async function loadDoctorOverrideCountMap(entryIds: number[]) {
+    const countMap = new Map<number, number>();
+
+    if (entryIds.length === 0) {
+        return countMap;
+    }
+
+    const rows = await db
+        .select({
+            price_catalog_entry_id: priceCatalogDoctorOverrides.priceCatalogEntryId,
+            count: sql<number>`COUNT(*)`.as('count'),
+        })
+        .from(priceCatalogDoctorOverrides)
+        .where(inArray(priceCatalogDoctorOverrides.priceCatalogEntryId, entryIds))
+        .groupBy(priceCatalogDoctorOverrides.priceCatalogEntryId);
+
+    for (const row of rows) {
+        countMap.set(row.price_catalog_entry_id, Number(row.count) || 0);
+    }
+
+    return countMap;
+}
+
+async function enrichPriceEntries(rows: PriceCatalogBaseRow[]): Promise<PriceEntry[]> {
+    const entryIds = rows.map((row) => row.id);
+    const procedureIds = rows
+        .map((row) => row.procedure_id)
+        .filter((value): value is number => typeof value === 'number');
+
+    const [additionalFieldsMap, additionalCostsMap, assignedStaffIdsMap, doctorOverrideCountMap] =
+        await Promise.all([
+            loadAdditionalFieldsMap(entryIds),
+            loadAdditionalCostsMap(entryIds),
+            loadAssignedStaffIdsMap(procedureIds),
+            loadDoctorOverrideCountMap(entryIds),
+        ]);
+
+    return rows.map((row) => ({
+        id: row.id,
+        procedure_id: row.procedure_id,
+        procedure_name: row.procedure_name,
+        name: row.name,
+        slug: row.slug ?? generateSeoSlug(row.name),
+        category: row.category,
+        subcategory: row.subcategory,
+        short_description: row.short_description,
+        description: row.description,
+        additional_fields:
+            normalizeAdditionalFields(row.additional_fields) ??
+            additionalFieldsMap.get(row.id) ??
+            null,
+        additional_costs:
+            normalizeAdditionalCosts(row.additional_costs) ??
+            additionalCostsMap.get(row.id) ??
+            null,
+        exact_price: row.exact_price != null ? toComparableNumber(row.exact_price) : null,
+        price_range_min:
+            row.price_range_min != null ? toComparableNumber(row.price_range_min) : null,
+        price_range_max:
+            row.price_range_max != null ? toComparableNumber(row.price_range_max) : null,
+        price: toComparableNumber(row.price),
+        price_text: row.price_text,
+        pricing_config: row.pricing_config as PriceEntry['pricing_config'],
+        duration_minutes: row.duration_minutes ?? 0,
+        image_url: row.image_url,
+        is_active: row.is_active === 1,
+        is_archived: row.is_archived === 1,
+        is_price_list_only: row.is_price_list_only === 1,
+        is_featured: false,
+        service_id: null,
+        service_name: null,
+        assigned_staff_count:
+            row.procedure_id != null ? (assignedStaffIdsMap.get(row.procedure_id)?.length ?? 0) : 0,
+        assigned_staff_ids:
+            row.procedure_id != null ? (assignedStaffIdsMap.get(row.procedure_id) ?? []) : [],
+        doctor_override_count: doctorOverrideCountMap.get(row.id) ?? 0,
+        created_at: String(row.created_at),
+        updated_at: String(row.updated_at),
+    }));
+}
+
 // ─── Price Entries ─────────────
 
 export async function listPriceEntries(
@@ -289,157 +579,121 @@ export async function listPriceEntries(
 
     const page = filters.page ?? 1;
     const limit = filters.limit ?? 50;
-    const offset = (page - 1) * limit;
     const sortBy = filters.sortBy ?? 'name';
     const sortOrder = filters.sortOrder ?? 'asc';
 
-    const conditions: string[] = [];
-    const params: unknown[] = [];
-    let paramIndex = 1;
+    const conditions = [];
 
     if (filters.search) {
+        const pattern = `%${filters.search.toLowerCase()}%`;
         conditions.push(
-            `(LOWER(pc.name) LIKE $${paramIndex} OR LOWER(COALESCE(pc.description, '')) LIKE $${paramIndex} OR LOWER(COALESCE(pc.category, '')) LIKE $${paramIndex})`
+            sql`(
+                LOWER(${priceCatalogEntries.name}) LIKE ${pattern}
+                OR LOWER(COALESCE(${priceCatalogEntries.description}, '')) LIKE ${pattern}
+                OR LOWER(COALESCE(${priceCatalogEntries.category}, '')) LIKE ${pattern}
+            )`
         );
-        params.push(`%${filters.search.toLowerCase()}%`);
-        paramIndex++;
     }
 
     if (filters.category) {
-        conditions.push(`pc.category = $${paramIndex}`);
-        params.push(filters.category);
-        paramIndex++;
+        conditions.push(eq(priceCatalogEntries.category, filters.category));
     }
 
     if (filters.status === 'active') {
-        conditions.push('pc.is_active = 1 AND pc.is_archived = 0');
+        conditions.push(
+            and(eq(priceCatalogEntries.isActive, 1), eq(priceCatalogEntries.isArchived, 0))
+        );
     } else if (filters.status === 'inactive') {
-        conditions.push('pc.is_active = 0 AND pc.is_archived = 0');
+        conditions.push(
+            and(eq(priceCatalogEntries.isActive, 0), eq(priceCatalogEntries.isArchived, 0))
+        );
     } else if (filters.status === 'archived') {
-        conditions.push('pc.is_archived = 1');
+        conditions.push(eq(priceCatalogEntries.isArchived, 1));
     }
 
     if (filters.minPrice != null) {
-        conditions.push(`CAST(COALESCE(pc.price, 0) AS numeric) >= $${paramIndex}`);
-        params.push(filters.minPrice);
-        paramIndex++;
+        conditions.push(
+            sql`COALESCE(${priceCatalogEntries.price}::numeric, 0) >= ${String(filters.minPrice)}::numeric`
+        );
     }
 
     if (filters.maxPrice != null) {
-        conditions.push(`CAST(COALESCE(pc.price, 0) AS numeric) <= $${paramIndex}`);
-        params.push(filters.maxPrice);
-        paramIndex++;
+        conditions.push(
+            sql`COALESCE(${priceCatalogEntries.price}::numeric, 0) <= ${String(filters.maxPrice)}::numeric`
+        );
     }
 
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const rows = await db
+        .select({
+            id: priceCatalogEntries.id,
+            procedure_id: priceCatalogEntries.procedureId,
+            procedure_name: priceCatalogEntries.procedureName,
+            name: priceCatalogEntries.name,
+            slug: priceCatalogEntries.slug,
+            category: priceCatalogEntries.category,
+            subcategory: priceCatalogEntries.subcategory,
+            short_description: priceCatalogEntries.shortDescription,
+            description: priceCatalogEntries.description,
+            additional_fields: priceCatalogEntries.additionalFields,
+            additional_costs: priceCatalogEntries.additionalCosts,
+            exact_price: priceCatalogEntries.exactPrice,
+            price_range_min: priceCatalogEntries.priceRangeMin,
+            price_range_max: priceCatalogEntries.priceRangeMax,
+            price: priceCatalogEntries.price,
+            price_text: priceCatalogEntries.priceText,
+            pricing_config: priceCatalogEntries.pricingConfig,
+            duration_minutes: priceCatalogEntries.durationMinutes,
+            image_url: priceCatalogEntries.imageUrl,
+            is_active: priceCatalogEntries.isActive,
+            is_archived: priceCatalogEntries.isArchived,
+            is_price_list_only: priceCatalogEntries.isPriceListOnly,
+            created_at: priceCatalogEntries.createdAt,
+            updated_at: priceCatalogEntries.updatedAt,
+        })
+        .from(priceCatalogEntries)
+        .where(conditions.length > 0 ? and(...conditions) : undefined);
 
-    const sortColumn: Record<string, string> = {
-        name: 'pc.name',
-        price: 'CAST(COALESCE(pc.price, 0) AS numeric)',
-        category: 'pc.category',
-        updated_at: 'pc.updated_at',
-        created_at: 'pc.created_at',
-    };
-    const orderBy = `${sortColumn[sortBy] ?? 'pc.name'} ${sortOrder === 'desc' ? 'DESC' : 'ASC'}`;
+    const data = await enrichPriceEntries(rows);
 
-    const countResult = await query(
-        `SELECT COUNT(*) as total
-         FROM price_catalog_entries pc
-         ${whereClause}`,
-        params
-    );
-    const total = Number(countResult.rows[0]?.total ?? 0);
+    data.sort((left, right) => {
+        const direction = sortOrder === 'desc' ? -1 : 1;
 
-    const dataParams = [...params, limit, offset];
-    const dataResult = await query(
-        `SELECT 
-            pc.id, pc.procedure_name, pc.name, pc.slug, pc.category, pc.subcategory,
-            pc.short_description, pc.description, pc.additional_fields,
-            COALESCE(
-                CASE WHEN jsonb_typeof(pc.additional_costs) = 'array' AND jsonb_array_length(pc.additional_costs) > 0
-                     THEN pc.additional_costs
-                     ELSE NULL
-                END,
-                (SELECT COALESCE(jsonb_agg(
-                    jsonb_build_object(
-                        'label', pac.label,
-                        'amount', (pac.amount::float8),
-                        'amountMode', COALESCE(NULLIF(pac.amount_mode, ''), 'exact'),
-                        'amountMin', (pac.amount_min::float8),
-                        'amountMax', (pac.amount_max::float8),
-                        'required', COALESCE(pac.required, 0) = 1,
-                        'countsTowardMax', COALESCE(pac.counts_toward_max, 0) = 1
-                    )
-                    ORDER BY pac.sort_order, pac.id
-                ), '[]'::jsonb)
-                 FROM price_catalog_additional_costs pac
-                 WHERE pac.price_catalog_entry_id = pc.id)
-            )::jsonb as additional_costs,
-            pc.exact_price, pc.price_range_min, pc.price_range_max,
-            pc.price, pc.price_text, pc.pricing_config, pc.duration_minutes,
-            pc.image_url, pc.is_active, pc.is_archived,
-            COALESCE(pc.is_price_list_only, 0) as is_price_list_only,
-            pc.procedure_id,
-            pc.created_at, pc.updated_at,
-            0 as is_featured,
-            NULL::integer as service_id,
-            NULL::text as service_name,
-            COALESCE(
-                (SELECT COUNT(*) FROM staff_procedures sp WHERE sp.procedure_id = pc.procedure_id AND pc.procedure_id IS NOT NULL),
-                0
-            ) as assigned_staff_count,
-            COALESCE(
-                (SELECT json_agg(sp.staff_id) FROM staff_procedures sp WHERE sp.procedure_id = pc.procedure_id AND pc.procedure_id IS NOT NULL),
-                '[]'::json
-            ) as assigned_staff_ids_arr,
-            COALESCE(
-                (SELECT COUNT(*) FROM price_catalog_doctor_overrides dp WHERE dp.price_catalog_entry_id = pc.id),
-                0
-            ) as doctor_override_count
-        FROM price_catalog_entries pc
-        ${whereClause}
-        ORDER BY ${orderBy}
-        LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`,
-        dataParams
-    );
+        switch (sortBy) {
+            case 'price':
+                return (left.price - right.price) * direction;
+            case 'category': {
+                const categoryCompare = compareNullableText(left.category, right.category);
+                if (categoryCompare !== 0) {
+                    return categoryCompare * direction;
+                }
+                return (
+                    left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' }) * direction
+                );
+            }
+            case 'updated_at':
+                return (
+                    (new Date(left.updated_at).getTime() - new Date(right.updated_at).getTime()) *
+                    direction
+                );
+            case 'created_at':
+                return (
+                    (new Date(left.created_at).getTime() - new Date(right.created_at).getTime()) *
+                    direction
+                );
+            case 'name':
+            default:
+                return (
+                    left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' }) * direction
+                );
+        }
+    });
 
-    const data: PriceEntry[] = dataResult.rows.map((row) => ({
-        id: row.id as number,
-        procedure_id: row.procedure_id != null ? (row.procedure_id as number) : null,
-        procedure_name: (row.procedure_name as string) ?? null,
-        name: row.name as string,
-        slug: row.slug as string,
-        category: (row.category as string) ?? null,
-        subcategory: (row.subcategory as string) ?? null,
-        short_description: (row.short_description as string) ?? null,
-        description: (row.description as string) ?? null,
-        additional_fields: normalizeAdditionalFields(row.additional_fields),
-        additional_costs: normalizeAdditionalCosts(row.additional_costs),
-        exact_price: row.exact_price != null ? Number(row.exact_price) || 0 : null,
-        price_range_min: row.price_range_min != null ? Number(row.price_range_min) || 0 : null,
-        price_range_max: row.price_range_max != null ? Number(row.price_range_max) || 0 : null,
-        price: row.price != null ? Number(row.price) || 0 : 0,
-        price_text: (row.price_text as string) ?? null,
-        pricing_config: row.pricing_config ?? null,
-        duration_minutes: (row.duration_minutes as number) ?? 0,
-        image_url: (row.image_url as string) ?? null,
-        is_active: row.is_active === 1,
-        is_archived: row.is_archived === 1,
-        is_price_list_only: row.is_price_list_only === 1,
-        is_featured: row.is_featured === 1,
-        service_id: (row.service_id as number) ?? null,
-        service_name: (row.service_name as string) ?? null,
-        assigned_staff_count: Number(row.assigned_staff_count) || 0,
-        assigned_staff_ids: Array.isArray(row.assigned_staff_ids_arr)
-            ? row.assigned_staff_ids_arr
-            : [],
-        doctor_override_count: Number(row.doctor_override_count) || 0,
-        created_at: String(row.created_at),
-        updated_at: String(row.updated_at),
-    }));
+    const total = data.length;
+    const offset = (page - 1) * limit;
+    const pagedData = data.slice(offset, offset + limit);
 
     return {
-        data,
+        data: pagedData,
         total,
         page,
         limit,
@@ -452,44 +706,58 @@ export async function listPriceEntries(
 export async function getPriceManagerStats(): Promise<PriceManagerStats> {
     await ensurePriceCatalogReady();
 
-    const result = await query(`
-        SELECT
-            COUNT(*) as total_entries,
-            COUNT(*) FILTER (WHERE pc.is_active = 1 AND pc.is_archived = 0) as active_entries,
-            COUNT(*) FILTER (WHERE pc.is_archived = 1) as archived_entries,
-            COUNT(DISTINCT pc.category) FILTER (WHERE pc.category IS NOT NULL) as categories_count,
-            COALESCE(AVG(CAST(pc.price AS numeric)) FILTER (WHERE pc.is_active = 1), 0) as average_price,
-            COALESCE(MIN(CAST(pc.price AS numeric)) FILTER (WHERE pc.is_active = 1 AND CAST(pc.price AS numeric) > 0), 0) as min_price,
-            COALESCE(MAX(CAST(pc.price AS numeric)) FILTER (WHERE pc.is_active = 1), 0) as max_price
-        FROM price_catalog_entries pc
-    `);
-
-    const overridesResult = await query(
-        'SELECT COUNT(*) as count FROM price_catalog_doctor_overrides'
-    );
+    const [entries, overrideRows] = await Promise.all([
+        db
+            .select({
+                category: priceCatalogEntries.category,
+                price: priceCatalogEntries.price,
+                is_active: priceCatalogEntries.isActive,
+                is_archived: priceCatalogEntries.isArchived,
+            })
+            .from(priceCatalogEntries),
+        db.select({ count: sql<number>`COUNT(*)`.as('count') }).from(priceCatalogDoctorOverrides),
+    ]);
 
     let recentChangesCount = 0;
     try {
-        const recentResult = await query(
-            "SELECT COUNT(*) as count FROM price_audit_log WHERE created_at > NOW() - INTERVAL '30 days'"
-        );
-        recentChangesCount = Number(recentResult.rows[0]?.count) || 0;
+        const [recentRow] = await db
+            .select({ count: sql<number>`COUNT(*)`.as('count') })
+            .from(priceAuditLog)
+            .where(gte(priceAuditLog.createdAt, new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)));
+        recentChangesCount = Number(recentRow?.count) || 0;
     } catch (error) {
         if (!isUndefinedTableError(error, 'price_audit_log')) {
             throw error;
         }
     }
 
-    const row = result.rows[0] ?? {};
+    const activeEntries = entries.filter(
+        (entry) => entry.is_active === 1 && entry.is_archived === 0
+    );
+    const activePrices = activeEntries
+        .map((entry) => toComparableNumber(entry.price))
+        .filter((value) => value > 0);
+    const categorySet = new Set(
+        entries
+            .map((entry) => entry.category?.trim())
+            .filter((value): value is string => Boolean(value))
+    );
+
+    const averagePrice =
+        activeEntries.length > 0
+            ? activeEntries.reduce((sum, entry) => sum + toComparableNumber(entry.price), 0) /
+              activeEntries.length
+            : 0;
+
     return {
-        total_entries: Number(row.total_entries) || 0,
-        active_entries: Number(row.active_entries) || 0,
-        archived_entries: Number(row.archived_entries) || 0,
-        categories_count: Number(row.categories_count) || 0,
-        average_price: Math.round((Number(row.average_price) || 0) * 100) / 100,
-        min_price: Number(row.min_price) || 0,
-        max_price: Number(row.max_price) || 0,
-        doctor_overrides_count: Number(overridesResult.rows[0]?.count) || 0,
+        total_entries: entries.length,
+        active_entries: activeEntries.length,
+        archived_entries: entries.filter((entry) => entry.is_archived === 1).length,
+        categories_count: categorySet.size,
+        average_price: Math.round(averagePrice * 100) / 100,
+        min_price: activePrices.length > 0 ? Math.min(...activePrices) : 0,
+        max_price: activePrices.length > 0 ? Math.max(...activePrices) : 0,
+        doctor_overrides_count: Number(overrideRows[0]?.count) || 0,
         recent_changes_count: recentChangesCount,
     };
 }
@@ -501,32 +769,55 @@ export async function listPriceCategories(): Promise<
 > {
     await ensurePriceCatalogReady();
 
-    const result = await query(`
-        SELECT 
-            COALESCE(pc.category, 'Inne') as category,
-            COUNT(*) as count,
-            COALESCE(AVG(CAST(pc.price AS numeric)), 0) as avg_price,
-            MIN(pmco.order_index) as category_order
-        FROM price_catalog_entries pc
-        LEFT JOIN price_manager_category_options pmco ON LOWER(pmco.name) = LOWER(pc.category)
-        WHERE pc.is_archived = 0
-        GROUP BY pc.category
-        ORDER BY
-            CASE WHEN MIN(pmco.order_index) IS NULL THEN 1 ELSE 0 END ASC,
-            MIN(pmco.order_index) ASC,
-            COALESCE(pc.category, 'Inne') ASC
-    `);
+    const [entries, managedCategories] = await Promise.all([
+        db
+            .select({ category: priceCatalogEntries.category, price: priceCatalogEntries.price })
+            .from(priceCatalogEntries)
+            .where(eq(priceCatalogEntries.isArchived, 0)),
+        repoListCategories(),
+    ]);
 
-    return result.rows.map((row) => ({
-        category: (row.category as string) || 'Inne',
-        count: Number(row.count) || 0,
-        avgPrice: Math.round((Number(row.avg_price) || 0) * 100) / 100,
-    }));
+    const orderMap = new Map(
+        managedCategories.map((category) => [category.name.toLowerCase(), category.order_index])
+    );
+    const grouped = new Map<string, { count: number; totalPrice: number }>();
+
+    for (const entry of entries) {
+        const key = entry.category?.trim() || 'Inne';
+        const current = grouped.get(key) ?? { count: 0, totalPrice: 0 };
+        current.count += 1;
+        current.totalPrice += toComparableNumber(entry.price);
+        grouped.set(key, current);
+    }
+
+    return [...grouped.entries()]
+        .map(([category, value]) => ({
+            category,
+            count: value.count,
+            avgPrice: Math.round((value.totalPrice / value.count) * 100) / 100,
+            order: orderMap.get(category.toLowerCase()) ?? Number.MAX_SAFE_INTEGER,
+        }))
+        .sort((left, right) => {
+            if (left.order !== right.order) {
+                return left.order - right.order;
+            }
+            return left.category.localeCompare(right.category, 'pl', { sensitivity: 'base' });
+        })
+        .map(({ order: _order, ...category }) => category);
 }
 
 export async function listPriceDropdownOptions(): Promise<{
     categories: string[];
     procedureNames: string[];
+    procedureOptions: Array<{
+        id: number;
+        name: string;
+        slug: string;
+        category: string | null;
+        subcategory: string | null;
+        duration_minutes: number | null;
+        is_active: boolean;
+    }>;
     additionalCostLabels: string[];
 }> {
     return listPriceManagerDropdownOptions();
@@ -537,6 +828,7 @@ export async function listPriceDropdownOptions(): Promise<{
 export async function createPriceEntry(
     input: {
         name: string;
+        procedure_id?: number | null;
         procedure_name?: string | null;
         slug?: string;
         category?: string | null;
@@ -559,7 +851,16 @@ export async function createPriceEntry(
 ): Promise<{ id: number }> {
     await ensurePriceCatalogReady();
 
-    const slug = input.slug || generateSeoSlug(input.name);
+    const linkedProcedure = await resolveLinkedProcedure(input.procedure_id);
+    const resolvedName = input.name.trim() || linkedProcedure?.name || input.name;
+    const resolvedProcedureName =
+        linkedProcedure?.name ?? input.procedure_name?.trim() ?? resolvedName;
+    const resolvedCategory = input.category ?? linkedProcedure?.category ?? null;
+    const resolvedSubcategory = input.subcategory ?? linkedProcedure?.subcategory ?? null;
+    const resolvedDescription = input.description ?? linkedProcedure?.description ?? null;
+    const resolvedDurationMinutes =
+        input.duration_minutes ?? linkedProcedure?.duration_minutes ?? 60;
+    const slug = input.slug || linkedProcedure?.slug || generateSeoSlug(resolvedName);
 
     const syncedPricing = syncProcedurePricingFields({
         existing: {
@@ -578,38 +879,34 @@ export async function createPriceEntry(
     const normalizedAdditionalFields = normalizeAdditionalFields(input.additional_fields);
     const normalizedAdditionalCosts = normalizeAdditionalCosts(input.additional_costs);
 
-    const result = await query(
-        `INSERT INTO price_catalog_entries (
-            procedure_name, name, slug, category, subcategory, short_description, description,
-            additional_fields, additional_costs, exact_price, price_range_min, price_range_max,
-            duration_minutes, price, price_text, pricing_config,
-            is_active, is_archived, is_price_list_only, display_order,
-            created_at, updated_at
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9::jsonb, $10, $11, $12, $13, $14, $15, $16, $17, 0, 1, 0, NOW(), NOW())
-        RETURNING id`,
-        [
-            input.procedure_name?.trim() || input.name,
-            input.name,
+    const [result] = await db
+        .insert(priceCatalogEntries)
+        .values({
+            procedureId: linkedProcedure?.id ?? null,
+            procedureName: resolvedProcedureName,
+            name: resolvedName,
             slug,
-            input.category ?? null,
-            input.subcategory ?? null,
-            input.short_description ?? null,
-            input.description ?? null,
-            normalizedAdditionalFields ? JSON.stringify(normalizedAdditionalFields) : null,
-            normalizedAdditionalCosts ? JSON.stringify(normalizedAdditionalCosts) : null,
-            input.exact_price ?? null,
-            input.price_range_min ?? null,
-            input.price_range_max ?? null,
-            input.duration_minutes ?? 60,
-            syncedPricing.price,
-            syncedPricing.priceText,
-            syncedPricing.pricingConfig ? JSON.stringify(syncedPricing.pricingConfig) : null,
-            input.is_active === false ? 0 : 1,
-        ]
-    );
+            category: resolvedCategory,
+            subcategory: resolvedSubcategory,
+            shortDescription: input.short_description ?? null,
+            description: resolvedDescription,
+            additionalFields: normalizedAdditionalFields,
+            additionalCosts: normalizedAdditionalCosts,
+            exactPrice: input.exact_price != null ? String(input.exact_price) : null,
+            priceRangeMin: input.price_range_min != null ? String(input.price_range_min) : null,
+            priceRangeMax: input.price_range_max != null ? String(input.price_range_max) : null,
+            durationMinutes: resolvedDurationMinutes,
+            price: String(syncedPricing.price),
+            priceText: syncedPricing.priceText,
+            pricingConfig: syncedPricing.pricingConfig ?? null,
+            isActive: input.is_active === false ? 0 : 1,
+            isArchived: 0,
+            isPriceListOnly: 1,
+            displayOrder: 0,
+        })
+        .returning({ id: priceCatalogEntries.id });
 
-    const newId = Number(result.rows[0]?.id);
+    const newId = Number(result?.id);
     if (!Number.isInteger(newId)) {
         throw new PriceManagementError('Failed to create price entry', 500);
     }
@@ -644,6 +941,7 @@ export async function updatePriceEntry(
     /** price_catalog_entries.id (NOT procedure_id) */
     entryId: number,
     updates: {
+        procedure_id?: number | null;
         procedure_name?: string | null;
         name?: string;
         price?: number;
@@ -666,41 +964,54 @@ export async function updatePriceEntry(
 ): Promise<void> {
     await ensurePriceCatalogReady();
 
-    const current = await query(
-        `SELECT id, procedure_name, name, price, price_text, pricing_config, is_active, category,
-            subcategory, short_description, description, additional_fields, additional_costs,
-            exact_price, price_range_min, price_range_max
-         FROM price_catalog_entries
-         WHERE id = $1`,
-        [entryId]
-    );
+    const current = await db
+        .select({
+            id: priceCatalogEntries.id,
+            procedure_id: priceCatalogEntries.procedureId,
+            procedure_name: priceCatalogEntries.procedureName,
+            name: priceCatalogEntries.name,
+            price: priceCatalogEntries.price,
+            price_text: priceCatalogEntries.priceText,
+            pricing_config: priceCatalogEntries.pricingConfig,
+            is_active: priceCatalogEntries.isActive,
+            category: priceCatalogEntries.category,
+            subcategory: priceCatalogEntries.subcategory,
+            short_description: priceCatalogEntries.shortDescription,
+            description: priceCatalogEntries.description,
+            additional_fields: priceCatalogEntries.additionalFields,
+            additional_costs: priceCatalogEntries.additionalCosts,
+            exact_price: priceCatalogEntries.exactPrice,
+            price_range_min: priceCatalogEntries.priceRangeMin,
+            price_range_max: priceCatalogEntries.priceRangeMax,
+        })
+        .from(priceCatalogEntries)
+        .where(eq(priceCatalogEntries.id, entryId))
+        .limit(1);
 
-    if (current.rows.length === 0) {
+    if (current.length === 0) {
         throw new PriceManagementError('Price entry not found', 404);
     }
 
-    const oldName = (current.rows[0].name as string) ?? '';
-    const oldProcedureName = (current.rows[0].procedure_name as string | null) ?? null;
-    const oldPrice = current.rows[0].price != null ? Number(current.rows[0].price) || 0 : null;
-    const oldPriceText = current.rows[0].price_text as string | null;
-    const oldPricingConfig = current.rows[0].pricing_config;
-    const oldIsActive = Number(current.rows[0].is_active) === 1;
-    const oldCategory = (current.rows[0].category as string | null) ?? null;
-    const oldSubcategory = (current.rows[0].subcategory as string | null) ?? null;
-    const oldShortDescription = (current.rows[0].short_description as string | null) ?? null;
-    const oldDescription = (current.rows[0].description as string | null) ?? null;
-    const oldAdditionalFields = normalizeAdditionalFields(current.rows[0].additional_fields);
-    const oldAdditionalCosts = normalizeAdditionalCosts(current.rows[0].additional_costs);
+    const oldName = current[0].name ?? '';
+    const oldProcedureId =
+        current[0].procedure_id != null ? Number(current[0].procedure_id) || null : null;
+    const oldProcedureName = current[0].procedure_name ?? null;
+    const oldPrice = current[0].price != null ? Number(current[0].price) || 0 : null;
+    const oldPriceText = current[0].price_text ?? null;
+    const oldPricingConfig = current[0].pricing_config;
+    const oldIsActive = Number(current[0].is_active) === 1;
+    const oldCategory = current[0].category ?? null;
+    const oldSubcategory = current[0].subcategory ?? null;
+    const oldShortDescription = current[0].short_description ?? null;
+    const oldDescription = current[0].description ?? null;
+    const oldAdditionalFields = normalizeAdditionalFields(current[0].additional_fields);
+    const oldAdditionalCosts = normalizeAdditionalCosts(current[0].additional_costs);
     const oldExactPrice =
-        current.rows[0].exact_price != null ? Number(current.rows[0].exact_price) || 0 : null;
+        current[0].exact_price != null ? Number(current[0].exact_price) || 0 : null;
     const oldPriceRangeMin =
-        current.rows[0].price_range_min != null
-            ? Number(current.rows[0].price_range_min) || 0
-            : null;
+        current[0].price_range_min != null ? Number(current[0].price_range_min) || 0 : null;
     const oldPriceRangeMax =
-        current.rows[0].price_range_max != null
-            ? Number(current.rows[0].price_range_max) || 0
-            : null;
+        current[0].price_range_max != null ? Number(current[0].price_range_max) || 0 : null;
 
     const hasPricingUpdates =
         updates.price !== undefined ||
@@ -727,16 +1038,25 @@ export async function updatePriceEntry(
               pricingConfig: oldPricingConfig,
           };
 
-    const nextName = updates.name !== undefined ? updates.name.trim() : oldName;
+    const requestedProcedureId =
+        updates.procedure_id !== undefined ? (updates.procedure_id ?? null) : oldProcedureId;
+    const linkedProcedure = await resolveLinkedProcedure(requestedProcedureId, entryId);
+
+    const nextName =
+        updates.name !== undefined ? updates.name.trim() : (linkedProcedure?.name ?? oldName);
     const nextProcedureName =
         updates.procedure_name !== undefined
             ? updates.procedure_name?.trim() || null
-            : oldProcedureName;
+            : (linkedProcedure?.name ?? oldProcedureName);
     const nextIsActive = updates.is_active === undefined ? oldIsActive : updates.is_active;
     const nextCategory =
-        updates.category !== undefined ? updates.category?.trim() || null : oldCategory;
+        updates.category !== undefined
+            ? updates.category?.trim() || null
+            : (linkedProcedure?.category ?? oldCategory);
     const nextSubcategory =
-        updates.subcategory !== undefined ? updates.subcategory?.trim() || null : oldSubcategory;
+        updates.subcategory !== undefined
+            ? updates.subcategory?.trim() || null
+            : (linkedProcedure?.subcategory ?? oldSubcategory);
     const nextShortDescription =
         updates.short_description !== undefined
             ? updates.short_description?.trim() || null
@@ -753,6 +1073,7 @@ export async function updatePriceEntry(
     const nextPriceRangeMax =
         updates.price_range_max !== undefined ? updates.price_range_max : oldPriceRangeMax;
     const nameChanged = nextName !== oldName;
+    const procedureLinkChanged = requestedProcedureId !== oldProcedureId;
     const procedureNameChanged = nextProcedureName !== oldProcedureName;
     const pricingChanged =
         nextPricing.price !== (oldPrice ?? 0) ||
@@ -772,6 +1093,7 @@ export async function updatePriceEntry(
 
     if (
         !nameChanged &&
+        !procedureLinkChanged &&
         !procedureNameChanged &&
         !pricingChanged &&
         !visibilityChanged &&
@@ -781,44 +1103,28 @@ export async function updatePriceEntry(
         return;
     }
 
-    await query(
-        `UPDATE price_catalog_entries
-         SET procedure_name = $1,
-             name = $2,
-             price = $3,
-             price_text = $4,
-             pricing_config = $5,
-             is_active = $6,
-             category = $7,
-             subcategory = $8,
-             short_description = $9,
-             description = $10,
-             additional_fields = $11,
-             additional_costs = $12,
-             exact_price = $13,
-             price_range_min = $14,
-             price_range_max = $15,
-             updated_at = NOW()
-         WHERE id = $16`,
-        [
-            nextProcedureName,
-            nextName,
-            nextPricing.price,
-            nextPricing.priceText,
-            nextPricing.pricingConfig ? JSON.stringify(nextPricing.pricingConfig) : null,
-            nextIsActive ? 1 : 0,
-            nextCategory,
-            nextSubcategory,
-            nextShortDescription,
-            nextDescription,
-            nextAdditionalFields ? JSON.stringify(nextAdditionalFields) : null,
-            nextAdditionalCosts ? JSON.stringify(nextAdditionalCosts) : null,
-            nextExactPrice,
-            nextPriceRangeMin,
-            nextPriceRangeMax,
-            entryId,
-        ]
-    );
+    await db
+        .update(priceCatalogEntries)
+        .set({
+            procedureId: linkedProcedure?.id ?? null,
+            procedureName: nextProcedureName,
+            name: nextName,
+            price: String(nextPricing.price),
+            priceText: nextPricing.priceText,
+            pricingConfig: nextPricing.pricingConfig ?? null,
+            isActive: nextIsActive ? 1 : 0,
+            category: nextCategory,
+            subcategory: nextSubcategory,
+            shortDescription: nextShortDescription,
+            description: nextDescription,
+            additionalFields: nextAdditionalFields ?? null,
+            additionalCosts: nextAdditionalCosts ?? null,
+            exactPrice: nextExactPrice != null ? String(nextExactPrice) : null,
+            priceRangeMin: nextPriceRangeMin != null ? String(nextPriceRangeMin) : null,
+            priceRangeMax: nextPriceRangeMax != null ? String(nextPriceRangeMax) : null,
+            updatedAt: new Date(),
+        })
+        .where(eq(priceCatalogEntries.id, entryId));
 
     await syncEntryAdditionalData(entryId, nextAdditionalFields, nextAdditionalCosts);
 
@@ -838,6 +1144,13 @@ export async function updatePriceEntry(
         userAgent: null,
         metadata: {
             price_catalog_entry_id: entryId,
+            ...(procedureLinkChanged
+                ? {
+                      procedure_link_changed: true,
+                      old_procedure_id: oldProcedureId,
+                      new_procedure_id: linkedProcedure?.id ?? null,
+                  }
+                : {}),
             ...(visibilityChanged
                 ? {
                       visibility_changed: true,
@@ -877,16 +1190,21 @@ export async function bulkUpdatePriceEntries(
     const bulkUpdateId = crypto.randomUUID();
 
     for (const update of updates) {
-        const current = await query(
-            'SELECT price, price_text, pricing_config FROM price_catalog_entries WHERE id = $1',
-            [update.id]
-        );
+        const current = await db
+            .select({
+                price: priceCatalogEntries.price,
+                price_text: priceCatalogEntries.priceText,
+                pricing_config: priceCatalogEntries.pricingConfig,
+            })
+            .from(priceCatalogEntries)
+            .where(eq(priceCatalogEntries.id, update.id))
+            .limit(1);
 
-        if (current.rows.length === 0) continue;
+        if (current.length === 0) continue;
 
-        const oldPrice = current.rows[0].price != null ? Number(current.rows[0].price) || 0 : null;
-        const oldPriceText = current.rows[0].price_text as string | null;
-        const oldPricingConfig = current.rows[0].pricing_config;
+        const oldPrice = current[0].price != null ? Number(current[0].price) || 0 : null;
+        const oldPriceText = current[0].price_text ?? null;
+        const oldPricingConfig = current[0].pricing_config;
 
         const nextPricing = syncProcedurePricingFields({
             existing: {
@@ -901,15 +1219,15 @@ export async function bulkUpdatePriceEntries(
             priceTextPolicy: 'preserve',
         });
 
-        await query(
-            'UPDATE price_catalog_entries SET price = $1, price_text = $2, pricing_config = $3, updated_at = NOW() WHERE id = $4',
-            [
-                nextPricing.price,
-                nextPricing.priceText,
-                nextPricing.pricingConfig ? JSON.stringify(nextPricing.pricingConfig) : null,
-                update.id,
-            ]
-        );
+        await db
+            .update(priceCatalogEntries)
+            .set({
+                price: String(nextPricing.price),
+                priceText: nextPricing.priceText,
+                pricingConfig: nextPricing.pricingConfig ?? null,
+                updatedAt: new Date(),
+            })
+            .where(eq(priceCatalogEntries.id, update.id));
 
         await recordPriceAuditEntry({
             procedureId: null,
@@ -952,10 +1270,12 @@ export async function archivePriceEntries(
 ): Promise<{ archived: number }> {
     await ensurePriceCatalogReady();
 
-    await query(
-        'UPDATE price_catalog_entries SET is_archived = 1, is_active = 0, updated_at = NOW() WHERE id = ANY($1)',
-        [ids]
-    );
+    if (ids.length > 0) {
+        await db
+            .update(priceCatalogEntries)
+            .set({ isArchived: 1, isActive: 0, updatedAt: new Date() })
+            .where(inArray(priceCatalogEntries.id, ids));
+    }
 
     for (const id of ids) {
         await recordPriceAuditEntry({
@@ -991,10 +1311,12 @@ export async function restorePriceEntries(
 ): Promise<{ restored: number }> {
     await ensurePriceCatalogReady();
 
-    await query(
-        'UPDATE price_catalog_entries SET is_archived = 0, is_active = 1, updated_at = NOW() WHERE id = ANY($1)',
-        [ids]
-    );
+    if (ids.length > 0) {
+        await db
+            .update(priceCatalogEntries)
+            .set({ isArchived: 0, isActive: 1, updatedAt: new Date() })
+            .where(inArray(priceCatalogEntries.id, ids));
+    }
 
     for (const id of ids) {
         await recordPriceAuditEntry({
@@ -1025,14 +1347,12 @@ export async function restorePriceEntries(
 export async function permanentlyDeletePriceEntries(ids: number[]): Promise<{ deleted: number }> {
     await ensurePriceCatalogReady();
 
-    const catalogEntriesResult = await query(
-        `SELECT id, is_archived
-         FROM price_catalog_entries
-         WHERE id = ANY($1)`,
-        [ids]
-    );
+    const catalogEntriesResult = await db
+        .select({ id: priceCatalogEntries.id, is_archived: priceCatalogEntries.isArchived })
+        .from(priceCatalogEntries)
+        .where(inArray(priceCatalogEntries.id, ids));
 
-    const notArchivedIds = catalogEntriesResult.rows
+    const notArchivedIds = catalogEntriesResult
         .filter((row) => Number(row.is_archived) !== 1)
         .map((row) => Number(row.id))
         .filter((id) => Number.isFinite(id));
@@ -1044,31 +1364,38 @@ export async function permanentlyDeletePriceEntries(ids: number[]): Promise<{ de
         );
     }
 
-    const safeDelete = async (sql: string) => {
+    const safeDelete = async (table: 'doctor_overrides' | 'entries') => {
         try {
-            await query(sql, [ids]);
+            if (table === 'doctor_overrides') {
+                await db
+                    .delete(priceCatalogDoctorOverrides)
+                    .where(inArray(priceCatalogDoctorOverrides.priceCatalogEntryId, ids));
+                return [];
+            }
+
+            return db
+                .delete(priceCatalogEntries)
+                .where(inArray(priceCatalogEntries.id, ids))
+                .returning({ id: priceCatalogEntries.id });
         } catch (error) {
             if (!isUndefinedTableError(error)) {
                 throw error;
             }
+
+            return [];
         }
     };
 
     // Delete doctor overrides referencing these price catalog entries
-    await safeDelete(
-        'DELETE FROM price_catalog_doctor_overrides WHERE price_catalog_entry_id = ANY($1)'
-    );
+    await safeDelete('doctor_overrides');
     // Delete the price catalog entries themselves
-    const deleted = await query(
-        'DELETE FROM price_catalog_entries WHERE id = ANY($1) RETURNING id',
-        [ids]
-    );
+    const deleted = await safeDelete('entries');
 
-    if (deleted.rows.length > 0) {
+    if (deleted.length > 0) {
         invalidateProceduresContent();
     }
 
-    return { deleted: deleted.rows.length };
+    return { deleted: deleted.length };
 }
 
 // ─── Duplicate ─────────────
@@ -1084,13 +1411,35 @@ export async function duplicatePriceEntry(
 ): Promise<{ id: number }> {
     await ensurePriceCatalogReady();
 
-    const source = await query('SELECT * FROM price_catalog_entries WHERE id = $1', [sourceId]);
+    const source = await db
+        .select({
+            procedure_name: priceCatalogEntries.procedureName,
+            name: priceCatalogEntries.name,
+            category: priceCatalogEntries.category,
+            subcategory: priceCatalogEntries.subcategory,
+            short_description: priceCatalogEntries.shortDescription,
+            description: priceCatalogEntries.description,
+            additional_fields: priceCatalogEntries.additionalFields,
+            additional_costs: priceCatalogEntries.additionalCosts,
+            exact_price: priceCatalogEntries.exactPrice,
+            price_range_min: priceCatalogEntries.priceRangeMin,
+            price_range_max: priceCatalogEntries.priceRangeMax,
+            duration: priceCatalogEntries.duration,
+            duration_minutes: priceCatalogEntries.durationMinutes,
+            image_url: priceCatalogEntries.imageUrl,
+            price: priceCatalogEntries.price,
+            price_text: priceCatalogEntries.priceText,
+            pricing_config: priceCatalogEntries.pricingConfig,
+        })
+        .from(priceCatalogEntries)
+        .where(eq(priceCatalogEntries.id, sourceId))
+        .limit(1);
 
-    if (source.rows.length === 0) {
+    if (source.length === 0) {
         throw new PriceManagementError('Source price entry not found', 404);
     }
 
-    const src = source.rows[0];
+    const src = source[0];
     const oldPrice = src.price != null ? Number(src.price) || 0 : 0;
     const oldPriceText = (src.price_text as string | null) ?? null;
     const oldPricingConfig = src.pricing_config;
@@ -1110,44 +1459,35 @@ export async function duplicatePriceEntry(
         priceTextPolicy: 'preserve',
     });
 
-    const insertResult = await query(
-        `INSERT INTO price_catalog_entries (
-            procedure_name, name, slug, category, subcategory, short_description, description,
-            additional_fields, additional_costs, exact_price, price_range_min, price_range_max,
-            duration, duration_minutes, image_url,
-            price, price_text, pricing_config,
-            is_active, is_archived, is_price_list_only, display_order,
-            created_at, updated_at
-        )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9::jsonb, $10, $11, $12, $13, $14, $15, $16, $17, $18, 1, 0, 1, 0, NOW(), NOW())
-        RETURNING id`,
-        [
-            (src.procedure_name as string | null) ?? src.name,
+    const [insertResult] = await db
+        .insert(priceCatalogEntries)
+        .values({
+            procedureName: src.procedure_name ?? src.name,
             name,
             slug,
-            src.category,
-            src.subcategory,
-            src.short_description,
-            src.description,
-            normalizedSourceAdditionalFields
-                ? JSON.stringify(normalizedSourceAdditionalFields)
-                : null,
-            normalizedSourceAdditionalCosts
-                ? JSON.stringify(normalizedSourceAdditionalCosts)
-                : null,
-            src.exact_price,
-            src.price_range_min,
-            src.price_range_max,
-            src.duration,
-            src.duration_minutes,
-            src.image_url,
-            nextPricing.price,
-            nextPricing.priceText,
-            nextPricing.pricingConfig ? JSON.stringify(nextPricing.pricingConfig) : null,
-        ]
-    );
+            category: src.category,
+            subcategory: src.subcategory,
+            shortDescription: src.short_description,
+            description: src.description,
+            additionalFields: normalizedSourceAdditionalFields,
+            additionalCosts: normalizedSourceAdditionalCosts,
+            exactPrice: src.exact_price,
+            priceRangeMin: src.price_range_min,
+            priceRangeMax: src.price_range_max,
+            duration: src.duration,
+            durationMinutes: src.duration_minutes,
+            imageUrl: src.image_url,
+            price: String(nextPricing.price),
+            priceText: nextPricing.priceText,
+            pricingConfig: nextPricing.pricingConfig ?? null,
+            isActive: 1,
+            isArchived: 0,
+            isPriceListOnly: 1,
+            displayOrder: 0,
+        })
+        .returning({ id: priceCatalogEntries.id });
 
-    const newId = insertResult.rows[0].id as number;
+    const newId = insertResult.id;
 
     await syncEntryAdditionalData(
         newId,
@@ -1190,100 +1530,129 @@ export async function listPriceAuditLog(
 
     const page = filters.page ?? 1;
     const limit = filters.limit ?? 50;
-    const offset = (page - 1) * limit;
 
-    const conditions: string[] = [];
-    const params: unknown[] = [];
-    let paramIndex = 1;
+    const conditions = [];
 
     if (filters.procedure_id) {
-        conditions.push(`a.procedure_id = $${paramIndex}`);
-        params.push(filters.procedure_id);
-        paramIndex++;
+        conditions.push(eq(priceAuditLog.procedureId, filters.procedure_id));
     }
 
     if (filters.staff_id) {
-        conditions.push(`a.staff_id = $${paramIndex}`);
-        params.push(filters.staff_id);
-        paramIndex++;
+        conditions.push(eq(priceAuditLog.staffId, filters.staff_id));
     }
 
     if (filters.change_type) {
-        conditions.push(`a.change_type = $${paramIndex}`);
-        params.push(filters.change_type);
-        paramIndex++;
+        conditions.push(eq(priceAuditLog.changeType, filters.change_type));
     }
 
     if (filters.changed_by) {
-        conditions.push(`a.changed_by = $${paramIndex}`);
-        params.push(filters.changed_by);
-        paramIndex++;
+        conditions.push(eq(priceAuditLog.changedBy, filters.changed_by));
     }
 
     if (filters.from_date) {
-        conditions.push(`a.created_at >= $${paramIndex}`);
-        params.push(filters.from_date);
-        paramIndex++;
+        conditions.push(gte(priceAuditLog.createdAt, new Date(filters.from_date)));
     }
 
     if (filters.to_date) {
-        conditions.push(`a.created_at <= $${paramIndex}`);
-        params.push(filters.to_date);
-        paramIndex++;
+        conditions.push(lte(priceAuditLog.createdAt, new Date(filters.to_date)));
     }
 
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-
-    let total = 0;
-    let dataRows: Array<Record<string, unknown>> = [];
+    let dataRows: Array<{
+        id: number;
+        procedure_id: number | null;
+        staff_id: number | null;
+        change_type: PriceChangeType;
+        old_price: string | null;
+        new_price: string | null;
+        old_price_text: string | null;
+        new_price_text: string | null;
+        old_pricing_config: unknown;
+        new_pricing_config: unknown;
+        metadata: PriceAuditMetadata | null;
+        changed_by: number | null;
+        changed_by_name: string | null;
+        ip_address: string | null;
+        created_at: Date;
+    }> = [];
 
     try {
-        const countResult = await query(
-            `SELECT COUNT(*) as total FROM price_audit_log a ${whereClause}`,
-            params
-        );
-        total = Number(countResult.rows[0]?.total ?? 0);
+        const auditRows = await db
+            .select({
+                id: priceAuditLog.id,
+                procedure_id: priceAuditLog.procedureId,
+                staff_id: priceAuditLog.staffId,
+                change_type: priceAuditLog.changeType,
+                old_price: priceAuditLog.oldPrice,
+                new_price: priceAuditLog.newPrice,
+                old_price_text: priceAuditLog.oldPriceText,
+                new_price_text: priceAuditLog.newPriceText,
+                old_pricing_config: priceAuditLog.oldPricingConfig,
+                new_pricing_config: priceAuditLog.newPricingConfig,
+                metadata: priceAuditLog.metadata,
+                changed_by: priceAuditLog.changedBy,
+                changed_by_name: priceAuditLog.changedByName,
+                ip_address: priceAuditLog.ipAddress,
+                created_at: priceAuditLog.createdAt,
+            })
+            .from(priceAuditLog)
+            .where(conditions.length > 0 ? and(...conditions) : undefined)
+            .orderBy(desc(priceAuditLog.createdAt));
 
-        const dataParams = [...params, limit, offset];
-        const dataResult = await query(
-            `SELECT 
-                a.*,
-                p.name as procedure_name,
-                st.name as staff_name_lookup
-            FROM price_audit_log a
-            LEFT JOIN procedures p ON a.procedure_id = p.id
-            LEFT JOIN staff st ON a.staff_id = st.id
-            ${whereClause}
-            ORDER BY a.created_at DESC
-            LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`,
-            dataParams
-        );
-        dataRows = dataResult.rows as Array<Record<string, unknown>>;
+        dataRows = auditRows as typeof dataRows;
     } catch (error) {
         if (!isUndefinedTableError(error, 'price_audit_log')) {
             throw error;
         }
     }
 
-    const data: PriceAuditEntry[] = dataRows.map((row) => ({
-        id: row.id as number,
-        procedure_id: row.procedure_id as number | null,
-        procedure_name: (row.procedure_name as string) ?? undefined,
-        staff_id: row.staff_id as number | null,
-        staff_name: (row.staff_name_lookup as string) ?? undefined,
-        change_type: row.change_type as PriceChangeType,
+    const procedureIds = dataRows
+        .map((row) => row.procedure_id)
+        .filter((value): value is number => typeof value === 'number');
+    const staffIds = dataRows
+        .map((row) => row.staff_id)
+        .filter((value): value is number => typeof value === 'number');
+
+    const [procedureRows, staffRows] = await Promise.all([
+        procedureIds.length > 0
+            ? db
+                  .select({ id: procedures.id, name: procedures.name })
+                  .from(procedures)
+                  .where(inArray(procedures.id, procedureIds))
+            : Promise.resolve([]),
+        staffIds.length > 0
+            ? db
+                  .select({ id: staff.id, name: staff.name })
+                  .from(staff)
+                  .where(inArray(staff.id, staffIds))
+            : Promise.resolve([]),
+    ]);
+
+    const procedureNameMap = new Map(procedureRows.map((row) => [row.id, row.name]));
+    const staffNameMap = new Map(staffRows.map((row) => [row.id, row.name]));
+    const total = dataRows.length;
+    const offset = (page - 1) * limit;
+    const pagedRows = dataRows.slice(offset, offset + limit);
+
+    const data: PriceAuditEntry[] = pagedRows.map((row) => ({
+        id: row.id,
+        procedure_id: row.procedure_id,
+        procedure_name:
+            row.procedure_id != null ? procedureNameMap.get(row.procedure_id) : undefined,
+        staff_id: row.staff_id,
+        staff_name: row.staff_id != null ? staffNameMap.get(row.staff_id) : undefined,
+        change_type: row.change_type,
         old_price: row.old_price != null ? Number(row.old_price) : null,
         new_price: row.new_price != null ? Number(row.new_price) : null,
-        old_price_text: (row.old_price_text as string) ?? null,
-        new_price_text: (row.new_price_text as string) ?? null,
+        old_price_text: row.old_price_text,
+        new_price_text: row.new_price_text,
         old_pricing_config:
             (row.old_pricing_config as PriceAuditEntry['old_pricing_config']) ?? null,
         new_pricing_config:
             (row.new_pricing_config as PriceAuditEntry['new_pricing_config']) ?? null,
-        metadata: row.metadata as PriceAuditMetadata | null,
-        changed_by: row.changed_by as number | null,
-        changed_by_name: (row.changed_by_name as string) ?? null,
-        ip_address: (row.ip_address as string) ?? null,
+        metadata: row.metadata,
+        changed_by: row.changed_by,
+        changed_by_name: row.changed_by_name,
+        ip_address: row.ip_address,
         created_at: String(row.created_at),
     }));
 
@@ -1299,34 +1668,42 @@ export async function exportPriceData(
 ): Promise<PriceExportRow[]> {
     await ensurePriceCatalogReady();
 
-    const conditions: string[] = [];
-    const params: unknown[] = [];
-    let paramIndex = 1;
+    const conditions = [];
 
     if (category) {
-        conditions.push(`pc.category = $${paramIndex}`);
-        params.push(category);
-        paramIndex++;
+        conditions.push(eq(priceCatalogEntries.category, category));
     }
 
-    if (status === 'active') conditions.push('pc.is_active = 1 AND pc.is_archived = 0');
-    else if (status === 'inactive') conditions.push('pc.is_active = 0 AND pc.is_archived = 0');
-    else if (status === 'archived') conditions.push('pc.is_archived = 1');
+    if (status === 'active') {
+        conditions.push(
+            and(eq(priceCatalogEntries.isActive, 1), eq(priceCatalogEntries.isArchived, 0))
+        );
+    } else if (status === 'inactive') {
+        conditions.push(
+            and(eq(priceCatalogEntries.isActive, 0), eq(priceCatalogEntries.isArchived, 0))
+        );
+    } else if (status === 'archived') {
+        conditions.push(eq(priceCatalogEntries.isArchived, 1));
+    }
 
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const result = await db
+        .select({
+            id: priceCatalogEntries.id,
+            name: priceCatalogEntries.name,
+            category: priceCatalogEntries.category,
+            subcategory: priceCatalogEntries.subcategory,
+            price: priceCatalogEntries.price,
+            price_text: priceCatalogEntries.priceText,
+            is_active: priceCatalogEntries.isActive,
+            is_archived: priceCatalogEntries.isArchived,
+            duration_minutes: priceCatalogEntries.durationMinutes,
+            updated_at: priceCatalogEntries.updatedAt,
+        })
+        .from(priceCatalogEntries)
+        .where(conditions.length > 0 ? and(...conditions) : undefined)
+        .orderBy(asc(priceCatalogEntries.category), asc(priceCatalogEntries.name));
 
-    const result = await query(
-        `SELECT 
-            pc.id, pc.name, COALESCE(pc.category, 'Inne') as category,
-            COALESCE(pc.subcategory, '') as subcategory,
-            pc.price, pc.price_text, pc.is_active, pc.is_archived,
-            pc.duration_minutes, pc.updated_at,
-            COALESCE((SELECT COUNT(*) FROM price_catalog_doctor_overrides dp WHERE dp.price_catalog_entry_id = pc.id), 0) as doctor_overrides
-        FROM price_catalog_entries pc
-        ${whereClause}
-        ORDER BY pc.category ASC, pc.name ASC`,
-        params
-    );
+    const doctorOverrideCountMap = await loadDoctorOverrideCountMap(result.map((row) => row.id));
 
     let rates: Awaited<ReturnType<typeof getCurrentExchangeRates>> | null = null;
     if (currency !== 'PLN') {
@@ -1337,7 +1714,7 @@ export async function exportPriceData(
         }
     }
 
-    return result.rows.map((row) => {
+    return result.map((row) => {
         const pricePln = Number(row.price) || 0;
         let priceEur: number | null = null;
         let priceUsd: number | null = null;
@@ -1359,21 +1736,21 @@ export async function exportPriceData(
         const isActive = row.is_active === 1;
 
         return {
-            entry_id: row.id as number,
-            name: row.name as string,
-            category: row.category as string,
-            subcategory: row.subcategory as string,
+            entry_id: row.id,
+            name: row.name,
+            category: row.category ?? 'Inne',
+            subcategory: row.subcategory ?? '',
             price_pln: pricePln,
             price_eur: priceEur,
             price_usd: priceUsd,
-            price_text: (row.price_text as string) || formatCurrencyValue(pricePln, 'PLN'),
+            price_text: row.price_text || formatCurrencyValue(pricePln, 'PLN'),
             status: isArchived
                 ? ('archived' as const)
                 : isActive
                   ? ('active' as const)
                   : ('inactive' as const),
-            duration_minutes: (row.duration_minutes as number) || 0,
-            doctor_overrides: Number(row.doctor_overrides) || 0,
+            duration_minutes: row.duration_minutes || 0,
+            doctor_overrides: doctorOverrideCountMap.get(row.id) ?? 0,
             last_changed: String(row.updated_at),
             last_changed_by: 'System',
         };

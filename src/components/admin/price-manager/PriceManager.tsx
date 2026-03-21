@@ -19,6 +19,7 @@ import {
     type Staff,
     type ManagedCategoryOption,
     type ManagedProcedureNameOption,
+    type PriceDropdownProcedureOption,
 } from '@/services/adminApi';
 import { syncBasePricingConfig } from '../ProcedurePricingConfigEditor';
 import TranslationTabs from '@/components/admin/TranslationTabs';
@@ -211,6 +212,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const [categories, setCategories] = useState<PriceCategoryInfo[]>([]);
     const [dropdownCategories, setDropdownCategories] = useState<string[]>([]);
     const [procedureNameOptions, setProcedureNameOptions] = useState<string[]>([]);
+    const [procedureOptions, setProcedureOptions] = useState<PriceDropdownProcedureOption[]>([]);
     const [additionalCostLabels, setAdditionalCostLabels] = useState<string[]>([]);
     const [pricingDoctors, setPricingDoctors] = useState<Staff[]>([]);
     const [managedCategories, setManagedCategories] = useState<ManagedCategoryOption[]>([]);
@@ -275,9 +277,10 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const allProcedureNames = useMemo(() => {
         const s = new Set<string>();
         for (const n of procedureNameOptions) if (n?.trim()) s.add(n.trim());
+        for (const option of procedureOptions) if (option.name?.trim()) s.add(option.name.trim());
         for (const n of managedProcNames) if (n.name?.trim()) s.add(n.name.trim());
         return [...s].sort((a, b) => a.localeCompare(b, 'pl'));
-    }, [procedureNameOptions, managedProcNames]);
+    }, [procedureNameOptions, procedureOptions, managedProcNames]);
 
     const allAdditionalCostLabels = useMemo(() => {
         const uniqueByLower = new Map<string, string>();
@@ -387,6 +390,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             if (dropdownRes.status === 'fulfilled') {
                 setDropdownCategories(dropdownRes.value.data?.categories || []);
                 setProcedureNameOptions(dropdownRes.value.data?.procedureNames || []);
+                setProcedureOptions(dropdownRes.value.data?.procedureOptions || []);
                 setAdditionalCostLabels(dropdownRes.value.data?.additionalCostLabels || []);
             } else logger.error('Failed to load dropdowns:', { error: dropdownRes.reason });
 
@@ -664,6 +668,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             if (editor.mode === 'create') {
                 const res = await adminApi.createPriceEntry({
                     name: form.name.trim(),
+                    procedure_id: form.selectedProcedureId,
                     procedure_name: form.name.trim(),
                     category: form.category.trim() || null,
                     subcategory: form.subcategory.trim() || null,
@@ -683,11 +688,16 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
                 const newId = res.data?.id;
                 if (newId && form.doctorAssignments.length > 0) {
-                    await saveDoctorAssignments(newId, null, form.doctorAssignments);
+                    await saveDoctorAssignments(
+                        newId,
+                        form.selectedProcedureId ?? null,
+                        form.doctorAssignments
+                    );
                 }
             } else if (editor.mode === 'edit') {
                 const entry = editor.entry;
                 await adminApi.updatePriceEntry(entry.id, {
+                    procedure_id: form.selectedProcedureId,
                     procedure_name: form.name.trim(),
                     name: form.name.trim(),
                     price: form.price,
@@ -708,7 +718,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 if (form.doctorAssignments.length > 0) {
                     await saveDoctorAssignments(
                         entry.id,
-                        entry.procedure_id ?? null,
+                        form.selectedProcedureId ?? null,
                         form.doctorAssignments
                     );
                 }
@@ -956,6 +966,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         form={form}
                         setForm={setForm}
                         categories={allCategories}
+                        procedureOptions={procedureOptions}
                         procedureNames={allProcedureNames}
                         additionalCostLabels={allAdditionalCostLabels}
                         availableDoctors={pricingDoctors}
