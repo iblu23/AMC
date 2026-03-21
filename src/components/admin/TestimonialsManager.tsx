@@ -59,6 +59,7 @@ const emptyForm = {
     source: 'manual' as Testimonial['source'],
     external_id: '',
     procedure_name: '',
+    doctor_name: '',
     is_visible: 1,
     order_index: 0,
     review_date: '',
@@ -116,6 +117,7 @@ export default function TestimonialsManager() {
             source: t.source,
             external_id: t.external_id || '',
             procedure_name: t.procedure_name || '',
+            doctor_name: t.doctor_name || '',
             is_visible: t.is_visible,
             order_index: t.order_index,
             review_date: t.review_date ? t.review_date.slice(0, 10) : '',
@@ -131,6 +133,7 @@ export default function TestimonialsManager() {
                 ...formData,
                 external_id: formData.external_id || undefined,
                 procedure_name: formData.procedure_name || undefined,
+                doctor_name: formData.doctor_name || undefined,
             };
             if (editing) {
                 const res = await adminApi.updateTestimonial(editing.id, payload);
@@ -409,6 +412,11 @@ export default function TestimonialsManager() {
                                                 {t.procedure_name}
                                             </span>
                                         )}
+                                        {t.doctor_name && (
+                                            <span className="text-xs text-[#1D5394] bg-[#EAF1FB] px-2 py-0.5 rounded-full border border-blue-200">
+                                                {t.doctor_name}
+                                            </span>
+                                        )}
                                         {!t.is_visible && (
                                             <span className="text-xs text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full border border-orange-200">
                                                 Ukryta
@@ -588,6 +596,24 @@ export default function TestimonialsManager() {
                                         }))
                                     }
                                     placeholder="np. Botoks, Lifting twarzy..."
+                                    className="w-full border border-[#DDE2E8] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D5394]"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                    Lekarz (opcjonalnie)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={formData.doctor_name}
+                                    onChange={(e) =>
+                                        setFormData((p) => ({
+                                            ...p,
+                                            doctor_name: e.target.value,
+                                        }))
+                                    }
+                                    placeholder="np. dr Anna Kowalska"
                                     className="w-full border border-[#DDE2E8] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D5394]"
                                 />
                             </div>

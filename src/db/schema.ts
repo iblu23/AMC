@@ -767,6 +767,7 @@ export const testimonials = pgTable(
         content: text('content').notNull(),
         rating: integer('rating').default(5).notNull(),
         procedureName: text('procedure_name'),
+        doctorName: text('doctor_name'),
         reviewDate: text('review_date'),
         source: text('source').default('manual'),
         externalId: text('external_id'),

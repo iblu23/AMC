@@ -20,6 +20,7 @@ export async function POST(request: NextRequest) {
                 source?: string;
                 external_id?: string;
                 procedure_name?: string;
+                doctor_name?: string;
                 review_date?: string;
             }>;
         };
@@ -45,6 +46,7 @@ export async function POST(request: NextRequest) {
                     source = 'ZnanyLekarz',
                     external_id,
                     procedure_name,
+                    doctor_name,
                     review_date,
                 } = review;
 
@@ -60,8 +62,8 @@ export async function POST(request: NextRequest) {
                 const reviewDateVal = review_date ? new Date(review_date) : null;
 
                 const upsertRes = await query<{ was_inserted: boolean }>(
-                    `INSERT INTO testimonials (author, content, rating, source, external_id, procedure_name, is_visible, order_index, review_date)
-                     VALUES ($1, $2, $3, $4, $5, $6, 1, 0, $7)
+                    `INSERT INTO testimonials (author, content, rating, source, external_id, procedure_name, doctor_name, is_visible, order_index, review_date)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, 1, 0, $8)
                      ON CONFLICT (source, external_id) DO UPDATE SET review_date = EXCLUDED.review_date WHERE testimonials.review_date IS NULL
                      RETURNING (xmax = 0) AS was_inserted`,
                     [
@@ -71,6 +73,7 @@ export async function POST(request: NextRequest) {
                         source,
                         external_id || null,
                         procedure_name || null,
+                        doctor_name || null,
                         reviewDateVal,
                     ]
                 );

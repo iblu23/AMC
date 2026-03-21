@@ -15,6 +15,7 @@ interface ApiTestimonial {
     content: string;
     rating: number;
     procedure_name?: string;
+    doctor_name?: string;
     review_date?: string | null;
     created_at: string;
 }
@@ -24,6 +25,7 @@ interface Testimonial {
     text: string;
     author: string;
     procedure: string;
+    doctor: string;
     rating: number;
     date: string;
 }
@@ -71,6 +73,7 @@ const Testimonials = () => {
             text: t.content,
             author: t.author,
             procedure: t.procedure_name || '',
+            doctor: t.doctor_name || '',
             rating: t.rating,
             date: formattedDate,
         };
@@ -492,6 +495,11 @@ const Testimonials = () => {
                                                                 <p className="font-medium text-foreground text-sm truncate">
                                                                     {testimonial.author}
                                                                 </p>
+                                                                {testimonial.doctor && (
+                                                                    <p className="text-xs text-foreground/50 truncate">
+                                                                        {testimonial.doctor}
+                                                                    </p>
+                                                                )}
                                                                 <p className="text-xs text-primary/70 font-medium truncate">
                                                                     {testimonial.procedure}
                                                                 </p>

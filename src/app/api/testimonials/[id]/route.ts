@@ -49,6 +49,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         const externalId = body.external_id !== undefined ? body.external_id : cur.external_id;
         const procedureName =
             body.procedure_name !== undefined ? body.procedure_name : cur.procedure_name;
+        const doctorName = body.doctor_name !== undefined ? body.doctor_name : cur.doctor_name;
         const isVisible =
             body.is_visible !== undefined ? (body.is_visible ? 1 : 0) : cur.is_visible;
         const orderIndex =
@@ -64,8 +65,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
             `UPDATE testimonials
              SET author = $1, content = $2, rating = $3, source = $4,
                  external_id = $5, procedure_name = $6, is_visible = $7,
-                 order_index = $8, review_date = $9, updated_at = CURRENT_TIMESTAMP
-             WHERE id = $10
+                 order_index = $8, review_date = $9, doctor_name = $10,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $11
              RETURNING *`,
             [
                 author,
@@ -77,6 +79,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
                 isVisible,
                 orderIndex,
                 reviewDate,
+                doctorName,
                 tid,
             ]
         );

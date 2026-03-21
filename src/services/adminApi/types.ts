@@ -885,6 +885,7 @@ export interface Testimonial {
     source: 'ZnanyLekarz' | 'Google' | 'manual' | 'staff';
     external_id?: string;
     procedure_name?: string;
+    doctor_name?: string;
     is_visible: number;
     order_index: number;
     review_date?: string | null;

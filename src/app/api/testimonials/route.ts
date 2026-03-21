@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
         const lang = searchParams.get('lang');
 
         const { rows } = await query(
-            `SELECT id, author, content, rating, procedure_name, review_date, source, created_at
+            `SELECT id, author, content, rating, procedure_name, doctor_name, review_date, source, created_at
              FROM testimonials
              WHERE is_visible = 1
              ORDER BY review_date DESC NULLS LAST, created_at DESC
