@@ -1689,7 +1689,9 @@ class AdminApiService {
         const params = new URLSearchParams({ page: String(page), limit: String(limit) });
         if (all) params.set('all', 'true');
         if (source) params.set('source', source);
-        return this.request<Testimonial[]>(`/testimonials?${params}`);
+        return this.request<{ testimonials: Testimonial[]; totalReviewCount: number | null }>(
+            `/testimonials?${params}`
+        );
     }
 
     async getTestimonial(id: number) {

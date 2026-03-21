@@ -17,6 +17,7 @@ import {
     AlertCircle,
     CheckCircle,
 } from 'lucide-react';
+import ProcedureCategorySelect from './ProcedureCategorySelect';
 
 interface ProcedureEditorProps {
     procedureId?: number;
@@ -468,14 +469,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                 Kategoria
                             </label>
-                            <input
-                                type="text"
+                            <ProcedureCategorySelect
                                 value={formData.category}
-                                onChange={(e) =>
-                                    setFormData({ ...formData, category: e.target.value })
-                                }
-                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                placeholder="np. Chirurgia plastyczna"
+                                onChange={(val) => setFormData({ ...formData, category: val })}
                             />
                         </div>
 

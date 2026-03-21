@@ -1088,11 +1088,18 @@ export async function listFeaturedProcedures(limit?: number) {
 
 export async function listProcedureCategories() {
     const { rows } = await query(`
-        SELECT category, subcategory, COUNT(*) as count
-        FROM procedures
-        WHERE is_active = 1 AND category IS NOT NULL
-        GROUP BY category, subcategory
-        ORDER BY category, subcategory
+        SELECT
+            pc.name   AS category,
+            NULL      AS subcategory,
+            COALESCE(cnt.c, 0) AS count
+        FROM procedure_categories pc
+        LEFT JOIN (
+            SELECT category, COUNT(*) AS c
+            FROM procedures
+            WHERE is_active = 1 AND category IS NOT NULL
+            GROUP BY category
+        ) cnt ON cnt.category = pc.name
+        ORDER BY pc.order_index ASC, pc.name ASC
     `);
     return rows;
 }

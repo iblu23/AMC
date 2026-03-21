@@ -128,7 +128,7 @@ export default function TestimonialsManager() {
     const loadTestimonials = async () => {
         try {
             const res = await adminApi.getTestimonials(1, 200, true);
-            if (res.data) setTestimonials(res.data);
+            if (res.data) setTestimonials(res.data.testimonials ?? res.data);
         } catch (err) {
             logger.error('Failed to load testimonials:', { error: err });
         } finally {

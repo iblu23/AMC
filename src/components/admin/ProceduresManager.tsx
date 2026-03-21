@@ -33,6 +33,9 @@ import TranslationTabs from '../../components/admin/TranslationTabs';
 import AIFormFillButton from '../../components/admin/AIFormFillButton';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 import CategoryEditor from '../../components/admin/CategoryEditor';
+import ProcedureCategorySelect, {
+    invalidateProcedureCategoryCache,
+} from '../../components/admin/ProcedureCategorySelect';
 import ProcedureSeoFields, { type SeoFormData } from '../../components/admin/ProcedureSeoFields';
 import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
 import { ADMIN_MODAL_HEADER_P6_CLASS } from '@/components/admin/sharedClasses';
@@ -490,6 +493,7 @@ export default function ProceduresManager() {
     };
 
     const handleCategoryEditorSave = () => {
+        invalidateProcedureCategoryCache();
         loadData();
         setSaveStatus({ type: 'success', message: 'Kategoria zapisana' });
         setTimeout(() => setSaveStatus(null), 4000);
@@ -598,16 +602,6 @@ export default function ProceduresManager() {
         {} as Record<string, Record<string, Procedure[]>>
     );
 
-    const managedCategoryNames = managedCategories.map((c) => c.name);
-    const uniqueCategories = Array.from(
-        new Set(
-            [
-                ...procedures.map((p) => p.category || '').filter(Boolean),
-                ...managedCategoryNames,
-            ].filter(Boolean)
-        )
-    );
-
     if (loading) {
         return (
             <div className="flex justify-center py-12">
@@ -713,9 +707,9 @@ export default function ProceduresManager() {
                         className="pl-10 pr-8 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent appearance-none bg-white"
                     >
                         <option value="">Wszystkie kategorie</option>
-                        {uniqueCategories.map((cat) => (
-                            <option key={cat} value={cat}>
-                                {cat}
+                        {managedCategories.map((cat) => (
+                            <option key={cat.id} value={cat.name}>
+                                {cat.name}
                             </option>
                         ))}
                     </select>
@@ -1152,21 +1146,12 @@ export default function ProceduresManager() {
                                     <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Kategoria
                                     </label>
-                                    <input
-                                        type="text"
+                                    <ProcedureCategorySelect
                                         value={formData.category}
-                                        onChange={(e) =>
-                                            setFormData({ ...formData, category: e.target.value })
+                                        onChange={(val) =>
+                                            setFormData({ ...formData, category: val })
                                         }
-                                        placeholder="np. Chirurgia plastyczna"
-                                        list="categories-list"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
-                                    <datalist id="categories-list">
-                                        {uniqueCategories.map((cat) => (
-                                            <option key={cat} value={cat} />
-                                        ))}
-                                    </datalist>
                                 </div>
 
                                 <div>

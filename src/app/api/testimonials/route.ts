@@ -24,11 +24,15 @@ export async function GET(request: NextRequest) {
         const { searchParams } = request.nextUrl;
         const limit = parseInt(searchParams.get('limit') || '30');
         const lang = searchParams.get('lang');
+        const all = searchParams.get('all') === 'true';
+
+        // Determine visibility condition based on 'all' parameter
+        const visibilityCondition = all ? '1=1' : 'is_visible = 1';
 
         const { rows } = await query(
             `SELECT id, author, content, rating, procedure_name, doctor_name, review_date, source, created_at
              FROM testimonials
-             WHERE is_visible = 1
+             WHERE ${visibilityCondition}
              ORDER BY review_date DESC NULLS LAST, created_at DESC
              LIMIT $1`,
             [limit]
