@@ -188,7 +188,7 @@ const Partners = () => {
                         <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-br from-white/12 via-white/06 to-white/10 dark:from-white/04 dark:via-white/02 dark:to-white/03 backdrop-blur-[16px] opacity-45 pointer-events-none" />
                         <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-tl from-white/10 via-transparent to-transparent opacity-2 pointer-events-none" />
 
-                        <div className="relative z-10 flex flex-col items-center justify-center px-6 py-12 md:py-16">
+                        <div className="relative z-10 p-6 md:p-8 lg:p-10">
                             {/* Top decorative lines */}
                             <motion.div
                                 className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"
@@ -203,85 +203,109 @@ const Partners = () => {
                                 transition={{ duration: 1.5, delay: 0.2 }}
                             />
 
-                            {/* Premium label */}
-                            <motion.div
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                                transition={{ duration: 0.6, delay: 0.15 }}
-                                className="flex items-center gap-3 mb-6"
-                            >
-                                <div className="h-px w-10 bg-gradient-to-r from-transparent to-primary/25" />
-                                <span className="text-xs uppercase tracking-[0.25em] text-foreground/35 font-medium">
+                            <div className="space-y-6">
+                                {/* Premium label — centered */}
+                                <motion.p
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                    transition={{ duration: 0.6, delay: 0.15 }}
+                                    className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center"
+                                >
                                     {t('partners.label', 'Współpraca')}
-                                </span>
-                                <div className="h-px w-10 bg-gradient-to-l from-transparent to-primary/25" />
-                            </motion.div>
+                                </motion.p>
 
-                            {/* Decorative icon */}
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                animate={isInView ? { opacity: 1, scale: 1 } : {}}
-                                transition={{ duration: 0.6, delay: 0.2 }}
-                                className="mb-6"
-                            >
-                                <div className="relative">
-                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/10 via-primary/5 to-transparent flex items-center justify-center border border-primary/15">
-                                        <svg
-                                            className="w-4 h-4 text-primary/50"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke="currentColor"
-                                        >
-                                            <path
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                                strokeWidth={1.5}
-                                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                                            />
-                                        </svg>
+                                {/* Decorative icon — centered */}
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.8 }}
+                                    animate={isInView ? { opacity: 1, scale: 1 } : {}}
+                                    transition={{ duration: 0.6, delay: 0.2 }}
+                                    className="flex justify-center"
+                                >
+                                    <div className="relative">
+                                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/10 via-primary/5 to-transparent flex items-center justify-center border border-primary/15">
+                                            <svg
+                                                className="w-4 h-4 text-primary/50"
+                                                fill="none"
+                                                viewBox="0 0 24 24"
+                                                stroke="currentColor"
+                                            >
+                                                <path
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                    strokeWidth={1.5}
+                                                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                                                />
+                                            </svg>
+                                        </div>
+                                        <div
+                                            className="absolute inset-0 rounded-full -z-10 blur-md"
+                                            style={{
+                                                background:
+                                                    'radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%)',
+                                            }}
+                                        />
                                     </div>
-                                    <div
-                                        className="absolute inset-0 rounded-full -z-10 blur-md"
-                                        style={{
-                                            background:
-                                                'radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%)',
-                                        }}
-                                    />
-                                </div>
-                            </motion.div>
+                                </motion.div>
 
-                            {/* Title */}
-                            <motion.h2
-                                initial={{ opacity: 0, y: 15 }}
-                                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                                transition={{
-                                    duration: 0.6,
-                                    delay: 0.25,
-                                    ease: [0.22, 1, 0.36, 1],
-                                }}
-                                className="font-script text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-center leading-tight mb-4"
-                            >
-                                <span className="bg-gradient-to-r from-foreground via-foreground/85 to-foreground bg-clip-text text-transparent">
+                                {/* Title — centered */}
+                                <motion.h2
+                                    initial={{ opacity: 0, y: 15 }}
+                                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                    transition={{
+                                        duration: 0.6,
+                                        delay: 0.25,
+                                        ease: [0.22, 1, 0.36, 1],
+                                    }}
+                                    className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight text-center"
+                                >
                                     {t('partners.title', 'Our Partners')}
-                                </span>
-                            </motion.h2>
+                                </motion.h2>
 
-                            {/* Description */}
-                            <motion.p
-                                initial={{ opacity: 0, y: 15 }}
-                                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                                transition={{
-                                    duration: 0.6,
-                                    delay: 0.35,
-                                    ease: [0.22, 1, 0.36, 1],
-                                }}
-                                className="text-sm sm:text-base md:text-lg max-w-xl mx-auto leading-relaxed text-center text-foreground/55 font-light"
-                            >
-                                {t(
-                                    'partners.description',
-                                    'We collaborate with leading medical organizations and institutions worldwide to deliver exceptional care.'
-                                )}
-                            </motion.p>
+                                {/* Gradient divider */}
+                                <motion.div
+                                    className="flex justify-center"
+                                    initial={{ opacity: 0, scaleX: 0 }}
+                                    animate={isInView ? { opacity: 1, scaleX: 1 } : {}}
+                                    transition={{ duration: 0.6, delay: 0.3 }}
+                                >
+                                    <div className="h-px w-20 relative overflow-hidden">
+                                        <div
+                                            className="absolute inset-0"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.4) 30%, rgba(206, 162, 119, 0.4) 70%, transparent 100%)',
+                                            }}
+                                        />
+                                    </div>
+                                </motion.div>
+
+                                {/* Description */}
+                                <motion.p
+                                    initial={{ opacity: 0, y: 10 }}
+                                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                    transition={{ duration: 0.5, delay: 0.35 }}
+                                    className="text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light text-foreground/70 text-center"
+                                >
+                                    {t(
+                                        'partners.description',
+                                        'We collaborate with leading medical organizations and institutions worldwide to deliver exceptional care.'
+                                    )}
+                                </motion.p>
+
+                                {/* Bottom decorative flourish */}
+                                <motion.div
+                                    className="flex justify-center"
+                                    initial={{ opacity: 0 }}
+                                    animate={isInView ? { opacity: 1 } : {}}
+                                    transition={{ duration: 0.4, delay: 0.5 }}
+                                >
+                                    <div className="flex items-center gap-2">
+                                        <div className="h-px w-5 bg-gradient-to-r from-transparent to-primary/30" />
+                                        <div className="w-1 h-1 rounded-full bg-primary/40" />
+                                        <div className="h-px w-5 bg-gradient-to-l from-transparent to-primary/30" />
+                                    </div>
+                                </motion.div>
+                            </div>
 
                             {/* Bottom decorative lines */}
                             <motion.div

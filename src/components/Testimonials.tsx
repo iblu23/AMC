@@ -180,127 +180,153 @@ const Testimonials = () => {
                         <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-br from-white/15 via-white/8 to-white/12 dark:from-white/6 dark:via-white/3 dark:to-white/5 backdrop-blur-[16px] opacity-50 pointer-events-none" />
                         <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-tl from-white/12 via-transparent to-transparent opacity-25 pointer-events-none" />
 
-                        <div className="relative z-10 flex flex-col items-center justify-center px-6 py-12 md:py-16">
-                            {/* Decorative top lines - matching hero */}
+                        <div className="relative z-10 p-6 md:p-8 lg:p-10">
+                            {/* Top decorative lines */}
                             <motion.div
-                                className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/25 to-transparent"
+                                className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"
                                 initial={{ scaleX: 0 }}
                                 whileInView={{ scaleX: 1 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 1.2, delay: 0.1 }}
                             />
                             <motion.div
-                                className="absolute top-0.5 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/15 to-transparent"
+                                className="absolute top-0.5 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/12 to-transparent"
                                 initial={{ scaleX: 0 }}
                                 whileInView={{ scaleX: 1 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 1.5, delay: 0.2 }}
                             />
 
-                            {/* Premium label */}
-                            <motion.div
-                                initial={{ opacity: 0, y: 10 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.6, delay: 0.15 }}
-                                className="flex items-center gap-3 mb-6"
-                            >
-                                <div className="h-px w-10 bg-gradient-to-r from-transparent to-primary/30" />
-                                <span className="text-xs uppercase tracking-[0.25em] text-foreground/40 font-medium">
+                            <div className="space-y-6">
+                                {/* Premium label — centered */}
+                                <motion.p
+                                    initial={{ opacity: 0, y: 10 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.6, delay: 0.15 }}
+                                    className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center"
+                                >
                                     {t('nav.testimonials', 'Rekomendacje')}
-                                </span>
-                                <div className="h-px w-10 bg-gradient-to-l from-transparent to-primary/30" />
-                            </motion.div>
+                                </motion.p>
 
-                            {/* Quote icon */}
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.6, delay: 0.2 }}
-                                className="mb-6"
-                            >
-                                <div className="relative">
-                                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary/10 via-primary/5 to-transparent flex items-center justify-center border border-primary/20">
-                                        <Quote className="w-5 h-5 text-primary/60" />
-                                    </div>
-                                    <div
-                                        className="absolute inset-0 rounded-full -z-10 blur-md"
-                                        style={{
-                                            background:
-                                                'radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%)',
-                                        }}
-                                    />
-                                </div>
-                            </motion.div>
-
-                            {/* Title */}
-                            <motion.h3
-                                initial={{ opacity: 0, y: 15 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{
-                                    duration: 0.6,
-                                    delay: 0.25,
-                                    ease: [0.22, 1, 0.36, 1],
-                                }}
-                                className="font-script text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-center leading-tight mb-4"
-                            >
-                                <span className="bg-gradient-to-r from-foreground via-foreground/85 to-foreground bg-clip-text text-transparent">
-                                    {t('testimonials.title')}
-                                </span>
-                            </motion.h3>
-
-                            {/* Description */}
-                            <motion.p
-                                initial={{ opacity: 0, y: 15 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{
-                                    duration: 0.6,
-                                    delay: 0.35,
-                                    ease: [0.22, 1, 0.36, 1],
-                                }}
-                                className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed text-center text-foreground/60 font-light"
-                            >
-                                {t('testimonials.description')}
-                            </motion.p>
-
-                            {/* Rating stars */}
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                whileInView={{ opacity: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.6, delay: 0.45 }}
-                                className="flex items-center gap-3 mt-8"
-                            >
-                                <div className="flex gap-1">
-                                    {[...Array(5)].map((_, i) => (
-                                        <Star
-                                            key={i}
-                                            className="w-4 h-4 fill-yellow-400/80 text-yellow-400/80"
+                                {/* Quote icon — centered */}
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.8 }}
+                                    whileInView={{ opacity: 1, scale: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.6, delay: 0.2 }}
+                                    className="flex justify-center"
+                                >
+                                    <div className="relative">
+                                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/10 via-primary/5 to-transparent flex items-center justify-center border border-primary/15">
+                                            <Quote className="w-4 h-4 text-primary/50" />
+                                        </div>
+                                        <div
+                                            className="absolute inset-0 rounded-full -z-10 blur-md"
+                                            style={{
+                                                background:
+                                                    'radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%)',
+                                            }}
                                         />
-                                    ))}
-                                </div>
-                                <div className="h-4 w-px bg-foreground/10" />
-                                <span className="text-foreground/50 text-sm">
-                                    {t('testimonials.ratingLabel')}
-                                </span>
-                                <span className="text-foreground/30 text-sm">
-                                    • {t('testimonials.reviewCount', { count: 182 })}
-                                </span>
-                            </motion.div>
+                                    </div>
+                                </motion.div>
 
-                            {/* Decorative bottom lines - matching hero */}
+                                {/* Title — centered */}
+                                <motion.h3
+                                    initial={{ opacity: 0, y: 15 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{
+                                        duration: 0.6,
+                                        delay: 0.25,
+                                        ease: [0.22, 1, 0.36, 1],
+                                    }}
+                                    className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight text-center"
+                                >
+                                    {t('testimonials.title')}
+                                </motion.h3>
+
+                                {/* Gradient divider */}
+                                <motion.div
+                                    className="flex justify-center"
+                                    initial={{ opacity: 0, scaleX: 0 }}
+                                    whileInView={{ opacity: 1, scaleX: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.6, delay: 0.3 }}
+                                >
+                                    <div className="h-px w-20 relative overflow-hidden">
+                                        <div
+                                            className="absolute inset-0"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.4) 30%, rgba(206, 162, 119, 0.4) 70%, transparent 100%)',
+                                            }}
+                                        />
+                                    </div>
+                                </motion.div>
+
+                                {/* Description */}
+                                <motion.p
+                                    initial={{ opacity: 0, y: 10 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.5, delay: 0.35 }}
+                                    className="text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light text-foreground/70 text-center"
+                                >
+                                    {t('testimonials.description')}
+                                </motion.p>
+
+                                {/* Rating stars — centered */}
+                                <motion.div
+                                    initial={{ opacity: 0 }}
+                                    whileInView={{ opacity: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.6, delay: 0.45 }}
+                                    className="flex items-center justify-center gap-3"
+                                >
+                                    <div className="flex gap-1">
+                                        {[...Array(5)].map((_, i) => (
+                                            <Star
+                                                key={i}
+                                                className="w-4 h-4 fill-yellow-400/80 text-yellow-400/80"
+                                            />
+                                        ))}
+                                    </div>
+                                    <div className="h-4 w-px bg-foreground/10" />
+                                    <span className="text-foreground/50 text-sm">
+                                        {t('testimonials.ratingLabel')}
+                                    </span>
+                                    <span className="text-foreground/30 text-sm">
+                                        • {t('testimonials.reviewCount', { count: 182 })}
+                                    </span>
+                                </motion.div>
+
+                                {/* Bottom decorative flourish */}
+                                <motion.div
+                                    className="flex justify-center"
+                                    initial={{ opacity: 0 }}
+                                    whileInView={{ opacity: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.4, delay: 0.5 }}
+                                >
+                                    <div className="flex items-center gap-2">
+                                        <div className="h-px w-5 bg-gradient-to-r from-transparent to-primary/30" />
+                                        <div className="w-1 h-1 rounded-full bg-primary/40" />
+                                        <div className="h-px w-5 bg-gradient-to-l from-transparent to-primary/30" />
+                                    </div>
+                                </motion.div>
+                            </div>
+
+                            {/* Bottom decorative lines */}
                             <motion.div
-                                className="absolute bottom-0.5 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/15 to-transparent"
+                                className="absolute bottom-0.5 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/12 to-transparent"
                                 initial={{ scaleX: 0 }}
                                 whileInView={{ scaleX: 1 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 1.5, delay: 0.3 }}
                             />
                             <motion.div
-                                className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/25 to-transparent"
+                                className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"
                                 initial={{ scaleX: 0 }}
                                 whileInView={{ scaleX: 1 }}
                                 viewport={{ once: true }}
