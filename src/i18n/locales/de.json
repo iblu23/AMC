@@ -850,7 +850,7 @@
       "deleteForever": "Dauerhaft löschen",
       "detailsTitle": "Buchungsdetails",
       "service": "Leistung",
-      "freeConsultation": "Kostenlose Beratung",
+      "freeConsultation": "Beratung",
       "date": "Datum",
       "time": "Uhrzeit",
       "clientData": "Kundendaten",
@@ -1618,6 +1618,12 @@
       "title": "Verwandte Rechtsdokumente",
       "privacyPolicy": "Datenschutzrichtlinie (DSGVO / GDPR)",
       "cookiePolicy": "Cookie-Richtlinie"
+    }
+  },
+  "seo": {
+    "consultation": {
+      "title": "Beratung – Heute planen",
+      "description": "Planen Sie eine Beratung bei unseren zertifizierten plastischen Chirurgen im Art Medical Center AMC in Szczecin. Wählen Sie Ihren Spezialisten, Datum und Uhrzeit online."
     }
   }
 }

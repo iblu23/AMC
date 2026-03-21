@@ -13,9 +13,10 @@
     "categories": ["medical", "health", "beauty"],
     "icons": [
         {
-            "src": "/favicon.png",
-            "sizes": "150x63",
-            "type": "image/png"
+            "src": "/Kwiatek.png",
+            "sizes": "222x205",
+            "type": "image/png",
+            "purpose": "any"
         },
         {
             "src": "/images/logo/logo-icon.svg",

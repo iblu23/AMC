@@ -850,7 +850,7 @@
       "deleteForever": "Delete permanently",
       "detailsTitle": "Booking details",
       "service": "Service",
-      "freeConsultation": "Free consultation",
+      "freeConsultation": "Consultation",
       "date": "Date",
       "time": "Time",
       "clientData": "Client data",
@@ -1618,6 +1618,12 @@
       "title": "Related Legal Documents",
       "privacyPolicy": "Privacy Policy (GDPR / RODO)",
       "cookiePolicy": "Cookie Policy"
+    }
+  },
+  "seo": {
+    "consultation": {
+      "title": "Consultation – Schedule Today",
+      "description": "Schedule your consultation with our board-certified plastic surgeons at Art Medical Center AMC in Szczecin. Choose your specialist, date, and time online."
     }
   }
 }

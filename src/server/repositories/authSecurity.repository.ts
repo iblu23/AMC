@@ -1,32 +1,14 @@
 import { query } from '@/db/drizzle';
+import { log } from '@/lib/logger';
 
-function isUndefinedColumnError(error: unknown): boolean {
-    if (!error || typeof error !== 'object') {
-        return false;
-    }
+// ── Helpers ─────────────────────────────────────────────────────────────────
 
-    return 'code' in error && (error as { code?: string }).code === '42703';
-}
-
-function isMissingRelationError(error: unknown): boolean {
-    if (!error || typeof error !== 'object') {
-        return false;
-    }
-
+function isMissingTableError(error: unknown): boolean {
+    if (!error || typeof error !== 'object') return false;
     return 'code' in error && (error as { code?: string }).code === '42P01';
 }
 
-function isMissingAuthSessionsSchemaError(error: unknown): boolean {
-    return isUndefinedColumnError(error) || isMissingRelationError(error);
-}
-
-function isMissingTimestampColumnError(error: unknown): boolean {
-    if (!error || typeof error !== 'object') {
-        return false;
-    }
-
-    return 'code' in error && (error as { code?: string }).code === '42703';
-}
+// ── Types ───────────────────────────────────────────────────────────────────
 
 export type AuthSessionRecord = {
     id: number;
@@ -112,137 +94,54 @@ export type AdminSecurityState = {
     last_login_fingerprint: string | null;
 };
 
+// ── admin_users queries (strict snake_case, no fallbacks) ───────────────────
+
 export async function getAdminSecurityStateById(
     userId: number
 ): Promise<AdminSecurityState | null> {
-    try {
-        const { rows } = await query<AdminSecurityState>(
-            `SELECT
-                id,
-                COALESCE(failed_login_attempts, 0) AS failed_login_attempts,
-                locked_until,
-                COALESCE(totp_enabled, 0) AS totp_enabled,
-                totp_secret_encrypted,
-                backup_codes_encrypted,
-                last_login_ip,
-                last_login_fingerprint
-            FROM admin_users
-            WHERE id = $1`,
-            [userId]
-        );
+    const { rows } = await query<AdminSecurityState>(
+        `SELECT
+            id,
+            COALESCE(failed_login_attempts, 0) AS failed_login_attempts,
+            locked_until,
+            COALESCE(totp_enabled, 0) AS totp_enabled,
+            totp_secret_encrypted,
+            backup_codes_encrypted,
+            last_login_ip,
+            last_login_fingerprint
+        FROM admin_users
+        WHERE id = $1`,
+        [userId]
+    );
 
-        return rows[0] ?? null;
-    } catch (error) {
-        if (!isUndefinedColumnError(error)) {
-            throw error;
-        }
-
-        const { rows } = await query<AdminSecurityState>(
-            `SELECT
-                id,
-                COALESCE("failedLoginAttempts", 0) AS failed_login_attempts,
-                "lockedUntil" AS locked_until,
-                COALESCE("totpEnabled", 0) AS totp_enabled,
-                "totpSecretEncrypted" AS totp_secret_encrypted,
-                "backupCodesEncrypted" AS backup_codes_encrypted,
-                "lastLoginIp" AS last_login_ip,
-                "lastLoginFingerprint" AS last_login_fingerprint
-            FROM admin_users
-            WHERE id = $1`,
-            [userId]
-        );
-
-        return rows[0] ?? null;
-    }
+    return rows[0] ?? null;
 }
 
 export async function registerFailedLoginAttemptForUser(
     userId: number,
     lockUntil: Date | null
 ): Promise<void> {
-    try {
-        await query(
-            `UPDATE admin_users
-             SET failed_login_attempts = COALESCE(failed_login_attempts, 0) + 1,
-                 last_failed_login_at = CURRENT_TIMESTAMP,
-                 locked_until = COALESCE($2, locked_until),
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $1`,
-            [userId, lockUntil]
-        );
-    } catch (error) {
-        if (!isUndefinedColumnError(error)) {
-            throw error;
-        }
-
-        try {
-            await query(
-                `UPDATE admin_users
-                 SET "failedLoginAttempts" = COALESCE("failedLoginAttempts", 0) + 1,
-                     "lastFailedLoginAt" = CURRENT_TIMESTAMP,
-                     "lockedUntil" = COALESCE($2, "lockedUntil"),
-                     "updatedAt" = CURRENT_TIMESTAMP
-                 WHERE id = $1`,
-                [userId, lockUntil]
-            );
-        } catch (fallbackError) {
-            if (!isMissingTimestampColumnError(fallbackError)) {
-                throw fallbackError;
-            }
-
-            await query(
-                `UPDATE admin_users
-                 SET failed_login_attempts = COALESCE(failed_login_attempts, 0) + 1,
-                     last_failed_login_at = CURRENT_TIMESTAMP,
-                     locked_until = COALESCE($2, locked_until)
-                 WHERE id = $1`,
-                [userId, lockUntil]
-            );
-        }
-    }
+    await query(
+        `UPDATE admin_users
+         SET failed_login_attempts = COALESCE(failed_login_attempts, 0) + 1,
+             last_failed_login_at = CURRENT_TIMESTAMP,
+             locked_until = COALESCE($2, locked_until),
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [userId, lockUntil]
+    );
 }
 
 export async function clearFailedLoginAttemptsForUser(userId: number): Promise<void> {
-    try {
-        await query(
-            `UPDATE admin_users
-             SET failed_login_attempts = 0,
-                 last_failed_login_at = NULL,
-                 locked_until = NULL,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $1`,
-            [userId]
-        );
-    } catch (error) {
-        if (!isUndefinedColumnError(error)) {
-            throw error;
-        }
-
-        try {
-            await query(
-                `UPDATE admin_users
-                 SET "failedLoginAttempts" = 0,
-                     "lastFailedLoginAt" = NULL,
-                     "lockedUntil" = NULL,
-                     "updatedAt" = CURRENT_TIMESTAMP
-                 WHERE id = $1`,
-                [userId]
-            );
-        } catch (fallbackError) {
-            if (!isMissingTimestampColumnError(fallbackError)) {
-                throw fallbackError;
-            }
-
-            await query(
-                `UPDATE admin_users
-                 SET failed_login_attempts = 0,
-                     last_failed_login_at = NULL,
-                     locked_until = NULL
-                 WHERE id = $1`,
-                [userId]
-            );
-        }
-    }
+    await query(
+        `UPDATE admin_users
+         SET failed_login_attempts = 0,
+             last_failed_login_at = NULL,
+             locked_until = NULL,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [userId]
+    );
 }
 
 export async function updateAdminLoginContext(input: {
@@ -250,46 +149,15 @@ export async function updateAdminLoginContext(input: {
     ipAddress: string;
     deviceFingerprint: string;
 }): Promise<void> {
-    try {
-        await query(
-            `UPDATE admin_users
-             SET last_login = CURRENT_TIMESTAMP,
-                 last_login_ip = $2,
-                 last_login_fingerprint = $3,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $1`,
-            [input.userId, input.ipAddress, input.deviceFingerprint]
-        );
-    } catch (error) {
-        if (!isUndefinedColumnError(error)) {
-            throw error;
-        }
-
-        try {
-            await query(
-                `UPDATE admin_users
-                 SET "lastLogin" = CURRENT_TIMESTAMP,
-                     "lastLoginIp" = $2,
-                     "lastLoginFingerprint" = $3,
-                     "updatedAt" = CURRENT_TIMESTAMP
-                 WHERE id = $1`,
-                [input.userId, input.ipAddress, input.deviceFingerprint]
-            );
-        } catch (fallbackError) {
-            if (!isMissingTimestampColumnError(fallbackError)) {
-                throw fallbackError;
-            }
-
-            await query(
-                `UPDATE admin_users
-                 SET last_login = CURRENT_TIMESTAMP,
-                     last_login_ip = $2,
-                     last_login_fingerprint = $3
-                 WHERE id = $1`,
-                [input.userId, input.ipAddress, input.deviceFingerprint]
-            );
-        }
-    }
+    await query(
+        `UPDATE admin_users
+         SET last_login = CURRENT_TIMESTAMP,
+             last_login_ip = $2,
+             last_login_fingerprint = $3,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [input.userId, input.ipAddress, input.deviceFingerprint]
+    );
 }
 
 export async function upsertAdminTwoFactorSecrets(input: {
@@ -298,94 +166,48 @@ export async function upsertAdminTwoFactorSecrets(input: {
     backupCodesEncrypted: string;
     enableTotp: boolean;
 }): Promise<void> {
-    try {
-        await query(
-            `UPDATE admin_users
-             SET totp_secret_encrypted = $2,
-                 backup_codes_encrypted = $3,
-                 totp_enabled = $4,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $1`,
-            [
-                input.userId,
-                input.totpSecretEncrypted,
-                input.backupCodesEncrypted,
-                input.enableTotp ? 1 : 0,
-            ]
-        );
-    } catch (error) {
-        if (!isMissingTimestampColumnError(error)) {
-            throw error;
-        }
-
-        await query(
-            `UPDATE admin_users
-             SET totp_secret_encrypted = $2,
-                 backup_codes_encrypted = $3,
-                 totp_enabled = $4
-             WHERE id = $1`,
-            [
-                input.userId,
-                input.totpSecretEncrypted,
-                input.backupCodesEncrypted,
-                input.enableTotp ? 1 : 0,
-            ]
-        );
-    }
+    await query(
+        `UPDATE admin_users
+         SET totp_secret_encrypted = $2,
+             backup_codes_encrypted = $3,
+             totp_enabled = $4,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [
+            input.userId,
+            input.totpSecretEncrypted,
+            input.backupCodesEncrypted,
+            input.enableTotp ? 1 : 0,
+        ]
+    );
 }
 
 export async function updateBackupCodesForUser(
     userId: number,
     backupCodesEncrypted: string
 ): Promise<void> {
-    try {
-        await query(
-            `UPDATE admin_users
-             SET backup_codes_encrypted = $2,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $1`,
-            [userId, backupCodesEncrypted]
-        );
-    } catch (error) {
-        if (!isMissingTimestampColumnError(error)) {
-            throw error;
-        }
-
-        await query(
-            `UPDATE admin_users
-             SET backup_codes_encrypted = $2
-             WHERE id = $1`,
-            [userId, backupCodesEncrypted]
-        );
-    }
+    await query(
+        `UPDATE admin_users
+         SET backup_codes_encrypted = $2,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [userId, backupCodesEncrypted]
+    );
 }
 
 export async function disableTwoFactorForUser(userId: number): Promise<void> {
-    try {
-        await query(
-            `UPDATE admin_users
-             SET totp_enabled = 0,
-                 totp_secret_encrypted = NULL,
-                 backup_codes_encrypted = NULL,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $1`,
-            [userId]
-        );
-    } catch (error) {
-        if (!isMissingTimestampColumnError(error)) {
-            throw error;
-        }
-
-        await query(
-            `UPDATE admin_users
-             SET totp_enabled = 0,
-                 totp_secret_encrypted = NULL,
-                 backup_codes_encrypted = NULL
-             WHERE id = $1`,
-            [userId]
-        );
-    }
+    await query(
+        `UPDATE admin_users
+         SET totp_enabled = 0,
+             totp_secret_encrypted = NULL,
+             backup_codes_encrypted = NULL,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [userId]
+    );
 }
+
+// ── auth_sessions queries (graceful fallback only for missing table) ────────
 
 export async function createAuthSession(input: {
     userId: number;
@@ -410,9 +232,8 @@ export async function createAuthSession(input: {
             ]
         );
     } catch (error) {
-        if (!isMissingAuthSessionsSchemaError(error)) {
-            throw error;
-        }
+        if (!isMissingTableError(error)) throw error;
+        log.warn('auth_sessions table missing — session not persisted', { route: 'authSecurity.repository' });
     }
 }
 
@@ -430,10 +251,8 @@ export async function getAuthSessionByRefreshHash(
 
         return rows[0] ?? null;
     } catch (error) {
-        if (!isMissingAuthSessionsSchemaError(error)) {
-            throw error;
-        }
-
+        if (!isMissingTableError(error)) throw error;
+        log.warn('auth_sessions table missing — returning null session', { route: 'authSecurity.repository' });
         return null;
     }
 }
@@ -467,9 +286,8 @@ export async function rotateAuthSessionRefreshToken(input: {
             ]
         );
     } catch (error) {
-        if (!isMissingAuthSessionsSchemaError(error)) {
-            throw error;
-        }
+        if (!isMissingTableError(error)) throw error;
+        log.warn('auth_sessions table missing — rotation skipped', { route: 'authSecurity.repository' });
     }
 }
 
@@ -483,9 +301,8 @@ export async function revokeAuthSessionById(sessionId: number): Promise<void> {
             [sessionId]
         );
     } catch (error) {
-        if (!isMissingAuthSessionsSchemaError(error)) {
-            throw error;
-        }
+        if (!isMissingTableError(error)) throw error;
+        log.warn('auth_sessions table missing — revocation skipped', { route: 'authSecurity.repository' });
     }
 }
 
@@ -499,9 +316,8 @@ export async function revokeAuthSessionByRefreshHash(refreshTokenHash: string): 
             [refreshTokenHash]
         );
     } catch (error) {
-        if (!isMissingAuthSessionsSchemaError(error)) {
-            throw error;
-        }
+        if (!isMissingTableError(error)) throw error;
+        log.warn('auth_sessions table missing — revocation skipped', { route: 'authSecurity.repository' });
     }
 }
 
@@ -515,9 +331,8 @@ export async function revokeAllSessionsForUser(userId: number): Promise<void> {
             [userId]
         );
     } catch (error) {
-        if (!isMissingAuthSessionsSchemaError(error)) {
-            throw error;
-        }
+        if (!isMissingTableError(error)) throw error;
+        log.warn('auth_sessions table missing — revocation skipped', { route: 'authSecurity.repository' });
     }
 }
 
@@ -535,10 +350,8 @@ export async function revokeActiveSessionsForUser(userId: number): Promise<numbe
 
         return rowCount ?? 0;
     } catch (error) {
-        if (!isMissingAuthSessionsSchemaError(error)) {
-            throw error;
-        }
-
+        if (!isMissingTableError(error)) throw error;
+        log.warn('auth_sessions table missing — returning 0', { route: 'authSecurity.repository' });
         return 0;
     }
 }
@@ -607,9 +420,8 @@ export async function getAuthSessionOverviewForUser(userId: number): Promise<Aut
             sessions,
         };
     } catch (error) {
-        if (!isMissingAuthSessionsSchemaError(error)) {
-            throw error;
-        }
+        if (!isMissingTableError(error)) throw error;
+        log.warn('auth_sessions table missing — returning empty overview', { route: 'authSecurity.repository' });
 
         return {
             userId,
@@ -625,16 +437,14 @@ export async function getAuthSessionOverviewForUser(userId: number): Promise<Aut
     }
 }
 
-function parseNumericDetailValue(value: unknown): number | null {
-    if (typeof value === 'number' && Number.isFinite(value)) {
-        return value;
-    }
+// ── Audit log helpers ───────────────────────────────────────────────────────
 
+function parseNumericDetailValue(value: unknown): number | null {
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
     if (typeof value === 'string') {
         const parsed = Number.parseInt(value, 10);
         return Number.isFinite(parsed) ? parsed : null;
     }
-
     return null;
 }
 
@@ -642,7 +452,6 @@ function parseDetailObject(value: unknown): Record<string, unknown> {
     if (value && typeof value === 'object' && !Array.isArray(value)) {
         return value as Record<string, unknown>;
     }
-
     return {};
 }
 
@@ -691,10 +500,8 @@ export async function getAuthSessionTerminationAuditForUser(
             };
         });
     } catch (error) {
-        if (!isMissingAuthSessionsSchemaError(error)) {
-            throw error;
-        }
-
+        if (!isMissingTableError(error)) throw error;
+        log.warn('auth_audit_log table missing — returning empty audit', { route: 'authSecurity.repository' });
         return [];
     }
 }
@@ -717,10 +524,8 @@ export async function hasKnownDeviceFingerprint(
 
         return rows.length > 0;
     } catch (error) {
-        if (!isMissingAuthSessionsSchemaError(error)) {
-            throw error;
-        }
-
+        if (!isMissingTableError(error)) throw error;
+        log.warn('auth_sessions table missing — returning false for device check', { route: 'authSecurity.repository' });
         return false;
     }
 }
@@ -734,7 +539,6 @@ export async function insertAuthAuditEvent(input: {
     userAgent: string;
     detail: Record<string, unknown>;
 }): Promise<void> {
-    // Defense-in-depth: truncate user-agent to prevent oversized or injected values
     const safeUserAgent = input.userAgent.slice(0, 512);
     await query(
         `INSERT INTO auth_audit_log
@@ -853,7 +657,8 @@ export async function listAuthAuditLogs(options: {
 
         return { items, total };
     } catch (error) {
-        if (isMissingAuthSessionsSchemaError(error)) {
+        if (isMissingTableError(error)) {
+            log.warn('auth_audit_log table missing — returning empty list', { route: 'authSecurity.repository' });
             return { items: [], total: 0 };
         }
         throw error;
@@ -869,10 +674,6 @@ export async function countSuperadminUsers(): Promise<number> {
 
 // ── Password history (reuse prevention) ────────────────────────────────────
 
-/**
- * Retrieves the most recent password hashes for a user.
- * Used to prevent password reuse (NIST 800-63B).
- */
 export async function getPasswordHistoryForUser(userId: number, depth: number): Promise<string[]> {
     try {
         const { rows } = await query<{ password_hash: string }>(
@@ -883,16 +684,13 @@ export async function getPasswordHistoryForUser(userId: number, depth: number): 
             [userId, depth]
         );
         return rows.map((row) => row.password_hash);
-    } catch {
-        // Table may not exist yet in legacy schemas
+    } catch (error) {
+        if (!isMissingTableError(error)) throw error;
+        log.warn('password_history table missing — returning empty history', { route: 'authSecurity.repository' });
         return [];
     }
 }
 
-/**
- * Records a password hash in the history table and prunes old entries
- * beyond the configured depth.
- */
 export async function recordPasswordInHistory(
     userId: number,
     passwordHash: string,
@@ -904,7 +702,6 @@ export async function recordPasswordInHistory(
             passwordHash,
         ]);
 
-        // Prune entries beyond the retention window
         await query(
             `DELETE FROM password_history
              WHERE admin_user_id = $1
@@ -916,7 +713,8 @@ export async function recordPasswordInHistory(
                )`,
             [userId, maxEntries]
         );
-    } catch {
-        // Password history is best-effort if table does not exist
+    } catch (error) {
+        if (!isMissingTableError(error)) throw error;
+        log.warn('password_history table missing — skipped recording', { route: 'authSecurity.repository' });
     }
 }

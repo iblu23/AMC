@@ -709,7 +709,7 @@ export const SEO_CONFIG: SEOConfig = {
     defaultTitle: 'Art Medical Center AMC – Plastic Surgery & Aesthetic Medicine Szczecin',
     defaultDescription:
         'Board-certified plastic surgery and aesthetic medicine clinic in Szczecin, Poland. Rhinoplasty, breast augmentation, liposuction, and more. International patients welcome.',
-    defaultImage: `${getSiteUrlForLocale(DEFAULT_LANGUAGE)}/images/logo/logo.webp`,
+    defaultImage: `${getSiteUrlForLocale(DEFAULT_LANGUAGE)}/Kwiatek.png`,
     locale: 'pl_PL',
     localeAlternates: ['en_US', 'de_DE'],
     themeColor: '#6f4d7c',
@@ -741,8 +741,8 @@ export const SEO_CONFIG: SEOConfig = {
         ],
         priceRange: '$$',
         mapUrl: 'https://maps.app.goo.gl/V5FgDxJNRsyiVxZk8',
-        logo: `${getSiteUrlForLocale(DEFAULT_LANGUAGE)}/images/logo/logo.png`,
-        image: `${getSiteUrlForLocale(DEFAULT_LANGUAGE)}/images/logo/logo.webp`,
+        logo: `${getSiteUrlForLocale(DEFAULT_LANGUAGE)}/Kwiatek.png`,
+        image: `${getSiteUrlForLocale(DEFAULT_LANGUAGE)}/Kwiatek.png`,
         foundingDate: '2013',
         socialLinks: [
             { platform: 'Facebook', url: 'https://www.facebook.com/AmcArtMedicalCenter' },

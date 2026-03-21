@@ -2,20 +2,6 @@ import { db, query } from '@/db/drizzle';
 import { contentTranslations, news } from '@/db/schema';
 import { and, desc, eq, inArray, or, sql } from 'drizzle-orm';
 
-function hasLegacyNewsColumnMismatch(error: unknown): boolean {
-    if (!(error instanceof Error)) return false;
-
-    const pgError = error as Error & { code?: string };
-    if (pgError.code !== '42703') return false;
-
-    const message = error.message.toLowerCase();
-    return (
-        message.includes('seo_metadata') ||
-        message.includes('headings') ||
-        message.includes('image_alt')
-    );
-}
-
 export async function countNews(publishedOnly: boolean) {
     const rows = await db
         .select({ count: sql<string>`count(*)::text` })
@@ -136,50 +122,26 @@ export async function createNews(input: {
     seoMetadata: Record<string, unknown> | null;
     headings: Array<{ id: string; level: number; text: string }> | null;
 }) {
-    try {
-        const { rows } = await query(
-            `INSERT INTO news (title, slug, excerpt, content, image_url, image_alt, author_id, is_published, published_at, seo_metadata, headings)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-             RETURNING *`,
-            [
-                input.title,
-                input.slug,
-                input.excerpt,
-                input.content,
-                input.imageUrl,
-                input.imageAlt,
-                input.authorId,
-                input.isPublished ? 1 : 0,
-                input.publishedAt,
-                input.seoMetadata ? JSON.stringify(input.seoMetadata) : null,
-                input.headings ? JSON.stringify(input.headings) : null,
-            ]
-        );
+    const { rows } = await query(
+        `INSERT INTO news (title, slug, excerpt, content, image_url, image_alt, author_id, is_published, published_at, seo_metadata, headings)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+         RETURNING *`,
+        [
+            input.title,
+            input.slug,
+            input.excerpt,
+            input.content,
+            input.imageUrl,
+            input.imageAlt,
+            input.authorId,
+            input.isPublished ? 1 : 0,
+            input.publishedAt,
+            input.seoMetadata ? JSON.stringify(input.seoMetadata) : null,
+            input.headings ? JSON.stringify(input.headings) : null,
+        ]
+    );
 
-        return rows[0];
-    } catch (error) {
-        if (!hasLegacyNewsColumnMismatch(error)) {
-            throw error;
-        }
-
-        const { rows } = await query(
-            `INSERT INTO news (title, slug, excerpt, content, image_url, author_id, is_published, published_at)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-             RETURNING *`,
-            [
-                input.title,
-                input.slug,
-                input.excerpt,
-                input.content,
-                input.imageUrl,
-                input.authorId,
-                input.isPublished ? 1 : 0,
-                input.publishedAt,
-            ]
-        );
-
-        return rows[0];
-    }
+    return rows[0];
 }
 
 export async function updateNews(input: {
@@ -195,63 +157,34 @@ export async function updateNews(input: {
     seoMetadata: Record<string, unknown> | null;
     headings: Array<{ id: string; level: number; text: string }> | null;
 }) {
-    try {
-        await query(
-            `UPDATE news
-             SET title = $1,
-                 excerpt = $2,
-                 content = $3,
-                 image_url = $4,
-                 image_alt = $5,
-                 author_id = $6,
-                 is_published = $7,
-                 published_at = $8,
-                 seo_metadata = $9,
-                 headings = $10,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $11`,
-            [
-                input.title,
-                input.excerpt,
-                input.content,
-                input.imageUrl,
-                input.imageAlt,
-                input.authorId,
-                input.isPublished ? 1 : 0,
-                input.publishedAt,
-                input.seoMetadata ? JSON.stringify(input.seoMetadata) : null,
-                input.headings ? JSON.stringify(input.headings) : null,
-                input.id,
-            ]
-        );
-    } catch (error) {
-        if (!hasLegacyNewsColumnMismatch(error)) {
-            throw error;
-        }
-
-        await query(
-            `UPDATE news
-             SET title = $1,
-                 excerpt = $2,
-                 content = $3,
-                 image_url = $4,
-                 author_id = $5,
-                 is_published = $6,
-                 published_at = $7,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $8`,
-            [
-                input.title,
-                input.excerpt,
-                input.content,
-                input.imageUrl,
-                input.authorId,
-                input.isPublished ? 1 : 0,
-                input.publishedAt,
-                input.id,
-            ]
-        );
-    }
+    await query(
+        `UPDATE news
+         SET title = $1,
+             excerpt = $2,
+             content = $3,
+             image_url = $4,
+             image_alt = $5,
+             author_id = $6,
+             is_published = $7,
+             published_at = $8,
+             seo_metadata = $9,
+             headings = $10,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $11`,
+        [
+            input.title,
+            input.excerpt,
+            input.content,
+            input.imageUrl,
+            input.imageAlt,
+            input.authorId,
+            input.isPublished ? 1 : 0,
+            input.publishedAt,
+            input.seoMetadata ? JSON.stringify(input.seoMetadata) : null,
+            input.headings ? JSON.stringify(input.headings) : null,
+            input.id,
+        ]
+    );
 }
 
 export async function deleteNews(id: number) {

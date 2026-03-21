@@ -850,7 +850,7 @@
       "deleteForever": "Usuń na stałe",
       "detailsTitle": "Szczegóły rezerwacji",
       "service": "Usługa",
-      "freeConsultation": "Bezpłatna konsultacja",
+      "freeConsultation": "Konsultacja",
       "date": "Data",
       "time": "Godzina",
       "clientData": "Dane klienta",
@@ -1618,6 +1618,12 @@
       "title": "Powiązane dokumenty prawne",
       "privacyPolicy": "Polityka Prywatności (RODO / GDPR)",
       "cookiePolicy": "Polityka Cookies"
+    }
+  },
+  "seo": {
+    "consultation": {
+      "title": "Konsultacja – Umów się dziś",
+      "description": "Umów się na konsultację z naszymi certyfikowanymi chirurgami plastycznymi w Art Medical Center AMC w Szczecinie. Wybierz specjalistę, datę i godzinę online."
     }
   }
 }

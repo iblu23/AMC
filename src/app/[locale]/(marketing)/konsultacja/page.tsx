@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import ConsultationPage from '@/components/ConsultationPage';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 
@@ -9,16 +10,17 @@ export async function generateMetadata({
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
     const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: 'seo.consultation' });
+
     return generatePageMetadata({
-        title: 'Free Consultation – Schedule Today',
-        description:
-            'Schedule a free consultation with our board-certified plastic surgeons at Art Medical Center AMC in Szczecin. Choose your specialist, date, and time online.',
+        title: t('title'),
+        description: t('description'),
         canonical: '/konsultacja',
         keywords: [
-            'free consultation',
+            'consultation',
             'plastic surgery consultation',
             'schedule appointment',
-            'bezpłatna konsultacja',
+            'konsultacja',
             'konsultacja chirurgia plastyczna',
         ],
         locale,

@@ -244,6 +244,6 @@ export async function softDelete<T extends keyof typeof schema>(
     const tableAsAny = table as any;
     await db
         .update(tableAsAny)
-        .set({ is_active: 0, updated_at: new Date() })
+        .set({ isActive: 0, updatedAt: new Date() })
         .where(eq(tableAsAny.id, id));
 }

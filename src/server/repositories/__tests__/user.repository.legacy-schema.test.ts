@@ -8,27 +8,34 @@ vi.mock('@/db/drizzle', () => ({
     query: queryMock,
 }));
 
+vi.mock('@/lib/logger', () => ({
+    log: {
+        warn: vi.fn(),
+        info: vi.fn(),
+        error: vi.fn(),
+        debug: vi.fn(),
+    },
+}));
+
 import {
     findActiveAdminUserByEmailWithPassword,
-    findAdminUserByEmail,
     findAdminUserById,
-    findAdminUserVerificationStateByEmail,
+    listAdminUsers,
 } from '@/server/repositories/user.repository';
 
-describe('user.repository legacy schema compatibility', () => {
+describe('user.repository strict snake_case schema', () => {
     afterEach(() => {
         vi.resetAllMocks();
     });
 
-    it('returns active admin user when email verification columns are missing', async () => {
-        queryMock.mockRejectedValueOnce({ code: '42703' });
+    it('returns admin user with snake_case columns from single query', async () => {
         queryMock.mockResolvedValueOnce({
             rows: [
                 {
-                    id: 2,
+                    id: 1,
                     email: 'admin@example.com',
-                    password_hash: '$argon2id$dummy',
-                    name: 'Admin User',
+                    password_hash: '$2b$12$hash',
+                    name: 'Admin',
                     role: 'admin',
                     failed_login_attempts: 0,
                     locked_until: null,
@@ -45,87 +52,48 @@ describe('user.repository legacy schema compatibility', () => {
 
         const result = await findActiveAdminUserByEmailWithPassword('admin@example.com');
 
-        expect(result).toMatchObject({
-            email: 'admin@example.com',
-            role: 'admin',
-            is_email_verified: 1,
-        });
-        expect(queryMock).toHaveBeenCalledTimes(2);
+        expect(queryMock).toHaveBeenCalledTimes(1);
+        expect(result).toMatchObject({ id: 1, email: 'admin@example.com' });
     });
 
-    it('returns current admin user when email verification columns are missing', async () => {
-        queryMock.mockRejectedValueOnce({ code: '42703' });
+    it('propagates DB errors without fallback', async () => {
+        queryMock.mockRejectedValueOnce(new Error('connection error'));
+
+        await expect(findActiveAdminUserByEmailWithPassword('x@e.com')).rejects.toThrow(
+            'connection error'
+        );
+        expect(queryMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns null when user is not found', async () => {
+        queryMock.mockResolvedValueOnce({ rows: [] });
+
+        const result = await findAdminUserById(999);
+        expect(result).toBeNull();
+    });
+
+    it('lists admin users without fallback', async () => {
         queryMock.mockResolvedValueOnce({
             rows: [
                 {
-                    id: 9,
-                    email: 'superadmin@example.com',
-                    name: 'Super Admin',
-                    role: 'superadmin',
-                    is_email_verified: 1,
-                    email_verified_at: null,
-                    last_login: '2026-03-15T12:00:00.000Z',
-                },
-            ],
-        });
-
-        const result = await findAdminUserById(9);
-
-        expect(result).toMatchObject({
-            id: 9,
-            role: 'superadmin',
-            is_email_verified: 1,
-        });
-        expect(queryMock).toHaveBeenCalledTimes(2);
-    });
-
-    it('returns verification state when email verification columns are missing', async () => {
-        queryMock.mockRejectedValueOnce({ code: '42703' });
-        queryMock.mockResolvedValueOnce({
-            rows: [
-                {
-                    id: 4,
-                    email: 'legacy-admin@example.com',
-                    name: 'Legacy Admin',
+                    id: 1,
+                    email: 'admin@test.com',
+                    name: 'Admin',
                     role: 'admin',
                     is_active: 1,
+                    totp_enabled: 0,
                     is_email_verified: 1,
                     email_verified_at: null,
+                    last_login: null,
+                    created_at: '2024-01-01',
                 },
             ],
         });
 
-        const result = await findAdminUserVerificationStateByEmail('legacy-admin@example.com');
-
-        expect(result).toMatchObject({
-            email: 'legacy-admin@example.com',
-            is_active: 1,
-            is_email_verified: 1,
-        });
-        expect(queryMock).toHaveBeenCalledTimes(2);
-    });
-
-    it('uses case-insensitive email lookup for active login queries', async () => {
-        queryMock.mockResolvedValueOnce({ rows: [] });
-
-        await findActiveAdminUserByEmailWithPassword('Admin@Example.com');
+        const result = await listAdminUsers();
 
         expect(queryMock).toHaveBeenCalledTimes(1);
-        expect(queryMock).toHaveBeenCalledWith(
-            expect.stringContaining('LOWER(email) = LOWER($1)'),
-            ['Admin@Example.com']
-        );
-    });
-
-    it('uses case-insensitive email lookup for admin identity queries', async () => {
-        queryMock.mockResolvedValueOnce({ rows: [] });
-
-        await findAdminUserByEmail('Admin@Example.com');
-
-        expect(queryMock).toHaveBeenCalledTimes(1);
-        expect(queryMock).toHaveBeenCalledWith(
-            expect.stringContaining('LOWER(email) = LOWER($1)'),
-            ['Admin@Example.com']
-        );
+        expect(result).toHaveLength(1);
+        expect(result[0].email).toBe('admin@test.com');
     });
 });

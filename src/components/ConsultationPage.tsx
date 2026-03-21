@@ -213,7 +213,7 @@ export default function Consultation() {
                 customer_phone: consultationData.phone,
                 booking_date: consultationData.date,
                 booking_time: consultationData.time,
-                notes: consultationData.notes || 'Bezpłatna konsultacja',
+                notes: consultationData.notes || t('nav.consultation'),
                 staff_id: parseInt(consultationData.staff_id),
             });
 
