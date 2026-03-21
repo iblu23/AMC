@@ -41,6 +41,7 @@ const Testimonials = () => {
     const touchEndX = useRef(0);
     const [apiTestimonials, setApiTestimonials] = useState<ApiTestimonial[]>([]);
     const [isHoveringNav, setIsHoveringNav] = useState(false);
+    const initializedRef = useRef(false);
 
     useEffect(() => {
         const langParam = lang && lang !== 'pl' ? `&lang=${lang}` : '';
@@ -99,6 +100,15 @@ const Testimonials = () => {
 
         return () => clearInterval(interval);
     }, [maxIndex, isMobile, prefersReducedMotion, isHoveringNav]);
+
+    // Center the carousel on initial load so it is visually balanced left and right
+    useEffect(() => {
+        if (!initializedRef.current && testimonials.length > 0) {
+            initializedRef.current = true;
+            const midIndex = Math.floor(Math.max(0, testimonials.length - itemsPerSlide) / 2);
+            setCurrentIndex(midIndex);
+        }
+    }, [testimonials.length, itemsPerSlide]);
 
     const transitionDuration = prefersReducedMotion ? '0ms' : '500ms';
 
@@ -323,6 +333,15 @@ const Testimonials = () => {
                     onMouseEnter={() => setIsHoveringNav(true)}
                     onMouseLeave={() => setIsHoveringNav(false)}
                 >
+                    {/* Unified ambient glow — always-on, wraps every card as one continuous field */}
+                    <div
+                        className="absolute -inset-x-2 inset-y-0 rounded-[2.5rem] blur-3xl -z-10 pointer-events-none"
+                        style={{
+                            background:
+                                'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
+                            opacity: '0.35',
+                        }}
+                    />
                     {/* Navigation Arrows - Hero-style */}
                     <div className="absolute -left-4 top-1/2 -translate-y-1/2 z-20 hidden md:block">
                         <motion.button
@@ -403,7 +422,7 @@ const Testimonials = () => {
                                                 delay: Math.min(index * 0.1, 0.3),
                                                 ease: [0.22, 1, 0.36, 1],
                                             }}
-                                            className="group/card h-full"
+                                            className="relative group/card h-full"
                                         >
                                             {/* Card Layer 1: Outer glow */}
                                             <div

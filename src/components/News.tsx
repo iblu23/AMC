@@ -218,128 +218,144 @@ const News = () => {
                             ))}
                         </div>
                     ) : articles.length === 0 ? null : (
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
-                            {articles.map((article, index) => (
-                                <motion.article
-                                    key={article.id}
-                                    initial={shouldReduceAnimations ? false : { opacity: 0, y: 25 }}
-                                    animate={
-                                        shouldReduceAnimations
-                                            ? undefined
-                                            : isInView
-                                              ? { opacity: 1, y: 0 }
-                                              : {}
-                                    }
-                                    transition={
-                                        shouldReduceAnimations
-                                            ? undefined
-                                            : {
-                                                  duration: 0.6,
-                                                  delay: 0.4 + index * 0.1,
-                                                  ease: [0.22, 1, 0.36, 1],
-                                              }
-                                    }
-                                    className="group cursor-pointer"
-                                    onClick={() => setSelectedItem(article)}
-                                >
-                                    {/* Card Layer 1: Outer glow */}
-                                    <div
-                                        className="absolute -inset-5 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500 -z-10"
-                                        style={{
-                                            background:
-                                                'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.04) 100%)',
-                                            opacity: '0.2',
-                                        }}
-                                    />
+                        <div className="relative">
+                            {/* Unified ambient glow — always-on, wraps every card as one continuous field */}
+                            <div
+                                className="absolute -inset-x-2 inset-y-0 rounded-[2.5rem] blur-3xl -z-10 pointer-events-none"
+                                style={{
+                                    background:
+                                        'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
+                                    opacity: '0.35',
+                                }}
+                            />
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                                {articles.map((article, index) => (
+                                    <motion.article
+                                        key={article.id}
+                                        initial={
+                                            shouldReduceAnimations ? false : { opacity: 0, y: 25 }
+                                        }
+                                        animate={
+                                            shouldReduceAnimations
+                                                ? undefined
+                                                : isInView
+                                                  ? { opacity: 1, y: 0 }
+                                                  : {}
+                                        }
+                                        transition={
+                                            shouldReduceAnimations
+                                                ? undefined
+                                                : {
+                                                      duration: 0.6,
+                                                      delay: 0.4 + index * 0.1,
+                                                      ease: [0.22, 1, 0.36, 1],
+                                                  }
+                                        }
+                                        className="group relative cursor-pointer"
+                                        onClick={() => setSelectedItem(article)}
+                                    >
+                                        {/* Card Layer 1: Outer glow */}
+                                        <div
+                                            className="absolute -inset-5 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500 -z-10"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.04) 100%)',
+                                                opacity: '0.2',
+                                            }}
+                                        />
 
-                                    {/* Card Layer 2: Gradient border */}
-                                    <div className="absolute inset-0 rounded-[2.5rem] -z-10">
-                                        <div className="w-full h-full rounded-[2.5rem] p-px">
-                                            <div className="w-full h-full rounded-[2.5rem] bg-gradient-to-br from-white/30 via-white/10 to-white/20 dark:from-white/12 dark:via-white/05 dark:to-white/08" />
+                                        {/* Card Layer 2: Gradient border */}
+                                        <div className="absolute inset-0 rounded-[2.5rem] -z-10">
+                                            <div className="w-full h-full rounded-[2.5rem] p-px">
+                                                <div className="w-full h-full rounded-[2.5rem] bg-gradient-to-br from-white/30 via-white/10 to-white/20 dark:from-white/12 dark:via-white/05 dark:to-white/08" />
+                                            </div>
                                         </div>
-                                    </div>
 
-                                    {/* Card Layer 3: Main glass panel */}
-                                    <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-lg border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500 h-full">
-                                        {/* Inner shimmer */}
-                                        <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-25 pointer-events-none" />
-                                        <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-tl from-white/08 via-transparent to-transparent opacity-15 pointer-events-none" />
+                                        {/* Card Layer 3: Main glass panel */}
+                                        <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-lg border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500 h-full">
+                                            {/* Inner shimmer */}
+                                            <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-25 pointer-events-none" />
+                                            <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-tl from-white/08 via-transparent to-transparent opacity-15 pointer-events-none" />
 
-                                        <div className="relative z-10">
-                                            {/* Image */}
-                                            <div className="relative overflow-hidden rounded-t-[2.5rem] aspect-[4/3]">
-                                                {article.image_url && (
+                                            <div className="relative z-10">
+                                                {/* Image */}
+                                                <div className="relative overflow-hidden rounded-t-[2.5rem] aspect-[4/3]">
+                                                    {article.image_url && (
+                                                        <SharedElement
+                                                            layoutId={`news-image-${getNewsLayoutKey(article)}`}
+                                                            className="w-full h-full"
+                                                        >
+                                                            <div className="w-full h-full transition-transform duration-500 group-hover:scale-[1.08]">
+                                                                <Image
+                                                                    src={article.image_url}
+                                                                    alt={article.title}
+                                                                    className="w-full h-full object-cover"
+                                                                    width={800}
+                                                                    height={600}
+                                                                    sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 420px"
+                                                                    quality={85}
+                                                                    loading="lazy"
+                                                                    unoptimized
+                                                                />
+                                                            </div>
+                                                        </SharedElement>
+                                                    )}
+                                                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+
+                                                    {/* Date badge */}
+                                                    <div className="absolute bottom-4 left-4 flex items-center gap-2 text-xs font-medium bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/30">
+                                                        <Calendar
+                                                            size={12}
+                                                            className="text-white/80"
+                                                        />
+                                                        <span className="text-white/90">
+                                                            {article.published_at
+                                                                ? new Date(
+                                                                      article.published_at
+                                                                  ).toLocaleDateString('pl-PL', {
+                                                                      day: '2-digit',
+                                                                      month: 'short',
+                                                                      year: 'numeric',
+                                                                  })
+                                                                : ''}
+                                                        </span>
+                                                    </div>
+                                                </div>
+
+                                                {/* Content */}
+                                                <div className="p-6 md:p-7">
                                                     <SharedElement
-                                                        layoutId={`news-image-${getNewsLayoutKey(article)}`}
-                                                        className="w-full h-full"
+                                                        layoutId={`news-title-${getNewsLayoutKey(article)}`}
                                                     >
-                                                        <div className="w-full h-full transition-transform duration-500 group-hover:scale-[1.08]">
-                                                            <Image
-                                                                src={article.image_url}
-                                                                alt={article.title}
-                                                                className="w-full h-full object-cover"
-                                                                width={800}
-                                                                height={600}
-                                                                sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 420px"
-                                                                quality={85}
-                                                                loading="lazy"
-                                                                unoptimized
-                                                            />
-                                                        </div>
+                                                        <h3 className="text-lg md:text-xl font-medium mb-3 text-foreground group-hover:text-primary transition-colors duration-300 line-clamp-2">
+                                                            {article.title}
+                                                        </h3>
                                                     </SharedElement>
-                                                )}
-                                                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                                                    <p className="text-sm leading-relaxed mb-5 text-foreground/60 line-clamp-3">
+                                                        {article.excerpt}
+                                                    </p>
 
-                                                {/* Date badge */}
-                                                <div className="absolute bottom-4 left-4 flex items-center gap-2 text-xs font-medium bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/30">
-                                                    <Calendar size={12} className="text-white/80" />
-                                                    <span className="text-white/90">
-                                                        {article.published_at
-                                                            ? new Date(
-                                                                  article.published_at
-                                                              ).toLocaleDateString('pl-PL', {
-                                                                  day: '2-digit',
-                                                                  month: 'short',
-                                                                  year: 'numeric',
-                                                              })
-                                                            : ''}
-                                                    </span>
+                                                    {/* Read more indicator */}
+                                                    <div className="flex items-center gap-2 text-sm font-medium text-primary">
+                                                        <span className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+                                                            {t('news.readMore')}
+                                                        </span>
+                                                        <ArrowRight
+                                                            size={16}
+                                                            className="group-hover:translate-x-1 transition-transform duration-300"
+                                                        />
+                                                    </div>
                                                 </div>
                                             </div>
 
-                                            {/* Content */}
-                                            <div className="p-6 md:p-7">
-                                                <SharedElement
-                                                    layoutId={`news-title-${getNewsLayoutKey(article)}`}
-                                                >
-                                                    <h3 className="text-lg md:text-xl font-medium mb-3 text-foreground group-hover:text-primary transition-colors duration-300 line-clamp-2">
-                                                        {article.title}
-                                                    </h3>
-                                                </SharedElement>
-                                                <p className="text-sm leading-relaxed mb-5 text-foreground/60 line-clamp-3">
-                                                    {article.excerpt}
-                                                </p>
-
-                                                {/* Read more indicator */}
-                                                <div className="flex items-center gap-2 text-sm font-medium text-primary">
-                                                    <span className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
-                                                        {t('news.readMore')}
-                                                    </span>
-                                                    <ArrowRight
-                                                        size={16}
-                                                        className="group-hover:translate-x-1 transition-transform duration-300"
-                                                    />
-                                                </div>
+                                            {/* Corner accent */}
+                                            <div className="absolute top-0 right-0 w-20 h-20 overflow-hidden pointer-events-none">
+                                                <div className="absolute top-1 right-1 w-10 h-10 rotate-45 translate-x-6 -translate-y-6 bg-gradient-to-br from-primary/10 to-transparent" />
                                             </div>
                                         </div>
-
-                                        {/* Corner accent */}
-                                        <div className="absolute top-0 right-0 w-20 h-20 overflow-hidden pointer-events-none">
-                                            <div className="absolute top-1 right-1 w-10 h-10 rotate-45 translate-x-6 -translate-y-6 bg-gradient-to-br from-primary/10 to-transparent" />
-                                        </div>
-                                    </div>
-                                </motion.article>
-                            ))}
+                                    </motion.article>
+                                ))}
+                            </div>
                         </div>
                     )}
 

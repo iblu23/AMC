@@ -375,6 +375,15 @@ const FeaturedProcedures = () => {
                 </p>
 
                 <div className="relative">
+                    {/* Unified ambient glow — always-on, wraps every card as one continuous field */}
+                    <div
+                        className="absolute -inset-x-2 inset-y-0 rounded-[2.5rem] blur-3xl -z-10 pointer-events-none"
+                        style={{
+                            background:
+                                'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
+                            opacity: '0.35',
+                        }}
+                    />
                     {showNavigation && (
                         <>
                             {/* Glass edge fades */}
