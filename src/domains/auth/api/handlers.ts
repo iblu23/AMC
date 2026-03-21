@@ -9,7 +9,6 @@ import { log } from '@/lib/logger';
 import {
     findActiveAdminUserByEmailWithPassword,
     updateAdminLastLogin,
-    updateAdminUserPassword,
 } from '@/server/repositories/user.repository';
 import { loginSchema } from '../validation';
 
