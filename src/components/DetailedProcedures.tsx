@@ -15,6 +15,11 @@ import {
     type ProcedureCategory as DbProcedureCategory,
 } from '../services/adminApi';
 import SectionIntroBackground from './SectionIntroBackground';
+import {
+    buildProcedureCategoryVisualMap,
+    getProcedureCategoryMatchKey,
+    normalizeProcedureCategoryName,
+} from '@/lib/procedureCategoryVisuals';
 
 const ProcedureModal = dynamic(() => import('./ProcedureModal').then((mod) => mod.ProcedureModal), {
     ssr: false,
@@ -47,12 +52,6 @@ type ProcedureItemView = {
     preparations?: string;
     contraindications?: string;
     adverseEvents?: string;
-};
-
-const normalizeCategoryName = (name: string | null | undefined): string => {
-    if (!name) return 'Inne';
-    const trimmed = name.trim();
-    return trimmed || 'Inne';
 };
 
 const SUPPORTED_LOCALES = ['pl', 'en', 'de'] as const;
@@ -177,23 +176,23 @@ const DetailedProcedures = memo(
             dbCats: DbProcedureCategory[]
         ): ProcedureCategoryView[] => {
             const categoryMap = new Map<string, ProcedureCategoryView>();
-            const dbByName = new Map<string, DbProcedureCategory>();
-            dbCats.forEach((c) => dbByName.set(c.name, c));
+            const dbCategoryVisuals = buildProcedureCategoryVisualMap(dbCats);
 
             procedures.forEach((procedure) => {
-                const categoryName = normalizeCategoryName(procedure.category);
+                const categoryName = normalizeProcedureCategoryName(procedure.category);
                 const subcategoryKey = procedure.subcategory;
 
                 if (!categoryMap.has(categoryName)) {
-                    const dbCategory = dbByName.get(categoryName);
-                    const slug =
-                        dbCategory?.slug || categoryName.toLowerCase().replace(/\s+/g, '-');
+                    const dbCategory = dbCategoryVisuals.get(
+                        getProcedureCategoryMatchKey(categoryName)
+                    );
+                    const slug = dbCategory?.key || categoryName.toLowerCase().replace(/\s+/g, '-');
 
                     categoryMap.set(categoryName, {
                         key: slug,
                         name: categoryName,
-                        iconUrl: dbCategory?.icon_url,
-                        backgroundImageUrl: dbCategory?.background_image_url,
+                        iconUrl: dbCategory?.iconUrl,
+                        backgroundImageUrl: dbCategory?.backgroundImageUrl,
                         subcategories: [],
                         items: [],
                     });

@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { usePriceList } from '../hooks/useApi';
 import { usePricingDoctors } from '../hooks/useDoctorPricing';
 import { apiService, type PricingDoctor } from '@/services/api';
+import { adminApi, type ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
 import { logger } from '@/lib/client-logger';
 import SectionIntroBackground from './SectionIntroBackground';
 import CurrencySelector from './CurrencySelector';
@@ -27,6 +28,7 @@ import {
     usePricelistAnimations,
     type PricelistAnimationConfig,
 } from '@/hooks/usePricelistAnimations';
+import { findProcedureCategoryVisual } from '@/lib/procedureCategoryVisuals';
 
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 
@@ -43,6 +45,7 @@ function toValidCurrency(currency: DisplayCurrency | null | undefined): DisplayC
 
 interface UnifiedCategory {
     category: string;
+    iconUrl?: string;
     procedures: UnifiedProcedureRow[];
 }
 
@@ -604,6 +607,17 @@ function LazyCategoryCard({
                         aria-expanded={categoryExpanded}
                     >
                         <div className="flex items-center gap-3.5 min-w-0 mr-4">
+                            {cat.iconUrl && (
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[color:var(--beige-medium-hex,#ddcab7)]/45 bg-[color:var(--beige-pearl-hex,#fbf7f1)]/55 shadow-[0_12px_28px_rgba(123,90,65,0.1)] backdrop-blur-md">
+                                    <Image
+                                        src={cat.iconUrl}
+                                        alt=""
+                                        width={28}
+                                        height={28}
+                                        className="h-7 w-7 object-contain"
+                                    />
+                                </div>
+                            )}
                             <motion.div
                                 animate={{ rotate: categoryExpanded ? 90 : 0 }}
                                 transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
@@ -680,6 +694,7 @@ function LazyCategoryCard({
 export default function UnifiedPriceList() {
     const { t, i18n } = useTranslation();
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
+    const [procedureCategories, setProcedureCategories] = useState<DbProcedureCategory[]>([]);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
     // Adaptive performance system — GPU detection + FPS monitoring
@@ -713,6 +728,29 @@ export default function UnifiedPriceList() {
         void loadPreference();
     }, []);
 
+    useEffect(() => {
+        let isCancelled = false;
+
+        const loadProcedureCategories = async () => {
+            try {
+                const response = await adminApi.getProcedureCategories(true);
+                if (!isCancelled) {
+                    setProcedureCategories(response.data ?? []);
+                }
+            } catch (err) {
+                logger.warn('Failed to load procedure category visuals for price list', {
+                    error: err,
+                });
+            }
+        };
+
+        void loadProcedureCategories();
+
+        return () => {
+            isCancelled = true;
+        };
+    }, []);
+
     const handleCurrencyChange = useCallback(async (currency: DisplayCurrency) => {
         const normalized = toValidCurrency(currency);
         setSelectedCurrency(normalized);
@@ -734,9 +772,10 @@ export default function UnifiedPriceList() {
         if (!prices || prices.length === 0) return [];
         return prices.map((cat) => ({
             category: cat.category,
+            iconUrl: findProcedureCategoryVisual(cat.category, procedureCategories)?.iconUrl,
             procedures: groupDuplicateProcedures(cat.items, pricingDoctors),
         }));
-    }, [prices, pricingDoctors]);
+    }, [prices, pricingDoctors, procedureCategories]);
 
     const totalProcedures = useMemo(
         () => unifiedCategories.reduce((sum, c) => sum + c.procedures.length, 0),
