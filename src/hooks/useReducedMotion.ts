@@ -153,6 +153,8 @@ export const usePerformanceMode = () => {
         shouldReduceAnimations: animationLevel !== 'full',
         shouldDisable3D: prefersReducedMotion || isLowPower,
         shouldUseSimpleEffects: isMobile || isLowPower,
+        // Mobile capable of premium animation (not constrained by battery/a11y)
+        isMobilePremium: isMobile && !isLowPower && !prefersReducedMotion,
     };
 };
 

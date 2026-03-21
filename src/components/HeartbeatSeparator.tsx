@@ -11,25 +11,27 @@ import { usePerformanceMode } from '../hooks/useReducedMotion';
  * complexity based on device capability.
  *
  * Tiers:
- *   full      — All shimmer layers + filters + dot/tail animation + BPM drift
- *   reduced   — Single shimmer layer, no heavy filters, BPM drift
- *   minimal   — Static waveform only, no animation
+ *   full      — Desktop: all shimmer layers + filters + dot/tail animation + BPM drift
+ *   reduced   — Desktop degraded: single shimmer, lightweight filter, BPM drift
+ *   mobile    — Mobile premium: 2-layer shimmer, no heavy filters, same visual layers
+ *   static    — Reduced motion / low power: frozen waveform only
  */
 const HeartbeatSeparator = memo(() => {
     const uid = useId();
     const ref = useRef<HTMLDivElement>(null);
     const isInView = useInView(ref, { once: true, amount: 0.3 });
     const prefersReducedMotion = useReducedMotion();
-    const { isMobile, shouldReduceAnimations, shouldUseSimpleEffects } = usePerformanceMode();
+    const { shouldReduceAnimations, isLowPower, isMobilePremium } = usePerformanceMode();
     const pathRef = useRef<SVGPathElement>(null);
     const dotRef = useRef<SVGCircleElement>(null);
     const tailRef = useRef<SVGPolylineElement>(null);
     const maskRectRef = useRef<SVGRectElement>(null);
     const bpmRef = useRef<HTMLSpanElement>(null);
 
-    /* ── Derived performance tier ───────────────────────── */
-    const isStatic = prefersReducedMotion || shouldUseSimpleEffects;
-    const isReduced = shouldReduceAnimations && !isStatic;
+    /* ── Derived performance tier (4-tier: full > reduced > mobile > static) ── */
+    const isStatic = prefersReducedMotion || isLowPower;
+    const isMobileTier = isMobilePremium && !isStatic;
+    const isReduced = shouldReduceAnimations && !isStatic && !isMobileTier;
 
     /* ── BPM drift via DOM mutation (avoids re-renders) ── */
     const bpmValueRef = useRef(72);
@@ -100,7 +102,7 @@ const HeartbeatSeparator = memo(() => {
 
         /* Sample the single-tile EKG path to build an x→y lookup.
          * Reduced samples on mobile/reduced tier to cut main-thread work. */
-        const numSamples = isReduced || isMobile ? 500 : 2000;
+        const numSamples = isMobileTier ? 400 : isReduced ? 500 : 2000;
         const totalLen = path.getTotalLength();
         const sampled: { x: number; y: number }[] = [];
         for (let i = 0; i <= numSamples; i++) {
@@ -126,12 +128,12 @@ const HeartbeatSeparator = memo(() => {
         /* Synchronized rAF loop drives mask window, dot, tail, and BPM */
         const cycleMs = CYCLE * 1000;
         const range = W + SHIMMER * 2;
-        const TAIL_LEN = isReduced ? 20 : 30;
-        const TAIL_STEPS = isReduced ? 12 : 20;
+        const TAIL_LEN = isMobileTier ? 18 : isReduced ? 20 : 30;
+        const TAIL_STEPS = isMobileTier ? 8 : isReduced ? 12 : 20;
         let rafId: number;
         let start: number | null = null;
         let lastBpmUpdate = 0;
-        const BPM_INTERVAL = 3200; // ms between BPM drift ticks
+        const BPM_INTERVAL = isMobileTier ? 4800 : 3200;
 
         const getY = (globalX: number): number => {
             if (globalX < 0 || globalX > W) return BL;
@@ -173,7 +175,7 @@ const HeartbeatSeparator = memo(() => {
 
         rafId = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(rafId);
-    }, [isInView, isStatic, isReduced, isMobile, driftBpm, CYCLE, SHIMMER, W, TILE, BL]);
+    }, [isInView, isStatic, isReduced, isMobileTier, driftBpm, CYCLE, SHIMMER, W, TILE, BL]);
 
     return (
         <div
@@ -283,8 +285,8 @@ const HeartbeatSeparator = memo(() => {
                 </div>
             </motion.div>
 
-            {/* ⑦ Breathing ambient glow — skipped on reduced/static tiers */}
-            {!isStatic && !isReduced && (
+            {/* ⑦ Breathing ambient glow — full tier (blur-3xl) */}
+            {!isStatic && !isReduced && !isMobileTier && (
                 <motion.div
                     className="absolute inset-x-32 top-1/2 -translate-y-1/2 blur-3xl"
                     style={{ height: '2rem' }}
@@ -301,6 +303,24 @@ const HeartbeatSeparator = memo(() => {
                     />
                 </motion.div>
             )}
+            {/* Mobile-optimized ambient glow (lighter blur, compositor-friendly) */}
+            {isMobileTier && (
+                <motion.div
+                    className="absolute inset-x-16 top-1/2 -translate-y-1/2 blur-2xl"
+                    style={{ height: '1.5rem', willChange: 'opacity' }}
+                    initial={{ opacity: 0 }}
+                    animate={isInView ? { opacity: [0.12, 0.3, 0.12] } : { opacity: 0 }}
+                    transition={{ duration: CYCLE, repeat: Infinity, ease: 'easeInOut' }}
+                >
+                    <div
+                        className="w-full h-full"
+                        style={{
+                            background:
+                                'linear-gradient(90deg, transparent 5%, rgba(200,180,155,0.14) 30%, rgba(248,244,238,0.12) 50%, rgba(200,180,155,0.14) 70%, transparent 95%)',
+                        }}
+                    />
+                </motion.div>
+            )}
 
             {/* ⑧ Main waveform SVG */}
             <motion.svg
@@ -313,7 +333,7 @@ const HeartbeatSeparator = memo(() => {
             >
                 <defs>
                     {/* Glow filters — only rendered on full tier (GPU-heavy) */}
-                    {!isStatic && !isReduced && (
+                    {!isStatic && !isReduced && !isMobileTier && (
                         <>
                             <filter id={id('glo')} x="-5%" y="-100%" width="110%" height="300%">
                                 <feGaussianBlur stdDeviation="1.2" result="b" />
@@ -337,8 +357,8 @@ const HeartbeatSeparator = memo(() => {
                         </>
                     )}
 
-                    {/* Reduced tier: single lightweight glow (no heavy blur) */}
-                    {isReduced && (
+                    {/* Reduced/Mobile tier: single lightweight glow (no heavy blur) */}
+                    {(isReduced || isMobileTier) && (
                         <filter id={id('glo')} x="-5%" y="-100%" width="110%" height="300%">
                             <feGaussianBlur stdDeviation="1.2" result="b" />
                             <feMerge>
@@ -508,7 +528,7 @@ const HeartbeatSeparator = memo(() => {
 
                 {/* ── Shimmer stack — tier-adaptive ── */}
                 {/* Full tier: 3-layer shimmer with GPU filters */}
-                {!isStatic && !isReduced && (
+                {!isStatic && !isReduced && !isMobileTier && (
                     <g mask={`url(#${id('mk')})`}>
                         <g filter={`url(#${id('gbg')})`}>
                             <rect x="0" y="0" width={W} height={H} fill={`url(#${id('su')})`} />
@@ -532,6 +552,15 @@ const HeartbeatSeparator = memo(() => {
                         </g>
                     </g>
                 )}
+                {/* Mobile tier: 2-layer shimmer (mid-glow + core) with lightweight filter */}
+                {isMobileTier && (
+                    <g mask={`url(#${id('mk')})`}>
+                        <rect x="0" y="0" width={W} height={H} fill={`url(#${id('sm')})`} />
+                        <g filter={`url(#${id('glo')})`}>
+                            <rect x="0" y="0" width={W} height={H} fill={`url(#${id('sc')})`} />
+                        </g>
+                    </g>
+                )}
 
                 {/* Trailing EKG tail — gold/beige fading line */}
                 {!isStatic && (
@@ -545,7 +574,7 @@ const HeartbeatSeparator = memo(() => {
                         strokeLinejoin="round"
                         mask={`url(#${id('tm')})`}
                         style={
-                            isReduced
+                            isReduced || isMobileTier
                                 ? undefined
                                 : {
                                       filter: 'drop-shadow(0 0 2px rgba(206,162,119,0.3))',
@@ -563,7 +592,7 @@ const HeartbeatSeparator = memo(() => {
                         r="2.6"
                         fill="rgba(206,162,119,0.92)"
                         style={
-                            isReduced
+                            isReduced || isMobileTier
                                 ? undefined
                                 : {
                                       filter: 'drop-shadow(0 0 3px rgba(206,162,119,0.7)) drop-shadow(0 0 6px rgba(206,162,119,0.35))',
