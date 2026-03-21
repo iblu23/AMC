@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { getJwtSecret as resolveJwtSecret } from '@/server/security/jwtSecret';
 
 import argon2 from '@node-rs/argon2';
@@ -10,6 +10,9 @@ import {
     findActiveAdminUserByEmailWithPassword,
     updateAdminLastLogin,
 } from '@/server/repositories/user.repository';
+import { updateBackupCodesForUser } from '@/server/repositories/authSecurity.repository';
+import { decryptSensitiveValue, encryptSensitiveValue } from '@/server/security/encryption';
+import { verifyTotpCode, sanitizeRecoveryCode } from '@/server/security/totp';
 import { loginSchema } from '../validation';
 
 function getJwtSecret(): string | null {
@@ -32,7 +35,7 @@ async function verifyPassword(password: string, hash: string): Promise<boolean> 
     return bcrypt.compare(password, hash);
 }
 
-export async function loginHandler(request: NextRequest) {
+export async function loginHandler(request: Request) {
     const jwtSecret = getJwtSecret();
     if (!jwtSecret) {
         return error('Server configuration error: JWT_SECRET not set', 500);
@@ -45,7 +48,7 @@ export async function loginHandler(request: NextRequest) {
             return error('Email and password are required', 400);
         }
 
-        const { email, password } = parsed.data;
+        const { email, password, totpCode, backupCode } = parsed.data;
 
         const user = await findActiveAdminUserByEmailWithPassword(email);
         if (!user) {
@@ -55,6 +58,68 @@ export async function loginHandler(request: NextRequest) {
         const isValidPassword = await verifyPassword(password, user.password_hash);
         if (!isValidPassword) {
             return error('Invalid credentials', 401);
+        }
+
+        if (user.totp_enabled && user.totp_secret_encrypted) {
+            if (!totpCode && !backupCode) {
+                return NextResponse.json(
+                    {
+                        success: false,
+                        error: 'Two-factor authentication code required',
+                        code: 'MFA_REQUIRED',
+                    },
+                    { status: 401 }
+                );
+            }
+
+            let mfaValid = false;
+
+            if (totpCode) {
+                try {
+                    const secret = decryptSensitiveValue(user.totp_secret_encrypted);
+                    mfaValid = verifyTotpCode(secret, totpCode);
+                } catch {
+                    // decryption failure treated as invalid
+                }
+            }
+
+            if (!mfaValid && backupCode && user.backup_codes_encrypted) {
+                try {
+                    const decrypted = decryptSensitiveValue(user.backup_codes_encrypted);
+                    const codes: unknown = JSON.parse(decrypted);
+                    if (Array.isArray(codes)) {
+                        const supplied = sanitizeRecoveryCode(backupCode);
+                        const index = (codes as string[]).findIndex(
+                            (c) => sanitizeRecoveryCode(c) === supplied
+                        );
+                        if (index >= 0) {
+                            (codes as string[]).splice(index, 1);
+                            mfaValid = true;
+                            try {
+                                await updateBackupCodesForUser(
+                                    user.id,
+                                    encryptSensitiveValue(JSON.stringify(codes))
+                                );
+                            } catch {
+                                // best-effort — login still succeeds
+                            }
+                        }
+                    }
+                } catch {
+                    // parse/decrypt failure treated as invalid
+                }
+            }
+
+            if (!mfaValid) {
+                return NextResponse.json(
+                    {
+                        success: false,
+                        error: 'Invalid two-factor authentication code',
+                        code: 'MFA_INVALID',
+                    },
+                    { status: 401 }
+                );
+            }
         }
 
         try {
@@ -83,7 +148,7 @@ export async function loginHandler(request: NextRequest) {
         response.cookies.set('admin_token', token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
+            sameSite: 'strict',
             path: '/',
             maxAge: 60 * 60 * 24,
         });

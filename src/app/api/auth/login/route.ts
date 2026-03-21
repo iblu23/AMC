@@ -1,8 +1,9 @@
 import { NextRequest } from 'next/server';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
-import { login } from '@/server/controllers/auth';
+import { loginHandler } from '@/domains/auth/api/handlers';
 import {
     checkProgressiveRateLimit,
+    clearFailedAttemptsByIp,
     getClientIp,
     isIpLockedOut,
     recordFailedAttemptByIp,
@@ -54,9 +55,11 @@ const postHandler = withLogging(
             );
         }
 
-        const response = await login(request);
+        const response = await loginHandler(request);
         if (response.status === 401 || response.status === 423) {
             recordFailedAttemptByIp(clientIp);
+        } else if (response.status === 200) {
+            clearFailedAttemptsByIp(clientIp);
         }
 
         return response;
