@@ -40,6 +40,7 @@ const Testimonials = () => {
     const touchStartX = useRef(0);
     const touchEndX = useRef(0);
     const [apiTestimonials, setApiTestimonials] = useState<ApiTestimonial[]>([]);
+    const [totalReviewCount, setTotalReviewCount] = useState<number | null>(null);
     const [isHoveringNav, setIsHoveringNav] = useState(false);
     const initializedRef = useRef(false);
 
@@ -48,8 +49,17 @@ const Testimonials = () => {
         fetch(`${API_BASE_URL}/testimonials?limit=30${langParam}`)
             .then((r) => r.json())
             .then((json) => {
-                if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-                    setApiTestimonials(json.data);
+                if (json.success && json.data) {
+                    const { testimonials: items, totalReviewCount: total } = json.data as {
+                        testimonials: ApiTestimonial[];
+                        totalReviewCount: number | null;
+                    };
+                    if (Array.isArray(items) && items.length > 0) {
+                        setApiTestimonials(items);
+                    }
+                    if (typeof total === 'number' && total > 0) {
+                        setTotalReviewCount(total);
+                    }
                 }
             })
             .catch(() => {});
@@ -289,9 +299,14 @@ const Testimonials = () => {
                                     <span className="text-foreground/50 text-sm">
                                         {t('testimonials.ratingLabel')}
                                     </span>
-                                    <span className="text-foreground/30 text-sm">
-                                        • {t('testimonials.reviewCount', { count: 182 })}
-                                    </span>
+                                    {totalReviewCount && (
+                                        <span className="text-foreground/30 text-sm">
+                                            •{' '}
+                                            {t('testimonials.reviewCount', {
+                                                count: totalReviewCount,
+                                            })}
+                                        </span>
+                                    )}
                                 </motion.div>
 
                                 {/* Bottom decorative flourish */}

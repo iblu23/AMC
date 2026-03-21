@@ -58,7 +58,14 @@ export async function GET(request: NextRequest) {
             }
         }
 
-        return success(rows);
+        const { rows: settingsRows } = await query(
+            "SELECT setting_value FROM site_settings WHERE setting_key = 'testimonials_total_review_count'"
+        );
+        const totalReviewCount = settingsRows[0]?.setting_value
+            ? Number(settingsRows[0].setting_value)
+            : null;
+
+        return success({ testimonials: rows, totalReviewCount });
     } catch (e) {
         log.error('Error fetching testimonials', {
             route: '/api/testimonials',

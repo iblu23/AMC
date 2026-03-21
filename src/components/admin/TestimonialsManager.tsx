@@ -86,10 +86,44 @@ export default function TestimonialsManager() {
         skipped: number;
         errors: { external_id?: string; error: string }[];
     } | null>(null);
+    const [totalReviewCount, setTotalReviewCount] = useState<string>('');
+    const [savingCount, setSavingCount] = useState(false);
 
     useEffect(() => {
         loadTestimonials();
+        loadSettings();
     }, []);
+
+    const loadSettings = async () => {
+        try {
+            const res = await adminApi.getTestimonialSettings();
+            if (res.data?.totalReviewCount != null) {
+                setTotalReviewCount(String(res.data.totalReviewCount));
+            }
+        } catch (err) {
+            logger.error('Failed to load testimonial settings:', { error: err });
+        }
+    };
+
+    const handleSaveTotalCount = async () => {
+        const num = Number(totalReviewCount);
+        if (!Number.isFinite(num) || num < 0) {
+            setSaveStatus({ type: 'error', message: 'Podaj poprawną liczbę opinii' });
+            return;
+        }
+        setSavingCount(true);
+        try {
+            const res = await adminApi.updateTestimonialSettings(Math.round(num));
+            if (res.data) {
+                setTotalReviewCount(String(res.data.totalReviewCount));
+                setSaveStatus({ type: 'success', message: 'Liczba opinii zaktualizowana' });
+            }
+        } catch {
+            setSaveStatus({ type: 'error', message: 'Nie udało się zapisać liczby opinii' });
+        } finally {
+            setSavingCount(false);
+        }
+    };
 
     const loadTestimonials = async () => {
         try {
@@ -270,7 +304,34 @@ export default function TestimonialsManager() {
                         {testimonials.filter((t) => t.is_visible).length} widocznych
                     </p>
                 </div>
-                <div className="flex gap-2 flex-wrap">
+                <div className="flex gap-2 flex-wrap items-end">
+                    <div className="flex items-end gap-2">
+                        <div>
+                            <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
+                                Łączna liczba opinii (widoczna na stronie)
+                            </label>
+                            <input
+                                type="number"
+                                min={0}
+                                value={totalReviewCount}
+                                onChange={(e) => setTotalReviewCount(e.target.value)}
+                                placeholder="np. 182"
+                                className="w-28 border border-[#DDE2E8] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D5394]"
+                            />
+                        </div>
+                        <button
+                            onClick={handleSaveTotalCount}
+                            disabled={savingCount}
+                            className="flex items-center gap-1 px-3 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] disabled:opacity-50 text-sm"
+                        >
+                            {savingCount ? (
+                                <RefreshCw size={14} className="animate-spin" />
+                            ) : (
+                                <Save size={14} />
+                            )}
+                            Zapisz
+                        </button>
+                    </div>
                     <button
                         onClick={() => setShowSyncPanel((v) => !v)}
                         className="flex items-center gap-2 px-4 py-2 border border-[#DDE2E8] rounded-lg hover:bg-[#F7F9FB] text-sm text-[#5A6A7E]"
@@ -288,8 +349,6 @@ export default function TestimonialsManager() {
                     </button>
                 </div>
             </div>
-
-            {/* Sync Panel */}
             {showSyncPanel && (
                 <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 space-y-4">
                     <div>

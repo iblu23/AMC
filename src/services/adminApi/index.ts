@@ -1727,6 +1727,17 @@ class AdminApiService {
         });
     }
 
+    async getTestimonialSettings() {
+        return this.request<{ totalReviewCount: number | null }>('/testimonials/settings');
+    }
+
+    async updateTestimonialSettings(totalReviewCount: number) {
+        return this.request<{ totalReviewCount: number }>('/testimonials/settings', {
+            method: 'PUT',
+            body: JSON.stringify({ totalReviewCount }),
+        });
+    }
+
     async toggleTestimonialVisibility(id: number) {
         return this.request<Testimonial>(`/testimonials/${id}/visibility`, { method: 'PATCH' });
     }
