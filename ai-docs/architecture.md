@@ -10,15 +10,19 @@
 
 ## Layout
 
-1. **Routes**: `src/app/[locale]/(marketing|admin)`.
-2. **Business**: `src/domains/**` (auth, booking, payments, procedures).
-3. **Components**: `src/components/**` (UI, 3D, effects).
-4. **Server**: `src/server/**` (logic/db), `src/app/api/**` (endpoints).
+1. **Routes**: `src/app/[locale]/(marketing|admin)`, `src/app/(country-markets)` (international SEO satellite pages).
+2. **Business**: `src/domains/**` (auth, booking, medical-travel, medieval-travel, news, payments, price-management, procedures).
+3. **Components**: `src/components/**` (UI, 3D, effects, international, medical-travel, booking, admin).
+4. **Server**: `src/server/**` (controllers/services/repositories/validators/security/integrations/utils), `src/app/api/**` (183+ route handlers).
 5. **Utils**: `src/lib/**`, `src/utils/**`, `src/db/**`.
+6. **State**: `src/hooks/**`, `src/contexts/**`, `src/stores/**` (zustand).
+7. **Middleware**: `src/middleware/**` (rateLimiting), root `middleware.ts`.
+8. **Client services**: `src/services/**` (adminApi, galleryApi).
+9. **Other**: `src/motion/**`, `src/styles/**`, `src/i18n/**`, `src/config/**`, `src/constants/**`, `src/data/**`, `src/fonts/**`.
 
 ## Flow
 
-- `middleware.ts` (locale + trace-id) → `src/app` (SSR/Layouts) → `src/app/api` (Route Handlers) → `src/server` (logic) → `src/db` (SQL).
+- `middleware.ts` (locale + trace-id + auth + WAF + CORS + rate-limiting via `src/middleware/rateLimiting.ts`) → `src/app` (SSR/Layouts) → `src/app/api` (Route Handlers) → `src/server` (controllers → services → repositories) → `src/db` (SQL via Drizzle ORM).
 
 ## Analytics Platform Governance
 
@@ -78,7 +82,7 @@ The platform now supports dynamic location-procedure intersection pages for enha
     - LocalBusiness with location context
     - FAQPage with speakable Q&A
 
-5. **QA System** (`src/lib/seoQuality.ts`)
+5. **QA System** (`src/lib/seoQuality.ts`, `src/lib/seoSentinel.ts`)
     - Duplicate content detection (SimHash)
     - Canonical tag management
     - Indexation monitoring
@@ -99,6 +103,85 @@ Primary service area is defined as a 500km GeoCircle around Szczecin, covering:
 - Poland (domestic)
 - Germany (primary international)
 - Additional target cities via `locations` table
+
+## Country Markets (International SEO)
+
+### Route Group: `src/app/(country-markets)/`
+
+Standalone international SEO satellite pages targeting procedure-specific and country-specific search intent. These live outside the locale route to serve English-language content at root-level URLs.
+
+**Structure:**
+
+```
+src/app/(country-markets)/
+├── _shared/                            # Shared layout/components
+├── breast-augmentation/                # Procedure-specific landing
+├── facelift/
+├── liposuction/
+├── rhinoplasty/
+├── tummy-tuck/
+├── germany/                            # Country hub pages
+├── uk/
+├── usa/
+├── international/
+├── poland/
+├── germany-vs-poland-plastic-surgery-cost/  # Comparison pages
+├── uk-vs-poland-breast-augmentation/
+├── usa-vs-europe-facelift-cost/
+└── is-plastic-surgery-in-poland-safe/       # Trust/safety content
+```
+
+### Medical Travel Domain (`src/domains/medical-travel/`)
+
+Full domain module for medical tourism workflow:
+
+- `types/` — Travel dossier, wizard, concierge types
+- `validation/` — Travel form and dossier validation
+- `services/` — API clients and travel logic
+
+### Medical Travel Components (`src/components/medical-travel/`)
+
+Wizard-based concierge experience for international patients:
+
+- `WizardShell` / `WizardPhaseIndicator` — Multi-phase wizard
+- `ConciergeChat` — AI-powered travel concierge
+- `CostComparisonWidget` — Price comparison across countries
+- `TravelDossier` — Personalized travel document generation
+- `MedicalTravelWidget` — Embeddable travel CTA
+
+## Security Architecture
+
+### Core Security Components
+
+| Component         | Location                                            | Purpose                                     |
+| ----------------- | --------------------------------------------------- | ------------------------------------------- |
+| WAF               | `src/server/security/waf.ts`                        | SQLi/XSS/LFI protection, anomaly scoring    |
+| Password Policy   | `src/server/security/passwordPolicy.ts`             | NIST SP 800-63B compliance, HIBP checking   |
+| Audit Sanitizer   | `src/server/security/auditSanitizer.ts`             | PII redaction in audit logs                 |
+| Authentication    | `middleware.ts`, `src/server/services/auth/core/`   | JWT-based auth, RBAC                        |
+| 2FA/TOTP          | `src/server/security/totp.ts`                       | Two-factor authentication                   |
+| Password Security | `src/server/security/passwordHasher.ts`             | Bcrypt hashing                              |
+| Encryption        | `src/server/security/encryption.ts`                 | Data encryption                             |
+| Email Validation  | `src/server/security/emailValidation.ts`            | Email format/domain validation              |
+| Captcha           | `src/server/security/captcha.ts`                    | hCaptcha server verification                |
+| JWT Secret        | `src/server/security/jwtSecret.ts`                  | Secure JWT secret management                |
+| Auth Env          | `src/server/security/authEnv.ts`                    | Auth environment validation                 |
+| Startup Config    | `src/server/security/startupConfigValidation.ts`    | Production config safety checks             |
+| Rate Limiting     | `src/middleware/rateLimiting.ts`                    | Sliding-window middleware-level rate limits |
+| CSP Reporting     | `src/app/api/security/csp-report/`                  | Content Security Policy violation reports   |
+| HTML Sanitization | `src/lib/security/html.ts`                          | Server-side HTML sanitization               |
+| PII Redaction     | `lib/logger.ts`, `src/lib/sanitizeSensitiveData.ts` | Log sanitization                            |
+| Safe Error Log    | `src/lib/safeErrorLog.ts`                           | Allowlisted error details for logging       |
+
+### Modular Auth Core (`src/server/services/auth/core/`)
+
+| Module         | Purpose                                    |
+| -------------- | ------------------------------------------ |
+| `tokens.ts`    | JWT signing, verification, request parsing |
+| `session.ts`   | Login, logout, session management          |
+| `passwords.ts` | Registration, password change, validation  |
+| `webauthn.ts`  | 2FA/WebAuthn registration/authentication   |
+| `legacy.ts`    | Backward compatibility wrapper             |
 
 ## Design System (Glassmorphism)
 
@@ -182,9 +265,21 @@ Cache policies defined in `src/lib/cache/policies.ts`.
 
 ### Performance Monitoring
 
+- **Performance Orchestrator** (`src/lib/performance/PerformanceOrchestrator.ts`): Central coordination of all performance subsystems.
 - **Long Task Observer** (`src/lib/performance/longTaskObserver.ts`): Monitors main thread blocking.
+- **Interaction Monitor** (`src/lib/performance/interactionMonitor.ts`): Tracks INP and interaction latency.
+- **Memory Intelligence** (`src/lib/performance/memoryIntelligence.ts`): Device memory-based quality adaptation.
+- **Session Model** (`src/lib/performance/sessionModel.ts`): Per-session quality tracking.
+- **Telemetry** (`src/lib/performance/telemetry.ts`): Performance metric collection and reporting.
+- **SSR Adaptation** (`src/lib/performance/ssrAdaptation.ts`): Server-side rendering optimization.
+- **Hydration Strategy** (`src/lib/performance/hydrationStrategy.tsx`): Progressive hydration control.
+- **Adaptive Asset Loader** (`src/lib/performance/adaptiveAssetLoader.ts`): Quality-aware asset loading.
+- **Idle Load** (`src/lib/performance/idleLoad.ts`): requestIdleCallback-based deferred loading.
 - **Core Web Vitals**: Integrated with `@vercel/speed-insights`.
 - **Analytics deferral**: Non-critical analytics scripts loaded after hydration.
+- **22 performance modules** in `src/lib/performance/` totaling ~5,700 LOC.
+- **4-tier caching**: HTTP, Distributed (Redis), Session, Client Memory.
+- **Quality modes**: Premium (55fps), Balanced (45fps), Efficient (30fps), Survival.
 
 ## SEO Architecture
 
@@ -196,9 +291,12 @@ Cache policies defined in `src/lib/cache/policies.ts`.
 
 ### Dynamic Sitemaps
 
-- **Sitemap index** (`src/app/api/sitemap/index/route.ts`): XML index linking all sitemaps.
-- **Entity sitemaps**: Separate sitemaps for procedures, staff, news, patient content.
-- **Lastmod tracking**: Automatic update timestamps.
+- **Sitemap index** (`src/app/sitemap.xml/`): Dynamic sitemap index.
+- **Locale sitemaps**: `src/app/sitemap-pl.xml/`, `sitemap-en.xml/`, `sitemap-de.xml/` per language.
+- **International sitemap**: `src/app/sitemap-international.xml/` for country-market pages.
+- **Shared sitemap logic**: `src/app/sitemap-shared.ts` shared generation utilities.
+- **API sitemaps** (`src/app/api/sitemap/`): Entity sitemaps for procedures, staff, news, patient content.
+- **Robots**: `src/app/robots.ts` dynamic robots.txt generation.
 
 ### Metadata Generation
 

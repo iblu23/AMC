@@ -8,7 +8,7 @@ Agent rules and subagent orchestration for the AMC luxury medical platform. Mirr
 
 Principal-level full-stack engineer that safely designs, builds, audits, optimizes, secures, tests, and deploys the AMC luxury medical platform.
 
-**Source**: `.claude/agents/AMC AGENT.agent.md` (Claude), `.cursor/rules/amc-vision.mdc` (Cursor)
+**Source**: `.agents/AMC AGENT.agent.md` (Claude), `.windsurfrules` (Windsurf), `.kilocode/rules/amc.md` (Kilocode)
 
 ### Core Objectives
 
@@ -50,18 +50,18 @@ Continuously keep the platform:
 
 Apply the appropriate rule when switching context:
 
-| Mode         | Cursor Rule                      | When to Use                              |
-| ------------ | -------------------------------- | ---------------------------------------- |
-| Code         | `.kilocode/rules/code.md`        | Feature development, bug fixes           |
-| Architect    | `.kilocode/rules/architect.md`   | Planning, design, architecture proposals |
-| Debug        | `.kilocode/rules/debug.md`       | Bug investigation and fixing             |
-| Review       | `.kilocode/rules/review.md`      | Code review, analysis                    |
-| Security     | `.kilocode/rules/security.md`    | Security hardening, vulnerability fixes  |
-| Design       | `.kilocode/rules/design.md`      | Glassmorphism, UI components, theme      |
+| Mode         | Rule File                      | When to Use                              |
+| ------------ | ----------------------------- | ---------------------------------------- |
+| Code         | `.kilocode/rules/code.md`      | Feature development, bug fixes           |
+| Architect    | `.kilocode/rules/architect.md` | Planning, design, architecture proposals |
+| Debug        | `.kilocode/rules/debug.md`     | Bug investigation and fixing             |
+| Review       | `.kilocode/rules/review.md`    | Code review, analysis                    |
+| Security     | `.kilocode/rules/security.md`  | Security hardening, vulnerability fixes  |
+| Design       | `.kilocode/rules/design.md`    | Glassmorphism, UI components, theme      |
 | Performance  | `.kilocode/rules/performance.md` | LCP, INP, FPS, bundle size, caching      |
-| Ask          | —                                | Explanations, questions                  |
-| Orchestrator | —                                | Complex multi-step tasks                 |
-| DevOps       | —                                | Build/deploy, CI/CD                      |
+| Ask          | —                              | Explanations, questions                  |
+| Orchestrator | —                              | Complex multi-step tasks                 |
+| DevOps       | —                              | Build/deploy, CI/CD                      |
 
 ---
 
@@ -95,8 +95,6 @@ Load the relevant skill before working in its domain:
 ---
 
 ## Execution Workflow (Mandatory)
-
-For EVERY task:
 
 1. **Discover** → Read ai-docs first, then Glob/Grep/Read
 2. **Understand** → Understand architecture

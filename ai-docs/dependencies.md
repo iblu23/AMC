@@ -46,9 +46,9 @@
 - 3D stack: `three` v0.170.0, `@react-three/fiber` v10.0.0-alpha.2, `@react-three/drei` v10.7.7
 - Image tooling: `sharp` v0.34.5
 - Drag and drop: `@dnd-kit/core` v6.3.1, `@dnd-kit/sortable` v10.0.0, `@dnd-kit/utilities` v3.2.2
-- List virtualization: `@tanstack/react-virtual` v3.x — windowed rendering for large lists/tables
+- List virtualization: `@tanstack/react-virtual` v3.13.22 — windowed rendering for large lists/tables
 - Color utilities: `colord` v2.9.3, `oklch` v0.0.2
-- Sanitization: `dompurify` v3.3.1
+- Sanitization: `dompurify` v3.3.2
 - Captcha: `@hcaptcha/react-hcaptcha` v1.10.1
 
 ### Backend / Infra
@@ -62,9 +62,9 @@
 
 ### Observability / Telemetry
 
-- `@sentry/react` v10.38.0
 - `@vercel/analytics` v1.6.1, `@vercel/speed-insights` v1.1.0 (available but not actively used in layout)
 - OpenTelemetry instrumentation present (`@opentelemetry/*` packages)
+- `posthog-js` v1.356.1, `mixpanel-browser` v2.75.0 (analytics providers)
 
 ### Dev & Tooling
 
@@ -82,6 +82,7 @@
 - SSH operations: `node-ssh` v13.2.1 + `ssh2` v1.17.0
 - Analytics: `posthog-js` v1.356.1, `mixpanel-browser` v2.75.0
 - Express (legacy routes): `express` v5.2.1
+- WebSocket: `ws` v8.19.0
 
 ### Notes / Watchlist
 
@@ -91,3 +92,6 @@
 - `@react-three/fiber` is at v10.0.0-alpha.2 (prerelease) - monitor for stable release.
 - Express is used only for legacy raw SQL routes - prefer Next.js route handlers for new APIs.
 - Sharp v0.34.5 requires Node.js 18+ for AVIF/HEIF support.
+- Sentry is NOT installed - error tracking uses custom `lib/logger.ts` + `src/lib/safeErrorLog.ts`.
+- 59 runtime dependencies + 64 dev dependencies (123 total).
+- 183+ API route files in `src/app/api/`.

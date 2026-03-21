@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getJwtSecret as resolveJwtSecret } from '@/server/security/jwtSecret';
 
+import argon2 from '@node-rs/argon2';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { error } from '@/db/drizzle';
@@ -8,6 +9,7 @@ import { log } from '@/lib/logger';
 import {
     findActiveAdminUserByEmailWithPassword,
     updateAdminLastLogin,
+    updateAdminUserPassword,
 } from '@/server/repositories/user.repository';
 import { loginSchema } from '../validation';
 
@@ -17,6 +19,18 @@ function getJwtSecret(): string | null {
         allowDevelopmentFallback: true,
         throwOnMissingInProduction: false,
     });
+}
+
+async function verifyPassword(password: string, hash: string): Promise<boolean> {
+    if (hash.startsWith('$argon2id$')) {
+        try {
+            const isValid = await argon2.verify(hash, password);
+            return isValid;
+        } catch {
+            return false;
+        }
+    }
+    return bcrypt.compare(password, hash);
 }
 
 export async function loginHandler(request: NextRequest) {
@@ -39,7 +53,7 @@ export async function loginHandler(request: NextRequest) {
             return error('Invalid credentials', 401);
         }
 
-        const isValidPassword = await bcrypt.compare(password, user.password_hash);
+        const isValidPassword = await verifyPassword(password, user.password_hash);
         if (!isValidPassword) {
             return error('Invalid credentials', 401);
         }

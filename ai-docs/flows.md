@@ -3,10 +3,11 @@
 ## Page Render (Marketing)
 
 1. Request enters `middleware.ts`.
-2. Locale is resolved (`pl/en/de`) and request id is attached.
-3. Root + locale layouts load providers (QueryClient, ThemeConfig, FontSettings, Locale).
-4. Marketing layout renders shell (LandingHeader, Footer, Partners) and lazy client modules.
-5. `DeferredHomeSections` loads below-fold content after initial paint.
+2. Rate limiting checked via `src/middleware/rateLimiting.ts` (sliding-window).
+3. Locale is resolved (`pl/en/de`), request id attached, security headers set, CORS enforced.
+4. Root + locale layouts load providers (QueryClient, ThemeConfig, FontSettings, Locale).
+5. Marketing layout renders shell (LandingHeader, Footer, Partners) and lazy client modules.
+6. `DeferredHomeSections` loads below-fold content after initial paint.
 
 ## Data Fetch (Client -> API)
 
@@ -204,3 +205,58 @@ Under `src/server/`:
 3. Block structure preserved (headings, lists, paragraphs).
 4. Styling stripped to maintain design system consistency.
 5. Converted blocks inserted at cursor position.
+
+## Medical Travel Wizard Flow
+
+### Concierge Experience
+
+1. Patient navigates to `/medical-travel` page.
+2. `WizardShell` initializes with phase state from `medicalTravelWizardStore` (zustand).
+3. `WizardPhaseIndicator` shows current progress.
+4. Patient progresses through phases:
+    - Phase 1: Procedure selection and initial inquiry
+    - Phase 2: Medical history and consultation scheduling
+    - Phase 3: Travel planning (airport, accommodation, transfers)
+    - Phase 4: Cost estimation with `CostComparisonWidget`
+    - Phase 5: Dossier generation via `TravelDossier`
+5. `ConciergeChat` provides AI-assisted guidance throughout.
+6. Travel dossier generated via `/api/medical-travel/dossier/`.
+7. Maps integration via `/api/medical-travel/maps/`.
+
+## Currency Conversion Flow
+
+### Display Price Calculation
+
+1. User selects preferred currency via `CurrencySelector` component.
+2. Preference stored via `/api/user/preferences/currency` (admin user or visitor token).
+3. `useExchangeRates` hook fetches current rates from `/api/exchange-rates/`.
+4. `src/lib/pricing/displayPrice.ts` applies conversion:
+    - Base price in PLN from `price_catalog_entries`.
+    - Exchange rate from `exchange_rates` table.
+    - Commercial margin from `exchange_rate_settings`.
+    - Rounding per currency configuration.
+5. Formatted price displayed with original PLN reference.
+6. Doctor-specific overrides from `price_catalog_doctor_overrides` applied when relevant.
+
+## Country Markets (International SEO) Flow
+
+1. Search engine or user arrives at country-market URL (e.g., `/breast-augmentation/germany/`).
+2. `src/app/(country-markets)/_shared/` layout renders.
+3. Page components load country/procedure-specific content.
+4. Schema.org structured data injected for MedicalProcedure + LocalBusiness.
+5. Internal links guide users to locale-scoped marketing pages for deeper engagement.
+
+## CSP Reporting Flow
+
+1. Browser detects Content Security Policy violation.
+2. Browser sends report to `/api/security/csp-report/`.
+3. Report logged with violation details for security monitoring.
+
+## Rate Limiting Flow
+
+1. Request enters `middleware.ts`.
+2. `src/middleware/rateLimiting.ts` classifies route (public read/write, authenticated).
+3. Sliding-window counter checked against endpoint-specific limits.
+4. If within limits: request proceeds, rate-limit headers added to response.
+5. If exceeded: 429 response with `Retry-After`, `X-RateLimit-*` headers.
+6. Differentiated tiers: public write (stricter), public read (moderate), authenticated (permissive).

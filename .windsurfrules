@@ -18,13 +18,13 @@ Do not prototype or hack.
 
 ## STACK (DO NOT CHANGE)
 
-- Next.js 15 App Router + TypeScript (strict) + TailwindCSS
-- React 19.x
-- State: @tanstack/react-query, zustand, Context
-- 3D: three + @react-three/fiber + drei
-- Backend: Next route handlers (App Router) + Express (raw SQL only)
-- Database: PostgreSQL via Neon + pg + Drizzle
-- i18n: next-intl (locales: pl, en, de)
+- Next.js 15.5.4 App Router + TypeScript 5.9.3 (strict) + TailwindCSS 3.4.19
+- React 19.2.4
+- State: @tanstack/react-query 5.90.20, zustand 5.0.11, Context
+- 3D: three 0.170.0 + @react-three/fiber 10.0.0-alpha.2 + @react-three/drei 10.7.7
+- Backend: Next route handlers (App Router), `src/server` controllers/services/repositories
+- Database: PostgreSQL via Neon + pg 8.18.0 + Drizzle ORM 0.45.1
+- i18n: next-intl 4.8.3 (locales: pl, en, de)
 
 ❌ NEVER use Prisma
 ❌ NEVER add a second ORM
@@ -118,6 +118,40 @@ Assume hostile input always.
 - Source: `src/data/themePresets.ts`
 - Safari-safe: `rgba(var(--token-rgb), alpha)`
 - Bump `THEME_STORAGE_VERSION` on schema changes
+
+---
+
+## DOMAIN SKILLS
+
+Load the relevant skill before working in its domain:
+
+| Skill                    | Path                                               | When to Use                                     |
+| ------------------------ | -------------------------------------------------- | ----------------------------------------------- |
+| amc-engineering          | `.agents/skills/amc-engineering/SKILL.md`          | Architecture, SSR/ISR, DB, testing              |
+| amc-design               | `.agents/skills/amc-design/SKILL.md`               | Glassmorphism, UI components, theme, animations |
+| amc-medical              | `.agents/skills/amc-medical/SKILL.md`              | Luxury medical UX, branding, accessibility      |
+| amc-security             | `.agents/skills/amc-security/SKILL.md`             | WAF, auth, compliance, threat modeling          |
+| amc-performance          | `.agents/skills/amc-performance/SKILL.md`          | LCP, INP, FPS, bundle size, caching             |
+| antigravity-orchestrator | `.agents/skills/antigravity-orchestrator/SKILL.md` | Multi-step tasks, visual validation, research   |
+
+---
+
+## MODE-SPECIFIC RULES
+
+Apply the appropriate rule when switching context:
+
+| Mode         | Rule File                      | When to Use                              |
+| ------------ | ----------------------------- | ---------------------------------------- |
+| Code         | `.kilocode/rules/code.md`      | Feature development, bug fixes           |
+| Architect    | `.kilocode/rules/architect.md` | Planning, design, architecture proposals |
+| Debug        | `.kilocode/rules/debug.md`     | Bug investigation and fixing             |
+| Review       | `.kilocode/rules/review.md`    | Code review, analysis                    |
+| Security     | `.kilocode/rules/security.md`  | Security hardening, vulnerability fixes  |
+| Design       | `.kilocode/rules/design.md`    | Glassmorphism, UI components, theme      |
+| Performance  | `.kilocode/rules/performance.md` | LCP, INP, FPS, bundle size, caching      |
+| Ask          | —                              | Explanations, questions                  |
+| Orchestrator | —                              | Complex multi-step tasks                 |
+| DevOps       | —                              | Build/deploy, CI/CD                      |
 
 ---
 

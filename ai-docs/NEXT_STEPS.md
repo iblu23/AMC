@@ -1,7 +1,7 @@
 # AMC Platform - Next Steps Documentation
 
-**Generated:** 2026-03-15  
-**Version:** 2026.03.15-v4  
+**Generated:** 2026-03-22  
+**Version:** 2026.03.22-v1  
 **Status:** Active Development Roadmap
 
 ---
@@ -20,12 +20,32 @@ This document synthesizes recent changes (as of March 2026), updated agent rules
 | Advanced Pricing System      | ✅ Complete | 2026-03-15 | High     |
 | Session Management           | ✅ Complete | 2026-03-14 | High     |
 | Authentication Enhancements  | ✅ Complete | 2026-03-14 | High     |
+| Country Markets SEO Pages    | ✅ Complete | 2026-03-22 | High     |
+| Medical Travel Wizard        | ✅ Complete | 2026-03-22 | High     |
+| Performance Infrastructure   | ✅ Complete | 2026-03-22 | Medium   |
 | International SEO            | ✅ Complete | 2026-03-12 | Medium   |
 | SEO Management System        | ✅ Complete | 2026-03-04 | High     |
 | Patient Content Management   | ✅ Complete | 2026-03-03 | High     |
 | News Block Editor            | ✅ Complete | 2026-03-02 | Medium   |
 | Security Audit Findings      | ✅ Complete | 2026-03-11 | High     |
 | Glassmorphism Design System  | ✅ Complete | 2026-02-28 | Medium   |
+
+### Current Platform Scale
+
+| Metric               | Count |
+| -------------------- | ----- |
+| API Route Files      | 183+  |
+| Runtime Dependencies | 59    |
+| Dev Dependencies     | 64    |
+| Domain Modules       | 8     |
+| Server Services      | 25+   |
+| Server Repositories  | 17+   |
+| Security Modules     | 11    |
+| Performance Modules  | 22    |
+| Custom Hooks         | 30+   |
+| Admin Components     | 45+   |
+| Marketing Routes     | 30+   |
+| Country Market Pages | 15    |
 
 ---
 
@@ -164,7 +184,7 @@ This document synthesizes recent changes (as of March 2026), updated agent rules
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `Permissions-Policy` restrictions (`camera`, `microphone`, `geolocation`, and other high-risk browser capabilities disabled by default; `payment` limited to same-origin)
 
-**CORS policy configuration (all `src/app/api/**` routes):**
+**CORS policy configuration (all `src/app/api/**` routes):\*\*
 
 - Added middleware-level CORS enforcement in `src/middleware.ts` for every `/api/*` endpoint.
 - Preflight handling implemented for `OPTIONS` requests with `Origin` + `Access-Control-Request-Method`:
@@ -649,6 +669,7 @@ npx playwright show-report
 
 ## Change Log
 
+- 2026-03-22 · 2026.03.22-v1 · Full ai-docs audit: updated all 8 docs to reflect current structure (183+ routes, 8 domains, country-markets, medical-travel, 22 perf modules, security hardening state)
 - 2026-03-15 · 2026.03.15-v4 · Translation RBAC granularity, protected-route auth audit, and sliding-window public API rate limiting
 - 2026-03-15 · 2026.03.15-v3 · Input validation hardening complete: AI injection defense, bookings validation, chatbot XSS/CSP/tests
 - 2026-03-15 · 2026.03.15-v2 · Security vulnerabilities fixed, session management, pricing system completed
@@ -657,5 +678,5 @@ npx playwright show-report
 ---
 
 **Document Status:** Active  
-**Next Review:** 2026-03-12  
+**Next Review:** 2026-04-05  
 **Owner:** AMC AGENT

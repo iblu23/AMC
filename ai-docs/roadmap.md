@@ -65,17 +65,33 @@ Read these files first to understand the core architecture and configuration:
 29. **`src/domains/booking/`** - Booking domain (types, validation, services, API)
 30. **`src/domains/auth/`** - Authentication domain
 31. **`src/domains/payments/`** - Payments domain
-32. **`src/domains/procedures/`** - Procedures domain
+32. **`src/domains/procedures/`** - Procedures domain (types, validation, services, api, components)
+33. **`src/domains/medical-travel/`** - Medical travel domain (types, validation, services)
+34. **`src/domains/medieval-travel/`** - Medieval travel domain (types, validation, services)
+35. **`src/domains/news/`** - News domain (types, validation, seo-utils)
+36. **`src/domains/price-management/`** - Price management domain (types, validation)
 
 ### Phase 8: 3D & Effects
 
-33. **`src/components/3d/PremiumBackground.tsx`** - 3D background component
-34. **`src/components/effects/`** - Visual effects (GlassElevation, etc.)
+37. **`src/components/3d/PremiumBackground.tsx`** - 3D background component
+38. **`src/components/effects/`** - Visual effects (GlassElevation, etc.)
 
 ### Phase 9: Admin & Booking
 
-35. **`src/components/admin/`** - Admin dashboard components
-36. **`src/components/booking/`** - Booking flow components
+39. **`src/components/admin/`** - Admin dashboard components
+40. **`src/components/booking/`** - Booking flow components
+
+### Phase 10: Medical Travel & International
+
+41. **`src/components/medical-travel/`** - Medical travel wizard components
+42. **`src/components/international/`** - International patient page components
+43. **`src/app/(country-markets)/`** - Country market satellite pages
+
+### Phase 11: State Management & Middleware
+
+44. **`src/stores/`** - Zustand stores (financial, medical travel wizard, visual styles)
+45. **`src/middleware/rateLimiting.ts`** - Rate limiting middleware
+46. **`src/services/`** - Client-side API service layers
 
 ---
 
@@ -84,16 +100,18 @@ Read these files first to understand the core architecture and configuration:
 ### Configuration Files
 
 - `next.config.ts` - Next.js configuration
-- `middleware.ts` - Request middleware
+- `middleware.ts` - Request middleware (locale, auth, WAF, CORS, rate limiting)
 - `src/db/schema.ts` - Database schema
 - `src/data/themePresets.ts` - Theme configuration
-- `package.json` - Dependencies
+- `package.json` - Dependencies (59 runtime + 64 dev)
+- `src/middleware/rateLimiting.ts` - Rate limiting middleware module
 
 ### Layout & Shell
 
 - `src/app/layout.tsx` - Root layout
 - `src/app/[locale]/layout.tsx` - Locale layout
 - `src/app/[locale]/(marketing)/layout.tsx` - Marketing layout
+- `src/app/(country-markets)/_shared/` - Country markets shared layout
 
 ### Core Components
 
@@ -116,13 +134,20 @@ Read these files first to understand the core architecture and configuration:
 - `AdminDashboard`, `AdminLogin` - Admin shell
 - `BookingManager`, `StaffManager`, `ProceduresManager` - Management
 - `PatientsManager`, `TestimonialsManager` - Content management
+- `PriceManagerUnified`, `DoctorPriceOverridesManager` - Pricing
+- `LocalSeoManager`, `SeoSentinel` - SEO management
+- `AdminSessionManager`, `AdminUsersManager` - User/session management
+- `WebAnalyticsDashboard` - Analytics
+- `ChatbotManager`, `ClientMessagesManager` - Communication
 
 ### API & Backend
 
-- `src/app/api/**/route.ts` - API endpoints
+- `src/app/api/**/route.ts` - API endpoints (183+ routes)
 - `src/server/controllers/` - Request handlers
-- `src/server/services/` - Business logic
-- `src/server/repositories/` - Data access
+- `src/server/services/` - Business logic (25+ service files)
+- `src/server/repositories/` - Data access (17+ repository files)
+- `src/server/security/` - Security modules (11 files)
+- `src/server/integrations/` - External integrations (Google Maps)
 
 ### 3D & Effects
 
@@ -136,7 +161,9 @@ Read these files first to understand the core architecture and configuration:
 ```
 User Request
     ↓
-middleware.ts (locale, trace-id)
+middleware.ts (locale, trace-id, auth, WAF, CORS, rate-limiting)
+    ↓
+src/middleware/rateLimiting.ts (sliding-window check)
     ↓
 src/app/layout.tsx (providers)
     ↓
@@ -144,11 +171,11 @@ Page Component (Server Component)
     ↓
 Client Components (interactive)
     ↓
-API Calls (src/app/api/*)
+API Calls (src/app/api/* — 183+ routes)
     ↓
-Server Layer (controllers/services/repositories)
+Server Layer (controllers → services → repositories)
     ↓
-Database (Drizzle ORM → PostgreSQL)
+Database (Drizzle ORM → PostgreSQL via Neon)
 ```
 
 ---

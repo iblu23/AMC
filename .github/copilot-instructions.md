@@ -79,7 +79,7 @@ Specialized domain skills are available in `.agents/skills/`. Load the relevant 
 | amc-design               | `.agents/skills/amc-design/SKILL.md`               | Glassmorphism, UI components, theme, animations |
 | amc-medical              | `.agents/skills/amc-medical/SKILL.md`              | Luxury medical UX, branding, accessibility      |
 | amc-security             | `.agents/skills/amc-security/SKILL.md`             | WAF, auth, compliance, threat modeling          |
-| amc-performance          | `.claude/agents/PERFORMANCE.agent.md`              | LCP, INP, FPS, bundle size, caching             |
+| amc-performance          | `.agents/skills/amc-performance/SKILL.md`          | LCP, INP, FPS, bundle size, caching             |
 | antigravity-orchestrator | `.agents/skills/antigravity-orchestrator/SKILL.md` | Multi-step tasks, visual validation, research   |
 
 **Usage**: Read the SKILL.md file for the relevant domain before starting work. Skills contain implementation details, patterns, and constraints not covered in these instructions.

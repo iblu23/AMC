@@ -2,24 +2,51 @@
 
 ## Core Structure
 
-- `src/app/`: App Router (Pages, Layouts, API).
-- `src/components/`: UI (UI, 3D, Effects, Shared).
-- `src/domains/`: Domain logic (Auth, Booking, Payments, Procedures).
-- `src/server/`, `src/db/`: Backend logic and Drizzle schema.
-- `src/lib/`, `src/utils/`, `lib/`: Utilities, logger, db wrappers.
-- `src/hooks/`, `src/contexts/`, `src/stores/`: React state/logic.
-- `src/data/`, `src/config/`, `src/constants/`: Configuration and static data.
-- `public/`: Static assets. `tests/`: Playwright E2E.
+- `src/app/`: App Router (Pages, Layouts, API — 183+ route handlers).
+    - `src/app/[locale]/(marketing|admin)`: Locale-scoped marketing & admin pages.
+    - `src/app/(country-markets)/`: International SEO satellite pages (procedure/country landing pages).
+    - `src/app/api/`: All API route handlers.
+    - `src/app/providers/`: React providers (Query, Theme, Locale, etc.).
+    - `src/app/sitemap*.xml/`, `src/app/robots.ts`: Dynamic SEO files.
+- `src/components/`: UI (admin, booking, 3d, effects, icons, images, international, landing, loading, medical-travel, motion, performance, shared, cookies, documents, privacy, terms, ui).
+- `src/domains/`: Domain logic (auth, booking, medical-travel, medieval-travel, news, payments, price-management, procedures).
+- `src/server/`: Backend (controllers, services, repositories, validators, security, integrations, utils).
+- `src/db/`: Drizzle schema and connection.
+- `src/lib/`: Core utilities (SEO, cache, performance, pricing, security, analytics, cookies, sanitization).
+- `src/hooks/`: React hooks (30+ custom hooks).
+- `src/contexts/`: React contexts (CookieConsent, FontSettings, LoadingOverlay, Locale, ThemeConfig).
+- `src/stores/`: Zustand stores (financialStore, medicalTravelWizardStore, visualStylesStore).
+- `src/services/`: Client-side API service layers (adminApi, galleryApi).
+- `src/middleware/`: Middleware modules (rateLimiting).
+- `src/utils/`: General utilities.
+- `src/config/`: Configuration files (fonts, seoSentinelProfiles).
+- `src/constants/`: Application constants.
+- `src/data/`: Static data (themePresets).
+- `src/fonts/`: Custom font files.
+- `src/i18n/`: Internationalization configuration.
+- `src/motion/`: Animation/motion utilities.
+- `src/styles/`: CSS styles.
+- `src/types/`: Global type definitions.
+- `src/workers/`: Web Workers.
+- `public/`: Static assets.
+- `tests/`: Playwright E2E tests.
+- `scripts/`: Database migrations, utilities, security audits.
+- `drizzle/`: Canonical Drizzle migration files and journal.
 
 ## Key Files
 
 - `src/app/layout.tsx`: Root layout.
 - `src/app/[locale]/layout.tsx`: Locale-specific layout.
-- `middleware.ts`: Locale, trace-id, and security headers.
+- `middleware.ts`: Locale, trace-id, auth, WAF, CORS, security headers, rate limiting.
 - `next.config.ts`: Build and security config.
-- `.agents/rules.md`: Agent behavior and constraints.
 - `src/db/schema.ts` & `drizzle.config.ts`: Database definition.
 - `lib/logger.ts`, `lib/withErrorHandling.ts`: API helpers.
+- `src/middleware/rateLimiting.ts`: Sliding-window rate limiting middleware.
+- `src/lib/sanitizeSensitiveData.ts`: PII redaction for logs.
+- `src/lib/safeErrorLog.ts`: Safe error logging with allowlisted fields.
+- `src/lib/safeLogContext.ts`: Safe metadata allowlisting for GDPR/medical paths.
+- `src/server/security/waf.ts`: Web Application Firewall.
+- `src/server/validators/security.ts`: Centralized security validators (prompt injection, XSS, HTML sanitization).
 
 ## Library Structure (`src/lib/`)
 
@@ -45,26 +72,65 @@
 - `src/lib/generatePageMetadata.ts`: Page metadata generation with OpenGraph.
 - `src/lib/seoConfig.ts`: SEO configuration and site URL helpers.
 - `src/lib/medicalSchema.ts`: Schema.org structured data builders (MedicalClinic, Physician, MedicalProcedure, FAQPage, Location-aware schemas).
-- `src/lib/seoQuality.ts`: SEO quality assurance (SimHash duplicate detection, canonical management, indexation monitoring, content scoring).
-- `src/lib/seoSentinel.ts`: SEO Sentinel validation engine with profile-based scoring for publish gating.
 - `src/lib/queryClient.ts`: React Query client configuration.
 - `src/lib/visitTracking.ts`: Visit analytics tracking.
 - `src/lib/transliterate.ts`: Polish character transliteration (ą→a, ć→c, ę→e, ł→l, ń→n, ó→o, ś→s, ź→z, ż→z).
+- `src/lib/jsonLd.ts`: JSON-LD structured data helpers.
+- `src/lib/schemaMarkup.ts`: Schema.org markup utilities.
+- `src/lib/adminSeoSchema.ts`: Admin SEO schema definitions.
+- `src/lib/localSeoOg.ts`: Local SEO OpenGraph helpers.
+- `src/lib/geoAuthority.ts`: Geographic authority scoring.
+- `src/lib/internationalMarkets.ts`: International market configuration.
+- `src/lib/navigationOverlay.ts`: Navigation overlay utilities.
+- `src/lib/objectSerialization.ts`: Safe object serialization.
+- `src/lib/crossBrowserCompat.ts`: Cross-browser compatibility helpers.
+- `src/lib/customFonts.ts`: Custom font loading utilities.
+- `src/lib/webauthnClient.ts`: WebAuthn client-side helpers.
+- `src/lib/i18n-compat.ts`: i18n compatibility layer.
+- `src/lib/procedureCategoryVisuals.ts`: Procedure category visual mappings.
 
 ### Pricing & Currency
 
-- `src/domains/pricing/`: Price management domain module
+- `src/domains/price-management/`: Price management domain module
     - `types/index.ts` - Pricing types and interfaces
     - `validation/index.ts` - Price validation logic
-    - `services/index.ts` - Price calculation and currency conversion
-- `src/lib/currencyUtils.ts`: Currency formatting and conversion utilities
-- `src/lib/priceFormatters.ts`: Price display formatting by currency
+- `src/lib/pricing/displayPrice.ts`: Price display formatting with currency support.
+- `src/lib/pricing/unifiedProcedureGrouping.ts`: Procedure grouping logic for price lists.
+- `src/lib/currency.ts`: Currency utilities.
 
 ### Performance & Caching
 
 - `src/lib/cache/policies.ts`: Cache-Control policy constants and helper.
 - `src/lib/cache/invalidation.ts`: Cache invalidation strategies.
-- `src/lib/performance/longTaskObserver.ts`: Long task performance monitoring.
+- `src/lib/performance/`: 22 performance modules (~5,700 LOC):
+    - `PerformanceOrchestrator.ts`: Central performance coordination.
+    - `PerformanceContext.tsx`: React context for performance state.
+    - `longTaskObserver.ts`: Long task monitoring.
+    - `interactionMonitor.ts`: INP and interaction latency tracking.
+    - `memoryIntelligence.ts`: Device memory-based quality adaptation.
+    - `sessionModel.ts`: Per-session quality tracking.
+    - `telemetry.ts`: Performance metric collection.
+    - `ssrAdaptation.ts`: SSR optimization.
+    - `hydrationStrategy.tsx`: Progressive hydration control.
+    - `adaptiveAssetLoader.ts`: Quality-aware asset loading.
+    - `idleLoad.ts`: requestIdleCallback deferred loading.
+    - `taskScheduler.ts`: Task priority scheduling.
+    - `edgeDetection.ts`: Edge/device detection.
+    - `browserCompatibility.ts`: Browser compat checks.
+    - `businessMetrics.ts`: Business-level performance metrics.
+    - `chaosEngineering.ts`: Performance chaos testing.
+    - `delightLayer.ts`: Premium experience enhancements.
+    - `microFrontendIsolation.ts`: Resource isolation.
+    - `perceivedPerformance.ts`: Perceived load speed optimization.
+    - Hooks: `usePerformanceOrchestrator.ts`, `useInteractionMonitor.ts`, `useTaskScheduler.ts`.
+
+### Security
+
+- `src/lib/security/html.ts`: Server-side HTML sanitization.
+- `src/lib/sanitizeSensitiveData.ts`: PII pattern redaction (email, phone, IP, SSN/PESEL, IBAN, payment card).
+- `src/lib/safeErrorLog.ts`: Allowlisted error detail logging.
+- `src/lib/safeLogContext.ts`: Safe metadata allowlisting for GDPR/medical paths.
+- `src/lib/safeJson.ts`: Safe JSON parsing.
 
 ### Analytics & Cookies
 
@@ -81,6 +147,109 @@
 
 - `src/config/fonts.ts`: Custom font configuration and settings.
 - `src/config/seoSentinelProfiles.ts`: SEO Sentinel profile definitions (weights and thresholds for procedures, staff, news, local-seo, patient-content).
+
+## Server Layer (`src/server/`)
+
+### Controllers (`src/server/controllers/`)
+
+- `auth.ts`, `booking.ts`, `news.ts`, `patient.ts`, `procedures.ts`, `services.ts`, `staff.ts`
+- `currencyPreference.ts`, `exchangeRates.ts`, `exchangeRateSettings.ts`, `procedureDoctorPrices.ts`
+
+### Services (`src/server/services/`)
+
+- `authService.ts`, `bookingService.ts`, `newsService.ts`, `patientService.ts`, `proceduresService.ts`
+- `servicesService.ts`, `staffService.ts`, `staffPublicService.ts`
+- `contactMessagesService.ts`, `currencyPreferencesService.ts`
+- `exchangeRateService.ts`, `exchangeRateSettingsService.ts`, `exchangeRatesService.ts`
+- `priceManagementService.ts`, `priceAuditService.ts`, `procedureDoctorPricesService.ts`
+- `procedurePricingSyncService.ts`, `triangleSyncService.ts`
+- `localSeoGenerationService.ts`, `locationAiContentService.ts`, `locationIntersectionService.ts`
+- `translationIntegrityService.ts`, `imageUploadProcessing.ts`
+- `auth/core/`: `tokens.ts`, `session.ts`, `passwords.ts`, `webauthn.ts`, `legacy.ts`
+- `chatbot/`: Chatbot service modules
+
+### Repositories (`src/server/repositories/`)
+
+- `booking.repository.ts`, `bookingRepository.ts`, `news.repository.ts`, `patient.repository.ts`
+- `procedures.repository.ts`, `services.repository.ts`, `staff.repository.ts`, `user.repository.ts`
+- `priceCatalog.repository.ts`, `procedureDoctorPrices.repository.ts`
+- `currencyPreferences.repository.ts`, `exchangeRates.repository.ts`, `exchangeRateSettings.repository.ts`
+- `contactMessages.repository.ts`, `authSecurity.repository.ts`, `authWebauthn.repository.ts`
+- `crudFactory.ts`: Generic CRUD repository factory.
+- `reorderableEntity.ts`: Reorderable entity mixin.
+
+### Validators (`src/server/validators/`)
+
+- `auth.ts`, `booking.ts`, `news.ts`, `patient.ts`, `procedures.ts`, `services.ts`, `staff.ts`
+- `security.ts`: Centralized security validators (prompt injection, XSS, HTML sanitization, date/time schemas).
+- `currencyPreference.ts`, `exchangeRates.ts`, `exchangeRateSettings.ts`
+- `procedureDoctorPrices.ts`, `contactMessages.ts`
+
+### Security (`src/server/security/`)
+
+- `waf.ts`, `passwordPolicy.ts`, `auditSanitizer.ts`, `totp.ts`
+- `passwordHasher.ts`, `encryption.ts`, `emailValidation.ts`, `captcha.ts`
+- `jwtSecret.ts`, `authEnv.ts`, `startupConfigValidation.ts`
+
+### Integrations (`src/server/integrations/`)
+
+- `google-maps/`: Google Maps integration for location services.
+
+### Utils (`src/server/utils/`)
+
+- `rateLimit.ts`: Rate limiting utilities (sliding window).
+- `validationResponses.ts`: Consistent validation error response formatting.
+- `withLogging.ts`: Request logging wrapper.
+
+## Domain Modules (`src/domains/`)
+
+| Domain           | Path                            | Contents                                     |
+| ---------------- | ------------------------------- | -------------------------------------------- |
+| auth             | `src/domains/auth/`             | types, validation, services                  |
+| booking          | `src/domains/booking/`          | types, validation, services, api             |
+| medical-travel   | `src/domains/medical-travel/`   | types, validation, services                  |
+| medieval-travel  | `src/domains/medieval-travel/`  | types, validation, services                  |
+| news             | `src/domains/news/`             | types, validation, seo-utils                 |
+| payments         | `src/domains/payments/`         | types, validation, services                  |
+| price-management | `src/domains/price-management/` | types, validation                            |
+| procedures       | `src/domains/procedures/`       | types, validation, services, api, components |
+
+## State Management
+
+### Zustand Stores (`src/stores/`)
+
+- `financialStore.ts`: Financial/pricing display state.
+- `medicalTravelWizardStore.ts`: Medical travel wizard state machine.
+- `visualStylesStore.ts`: Visual style preferences.
+
+### React Contexts (`src/contexts/`)
+
+- `CookieConsentContext.tsx`: GDPR cookie consent state.
+- `FontSettingsContext.tsx`: Custom font configuration.
+- `LoadingOverlayContext.tsx`: Global loading overlay control.
+- `LocaleContext.tsx`: Current locale state.
+- `ThemeConfigContext.tsx`: Theme configuration.
+
+### Custom Hooks (`src/hooks/`)
+
+Key hooks (30+):
+
+- `useApi.ts`, `useContactForm.tsx`, `useGallery.ts`, `useNews.ts`, `useModal.ts`
+- `useDoctorPricing.ts`, `useExchangeRates.ts`, `usePricelistAnimations.ts`
+- `useAdaptivePerformance.ts`, `useHardwareCapabilities.ts`, `useOptimizedScroll.ts`
+- `useCarouselDrag.ts`, `useFocusTrap.ts`, `useKeyboardNavigation.ts`
+- `useIntersectionObserver.ts`, `useReducedMotion.ts`, `useResponsive.ts`
+- `useSpecialties.ts`, `useTranslatedContent.ts`, `useViewTransitions.ts`
+- `useDebouncedValue.ts`, `useOptimisticMutation.ts`, `useSessionCache.ts`
+- `useGalleryNavigation.ts`, `useGallerySections.ts`, `useNavigationScroll.ts`
+- `useSectionBackground.ts`, `usePageLoad.ts`, `useVisualStyles.ts`
+- `useProcedureFiltering.tsx`
+
+## Client Services (`src/services/`)
+
+- `api.ts`: Base API client utilities.
+- `adminApi.ts` / `adminApi/`: Admin API service layer.
+- `galleryApi.ts`: Gallery API service layer.
 
 ## Database Migration Scripts
 
@@ -126,29 +295,71 @@ src/app/[locale]/(marketing)/
 │   └── (.)zabiegi/
 │       └── [slug]/
 │           └── page.tsx   # Procedure modal
-├── zabiegi/               # Procedures
+├── zabiegi/               # Procedures (Polish)
 │   ├── page.tsx
 │   └── [slug]/
 │       ├── page.tsx
 │       └── [location]/    # Location-based SEO pages
 │           └── page.tsx
-├── zespol/                # Team/Staff
+├── procedures/            # Procedures (English)
+├── zespol/                # Team/Staff (Polish)
 │   ├── page.tsx
 │   └── [slug]/
-├── aktualnosci/           # News
+├── staff/                 # Staff (English)
+├── team/                  # Team alias
+├── aktualnosci/           # News (Polish)
 │   ├── page.tsx
 │   └── [slug]/
-├── dla-pacjentow/         # Patient info
+├── news/                  # News (English)
+├── blog/                  # Blog alias
+├── dla-pacjentow/         # Patient info (Polish)
 │   ├── page.tsx
 │   └── [slug]/
+├── patients/              # Patients (English)
 ├── cennik/                # Pricing
 │   └── page.tsx
 ├── galeria/               # Gallery
 │   └── page.tsx
-├── kontakt/               # Contact
+├── kontakt/               # Contact (Polish)
 │   └── page.tsx
-└── rezerwacja/            # Booking flow
-    └── page.tsx
+├── contact/               # Contact (English)
+├── konsultacja/           # Consultation
+├── konsultacje/           # Consultations
+├── nasze-centrum/         # Our center
+├── services/              # Services listing
+├── locations/             # Location pages
+├── medical-travel/        # Medical travel wizard
+├── polityka-prywatnosci/  # Privacy policy
+├── polityka-cookies/      # Cookie policy
+├── regulamin/             # Terms of service
+├── antigravity-test/      # Performance testing
+├── plastic-surgery-usa-patients/        # US satellite
+├── plastic-surgery-uk-patients/         # UK satellite
+├── plastic-surgery-germany-patients/    # DE satellite
+└── international-plastic-surgery-poland/ # Intl hub
+```
+
+### Country Markets Routes (`src/app/(country-markets)/`)
+
+International SEO satellite pages at root level (outside locale scope):
+
+```
+src/app/(country-markets)/
+├── _shared/                                     # Shared components
+├── breast-augmentation/                         # Procedure hubs
+├── facelift/
+├── liposuction/
+├── rhinoplasty/
+├── tummy-tuck/
+├── germany/                                     # Country hubs
+├── uk/
+├── usa/
+├── international/
+├── poland/
+├── germany-vs-poland-plastic-surgery-cost/      # Comparison articles
+├── uk-vs-poland-breast-augmentation/
+├── usa-vs-europe-facelift-cost/
+└── is-plastic-surgery-in-poland-safe/           # Trust content
 ```
 
 ### Marketing Page Implementation
@@ -344,16 +555,64 @@ export default async function MarketingLayout({
 
 ### Admin Components (`src/components/admin/`)
 
-**New/Enhanced Components:**
+**Full Component Inventory:**
 
-| Component                   | Purpose                                                   |
-| --------------------------- | --------------------------------------------------------- |
-| `ProcedureSeoFields.tsx`    | SEO management for procedures with Polish transliteration |
-| `StaffSeoFields.tsx`        | SEO management for staff with Physician schema            |
-| `PatientContentManager.tsx` | Content management for patient guides and resources       |
-| `NewsBlockEditor/`          | Block-based news editor directory                         |
-| `AIFormFillButton.tsx`      | AI-powered form auto-fill                                 |
+| Component                          | Purpose                                                   |
+| ---------------------------------- | --------------------------------------------------------- |
+| `AdminDashboard.tsx`               | Main admin dashboard shell                                |
+| `AdminLogin.tsx`                   | Admin login page                                          |
+| `Dashboard.tsx`                    | Dashboard content                                         |
+| `AccountSettings.tsx`              | Admin account settings                                    |
+| `AdminSessionManager.tsx`          | Session overview and termination                          |
+| `AdminUsersManager.tsx`            | User management with audit trail                          |
+| `BookingManager.tsx`               | Booking CRUD and calendar                                 |
+| `StaffManager.tsx`                 | Staff profile management                                  |
+| `StaffCalendarModal.tsx`           | Staff calendar modal                                      |
+| `StaffCertificationsManager.tsx`   | Staff certifications management                           |
+| `ProceduresManager.tsx`            | Procedures CRUD                                           |
+| `ProcedureEditor.tsx`              | Procedure editing form                                    |
+| `ProcedureSeoFields.tsx`           | SEO management for procedures with Polish transliteration |
+| `ProcedureCategorySelect.tsx`      | Procedure category selector                               |
+| `ProcedureNameSelect.tsx`          | Procedure name selector                                   |
+| `ProcedurePricingConfigEditor.tsx` | Procedure pricing configuration                           |
+| `StaffSeoFields.tsx`               | SEO management for staff with Physician schema            |
+| `PatientsManager.tsx`              | Patient records management                                |
+| `PriceManager.tsx`                 | Legacy price manager                                      |
+| `PriceManagerUnified.tsx`          | Unified price catalog manager                             |
+| `DoctorPriceOverridesManager.tsx`  | Doctor-specific price overrides                           |
+| `PatientContentManager.tsx`        | Patient content management                                |
+| `NewsManager.tsx`                  | News CRUD                                                 |
+| `news-editor/`                     | Block-based news editor directory                         |
+| `TestimonialsManager.tsx`          | Testimonials management                                   |
+| `GallerySectionsManager.tsx`       | Gallery sections management                               |
+| `ImageManager.tsx`                 | Image management                                          |
+| `ServiceManager.tsx`               | Services management                                       |
+| `ChatbotManager.tsx`               | Chatbot configuration management                          |
+| `ClientMessagesManager.tsx`        | Contact message management                                |
+| `FontManager.tsx`                  | Font settings management                                  |
+| `SectionBackgroundsManager.tsx`    | Section background configuration                          |
+| `LocalSeoManager.tsx`              | Local SEO management                                      |
+| `local-seo/`                       | Local SEO components directory                            |
+| `SeoSentinel.tsx`                  | SEO validation sentinel component                         |
+| `TranslationTabs.tsx`              | Multi-language translation tabs                           |
+| `ProfilesMediaUploader.tsx`        | Entity media upload                                       |
+| `AIFormFillButton.tsx`             | AI-powered form auto-fill                                 |
+| `CategoryEditor.tsx`               | Category editing                                          |
+| `SaveStatusBar.tsx`                | Save status indicator                                     |
+| `AdminCacheNotice.tsx`             | Cache status notice                                       |
+| `WebAnalyticsDashboard.tsx`        | Web analytics dashboard                                   |
+| `BatchUploadProgressPanel.tsx`     | Batch upload progress display                             |
+| `MedicalUploadProgress.tsx`        | Medical image upload progress                             |
+| `price-manager/`                   | Price manager sub-components                              |
 
 ## Unit/Integration Tests
 
-- `tests/`: E2E. `src/components/__tests__/`: UI unit tests.
+- `tests/`: Playwright E2E tests.
+- `src/components/__tests__/`: UI unit tests.
+- `src/server/services/__tests__/`: Service layer tests.
+- `src/server/controllers/__tests__/`: Controller tests.
+- `src/server/repositories/__tests__/`: Repository tests.
+- `src/server/validators/`: Inline test files (`*.test.ts`) for validation.
+- `src/lib/`: Inline test files for utilities (`*.test.ts`).
+- `src/hooks/__tests__/`: Hook tests.
+- `src/domains/**/services/__tests__/`: Domain service tests.

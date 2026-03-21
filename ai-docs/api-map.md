@@ -2,7 +2,7 @@
 
 ## Pattern
 
-- All Next APIs live in `src/app/api/**/route.ts` (120+ endpoints total).
+- All Next APIs live in `src/app/api/**/route.ts` (183+ endpoints total).
 - Domain-heavy handlers commonly delegate to `src/server/controllers/*`.
 - Most handlers expose `{ success, data?, error? }` envelopes.
 - Route handlers support standard HTTP methods: GET, POST, PUT, DELETE, PATCH.
@@ -617,3 +617,28 @@ All API endpoints return a standardized response envelope:
 - Per-domain auth helper files enforce access checks.
 - Middleware injects `x-request-id` for traceability.
 - `src/app/api/_lib/methodNotAllowed.ts` - HTTP method helper.
+- Sliding-window rate limiting via `src/middleware/rateLimiting.ts`.
+- CORS enforcement via middleware for all `/api/*` routes.
+
+### Medical Travel (`medical-travel/*`)
+
+- `medical-travel/dossier/` - Travel dossier generation and management.
+- `medical-travel/maps/` - Map/location services for travel planning.
+
+### Medieval Travel (`medieval-travel/*`)
+
+- `medieval-travel/_lib/` - Shared utility library.
+- `medieval-travel/audit/` - Audit trail for travel entities.
+- `medieval-travel/entities/` - Travel entity CRUD.
+
+### Price Catalog (`price-catalog/*`)
+
+- `price-catalog/[id]/` - Single price catalog entry operations.
+
+### Security (`security/*`)
+
+- `security/csp-report/` - Content Security Policy violation report endpoint.
+
+### Privacy (`privacy/*`)
+
+- `privacy/` - Privacy/GDPR data request handling.
