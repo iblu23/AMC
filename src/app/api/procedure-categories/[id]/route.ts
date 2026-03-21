@@ -1,39 +1,14 @@
 import { log } from '@/lib/logger';
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/db/drizzle';
+import { eq, sql } from 'drizzle-orm';
+import { db, success, error } from '@/db/drizzle';
+import { procedureCategories } from '@/db/schema';
 import { requireAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { toApiRow } from '../_lib';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
-
-type CategoryRow = {
-    id: number;
-    name: string;
-    slug: string;
-    description: string | null;
-    icon_url: string | null;
-    background_image_url: string | null;
-    order_index: number;
-    is_active: number;
-    created_at: Date;
-    updated_at: Date;
-};
-
-function transformCategoryRow(row: CategoryRow): Record<string, unknown> {
-    return {
-        id: row.id,
-        name: row.name,
-        slug: row.slug,
-        description: row.description,
-        icon_url: row.icon_url,
-        background_image_url: row.background_image_url,
-        order_index: row.order_index,
-        is_active: row.is_active === 1,
-        created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
-        updated_at: row.updated_at instanceof Date ? row.updated_at.toISOString() : row.updated_at,
-    };
-}
 
 function parseId(input: string): number {
     const parsed = Number.parseInt(input, 10);
@@ -64,15 +39,16 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         const { id } = await params;
         const categoryId = parseId(id);
 
-        const { rows } = await query<CategoryRow>(
-            'SELECT * FROM procedure_categories WHERE id = $1',
-            [categoryId]
-        );
-        if (!rows[0]) {
+        const [row] = await db
+            .select()
+            .from(procedureCategories)
+            .where(eq(procedureCategories.id, categoryId));
+
+        if (!row) {
             return error('Category not found', 404);
         }
 
-        return success(transformCategoryRow(rows[0]));
+        return success(toApiRow(row));
     } catch (e) {
         log.error('Error fetching procedure category', {
             error: e,
@@ -90,18 +66,10 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         const { id } = await params;
         const categoryId = parseId(id);
 
-        const { rows: existingRows } = await query(
-            'SELECT * FROM procedure_categories WHERE id = $1',
-            [categoryId]
-        );
-        const existing = existingRows[0] as
-            | {
-                  name: string;
-                  description: string | null;
-                  order_index: number;
-                  is_active: number | boolean;
-              }
-            | undefined;
+        const [existing] = await db
+            .select()
+            .from(procedureCategories)
+            .where(eq(procedureCategories.id, categoryId));
 
         if (!existing) {
             return error('Category not found', 404);
@@ -122,28 +90,25 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         const orderIndex =
             body.order_index !== undefined && Number.isFinite(Number(body.order_index))
                 ? Number(body.order_index)
-                : existing.order_index;
+                : existing.orderIndex;
         const isActive =
             body.is_active !== undefined
-                ? toBool(body.is_active, Boolean(existing.is_active))
-                : Boolean(existing.is_active);
+                ? toBool(body.is_active, Boolean(existing.isActive))
+                : Boolean(existing.isActive);
 
-        await query(
-            `UPDATE procedure_categories
-             SET name = $1,
-                 description = $2,
-                 order_index = $3,
-                 is_active = $4,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $5`,
-            [name, description, orderIndex, isActive ? 1 : 0, categoryId]
-        );
+        const [updated] = await db
+            .update(procedureCategories)
+            .set({
+                name,
+                description,
+                orderIndex,
+                isActive: isActive ? 1 : 0,
+                updatedAt: sql`CURRENT_TIMESTAMP`,
+            })
+            .where(eq(procedureCategories.id, categoryId))
+            .returning();
 
-        const { rows } = await query<CategoryRow>(
-            'SELECT * FROM procedure_categories WHERE id = $1',
-            [categoryId]
-        );
-        return success(transformCategoryRow(rows[0]));
+        return success(toApiRow(updated));
     } catch (e) {
         log.error('Error updating procedure category', {
             error: e,
@@ -167,14 +132,16 @@ export async function DELETE(
         const { id } = await params;
         const categoryId = parseId(id);
 
-        const { rows } = await query('SELECT id FROM procedure_categories WHERE id = $1', [
-            categoryId,
-        ]);
-        if (!rows[0]) {
+        const [existing] = await db
+            .select({ id: procedureCategories.id })
+            .from(procedureCategories)
+            .where(eq(procedureCategories.id, categoryId));
+
+        if (!existing) {
             return error('Category not found', 404);
         }
 
-        await query('DELETE FROM procedure_categories WHERE id = $1', [categoryId]);
+        await db.delete(procedureCategories).where(eq(procedureCategories.id, categoryId));
         return success({ message: 'Category deleted successfully' });
     } catch (e) {
         log.error('Error deleting procedure category', {

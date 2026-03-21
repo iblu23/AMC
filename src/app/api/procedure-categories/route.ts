@@ -1,6 +1,9 @@
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/db/drizzle';
+import { eq, asc } from 'drizzle-orm';
+import { db, success, error } from '@/db/drizzle';
+import { procedureCategories } from '@/db/schema';
 import { log } from '@/lib/logger';
+import { toApiRow } from './_lib';
 import {
     ImageUploadValidationError,
     processUploadedImage,
@@ -110,34 +113,6 @@ async function parseCreatePayload(
     };
 }
 
-type CategoryRow = {
-    id: number;
-    name: string;
-    slug: string;
-    description: string | null;
-    icon_url: string | null;
-    background_image_url: string | null;
-    order_index: number;
-    is_active: number;
-    created_at: Date;
-    updated_at: Date;
-};
-
-function transformCategoryRow(row: CategoryRow): Record<string, unknown> {
-    return {
-        id: row.id,
-        name: row.name,
-        slug: row.slug,
-        description: row.description,
-        icon_url: row.icon_url,
-        background_image_url: row.background_image_url,
-        order_index: row.order_index,
-        is_active: row.is_active === 1,
-        created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
-        updated_at: row.updated_at instanceof Date ? row.updated_at.toISOString() : row.updated_at,
-    };
-}
-
 export async function GET(request: NextRequest) {
     try {
         const activeOnlyParam =
@@ -145,15 +120,16 @@ export async function GET(request: NextRequest) {
             request.nextUrl.searchParams.get('active_only') ??
             'false';
 
-        let sql = 'SELECT * FROM procedure_categories';
-        if (activeOnlyParam === 'true') {
-            sql += ' WHERE is_active = 1';
-        }
-        sql += ' ORDER BY order_index ASC, name ASC';
+        const activeOnly = activeOnlyParam === 'true';
+        const condition = activeOnly ? eq(procedureCategories.isActive, 1) : undefined;
 
-        const { rows } = await query<CategoryRow>(sql);
-        const transformed = rows.map(transformCategoryRow);
-        return success(transformed);
+        const rows = await db
+            .select()
+            .from(procedureCategories)
+            .where(condition)
+            .orderBy(asc(procedureCategories.orderIndex), asc(procedureCategories.name));
+
+        return success(rows.map(toApiRow));
     } catch (e) {
         log.error('Error fetching procedure categories', {
             route: '/api/procedure-categories',
@@ -178,22 +154,20 @@ export async function POST(request: NextRequest) {
 
         const slug = generateSlug(payload.name);
 
-        const { rows } = await query(
-            `INSERT INTO procedure_categories (name, slug, description, icon_url, background_image_url, order_index, is_active)
-             VALUES ($1, $2, $3, $4, $5, $6, $7)
-             RETURNING *`,
-            [
-                payload.name,
+        const [row] = await db
+            .insert(procedureCategories)
+            .values({
+                name: payload.name,
                 slug,
-                payload.description,
-                payload.iconUrl,
-                payload.imageUrl,
-                payload.orderIndex,
-                payload.isActive ? 1 : 0,
-            ]
-        );
+                description: payload.description,
+                iconUrl: payload.iconUrl,
+                backgroundImageUrl: payload.imageUrl,
+                orderIndex: payload.orderIndex,
+                isActive: payload.isActive ? 1 : 0,
+            })
+            .returning();
 
-        return Response.json({ success: true, data: rows[0] }, { status: 201 });
+        return Response.json({ success: true, data: toApiRow(row) }, { status: 201 });
     } catch (e) {
         if (e instanceof UnsupportedImageFormatError) {
             return error(e.message, 415);

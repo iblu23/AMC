@@ -1,6 +1,9 @@
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/db/drizzle';
+import { eq, sql } from 'drizzle-orm';
+import { db, success, error } from '@/db/drizzle';
+import { procedureCategories } from '@/db/schema';
 import { log } from '@/lib/logger';
+import { toApiRow } from '../../_lib';
 import {
     ImageUploadValidationError,
     processUploadedImage,
@@ -25,11 +28,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         const { id } = await params;
         const categoryId = parseId(id);
 
-        const { rows: existingRows } = await query(
-            'SELECT id FROM procedure_categories WHERE id = $1',
-            [categoryId]
-        );
-        if (!existingRows[0]) {
+        const [existing] = await db
+            .select({ id: procedureCategories.id })
+            .from(procedureCategories)
+            .where(eq(procedureCategories.id, categoryId));
+
+        if (!existing) {
             return error('Category not found', 404);
         }
 
@@ -42,16 +46,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
         const processed = await processUploadedImage(icon);
 
-        await query(
-            'UPDATE procedure_categories SET icon_url = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
-            [processed.webpUrl, categoryId]
-        );
+        const [updated] = await db
+            .update(procedureCategories)
+            .set({ iconUrl: processed.webpUrl, updatedAt: sql`CURRENT_TIMESTAMP` })
+            .where(eq(procedureCategories.id, categoryId))
+            .returning();
 
-        const { rows } = await query('SELECT * FROM procedure_categories WHERE id = $1', [
-            categoryId,
-        ]);
         return success({
-            ...rows[0],
+            ...toApiRow(updated),
             original_name: icon.name,
             original_url: processed.originalUrl,
             webp_url: processed.webpUrl,
@@ -84,23 +86,22 @@ export async function DELETE(
         const { id } = await params;
         const categoryId = parseId(id);
 
-        const { rows: existingRows } = await query(
-            'SELECT id FROM procedure_categories WHERE id = $1',
-            [categoryId]
-        );
-        if (!existingRows[0]) {
+        const [existing] = await db
+            .select({ id: procedureCategories.id })
+            .from(procedureCategories)
+            .where(eq(procedureCategories.id, categoryId));
+
+        if (!existing) {
             return error('Category not found', 404);
         }
 
-        await query(
-            'UPDATE procedure_categories SET icon_url = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = $1',
-            [categoryId]
-        );
+        const [updated] = await db
+            .update(procedureCategories)
+            .set({ iconUrl: null, updatedAt: sql`CURRENT_TIMESTAMP` })
+            .where(eq(procedureCategories.id, categoryId))
+            .returning();
 
-        const { rows } = await query('SELECT * FROM procedure_categories WHERE id = $1', [
-            categoryId,
-        ]);
-        return success(rows[0]);
+        return success(toApiRow(updated));
     } catch (e) {
         log.error('Error deleting procedure category icon', {
             route: '/api/procedure-categories/[id]/icon',
