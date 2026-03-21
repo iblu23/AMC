@@ -2,7 +2,7 @@
 
 **Single source of truth for all agent behavior on the AMC luxury medical platform.**
 
-**Version:** 2026-03-15
+**Version:** 2026-03-21
 
 ---
 
@@ -44,13 +44,13 @@ For ANY task, follow this workflow:
 
 | Layer    | Technology                                                                       |
 | -------- | -------------------------------------------------------------------------------- |
-| Frontend | Next.js 15 App Router, TypeScript (strict), TailwindCSS                          |
-| Runtime  | React 19.x                                                                       |
-| State    | @tanstack/react-query, zustand, Context                                          |
-| 3D       | three + @react-three/fiber + drei                                                |
+| Frontend | Next.js 15.5.4 App Router, TypeScript 5.9.3 (strict), TailwindCSS 3.4.19         |
+| Runtime  | React 19.2.4                                                                     |
+| State    | @tanstack/react-query 5.90.20, zustand 5.0.11, Context                           |
+| 3D       | three 0.170.0 + @react-three/fiber 10.0.0-alpha.2 + @react-three/drei 10.7.7     |
 | Backend  | Next route handlers (App Router), `src/server` controllers/services/repositories |
-| Database | PostgreSQL via Neon + pg + Drizzle ORM                                           |
-| i18n     | next-intl (locales: pl, en, de)                                                  |
+| Database | PostgreSQL via Neon + pg 8.18.0 + Drizzle ORM 0.45.1                             |
+| i18n     | next-intl 4.8.3 (locales: pl, en, de)                                            |
 
 **NEVER**: Prisma, new ORMs, legacy Vite app, Pages Router
 
@@ -64,6 +64,8 @@ For ANY task, follow this workflow:
 - **Prefer Server Components** by default
 - **Client Components only** when necessary (interactivity, hooks, browser APIs)
 - **`src/pages`** and **`legacy/`** are deprecated — never modify or expand
+- **Keep components small** and reusable
+- **Follow existing patterns**
 
 ---
 
@@ -83,32 +85,41 @@ Read these BEFORE editing related areas:
 | `src/db/drizzle.ts`           | DB connection                  |
 | `src/db/schema.ts`            | DB schema                      |
 
+### Domain High-Value Files
+
+| File                                       | Purpose                    |
+| ------------------------------------------ | -------------------------- |
+| `src/domains/{domain}/types/index.ts`      | Domain type definitions    |
+| `src/domains/{domain}/validation/index.ts` | Input validation logic     |
+| `src/domains/{domain}/services/index.ts`   | Business logic entry point |
+
 ### Security High-Value Files
 
-| File                                    | Purpose             |
-| --------------------------------------- | ------------------- |
-| `src/server/security/waf.ts`            | WAF implementation  |
-| `src/server/security/totp.ts`           | 2FA authentication  |
-| `src/server/security/passwordHasher.ts` | Password security   |
-| `src/server/security/encryption.ts`     | Data encryption     |
-| `SECURITY_AUDIT_REPORT_2026-03-05.md`   | Security audit      |
-| `ai-docs/SECURITY_REMEDIATION_GUIDE.md` | Remediation fixes   |
-| `ai-docs/waf-roadmap.md`                | WAF deployment plan |
+| File                                    | Purpose                 |
+| --------------------------------------- | ----------------------- |
+| `src/server/security/waf.ts`            | WAF implementation      |
+| `src/server/security/totp.ts`           | 2FA authentication      |
+| `src/server/security/passwordHasher.ts` | Password security       |
+| `src/server/security/encryption.ts`     | Data encryption         |
+| `src/server/security/passwordPolicy.ts` | Password policy engine  |
+| `src/server/security/auditSanitizer.ts` | Audit log PII redaction |
 
 ---
 
 ## Mode-Specific Rules
 
-| Mode         | Rules File                     | When to Use                              |
-| ------------ | ------------------------------ | ---------------------------------------- |
-| Code         | `.kilocode/rules/code.md`      | Feature development, bug fixes           |
-| Architect    | `.kilocode/rules/architect.md` | Planning, design, architecture proposals |
-| Debug        | `.kilocode/rules/debug.md`     | Bug investigation and fixing             |
-| Review       | `.kilocode/rules/review.md`    | Code review, analysis                    |
-| Security     | `.kilocode/rules/security.md`  | Security hardening, vulnerability fixes  |
-| Ask          | —                              | Explanations, questions                  |
-| Orchestrator | —                              | Complex multi-step tasks                 |
-| DevOps       | —                              | Build/deploy, CI/CD                      |
+| Mode         | Rules File                       | When to Use                              |
+| ------------ | -------------------------------- | ---------------------------------------- |
+| Code         | `.kilocode/rules/code.md`        | Feature development, bug fixes           |
+| Architect    | `.kilocode/rules/architect.md`   | Planning, design, architecture proposals |
+| Debug        | `.kilocode/rules/debug.md`       | Bug investigation and fixing             |
+| Review       | `.kilocode/rules/review.md`      | Code review, analysis                    |
+| Security     | `.kilocode/rules/security.md`    | Security hardening, vulnerability fixes  |
+| Design       | `.kilocode/rules/design.md`      | Glassmorphism, UI components, theme      |
+| Performance  | `.kilocode/rules/performance.md` | LCP, INP, FPS, bundle size, caching      |
+| Ask          | —                                | Explanations, questions                  |
+| Orchestrator | —                                | Complex multi-step tasks                 |
+| DevOps       | —                                | Build/deploy, CI/CD                      |
 
 ---
 
@@ -162,6 +173,14 @@ Next APIs: `src/app/api/**/route.ts`
 - Propagate `x-request-id`
 - Return `{ success, data?, error? }`
 
+**API Pattern:**
+
+1. Request → `src/app/api/[domain]/route.ts`
+2. Validation → `src/server/validators/[domain].ts`
+3. Controller → `src/server/controllers/[domain]Controller.ts`
+4. Service → `src/server/services/[domain]Service.ts`
+5. Repository → `src/server/repositories/[domain]Repository.ts`
+
 ---
 
 ## Security (CRITICAL)
@@ -182,39 +201,54 @@ Assume hostile input always.
 
 ### Security Architecture
 
-| Component         | Location                                  | Purpose                                  |
-| ----------------- | ----------------------------------------- | ---------------------------------------- |
-| WAF               | `src/server/security/waf.ts`              | SQLi/XSS/LFI protection, anomaly scoring |
-| Authentication    | `middleware.ts`, `src/app/api/**/auth.ts` | JWT-based auth, RBAC                     |
-| 2FA               | `src/server/security/totp.ts`             | Two-factor authentication                |
-| Password Security | `src/server/security/passwordHasher.ts`   | Bcrypt hashing                           |
-| Encryption        | `src/server/security/encryption.ts`       | Data encryption                          |
-| PII Redaction     | `lib/logger.ts`                           | Log sanitization                         |
+| Component         | Location                                          | Purpose                                   |
+| ----------------- | ------------------------------------------------- | ----------------------------------------- |
+| WAF               | `src/server/security/waf.ts`                      | SQLi/XSS/LFI protection, anomaly scoring  |
+| Password Policy   | `src/server/security/passwordPolicy.ts`           | NIST SP 800-63B compliance, HIBP checking |
+| Audit Sanitizer   | `src/server/security/auditSanitizer.ts`           | PII redaction in audit logs               |
+| Authentication    | `middleware.ts`, `src/server/services/auth/core/` | JWT-based auth, RBAC                      |
+| 2FA/TOTP          | `src/server/security/totp.ts`                     | Two-factor authentication                 |
+| Password Security | `src/server/security/passwordHasher.ts`           | Bcrypt hashing                            |
+| Encryption        | `src/server/security/encryption.ts`               | Data encryption                           |
+| PII Redaction     | `lib/logger.ts`                                   | Log sanitization                          |
+
+### Modular Auth Core (`src/server/services/auth/core/`)
+
+| Module         | Purpose                                    |
+| -------------- | ------------------------------------------ |
+| `tokens.ts`    | JWT signing, verification, request parsing |
+| `session.ts`   | Login, logout, session management          |
+| `passwords.ts` | Registration, password change, validation  |
+| `webauthn.ts`  | 2FA/WebAuthn registration/authentication   |
+| `legacy.ts`    | Backward compatibility wrapper             |
+
+### Password Policy (NIST SP 800-63B)
+
+- **Minimum length**: 14 characters (configurable via `AUTH_PASSWORD_MIN_LENGTH`)
+- **Character complexity**: Upper, lower, digit, special character required
+- **Common password deny-list**: Top 200 most common passwords
+- **HaveIBeenPwned check**: k-Anonymity API (configurable via `AUTH_HIBP_CHECK`)
+- **Password history**: Reuse prevention (configurable via `AUTH_PASSWORD_HISTORY_DEPTH`)
+- **Pattern detection**: Repeating characters and keyboard sequences blocked
 
 ### Security Audit (2026-03-05)
 
 - 7 Critical vulnerabilities fixed
 - 5 High severity issues addressed
-- Full remediation guide available
-
-### Security Mode
-
-For dedicated security tasks, use **Security mode** (`.kilocode/rules/security.md`):
-
-- Vulnerability assessment
-- Security hardening
-- Compliance verification
-- Penetration testing support
+- Full remediation: `ai-docs/SECURITY_REMEDIATION_GUIDE.md`
 
 ---
 
 ## Performance Targets
 
 - **Lighthouse** ≥ 90
-- **Load time** < 2s
+- **LCP** <1.8s (target <1.2s perceived)
+- **FPS**: Locked 60fps (floor 45fps)
 - **Minimize client JS** bundles
 - **Lazy load** heavy components (3D, charts)
 - **Use SSR/ISR** and caching
+- **4-tier caching**: HTTP, Distributed (Redis), Session, Client Memory
+- **Quality modes**: Premium (55fps), Balanced (45fps), Efficient (30fps), Survival
 
 ---
 
@@ -267,55 +301,69 @@ src/domains/{domain}/
 └── index.ts         # Public exports
 ```
 
-### Domain High-Value Files
-
-When working with domain modules:
-
-- `src/domains/{domain}/types/index.ts` — Domain type definitions
-- `src/domains/{domain}/validation/index.ts` — Input validation logic
-- `src/domains/{domain}/services/index.ts` — Business logic entry point
-
 ---
 
 ## Design System: Glassmorphism
 
-The platform uses glassmorphism. Key patterns:
+### Color Palette
 
-- **Colors**: `--beige-richest-hex` (#cea277), `--dark-plum` (#2d202c)
-- **Headers**: Transparent with scroll-aware state
-- **Cards**: Multi-layer glass with gradient borders, radial highlights
-- **Animations**: Framer Motion, scroll-triggered, reduced-motion support
+| Token                  | Hex     | Usage                       |
+| ---------------------- | ------- | --------------------------- |
+| `--beige-richest-hex`  | #cea277 | Gold accent, highlights     |
+| `--beige-cashmere-hex` | #f0e8ef | Light backgrounds           |
+| `--beige-iris-hex`     | #ede8f5 | Secondary backgrounds       |
+| `--dark-plum`          | #2d202c | Base text, dark backgrounds |
+
+### Transparent Headers
+
+- **Scrolled state**: `bg-transparent backdrop-blur-none shadow-none border border-transparent`
+- **Default state**: `bg-transparent backdrop-blur-none border border-transparent`
+
+### GlassPanel Layers (Never Flatten)
+
+All 6 layers must be preserved:
+
+- Layer 0: Ambient glow behind card (`blur-2xl`)
+- Layer 1: Purple/gold glow effect
+- Layer 2: Gradient border frame
+- Layer 3: Main glass panel with backdrop blur
+- Layer 4: Inner glass with gradient
+- Layer 5: Radial highlights
+
+### Animations
+
+- Use Framer Motion 12.29.2 for scroll-triggered and hover animations
+- Always support `prefers-reduced-motion` via `useReducedMotion`
+- Never just slow down animations — remove motion entirely when preference is set
 
 See `ai-docs/architecture.md` for full design system details.
+**For implementation details**: Read `.agents/skills/amc-design/SKILL.md` before any UI/design work.
 
 ---
 
-## Recent Updates (2026-03-15)
+## Key Platform Features
 
-### This Week's Changes
+### Location-Based SEO
 
-1. **Advanced Pricing System**
-    - Price catalog with dedicated tables (`price_catalog_entries`, `price_catalog_doctor_overrides`)
-    - Doctor-specific pricing overrides
-    - Price archiving/restoration (soft delete + permanent delete)
-    - Bulk operations with pagination
-    - AI form fill for pricing entries
+- **Dynamic procedure-location pages**: `/zabiegi/{procedure-slug}/{location-slug}`
+- **Schema.org markup** with speakable properties for voice search
+- **Service area**: 500km GeoCircle around Szczecin (Poland + Germany)
+- **Duplicate detection**: SimHash-based fingerprinting
+- **AI content generation**: Queue-based job system
 
-2. **Session Management**
-    - AdminSessionManager for session handling
-    - User session overview and termination
-    - Session timeout management
+### International Patient Pages (Medical Tourism)
 
-3. **Authentication Enhancements**
-    - Email verification for admin users
-    - Superadmin bootstrap fallback logic
-    - SUPERADMIN_PASSWORD requirement in production
-    - JWT_SECRET runtime validation
+- `/plastic-surgery-usa-patients` - American patients
+- `/plastic-surgery-uk-patients` - British patients
+- `/plastic-surgery-germany-patients` - German patients
+- `/international-plastic-surgery-poland` - General international
 
-4. **Performance**
-    - Long task observer for unsupported entry types
-    - WebGL context improvements
-    - Performance observer optimization
+### Pricing System
+
+- **Price catalog**: Dedicated pricing records for procedures
+- **Doctor overrides**: Individual doctor pricing
+- **Currency support**: PLN base with EUR, USD, GBP display
+- **Exchange rates**: Commercial margins with configurable rounding
 
 ---
 
@@ -328,7 +376,7 @@ See `ai-docs/architecture.md` for full design system details.
 - Dependency changes
 - New domain modules
 
-**Sync external rules** (if applicable):
+**Sync external rules:**
 
 ```bash
 npm run rules:sync
@@ -357,8 +405,13 @@ npx playwright test
 
 # Rules sync
 npm run rules:sync
+
+# Database
+npm run db:migrate
+npm run db:push
+npm run db:generate
 ```
 
 ---
 
-_This file is the single source of truth. Refer to it for all agent behavior guidelines._
+_DEFAULT BEHAVIOR: Match existing style, be minimal, be production-ready, avoid comments unless helpful, no console.logs, no TODOs. Act like a principal engineer, not a prototype generator._

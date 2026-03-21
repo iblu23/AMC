@@ -73,37 +73,8 @@ function sanitizeEmailText(value: string): string {
     return stripControlCharacters(value).replace(/\s+/g, ' ').trim();
 }
 
-let auditTableReady = false;
-
-async function ensureAuditTable(): Promise<void> {
-    if (auditTableReady) {
-        return;
-    }
-
-    await query(`
-        CREATE TABLE IF NOT EXISTS admin_audit_log (
-            id SERIAL PRIMARY KEY,
-            event_type TEXT NOT NULL,
-            request_id TEXT NOT NULL,
-            status TEXT NOT NULL,
-            created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-            metadata JSONB
-        )
-    `);
-
-    await query(
-        'CREATE INDEX IF NOT EXISTS admin_audit_log_event_type_idx ON admin_audit_log(event_type)'
-    );
-    await query(
-        'CREATE INDEX IF NOT EXISTS admin_audit_log_created_at_idx ON admin_audit_log(created_at)'
-    );
-
-    auditTableReady = true;
-}
-
 async function writeAuditLog(requestId: string, status: 'sent' | 'send_failed'): Promise<void> {
     try {
-        await ensureAuditTable();
         await query(
             `INSERT INTO admin_audit_log (event_type, request_id, status, metadata)
              VALUES ($1, $2, $3, $4::jsonb)`,

@@ -633,6 +633,22 @@ export const adminEmailVerificationTokens = pgTable(
     })
 );
 
+export const adminAuditLog = pgTable(
+    'admin_audit_log',
+    {
+        id: serial('id').primaryKey(),
+        eventType: text('event_type').notNull(),
+        requestId: text('request_id').notNull(),
+        status: text('status').notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        metadata: json('metadata'),
+    },
+    (table) => ({
+        eventTypeIdx: index('admin_audit_log_event_type_idx').on(table.eventType),
+        createdAtIdx: index('admin_audit_log_created_at_idx').on(table.createdAt),
+    })
+);
+
 export const adminWebauthnCredentials = pgTable(
     'admin_webauthn_credentials',
     {

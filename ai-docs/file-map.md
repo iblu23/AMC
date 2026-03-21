@@ -84,6 +84,12 @@
 
 ## Database Migration Scripts
 
+- `drizzle/` - Canonical executable Drizzle migrations and journal metadata.
+- `db/migrations/README.md` - Migration governance, release gates, cutover, and rollback process.
+- `db/migrations/rollbacks/` - Rollback SQL keyed by the latest Drizzle migration tag.
+- `scripts/lint-migration-governance.ts` - Enforces migration naming, rollback presence, and no runtime DDL in app code.
+- `scripts/rehearse-migration-rollback.ts` - Executes and verifies the latest rollback rehearsal against a target database.
+
 - `scripts/add-procedure-seo-columns.sql`: Adds 11 SEO columns to procedures table (meta_title, meta_description, og_title, og_description, canonical_url, focus_keywords, schema_markup, seo_score, last_seo_check, slug, image_alt).
 - `scripts/add-staff-seo-columns.sql`: Adds 12 SEO columns to staff table (includes slug field).
 - `scripts/add-patient-content-table.sql`: Creates patient_content table with indexes.

@@ -1,7 +1,7 @@
 # AMC Platform - AI Documentation Index
 
-**Version:** 2026.03.16  
-**Last Updated:** 2026-03-16
+**Version:** 2026.03.21  
+**Last Updated:** 2026-03-21
 
 ---
 
@@ -93,170 +93,89 @@
 
 ---
 
-## Recent Changes (March 2026)
+## Stack (DO NOT CHANGE)
 
-### ✅ Completed Features (This Week: 2026-03-16)
-
-1. **Session Management System** (2026-03-16)
-    - AdminSessionManager for session handling
-    - User session overview and termination capabilities
-    - Session timeout management
-
-2. **Authentication Enhancements** (2026-03-16)
-    - Email verification for admin users
-    - Superadmin bootstrap fallback logic
-    - SUPERADMIN_PASSWORD requirement in production
-    - JWT_SECRET runtime validation
-    - Rate limiting on auth, contact, optimize-image, testimonials endpoints
-
-3. **Password Security** (2026-03-16)
-    - NIST SP 800-63B compliant password policy
-    - HaveIBeenPwned breach detection
-    - Common password deny-list (200+ passwords)
-    - Password history for reuse prevention
-
-4. **Audit Sanitization** (2026-03-16)
-    - PII redaction for audit logs
-    - JWT/Bearer token scrubbing
-    - GDPR/HIPAA/ISO 27001 compliance
-
-### ✅ Completed Features (Previous Week: 2026-03-15)
-
-    - Price catalog with dedicated tables (`price_catalog_entries`, `price_catalog_doctor_overrides`)
-    - Doctor-specific pricing overrides
-    - Price archiving and restoration (soft delete + permanent delete)
-    - Price history tracking
-    - Bulk delete/operations with pagination
-    - AI form fill for pricing entries
-    - Advanced pricing config with tax, promotions, dynamic rules
-    - Currency preference persistence and exchange rate management
-
-2. **Session Management System** (2026-03-14)
-    - AdminSessionManager for session handling
-    - User session overview and termination capabilities
-    - Session timeout management
-
-3. **Authentication Enhancements** (2026-03-14)
-    - Email verification for admin users
-    - Superadmin bootstrap fallback logic
-    - SUPERADMIN_PASSWORD requirement in production
-    - JWT_SECRET runtime validation
-    - Rate limiting on auth, contact, optimize-image, testimonials endpoints
-
-4. **Performance Optimizations** (2026-03-13)
-    - Long task observer for unsupported entry types
-    - WebGL context retrieval improvements
-    - Performance observer setup optimization
-    - PremiumBackgroundFallback will-change cleanup
-
-5. **International SEO** (2026-03-12)
-    - New sitemap entries for plastic surgery in USA, UK, Germany
-    - Locale detection for international paths
-
-6. **LandingHeader Updates** (2026-03-11)
-    - International menu with dropdown functionality
-    - Click outside detection
-    - Responsive visibility using 'xl' breakpoint
-
-### ✅ Completed Features
-
-1. **Pricing & Currency System** (2026-03-12)
-    - Price catalog with dedicated tables
-    - Doctor-specific pricing overrides
-    - Multi-currency display (PLN, EUR, USD, GBP)
-    - Exchange rate management with admin controls
-    - Currency preference persistence
-
-2. **International Markets Expansion** (2026-03-11)
-    - Plastic surgery landing pages for USA, UK, Germany
-    - Country-specific pricing comparisons
-    - Patient journey timelines
-    - International FAQ sections
-    - Sitemap entries for all markets
-
-3. **Middleware Enhancements** (2026-03-10)
-    - Third-party proxy path handling for GTM
-    - Locale detection for international paths
-    - Enhanced rewrite rules
-
-4. **LandingHeader International Menu** (2026-03-09)
-    - Dropdown functionality with click outside detection
-    - International market navigation
-
-5. **SEO Management System** (2026-03-04)
-    - Procedure SEO with Polish transliteration
-    - Staff SEO with Schema.org Physician support
-    - Unified slug check API
-    - Real-time SEO scoring
-
-6. **Patient Content Management** (2026-03-03)
-    - Content types: guide, preparation, faq, resource
-    - Multi-language support
-    - File attachments with download tracking
-    - Admin interface with TranslationTabs
-
-7. **News Block Editor** (2026-03-02)
-    - Block-based editing with @dnd-kit
-    - 12 block types supported
-    - Undo/redo with keyboard shortcuts
-    - Inline formatting toolbar
-
-8. **Glassmorphism Design System** (2026-02-28)
-    - Multi-layer glassmorphism components
-    - Warm beige color palette
-    - Scroll-triggered animations
-    - Reduced motion support
-
-### 🚨 Critical Issues
-
-1. **Security Vulnerabilities** (2026-03-11)
-    - 7 Critical: Missing authentication on API endpoints
-    - 5 High: Error exposure, inconsistent auth
-    - Pre-pentest audit: No-Go decision (2026-03-08)
-    - See: [SECURITY_REMEDIATION_GUIDE.md](SECURITY_REMEDIATION_GUIDE.md)
-
-2. **Compliance Gaps** (2026-03-11)
-    - GDPR: Missing DPO, cross-border transfer, breach notification
-    - HIPAA: Missing BAA, PHI encryption at rest, risk analysis
-    - ISO 27001/27701: Partial implementation
-    - See: [COMPLIANCE_GAP_ASSESSMENT_2026-03-11.md](../COMPLIANCE_GAP_ASSESSMENT_2026-03-11.md)
-
-3. **Remediation Roadmap** (2026-03-11)
-    - Phase 1 (Days 1-30): Critical security fixes
-    - Phase 2 (Days 31-60): Compliance foundation
-    - Phase 3 (Days 61-90): Advanced controls
-    - Phase 4 (Days 91-120): Certification preparation
-    - See: [COMPLIANCE_REMEDIATION_ROADMAP_2026-03-11.md](../COMPLIANCE_REMEDIATION_ROADMAP_2026-03-11.md)
+| Layer    | Technology                                                                       |
+| -------- | -------------------------------------------------------------------------------- |
+| Frontend | Next.js 15.5.4 App Router, TypeScript 5.9.3 (strict), TailwindCSS 3.4.19         |
+| Runtime  | React 19.2.4                                                                     |
+| State    | @tanstack/react-query 5.90.20, zustand 5.0.11, Context                           |
+| 3D       | three 0.170.0 + @react-three/fiber 10.0.0-alpha.2 + @react-three/drei 10.7.7     |
+| Backend  | Next route handlers (App Router), `src/server` controllers/services/repositories |
+| Database | PostgreSQL via Neon + pg 8.18.0 + Drizzle ORM 0.45.1                             |
+| i18n     | next-intl 4.8.3 (locales: pl, en, de)                                            |
 
 ---
 
 ## Agent Mode Selection
 
-| Task Type               | Mode         | Rules File                                     |
-| ----------------------- | ------------ | ---------------------------------------------- |
-| Feature development     | Code         | `.kilocode/rules/code.md`                      |
-| Bug investigation       | Debug        | `.kilocode/rules/debug.md`                     |
-| Architecture planning   | Architect    | `.kilocode/rules/architect.md`                 |
-| Code review             | Review       | `.kilocode/rules/review.md`                    |
-| Security fixes          | Security     | `.kilocode/rules/amc.md` (Security section)    |
-| Performance work        | Performance  | `.kilocode/rules/amc.md` (Performance section) |
-| Analysis only           | Ask          | —                                              |
-| Multi-step coordination | Orchestrator | —                                              |
-| CI/CD work              | DevOps       | —                                              |
+| Task Type               | Mode         | Rules File                       |
+| ----------------------- | ------------ | -------------------------------- |
+| Feature development     | Code         | `.kilocode/rules/code.md`        |
+| Bug investigation       | Debug        | `.kilocode/rules/debug.md`       |
+| Architecture planning   | Architect    | `.kilocode/rules/architect.md`   |
+| Code review             | Review       | `.kiloscode/rules/review.md`     |
+| Security fixes          | Security     | `.kilocode/rules/security.md`    |
+| Performance work        | Performance  | `.kilocode/rules/performance.md` |
+| Design/UI work          | Design       | `.kilocode/rules/design.md`      |
+| Analysis only           | Ask          | —                                |
+| Multi-step coordination | Orchestrator | —                                |
+| CI/CD work              | DevOps       | —                                |
+
+---
+
+## Security Architecture
+
+| Component         | Location                                          | Purpose                                   |
+| ----------------- | ------------------------------------------------- | ----------------------------------------- |
+| WAF               | `src/server/security/waf.ts`                      | SQLi/XSS/LFI protection, anomaly scoring  |
+| Password Policy   | `src/server/security/passwordPolicy.ts`           | NIST SP 800-63B compliance, HIBP checking |
+| Audit Sanitizer   | `src/server/security/auditSanitizer.ts`           | PII redaction in audit logs               |
+| Authentication    | `middleware.ts`, `src/server/services/auth/core/` | JWT-based auth, RBAC                      |
+| 2FA/TOTP          | `src/server/security/totp.ts`                     | Two-factor authentication                 |
+| Password Security | `src/server/security/passwordHasher.ts`           | Bcrypt hashing                            |
+| Encryption        | `src/server/security/encryption.ts`               | Data encryption                           |
+| PII Redaction     | `lib/logger.ts`                                   | Log sanitization                          |
+
+### Modular Auth Core (`src/server/services/auth/core/`)
+
+| Module         | Purpose                                    |
+| -------------- | ------------------------------------------ |
+| `tokens.ts`    | JWT signing, verification, request parsing |
+| `session.ts`   | Login, logout, session management          |
+| `passwords.ts` | Registration, password change, validation  |
+| `webauthn.ts`  | 2FA/WebAuthn registration/authentication   |
+| `legacy.ts`    | Backward compatibility wrapper             |
+
+---
+
+## Key Platform Features
+
+### Location-Based SEO
+
+- **Dynamic procedure-location pages**: `/zabiegi/{procedure-slug}/{location-slug}`
+- **Schema.org markup** with speakable properties for voice search
+- **Service area**: 500km GeoCircle around Szczecin (Poland + Germany)
+- **Duplicate detection**: SimHash-based fingerprinting
+- **AI content generation**: Queue-based job system
+
+### International Patient Pages (Medical Tourism)
+
+- `/plastic-surgery-usa-patients` - American patients
+- `/plastic-surgery-uk-patients` - British patients
+- `/plastic-surgery-germany-patients` - German patients
+- `/international-plastic-surgery-poland` - General international
+
+### Pricing System
+
+- **Price catalog**: Dedicated pricing records for procedures
+- **Doctor overrides**: Individual doctor pricing
+- **Currency support**: PLN base with EUR, USD, GBP display
+- **Exchange rates**: Commercial margins with configurable rounding
 
 ---
 
 ## Development Standards
-
-### Stack (DO NOT CHANGE)
-
-- **Frontend:** Next.js 15 App Router, TypeScript (strict), TailwindCSS
-- **Runtime:** React 19.x
-- **State:** @tanstack/react-query, zustand, Context
-- **3D:** three + @react-three/fiber + drei
-- **Backend:** Next route handlers, `src/server` controllers/services/repositories
-- **Database:** PostgreSQL via Neon + pg + Drizzle ORM
-- **i18n:** next-intl (locales: pl, en, de)
 
 ### Architecture Rules
 
@@ -290,7 +209,7 @@ npm run typecheck && npm run lint && npm run build
 | `src/app/providers/index.tsx` | Providers                            |
 | `middleware.ts`               | Locale + trace-id + security headers |
 | `next.config.ts`              | Build + security config              |
-| `lib/logger.ts`               | Logging                              |
+| `lib/logger.ts`               | Logging + PII redaction              |
 | `lib/withErrorHandling.ts`    | Error handling                       |
 | `src/db/drizzle.ts`           | DB connection                        |
 | `src/db/schema.ts`            | DB schema                            |
@@ -337,7 +256,7 @@ When working with `src/domains/{domain}/`:
 
 ---
 
-### Document Status:\*\* Active
+### Document Status: Active
 
-**Next Review:** 2026-03-23
+**Next Review:** 2026-03-28
 **Owner:** AMC AGENT

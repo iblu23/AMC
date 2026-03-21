@@ -49,12 +49,16 @@
         "db:studio": "drizzle-kit studio",
         "db:check": "drizzle-kit check",
         "db:drop": "drizzle-kit drop",
+        "db:lint": "tsx scripts/lint-migration-governance.ts",
         "db:validate": "tsx scripts/validate-drizzle-migration.ts",
+        "db:migrate:dry-run": "npm run db:migrate && npm run db:validate",
+        "db:rollback:rehearse": "tsx scripts/rehearse-migration-rollback.ts && npm run db:migrate && npm run db:validate",
         "db:backfill-cost-labels": "node scripts/backfill-additional-cost-labels.js",
         "db:migrate-additional-costs-flags": "node scripts/run-additional-costs-migration.js",
         "db:migrate-additional-costs-range": "node scripts/run-additional-costs-range-migration.js",
         "rules:sync": "node scripts/sync-copilot-rules.js && bash scripts/sync-agents.sh",
-        "rules:check": "node scripts/sync-copilot-rules.js --check"
+        "rules:check": "node scripts/sync-copilot-rules.js --check",
+        "test:analytics-platform": "vitest run src/app/api/visits/route.test.ts src/app/api/medical-travel/dossier/email/route.test.ts"
     },
     "dependencies": {
         "@aws-sdk/client-s3": "^3.992.0",

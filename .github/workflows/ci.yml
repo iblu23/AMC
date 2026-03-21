@@ -39,8 +39,56 @@ jobs:
             - name: Medical travel smoke test
               run: npx vitest run src/domains/medical-travel/services/__tests__/googleMaps.test.ts
 
+    migration-governance:
+        name: Migration Governance
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        services:
+            postgres:
+                image: postgres:16
+                env:
+                    POSTGRES_DB: amc_ci
+                    POSTGRES_USER: postgres
+                    POSTGRES_PASSWORD: postgres
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd="pg_isready -U postgres -d amc_ci"
+                    --health-interval=10s
+                    --health-timeout=5s
+                    --health-retries=5
+        env:
+            CI: true
+            DATABASE_URL: postgres://postgres:postgres@localhost:5432/amc_ci?sslmode=disable
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+
+            - name: Setup Node
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 20
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Lint SQL and freeze policy
+              run: npm run db:lint
+
+            - name: Dry-run migrations on ephemeral database
+              run: npm run db:migrate:dry-run
+
+            - name: Analytics platform regression tests
+              run: npm run test:analytics-platform
+
+            - name: Rollback rehearsal
+              run: npm run db:rollback:rehearse
+
     full-checks:
         name: Lint, Typecheck, Test, Build
+        needs:
+            - migration-governance
         runs-on: ubuntu-latest
         timeout-minutes: 45
         env:

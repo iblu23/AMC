@@ -20,6 +20,27 @@
 
 - `middleware.ts` (locale + trace-id) → `src/app` (SSR/Layouts) → `src/app/api` (Route Handlers) → `src/server` (logic) → `src/db` (SQL).
 
+## Analytics Platform Governance
+
+The analytics platform now follows a deterministic three-layer model:
+
+1. **Schema lifecycle**: `src/db/schema.ts` defines typed tables, `drizzle/` contains executable migrations, and `db/migrations/rollbacks/` stores rollback SQL for the latest release candidate.
+2. **Ingestion/write path**: `/api/visits` is insert-only and must never execute DDL at runtime.
+3. **Reporting/read path**: `/api/dashboard/analytics` performs read-only aggregation against pre-provisioned analytics tables.
+
+### Release Gates
+
+- `npm run db:lint` blocks runtime DDL in application code and requires a rollback file for the latest migration.
+- `npm run db:migrate:dry-run` applies migrations against an ephemeral database and validates Drizzle access.
+- `npm run test:analytics-platform` covers analytics and audit-log regression paths.
+- `npm run db:rollback:rehearse` executes the latest rollback, verifies annotated table assertions, then reapplies migrations.
+
+### Freeze Policy
+
+- No ad-hoc DDL in route handlers, repositories, or services.
+- Schema changes must land via `src/db/schema.ts`, `drizzle/`, and a matching rollback file.
+- Application rollout happens only after migrations complete successfully.
+
 ## Location-Based SEO Infrastructure
 
 ### Overview

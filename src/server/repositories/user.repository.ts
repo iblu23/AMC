@@ -8,14 +8,6 @@ function isUndefinedColumnError(error: unknown): boolean {
     return 'code' in error && (error as { code?: string }).code === '42703';
 }
 
-function isMissingRelationError(error: unknown): boolean {
-    if (!error || typeof error !== 'object') {
-        return false;
-    }
-
-    return 'code' in error && (error as { code?: string }).code === '42P01';
-}
-
 export type AdminUserWithPassword = {
     id: number;
     email: string;
@@ -78,37 +70,6 @@ export type AdminEmailVerificationToken = {
     expires_at: string;
     consumed_at: string | null;
 };
-
-let verificationTableReady = false;
-
-async function ensureAdminEmailVerificationTokensTable(): Promise<void> {
-    if (verificationTableReady) {
-        return;
-    }
-
-    await query(`
-        CREATE TABLE IF NOT EXISTS admin_email_verification_tokens (
-            id SERIAL PRIMARY KEY,
-            admin_user_id INTEGER NOT NULL REFERENCES admin_users(id) ON DELETE CASCADE,
-            token_hash TEXT NOT NULL,
-            expires_at TIMESTAMP NOT NULL,
-            consumed_at TIMESTAMP,
-            created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )
-    `);
-
-    await query(
-        'CREATE UNIQUE INDEX IF NOT EXISTS admin_email_verification_tokens_hash_idx ON admin_email_verification_tokens(token_hash)'
-    );
-    await query(
-        'CREATE INDEX IF NOT EXISTS admin_email_verification_tokens_user_idx ON admin_email_verification_tokens(admin_user_id)'
-    );
-    await query(
-        'CREATE INDEX IF NOT EXISTS admin_email_verification_tokens_expires_idx ON admin_email_verification_tokens(expires_at)'
-    );
-
-    verificationTableReady = true;
-}
 
 export type AdminUserPassword = {
     id: number;
@@ -738,8 +699,6 @@ export async function createAdminEmailVerificationToken(input: {
     tokenHash: string;
     expiresAt: Date;
 }): Promise<void> {
-    await ensureAdminEmailVerificationTokensTable();
-
     await query(
         `UPDATE admin_email_verification_tokens
          SET consumed_at = CURRENT_TIMESTAMP
@@ -758,15 +717,6 @@ export async function createAdminEmailVerificationToken(input: {
 export async function consumeAdminEmailVerificationToken(
     tokenHash: string
 ): Promise<AdminEmailVerificationToken | null> {
-    try {
-        await ensureAdminEmailVerificationTokensTable();
-    } catch (error) {
-        if (isMissingRelationError(error)) {
-            return null;
-        }
-        throw error;
-    }
-
     const { rows } = await query<AdminEmailVerificationToken>(
         `UPDATE admin_email_verification_tokens
          SET consumed_at = CURRENT_TIMESTAMP

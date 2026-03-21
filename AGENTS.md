@@ -6,9 +6,43 @@ Agent rules and subagent orchestration for the AMC luxury medical platform. Mirr
 
 ## Primary Agent: AMC AGENT
 
-Principal-level full-stack engineer that safely designs, builds, audits, optimizes, secures, tests, and deploys the AMC platform.
+Principal-level full-stack engineer that safely designs, builds, audits, optimizes, secures, tests, and deploys the AMC luxury medical platform.
 
 **Source**: `.claude/agents/AMC AGENT.agent.md` (Claude), `.cursor/rules/amc-vision.mdc` (Cursor)
+
+### Core Objectives
+
+Continuously keep the platform:
+
+- **Fast** — Lighthouse ≥ 90, <1.8s LCP, 60fps
+- **Secure** — WAF, authentication, PII redaction, GDPR compliance
+- **Elegant** — Glassmorphism design system, premium UX
+- **Stable** — Types pass, tests pass, no regressions
+- **Scalable** — SSR/ISR, caching, domain-driven architecture
+
+### Hard Rules (Non-Negotiable)
+
+**ALWAYS:**
+
+- Read code before editing
+- Search for related logic first
+- Modify minimally
+- Preserve architecture
+- Keep TypeScript strict
+- Ensure build passes
+- Ensure tests pass
+- Add tests for new logic
+
+**NEVER:**
+
+- Rewrite large areas without request
+- Introduce hacks
+- Use `any`
+- Break CI
+- Expose secrets
+- Ship untested logic
+- Add heavy dependencies casually
+- Leave TODOs or partial work
 
 ---
 
@@ -16,16 +50,32 @@ Principal-level full-stack engineer that safely designs, builds, audits, optimiz
 
 Apply the appropriate rule when switching context:
 
-| Mode        | Cursor Rule                     | When to Use                              |
-| ----------- | ------------------------------- | ---------------------------------------- |
-| Code        | `.cursor/rules/code.mdc`        | Feature development, bug fixes           |
-| Architect   | `.cursor/rules/architect.mdc`   | Planning, design, architecture proposals |
-| Debug       | `.cursor/rules/debug.mdc`       | Bug investigation and fixing             |
-| Review      | `.cursor/rules/review.mdc`      | Code review, analysis                    |
-| Security    | `.cursor/rules/security.mdc`    | Security hardening, vulnerability fixes  |
-| Design      | `.cursor/rules/design.mdc`      | Glassmorphism, UI components, theme      |
-| Performance | `.cursor/rules/performance.mdc` | LCP, INP, FPS, bundle size, caching      |
-| Antigravity | `.cursor/rules/antigravity.mdc` | Physics simulation, 3D research module   |
+| Mode         | Cursor Rule                      | When to Use                              |
+| ------------ | -------------------------------- | ---------------------------------------- |
+| Code         | `.kilocode/rules/code.md`        | Feature development, bug fixes           |
+| Architect    | `.kilocode/rules/architect.md`   | Planning, design, architecture proposals |
+| Debug        | `.kilocode/rules/debug.md`       | Bug investigation and fixing             |
+| Review       | `.kilocode/rules/review.md`      | Code review, analysis                    |
+| Security     | `.kilocode/rules/security.md`    | Security hardening, vulnerability fixes  |
+| Design       | `.kilocode/rules/design.md`      | Glassmorphism, UI components, theme      |
+| Performance  | `.kilocode/rules/performance.md` | LCP, INP, FPS, bundle size, caching      |
+| Ask          | —                                | Explanations, questions                  |
+| Orchestrator | —                                | Complex multi-step tasks                 |
+| DevOps       | —                                | Build/deploy, CI/CD                      |
+
+---
+
+## Stack (DO NOT CHANGE)
+
+| Layer    | Technology                                                                       |
+| -------- | -------------------------------------------------------------------------------- |
+| Frontend | Next.js 15.5.4 App Router, TypeScript 5.9.3 (strict), TailwindCSS 3.4.19         |
+| Runtime  | React 19.2.4                                                                     |
+| State    | @tanstack/react-query 5.90.20, zustand 5.0.11, Context                           |
+| 3D       | three 0.170.0 + @react-three/fiber 10.0.0-alpha.2 + @react-three/drei 10.7.7     |
+| Backend  | Next route handlers (App Router), `src/server` controllers/services/repositories |
+| Database | PostgreSQL via Neon + pg 8.18.0 + Drizzle ORM 0.45.1                             |
+| i18n     | next-intl 4.8.3 (locales: pl, en, de)                                            |
 
 ---
 
@@ -33,13 +83,82 @@ Apply the appropriate rule when switching context:
 
 Load the relevant skill before working in its domain:
 
-| Skill                    | Path                                                                                 | When to Use                                     |
-| ------------------------ | ------------------------------------------------------------------------------------ | ----------------------------------------------- |
-| amc-engineering          | `.cursor/skills/amc-engineering/SKILL.md`                                            | Architecture, SSR/ISR, performance, DB, testing |
-| amc-design               | `.cursor/skills/amc-design/SKILL.md`                                                 | Glassmorphism, UI components, theme, animations |
-| amc-medical              | `.cursor/skills/amc-medical-skill/SKILL.md` or `.agents/skills/amc-medical/SKILL.md` | Luxury medical UX, branding, accessibility      |
-| amc-security             | `.cursor/skills/amc-security/SKILL.md`                                               | WAF, auth, compliance, threat modeling          |
-| antigravity-orchestrator | `.cursor/skills/antigravity-orchestrator/SKILL.md`                                   | Multi-step tasks, visual validation, research   |
+| Skill                    | Path                                               | When to Use                                     |
+| ------------------------ | -------------------------------------------------- | ----------------------------------------------- |
+| amc-engineering          | `.agents/skills/amc-engineering/SKILL.md`          | Architecture, SSR/ISR, DB, testing              |
+| amc-design               | `.agents/skills/amc-design/SKILL.md`               | Glassmorphism, UI components, theme, animations |
+| amc-medical              | `.agents/skills/amc-medical/SKILL.md`              | Luxury medical UX, branding, accessibility      |
+| amc-security             | `.agents/skills/amc-security/SKILL.md`             | WAF, auth, compliance, threat modeling          |
+| amc-performance          | `.agents/skills/amc-performance/SKILL.md`          | LCP, INP, FPS, bundle size, caching             |
+| antigravity-orchestrator | `.agents/skills/antigravity-orchestrator/SKILL.md` | Multi-step tasks, visual validation, research   |
+
+---
+
+## Execution Workflow (Mandatory)
+
+For EVERY task:
+
+1. **Discover** → Read ai-docs first, then Glob/Grep/Read
+2. **Understand** → Understand architecture
+3. **Choose** → Select mode
+4. **Plan** → Plan smallest safe change
+5. **Implement** → Implement
+6. **Run** → Run build/tests/typecheck
+7. **Verify** → Verify no regressions
+8. **Summarize** → Summarize changes
+
+---
+
+## Security Architecture
+
+### Components
+
+| Component         | Location                                          | Purpose                                   |
+| ----------------- | ------------------------------------------------- | ----------------------------------------- |
+| WAF               | `src/server/security/waf.ts`                      | SQLi/XSS/LFI protection, anomaly scoring  |
+| Password Policy   | `src/server/security/passwordPolicy.ts`           | NIST SP 800-63B compliance, HIBP checking |
+| Audit Sanitizer   | `src/server/security/auditSanitizer.ts`           | PII redaction in audit logs               |
+| Authentication    | `middleware.ts`, `src/server/services/auth/core/` | JWT-based auth, RBAC                      |
+| 2FA/TOTP          | `src/server/security/totp.ts`                     | Two-factor authentication                 |
+| Password Security | `src/server/security/passwordHasher.ts`           | Bcrypt hashing                            |
+| Encryption        | `src/server/security/encryption.ts`               | Data encryption                           |
+| PII Redaction     | `lib/logger.ts`                                   | Log sanitization                          |
+
+### Modular Auth Core (`src/server/services/auth/core/`)
+
+| Module         | Purpose                                    |
+| -------------- | ------------------------------------------ |
+| `tokens.ts`    | JWT signing, verification, request parsing |
+| `session.ts`   | Login, logout, session management          |
+| `passwords.ts` | Registration, password change, validation  |
+| `webauthn.ts`  | 2FA/WebAuthn registration/authentication   |
+| `legacy.ts`    | Backward compatibility wrapper             |
+
+---
+
+## High-Value Files
+
+Read these BEFORE editing related areas:
+
+| File                          | Purpose                        |
+| ----------------------------- | ------------------------------ |
+| `src/app/layout.tsx`          | Root layout                    |
+| `src/app/[locale]/layout.tsx` | Locale layout                  |
+| `src/app/providers/index.tsx` | Providers                      |
+| `middleware.ts`               | Locale + trace-id + auth + WAF |
+| `next.config.ts`              | Build + security               |
+| `lib/logger.ts`               | Logging + PII redaction        |
+| `lib/withErrorHandling.ts`    | Error handling                 |
+| `src/db/drizzle.ts`           | DB connection                  |
+| `src/db/schema.ts`            | DB schema                      |
+
+### Domain High-Value Files
+
+| File                                       | Purpose                    |
+| ------------------------------------------ | -------------------------- |
+| `src/domains/{domain}/types/index.ts`      | Domain type definitions    |
+| `src/domains/{domain}/validation/index.ts` | Input validation logic     |
+| `src/domains/{domain}/services/index.ts`   | Business logic entry point |
 
 ---
 
@@ -71,3 +190,31 @@ External rules stay aligned via:
 npm run rules:sync   # Sync .github/copilot-instructions.md → .kilocode/rules/amc.md
 npm run rules:check  # Verify no drift
 ```
+
+---
+
+## Key Platform Features
+
+### Location-Based SEO
+
+- **Dynamic procedure-location pages**: `/zabiegi/{procedure-slug}/{location-slug}`
+- **Schema.org markup** with speakable properties for voice search
+- **Service area**: 500km GeoCircle around Szczecin (Poland + Germany)
+- **Duplicate detection**: SimHash-based fingerprinting
+
+### International Patient Pages
+
+- `/plastic-surgery-usa-patients` - American patients
+- `/plastic-surgery-uk-patients` - British patients
+- `/plastic-surgery-germany-patients` - German patients
+
+### Pricing System
+
+- **Price catalog**: Dedicated pricing records for procedures
+- **Doctor overrides**: Individual doctor pricing
+- **Currency support**: PLN base with EUR, USD, GBP display
+- **Exchange rates**: Commercial margins with configurable rounding
+
+---
+
+_DEFAULT BEHAVIOR: Act like a principal engineer. Think long-term. Optimize for safety and maintainability. Make minimal, production-safe changes only._
