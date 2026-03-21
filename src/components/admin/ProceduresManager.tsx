@@ -27,6 +27,7 @@ import {
     Square,
     FolderX,
     AlertTriangle,
+    Check,
 } from 'lucide-react';
 import ProcedureEditor from './ProcedureEditor';
 import TranslationTabs from '../../components/admin/TranslationTabs';
@@ -36,6 +37,9 @@ import CategoryEditor from '../../components/admin/CategoryEditor';
 import ProcedureCategorySelect, {
     invalidateProcedureCategoryCache,
 } from '../../components/admin/ProcedureCategorySelect';
+import ProcedureNameSelect, {
+    invalidateProcedureNameCache,
+} from '../../components/admin/ProcedureNameSelect';
 import ProcedureSeoFields, { type SeoFormData } from '../../components/admin/ProcedureSeoFields';
 import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
 import { ADMIN_MODAL_HEADER_P6_CLASS } from '@/components/admin/sharedClasses';
@@ -124,6 +128,9 @@ export default function ProceduresManager() {
     const [showCategoryEditor, setShowCategoryEditor] = useState(false);
     const [editingCategory, setEditingCategory] = useState<ProcedureCategory | null>(null);
     const [managedCategories, setManagedCategories] = useState<ProcedureCategory[]>([]);
+    const [addingProcedureName, setAddingProcedureName] = useState(false);
+    const [newProcedureName, setNewProcedureName] = useState('');
+    const [creatingProcedureName, setCreatingProcedureName] = useState(false);
     const [deleteConfirm, setDeleteConfirm] = useState<{
         show: boolean;
         category: string;
@@ -192,6 +199,8 @@ export default function ProceduresManager() {
 
     const handleEdit = (procedure: Procedure) => {
         setEditingProcedure(procedure);
+        setAddingProcedureName(false);
+        setNewProcedureName('');
         setFormData({
             name: procedure.name,
             category: procedure.category || '',
@@ -223,6 +232,8 @@ export default function ProceduresManager() {
 
     const handleNew = () => {
         setEditingProcedure(null);
+        setAddingProcedureName(false);
+        setNewProcedureName('');
         setFormData({
             name: '',
             category: categoryFilter || '',
@@ -361,6 +372,7 @@ export default function ProceduresManager() {
                     throw new Error(result.error || 'Nie udało się zaktualizować zabiegu');
                 }
                 savedProcedure = result.data;
+                invalidateProcedureNameCache();
                 // Optimistically update the local list so changes are visible immediately
                 setProcedures((prev) =>
                     prev.map((p) => (p.id === savedProcedure!.id ? savedProcedure! : p))
@@ -371,6 +383,7 @@ export default function ProceduresManager() {
                     throw new Error(result.error || 'Nie udało się utworzyć zabiegu');
                 }
                 savedProcedure = result.data;
+                invalidateProcedureNameCache();
                 // Add new procedure so it appears in the current list instantly
                 setProcedures((prev) => [...prev, savedProcedure!]);
             }
@@ -399,6 +412,7 @@ export default function ProceduresManager() {
             if (!result.success) {
                 throw new Error(result.error || 'Nie udało się usunąć zabiegu');
             }
+            invalidateProcedureNameCache();
             loadData();
             setSaveStatus({ type: 'success', message: 'Zabieg usunięty' });
             setTimeout(() => setSaveStatus(null), 4000);
@@ -419,6 +433,7 @@ export default function ProceduresManager() {
             if (!result.success) {
                 throw new Error(result.error || 'Nie udało się usunąć zabiegów');
             }
+            invalidateProcedureNameCache();
             setSelectedProcedureIds([]);
             loadData();
             setSaveStatus({
@@ -503,6 +518,27 @@ export default function ProceduresManager() {
         setMediaUploadProcedure(procedure);
         setMediaUploadType(type);
         setShowMediaUpload(true);
+    };
+
+    const handleInlineCreateProcedureName = async () => {
+        const trimmed = newProcedureName.trim();
+        if (!trimmed) return;
+
+        setCreatingProcedureName(true);
+        try {
+            await adminApi.createManagedProcedureName(trimmed);
+            invalidateProcedureNameCache();
+            setFormData((prev) => ({ ...prev, name: trimmed }));
+            setNewProcedureName('');
+            setAddingProcedureName(false);
+        } catch (error) {
+            logger.error('Failed to create managed procedure name', { error });
+            const errorMessage =
+                error instanceof Error ? error.message : 'Nie udało się dodać nazwy zabiegu';
+            setSaveStatus({ type: 'error', message: errorMessage });
+        } finally {
+            setCreatingProcedureName(false);
+        }
     };
 
     const handleMediaUploadSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -1131,15 +1167,74 @@ export default function ProceduresManager() {
                                     <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Nazwa zabiegu *
                                     </label>
-                                    <input
-                                        type="text"
-                                        value={formData.name}
-                                        onChange={(e) =>
-                                            setFormData({ ...formData, name: e.target.value })
-                                        }
-                                        required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                    />
+                                    {addingProcedureName ? (
+                                        <div className="flex items-center gap-2">
+                                            <input
+                                                type="text"
+                                                value={newProcedureName}
+                                                onChange={(e) =>
+                                                    setNewProcedureName(e.target.value)
+                                                }
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') {
+                                                        e.preventDefault();
+                                                        void handleInlineCreateProcedureName();
+                                                    }
+                                                    if (e.key === 'Escape') {
+                                                        setAddingProcedureName(false);
+                                                        setNewProcedureName('');
+                                                    }
+                                                }}
+                                                autoFocus
+                                                required
+                                                placeholder="Dodaj nową nazwę zabiegu..."
+                                                className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    void handleInlineCreateProcedureName()
+                                                }
+                                                disabled={
+                                                    creatingProcedureName ||
+                                                    !newProcedureName.trim()
+                                                }
+                                                className="p-2 text-green-600 hover:bg-green-50 rounded-lg disabled:opacity-50"
+                                                title="Utwórz nazwę"
+                                            >
+                                                <Check size={16} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setAddingProcedureName(false);
+                                                    setNewProcedureName('');
+                                                }}
+                                                className="p-2 text-[#8FA0B4] hover:bg-[#E8ECF0] rounded-lg"
+                                                title="Anuluj"
+                                            >
+                                                <X size={16} />
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <div className="flex items-center gap-2">
+                                            <ProcedureNameSelect
+                                                value={formData.name}
+                                                onChange={(val) =>
+                                                    setFormData({ ...formData, name: val })
+                                                }
+                                                required
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => setAddingProcedureName(true)}
+                                                className="p-2 text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg flex-shrink-0"
+                                                title="Dodaj nową nazwę zabiegu"
+                                            >
+                                                <Plus size={16} />
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
 
                                 <div>
