@@ -3,6 +3,7 @@ import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
+import { requireAdmin } from './auth';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -67,6 +68,60 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export const POST = methodNotAllowed('POST');
+export async function POST(request: NextRequest) {
+    const auth = await requireAdmin(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const body = (await request.json()) as Record<string, unknown>;
+
+        const author = String(body.author || '').trim();
+        if (!author) return error('author is required', 400);
+
+        const content = String(body.content || '').trim();
+        if (!content) return error('content is required', 400);
+
+        const rating = Math.min(5, Math.max(1, Number.parseInt(String(body.rating), 10) || 5));
+        const source = String(body.source || 'manual').trim() || 'manual';
+        const externalId = body.external_id ? String(body.external_id).trim() : null;
+        const procedureName = body.procedure_name ? String(body.procedure_name).trim() : null;
+        const doctorName = body.doctor_name ? String(body.doctor_name).trim() : null;
+        const isVisible = body.is_visible === undefined ? 1 : body.is_visible ? 1 : 0;
+        const orderIndex = Number.isFinite(Number(body.order_index)) ? Number(body.order_index) : 0;
+        const reviewDate = body.review_date ? new Date(String(body.review_date)) : null;
+
+        if (reviewDate && Number.isNaN(reviewDate.getTime())) {
+            return error('Invalid review_date', 400);
+        }
+
+        const { rows } = await query(
+            `INSERT INTO testimonials
+             (author, content, rating, source, external_id, procedure_name, doctor_name, is_visible, order_index, review_date)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+             RETURNING *`,
+            [
+                author,
+                content,
+                rating,
+                source,
+                externalId,
+                procedureName,
+                doctorName,
+                isVisible,
+                orderIndex,
+                reviewDate,
+            ]
+        );
+
+        return success(rows[0], 201);
+    } catch (e) {
+        log.error('Error creating testimonial', {
+            route: '/api/testimonials',
+            error: e,
+        });
+        return error('Failed to create testimonial', 500);
+    }
+}
+
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');
