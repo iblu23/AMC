@@ -927,6 +927,7 @@ export async function listPriceManagerDropdownOptions(): Promise<{
         categoriesResult,
         namesResult,
         procedureOptionsResult,
+        priceCatalogNamesResult,
         costLabelsFromOptions,
         costLabelsFromCatalog,
     ] = await Promise.all([
@@ -956,6 +957,20 @@ export async function listPriceManagerDropdownOptions(): Promise<{
             .from(procedures)
             .where(eq(procedures.isArchived, 0))
             .orderBy(sql`LOWER(${procedures.name}) ASC`, asc(procedures.id)),
+        query<{ name: string }>(
+            `SELECT DISTINCT LOWER(TRIM(candidate.name)) AS name
+                 FROM (
+                     SELECT COALESCE(procedure_name, '') AS name
+                     FROM price_catalog_entries
+                     WHERE is_archived = 0
+                     UNION ALL
+                     SELECT COALESCE(name, '') AS name
+                     FROM price_catalog_entries
+                     WHERE is_archived = 0
+                 ) AS candidate
+                 WHERE candidate.name <> ''
+                 ORDER BY LOWER(TRIM(candidate.name)) ASC`
+        ),
         db
             .select({ name: priceManagerAdditionalCostLabelOptions.name })
             .from(priceManagerAdditionalCostLabelOptions)
@@ -993,6 +1008,12 @@ export async function listPriceManagerDropdownOptions(): Promise<{
 
     const procedureNameSet = new Set<string>();
     for (const row of namesResult) {
+        const normalized = row.name.trim();
+        if (normalized) {
+            procedureNameSet.add(normalized);
+        }
+    }
+    for (const row of priceCatalogNamesResult.rows) {
         const normalized = row.name.trim();
         if (normalized) {
             procedureNameSet.add(normalized);

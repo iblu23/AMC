@@ -44,6 +44,7 @@ import {
     createPriceManagerAdditionalCostLabel as repoCreateCostLabel,
     updatePriceManagerAdditionalCostLabel as repoUpdateCostLabel,
     deletePriceManagerAdditionalCostLabel as repoDeleteCostLabel,
+    upsertPriceManagerProcedureNameOption,
     type PriceManagerCategoryOption,
     type PriceManagerProcedureNameOption,
     type PriceManagerAdditionalCostLabelOption,
@@ -912,6 +913,10 @@ export async function createPriceEntry(
     }
 
     await syncEntryAdditionalData(newId, normalizedAdditionalFields, normalizedAdditionalCosts);
+    await upsertPriceManagerProcedureNameOption({
+        name: resolvedProcedureName,
+        procedureId: linkedProcedure?.id ?? null,
+    });
 
     await recordPriceAuditEntry({
         procedureId: null,
@@ -1127,6 +1132,10 @@ export async function updatePriceEntry(
         .where(eq(priceCatalogEntries.id, entryId));
 
     await syncEntryAdditionalData(entryId, nextAdditionalFields, nextAdditionalCosts);
+    await upsertPriceManagerProcedureNameOption({
+        name: nextProcedureName ?? nextName,
+        procedureId: linkedProcedure?.id ?? null,
+    });
 
     await recordPriceAuditEntry({
         procedureId: null,
@@ -1494,6 +1503,10 @@ export async function duplicatePriceEntry(
         normalizedSourceAdditionalFields,
         normalizedSourceAdditionalCosts
     );
+    await upsertPriceManagerProcedureNameOption({
+        name: (src.procedure_name ?? src.name ?? name) as string,
+        procedureId: null,
+    });
 
     await recordPriceAuditEntry({
         procedureId: null,

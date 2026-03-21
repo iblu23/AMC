@@ -136,6 +136,11 @@ describe('priceManagementService cache invalidation', () => {
 
         expect(invalidateMock).toHaveBeenCalledTimes(1);
         expect(recordPriceAuditEntryMock).toHaveBeenCalledTimes(1);
+        expect(upsertProcedureNameOptionMock).toHaveBeenCalledTimes(1);
+        expect(upsertProcedureNameOptionMock).toHaveBeenCalledWith({
+            name: 'Test Entry',
+            procedureId: null,
+        });
     });
 
     it('does not invalidate cache when update payload results in no changes', async () => {
@@ -165,6 +170,7 @@ describe('priceManagementService cache invalidation', () => {
 
         expect(invalidateMock).not.toHaveBeenCalled();
         expect(recordPriceAuditEntryMock).not.toHaveBeenCalled();
+        expect(upsertProcedureNameOptionMock).not.toHaveBeenCalled();
         expect(selectMock).toHaveBeenCalledTimes(1);
         expect(updateMock).not.toHaveBeenCalled();
     });
