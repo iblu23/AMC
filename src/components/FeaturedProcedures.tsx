@@ -123,8 +123,8 @@ const FeaturedProcedures = () => {
         setCarouselState({
             activeIndex,
             itemsPerView,
-            canScrollPrev: activeIndex > 0,
-            canScrollNext: activeIndex < maxIndex,
+            canScrollPrev: maxIndex > 0,
+            canScrollNext: maxIndex > 0,
         });
     }, []);
 
@@ -143,7 +143,11 @@ const FeaturedProcedures = () => {
             }
 
             const maxIndex = Math.max(0, cards.length - carouselState.itemsPerView);
-            const nextIndex = Math.max(0, Math.min(targetIndex, maxIndex));
+            // Wrap around for infinite loop
+            const nextIndex =
+                maxIndex === 0
+                    ? 0
+                    : ((targetIndex % (maxIndex + 1)) + (maxIndex + 1)) % (maxIndex + 1);
             const targetCard = cards[nextIndex];
 
             if (!targetCard) {
@@ -159,8 +163,8 @@ const FeaturedProcedures = () => {
             setCarouselState((previous) => ({
                 ...previous,
                 activeIndex: nextIndex,
-                canScrollPrev: nextIndex > 0,
-                canScrollNext: nextIndex < maxIndex,
+                canScrollPrev: maxIndex > 0,
+                canScrollNext: maxIndex > 0,
             }));
         },
         [carouselState.itemsPerView, prefersReducedMotion]

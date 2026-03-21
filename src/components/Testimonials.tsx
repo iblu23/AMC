@@ -115,7 +115,9 @@ const Testimonials = () => {
     // Navigation handlers
     const goToSlide = useCallback(
         (index: number) => {
-            setCurrentIndex(Math.max(0, Math.min(index, maxIndex)));
+            const wrappedIndex =
+                maxIndex === 0 ? 0 : ((index % (maxIndex + 1)) + (maxIndex + 1)) % (maxIndex + 1);
+            setCurrentIndex(wrappedIndex);
         },
         [maxIndex]
     );
@@ -142,9 +144,9 @@ const Testimonials = () => {
         const diff = touchStartX.current - touchEndX.current;
 
         if (Math.abs(diff) > swipeThreshold) {
-            if (diff > 0 && currentIndex < maxIndex) {
+            if (diff > 0) {
                 goNext();
-            } else if (diff < 0 && currentIndex > 0) {
+            } else {
                 goPrev();
             }
         }
@@ -346,7 +348,7 @@ const Testimonials = () => {
                     <div className="absolute -left-4 top-1/2 -translate-y-1/2 z-20 hidden md:block">
                         <motion.button
                             onClick={goPrev}
-                            disabled={currentIndex === 0}
+                            disabled={maxIndex === 0}
                             className="group/nav relative w-12 h-12 rounded-full bg-white/30 dark:bg-white/10 backdrop-blur-md border border-white/40 dark:border-white/20 shadow-lg flex items-center justify-center transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/50 dark:hover:bg-white/20"
                             whileHover={{ scale: 1.08 }}
                             whileTap={{ scale: 0.95 }}
@@ -364,7 +366,7 @@ const Testimonials = () => {
                     <div className="absolute -right-4 top-1/2 -translate-y-1/2 z-20 hidden md:block">
                         <motion.button
                             onClick={goNext}
-                            disabled={currentIndex >= maxIndex}
+                            disabled={maxIndex === 0}
                             className="group/nav relative w-12 h-12 rounded-full bg-white/30 dark:bg-white/10 backdrop-blur-md border border-white/40 dark:border-white/20 shadow-lg flex items-center justify-center transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/50 dark:hover:bg-white/20"
                             whileHover={{ scale: 1.08 }}
                             whileTap={{ scale: 0.95 }}
@@ -521,7 +523,7 @@ const Testimonials = () => {
                             {/* Previous dots button */}
                             <button
                                 onClick={goPrev}
-                                disabled={currentIndex === 0}
+                                disabled={maxIndex === 0}
                                 className="p-2 rounded-full text-foreground/30 disabled:opacity-20 disabled:cursor-not-allowed hover:text-foreground/60 transition-colors"
                                 aria-label={t('a11y.previous', 'Poprzednie')}
                             >
@@ -584,7 +586,7 @@ const Testimonials = () => {
                             {/* Next dots button */}
                             <button
                                 onClick={goNext}
-                                disabled={currentIndex >= maxIndex}
+                                disabled={maxIndex === 0}
                                 className="p-2 rounded-full text-foreground/30 disabled:opacity-20 disabled:cursor-not-allowed hover:text-foreground/60 transition-colors"
                                 aria-label={t('a11y.next', 'Następne')}
                             >
