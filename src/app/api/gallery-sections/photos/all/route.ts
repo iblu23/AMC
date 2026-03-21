@@ -1,23 +1,15 @@
-import { query, success, error } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
+import { gallerySectionPhotos, gallerySections } from '@/db/schema';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { toGalleryPhotoApiRow } from '../../_lib';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
     try {
-        // Check database connection first
-        try {
-            await query('SELECT 1');
-        } catch (dbError) {
-            log.error('Database connection check failed', {
-                route: '/api/gallery-sections/photos/all',
-                error: dbError,
-            });
-            return error('Database temporarily unavailable', 503);
-        }
-
         const { searchParams } = new URL(request.url);
         const sectionKeysParam = searchParams.get('sections');
 
@@ -29,36 +21,31 @@ export async function GET(request: Request) {
                 .filter((key) => key.length > 0);
         }
 
-        // Build the query based on whether section keys are provided
-        let sql: string;
-        let params: string[];
+        const whereClause =
+            sectionKeys && sectionKeys.length > 0
+                ? and(
+                      eq(gallerySections.isActive, 1),
+                      inArray(gallerySections.sectionKey, sectionKeys)
+                  )
+                : eq(gallerySections.isActive, 1);
 
-        if (sectionKeys && sectionKeys.length > 0) {
-            // Filter by specific section keys
-            const placeholders = sectionKeys.map((_, i) => `$${i + 1}`).join(', ');
-            sql = `
-                SELECT gsp.*
-                FROM gallery_section_photos gsp
-                JOIN gallery_sections gs ON gs.section_key = gsp.section_key
-                WHERE gs.is_active = 1 AND gs.section_key IN (${placeholders})
-                ORDER BY gs.order_index ASC, gsp.order_index ASC, gsp.created_at DESC
-            `;
-            params = sectionKeys;
-        } else {
-            // Return all active sections (original behavior)
-            sql = `
-                SELECT gsp.*
-                FROM gallery_section_photos gsp
-                JOIN gallery_sections gs ON gs.section_key = gsp.section_key
-                WHERE gs.is_active = 1
-                ORDER BY gs.order_index ASC, gsp.order_index ASC, gsp.created_at DESC
-            `;
-            params = [];
-        }
+        const rows = await db
+            .select({
+                photo: gallerySectionPhotos,
+            })
+            .from(gallerySectionPhotos)
+            .innerJoin(
+                gallerySections,
+                eq(gallerySections.sectionKey, gallerySectionPhotos.sectionKey)
+            )
+            .where(whereClause)
+            .orderBy(
+                asc(gallerySections.orderIndex),
+                asc(gallerySectionPhotos.orderIndex),
+                desc(gallerySectionPhotos.createdAt)
+            );
 
-        const { rows } = await query(sql, params);
-
-        return success(rows);
+        return success(rows.map((row) => toGalleryPhotoApiRow(row.photo)));
     } catch (e) {
         log.error('Error fetching all gallery photos', {
             route: '/api/gallery-sections/photos/all',

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import { procedures } from '@/db/schema';
+import { and, eq, ne } from 'drizzle-orm';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -16,15 +18,14 @@ export async function GET(request: NextRequest) {
         );
     }
 
-    const params: (string | number)[] = [slug];
-    let sql = 'SELECT id, name FROM procedures WHERE slug = $1';
-
-    if (excludeId) {
-        sql += ' AND id != $2';
-        params.push(Number(excludeId));
-    }
-
-    const { rows } = await query(sql, params);
+    const rows = await db
+        .select({ id: procedures.id, name: procedures.name })
+        .from(procedures)
+        .where(
+            excludeId
+                ? and(eq(procedures.slug, slug), ne(procedures.id, Number(excludeId)))
+                : eq(procedures.slug, slug)
+        );
 
     return NextResponse.json({
         success: true,

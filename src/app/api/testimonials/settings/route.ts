@@ -1,7 +1,9 @@
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { requireAdmin } from '../auth';
+import { siteSettings } from '@/db/schema';
+import { eq } from 'drizzle-orm';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -11,11 +13,13 @@ export async function GET(request: NextRequest) {
     if (!auth.allowed) return auth.response;
 
     try {
-        const { rows } = await query(
-            "SELECT setting_value FROM site_settings WHERE setting_key = 'testimonials_total_review_count'"
-        );
+        const rows = await db
+            .select({ value: siteSettings.value })
+            .from(siteSettings)
+            .where(eq(siteSettings.key, 'testimonials_total_review_count'))
+            .limit(1);
 
-        const totalReviewCount = rows[0]?.setting_value ? Number(rows[0].setting_value) : null;
+        const totalReviewCount = rows[0]?.value ? Number(rows[0].value) : null;
 
         return success({ totalReviewCount });
     } catch (e) {
@@ -41,20 +45,22 @@ export async function PUT(request: NextRequest) {
 
         const value = String(Math.round(totalReviewCount));
 
-        const { rows: existing } = await query(
-            "SELECT id FROM site_settings WHERE setting_key = 'testimonials_total_review_count'"
-        );
+        const existing = await db
+            .select({ id: siteSettings.id })
+            .from(siteSettings)
+            .where(eq(siteSettings.key, 'testimonials_total_review_count'))
+            .limit(1);
 
         if (existing[0]) {
-            await query(
-                "UPDATE site_settings SET setting_value = $1, updated_at = CURRENT_TIMESTAMP WHERE setting_key = 'testimonials_total_review_count'",
-                [value]
-            );
+            await db
+                .update(siteSettings)
+                .set({ value, updatedAt: new Date() })
+                .where(eq(siteSettings.key, 'testimonials_total_review_count'));
         } else {
-            await query(
-                "INSERT INTO site_settings (setting_key, setting_value) VALUES ('testimonials_total_review_count', $1)",
-                [value]
-            );
+            await db.insert(siteSettings).values({
+                key: 'testimonials_total_review_count',
+                value,
+            });
         }
 
         return success({ totalReviewCount: Number(value) });

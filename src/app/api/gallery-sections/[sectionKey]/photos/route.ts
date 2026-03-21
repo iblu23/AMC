@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import {
     ImageUploadValidationError,
@@ -9,6 +9,9 @@ import {
 import { requireImagesManage } from '../../auth';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 import { safeErrorMessage } from '@/server/utils/safeError';
+import { gallerySectionPhotos, gallerySections } from '@/db/schema';
+import { asc, desc, eq, sql } from 'drizzle-orm';
+import { toGalleryPhotoApiRow } from '../../_lib';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -29,31 +32,22 @@ export async function GET(
     try {
         const { sectionKey } = await params;
 
-        const { rows: sectionRows } = await query(
-            'SELECT section_key FROM gallery_sections WHERE section_key = $1',
-            [sectionKey]
-        );
+        const sectionRows = await db
+            .select({ sectionKey: gallerySections.sectionKey })
+            .from(gallerySections)
+            .where(eq(gallerySections.sectionKey, sectionKey))
+            .limit(1);
         if (!sectionRows[0]) {
             return error('Section not found', 404);
         }
 
-        // Check database connection first
-        try {
-            await query('SELECT 1');
-        } catch (dbError) {
-            log.error('Database connection check failed', {
-                route: '/api/gallery-sections/[sectionKey]/photos',
-                error: dbError,
-            });
-            return error('Database temporarily unavailable', 503);
-        }
+        const photos = await db
+            .select()
+            .from(gallerySectionPhotos)
+            .where(eq(gallerySectionPhotos.sectionKey, sectionKey))
+            .orderBy(asc(gallerySectionPhotos.orderIndex), desc(gallerySectionPhotos.createdAt));
 
-        const { rows: photos } = await query(
-            'SELECT * FROM gallery_section_photos WHERE section_key = $1 ORDER BY order_index ASC, created_at DESC',
-            [sectionKey]
-        );
-
-        return success(photos);
+        return success(photos.map(toGalleryPhotoApiRow));
     } catch (e) {
         log.error('Error fetching section photos', {
             route: '/api/gallery-sections/[sectionKey]/photos',
@@ -73,10 +67,11 @@ export async function POST(
     try {
         const { sectionKey } = await params;
 
-        const { rows: sectionRows } = await query(
-            'SELECT section_key FROM gallery_sections WHERE section_key = $1',
-            [sectionKey]
-        );
+        const sectionRows = await db
+            .select({ sectionKey: gallerySections.sectionKey })
+            .from(gallerySections)
+            .where(eq(gallerySections.sectionKey, sectionKey))
+            .limit(1);
         if (!sectionRows[0]) {
             return error('Section not found', 404);
         }
@@ -94,48 +89,41 @@ export async function POST(
             return error(`Maximum ${MAX_UPLOAD_FILES} files can be uploaded at once`, 400);
         }
 
-        const { rows: maxRows } = await query(
-            'SELECT COALESCE(MAX(order_index), -1) AS max_order FROM gallery_section_photos WHERE section_key = $1',
-            [sectionKey]
-        );
-        let nextOrder = Number(maxRows[0]?.max_order ?? -1) + 1;
+        const maxRows = await db
+            .select({
+                maxOrder: sql<number>`coalesce(max(${gallerySectionPhotos.orderIndex}), -1)`,
+            })
+            .from(gallerySectionPhotos)
+            .where(eq(gallerySectionPhotos.sectionKey, sectionKey));
+        let nextOrder = Number(maxRows[0]?.maxOrder ?? -1) + 1;
 
         const created: Record<string, unknown>[] = [];
         for (const file of files) {
             const processed = await processUploadedImage(file);
-            const { rows } = await query(
-                `INSERT INTO gallery_section_photos (
-                    section_key, filename, original_name, url, alt_text, order_index,
-                    original_url, webp_url, avif_url, storage_folder,
-                    size, mime_type, width, height
-                )
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
-                 RETURNING *`,
-                [
+            const inserted = await db
+                .insert(gallerySectionPhotos)
+                .values({
                     sectionKey,
-                    processed.filename,
-                    file.name,
-                    processed.webpUrl,
+                    filename: processed.filename,
+                    originalName: file.name,
+                    url: processed.webpUrl,
                     altText,
-                    nextOrder,
-                    processed.originalUrl,
-                    processed.webpUrl,
-                    processed.avifUrl,
-                    processed.storageFolder,
-                    processed.size,
-                    processed.mimeType,
-                    processed.width,
-                    processed.height,
-                ]
-            );
+                    orderIndex: nextOrder,
+                    originalUrl: processed.originalUrl,
+                    webpUrl: processed.webpUrl,
+                    avifUrl: processed.avifUrl,
+                    storageFolder: processed.storageFolder,
+                    size: processed.size,
+                    mimeType: processed.mimeType,
+                    width: processed.width,
+                    height: processed.height,
+                })
+                .returning();
+            const row = inserted[0];
 
             created.push({
-                ...rows[0],
+                ...toGalleryPhotoApiRow(row),
                 original_name: file.name,
-                original_url: processed.originalUrl,
-                webp_url: processed.webpUrl,
-                avif_url: processed.avifUrl,
-                storage_folder: processed.storageFolder,
             });
             nextOrder += 1;
         }

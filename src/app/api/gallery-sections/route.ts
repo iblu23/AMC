@@ -1,33 +1,38 @@
 import { log } from '@/lib/logger';
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
+import { gallerySectionPhotos, gallerySections } from '@/db/schema';
+import { asc, eq, sql } from 'drizzle-orm';
 import { requireImagesManage } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
+import { toGallerySectionApiRow } from './_lib';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(_request: NextRequest) {
     try {
-        // Check database connection first
-        try {
-            await query('SELECT 1');
-        } catch (dbError) {
-            log.error('Database connection check failed', {
-                error: dbError,
-                route: '/api/gallery-sections',
-            });
-            return error('Database temporarily unavailable', 503);
-        }
+        const sections = await db
+            .select()
+            .from(gallerySections)
+            .orderBy(asc(gallerySections.orderIndex));
 
-        const { rows } = await query(`
-            SELECT gs.*,
-                (SELECT COUNT(*) FROM gallery_section_photos gsp WHERE gsp.section_key = gs.section_key) as photo_count
-            FROM gallery_sections gs
-            ORDER BY gs.order_index ASC
-        `);
+        const photoCounts = await db
+            .select({
+                sectionKey: gallerySectionPhotos.sectionKey,
+                total: sql<number>`count(*)::int`,
+            })
+            .from(gallerySectionPhotos)
+            .groupBy(gallerySectionPhotos.sectionKey);
 
-        return success(rows);
+        const photoCountMap = new Map(photoCounts.map((row) => [row.sectionKey, row.total]));
+
+        return success(
+            sections.map((section) => ({
+                ...toGallerySectionApiRow(section),
+                photo_count: photoCountMap.get(section.sectionKey) ?? 0,
+            }))
+        );
     } catch (err) {
         log.error('Error fetching gallery sections', {
             error: err,
@@ -56,24 +61,35 @@ export async function POST(request: NextRequest) {
             return error('section_key and title are required', 400);
         }
 
-        const { rows: existingRows } = await query(
-            'SELECT id FROM gallery_sections WHERE section_key = $1',
-            [sectionKey]
-        );
-        if (existingRows[0]) {
+        const existing = await db
+            .select({ id: gallerySections.id })
+            .from(gallerySections)
+            .where(eq(gallerySections.sectionKey, sectionKey))
+            .limit(1);
+
+        if (existing[0]) {
             return Response.json(
                 { success: false, error: 'Section already exists' },
                 { status: 409 }
             );
         }
 
-        const { rows } = await query(
-            `INSERT INTO gallery_sections (section_key, title, description, order_index, is_active)
-             VALUES ($1, $2, $3, $4, 1) RETURNING *`,
-            [sectionKey, title, body.description || null, body.order_index ?? 0]
-        );
+        const createdRows = await db
+            .insert(gallerySections)
+            .values({
+                sectionKey,
+                title,
+                description: body.description || null,
+                orderIndex: body.order_index ?? 0,
+                isActive: 1,
+            })
+            .returning();
+        const created = createdRows[0];
 
-        return Response.json({ success: true, data: rows[0] }, { status: 201 });
+        return Response.json(
+            { success: true, data: toGallerySectionApiRow(created) },
+            { status: 201 }
+        );
     } catch (e) {
         log.error('Error creating gallery section', { error: e, route: '/api/gallery-sections' });
         return error('Failed to create section', 500);

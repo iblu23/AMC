@@ -1,9 +1,12 @@
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { requireAdmin } from './auth';
+import { contentTranslations, siteSettings, testimonials } from '@/db/schema';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { toTestimonialApiRow } from './_lib';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -26,33 +29,40 @@ export async function GET(request: NextRequest) {
         const lang = searchParams.get('lang');
         const all = searchParams.get('all') === 'true';
 
-        // Determine visibility condition based on 'all' parameter
-        const visibilityCondition = all ? '1=1' : 'is_visible = 1';
+        const whereClause = all ? undefined : eq(testimonials.isVisible, 1);
 
-        const { rows } = await query(
-            `SELECT id, author, content, rating, procedure_name, doctor_name, review_date, source, created_at
-             FROM testimonials
-             WHERE ${visibilityCondition}
-             ORDER BY review_date DESC NULLS LAST, created_at DESC
-             LIMIT $1`,
-            [limit]
-        );
+        const rows = await db
+            .select()
+            .from(testimonials)
+            .where(whereClause)
+            .orderBy(sql`${testimonials.reviewDate} DESC NULLS LAST`, desc(testimonials.createdAt))
+            .limit(limit);
+
+        const apiRows = rows.map(toTestimonialApiRow);
 
         // Apply translations if non-Polish language
-        if (lang && lang !== 'pl' && rows.length > 0) {
-            const ids = rows.map((r) => r.id);
-            const { rows: translations } = await query(
-                `SELECT entity_id, field_name, value
-                 FROM content_translations
-                 WHERE entity_type = 'testimonials' AND lang = $1 AND entity_id = ANY($2)`,
-                [lang, ids]
-            );
+        if (lang && lang !== 'pl' && apiRows.length > 0) {
+            const ids = apiRows.map((r) => r.id);
+            const translations = await db
+                .select({
+                    entityId: contentTranslations.entityId,
+                    fieldName: contentTranslations.fieldName,
+                    value: contentTranslations.value,
+                })
+                .from(contentTranslations)
+                .where(
+                    and(
+                        eq(contentTranslations.entityType, 'testimonials'),
+                        eq(contentTranslations.lang, lang),
+                        inArray(contentTranslations.entityId, ids)
+                    )
+                );
             const tMap = new Map<string, Map<string, string>>();
             for (const t of translations) {
-                if (!tMap.has(String(t.entity_id))) tMap.set(String(t.entity_id), new Map());
-                tMap.get(String(t.entity_id))!.set(t.field_name, t.value);
+                if (!tMap.has(String(t.entityId))) tMap.set(String(t.entityId), new Map());
+                tMap.get(String(t.entityId))!.set(t.fieldName, t.value ?? '');
             }
-            for (const row of rows) {
+            for (const row of apiRows) {
                 const fields = tMap.get(String(row.id));
                 if (fields) {
                     for (const [field, value] of fields) {
@@ -62,14 +72,14 @@ export async function GET(request: NextRequest) {
             }
         }
 
-        const { rows: settingsRows } = await query(
-            "SELECT setting_value FROM site_settings WHERE setting_key = 'testimonials_total_review_count'"
-        );
-        const totalReviewCount = settingsRows[0]?.setting_value
-            ? Number(settingsRows[0].setting_value)
-            : null;
+        const settingsRows = await db
+            .select({ value: siteSettings.value })
+            .from(siteSettings)
+            .where(eq(siteSettings.key, 'testimonials_total_review_count'))
+            .limit(1);
+        const totalReviewCount = settingsRows[0]?.value ? Number(settingsRows[0].value) : null;
 
-        return success({ testimonials: rows, totalReviewCount });
+        return success({ testimonials: apiRows, totalReviewCount });
     } catch (e) {
         log.error('Error fetching testimonials', {
             route: '/api/testimonials',
@@ -105,12 +115,9 @@ export async function POST(request: NextRequest) {
             return error('Invalid review_date', 400);
         }
 
-        const { rows } = await query(
-            `INSERT INTO testimonials
-             (author, content, rating, source, external_id, procedure_name, doctor_name, is_visible, order_index, review_date)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-             RETURNING *`,
-            [
+        const createdRows = await db
+            .insert(testimonials)
+            .values({
                 author,
                 content,
                 rating,
@@ -120,14 +127,15 @@ export async function POST(request: NextRequest) {
                 doctorName,
                 isVisible,
                 orderIndex,
-                reviewDate,
-            ]
-        );
+                reviewDate: reviewDate ? reviewDate.toISOString() : null,
+            })
+            .returning();
+        const created = createdRows[0];
 
         return Response.json(
             {
                 success: true,
-                data: rows[0],
+                data: toTestimonialApiRow(created),
             },
             { status: 201 }
         );

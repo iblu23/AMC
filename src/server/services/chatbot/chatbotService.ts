@@ -14,7 +14,7 @@
  * validation, request/response serialisation, security headers).
  */
 
-import { query } from '@/db/drizzle';
+import { db, query } from '@/db/drizzle';
 import { buildCacheKey, cacheFetch, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache/distributed';
 import {
     encodeForCss,
@@ -50,6 +50,8 @@ import {
     parseNewsDraft,
     repairNewsDraftWithModel,
 } from './newsDraftParser';
+import { siteSettings } from '@/db/schema';
+import { eq } from 'drizzle-orm';
 
 /* ------------------------------------------------------------------ */
 /*  Config loader                                                     */
@@ -62,10 +64,12 @@ export async function getChatbotConfig(): Promise<ChatbotConfig | null> {
         cacheKey,
         async () => {
             try {
-                const { rows } = await query<{ setting_value: string }>(
-                    "SELECT setting_value FROM site_settings WHERE setting_key = 'chatbot_config'"
-                );
-                if (!rows[0]) return null;
+                const rows = await db
+                    .select({ setting_value: siteSettings.value })
+                    .from(siteSettings)
+                    .where(eq(siteSettings.key, 'chatbot_config'))
+                    .limit(1);
+                if (!rows[0] || !rows[0].setting_value) return null;
                 return JSON.parse(rows[0].setting_value) as ChatbotConfig;
             } catch {
                 return null;

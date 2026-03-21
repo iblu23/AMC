@@ -1,8 +1,11 @@
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { requireAdmin } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
+import { contentTranslations, patientContent } from '@/db/schema';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { toPatientContentApiRow } from './_lib';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,47 +21,60 @@ export async function GET(request: NextRequest) {
         const page = parseInt(searchParams.get('page') || '1');
         const offset = (page - 1) * limit;
 
-        const conditions: string[] = [];
-        const params: unknown[] = [];
-        let paramIdx = 1;
+        const whereParts = [];
 
         if (publishedOnly) {
-            conditions.push('is_published = 1');
+            whereParts.push(eq(patientContent.isPublished, 1));
         }
 
         if (contentType) {
-            conditions.push(`content_type = $${paramIdx++}`);
-            params.push(contentType);
+            whereParts.push(eq(patientContent.contentType, contentType));
         }
 
         if (category) {
-            conditions.push(`category = $${paramIdx++}`);
-            params.push(category);
+            whereParts.push(eq(patientContent.category, category));
         }
 
-        const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+        const where = whereParts.length > 0 ? and(...whereParts) : undefined;
 
-        const countSql = `SELECT COUNT(*) as total FROM patient_content ${where}`;
-        const { rows: countRows } = await query(countSql, params);
-        const total = parseInt(String(countRows[0]?.total ?? '0'));
+        const countRows = await db
+            .select({ total: sql<number>`count(*)::int` })
+            .from(patientContent)
+            .where(where);
+        const total = Number(countRows[0]?.total ?? 0);
 
-        const dataSql = `SELECT * FROM patient_content ${where} ORDER BY order_index ASC, created_at DESC LIMIT $${paramIdx++} OFFSET $${paramIdx++}`;
-        const { rows } = await query(dataSql, [...params, limit, offset]);
+        const rows = await db
+            .select()
+            .from(patientContent)
+            .where(where)
+            .orderBy(asc(patientContent.orderIndex), desc(patientContent.createdAt))
+            .limit(limit)
+            .offset(offset);
 
-        if (lang && lang !== 'pl' && rows.length > 0) {
-            const ids = rows.map((r) => r.id);
-            const { rows: translations } = await query(
-                `SELECT entity_id, field_name, value
-                 FROM content_translations
-                 WHERE entity_type = 'patient_content' AND lang = $1 AND entity_id = ANY($2)`,
-                [lang, ids]
-            );
+        const apiRows = rows.map(toPatientContentApiRow);
+
+        if (lang && lang !== 'pl' && apiRows.length > 0) {
+            const ids = apiRows.map((r) => r.id);
+            const translations = await db
+                .select({
+                    entityId: contentTranslations.entityId,
+                    fieldName: contentTranslations.fieldName,
+                    value: contentTranslations.value,
+                })
+                .from(contentTranslations)
+                .where(
+                    and(
+                        eq(contentTranslations.entityType, 'patient_content'),
+                        eq(contentTranslations.lang, lang),
+                        inArray(contentTranslations.entityId, ids)
+                    )
+                );
             const tMap = new Map<string, Map<string, string>>();
             for (const t of translations) {
-                if (!tMap.has(String(t.entity_id))) tMap.set(String(t.entity_id), new Map());
-                tMap.get(String(t.entity_id))!.set(t.field_name, t.value);
+                if (!tMap.has(String(t.entityId))) tMap.set(String(t.entityId), new Map());
+                tMap.get(String(t.entityId))!.set(t.fieldName, t.value ?? '');
             }
-            for (const row of rows) {
+            for (const row of apiRows) {
                 const fields = tMap.get(String(row.id));
                 if (fields) {
                     for (const [field, value] of fields) {
@@ -68,7 +84,7 @@ export async function GET(request: NextRequest) {
             }
         }
 
-        return success(rows, {
+        return success(apiRows, {
             pagination: {
                 page,
                 limit,
@@ -124,17 +140,14 @@ export async function POST(request: NextRequest) {
         const fileUrl = body.file_url ? String(body.file_url).trim() : null;
         const fileName = body.file_name ? String(body.file_name).trim() : null;
         const imageUrl = body.image_url ? String(body.image_url).trim() : null;
-        const seoMetadata = body.seo_metadata ? JSON.stringify(body.seo_metadata) : null;
+        const seoMetadata = body.seo_metadata ?? null;
         const orderIndex = body.order_index !== undefined ? Number(body.order_index) : 0;
         const isPublished = body.is_published ? 1 : 0;
         const publishedAt = isPublished ? new Date() : null;
 
-        const { rows } = await query(
-            `INSERT INTO patient_content
-             (content_type, title, slug, summary, content, icon_key, category, file_url, file_name, image_url, seo_metadata, order_index, is_published, published_at)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
-             RETURNING *`,
-            [
+        const createdRows = await db
+            .insert(patientContent)
+            .values({
                 contentType,
                 title,
                 slug,
@@ -149,10 +162,11 @@ export async function POST(request: NextRequest) {
                 orderIndex,
                 isPublished,
                 publishedAt,
-            ]
-        );
+            })
+            .returning();
+        const created = createdRows[0];
 
-        return success(rows[0]);
+        return success(toPatientContentApiRow(created));
     } catch (e) {
         const maybePg = e as { code?: string };
         if (maybePg?.code === '23505') {

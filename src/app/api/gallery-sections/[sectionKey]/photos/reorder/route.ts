@@ -1,8 +1,11 @@
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { requireImagesManage } from '../../../auth';
 import { methodNotAllowed } from '../../../../_lib/methodNotAllowed';
+import { gallerySectionPhotos, gallerySections } from '@/db/schema';
+import { asc, eq } from 'drizzle-orm';
+import { toGalleryPhotoApiRow } from '../../../_lib';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -34,18 +37,19 @@ export async function PATCH(
             return error('photo_ids must be unique', 400);
         }
 
-        const { rows: sectionRows } = await query(
-            'SELECT section_key FROM gallery_sections WHERE section_key = $1',
-            [sectionKey]
-        );
+        const sectionRows = await db
+            .select({ sectionKey: gallerySections.sectionKey })
+            .from(gallerySections)
+            .where(eq(gallerySections.sectionKey, sectionKey))
+            .limit(1);
         if (!sectionRows[0]) {
             return error('Section not found', 404);
         }
 
-        const { rows: existingPhotoRows } = await query(
-            'SELECT id FROM gallery_section_photos WHERE section_key = $1',
-            [sectionKey]
-        );
+        const existingPhotoRows = await db
+            .select({ id: gallerySectionPhotos.id })
+            .from(gallerySectionPhotos)
+            .where(eq(gallerySectionPhotos.sectionKey, sectionKey));
         const existingIds = new Set(
             existingPhotoRows
                 .map((row) => Number.parseInt(String(row.id), 10))
@@ -62,35 +66,23 @@ export async function PATCH(
             }
         }
 
-        await query('BEGIN');
+        await db.transaction(async (tx) => {
+            for (const [index, id] of normalizedIds.entries()) {
+                await tx
+                    .update(gallerySectionPhotos)
+                    .set({ orderIndex: index })
+                    .where(eq(gallerySectionPhotos.id, id));
+            }
+        });
 
-        await query(
-            `WITH requested_order AS (
-                SELECT *
-                FROM unnest($1::int[]) WITH ORDINALITY AS r(id, position)
-            )
-            UPDATE gallery_section_photos gsp
-            SET order_index = requested_order.position - 1
-            FROM requested_order
-            WHERE gsp.section_key = $2
-              AND gsp.id = requested_order.id`,
-            [normalizedIds, sectionKey]
-        );
+        const photos = await db
+            .select()
+            .from(gallerySectionPhotos)
+            .where(eq(gallerySectionPhotos.sectionKey, sectionKey))
+            .orderBy(asc(gallerySectionPhotos.orderIndex));
 
-        await query('COMMIT');
-
-        const { rows: photos } = await query(
-            'SELECT * FROM gallery_section_photos WHERE section_key = $1 ORDER BY order_index ASC',
-            [sectionKey]
-        );
-
-        return success(photos);
+        return success(photos.map(toGalleryPhotoApiRow));
     } catch (e) {
-        try {
-            await query('ROLLBACK');
-        } catch {
-            // no-op: rollback best-effort
-        }
         log.error('Error reordering section photos', {
             route: '/api/gallery-sections/[sectionKey]/photos/reorder',
             error: e,

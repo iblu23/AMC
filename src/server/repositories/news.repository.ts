@@ -1,4 +1,6 @@
-import { query } from '@/db/drizzle';
+import { db, query } from '@/db/drizzle';
+import { contentTranslations, news } from '@/db/schema';
+import { and, desc, eq, inArray, or, sql } from 'drizzle-orm';
 
 function hasLegacyNewsColumnMismatch(error: unknown): boolean {
     if (!(error instanceof Error)) return false;
@@ -15,64 +17,109 @@ function hasLegacyNewsColumnMismatch(error: unknown): boolean {
 }
 
 export async function countNews(publishedOnly: boolean) {
-    const whereClause = publishedOnly ? 'WHERE is_published = 1' : '';
-    const { rows } = await query<{ count: string }>(
-        `SELECT COUNT(*) as count FROM news ${whereClause}`
-    );
+    const rows = await db
+        .select({ count: sql<string>`count(*)::text` })
+        .from(news)
+        .where(publishedOnly ? eq(news.isPublished, 1) : undefined);
     return Number.parseInt(rows[0]?.count ?? '0', 10);
 }
 
 export async function listNews(input: { publishedOnly: boolean; limit: number; offset: number }) {
-    const whereClause = input.publishedOnly ? 'WHERE is_published = 1' : '';
-    const { rows } = await query(
-        `SELECT n.*, s.name as author_name
-         FROM news n
-         LEFT JOIN staff s ON n.author_id = s.id
-         ${whereClause}
-         ORDER BY published_at DESC, created_at DESC
-         LIMIT $1 OFFSET $2`,
-        [input.limit, input.offset]
-    );
+    const rows = await db.query.news.findMany({
+        where: input.publishedOnly ? eq(news.isPublished, 1) : undefined,
+        with: {
+            author: {
+                columns: {
+                    name: true,
+                },
+            },
+        },
+        orderBy: [desc(news.publishedAt), desc(news.createdAt)],
+        limit: input.limit,
+        offset: input.offset,
+    });
 
-    return rows;
+    return rows.map((row) => ({
+        ...row,
+        image_url: row.imageUrl,
+        image_alt: row.imageAlt,
+        author_id: row.authorId,
+        is_published: row.isPublished,
+        published_at: row.publishedAt,
+        seo_metadata: row.seoMetadata,
+        created_at: row.createdAt,
+        updated_at: row.updatedAt,
+        author_name: row.author?.name ?? null,
+    }));
 }
 
 export async function listNewsBySlugOrId(slug: string, routeId: number) {
-    const { rows } = await query(
-        `SELECT n.*, s.name as author_name
-         FROM news n
-         LEFT JOIN staff s ON n.author_id = s.id
-         WHERE n.slug = $1 OR n.id = $2`,
-        [slug, routeId]
-    );
+    const row = await db.query.news.findFirst({
+        where: or(eq(news.slug, slug), eq(news.id, routeId)),
+        with: {
+            author: {
+                columns: {
+                    name: true,
+                },
+            },
+        },
+    });
 
-    return rows[0] ?? null;
+    if (!row) return null;
+
+    return {
+        ...row,
+        image_url: row.imageUrl,
+        image_alt: row.imageAlt,
+        author_id: row.authorId,
+        is_published: row.isPublished,
+        published_at: row.publishedAt,
+        seo_metadata: row.seoMetadata,
+        created_at: row.createdAt,
+        updated_at: row.updatedAt,
+        author_name: row.author?.name ?? null,
+    };
 }
 
 export async function listNewsTranslations(lang: string, ids: number[]) {
-    const { rows } = await query(
-        `SELECT entity_id, field_name, value
-         FROM content_translations
-         WHERE entity_type = 'news' AND lang = $1 AND entity_id = ANY($2)`,
-        [lang, ids]
-    );
+    const rows = await db
+        .select({
+            entity_id: contentTranslations.entityId,
+            field_name: contentTranslations.fieldName,
+            value: contentTranslations.value,
+        })
+        .from(contentTranslations)
+        .where(
+            and(
+                eq(contentTranslations.entityType, 'news'),
+                eq(contentTranslations.lang, lang),
+                inArray(contentTranslations.entityId, ids)
+            )
+        );
 
-    return rows;
+    return rows.map((row) => ({ ...row, value: row.value ?? '' }));
 }
 
 export async function listNewsFieldTranslations(lang: string, entityId: number) {
-    const { rows } = await query<{ field_name: string; value: string }>(
-        `SELECT field_name, value
-         FROM content_translations
-         WHERE entity_type = 'news' AND lang = $1 AND entity_id = $2`,
-        [lang, entityId]
-    );
+    const rows = await db
+        .select({
+            field_name: contentTranslations.fieldName,
+            value: contentTranslations.value,
+        })
+        .from(contentTranslations)
+        .where(
+            and(
+                eq(contentTranslations.entityType, 'news'),
+                eq(contentTranslations.lang, lang),
+                eq(contentTranslations.entityId, entityId)
+            )
+        );
 
-    return rows;
+    return rows.map((row) => ({ ...row, value: row.value ?? '' }));
 }
 
 export async function findNewsBySlug(slug: string) {
-    const { rows } = await query<{ id: number }>('SELECT id FROM news WHERE slug = $1', [slug]);
+    const rows = await db.select({ id: news.id }).from(news).where(eq(news.slug, slug)).limit(1);
     return rows[0] ?? null;
 }
 

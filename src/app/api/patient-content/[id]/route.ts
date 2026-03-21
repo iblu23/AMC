@@ -1,8 +1,11 @@
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { requireAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { contentTranslations, patientContent } from '@/db/schema';
+import { and, eq } from 'drizzle-orm';
+import { toPatientContentApiRow } from '../_lib';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -10,11 +13,16 @@ export const dynamic = 'force-dynamic';
 export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
         const { id } = await params;
-        const { rows } = await query('SELECT * FROM patient_content WHERE id = $1', [id]);
-        if (!rows[0]) {
+        const rows = await db
+            .select()
+            .from(patientContent)
+            .where(eq(patientContent.id, Number.parseInt(id, 10)))
+            .limit(1);
+        const row = rows[0] ?? null;
+        if (!row) {
             return error('Not found', 404);
         }
-        return success(rows[0]);
+        return success(toPatientContentApiRow(row));
     } catch (e) {
         log.error('Error fetching patient content item', {
             error: e instanceof Error ? e.message : e,
@@ -32,16 +40,18 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         const { id } = await params;
         const numId = Number.parseInt(id, 10);
 
-        const { rows: existingRows } = await query('SELECT * FROM patient_content WHERE id = $1', [
-            numId,
-        ]);
-        const cur = existingRows[0] as Record<string, unknown> | undefined;
+        const existingRows = await db
+            .select()
+            .from(patientContent)
+            .where(eq(patientContent.id, numId))
+            .limit(1);
+        const cur = existingRows[0] ?? null;
         if (!cur) return error('Not found', 404);
 
         const body = (await request.json()) as Record<string, unknown>;
 
         const contentType =
-            body.content_type !== undefined ? String(body.content_type) : cur.content_type;
+            body.content_type !== undefined ? String(body.content_type) : cur.contentType;
         const title = body.title !== undefined ? String(body.title) : cur.title;
         const slug = body.slug !== undefined ? String(body.slug) : cur.slug;
         const summary =
@@ -53,7 +63,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
                 ? body.icon_key
                     ? String(body.icon_key)
                     : null
-                : cur.icon_key;
+                : cur.iconKey;
         const category =
             body.category !== undefined
                 ? body.category
@@ -65,46 +75,33 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
                 ? body.file_url
                     ? String(body.file_url)
                     : null
-                : cur.file_url;
+                : cur.fileUrl;
         const fileName =
             body.file_name !== undefined
                 ? body.file_name
                     ? String(body.file_name)
                     : null
-                : cur.file_name;
+                : cur.fileName;
         const imageUrl =
             body.image_url !== undefined
                 ? body.image_url
                     ? String(body.image_url)
                     : null
-                : cur.image_url;
-        const seoMetadata =
-            body.seo_metadata !== undefined
-                ? body.seo_metadata
-                    ? JSON.stringify(body.seo_metadata)
-                    : null
-                : cur.seo_metadata
-                  ? JSON.stringify(cur.seo_metadata)
-                  : null;
+                : cur.imageUrl;
+        const seoMetadata = body.seo_metadata !== undefined ? body.seo_metadata : cur.seoMetadata;
         const orderIndex =
-            body.order_index !== undefined ? Number(body.order_index) : cur.order_index;
+            body.order_index !== undefined ? Number(body.order_index) : cur.orderIndex;
         const isPublished =
-            body.is_published !== undefined ? (body.is_published ? 1 : 0) : cur.is_published;
+            body.is_published !== undefined ? (body.is_published ? 1 : 0) : cur.isPublished;
 
-        const wasPublished = cur.is_published === 1;
+        const wasPublished = cur.isPublished === 1;
         const nowPublished = isPublished === 1;
         const publishedAt =
-            nowPublished && !wasPublished ? new Date() : nowPublished ? cur.published_at : null;
+            nowPublished && !wasPublished ? new Date() : nowPublished ? cur.publishedAt : null;
 
-        const { rows } = await query(
-            `UPDATE patient_content
-             SET content_type = $1, title = $2, slug = $3, summary = $4, content = $5,
-                 icon_key = $6, category = $7, file_url = $8, file_name = $9, image_url = $10,
-                 seo_metadata = $11, order_index = $12, is_published = $13, published_at = $14,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $15
-             RETURNING *`,
-            [
+        const updatedRows = await db
+            .update(patientContent)
+            .set({
                 contentType,
                 title,
                 slug,
@@ -119,11 +116,12 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
                 orderIndex,
                 isPublished,
                 publishedAt,
-                numId,
-            ]
-        );
+                updatedAt: new Date(),
+            })
+            .where(eq(patientContent.id, numId))
+            .returning();
 
-        return success(rows[0]);
+        return success(updatedRows[0] ? toPatientContentApiRow(updatedRows[0]) : null);
     } catch (e) {
         const maybePg = e as { code?: string };
         if (maybePg?.code === '23505') {
@@ -148,15 +146,20 @@ export async function DELETE(
         const { id } = await params;
         const numId = Number.parseInt(id, 10);
 
-        const { rows } = await query('DELETE FROM patient_content WHERE id = $1 RETURNING id', [
-            numId,
-        ]);
-        if (!rows[0]) return error('Not found', 404);
+        const deletedRows = await db
+            .delete(patientContent)
+            .where(eq(patientContent.id, numId))
+            .returning({ id: patientContent.id });
+        if (!deletedRows[0]) return error('Not found', 404);
 
-        await query(
-            'DELETE FROM content_translations WHERE entity_type = \'patient_content\' AND entity_id = $1',
-            [numId]
-        );
+        await db
+            .delete(contentTranslations)
+            .where(
+                and(
+                    eq(contentTranslations.entityType, 'patient_content'),
+                    eq(contentTranslations.entityId, numId)
+                )
+            );
 
         return success({ deleted: true });
     } catch (e) {

@@ -1,9 +1,11 @@
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { requireAdmin } from '../../auth';
 import { callHuggingFaceWithRetries, getHuggingFaceApiKey } from '../../../ai/huggingface';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
+import { contentTranslations, testimonials } from '@/db/schema';
+import { eq } from 'drizzle-orm';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -16,8 +18,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         const { id } = await params;
         const tid = Number.parseInt(id, 10);
 
-        const { rows } = await query('SELECT * FROM testimonials WHERE id = $1', [tid]);
-        const testimonial = rows[0] as Record<string, unknown> | undefined;
+        const rows = await db.select().from(testimonials).where(eq(testimonials.id, tid)).limit(1);
+        const testimonial = rows[0];
         if (!testimonial) {
             return error('Not found', 404);
         }
@@ -36,7 +38,7 @@ Preserve the author name and procedure name as-is (do not translate proper nouns
 INPUT:
 - author: "${testimonial.author}"
 - content: "${testimonial.content}"
-- procedure_name: "${testimonial.procedure_name || ''}"
+- procedure_name: "${testimonial.procedureName || ''}"
 
 Return a JSON object with this exact structure:
 {
@@ -64,13 +66,29 @@ Rules:
             for (const field of fields) {
                 const value = translationResult[lang][field];
                 if (!value) continue;
-                await query(
-                    `INSERT INTO content_translations (entity_type, entity_id, field_name, lang, value, auto_translated)
-                     VALUES ('testimonials', $1, $2, $3, $4, 1)
-                     ON CONFLICT (entity_type, entity_id, field_name, lang)
-                     DO UPDATE SET value = EXCLUDED.value, auto_translated = 1, updated_at = CURRENT_TIMESTAMP`,
-                    [tid, field, lang, value]
-                );
+                await db
+                    .insert(contentTranslations)
+                    .values({
+                        entityType: 'testimonials',
+                        entityId: tid,
+                        fieldName: field,
+                        lang,
+                        value,
+                        autoTranslated: 1,
+                    })
+                    .onConflictDoUpdate({
+                        target: [
+                            contentTranslations.entityType,
+                            contentTranslations.entityId,
+                            contentTranslations.fieldName,
+                            contentTranslations.lang,
+                        ],
+                        set: {
+                            value,
+                            autoTranslated: 1,
+                            updatedAt: new Date(),
+                        },
+                    });
                 savedCount++;
             }
         }

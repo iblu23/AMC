@@ -1,7 +1,9 @@
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/db/drizzle';
+import { db, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
+import { profilesMedia } from '@/db/schema';
+import { and, asc, eq } from 'drizzle-orm';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -12,24 +14,46 @@ export async function GET(
 ) {
     try {
         const { entityType, entityId } = await params;
+        const parsedEntityId = Number.parseInt(entityId, 10);
 
-        const { rows: profilePhotos } = await query(
-            `SELECT * FROM profiles_media
-             WHERE entity_type = $1 AND entity_id = $2 AND media_type = 'profile'
-             ORDER BY order_index ASC`,
-            [entityType, parseInt(entityId)]
-        );
+        const profilePhotos = await db
+            .select()
+            .from(profilesMedia)
+            .where(
+                and(
+                    eq(profilesMedia.entityType, entityType),
+                    eq(profilesMedia.entityId, parsedEntityId),
+                    eq(profilesMedia.mediaType, 'profile')
+                )
+            )
+            .orderBy(asc(profilesMedia.orderIndex));
 
-        const { rows: descPhotos } = await query(
-            `SELECT * FROM profiles_media
-             WHERE entity_type = $1 AND entity_id = $2 AND media_type = 'desc'
-             ORDER BY order_index ASC`,
-            [entityType, parseInt(entityId)]
-        );
+        const descPhotos = await db
+            .select()
+            .from(profilesMedia)
+            .where(
+                and(
+                    eq(profilesMedia.entityType, entityType),
+                    eq(profilesMedia.entityId, parsedEntityId),
+                    eq(profilesMedia.mediaType, 'desc')
+                )
+            )
+            .orderBy(asc(profilesMedia.orderIndex));
+
+        const toApi = (row: typeof profilesMedia.$inferSelect) => ({
+            id: row.id,
+            entity_type: row.entityType,
+            entity_id: row.entityId,
+            media_type: row.mediaType,
+            url: row.url,
+            alt_text: row.altText,
+            order_index: row.orderIndex,
+            created_at: row.createdAt,
+        });
 
         return success({
-            profilePhoto: profilePhotos[0] || null,
-            descPhotos,
+            profilePhoto: profilePhotos[0] ? toApi(profilePhotos[0]) : null,
+            descPhotos: descPhotos.map(toApi),
         });
     } catch (e) {
         log.error('Error fetching profiles media', {

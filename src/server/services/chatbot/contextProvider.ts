@@ -6,7 +6,9 @@
  * ground its response in real clinic data.
  */
 
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import { procedures, services, siteSettings, staff } from '@/db/schema';
+import { asc, eq, inArray, sql } from 'drizzle-orm';
 
 /* ------------------------------------------------------------------ */
 /*  Intent keywords (multi-language: PL / EN / DE)                    */
@@ -124,9 +126,16 @@ const CLINIC_CONTACT_DATA = `CLINIC CONTACT:
 /* ------------------------------------------------------------------ */
 
 async function fetchTeamContext(): Promise<string | null> {
-    const { rows } = await query(
-        'SELECT name, title, specialization FROM staff WHERE is_active = 1 ORDER BY order_index ASC LIMIT 10'
-    );
+    const rows = await db
+        .select({
+            name: staff.name,
+            title: staff.title,
+            specialization: staff.specialization,
+        })
+        .from(staff)
+        .where(eq(staff.isActive, 1))
+        .orderBy(asc(staff.orderIndex))
+        .limit(10);
     if (rows.length === 0) return null;
     return (
         'TEAM:\n' +
@@ -139,9 +148,17 @@ async function fetchTeamContext(): Promise<string | null> {
 }
 
 async function fetchProcedureContext(): Promise<string | null> {
-    const { rows } = await query(
-        'SELECT name, category, price, duration_minutes FROM procedures WHERE is_active = 1 ORDER BY category, name LIMIT 20'
-    );
+    const rows = await db
+        .select({
+            name: procedures.name,
+            category: procedures.category,
+            price: procedures.price,
+            duration_minutes: procedures.durationMinutes,
+        })
+        .from(procedures)
+        .where(eq(procedures.isActive, 1))
+        .orderBy(sql`${procedures.category} NULLS LAST`, asc(procedures.name))
+        .limit(20);
     if (rows.length === 0) return null;
     return (
         'PROCEDURES:\n' +
@@ -155,9 +172,17 @@ async function fetchProcedureContext(): Promise<string | null> {
 }
 
 async function fetchServiceContext(): Promise<string | null> {
-    const { rows } = await query(
-        'SELECT name, category, price, duration_minutes FROM services WHERE is_active = 1 ORDER BY category, name LIMIT 15'
-    );
+    const rows = await db
+        .select({
+            name: services.name,
+            category: services.category,
+            price: services.price,
+            duration_minutes: services.durationMinutes,
+        })
+        .from(services)
+        .where(eq(services.isActive, 1))
+        .orderBy(sql`${services.category} NULLS LAST`, asc(services.name))
+        .limit(15);
     if (rows.length === 0) return null;
     return (
         'SERVICES:\n' +
@@ -172,11 +197,13 @@ async function fetchServiceContext(): Promise<string | null> {
 
 async function fetchClinicInfo(): Promise<string | null> {
     const clinicKeys = ['clinic_hours', 'clinic_address', 'clinic_phone', 'clinic_email'];
-    const placeholders = clinicKeys.map((_, i) => `$${i + 1}`).join(', ');
-    const { rows } = await query(
-        `SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN (${placeholders})`,
-        clinicKeys
-    );
+    const rows = await db
+        .select({
+            setting_key: siteSettings.key,
+            setting_value: siteSettings.value,
+        })
+        .from(siteSettings)
+        .where(inArray(siteSettings.key, clinicKeys));
     if (rows.length === 0) return null;
     return 'CLINIC INFO:\n' + rows.map((r) => `- ${r.setting_key}: ${r.setting_value}`).join('\n');
 }

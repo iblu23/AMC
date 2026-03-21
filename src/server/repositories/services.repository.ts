@@ -1,4 +1,6 @@
-import { query } from '@/db/drizzle';
+import { db, query } from '@/db/drizzle';
+import { contentTranslations, services } from '@/db/schema';
+import { and, asc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 
 type ServiceQueryInput = {
     activeOnly: boolean;
@@ -6,58 +8,94 @@ type ServiceQueryInput = {
 };
 
 export async function listServices(input: ServiceQueryInput) {
-    const conditions: string[] = [];
-    const params: unknown[] = [];
+    const where =
+        input.activeOnly && input.category
+            ? and(eq(services.isActive, 1), eq(services.category, input.category))
+            : input.activeOnly
+              ? eq(services.isActive, 1)
+              : input.category
+                ? eq(services.category, input.category)
+                : undefined;
 
-    if (input.activeOnly) {
-        conditions.push('is_active = 1');
-    }
+    const rows = await db
+        .select()
+        .from(services)
+        .where(where)
+        .orderBy(sql`${services.category} NULLS LAST`, asc(services.name));
 
-    if (input.category) {
-        params.push(input.category);
-        conditions.push(`category = $${params.length}`);
-    }
-
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-
-    const { rows } = await query(
-        `SELECT * FROM services ${whereClause} ORDER BY category NULLS LAST, name ASC`,
-        params
-    );
-
-    return rows;
+    return rows.map((row) => ({
+        ...row,
+        duration_minutes: row.durationMinutes,
+        image_url: row.imageUrl,
+        is_active: row.isActive,
+        requires_consultation: row.requiresConsultation,
+        created_at: row.createdAt,
+        updated_at: row.updatedAt,
+    }));
 }
 
 export async function findServiceBySlugOrId(slug: string, routeId: number) {
-    const { rows } = await query('SELECT * FROM services WHERE slug = $1 OR id = $2', [
-        slug,
-        routeId,
-    ]);
-    return rows[0] ?? null;
+    const rows = await db
+        .select()
+        .from(services)
+        .where(sql`${services.slug} = ${slug} OR ${services.id} = ${routeId}`)
+        .limit(1);
+
+    const row = rows[0];
+    if (!row) return null;
+
+    return {
+        ...row,
+        duration_minutes: row.durationMinutes,
+        image_url: row.imageUrl,
+        is_active: row.isActive,
+        requires_consultation: row.requiresConsultation,
+        created_at: row.createdAt,
+        updated_at: row.updatedAt,
+    };
 }
 
 export async function listServiceTranslations(lang: string, ids: number[]) {
-    const { rows } = await query(
-        `SELECT entity_id, field_name, value
-         FROM content_translations
-         WHERE entity_type = 'services' AND lang = $1 AND entity_id = ANY($2)`,
-        [lang, ids]
-    );
-    return rows;
+    const rows = await db
+        .select({
+            entity_id: contentTranslations.entityId,
+            field_name: contentTranslations.fieldName,
+            value: contentTranslations.value,
+        })
+        .from(contentTranslations)
+        .where(
+            and(
+                eq(contentTranslations.entityType, 'services'),
+                eq(contentTranslations.lang, lang),
+                inArray(contentTranslations.entityId, ids)
+            )
+        );
+    return rows.map((row) => ({ ...row, value: row.value ?? '' }));
 }
 
 export async function listServiceFieldTranslations(lang: string, entityId: number) {
-    const { rows } = await query<{ field_name: string; value: string }>(
-        `SELECT field_name, value
-         FROM content_translations
-         WHERE entity_type = 'services' AND lang = $1 AND entity_id = $2`,
-        [lang, entityId]
-    );
-    return rows;
+    const rows = await db
+        .select({
+            field_name: contentTranslations.fieldName,
+            value: contentTranslations.value,
+        })
+        .from(contentTranslations)
+        .where(
+            and(
+                eq(contentTranslations.entityType, 'services'),
+                eq(contentTranslations.lang, lang),
+                eq(contentTranslations.entityId, entityId)
+            )
+        );
+    return rows.map((row) => ({ ...row, value: row.value ?? '' }));
 }
 
 export async function findServiceBySlug(slug: string) {
-    const { rows } = await query<{ id: number }>('SELECT id FROM services WHERE slug = $1', [slug]);
+    const rows = await db
+        .select({ id: services.id })
+        .from(services)
+        .where(eq(services.slug, slug))
+        .limit(1);
     return rows[0] ?? null;
 }
 
@@ -136,13 +174,15 @@ export async function deleteService(id: number) {
 }
 
 export async function listServiceCategories() {
-    const { rows } = await query(
-        `SELECT category, COUNT(*) as count
-         FROM services
-         WHERE is_active = 1 AND category IS NOT NULL
-         GROUP BY category
-         ORDER BY category`
-    );
+    const rows = await db
+        .select({
+            category: services.category,
+            count: sql<string>`count(*)::text`,
+        })
+        .from(services)
+        .where(and(eq(services.isActive, 1), isNotNull(services.category)))
+        .groupBy(services.category)
+        .orderBy(asc(services.category));
 
     return rows;
 }

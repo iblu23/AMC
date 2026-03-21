@@ -1,9 +1,11 @@
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/db/drizzle';
+import { db, query, success, error } from '@/db/drizzle';
 import jwt from 'jsonwebtoken';
 import { log } from '@/lib/logger';
 import { getJwtSecret } from '@/server/security/jwtSecret';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { chatbotConversations } from '@/db/schema';
+import { desc } from 'drizzle-orm';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -40,10 +42,12 @@ export async function GET(request: NextRequest) {
         );
         const offset = (page - 1) * limit;
 
-        const { rows } = await query(
-            'SELECT * FROM chatbot_conversations ORDER BY created_at DESC LIMIT $1 OFFSET $2',
-            [limit, offset]
-        );
+        const rows = await db
+            .select()
+            .from(chatbotConversations)
+            .orderBy(desc(chatbotConversations.createdAt))
+            .limit(limit)
+            .offset(offset);
 
         return success(rows);
     } catch (e) {

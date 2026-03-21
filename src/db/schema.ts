@@ -772,6 +772,7 @@ export const testimonials = pgTable(
         source: text('source').default('manual'),
         externalId: text('external_id'),
         isVisible: integer('is_visible').default(1).notNull(),
+        orderIndex: integer('order_index').default(0).notNull(),
         createdAt: timestamp('created_at').defaultNow().notNull(),
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
@@ -811,6 +812,7 @@ export const gallerySectionPhotos = pgTable(
         sectionKey: text('section_key')
             .references(() => gallerySections.sectionKey, { onDelete: 'cascade' })
             .notNull(),
+        filename: text('filename'),
         url: text('url').notNull(),
         thumbnailUrl: text('thumbnail_url'),
         originalName: text('original_name'),
