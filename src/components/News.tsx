@@ -18,7 +18,7 @@ const NewsModal = dynamic(() => import('./NewsModal').then((mod) => mod.NewsModa
 
 const News = () => {
     const { t } = useTranslation();
-    const { articles, loading } = useNews(1, 3);
+    const { articles, loading } = useNews(1, 10);
     const [selectedItem, setSelectedItem] = useState<NewsArticlePublic | null>(null);
     const sectionRef = useRef<HTMLElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
