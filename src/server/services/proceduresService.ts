@@ -42,6 +42,7 @@ import { generateSeoSlug } from '@/lib/procedureSeo';
 import { resolveProcedurePricingConfig } from '@/domains/procedures/services/pricing';
 import { recordPriceAuditEntry, type PriceAuditActor } from '@/server/services/priceAuditService';
 import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
+import { resolveCategoryId, syncProcedureToTriangle } from '@/server/services/triangleSyncService';
 import {
     removePriceManagerProcedureNameOptionsByProcedureIds,
     upsertPriceManagerCategoryOption,
@@ -571,6 +572,20 @@ export async function createProcedureInService(
         });
     }
 
+    // Triangle sync: resolve categoryId and propagate to linked price catalog entries
+    await resolveCategoryId(input.category ?? null).then(async (categoryId) => {
+        if (categoryId != null) {
+            const { db } = await import('@/db/drizzle');
+            const { procedures: procTable } = await import('@/db/schema');
+            const { eq } = await import('drizzle-orm');
+            await db
+                .update(procTable)
+                .set({ categoryId, updatedAt: new Date() })
+                .where(eq(procTable.id, procedureId));
+        }
+    });
+    void syncProcedureToTriangle(procedureId).catch(() => {});
+
     return findProcedureById(procedureId);
 }
 
@@ -827,6 +842,21 @@ export async function updateProcedureInService(
 
     updated._previous_slug = txResult.previousSlug ?? undefined;
     updated._current_slug = txResult.currentSlug;
+
+    // Triangle sync: resolve categoryId and propagate to linked price catalog entries
+    const nextCategory = (updated.category as string | null | undefined) ?? null;
+    await resolveCategoryId(nextCategory).then(async (categoryId) => {
+        if (categoryId != null) {
+            const { db } = await import('@/db/drizzle');
+            const { procedures: procTable } = await import('@/db/schema');
+            const { eq } = await import('drizzle-orm');
+            await db
+                .update(procTable)
+                .set({ categoryId, updatedAt: new Date() })
+                .where(eq(procTable.id, existing.id));
+        }
+    });
+    void syncProcedureToTriangle(existing.id).catch(() => {});
 
     return updated;
 }

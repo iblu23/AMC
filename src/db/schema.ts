@@ -215,6 +215,9 @@ export const procedures = pgTable(
         detailedDescription: text('detailed_description'),
         category: text('category'),
         subcategory: text('subcategory'),
+        categoryId: integer('category_id').references(() => procedureCategories.id, {
+            onDelete: 'set null',
+        }),
         requirements: text('requirements'),
         preparations: text('preparations'),
         contraindications: text('contraindications'),
@@ -252,6 +255,7 @@ export const procedures = pgTable(
     (table) => ({
         slugIdx: uniqueIndex('procedures_slug_idx').on(table.slug),
         categoryIdx: index('procedures_category_idx').on(table.category),
+        categoryIdIdx: index('procedures_category_id_idx').on(table.categoryId),
         featuredIdx: index('procedures_featured_idx').on(table.isFeatured),
         activeIdx: index('procedures_active_idx').on(table.isActive),
         archivedIdx: index('procedures_archived_idx').on(table.isArchived),
@@ -1083,6 +1087,9 @@ export const priceCatalogEntries = pgTable(
         slug: text('slug'),
         category: text('category'),
         subcategory: text('subcategory'),
+        categoryId: integer('category_id').references(() => procedureCategories.id, {
+            onDelete: 'set null',
+        }),
         shortDescription: text('short_description'),
         description: text('description'),
         additionalFields: json('additional_fields'),
@@ -1111,6 +1118,7 @@ export const priceCatalogEntries = pgTable(
         nameIdx: index('price_catalog_entries_name_idx').on(table.name),
         slugIdx: index('price_catalog_entries_slug_idx').on(table.slug),
         categoryIdx: index('price_catalog_entries_category_idx').on(table.category),
+        categoryIdIdx: index('price_catalog_entries_category_id_idx').on(table.categoryId),
         activeIdx: index('price_catalog_entries_active_idx').on(table.isActive),
         archivedIdx: index('price_catalog_entries_archived_idx').on(table.isArchived),
         priceListOnlyIdx: index('price_catalog_entries_price_list_only_idx').on(
@@ -1200,6 +1208,30 @@ export const priceCatalogDoctorOverrides = pgTable(
         ),
         procedureIdx: index('price_catalog_doctor_overrides_procedure_idx').on(table.procedureId),
         staffIdx: index('price_catalog_doctor_overrides_staff_idx').on(table.staffId),
+    })
+);
+
+// Price Catalog Entry ↔ Staff junction table — completes the triangle relationship
+// between procedures, price catalog entries, and staff members.
+export const priceCatalogEntryStaff = pgTable(
+    'price_catalog_entry_staff',
+    {
+        id: serial('id').primaryKey(),
+        priceCatalogEntryId: integer('price_catalog_entry_id')
+            .references(() => priceCatalogEntries.id, { onDelete: 'cascade' })
+            .notNull(),
+        staffId: integer('staff_id')
+            .references(() => staff.id, { onDelete: 'cascade' })
+            .notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        entryIdx: index('pce_staff_entry_idx').on(table.priceCatalogEntryId),
+        staffIdx: index('pce_staff_staff_idx').on(table.staffId),
+        uniqueEntryStaff: uniqueIndex('pce_staff_unique_idx').on(
+            table.priceCatalogEntryId,
+            table.staffId
+        ),
     })
 );
 
@@ -2208,6 +2240,7 @@ export const staffRelations = relations(staff, ({ many }) => ({
     calendar: many(staffCalendar),
     doctorProcedurePrices: many(doctorProcedurePrices),
     priceCatalogDoctorOverrides: many(priceCatalogDoctorOverrides),
+    priceCatalogEntryStaff: many(priceCatalogEntryStaff),
     staffLocations: many(staffLocations),
 }));
 
@@ -2227,6 +2260,10 @@ export const proceduresRelations = relations(procedures, ({ one, many }) => ({
     service: one(services, {
         fields: [procedures.serviceId],
         references: [services.id],
+    }),
+    procedureCategory: one(procedureCategories, {
+        fields: [procedures.categoryId],
+        references: [procedureCategories.id],
     }),
     staffProcedures: many(staffProcedures),
     doctorProcedurePrices: many(doctorProcedurePrices),
@@ -2370,9 +2407,14 @@ export const priceCatalogEntriesRelations = relations(priceCatalogEntries, ({ on
         fields: [priceCatalogEntries.procedureId],
         references: [procedures.id],
     }),
+    procedureCategory: one(procedureCategories, {
+        fields: [priceCatalogEntries.categoryId],
+        references: [procedureCategories.id],
+    }),
     additionalFields: many(priceCatalogAdditionalFields),
     additionalCosts: many(priceCatalogAdditionalCosts),
     doctorOverrides: many(priceCatalogDoctorOverrides),
+    assignedStaff: many(priceCatalogEntryStaff),
 }));
 
 export const priceCatalogAdditionalFieldsRelations = relations(
@@ -2497,5 +2539,23 @@ export const indexationStatusRelations = relations(indexationStatus, ({ one }) =
     location: one(locations, {
         fields: [indexationStatus.locationId],
         references: [locations.id],
+    }),
+}));
+
+// ─── Triangle Relations: Procedure Categories + Price Catalog Entry Staff ─────
+
+export const procedureCategoriesRelations = relations(procedureCategories, ({ many }) => ({
+    procedures: many(procedures),
+    priceCatalogEntries: many(priceCatalogEntries),
+}));
+
+export const priceCatalogEntryStaffRelations = relations(priceCatalogEntryStaff, ({ one }) => ({
+    entry: one(priceCatalogEntries, {
+        fields: [priceCatalogEntryStaff.priceCatalogEntryId],
+        references: [priceCatalogEntries.id],
+    }),
+    staff: one(staff, {
+        fields: [priceCatalogEntryStaff.staffId],
+        references: [staff.id],
     }),
 }));

@@ -945,6 +945,13 @@ class AdminApiService {
         return this.request<void>(`/images/${id}`, { method: 'DELETE' });
     }
 
+    async deleteImages(ids: number[]) {
+        return this.request<{ deletedCount: number }>('/images/bulk-delete', {
+            method: 'POST',
+            body: JSON.stringify({ ids }),
+        });
+    }
+
     // Services
     async getServices(category?: string, activeOnly = true, lang?: string) {
         const params = new URLSearchParams({ active_only: activeOnly.toString() });

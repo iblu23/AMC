@@ -26,6 +26,10 @@ import { areJsonValuesEqual } from '@/lib/objectSerialization';
 import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
 import { recordPriceAuditEntry } from '@/server/services/priceAuditService';
 import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
+import {
+    resolveCategoryId,
+    syncPriceCatalogToTriangle,
+} from '@/server/services/triangleSyncService';
 import type { JwtPayload } from '@/server/services/authService';
 import { generateSeoSlug } from '@/lib/procedureSeo';
 import {
@@ -937,6 +941,16 @@ export async function createPriceEntry(
 
     invalidateProceduresContent();
 
+    // Triangle sync: resolve categoryId and propagate to linked procedure
+    const categoryId = await resolveCategoryId(resolvedCategory);
+    if (categoryId != null) {
+        await db
+            .update(priceCatalogEntries)
+            .set({ categoryId, updatedAt: new Date() })
+            .where(eq(priceCatalogEntries.id, newId));
+    }
+    void syncPriceCatalogToTriangle(newId).catch(() => {});
+
     return { id: newId };
 }
 
@@ -1183,6 +1197,18 @@ export async function updatePriceEntry(
     });
 
     invalidateProceduresContent();
+
+    // Triangle sync: resolve categoryId and propagate to linked procedure
+    if (categoryChanged || procedureLinkChanged) {
+        const categoryId = await resolveCategoryId(nextCategory);
+        if (categoryId != null) {
+            await db
+                .update(priceCatalogEntries)
+                .set({ categoryId, updatedAt: new Date() })
+                .where(eq(priceCatalogEntries.id, entryId));
+        }
+    }
+    void syncPriceCatalogToTriangle(entryId).catch(() => {});
 }
 
 // ─── Bulk Price Update ─────────────

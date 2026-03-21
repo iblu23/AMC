@@ -14,6 +14,7 @@ import {
     adminUsers,
     priceCatalogEntries,
     priceCatalogAdditionalCosts,
+    priceCatalogEntryStaff,
     priceManagerCategoryOptions,
 } from '@/db/schema';
 import { eq, and, ne, asc, desc, sql, inArray, isNotNull, getTableColumns } from 'drizzle-orm';
@@ -80,6 +81,7 @@ export async function updateProcedureAtomic(input: {
     name: string;
     category: string | null;
     subcategory: string | null;
+    categoryId?: number | null;
     description: string | null;
     detailedDescription: string | null;
     requirements: string | null;
@@ -150,6 +152,7 @@ export async function updateProcedureAtomic(input: {
                 slug: input.slug,
                 category: input.category,
                 subcategory: input.subcategory,
+                ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
                 description: input.description,
                 detailedDescription: input.detailedDescription,
                 requirements: input.requirements,
@@ -282,6 +285,7 @@ export async function createProcedure(input: {
     slug?: string | null;
     category: string | null;
     subcategory: string | null;
+    categoryId?: number | null;
     description: string | null;
     detailedDescription: string | null;
     requirements: string | null;
@@ -331,6 +335,7 @@ export async function createProcedure(input: {
             slug: finalSlug,
             category: input.category,
             subcategory: input.subcategory,
+            ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
             description: input.description,
             detailedDescription: input.detailedDescription,
             requirements: input.requirements,
@@ -610,6 +615,7 @@ export async function listPriceList() {
             slug: priceCatalogEntries.slug,
             category: priceCatalogEntries.category,
             subcategory: priceCatalogEntries.subcategory,
+            category_id: priceCatalogEntries.categoryId,
             short_description: priceCatalogEntries.shortDescription,
             description: priceCatalogEntries.description,
             additional_fields: priceCatalogEntries.additionalFields,
@@ -657,7 +663,7 @@ export async function listPriceList() {
         .map((row) => row.procedure_id)
         .filter((value): value is number => typeof value === 'number');
 
-    const [additionalCostRows, assignedStaffRows] = await Promise.all([
+    const [additionalCostRows, assignedStaffRows, entryStaffRows] = await Promise.all([
         entryIds.length > 0
             ? db
                   .select({
@@ -693,6 +699,16 @@ export async function listPriceList() {
                   .where(inArray(staffProcedures.procedureId, procedureIds))
                   .orderBy(asc(staffProcedures.staffId))
             : Promise.resolve([]),
+        entryIds.length > 0
+            ? db
+                  .select({
+                      price_catalog_entry_id: priceCatalogEntryStaff.priceCatalogEntryId,
+                      staff_id: priceCatalogEntryStaff.staffId,
+                  })
+                  .from(priceCatalogEntryStaff)
+                  .where(inArray(priceCatalogEntryStaff.priceCatalogEntryId, entryIds))
+                  .orderBy(asc(priceCatalogEntryStaff.staffId))
+            : Promise.resolve([]),
     ]);
 
     const additionalCostsByEntry = new Map<number, unknown[]>();
@@ -717,15 +733,30 @@ export async function listPriceList() {
         staffIdsByProcedure.set(row.procedure_id, existing);
     }
 
-    return baseRows.map((row) => ({
-        ...row,
-        additional_costs:
-            Array.isArray(row.additional_costs) && row.additional_costs.length > 0
-                ? row.additional_costs
-                : (additionalCostsByEntry.get(row.id) ?? []),
-        assigned_staff_ids_arr:
-            row.procedure_id != null ? (staffIdsByProcedure.get(row.procedure_id) ?? []) : [],
-    }));
+    // Staff directly assigned to price catalog entries (for standalone entries)
+    const staffIdsByEntry = new Map<number, number[]>();
+    for (const row of entryStaffRows) {
+        const existing = staffIdsByEntry.get(row.price_catalog_entry_id) ?? [];
+        existing.push(row.staff_id);
+        staffIdsByEntry.set(row.price_catalog_entry_id, existing);
+    }
+
+    return baseRows.map((row) => {
+        // Merge staff: from procedure link (staffProcedures) + direct entry link (priceCatalogEntryStaff)
+        const procStaff =
+            row.procedure_id != null ? (staffIdsByProcedure.get(row.procedure_id) ?? []) : [];
+        const entryStaff = staffIdsByEntry.get(row.id) ?? [];
+        const mergedStaffIds = [...new Set([...procStaff, ...entryStaff])];
+
+        return {
+            ...row,
+            additional_costs:
+                Array.isArray(row.additional_costs) && row.additional_costs.length > 0
+                    ? row.additional_costs
+                    : (additionalCostsByEntry.get(row.id) ?? []),
+            assigned_staff_ids_arr: mergedStaffIds,
+        };
+    });
 }
 
 export async function listPriceHistoryForProcedure(procedureId: number) {

@@ -3,7 +3,15 @@ import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { adminApi, type GalleryImage } from '../../services/adminApi';
 import { getImageUrl } from '../../services/galleryApi';
-import { Upload, Trash2, X, Image as ImageIcon, FolderOpen } from 'lucide-react';
+import {
+    Upload,
+    Trash2,
+    X,
+    Image as ImageIcon,
+    FolderOpen,
+    CheckSquare,
+    Square,
+} from 'lucide-react';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 import BatchUploadProgressPanel from './BatchUploadProgressPanel';
 import { MAX_BATCH_UPLOAD_FILES, useBatchUpload } from './useBatchUpload';
@@ -19,6 +27,9 @@ export default function ImageManager() {
     const [retryingFailed, setRetryingFailed] = useState(false);
     const [dragActive, setDragActive] = useState(false);
     const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
+    const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+    const [selectMode, setSelectMode] = useState(false);
+    const [deleting, setDeleting] = useState(false);
     const [saveStatus, setSaveStatus] = useState<{
         type: 'success' | 'error';
         message: string;
@@ -211,6 +222,50 @@ export default function ImageManager() {
         }
     };
 
+    const handleToggleSelect = useCallback((id: number) => {
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(id)) {
+                next.delete(id);
+            } else {
+                next.add(id);
+            }
+            return next;
+        });
+    }, []);
+
+    const handleSelectAll = useCallback(() => {
+        if (selectedIds.size === images.length) {
+            setSelectedIds(new Set());
+        } else {
+            setSelectedIds(new Set(images.map((img) => img.id)));
+        }
+    }, [images, selectedIds]);
+
+    const handleBulkDelete = useCallback(async () => {
+        if (selectedIds.size === 0) return;
+        const count = selectedIds.size;
+        if (!confirm(`Czy na pewno chcesz usunąć ${count} zdjęć?`)) return;
+
+        setDeleting(true);
+        try {
+            await adminApi.deleteImages(Array.from(selectedIds));
+            setSelectedIds(new Set());
+            setSelectMode(false);
+            await Promise.all([loadImages(), loadCategories()]);
+            setSaveStatus({ type: 'success', message: `Usunięto ${count} zdjęć` });
+            setTimeout(() => setSaveStatus(null), 4000);
+        } catch (error) {
+            logger.error('Failed to bulk delete images:', { error: error });
+            setSaveStatus({
+                type: 'error',
+                message: getErrorMessage(error, 'Nie udało się usunąć zdjęć'),
+            });
+        } finally {
+            setDeleting(false);
+        }
+    }, [selectedIds, loadImages, loadCategories, getErrorMessage]);
+
     if (loading) {
         return (
             <div className="flex justify-center py-12">
@@ -223,7 +278,55 @@ export default function ImageManager() {
         <div>
             <div className="flex justify-between items-center mb-6">
                 <h2 className="text-2xl font-bold text-[#1A2332]">Galeria zdjęć</h2>
+                {images.length > 0 && (
+                    <button
+                        onClick={() => {
+                            setSelectMode(!selectMode);
+                            if (selectMode) setSelectedIds(new Set());
+                        }}
+                        className={`px-4 py-2 rounded-lg transition-colors ${
+                            selectMode
+                                ? 'bg-[#1D5394] text-white'
+                                : 'bg-[#F0F4F8] hover:bg-[#E8ECF0] text-[#5A6A7E]'
+                        }`}
+                    >
+                        {selectMode ? 'Anuluj' : 'Wybierz'}
+                    </button>
+                )}
             </div>
+
+            {/* Bulk Action Bar */}
+            {selectMode && selectedIds.size > 0 && (
+                <div className="flex items-center gap-4 mb-4 p-4 bg-[#F0F4F8] rounded-lg">
+                    <span className="text-[#5A6A7E]">
+                        Wybrano: <strong>{selectedIds.size}</strong> zdjęć
+                    </span>
+                    <button
+                        onClick={handleSelectAll}
+                        className="flex items-center gap-2 text-[#1D5394] hover:underline"
+                    >
+                        {selectedIds.size === images.length ? (
+                            <>
+                                <CheckSquare size={18} />
+                                Odznacz wszystkie
+                            </>
+                        ) : (
+                            <>
+                                <Square size={18} />
+                                Zaznacz wszystkie
+                            </>
+                        )}
+                    </button>
+                    <button
+                        onClick={handleBulkDelete}
+                        disabled={deleting}
+                        className="flex items-center gap-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:opacity-50 transition-colors ml-auto"
+                    >
+                        <Trash2 size={18} />
+                        {deleting ? 'Usuwanie...' : `Usuń ${selectedIds.size} zdjęć`}
+                    </button>
+                </div>
+            )}
 
             {/* Categories */}
             <div className="flex gap-2 mb-6 flex-wrap">
@@ -292,33 +395,59 @@ export default function ImageManager() {
 
             {/* Image Grid */}
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                {images.map((image) => (
-                    <div
-                        key={image.id}
-                        onClick={() => setSelectedImage(image)}
-                        className="aspect-square rounded-lg overflow-hidden bg-[#F0F4F8] cursor-pointer hover:ring-2 hover:ring-[#1D5394] transition-all group relative"
-                    >
-                        <Image
-                            src={getImageUrl(image.url)}
-                            alt={image.alt_text || image.original_name}
-                            className="w-full h-full object-cover"
-                            fill
-                            sizes="(max-width: 768px) 50vw, 16vw"
-                            unoptimized
-                        />
-                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
-                            <button
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleDelete(image.id);
-                                }}
-                                className="opacity-0 group-hover:opacity-100 p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-all"
-                            >
-                                <Trash2 size={16} />
-                            </button>
+                {images.map((image) => {
+                    const isSelected = selectedIds.has(image.id);
+                    return (
+                        <div
+                            key={image.id}
+                            onClick={() =>
+                                selectMode ? handleToggleSelect(image.id) : setSelectedImage(image)
+                            }
+                            className={`aspect-square rounded-lg overflow-hidden bg-[#F0F4F8] cursor-pointer transition-all group relative ${
+                                isSelected
+                                    ? 'ring-4 ring-red-500'
+                                    : 'hover:ring-2 hover:ring-[#1D5394]'
+                            }`}
+                        >
+                            {selectMode && (
+                                <div className="absolute top-2 left-2 z-10">
+                                    {isSelected ? (
+                                        <CheckSquare
+                                            size={24}
+                                            className="text-red-500 bg-white rounded"
+                                        />
+                                    ) : (
+                                        <Square
+                                            size={24}
+                                            className="text-white bg-white/50 rounded"
+                                        />
+                                    )}
+                                </div>
+                            )}
+                            <Image
+                                src={getImageUrl(image.url)}
+                                alt={image.alt_text || image.original_name}
+                                className="w-full h-full object-cover"
+                                fill
+                                sizes="(max-width: 768px) 50vw, 16vw"
+                                unoptimized
+                            />
+                            {!selectMode && (
+                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleDelete(image.id);
+                                        }}
+                                        className="opacity-0 group-hover:opacity-100 p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-all"
+                                    >
+                                        <Trash2 size={16} />
+                                    </button>
+                                </div>
+                            )}
                         </div>
-                    </div>
-                ))}
+                    );
+                })}
 
                 {images.length === 0 && (
                     <div className="col-span-full text-center py-12 text-[#5A6A7E]">
@@ -330,7 +459,7 @@ export default function ImageManager() {
 
             <SaveStatusBar
                 hasChanges={false}
-                saving={batchUpload.isUploading || retryingFailed}
+                saving={batchUpload.isUploading || retryingFailed || deleting}
                 onSave={() => {}}
                 successMessage={saveStatus?.type === 'success' ? saveStatus.message : undefined}
                 errorMessage={saveStatus?.type === 'error' ? saveStatus.message : undefined}

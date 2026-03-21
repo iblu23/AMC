@@ -269,6 +269,10 @@ function isThirdPartyProxyPath(pathname: string): boolean {
     return /^\/(pl|en|de)\/third-party(?:\/|$)/.test(pathname);
 }
 
+function isLocaleAgnosticAppRoute(pathname: string): boolean {
+    return pathname === '/media-proxy' || pathname.startsWith('/media-proxy/');
+}
+
 function isAdminPage(pathname: string): boolean {
     return ADMIN_PAGE_PATTERN.test(pathname) && !ADMIN_LOGIN_PATTERN.test(pathname);
 }
@@ -671,6 +675,16 @@ export default async function middleware(request: NextRequest): Promise<NextResp
         });
 
         return finalizeResponse(proxyResponse, request, requestId, startedAt, cspNonce);
+    }
+
+    if (isLocaleAgnosticAppRoute(pathname)) {
+        const passthroughResponse = NextResponse.next({
+            request: {
+                headers: requestHeaders,
+            },
+        });
+
+        return finalizeResponse(passthroughResponse, request, requestId, startedAt, cspNonce);
     }
 
     const hasLocalePrefix = routing.locales.some(

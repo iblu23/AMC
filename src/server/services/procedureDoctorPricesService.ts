@@ -18,6 +18,7 @@ import {
 } from '@/domains/procedures/services/pricing';
 import { recordPriceAuditEntry, type PriceAuditActor } from '@/server/services/priceAuditService';
 import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
+import { syncEntryStaffToProcedure } from '@/server/services/triangleSyncService';
 
 export class ProcedureDoctorPricesDomainError extends Error {
     statusCode: number;
@@ -432,6 +433,16 @@ export async function createProcedureDoctorPriceInService(
     if (catalogBaseEntry.linked_procedure_id != null) {
         await syncBasePriceFromDoctorOverrides(catalogBaseEntry.linked_procedure_id);
     }
+
+    // Triangle sync: ensure staff is linked to the price catalog entry
+    await db
+        .insert((await import('@/db/schema')).priceCatalogEntryStaff)
+        .values({
+            priceCatalogEntryId: catalogBaseEntry.price_catalog_entry_id,
+            staffId: input.staff_id,
+        })
+        .onConflictDoNothing();
+    void syncEntryStaffToProcedure(catalogBaseEntry.price_catalog_entry_id).catch(() => {});
 
     return {
         ...created,
