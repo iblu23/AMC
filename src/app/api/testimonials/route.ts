@@ -113,7 +113,13 @@ export async function POST(request: NextRequest) {
             ]
         );
 
-        return success(rows[0], 201);
+        return Response.json(
+            {
+                success: true,
+                data: rows[0],
+            },
+            { status: 201 }
+        );
     } catch (e) {
         log.error('Error creating testimonial', {
             route: '/api/testimonials',
