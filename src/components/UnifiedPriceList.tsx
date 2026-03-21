@@ -105,15 +105,15 @@ function DoctorPriceRow({
             : null;
 
     return (
-        <div className="flex items-center justify-between gap-4 py-3 px-4 rounded-lg transition-colors duration-200 hover:bg-white/6">
-            <div className="flex items-center gap-3 min-w-0 flex-1">
-                <DoctorAvatar name={displayName} imageUrl={doctor?.image_url} size={32} />
+        <div className="flex items-center justify-between gap-4 py-4 px-5 rounded-xl transition-colors duration-200 hover:bg-white/6">
+            <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                <DoctorAvatar name={displayName} imageUrl={doctor?.image_url} size={36} />
                 <div className="min-w-0">
-                    <span className="text-sm font-medium text-foreground/85 block truncate">
+                    <span className="text-base font-medium text-foreground/85 block truncate">
                         {displayName}
                     </span>
                     {doctor?.title && (
-                        <span className="text-[11px] text-foreground/50 block truncate">
+                        <span className="text-xs text-foreground/50 block truncate">
                             {doctor.title}
                         </span>
                     )}
@@ -122,7 +122,7 @@ function DoctorPriceRow({
 
             <div className="flex items-center gap-2 shrink-0">
                 <span
-                    className="text-sm font-medium text-primary tracking-wide"
+                    className="text-lg font-semibold text-primary tracking-wide"
                     style={{ fontVariantNumeric: 'tabular-nums' }}
                 >
                     {customDisplayPrice ?? dp.formattedPrice}
@@ -213,7 +213,7 @@ function ProcedureRow({
 
                 {/* Procedure info row */}
                 <div
-                    className="relative flex-1 flex items-start justify-between py-3.5 px-4 rounded-xl transition-all duration-300 hover:bg-white/8 hover:backdrop-blur-xl text-left min-w-0"
+                    className="relative flex-1 flex items-start justify-between py-5 px-5 rounded-xl transition-all duration-300 hover:bg-white/8 hover:backdrop-blur-xl text-left min-w-0"
                     aria-label={`${procedure.name} — ${primaryDisplayPrice}`}
                 >
                     {/* Hover background */}
@@ -221,7 +221,7 @@ function ProcedureRow({
 
                     {/* Left: name + meta */}
                     <div className="relative z-10 min-w-0 flex-shrink pr-4">
-                        <span className="text-base lg:text-[17px] font-light text-foreground/80 group-hover/proc:text-foreground/95 transition-colors duration-300 block leading-snug">
+                        <span className="text-lg lg:text-xl font-normal text-foreground/85 group-hover/proc:text-foreground transition-colors duration-300 block leading-snug">
                             {procedure.name}
                         </span>
 
@@ -229,12 +229,12 @@ function ProcedureRow({
                         {(subcategory || procedure.durationMinutes) && (
                             <div className="flex items-center gap-3 mt-1.5 flex-wrap">
                                 {subcategory && (
-                                    <span className="inline-flex rounded-full bg-violet-500/10 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-violet-600/80">
+                                    <span className="inline-flex rounded-full bg-violet-500/10 px-3 py-0.5 text-xs font-medium tracking-wide text-violet-600/80">
                                         {subcategory}
                                     </span>
                                 )}
                                 {procedure.durationMinutes && (
-                                    <span className="inline-flex items-center gap-1 text-[11px] text-foreground/50">
+                                    <span className="inline-flex items-center gap-1.5 text-xs text-foreground/50">
                                         <Clock className="w-3 h-3" />
                                         {procedure.durationMinutes} min
                                     </span>
@@ -244,13 +244,13 @@ function ProcedureRow({
 
                         {/* Short description */}
                         {shortDescription && (
-                            <p className="mt-1.5 text-[12px] leading-relaxed text-foreground/55 line-clamp-2">
+                            <p className="mt-2 text-sm leading-relaxed text-foreground/60 line-clamp-2">
                                 {shortDescription}
                             </p>
                         )}
 
                         {duplicateDetected && (
-                            <span className="inline-flex mt-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-amber-700">
+                            <span className="inline-flex mt-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-700">
                                 {t('unifiedPricing.comparePrices', 'Compare prices')}
                             </span>
                         )}
@@ -266,17 +266,17 @@ function ProcedureRow({
                                                 key={dp.staffId ?? dp.staffName}
                                                 name={dp.staffName}
                                                 imageUrl={d?.image_url}
-                                                size={18}
+                                                size={22}
                                             />
                                         );
                                     })}
                                     {namedDoctors.length > 3 && (
-                                        <div className="w-[18px] h-[18px] rounded-full bg-white/30 backdrop-blur-md flex items-center justify-center text-[9px] font-medium text-foreground/60 ring-1 ring-white/20 shrink-0">
+                                        <div className="w-[22px] h-[22px] rounded-full bg-white/30 backdrop-blur-md flex items-center justify-center text-[10px] font-medium text-foreground/60 ring-1 ring-white/20 shrink-0">
                                             +{namedDoctors.length - 3}
                                         </div>
                                     )}
                                 </div>
-                                <span className="text-[11px] text-foreground/50">
+                                <span className="text-xs text-foreground/55">
                                     {hasMultipleDoctors
                                         ? t(
                                               'unifiedPricing.doctorCount',
@@ -303,12 +303,12 @@ function ProcedureRow({
                     <div className="relative z-10 flex shrink-0 flex-col items-end gap-1 mt-0.5">
                         <div className="flex items-baseline gap-2">
                             {hasMultipleDoctors && (
-                                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-foreground/45">
+                                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-foreground/45">
                                     {t('unifiedPricing.from', 'from')}
                                 </span>
                             )}
                             <span
-                                className="text-lg lg:text-xl font-medium text-primary tracking-wide"
+                                className="text-2xl lg:text-3xl font-semibold text-primary tracking-wide"
                                 style={{
                                     fontVariantNumeric: 'tabular-nums',
                                     fontFeatureSettings: '"tnum" 1, "liga" 1',
@@ -319,7 +319,7 @@ function ProcedureRow({
                         </div>
                         {procedure.exactPrice != null && !hasPriceRange && (
                             <span
-                                className="text-[10px] text-foreground/40"
+                                className="text-xs text-foreground/40"
                                 style={{ fontVariantNumeric: 'tabular-nums' }}
                             >
                                 {formatCurrencyValue(procedure.exactPrice, selectedCurrency)}
@@ -332,7 +332,7 @@ function ProcedureRow({
                                     e.stopPropagation();
                                     setExpanded((p) => !p);
                                 }}
-                                className="text-[10px] font-medium uppercase tracking-[0.18em] text-primary/70 hover:text-primary transition-colors flex items-center gap-1"
+                                className="text-xs font-medium uppercase tracking-[0.18em] text-primary/70 hover:text-primary transition-colors flex items-center gap-1"
                             >
                                 {expanded
                                     ? t('unifiedPricing.hidePrices', 'Hide details')
@@ -361,8 +361,8 @@ function ProcedureRow({
                         <div className="ml-7 mr-2 mb-3 mt-1 rounded-xl border border-white/12 bg-white/[0.04] backdrop-blur-xl overflow-hidden shadow-[0_4px_24px_-8px_rgba(45,32,44,0.15)]">
                             {/* Description section */}
                             {description && (
-                                <div className="px-5 py-4 border-b border-white/8">
-                                    <p className="text-[12px] leading-[1.7] text-foreground/65 tracking-[0.01em]">
+                                <div className="px-6 py-5 border-b border-white/8">
+                                    <p className="text-sm leading-relaxed text-foreground/70 tracking-[0.01em]">
                                         {description}
                                     </p>
                                 </div>
@@ -390,11 +390,11 @@ function ProcedureRow({
                                     />
 
                                     {/* Header */}
-                                    <div className="relative z-10 flex items-center gap-2.5 mb-4">
-                                        <div className="flex items-center justify-center w-5 h-5 rounded-md bg-gradient-to-br from-primary/15 to-primary/8">
-                                            <Info className="w-3 h-3 text-primary/70" />
+                                    <div className="relative z-10 flex items-center gap-2.5 mb-5">
+                                        <div className="flex items-center justify-center w-6 h-6 rounded-md bg-gradient-to-br from-primary/15 to-primary/8">
+                                            <Info className="w-3.5 h-3.5 text-primary/70" />
                                         </div>
-                                        <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-foreground">
+                                        <span className="text-xs font-bold uppercase tracking-[0.22em] text-foreground">
                                             {t(
                                                 'unifiedPricing.additionalInfo',
                                                 'Additional information'
@@ -411,14 +411,14 @@ function ProcedureRow({
                                                     key={key}
                                                     className="flex items-baseline justify-between gap-3 py-1.5 px-3 rounded-lg hover:bg-white/5 transition-colors duration-200"
                                                 >
-                                                    <span className="text-[11px] text-foreground/60 shrink-0 tracking-wide">
+                                                    <span className="text-xs text-foreground/60 shrink-0 tracking-wide">
                                                         {key}
                                                     </span>
                                                     <div className="flex-1 h-px mx-1 mt-2">
                                                         <div className="w-full h-full bg-gradient-to-r from-white/5 via-white/10 to-white/5" />
                                                     </div>
                                                     <span
-                                                        className="text-[12px] font-semibold tracking-wide shrink-0 text-foreground"
+                                                        className="text-sm font-semibold tracking-wide shrink-0 text-foreground"
                                                         style={{
                                                             fontVariantNumeric: 'tabular-nums',
                                                             fontFeatureSettings: '"tnum" 1',
@@ -439,14 +439,14 @@ function ProcedureRow({
                                                     key={`cost-${index}`}
                                                     className="flex items-baseline justify-between gap-3 py-1.5 px-3 rounded-lg hover:bg-white/5 transition-colors duration-200"
                                                 >
-                                                    <span className="text-[11px] text-foreground/60 shrink-0 tracking-wide">
+                                                    <span className="text-xs text-foreground/60 shrink-0 tracking-wide">
                                                         {cost.label.trim()}
                                                     </span>
                                                     <div className="flex-1 h-px mx-1 mt-2">
                                                         <div className="w-full h-full bg-gradient-to-r from-white/5 via-white/10 to-white/5" />
                                                     </div>
                                                     <span
-                                                        className="text-[12px] font-semibold tracking-wide shrink-0 text-primary"
+                                                        className="text-sm font-semibold tracking-wide shrink-0 text-primary"
                                                         style={{
                                                             fontVariantNumeric: 'tabular-nums',
                                                             fontFeatureSettings: '"tnum" 1',
@@ -464,12 +464,12 @@ function ProcedureRow({
                             {/* Physician pricing header */}
                             {namedDoctors.length > 0 && (
                                 <>
-                                    <div className="px-5 py-3 border-b border-white/10">
-                                        <div className="flex items-center gap-2">
-                                            <div className="flex items-center justify-center w-4 h-4 rounded-sm bg-violet-500/8">
-                                                <User className="w-2.5 h-2.5 text-violet-500/50" />
+                                    <div className="px-5 py-4 border-b border-white/10">
+                                        <div className="flex items-center gap-2.5">
+                                            <div className="flex items-center justify-center w-5 h-5 rounded-sm bg-violet-500/8">
+                                                <User className="w-3 h-3 text-violet-500/50" />
                                             </div>
-                                            <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-foreground/50">
+                                            <span className="text-xs font-semibold uppercase tracking-[0.22em] text-foreground/55">
                                                 {hasMultipleDoctors
                                                     ? t(
                                                           'unifiedPricing.priceComparison',
@@ -595,23 +595,23 @@ function LazyCategoryCard({
                     />
                 )}
 
-                <div className="relative z-10 p-8 lg:p-10">
+                <div className="relative z-10 p-10 lg:p-12">
                     {/* Category header — clickable to expand/collapse */}
                     <button
                         type="button"
                         onClick={() => setCategoryExpanded((p) => !p)}
-                        className={`w-full flex items-center justify-between ${categoryExpanded ? 'mb-8 pb-6' : 'pb-0'} text-left cursor-pointer transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-lg -mx-2 px-2`}
+                        className={`w-full flex items-center justify-between ${categoryExpanded ? 'mb-10 pb-7' : 'pb-0'} text-left cursor-pointer transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-lg -mx-2 px-2`}
                         aria-expanded={categoryExpanded}
                     >
-                        <div className="flex items-center gap-3 min-w-0 mr-4">
+                        <div className="flex items-center gap-3.5 min-w-0 mr-4">
                             <motion.div
                                 animate={{ rotate: categoryExpanded ? 90 : 0 }}
                                 transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                                 className="shrink-0"
                             >
-                                <ChevronRight className="w-5 h-5 text-primary/60" />
+                                <ChevronRight className="w-6 h-6 text-primary/60" />
                             </motion.div>
-                            <h3 className="text-2xl lg:text-3xl font-light tracking-wide text-foreground/90">
+                            <h3 className="text-3xl lg:text-4xl font-light font-serif tracking-wide text-foreground/90">
                                 {cat.category}
                             </h3>
                         </div>
@@ -627,7 +627,7 @@ function LazyCategoryCard({
                             </div>
                         )}
                         <div className="flex items-center gap-2 ml-6 shrink-0">
-                            <span className="rounded-full bg-white/30 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.15em] text-foreground/60">
+                            <span className="rounded-full bg-white/30 px-3 py-1 text-xs font-medium uppercase tracking-[0.15em] text-foreground/60">
                                 {cat.procedures.length}
                             </span>
                             <div className="w-2 h-2 rounded-full bg-primary/40 group-hover:bg-primary/60 transition-colors duration-300" />
@@ -895,7 +895,7 @@ export default function UnifiedPriceList() {
 
                                             {/* Title */}
                                             <motion.h1
-                                                className="font-script text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-[1.25] text-center mb-8"
+                                                className="font-script text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.2] text-center mb-8"
                                                 initial={
                                                     animConfig.perf.disableAnimations
                                                         ? { opacity: 1, y: 0 }
@@ -950,7 +950,7 @@ export default function UnifiedPriceList() {
 
                                             {/* Subtitle */}
                                             <motion.p
-                                                className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed text-center"
+                                                className="text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed text-center"
                                                 initial={
                                                     animConfig.perf.disableAnimations
                                                         ? { opacity: 1, y: 0 }
@@ -1070,7 +1070,7 @@ export default function UnifiedPriceList() {
                 )}
 
                 {/* ─── Category cards ─── */}
-                <div className="space-y-8">
+                <div className="space-y-10">
                     {unifiedCategories.map((cat, catIdx) => (
                         <LazyCategoryCard
                             key={cat.category}
@@ -1087,7 +1087,7 @@ export default function UnifiedPriceList() {
                 {/* Disclaimer */}
                 {!isLoading && totalProcedures > 0 && (
                     <motion.p
-                        className="mt-10 text-center text-xs text-foreground/50"
+                        className="mt-12 text-center text-sm text-foreground/50"
                         initial={
                             animConfig.perf.disableAnimations ? { opacity: 1 } : { opacity: 0 }
                         }
