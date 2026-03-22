@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // for rejection. The chain resolves/rejects when awaited.
 
 type QueueEntry = { rows: unknown[] } | { error: Error };
-
 const resultQueue: QueueEntry[] = [];
 
 function createChain(): Record<string, unknown> {
@@ -36,15 +35,28 @@ function createChain(): Record<string, unknown> {
     return self;
 }
 
-const dbMock = {
-    select: (..._args: unknown[]) => createChain(),
-    insert: (..._args: unknown[]) => createChain(),
-    update: (..._args: unknown[]) => createChain(),
-    delete: (..._args: unknown[]) => createChain(),
-};
-
 vi.mock('@/db/drizzle', () => ({
-    db: dbMock,
+    db: {
+        select: (..._args: unknown[]) => createChain(),
+        insert: (..._args: unknown[]) => createChain(),
+        update: (..._args: unknown[]) => createChain(),
+        delete: (..._args: unknown[]) => createChain(),
+    },
+}));
+
+vi.mock('@/db/query', () => ({
+    query: async (..._args: unknown[]) => {
+        const entry = resultQueue.shift();
+        if (!entry) {
+            return { rows: [] };
+        }
+
+        if ('error' in entry) {
+            throw entry.error;
+        }
+
+        return { rows: entry.rows };
+    },
 }));
 
 vi.mock('@/db/schema', () => ({
@@ -141,6 +153,45 @@ describe('user.repository Drizzle ORM migration', () => {
             id: 1,
             email: 'admin@example.com',
             role: 'superadmin',
+        });
+    });
+
+    it('falls back to compatibility query when password_hash is camelCase only', async () => {
+        const missingColumnError = Object.assign(
+            new Error('column "password_hash" does not exist'),
+            {
+                code: '42703',
+            }
+        );
+
+        resultQueue.push({ error: missingColumnError });
+        resultQueue.push({
+            rows: [
+                {
+                    id: 11,
+                    email: 'legacy-password@example.com',
+                    password_hash: '$2b$12$legacy',
+                    name: 'Legacy Password Admin',
+                    role: 'admin',
+                    failed_login_attempts: 0,
+                    locked_until: null,
+                    totp_enabled: 0,
+                    totp_secret_encrypted: null,
+                    backup_codes_encrypted: null,
+                    last_login_ip: null,
+                    last_login_fingerprint: null,
+                    is_email_verified: 1,
+                    email_verified_at: null,
+                },
+            ],
+        });
+
+        const result = await findActiveAdminUserByEmailWithPassword('legacy-password@example.com');
+
+        expect(result).toMatchObject({
+            id: 11,
+            email: 'legacy-password@example.com',
+            role: 'admin',
         });
     });
 

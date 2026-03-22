@@ -1,4 +1,5 @@
 import { db } from '@/db/drizzle';
+import { query as executeRawSql } from '@/db/query';
 import { adminUsers, adminEmailVerificationTokens } from '@/db/schema';
 import { and, count, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { log } from '@/lib/logger';
@@ -135,28 +136,49 @@ export async function findActiveAdminUserByEmailWithPassword(
             }
         );
 
-        const rows = await db
-            .select({
-                id: adminUsers.id,
-                email: adminUsers.email,
-                password_hash: adminUsers.passwordHash,
-                name: adminUsers.name,
-                role: adminUsers.role,
-                failed_login_attempts: sql<number>`0`,
-                locked_until: sql<string | null>`NULL::timestamp`,
-                totp_enabled: sql<number>`0`,
-                totp_secret_encrypted: sql<string | null>`NULL::text`,
-                backup_codes_encrypted: sql<string | null>`NULL::text`,
-                last_login_ip: sql<string | null>`NULL::text`,
-                last_login_fingerprint: sql<string | null>`NULL::text`,
-                is_email_verified: sql<number>`CASE WHEN ${adminUsers.role} = 'superadmin' THEN 1 ELSE 0 END`,
-                email_verified_at: sql<string | null>`NULL::timestamp`,
-            })
-            .from(adminUsers)
-            .where(sql`LOWER(${adminUsers.email}) = LOWER(${email})`)
-            .limit(1);
+        const result = await executeRawSql<AdminUserWithPassword>(
+            `
+                SELECT
+                    au.id,
+                    au.email,
+                    COALESCE(to_jsonb(au)->>'password_hash', to_jsonb(au)->>'passwordHash') AS password_hash,
+                    au.name,
+                    au.role,
+                    COALESCE(
+                        NULLIF(to_jsonb(au)->>'failed_login_attempts', '')::integer,
+                        NULLIF(to_jsonb(au)->>'failedLoginAttempts', '')::integer,
+                        0
+                    ) AS failed_login_attempts,
+                    COALESCE(to_jsonb(au)->>'locked_until', to_jsonb(au)->>'lockedUntil') AS locked_until,
+                    COALESCE(
+                        NULLIF(to_jsonb(au)->>'totp_enabled', '')::integer,
+                        NULLIF(to_jsonb(au)->>'totpEnabled', '')::integer,
+                        0
+                    ) AS totp_enabled,
+                    COALESCE(to_jsonb(au)->>'totp_secret_encrypted', to_jsonb(au)->>'totpSecretEncrypted') AS totp_secret_encrypted,
+                    COALESCE(to_jsonb(au)->>'backup_codes_encrypted', to_jsonb(au)->>'backupCodesEncrypted') AS backup_codes_encrypted,
+                    COALESCE(to_jsonb(au)->>'last_login_ip', to_jsonb(au)->>'lastLoginIp') AS last_login_ip,
+                    COALESCE(to_jsonb(au)->>'last_login_fingerprint', to_jsonb(au)->>'lastLoginFingerprint') AS last_login_fingerprint,
+                    COALESCE(
+                        NULLIF(to_jsonb(au)->>'is_email_verified', '')::integer,
+                        NULLIF(to_jsonb(au)->>'isEmailVerified', '')::integer,
+                        CASE WHEN au.role = 'superadmin' THEN 1 ELSE 0 END
+                    ) AS is_email_verified,
+                    COALESCE(to_jsonb(au)->>'email_verified_at', to_jsonb(au)->>'emailVerifiedAt') AS email_verified_at
+                FROM admin_users au
+                WHERE LOWER(au.email) = LOWER($1)
+                  AND COALESCE(
+                      NULLIF(to_jsonb(au)->>'is_active', '')::integer,
+                      NULLIF(to_jsonb(au)->>'isActive', '')::integer,
+                      1
+                  ) = 1
+                  AND COALESCE(to_jsonb(au)->>'password_hash', to_jsonb(au)->>'passwordHash') IS NOT NULL
+                LIMIT 1
+            `,
+            [email]
+        );
 
-        return (rows[0] as AdminUserWithPassword | undefined) ?? null;
+        return result.rows[0] ?? null;
     }
 }
 
