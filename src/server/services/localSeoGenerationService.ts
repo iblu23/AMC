@@ -931,7 +931,7 @@ async function insertContentLocationRows(rows: ContentLocationInsertRow[]): Prom
                 titleVariant: row.titleVariant,
                 descriptionVariant: row.descriptionVariant,
                 contentVariant: row.contentVariant,
-                aiContentStatus: 'approved',
+                aiContentStatus: 'approved' as const,
                 canonicalUrl: row.canonicalUrl,
                 isCanonical: 0,
             }))

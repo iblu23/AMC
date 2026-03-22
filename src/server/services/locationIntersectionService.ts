@@ -47,7 +47,7 @@ export interface IntersectionContentRow {
     content_variant: string | null;
     schema_markup: unknown;
     ai_generated_content: string | null;
-    ai_content_status: string;
+    ai_content_status: string | null;
     canonical_url: string | null;
     is_canonical: number;
     local_testimonial_ids: unknown;
@@ -114,6 +114,29 @@ function parseNumberArray(input: unknown): number[] {
     return [];
 }
 
+function parseStringArray(input: unknown): string[] | null {
+    if (!input) return null;
+
+    if (Array.isArray(input)) {
+        const values = input.filter((item): item is string => typeof item === 'string');
+        return values.length > 0 ? values : null;
+    }
+
+    if (typeof input === 'string') {
+        try {
+            const parsed = JSON.parse(input);
+            if (Array.isArray(parsed)) {
+                const values = parsed.filter((item): item is string => typeof item === 'string');
+                return values.length > 0 ? values : null;
+            }
+        } catch {
+            return null;
+        }
+    }
+
+    return null;
+}
+
 export async function getLocationBySlug(slug: string): Promise<LocationRow | null> {
     const rows = await db
         .select({
@@ -129,7 +152,7 @@ export async function getLocationBySlug(slug: string): Promise<LocationRow | nul
             parking_info: locations.parkingInfo,
             public_transport_info: locations.publicTransportInfo,
             accommodation_info: locations.accommodationInfo,
-            nearby_landmarks: locations.nearbyLandmarks,
+            nearby_landmarks_raw: locations.nearbyLandmarks,
             meta_title: locations.metaTitle,
             meta_description: locations.metaDescription,
             seo_keywords: locations.seoKeywords,
@@ -138,7 +161,15 @@ export async function getLocationBySlug(slug: string): Promise<LocationRow | nul
         .where(and(eq(locations.slug, slug), eq(locations.isActive, 1)))
         .limit(1);
 
-    return rows[0] ?? null;
+    const row = rows[0];
+    if (!row) {
+        return null;
+    }
+
+    return {
+        ...row,
+        nearby_landmarks: parseStringArray(row.nearby_landmarks_raw),
+    };
 }
 
 export async function getIntersectionContent(
@@ -598,14 +629,14 @@ export async function getLocationHubData(
     });
 
     const locationStaffIds = new Set(staffIdResult.map((row) => Number(row.id)));
-    const staff = translatedStaff.filter((item) =>
+    const locationStaff = translatedStaff.filter((item) =>
         locationStaffIds.has(Number(item.id))
     ) as StaffProfileRow[];
 
     return {
         location,
         procedures: proceduresResult,
-        staff,
+        staff: locationStaff,
         articles: articlesResult,
         testimonials,
         faqs,
