@@ -72,6 +72,28 @@ function getPgConstraint(error: unknown): string | undefined {
     return undefined;
 }
 
+function getPgMessage(error: unknown): string | undefined {
+    if (typeof error === 'object' && error !== null && 'message' in error) {
+        const message = (error as { message?: unknown }).message;
+        if (typeof message === 'string') return message;
+    }
+    return undefined;
+}
+
+function isLegacyProcedureSchemaMismatchError(error: unknown): boolean {
+    const pgCode = getPgCode(error);
+    if (pgCode === '42703' || pgCode === '22P02') {
+        return true;
+    }
+
+    if (pgCode === '23502') {
+        const message = getPgMessage(error)?.toLowerCase() ?? '';
+        return message.includes('column "price"') && message.includes('not-null');
+    }
+
+    return false;
+}
+
 function parseFormValue(value: FormDataEntryValue | null): string | undefined {
     if (value === null) return undefined;
     return String(value);
@@ -460,6 +482,16 @@ function handleError(error: unknown, fallbackMessage: string): NextResponse {
                 error: 'Rekord o tej nazwie już istnieje. Użyj innej nazwy.',
             },
             { status: 409 }
+        );
+    }
+
+    if (isLegacyProcedureSchemaMismatchError(error)) {
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Wystąpiła niezgodność schematu bazy danych dla modułu zabiegów. Wykonaj migracje i ponów próbę.',
+            },
+            { status: 500 }
         );
     }
 

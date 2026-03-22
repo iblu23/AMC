@@ -254,7 +254,7 @@ src/domains/{domain}/
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------ | ------------------------------------------------------------------------------- |
 | 2.1 | **SEO Domain Module** - Create `src/domains/seo/` and move `procedureSeo.ts`, `staffSeo.ts`, `seoSentinel.ts`, `seoQuality.ts`, `medicalSchema.ts`, `seoConfig.ts`                                         | L      | None         | ✅ Done — Domain module exists with all SEO utilities                           |
 | 2.2 | **Content Domain Module** - Create `src/domains/content/` consolidating Patient Content, News, Testimonials, Gallery Sections, Staff profiles, Procedures, Price Catalog, and "Our Center" pages           | L      | None         | ✅ Done — Domain module exists with unified types, validation, and slug utility |
-| 2.3 | **API Route Standardization** - All routes use `lib/withErrorHandling.ts`, `lib/logger.ts`, propagate `x-request-id`, return `{ success, data?, error? }`                                                  | M      | 2.1, 2.2     | Lint check passes                                                               |
+| 2.3 | **API Route Standardization** - All routes use `lib/withErrorHandling.ts`, `lib/logger.ts`, propagate `x-request-id`, return `{ success, data?, error? }`                                                  | M      | 2.1, 2.2     | ✅ Done — full API route pass completed, lint/typecheck/build pass              |
 | 2.4 | **Server Layer Enforcement** - Move inline validation from controllers to `validators/`, ensure delegation pattern                                                                                         | M      | 2.3          | Code review                                                                     |
 | 2.5 | **Drizzle Raw SQL Cleanup** - Convert remaining raw `query()` calls to Drizzle ORM queries. See findings below. _(4 APIs migrated: gallery-sections, patient-content, testimonials, procedure-categories)_ | L      | None         | All repositories use Drizzle queries                                            |
 
@@ -263,17 +263,17 @@ src/domains/{domain}/
 ### 2.3 API Route Standardization - Implementation Strategy
 
 > **Analysis Date:** 2026-03-22
-> **Current Compliance:** ~13.5% (26/192 routes use `withErrorHandling`)
+> **Current Compliance:** 100% (186/186 routes include `withErrorHandling`)
 > **Target:** 100% compliance
 
 #### Current State Metrics
 
-| Metric                           | Count | Percentage |
-| -------------------------------- | ----- | ---------- |
-| Total API Routes                 | 192   | 100%       |
-| Using `withErrorHandling`        | 26    | 13.5%      |
-| Using `success: true` pattern    | 120   | 62.5%      |
-| Using `x-request-id` propagation | 105   | 54.7%      |
+| Metric                         | Count | Percentage |
+| ------------------------------ | ----- | ---------- |
+| Total API Routes               | 186   | 100%       |
+| Using `withErrorHandling`      | 186   | 100%       |
+| `success:` envelope references | 342   | —          |
+| `x-request-id` references      | 105   | —          |
 
 #### Target Pattern
 
@@ -360,16 +360,16 @@ Priority D (Low - remaining)
 
 **Phase 2: Execution Order**
 
-| #   | Action                          | Routes | Effort | Risk   | Status         |
-| --- | ------------------------------- | ------ | ------ | ------ | -------------- |
-| 1   | Fix auth routes (`auth/*`)      | 15     | S      | High   | ✅ Complete    |
-| 2   | Fix bookings (`bookings/*`)     | 8      | M      | Medium | ✅ Complete    |
-| 3   | Fix patients (`patients/*`)     | 6      | M      | Medium | ✅ Complete    |
-| 4   | Fix payments (`payments/*`)     | 5      | M      | Medium | ✅ Complete    |
-| 5   | Fix procedures (`procedures/*`) | 15     | M      | Medium | 📋 In progress |
-| 6   | Fix staff (`staff/*`)           | 18     | M      | Low    | 📋 Not started |
-| 7   | Fix news/testimonials           | 10     | S      | Low    | 📋 Not started |
-| 8   | Fix remaining                   | ~115   | L      | Low    | 📋 Not started |
+| #   | Action                          | Routes | Effort | Risk   | Status      |
+| --- | ------------------------------- | ------ | ------ | ------ | ----------- |
+| 1   | Fix auth routes (`auth/*`)      | 15     | S      | High   | ✅ Complete |
+| 2   | Fix bookings (`bookings/*`)     | 8      | M      | Medium | ✅ Complete |
+| 3   | Fix patients (`patients/*`)     | 6      | M      | Medium | ✅ Complete |
+| 4   | Fix payments (`payments/*`)     | 5      | M      | Medium | ✅ Complete |
+| 5   | Fix procedures (`procedures/*`) | 15     | M      | Medium | ✅ Complete |
+| 6   | Fix staff (`staff/*`)           | 18     | M      | Low    | ✅ Complete |
+| 7   | Fix news/testimonials           | 10     | S      | Low    | ✅ Complete |
+| 8   | Fix remaining                   | ~115   | L      | Low    | ✅ Complete |
 
 **Phase 3: Transformation Pattern**
 

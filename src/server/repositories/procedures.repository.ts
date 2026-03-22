@@ -1,4 +1,4 @@
-import { db } from '@/db/drizzle';
+import { db, query } from '@/db/drizzle';
 import {
     procedures,
     procedureSeoMetadata,
@@ -31,6 +31,110 @@ type ProcedureFieldTranslationRow = {
     field_name: string;
     value: string;
 };
+
+function getPgErrorCode(error: unknown): string | null {
+    if (typeof error === 'object' && error !== null && 'code' in error) {
+        const code = (error as { code?: unknown }).code;
+        if (typeof code === 'string' && code.length > 0) {
+            return code;
+        }
+    }
+    return null;
+}
+
+function getPgErrorMessage(error: unknown): string {
+    if (typeof error === 'object' && error !== null && 'message' in error) {
+        const message = (error as { message?: unknown }).message;
+        if (typeof message === 'string') {
+            return message;
+        }
+    }
+    return '';
+}
+
+function isLegacyInsertCompatibilityError(error: unknown): boolean {
+    const code = getPgErrorCode(error);
+    if (code === '22P02' || code === '42703') {
+        return true;
+    }
+
+    if (code === '23502') {
+        const message = getPgErrorMessage(error).toLowerCase();
+        return message.includes('column "price"') && message.includes('not-null');
+    }
+
+    return false;
+}
+
+function isLegacyPriceNotNullError(error: unknown): boolean {
+    const code = getPgErrorCode(error);
+    if (code !== '23502') return false;
+    const message = getPgErrorMessage(error).toLowerCase();
+    return message.includes('column "price"') && message.includes('not-null');
+}
+
+async function insertProcedureWithLegacyColumns(input: {
+    name: string;
+    slug: string;
+    category: string | null;
+    subcategory: string | null;
+    description: string | null;
+    detailedDescription: string | null;
+    requirements: string | null;
+    preparations: string | null;
+    contraindications: string | null;
+    adverseEvents: string | null;
+    price: number | null;
+    durationMinutes: number;
+    imageUrl: string | null;
+    isActive: boolean;
+    isFeatured: boolean;
+    serviceId: number | null;
+}) {
+    const result = await query<{ id: number }>(
+        `INSERT INTO procedures (
+            name,
+            slug,
+            category,
+            subcategory,
+            description,
+            detailed_description,
+            requirements,
+            preparations,
+            contraindications,
+            adverse_events,
+            price,
+            duration_minutes,
+            image_url,
+            is_active,
+            is_featured,
+            service_id
+        ) VALUES (
+            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+            $11, $12, $13, $14, $15, $16
+        ) RETURNING id`,
+        [
+            input.name,
+            input.slug,
+            input.category,
+            input.subcategory,
+            input.description,
+            input.detailedDescription,
+            input.requirements,
+            input.preparations,
+            input.contraindications,
+            input.adverseEvents,
+            input.price,
+            input.durationMinutes,
+            input.imageUrl,
+            input.isActive ? 1 : 0,
+            input.isFeatured ? 1 : 0,
+            input.serviceId,
+        ]
+    );
+
+    return result.rows[0]?.id ?? null;
+}
 
 export async function findProcedureBySlug(slug: string) {
     const rows = await db.select().from(procedures).where(eq(procedures.slug, slug)).limit(1);
@@ -318,53 +422,143 @@ export async function createProcedure(input: {
 
     // Check for existing slug and append suffix if needed
     while (true) {
-        const existing = await db
-            .select({ id: procedures.id })
-            .from(procedures)
-            .where(eq(procedures.slug, finalSlug))
-            .limit(1);
-        if (existing.length === 0) break;
+        const existing = await query<{ id: number }>(
+            'SELECT id FROM procedures WHERE slug = $1 LIMIT 1',
+            [finalSlug]
+        );
+        if (existing.rows.length === 0) break;
         slugSuffix++;
         finalSlug = `${baseSlug}-${slugSuffix}`;
     }
 
-    const [row] = await db
-        .insert(procedures)
-        .values({
-            name: input.name,
-            slug: finalSlug,
-            category: input.category,
-            subcategory: input.subcategory,
-            ...(input.categoryId !== undefined ? { categoryId: input.categoryId } : {}),
-            description: input.description,
-            detailedDescription: input.detailedDescription,
-            requirements: input.requirements,
-            preparations: input.preparations,
-            contraindications: input.contraindications,
-            adverseEvents: input.adverseEvents,
-            price: input.price != null ? String(input.price) : null,
-            priceText: input.priceText,
-            pricingConfig: input.pricingConfig ?? null,
-            durationMinutes: input.durationMinutes,
-            imageUrl: input.imageUrl,
-            isActive: input.isActive ? 1 : 0,
-            isFeatured: input.isFeatured ? 1 : 0,
-            staffIds: input.staffIdsJson,
-            serviceId: input.serviceId,
-            seoTitle: input.seoTitle ?? null,
-            seoDescription: input.seoDescription ?? null,
-            seoKeywords: input.seoKeywords ?? null,
-            canonicalUrl: input.canonicalUrl ?? null,
-            ogTitle: input.ogTitle ?? null,
-            ogDescription: input.ogDescription ?? null,
-            ogImageUrl: input.ogImageUrl ?? null,
-            ogImageAlt: input.ogImageAlt ?? null,
-            imageAlt: input.imageAlt ?? null,
-            seoScore: input.seoScore ?? 0,
-        })
-        .returning({ id: procedures.id });
+    try {
+        const modernInsert = await query<{ id: number }>(
+            `INSERT INTO procedures (
+                name,
+                slug,
+                category,
+                subcategory,
+                category_id,
+                description,
+                detailed_description,
+                requirements,
+                preparations,
+                contraindications,
+                adverse_events,
+                price,
+                price_text,
+                pricing_config,
+                duration_minutes,
+                image_url,
+                is_active,
+                is_featured,
+                staff_ids,
+                service_id,
+                seo_title,
+                seo_description,
+                seo_keywords,
+                canonical_url,
+                og_title,
+                og_description,
+                og_image_url,
+                og_image_alt,
+                image_alt,
+                seo_score
+            ) VALUES (
+                $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
+                $11, $12, $13, $14, $15, $16, $17, $18, $19, $20,
+                $21, $22, $23, $24, $25, $26, $27, $28, $29, $30
+            ) RETURNING id`,
+            [
+                input.name,
+                finalSlug,
+                input.category,
+                input.subcategory,
+                input.categoryId ?? null,
+                input.description,
+                input.detailedDescription,
+                input.requirements,
+                input.preparations,
+                input.contraindications,
+                input.adverseEvents,
+                input.price,
+                input.priceText,
+                input.pricingConfig ?? null,
+                input.durationMinutes,
+                input.imageUrl,
+                input.isActive ? 1 : 0,
+                input.isFeatured ? 1 : 0,
+                input.staffIdsJson,
+                input.serviceId,
+                input.seoTitle ?? null,
+                input.seoDescription ?? null,
+                input.seoKeywords ?? null,
+                input.canonicalUrl ?? null,
+                input.ogTitle ?? null,
+                input.ogDescription ?? null,
+                input.ogImageUrl ?? null,
+                input.ogImageAlt ?? null,
+                input.imageAlt ?? null,
+                input.seoScore ?? 0,
+            ]
+        );
 
-    return row?.id ?? null;
+        return modernInsert.rows[0]?.id ?? null;
+    } catch (error) {
+        if (!isLegacyInsertCompatibilityError(error)) {
+            throw error;
+        }
+
+        const shouldForceLegacyPrice = isLegacyPriceNotNullError(error);
+        const firstLegacyPrice = shouldForceLegacyPrice ? (input.price ?? 0) : input.price;
+
+        try {
+            return await insertProcedureWithLegacyColumns({
+                name: input.name,
+                slug: finalSlug,
+                category: input.category,
+                subcategory: input.subcategory,
+                description: input.description,
+                detailedDescription: input.detailedDescription,
+                requirements: input.requirements,
+                preparations: input.preparations,
+                contraindications: input.contraindications,
+                adverseEvents: input.adverseEvents,
+                price: firstLegacyPrice,
+                durationMinutes: input.durationMinutes,
+                imageUrl: input.imageUrl,
+                isActive: input.isActive,
+                isFeatured: input.isFeatured,
+                serviceId: input.serviceId,
+            });
+        } catch (legacyError) {
+            if (
+                !isLegacyPriceNotNullError(legacyError) ||
+                firstLegacyPrice === (input.price ?? 0)
+            ) {
+                throw legacyError;
+            }
+
+            return await insertProcedureWithLegacyColumns({
+                name: input.name,
+                slug: finalSlug,
+                category: input.category,
+                subcategory: input.subcategory,
+                description: input.description,
+                detailedDescription: input.detailedDescription,
+                requirements: input.requirements,
+                preparations: input.preparations,
+                contraindications: input.contraindications,
+                adverseEvents: input.adverseEvents,
+                price: input.price ?? 0,
+                durationMinutes: input.durationMinutes,
+                imageUrl: input.imageUrl,
+                isActive: input.isActive,
+                isFeatured: input.isFeatured,
+                serviceId: input.serviceId,
+            });
+        }
+    }
 }
 
 export async function listProcedures(activeOnly?: boolean) {
