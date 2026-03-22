@@ -419,9 +419,11 @@ export default withSentryConfig(withBundleAnalyzer(withNextIntl(nextConfig)), {
     },
 
     // Disable automatic instrumentation — we manage our own
-    autoInstrumentServerFunctions: false,
-    autoInstrumentMiddleware: false,
-
-    // Disable Sentry telemetry about its own SDK
-    disableLogger: true,
+    webpack: {
+        autoInstrumentServerFunctions: false,
+        autoInstrumentMiddleware: false,
+        treeshake: {
+            removeDebugLogging: true,
+        },
+    },
 });

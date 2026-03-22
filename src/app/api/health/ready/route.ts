@@ -51,11 +51,69 @@ export const GET = withErrorHandling(
                 ? { status: 'ok' }
                 : { status: 'error', error: `Missing env: ${missingVars.join(', ')}` };
 
+        // --- Schema check for critical tables ---
+        const schemaStart = performance.now();
+        try {
+            const schemaResult = await query<{
+                table_name: string;
+                column_name: string;
+            }>(
+                `SELECT table_name, column_name
+                 FROM information_schema.columns
+                 WHERE table_schema = 'public'
+                   AND table_name IN ('news', 'patients', 'gallery_section_photos', 'gallery_sections')
+                 ORDER BY table_name, ordinal_position`
+            );
+            const tableColumns: Record<string, string[]> = {};
+            for (const row of schemaResult.rows) {
+                (tableColumns[row.table_name] ??= []).push(row.column_name);
+            }
+
+            const expectedColumns: Record<string, string[]> = {
+                news: [
+                    'id',
+                    'title',
+                    'slug',
+                    'content',
+                    'image_url',
+                    'image_alt',
+                    'is_published',
+                    'created_at',
+                ],
+                patients: ['id', 'first_name', 'last_name', 'is_active', 'created_at'],
+                gallery_section_photos: ['id', 'section_key', 'url', 'order_index', 'created_at'],
+                gallery_sections: ['id', 'section_key', 'title', 'is_active'],
+            };
+
+            const missing: Record<string, string[]> = {};
+            for (const [table, cols] of Object.entries(expectedColumns)) {
+                const actual = tableColumns[table] ?? [];
+                const missingCols = cols.filter((c) => !actual.includes(c));
+                if (missingCols.length > 0 || actual.length === 0) {
+                    missing[table] = actual.length === 0 ? ['TABLE_MISSING'] : missingCols;
+                }
+            }
+
+            const hasMissing = Object.keys(missing).length > 0;
+            checks.schema = {
+                status: hasMissing ? 'error' : 'ok',
+                latencyMs: Math.round(performance.now() - schemaStart),
+                ...(hasMissing
+                    ? { error: 'Missing columns', details: { missing } }
+                    : { details: { tables: Object.keys(tableColumns) } }),
+            };
+        } catch (err: unknown) {
+            const msg = err instanceof Error ? err.message : 'unknown';
+            checks.schema = {
+                status: 'error',
+                latencyMs: Math.round(performance.now() - schemaStart),
+                error: msg,
+            };
+        }
+
         // --- Redis (optional) ---
         const redisUrl = process.env.REDIS_URL || process.env.KV_URL;
         if (redisUrl) {
-            // If a Redis URL is configured, attempt a basic connectivity check.
-            // Full implementation depends on the Redis client in use.
             checks.redis = { status: 'ok', details: { configured: true } };
         } else {
             checks.redis = { status: 'ok', details: { configured: false, note: 'not required' } };
