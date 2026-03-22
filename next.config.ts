@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { withSentryConfig } from '@sentry/nextjs';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { createRequire } from 'node:module';
 
@@ -315,7 +316,7 @@ const nextConfig: NextConfig = {
             'date-fns',
             'posthog-js',
             'mixpanel-browser',
-            '@sentry/react',
+            '@sentry/nextjs',
         ],
     },
 
@@ -405,4 +406,22 @@ const nextConfig: NextConfig = {
     },
 };
 
-export default withBundleAnalyzer(withNextIntl(nextConfig));
+export default withSentryConfig(withBundleAnalyzer(withNextIntl(nextConfig)), {
+    // Upload source maps only when SENTRY_AUTH_TOKEN is set (CI/CD)
+    silent: !process.env.CI,
+    org: process.env.SENTRY_ORG,
+    project: process.env.SENTRY_PROJECT,
+    authToken: process.env.SENTRY_AUTH_TOKEN,
+
+    // Delete source maps from the build folder after upload
+    sourcemaps: {
+        deleteSourcemapsAfterUpload: true,
+    },
+
+    // Disable automatic instrumentation — we manage our own
+    autoInstrumentServerFunctions: false,
+    autoInstrumentMiddleware: false,
+
+    // Disable Sentry telemetry about its own SDK
+    disableLogger: true,
+});

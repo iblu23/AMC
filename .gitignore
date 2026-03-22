@@ -98,3 +98,6 @@ pnpm-lock.yaml
 .vercel
 .env*.local
 .env.vercel-check
+
+# Sentry Config File
+.env.sentry-build-plugin
