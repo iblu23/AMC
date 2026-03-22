@@ -13,8 +13,19 @@ import {
     Square,
 } from 'lucide-react';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
+import AdminOperationProgressPanel from './AdminOperationProgressPanel';
 import BatchUploadProgressPanel from './BatchUploadProgressPanel';
 import { MAX_BATCH_UPLOAD_FILES, useBatchUpload } from './useBatchUpload';
+
+type DeleteOperationState = {
+    status: 'idle' | 'running' | 'success' | 'error';
+    percentage: number;
+    total: number;
+    deleted: number;
+    failed: number;
+    currentLabel: string | null;
+    errorMessage?: string;
+};
 
 export default function ImageManager() {
     const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
@@ -31,10 +42,20 @@ export default function ImageManager() {
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [selectMode, setSelectMode] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const [deleteOperation, setDeleteOperation] = useState<DeleteOperationState>({
+        status: 'idle',
+        percentage: 0,
+        total: 0,
+        deleted: 0,
+        failed: 0,
+        currentLabel: null,
+    });
     const [saveStatus, setSaveStatus] = useState<{
         type: 'success' | 'error';
         message: string;
     } | null>(null);
+    const deleteProgressIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const deleteProgressResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const getErrorMessage = (error: unknown, fallback: string) => {
         if (error instanceof Error) {
@@ -66,6 +87,96 @@ export default function ImageManager() {
             return response.data;
         },
     });
+
+    const clearDeleteProgressTimers = useCallback(() => {
+        if (deleteProgressIntervalRef.current) {
+            clearInterval(deleteProgressIntervalRef.current);
+            deleteProgressIntervalRef.current = null;
+        }
+
+        if (deleteProgressResetRef.current) {
+            clearTimeout(deleteProgressResetRef.current);
+            deleteProgressResetRef.current = null;
+        }
+    }, []);
+
+    const scheduleDeleteProgressReset = useCallback(() => {
+        if (deleteProgressResetRef.current) {
+            clearTimeout(deleteProgressResetRef.current);
+        }
+
+        deleteProgressResetRef.current = setTimeout(() => {
+            setDeleteOperation({
+                status: 'idle',
+                percentage: 0,
+                total: 0,
+                deleted: 0,
+                failed: 0,
+                currentLabel: null,
+            });
+        }, 4000);
+    }, []);
+
+    const startDeleteProgress = useCallback(
+        (total: number, currentLabel: string) => {
+            clearDeleteProgressTimers();
+            setDeleteOperation({
+                status: 'running',
+                percentage: total > 1 ? 10 : 18,
+                total,
+                deleted: 0,
+                failed: 0,
+                currentLabel,
+            });
+
+            deleteProgressIntervalRef.current = setInterval(() => {
+                setDeleteOperation((previous) => {
+                    if (previous.status !== 'running') {
+                        return previous;
+                    }
+
+                    return {
+                        ...previous,
+                        percentage: Math.min(
+                            previous.percentage + (previous.total > 1 ? 6 : 10),
+                            88
+                        ),
+                    };
+                });
+            }, 250);
+        },
+        [clearDeleteProgressTimers]
+    );
+
+    const finishDeleteProgress = useCallback(
+        (
+            status: 'success' | 'error',
+            total: number,
+            deletedCount: number,
+            failedCount: number,
+            currentLabel: string,
+            errorMessage?: string
+        ) => {
+            clearDeleteProgressTimers();
+            setDeleteOperation({
+                status,
+                percentage: 100,
+                total,
+                deleted: deletedCount,
+                failed: failedCount,
+                currentLabel,
+                errorMessage,
+            });
+            scheduleDeleteProgressReset();
+        },
+        [clearDeleteProgressTimers, scheduleDeleteProgressReset]
+    );
+
+    useEffect(() => {
+        return () => {
+            clearDeleteProgressTimers();
+        };
+    }, [clearDeleteProgressTimers]);
 
     useEffect(() => {
         loadImages();
@@ -214,20 +325,35 @@ export default function ImageManager() {
     }, [batchUpload.isUploading]);
 
     const handleDelete = async (id: number) => {
+        if (deleting) return;
         if (!confirm('Czy na pewno chcesz usunąć to zdjęcie?')) return;
+
+        setDeleting(true);
+        startDeleteProgress(1, 'Usuwanie zdjęcia');
 
         try {
             await adminApi.deleteImage(id);
             await Promise.all([loadImages(), loadCategories()]);
             setSelectedImage(null);
+            finishDeleteProgress('success', 1, 1, 0, 'Usuwanie zdjęcia');
             setSaveStatus({ type: 'success', message: 'Zdjęcie usunięte' });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             logger.error('Failed to delete image:', { error: error });
+            finishDeleteProgress(
+                'error',
+                1,
+                0,
+                1,
+                'Usuwanie zdjęcia',
+                getErrorMessage(error, 'Nie udało się usunąć zdjęcia')
+            );
             setSaveStatus({
                 type: 'error',
                 message: getErrorMessage(error, 'Nie udało się usunąć zdjęcia'),
             });
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -252,20 +378,30 @@ export default function ImageManager() {
     }, [images, selectedIds]);
 
     const handleBulkDelete = useCallback(async () => {
-        if (selectedIds.size === 0) return;
+        if (selectedIds.size === 0 || deleting) return;
         const count = selectedIds.size;
         if (!confirm(`Czy na pewno chcesz usunąć ${count} zdjęć?`)) return;
 
         setDeleting(true);
+        startDeleteProgress(count, `Usuwanie ${count} zdjęć`);
         try {
             await adminApi.deleteImages(Array.from(selectedIds));
             setSelectedIds(new Set());
             setSelectMode(false);
             await Promise.all([loadImages(), loadCategories()]);
+            finishDeleteProgress('success', count, count, 0, `Usuwanie ${count} zdjęć`);
             setSaveStatus({ type: 'success', message: `Usunięto ${count} zdjęć` });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             logger.error('Failed to bulk delete images:', { error: error });
+            finishDeleteProgress(
+                'error',
+                count,
+                0,
+                count,
+                `Usuwanie ${count} zdjęć`,
+                getErrorMessage(error, 'Nie udało się usunąć zdjęć')
+            );
             setSaveStatus({
                 type: 'error',
                 message: getErrorMessage(error, 'Nie udało się usunąć zdjęć'),
@@ -273,7 +409,15 @@ export default function ImageManager() {
         } finally {
             setDeleting(false);
         }
-    }, [selectedIds, loadImages, loadCategories, getErrorMessage]);
+    }, [
+        deleting,
+        finishDeleteProgress,
+        getErrorMessage,
+        loadCategories,
+        loadImages,
+        selectedIds,
+        startDeleteProgress,
+    ]);
 
     if (loading) {
         return (
@@ -443,6 +587,54 @@ export default function ImageManager() {
                 className="mb-6"
             />
 
+            <AdminOperationProgressPanel
+                title="Postęp usuwania"
+                description={
+                    deleteOperation.status === 'running'
+                        ? 'Usuwanie zdjęć trwa. Pasek wskazuje bieżący postęp operacji.'
+                        : deleteOperation.status === 'error'
+                          ? 'Operacja usuwania zakończyła się błędem. Możesz spróbować ponownie.'
+                          : 'Wybrane zdjęcia zostały usunięte pomyślnie.'
+                }
+                status={deleteOperation.status}
+                percentage={deleteOperation.percentage}
+                currentItemLabel={deleteOperation.currentLabel}
+                currentItemPrefix="Bieżąca operacja:"
+                stats={[
+                    { label: 'Usunięte', value: deleteOperation.deleted, tone: 'success' },
+                    {
+                        label: 'W toku',
+                        value: deleteOperation.status === 'running' ? 1 : 0,
+                        tone: 'info',
+                    },
+                    {
+                        label: 'Pozostałe',
+                        value: Math.max(
+                            0,
+                            deleteOperation.total - deleteOperation.deleted - deleteOperation.failed
+                        ),
+                        tone: 'neutral',
+                    },
+                    {
+                        label: 'Błędy',
+                        value: deleteOperation.failed,
+                        tone: deleteOperation.failed > 0 ? 'danger' : 'neutral',
+                    },
+                ]}
+                issues={
+                    deleteOperation.errorMessage
+                        ? [
+                              {
+                                  id: 'delete-error',
+                                  label: deleteOperation.currentLabel ?? 'Usuwanie zdjęć',
+                                  message: deleteOperation.errorMessage,
+                              },
+                          ]
+                        : []
+                }
+                className="mb-6"
+            />
+
             {/* Image Grid */}
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
                 {images.map((image) => {
@@ -501,6 +693,7 @@ export default function ImageManager() {
                                             e.stopPropagation();
                                             handleDelete(image.id);
                                         }}
+                                        disabled={deleting}
                                         className="opacity-0 group-hover:opacity-100 p-1.5 bg-red-500 text-white rounded-md hover:bg-red-600 transition-all"
                                     >
                                         <Trash2 size={14} />

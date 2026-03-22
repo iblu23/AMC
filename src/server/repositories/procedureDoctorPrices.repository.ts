@@ -3,6 +3,8 @@ import { staff, priceCatalogDoctorOverrides, priceCatalogEntries, procedures } f
 import { eq, and, or, sql, asc } from 'drizzle-orm';
 
 let procedureDoctorPricingSchemaReadyPromise: Promise<void> | null = null;
+let procedureDoctorPricingSchemaSnapshotPromise: Promise<ProcedureDoctorPricingSchemaSnapshot> | null =
+    null;
 
 const PROCEDURE_DOCTOR_PRICING_REQUIRED_COLUMNS: Record<string, string[]> = {
     staff: [
@@ -17,7 +19,6 @@ const PROCEDURE_DOCTOR_PRICING_REQUIRED_COLUMNS: Record<string, string[]> = {
         'created_at',
         'updated_at',
     ],
-    staff_procedures: ['staff_id', 'procedure_id'],
     procedures: ['id', 'name', 'slug', 'category'],
     price_catalog_entries: [
         'id',
@@ -39,6 +40,18 @@ const PROCEDURE_DOCTOR_PRICING_REQUIRED_COLUMNS: Record<string, string[]> = {
         'price_text',
         'pricing_config',
     ],
+};
+
+const PROCEDURE_DOCTOR_PRICING_OPTIONAL_COMPAT_COLUMNS: Record<string, string[]> = {
+    staff_procedures: ['staff_id', 'procedure_id'],
+    price_catalog_entry_staff: ['price_catalog_entry_id', 'staff_id'],
+};
+
+type TableColumnsMap = Map<string, Set<string>>;
+
+type ProcedureDoctorPricingSchemaSnapshot = {
+    existingTables: Set<string>;
+    columnsByTable: TableColumnsMap;
 };
 
 async function loadProcedureDoctorPricingSchemaSnapshot(tableNames: string[]) {
@@ -81,8 +94,28 @@ async function loadProcedureDoctorPricingSchemaSnapshot(tableNames: string[]) {
     return { existingTables, columnsByTable };
 }
 
+async function getProcedureDoctorPricingSchemaSnapshot(): Promise<ProcedureDoctorPricingSchemaSnapshot> {
+    if (!procedureDoctorPricingSchemaSnapshotPromise) {
+        const schemaTables = Array.from(
+            new Set([
+                ...Object.keys(PROCEDURE_DOCTOR_PRICING_REQUIRED_COLUMNS),
+                ...Object.keys(PROCEDURE_DOCTOR_PRICING_OPTIONAL_COMPAT_COLUMNS),
+            ])
+        );
+
+        procedureDoctorPricingSchemaSnapshotPromise = loadProcedureDoctorPricingSchemaSnapshot(
+            schemaTables
+        ).catch((error) => {
+            procedureDoctorPricingSchemaSnapshotPromise = null;
+            throw error;
+        });
+    }
+
+    return procedureDoctorPricingSchemaSnapshotPromise;
+}
+
 function findMissingColumns(
-    columnsByTable: Map<string, Set<string>>,
+    columnsByTable: TableColumnsMap,
     tableName: string,
     expectedColumns: string[]
 ) {
@@ -90,12 +123,29 @@ function findMissingColumns(
     return expectedColumns.filter((columnName) => !existingColumns.has(columnName));
 }
 
+function hasCompatibleTable(
+    snapshot: ProcedureDoctorPricingSchemaSnapshot,
+    tableName: keyof typeof PROCEDURE_DOCTOR_PRICING_OPTIONAL_COMPAT_COLUMNS
+) {
+    if (!snapshot.existingTables.has(tableName)) {
+        return false;
+    }
+
+    return (
+        findMissingColumns(
+            snapshot.columnsByTable,
+            tableName,
+            PROCEDURE_DOCTOR_PRICING_OPTIONAL_COMPAT_COLUMNS[tableName]
+        ).length === 0
+    );
+}
+
 export async function assertProcedureDoctorPricingSchemaReady() {
     if (!procedureDoctorPricingSchemaReadyPromise) {
         procedureDoctorPricingSchemaReadyPromise = (async () => {
             const requiredTables = Object.keys(PROCEDURE_DOCTOR_PRICING_REQUIRED_COLUMNS);
             const { existingTables, columnsByTable } =
-                await loadProcedureDoctorPricingSchemaSnapshot(requiredTables);
+                await getProcedureDoctorPricingSchemaSnapshot();
 
             const missingRequiredTables = requiredTables.filter(
                 (tableName) => !existingTables.has(tableName)
@@ -213,6 +263,13 @@ function buildDoctorOverrideBaseQuery() {
 export async function listPricingDoctors() {
     await assertProcedureDoctorPricingSchemaReady();
 
+    const schemaSnapshot = await getProcedureDoctorPricingSchemaSnapshot();
+    const supportsLegacyStaffProcedures = hasCompatibleTable(schemaSnapshot, 'staff_procedures');
+    const supportsEntryStaffAssignments = hasCompatibleTable(
+        schemaSnapshot,
+        'price_catalog_entry_staff'
+    );
+
     const rows = await db
         .select({
             id: staff.id,
@@ -224,35 +281,84 @@ export async function listPricingDoctors() {
             order_index: staff.orderIndex,
             created_at: staff.createdAt,
             updated_at: staff.updatedAt,
-            override_count: sql<number>`COALESCE((
-                SELECT COUNT(*)::int
-                FROM price_catalog_doctor_overrides pcdo
-                INNER JOIN price_catalog_entries pce ON pce.id = pcdo.price_catalog_entry_id
-                WHERE pcdo.staff_id = ${staff.id}
-                  AND pce.is_archived = 0
-            ), 0)`.as('override_count'),
-            procedure_count: sql<number>`COALESCE((
-                SELECT COUNT(DISTINCT visible.procedure_id)::int
-                FROM (
-                    SELECT sp.procedure_id
-                    FROM staff_procedures sp
-                    INNER JOIN price_catalog_entries pce ON pce.procedure_id = sp.procedure_id
-                    WHERE sp.staff_id = ${staff.id}
-                      AND pce.is_archived = 0
-                    UNION
-                    SELECT pcdo2.procedure_id
-                    FROM price_catalog_doctor_overrides pcdo2
-                    INNER JOIN price_catalog_entries pce ON pce.id = pcdo2.price_catalog_entry_id
-                    WHERE pcdo2.staff_id = ${staff.id}
-                      AND pce.is_archived = 0
-                ) visible
-            ), 0)`.as('procedure_count'),
         })
         .from(staff)
         .where(and(eq(staff.isActive, 1), eq(staff.isDoctor, 1)))
         .orderBy(asc(staff.orderIndex), asc(staff.name));
 
-    return rows;
+    if (rows.length === 0) {
+        return [];
+    }
+
+    const staffIds = rows.map((row) => row.id);
+
+    const overrideCountsResult = await query<{ staff_id: number; override_count: number }>(
+        `
+            SELECT pcdo.staff_id, COUNT(*)::int AS override_count
+            FROM price_catalog_doctor_overrides pcdo
+            INNER JOIN price_catalog_entries pce ON pce.id = pcdo.price_catalog_entry_id
+            WHERE pcdo.staff_id = ANY($1::int[])
+              AND pce.is_archived = 0
+            GROUP BY pcdo.staff_id
+        `,
+        [staffIds]
+    );
+
+    const procedureCountSources = [
+        `
+            SELECT pcdo.staff_id, COALESCE(pcdo.procedure_id, pce.procedure_id) AS procedure_id
+            FROM price_catalog_doctor_overrides pcdo
+            INNER JOIN price_catalog_entries pce ON pce.id = pcdo.price_catalog_entry_id
+            WHERE pcdo.staff_id = ANY($1::int[])
+              AND pce.is_archived = 0
+              AND COALESCE(pcdo.procedure_id, pce.procedure_id) IS NOT NULL
+        `,
+    ];
+
+    if (supportsLegacyStaffProcedures) {
+        procedureCountSources.push(`
+            SELECT sp.staff_id, sp.procedure_id
+            FROM staff_procedures sp
+            INNER JOIN price_catalog_entries pce ON pce.procedure_id = sp.procedure_id
+            WHERE sp.staff_id = ANY($1::int[])
+              AND pce.is_archived = 0
+        `);
+    }
+
+    if (supportsEntryStaffAssignments) {
+        procedureCountSources.push(`
+            SELECT pces.staff_id, pce.procedure_id
+            FROM price_catalog_entry_staff pces
+            INNER JOIN price_catalog_entries pce ON pce.id = pces.price_catalog_entry_id
+            WHERE pces.staff_id = ANY($1::int[])
+              AND pce.is_archived = 0
+              AND pce.procedure_id IS NOT NULL
+        `);
+    }
+
+    const procedureCountsResult = await query<{ staff_id: number; procedure_count: number }>(
+        `
+            SELECT visible.staff_id, COUNT(DISTINCT visible.procedure_id)::int AS procedure_count
+            FROM (
+                ${procedureCountSources.join('\nUNION\n')}
+            ) visible
+            GROUP BY visible.staff_id
+        `,
+        [staffIds]
+    );
+
+    const overrideCountsByStaffId = new Map<number, number>(
+        overrideCountsResult.rows.map((row) => [row.staff_id, Number(row.override_count ?? 0)])
+    );
+    const procedureCountsByStaffId = new Map<number, number>(
+        procedureCountsResult.rows.map((row) => [row.staff_id, Number(row.procedure_count ?? 0)])
+    );
+
+    return rows.map((row) => ({
+        ...row,
+        override_count: overrideCountsByStaffId.get(row.id) ?? 0,
+        procedure_count: procedureCountsByStaffId.get(row.id) ?? 0,
+    }));
 }
 
 async function resolvePriceCatalogEntryForProcedureOrEntryId(identifier: number) {

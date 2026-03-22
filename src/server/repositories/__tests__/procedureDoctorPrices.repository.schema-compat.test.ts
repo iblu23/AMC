@@ -23,10 +23,10 @@ describe('procedureDoctorPrices.repository schema compatibility', () => {
                 return {
                     rows: [
                         { table_name: 'staff' },
-                        { table_name: 'staff_procedures' },
                         { table_name: 'procedures' },
                         { table_name: 'price_catalog_entries' },
                         { table_name: 'price_catalog_doctor_overrides' },
+                        { table_name: 'price_catalog_entry_staff' },
                     ],
                     rowCount: 5,
                 };
@@ -44,8 +44,6 @@ describe('procedureDoctorPrices.repository schema compatibility', () => {
                     ['staff', 'order_index'],
                     ['staff', 'created_at'],
                     ['staff', 'updated_at'],
-                    ['staff_procedures', 'staff_id'],
-                    ['staff_procedures', 'procedure_id'],
                     ['procedures', 'id'],
                     ['procedures', 'name'],
                     ['procedures', 'slug'],
@@ -66,6 +64,8 @@ describe('procedureDoctorPrices.repository schema compatibility', () => {
                     ['price_catalog_doctor_overrides', 'price'],
                     ['price_catalog_doctor_overrides', 'price_text'],
                     ['price_catalog_doctor_overrides', 'pricing_config'],
+                    ['price_catalog_entry_staff', 'price_catalog_entry_id'],
+                    ['price_catalog_entry_staff', 'staff_id'],
                 ].map(([table_name, column_name]) => ({ table_name, column_name }));
 
                 return { rows, rowCount: rows.length };

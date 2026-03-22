@@ -68,6 +68,10 @@ function extractStaffSchemaMarkup(seoData: unknown): unknown {
     return candidate.schemaMarkup ?? candidate.schema_markup ?? null;
 }
 
+function isLocalPreviewUrl(value: string | null): value is string {
+    return typeof value === 'string' && (value.startsWith('blob:') || value.startsWith('data:'));
+}
+
 export default function StaffManager() {
     const [staff, setStaff] = useState<Staff[]>([]);
     const [loading, setLoading] = useState(true);
@@ -145,6 +149,16 @@ export default function StaffManager() {
     useEffect(() => {
         loadStaff();
     }, []);
+
+    useEffect(() => {
+        if (!isLocalPreviewUrl(imagePreview)) {
+            return;
+        }
+
+        return () => {
+            URL.revokeObjectURL(imagePreview);
+        };
+    }, [imagePreview]);
 
     useEffect(() => {
         const hasChanges = !areJsonValuesEqual(staff, originalStaff);
@@ -594,14 +608,22 @@ export default function StaffManager() {
                             <div className="flex items-center gap-4">
                                 <div className="w-24 h-24 rounded-full bg-gray-200 overflow-hidden flex-shrink-0">
                                     {imagePreview ? (
-                                        <Image
-                                            src={imagePreview}
-                                            alt="Preview"
-                                            className="w-full h-full object-cover"
-                                            width={96}
-                                            height={96}
-                                            unoptimized
-                                        />
+                                        isLocalPreviewUrl(imagePreview) ? (
+                                            <img
+                                                src={imagePreview}
+                                                alt="Preview"
+                                                className="w-full h-full object-cover"
+                                            />
+                                        ) : (
+                                            <Image
+                                                src={imagePreview}
+                                                alt="Preview"
+                                                className="w-full h-full object-cover"
+                                                width={96}
+                                                height={96}
+                                                unoptimized
+                                            />
+                                        )
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
                                             <Upload size={24} />
