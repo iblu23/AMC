@@ -1,7 +1,137 @@
-import { db } from '@/db/drizzle';
+import { db, query } from '@/db/drizzle';
 import { staff, priceCatalogDoctorOverrides, priceCatalogEntries, procedures } from '@/db/schema';
 import { eq, and, or, sql, asc } from 'drizzle-orm';
-import { assertSchemaReady } from '@/server/repositories/priceCatalog.repository';
+
+let procedureDoctorPricingSchemaReadyPromise: Promise<void> | null = null;
+
+const PROCEDURE_DOCTOR_PRICING_REQUIRED_COLUMNS: Record<string, string[]> = {
+    staff: [
+        'id',
+        'name',
+        'title',
+        'specialization',
+        'image_url',
+        'is_active',
+        'is_doctor',
+        'order_index',
+        'created_at',
+        'updated_at',
+    ],
+    staff_procedures: ['staff_id', 'procedure_id'],
+    procedures: ['id', 'name', 'slug', 'category'],
+    price_catalog_entries: [
+        'id',
+        'procedure_id',
+        'name',
+        'slug',
+        'category',
+        'is_archived',
+        'price',
+        'price_text',
+        'pricing_config',
+    ],
+    price_catalog_doctor_overrides: [
+        'id',
+        'price_catalog_entry_id',
+        'procedure_id',
+        'staff_id',
+        'price',
+        'price_text',
+        'pricing_config',
+    ],
+};
+
+async function loadProcedureDoctorPricingSchemaSnapshot(tableNames: string[]) {
+    const tablesResult = await query<{ table_name: string }>(
+        `
+            SELECT table_name
+            FROM information_schema.tables
+            WHERE table_schema = 'public'
+              AND table_name = ANY($1::text[])
+        `,
+        [tableNames]
+    );
+
+    const existingTables = new Set(
+        tablesResult.rows.map((row) => row.table_name).filter((name): name is string => !!name)
+    );
+
+    const columnsResult = await query<{ table_name: string; column_name: string }>(
+        `
+            SELECT table_name, column_name
+            FROM information_schema.columns
+            WHERE table_schema = 'public'
+              AND table_name = ANY($1::text[])
+        `,
+        [tableNames]
+    );
+
+    const columnsByTable = new Map<string, Set<string>>();
+
+    for (const row of columnsResult.rows) {
+        if (!row.table_name || !row.column_name) {
+            continue;
+        }
+
+        const tableColumns = columnsByTable.get(row.table_name) ?? new Set<string>();
+        tableColumns.add(row.column_name);
+        columnsByTable.set(row.table_name, tableColumns);
+    }
+
+    return { existingTables, columnsByTable };
+}
+
+function findMissingColumns(
+    columnsByTable: Map<string, Set<string>>,
+    tableName: string,
+    expectedColumns: string[]
+) {
+    const existingColumns = columnsByTable.get(tableName) ?? new Set<string>();
+    return expectedColumns.filter((columnName) => !existingColumns.has(columnName));
+}
+
+export async function assertProcedureDoctorPricingSchemaReady() {
+    if (!procedureDoctorPricingSchemaReadyPromise) {
+        procedureDoctorPricingSchemaReadyPromise = (async () => {
+            const requiredTables = Object.keys(PROCEDURE_DOCTOR_PRICING_REQUIRED_COLUMNS);
+            const { existingTables, columnsByTable } =
+                await loadProcedureDoctorPricingSchemaSnapshot(requiredTables);
+
+            const missingRequiredTables = requiredTables.filter(
+                (tableName) => !existingTables.has(tableName)
+            );
+
+            const missingRequiredColumns = requiredTables.flatMap((tableName) =>
+                findMissingColumns(
+                    columnsByTable,
+                    tableName,
+                    PROCEDURE_DOCTOR_PRICING_REQUIRED_COLUMNS[tableName]
+                ).map((columnName) => `${tableName}.${columnName}`)
+            );
+
+            if (missingRequiredTables.length > 0 || missingRequiredColumns.length > 0) {
+                throw new Error(
+                    [
+                        'Procedure doctor pricing schema is not ready. Apply migrations before serving traffic.',
+                        missingRequiredTables.length > 0
+                            ? `Missing tables: ${missingRequiredTables.join(', ')}`
+                            : null,
+                        missingRequiredColumns.length > 0
+                            ? `Missing required columns: ${missingRequiredColumns.join(', ')}`
+                            : null,
+                    ]
+                        .filter((value): value is string => value != null)
+                        .join(' ')
+                );
+            }
+        })().catch((error) => {
+            procedureDoctorPricingSchemaReadyPromise = null;
+            throw error;
+        });
+    }
+
+    await procedureDoctorPricingSchemaReadyPromise;
+}
 
 export interface ProcedureDoctorPriceRecord {
     id: number;
@@ -80,7 +210,7 @@ function buildDoctorOverrideBaseQuery() {
 }
 
 export async function listPricingDoctors() {
-    await assertSchemaReady();
+    await assertProcedureDoctorPricingSchemaReady();
 
     const rows = await db
         .select({
@@ -143,7 +273,7 @@ export async function listPricingDoctors() {
 }
 
 async function resolvePriceCatalogEntryForProcedureOrEntryId(identifier: number) {
-    await assertSchemaReady();
+    await assertProcedureDoctorPricingSchemaReady();
 
     const rows = await db
         .select({
@@ -167,7 +297,7 @@ export async function listProcedureDoctorPrices(filters?: {
     staffId?: number;
     procedureId?: number;
 }) {
-    await assertSchemaReady();
+    await assertProcedureDoctorPricingSchemaReady();
 
     const conditions = [];
 
@@ -201,7 +331,7 @@ export async function listProcedureDoctorPrices(filters?: {
 }
 
 export async function findProcedureDoctorPriceById(id: number) {
-    await assertSchemaReady();
+    await assertProcedureDoctorPricingSchemaReady();
 
     const rows = await buildDoctorOverrideBaseQuery()
         .where(eq(priceCatalogDoctorOverrides.id, id))
@@ -214,7 +344,7 @@ export async function findProcedureDoctorPriceForStaffAndProcedure(
     staffId: number,
     procedureId: number
 ) {
-    await assertSchemaReady();
+    await assertProcedureDoctorPricingSchemaReady();
 
     const rows = await buildDoctorOverrideBaseQuery()
         .where(
@@ -241,7 +371,7 @@ export async function createProcedureDoctorPrice(input: {
     priceRangeMin?: number | null;
     priceRangeMax?: number | null;
 }) {
-    await assertSchemaReady();
+    await assertProcedureDoctorPricingSchemaReady();
 
     const targetCatalogEntry = await resolvePriceCatalogEntryForProcedureOrEntryId(
         input.procedureId
@@ -281,7 +411,7 @@ export async function updateProcedureDoctorPrice(
         priceRangeMax?: number | null;
     }
 ) {
-    await assertSchemaReady();
+    await assertProcedureDoctorPricingSchemaReady();
 
     const targetCatalogEntry = await resolvePriceCatalogEntryForProcedureOrEntryId(
         input.procedureId
@@ -308,6 +438,6 @@ export async function updateProcedureDoctorPrice(
 }
 
 export async function deleteProcedureDoctorPrice(id: number) {
-    await assertSchemaReady();
+    await assertProcedureDoctorPricingSchemaReady();
     await db.delete(priceCatalogDoctorOverrides).where(eq(priceCatalogDoctorOverrides.id, id));
 }

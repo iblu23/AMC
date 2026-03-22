@@ -161,7 +161,13 @@ const CSP_REPORT_ENDPOINT = '/api/security/csp-report';
 
 function buildContentSecurityPolicy(cspNonce: string): string {
     const nonceSource = `'nonce-${cspNonce}'`;
-    const scriptSrc = [nonceSource, ...CSP_SCRIPT_SOURCES].join(' ');
+    const scriptSources = [nonceSource, ...CSP_SCRIPT_SOURCES];
+
+    if (process.env.NODE_ENV !== 'production') {
+        scriptSources.push("'unsafe-eval'");
+    }
+
+    const scriptSrc = scriptSources.join(' ');
 
     return [
         "default-src 'self'",
@@ -270,7 +276,12 @@ function isThirdPartyProxyPath(pathname: string): boolean {
 }
 
 function isLocaleAgnosticAppRoute(pathname: string): boolean {
-    return pathname === '/media-proxy' || pathname.startsWith('/media-proxy/');
+    return (
+        pathname === '/media-proxy' ||
+        pathname.startsWith('/media-proxy/') ||
+        pathname === '/sentry-example-page' ||
+        pathname.startsWith('/sentry-example-page/')
+    );
 }
 
 function isAdminPage(pathname: string): boolean {

@@ -216,8 +216,6 @@ img[width][height]{height:auto}
 @keyframes heroSlideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 `;
 
-
-
 export const metadata: Metadata = {
     metadataBase: new URL(SEO_CONFIG.siteUrl),
     icons: {
@@ -304,10 +302,7 @@ export default async function RootLayout({
     return (
         <html lang={lang} data-scroll-behavior="smooth" suppressHydrationWarning>
             <head>
-                <style
-                    nonce={cspNonce}
-                    dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }}
-                />
+                <style dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }} />
 
                 {cspNonce ? <meta name="csp-nonce" content={cspNonce} /> : null}
                 <meta

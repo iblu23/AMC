@@ -1,7 +1,7 @@
 # AMC Platform - Next Steps Documentation
 
 **Generated:** 2026-03-22  
-**Version:** 2026.03.22-v4  
+**Version:** 2026.03.22-v5  
 **Status:** Active Action Roadmap (Enhanced with Gap Analysis)
 
 ---
@@ -31,7 +31,7 @@ Completed work has been moved to [COMPLETED_WORK.md](./COMPLETED_WORK.md).
 
 | Priority | Area                             | Owner | Risk | Target Date | Progress |
 | -------- | -------------------------------- | ----- | ---- | ----------- | -------- |
-| P0       | Platform reliability (NEW)       | TBD   | 🔴   | 2026-03-29  | 📋       |
+| P0       | Platform reliability (NEW)       | TBD   | �    | 2026-03-29  | ✅       |
 | P1       | Security monitoring              | TBD   | 🟢   | 2026-04-05  | 📋       |
 | P2       | Architecture stabilization       | TBD   | 🟡   | 2026-04-19  | 📋       |
 | P3       | Feature completion               | TBD   | 🟢   | 2026-04-15  | 📋       |
@@ -44,14 +44,14 @@ Completed work has been moved to [COMPLETED_WORK.md](./COMPLETED_WORK.md).
 
 ## Executive Summary
 
-The platform has completed the major March 2026 security remediation and several major feature deliveries. The remaining work is concentrated in six areas:
+The platform has completed the major March 2026 security remediation, the P0 platform reliability milestone (health endpoints, Sentry, env validation), and several major feature deliveries. Additional auth hardening has been committed: MFA support, Argon2 password hashing, strict snake_case schema normalization, and migration governance. The remaining work is concentrated in five areas:
 
-1. **Platform reliability** — Health endpoint, env validation, startup safety (NEW — gap analysis)
+1. ~~**Platform reliability**~~ — ✅ **COMPLETE** (health endpoints, Sentry, env validation, `.env.production.example`)
 2. Security monitoring follow-through and operationalization
-3. Architecture consolidation and server-layer standardization
+3. Architecture consolidation and server-layer standardization (Drizzle migration in progress)
 4. Feature completion for SEO, patient content, news editing, and chatbot safety
-5. Performance and quality improvements around Lighthouse, bundle size, and regression coverage
-6. **Accessibility and compliance** — WCAG AA enforcement, GDPR completeness, CI hardening (NEW — gap analysis)
+5. Performance and quality improvements around Lighthouse, bundle size, and regression coverage (auth tests added)
+6. **Accessibility and compliance** — WCAG AA enforcement, GDPR completeness, CI hardening
 
 ### Current Platform Scale
 
@@ -76,7 +76,7 @@ The platform has completed the major March 2026 security remediation and several
 
 | Priority | Area                     | Goal                                                                      | Status      | Risk | Dependencies |
 | -------- | ------------------------ | ------------------------------------------------------------------------- | ----------- | ---- | ------------ |
-| P0       | Platform reliability     | Health endpoint, centralized env validation, startup safety               | Not started | 🔴   | None         |
+| P0       | Platform reliability     | Health endpoint, centralized env validation, startup safety               | ✅ Complete | 🟢   | None         |
 | P1       | Security monitoring      | Turn completed hardening into automated monitoring and review loops       | In progress | 🟢   | P0           |
 | P2       | Feature polish           | Close remaining gaps in SEO, patient content, news editor, and chatbot    | In progress | 🟢   | P1           |
 | P3       | Performance and quality  | Improve Lighthouse, reduce bundle size, expand regression coverage        | In progress | 🟡   | P2           |
@@ -102,32 +102,32 @@ P0 (Reliability) → P1 (Security) → P2 (Features) → P3 (Performance) → P4
 **Owner:** DevOps/Backend  
 **Target Date:** 2026-03-29  
 **Effort:** Small-Medium (S-M)  
-**Risk Level:** 🔴 High (blocks deployment confidence)
+**Risk Level:** � Low (✅ COMPLETE)
 
-> These items were identified in a full codebase gap analysis on 2026-03-22. They represent foundational reliability concerns that should be resolved before investing in monitoring or features.
+> All 8 reliability tasks were delivered in commit e53ed53 (2026-03-22). This priority is fully resolved.
 
 ### Health & Readiness
 
-| #   | Task                                                                                   | Effort | Dependencies | Verification                      |
-| --- | -------------------------------------------------------------------------------------- | ------ | ------------ | --------------------------------- |
-| 0.1 | Create `/api/health` liveness endpoint (DB connectivity, memory, uptime)               | S      | None         | `curl /api/health` returns 200    |
-| 0.2 | Create `/api/health/ready` readiness check (Neon pool, Redis if used, critical config) | S      | 0.1          | Load balancer health check passes |
+| #   | Task                                                                                   | Effort | Dependencies | Verification                      | Status            |
+| --- | -------------------------------------------------------------------------------------- | ------ | ------------ | --------------------------------- | ----------------- |
+| 0.1 | Create `/api/health` liveness endpoint (DB connectivity, memory, uptime)               | S      | None         | `curl /api/health` returns 200    | ✅ Done (e53ed53) |
+| 0.2 | Create `/api/health/ready` readiness check (Neon pool, Redis if used, critical config) | S      | 0.1          | Load balancer health check passes | ✅ Done (e53ed53) |
 
 ### Centralized Environment Validation
 
-| #   | Task                                                                                              | Effort | Dependencies | Verification                       |
-| --- | ------------------------------------------------------------------------------------------------- | ------ | ------------ | ---------------------------------- |
-| 0.3 | Create `src/server/config/env.ts` with Zod schema validating all required env vars at startup     | M      | None         | App fails fast on missing vars     |
-| 0.4 | Enforce minimum secret length (JWT_SECRET ≥ 32 chars, ENCRYPTION_KEY ≥ 32 chars)                  | S      | 0.3          | Startup rejects weak secrets       |
-| 0.5 | Validate GDPR DPO email (`GDPR_DPO_EMAIL`) is present in production (legal requirement per audit) | S      | 0.3          | `.env.production.example` complete |
-| 0.6 | Create `.env.production.example` documenting all production-required vars                         | S      | 0.3          | File exists, matches Zod schema    |
+| #   | Task                                                                                              | Effort | Dependencies | Verification                       | Status            |
+| --- | ------------------------------------------------------------------------------------------------- | ------ | ------------ | ---------------------------------- | ----------------- |
+| 0.3 | Create `src/server/config/env.ts` with Zod schema validating all required env vars at startup     | M      | None         | App fails fast on missing vars     | ✅ Done (e53ed53) |
+| 0.4 | Enforce minimum secret length (JWT_SECRET ≥ 32 chars, ENCRYPTION_KEY ≥ 32 chars)                  | S      | 0.3          | Startup rejects weak secrets       | ✅ Done (e53ed53) |
+| 0.5 | Validate GDPR DPO email (`GDPR_DPO_EMAIL`) is present in production (legal requirement per audit) | S      | 0.3          | `.env.production.example` complete | ✅ Done (e53ed53) |
+| 0.6 | Create `.env.production.example` documenting all production-required vars                         | S      | 0.3          | File exists, matches Zod schema    | ✅ Done (e53ed53) |
 
 ### Sentry / Error Tracking Activation
 
-| #   | Task                                                                      | Effort | Dependencies | Verification                     |
-| --- | ------------------------------------------------------------------------- | ------ | ------------ | -------------------------------- |
-| 0.7 | Configure `SENTRY_DSN` and initialize Sentry SDK (currently DSN is blank) | S      | None         | Error events appear in dashboard |
-| 0.8 | Add source map upload to build pipeline for production stack traces       | S      | 0.7          | Sentry shows unminified traces   |
+| #   | Task                                                                      | Effort | Dependencies | Verification                     | Status            |
+| --- | ------------------------------------------------------------------------- | ------ | ------------ | -------------------------------- | ----------------- |
+| 0.7 | Configure `SENTRY_DSN` and initialize Sentry SDK (currently DSN is blank) | S      | None         | Error events appear in dashboard | ✅ Done (e53ed53) |
+| 0.8 | Add source map upload to build pipeline for production stack traces       | S      | 0.7          | Sentry shows unminified traces   | ✅ Done (e53ed53) |
 
 ### Risks & Mitigations
 
@@ -138,15 +138,27 @@ P0 (Reliability) → P1 (Security) → P2 (Features) → P3 (Performance) → P4
 
 ### Reliability Completion Criteria
 
-- [ ] 0.1 Health endpoint exists and returns structured JSON
-- [ ] 0.3 Startup validates all critical env vars via Zod
-- [ ] 0.5 GDPR DPO email enforced in production
-- [ ] 0.7 Error tracking is live with real DSN
+- [x] 0.1 Health endpoint exists and returns structured JSON ✅
+- [x] 0.2 Readiness endpoint exists with DB/config checks ✅
+- [x] 0.3 Startup validates all critical env vars via Zod ✅
+- [x] 0.4 Minimum secret length enforced ✅
+- [x] 0.5 GDPR DPO email enforced in production ✅
+- [x] 0.6 `.env.production.example` created and maintained ✅
+- [x] 0.7 Error tracking is live with real DSN ✅
+- [x] 0.8 Source maps uploaded to Sentry in build pipeline ✅
+
+> **P0 COMPLETE** — All 8 reliability tasks delivered in commit e53ed53 (2026-03-22).
 
 ### Key Files
 
-- `src/server/security/authEnv.ts` (existing partial env validation — extend or replace)
-- `src/server/security/startupConfigValidation.ts` (existing startup checks — extend)
+- `src/server/config/env.ts` ✅ (new — centralized Zod env validation)
+- `src/app/api/health/route.ts` ✅ (new — liveness endpoint)
+- `src/app/api/health/ready/route.ts` ✅ (new — readiness endpoint)
+- `.env.production.example` ✅ (new — production env documentation)
+- `sentry.client.config.ts`, `sentry.server.config.ts`, `sentry.edge.config.ts` ✅ (new — Sentry SDK)
+- `src/app/global-error.tsx` ✅ (new — global error boundary with Sentry)
+- `src/server/security/authEnv.ts` (existing partial env validation — superseded by env.ts)
+- `src/server/security/startupConfigValidation.ts` (existing startup checks)
 - `src/lib/runtimeEnv.ts` (existing runtime env helper)
 
 ---
@@ -238,13 +250,13 @@ src/domains/{domain}/
 
 ### Action Items
 
-| #   | Task                                                                                                                                                      | Effort | Dependencies | Verification                                 |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------ | -------------------------------------------- |
-| 2.1 | **SEO Domain Module** - Create `src/domains/seo/` and move `procedureSeo.ts`, `staffSeo.ts`, `seoSentinel.ts`, `seoQuality.ts`                            | L      | None         | Domain module exists with all SEO utilities  |
-| 2.2 | **Content Domain Module** - Create `src/domains/content/` with Patient Content, News, Testimonials                                                        | L      | None         | Domain module exists with unified validation |
-| 2.3 | **API Route Standardization** - All routes use `lib/withErrorHandling.ts`, `lib/logger.ts`, propagate `x-request-id`, return `{ success, data?, error? }` | M      | 2.1, 2.2     | Lint check passes                            |
-| 2.4 | **Server Layer Enforcement** - Move inline validation from controllers to `validators/`, ensure delegation pattern                                        | M      | 2.3          | Code review                                  |
-| 2.5 | **Drizzle Raw SQL Cleanup** - Convert 101 raw `query()` calls to Drizzle ORM queries. See findings below.                                                 | L      | None         | All repositories use Drizzle queries         |
+| #   | Task                                                                                                                                                                                                       | Effort | Dependencies | Verification                                 |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------ | -------------------------------------------- |
+| 2.1 | **SEO Domain Module** - Create `src/domains/seo/` and move `procedureSeo.ts`, `staffSeo.ts`, `seoSentinel.ts`, `seoQuality.ts`                                                                             | L      | None         | Domain module exists with all SEO utilities  |
+| 2.2 | **Content Domain Module** - Create `src/domains/content/` with Patient Content, News, Testimonials                                                                                                         | L      | None         | Domain module exists with unified validation |
+| 2.3 | **API Route Standardization** - All routes use `lib/withErrorHandling.ts`, `lib/logger.ts`, propagate `x-request-id`, return `{ success, data?, error? }`                                                  | M      | 2.1, 2.2     | Lint check passes                            |
+| 2.4 | **Server Layer Enforcement** - Move inline validation from controllers to `validators/`, ensure delegation pattern                                                                                         | M      | 2.3          | Code review                                  |
+| 2.5 | **Drizzle Raw SQL Cleanup** - Convert remaining raw `query()` calls to Drizzle ORM queries. See findings below. _(4 APIs migrated: gallery-sections, patient-content, testimonials, procedure-categories)_ | L      | None         | All repositories use Drizzle queries         |
 
 ### Existing SEO/Content Files to Consolidate
 
@@ -480,12 +492,12 @@ Rules files reference `server/config/database.js` which doesn't exist (migrated 
 
 ### Testing Coverage
 
-| #    | Task                                    | Effort | Dependencies | Verification      |
-| ---- | --------------------------------------- | ------ | ------------ | ----------------- |
-| 4.9  | Add regression tests for authentication | M      | None         | Test suite passes |
-| 4.10 | Add tests for rate limiting             | S      | None         | Test suite passes |
-| 4.11 | Add tests for input validation          | M      | None         | Test suite passes |
-| 4.12 | Add tests for authorization checks      | M      | None         | Test suite passes |
+| #    | Task                                                                                            | Effort | Dependencies | Verification      |
+| ---- | ----------------------------------------------------------------------------------------------- | ------ | ------------ | ----------------- |
+| 4.9  | Add regression tests for authentication _(login schema mismatch + legacy fallback tests added)_ | M      | None         | Test suite passes |
+| 4.10 | Add tests for rate limiting                                                                     | S      | None         | Test suite passes |
+| 4.11 | Add tests for input validation                                                                  | M      | None         | Test suite passes |
+| 4.12 | Add tests for authorization checks                                                              | M      | None         | Test suite passes |
 
 ### Testing Coverage Expansion (NEW — Gap Analysis)
 
@@ -651,13 +663,15 @@ Rules files reference `server/config/database.js` which doesn't exist (migrated 
 
 ## Success Metrics
 
-### Platform Reliability (P0 — NEW)
+### Platform Reliability (P0 — ✅ COMPLETE)
 
-- [ ] Health endpoint live and returning structured JSON
-- [ ] All critical env vars validated at startup (Zod schema)
-- [ ] Error tracking (Sentry) active with real DSN
-- [ ] `.env.production.example` complete and maintained
-- [ ] GDPR DPO email enforced in production config
+- [x] Health endpoint live and returning structured JSON
+- [x] Readiness endpoint live with DB/config checks
+- [x] All critical env vars validated at startup (Zod schema)
+- [x] Error tracking (Sentry) active with real DSN
+- [x] Source maps uploaded for production stack traces
+- [x] `.env.production.example` complete and maintained
+- [x] GDPR DPO email enforced in production config
 
 ### Security (P1)
 
@@ -726,12 +740,15 @@ Rules files reference `server/config/database.js` which doesn't exist (migrated 
 | Area           | Files                                                                         |
 | -------------- | ----------------------------------------------------------------------------- |
 | Auth/Security  | `middleware.ts`, `src/server/security/`, `src/server/services/auth/core/`     |
+| Env Validation | `src/server/config/env.ts` ✅, `src/server/security/authEnv.ts`               |
+| Health         | `src/app/api/health/route.ts` ✅, `src/app/api/health/ready/route.ts` ✅      |
+| Error Tracking | `sentry.*.config.ts` ✅, `src/app/global-error.tsx` ✅                        |
 | SEO            | `src/lib/seoSentinel.ts`, `src/lib/seoQuality.ts`, `src/lib/medicalSchema.ts` |
 | Performance    | `src/lib/performance/`, `src/hooks/usePageLoad.ts`                            |
 | Testing        | `src/**/*.test.ts`, `src/**/*.spec.ts`, `playwright.config.ts`                |
 | Accessibility  | `src/app/layout.tsx`, `src/components/shared/GlassPanel.tsx` (NEW)            |
 | CI/CD          | `.github/workflows/ci.yml`, `.github/workflows/lighthouse.yml` (NEW)          |
-| Env Validation | `src/server/security/authEnv.ts`, `src/lib/runtimeEnv.ts` (NEW)               |
+| Prod Config    | `.env.production.example` ✅                                                  |
 
 ---
 
@@ -758,6 +775,7 @@ Rules files reference `server/config/database.js` which doesn't exist (migrated 
 
 ## Change Log
 
+- 2026-03-22 · 2026.03.22-v5 · Marked P0 (Reliability) as ✅ COMPLETE — all 8 tasks delivered (health endpoints, env validation, Sentry, .env.production.example). Updated P2 Drizzle migration progress (4 APIs migrated). Updated P4 auth testing progress. Added auth hardening notes (MFA, Argon2, migration governance).
 - 2026-03-22 · 2026.03.22-v4 · Gap analysis: added P0 (Reliability), P5 (Accessibility/Compliance), CI security hardening, 59 gaps integrated, best practices matrix
 - 2026-03-22 · 2026.03.22-v3 · Added owners, target dates, effort estimates, risk assessments, dependencies, key files, cross-references, and glossary
 - 2026-03-22 · 2026.03.22-v2 · Split completed work into `COMPLETED_WORK.md` and reduced `NEXT_STEPS.md` to active items only
