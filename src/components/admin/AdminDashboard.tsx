@@ -777,7 +777,7 @@ export default function AdminDashboard() {
                 </aside>
 
                 {/* Main Content */}
-                <main className="w-full lg:ml-64 lg:w-[calc(100%-16rem)] min-w-0 p-4 lg:p-8 overflow-auto mt-16 lg:mt-0">
+                <main className="w-full lg:ml-64 lg:w-[calc(100%-16rem)] min-w-0 px-4 pt-2 pb-8 lg:px-8 lg:pt-4 lg:pb-16 overflow-auto mt-16 lg:mt-0">
                     <Suspense
                         fallback={
                             <div className="flex justify-center py-12">

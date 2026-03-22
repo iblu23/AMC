@@ -338,7 +338,7 @@ export async function listPriceManagerDropdownOptions(): Promise<{
             .where(eq(procedures.isArchived, 0))
             .orderBy(sql`LOWER(${procedures.name}) ASC`, asc(procedures.id)),
         query<{ name: string }>(
-            `SELECT DISTINCT LOWER(TRIM(candidate.name)) AS name
+            `SELECT MIN(TRIM(candidate.name)) AS name
                  FROM (
                      SELECT COALESCE(procedure_name, '') AS name
                      FROM price_catalog_entries
@@ -349,6 +349,7 @@ export async function listPriceManagerDropdownOptions(): Promise<{
                      WHERE is_archived = 0
                  ) AS candidate
                  WHERE candidate.name <> ''
+                 GROUP BY LOWER(TRIM(candidate.name))
                  ORDER BY LOWER(TRIM(candidate.name)) ASC`
         ),
         db
@@ -360,7 +361,7 @@ export async function listPriceManagerDropdownOptions(): Promise<{
             ),
         // Backwards compat: include labels from actual price entries (JSONB + normalized table)
         query<{ name: string }>(
-            `SELECT DISTINCT TRIM(lbl.label) AS name
+            `SELECT MIN(TRIM(lbl.label)) AS name
                  FROM (
                      SELECT cost_item->>'label' AS label
                      FROM price_catalog_entries,
@@ -376,6 +377,7 @@ export async function listPriceManagerDropdownOptions(): Promise<{
                      WHERE pac.label IS NOT NULL AND LENGTH(TRIM(pac.label)) > 0
                  ) AS lbl(label)
                  WHERE lbl.label IS NOT NULL AND LENGTH(TRIM(lbl.label)) > 0
+                 GROUP BY LOWER(TRIM(lbl.label))
                  ORDER BY LOWER(TRIM(lbl.label)) ASC`
         ),
     ]);
