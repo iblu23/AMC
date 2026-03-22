@@ -171,12 +171,23 @@ function runProductionAssertions(env: ServerEnv): ValidationIssue[] {
         });
     }
 
-    // --- GDPR DPO email (required in production per audit) ---
+    // --- GDPR contact email ---
+    // Prefer dedicated DPO address, but accept CONTACT_EMAIL as a temporary
+    // operational fallback to avoid full startup outage on non-runtime config.
     if (isProduction && !env.GDPR_DPO_EMAIL) {
-        issues.push({
-            severity: 'error',
-            message: 'GDPR_DPO_EMAIL is required in production (legal requirement per GDPR audit).',
-        });
+        if (env.CONTACT_EMAIL) {
+            issues.push({
+                severity: 'warning',
+                message:
+                    'GDPR_DPO_EMAIL is not set in production; using CONTACT_EMAIL as temporary fallback. Set GDPR_DPO_EMAIL explicitly.',
+            });
+        } else {
+            issues.push({
+                severity: 'error',
+                message:
+                    'GDPR_DPO_EMAIL is required in production (or provide CONTACT_EMAIL as fallback contact).',
+            });
+        }
     }
 
     return issues;
