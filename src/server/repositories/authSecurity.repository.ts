@@ -1,4 +1,6 @@
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import { adminUsers, authSessions, authAuditLog, passwordHistory } from '@/db/schema';
+import { and, count, desc, eq, gt, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import { log } from '@/lib/logger';
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -99,49 +101,49 @@ export type AdminSecurityState = {
 export async function getAdminSecurityStateById(
     userId: number
 ): Promise<AdminSecurityState | null> {
-    const { rows } = await query<AdminSecurityState>(
-        `SELECT
-            id,
-            COALESCE(failed_login_attempts, 0) AS failed_login_attempts,
-            locked_until,
-            COALESCE(totp_enabled, 0) AS totp_enabled,
-            totp_secret_encrypted,
-            backup_codes_encrypted,
-            last_login_ip,
-            last_login_fingerprint
-        FROM admin_users
-        WHERE id = $1`,
-        [userId]
-    );
+    const rows = await db
+        .select({
+            id: adminUsers.id,
+            failed_login_attempts: sql<number>`COALESCE(${adminUsers.failedLoginAttempts}, 0)`,
+            locked_until: sql<string | null>`${adminUsers.lockedUntil}::text`,
+            totp_enabled: sql<number>`COALESCE(${adminUsers.totpEnabled}, 0)`,
+            totp_secret_encrypted: adminUsers.totpSecretEncrypted,
+            backup_codes_encrypted: adminUsers.backupCodesEncrypted,
+            last_login_ip: adminUsers.lastLoginIp,
+            last_login_fingerprint: adminUsers.lastLoginFingerprint,
+        })
+        .from(adminUsers)
+        .where(eq(adminUsers.id, userId))
+        .limit(1);
 
-    return rows[0] ?? null;
+    return (rows[0] as AdminSecurityState | undefined) ?? null;
 }
 
 export async function registerFailedLoginAttemptForUser(
     userId: number,
     lockUntil: Date | null
 ): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET failed_login_attempts = COALESCE(failed_login_attempts, 0) + 1,
-             last_failed_login_at = CURRENT_TIMESTAMP,
-             locked_until = COALESCE($2, locked_until),
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [userId, lockUntil]
-    );
+    await db
+        .update(adminUsers)
+        .set({
+            failedLoginAttempts: sql`COALESCE(${adminUsers.failedLoginAttempts}, 0) + 1`,
+            lastFailedLoginAt: sql`CURRENT_TIMESTAMP`,
+            lockedUntil: sql`COALESCE(${lockUntil}, ${adminUsers.lockedUntil})`,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(adminUsers.id, userId));
 }
 
 export async function clearFailedLoginAttemptsForUser(userId: number): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET failed_login_attempts = 0,
-             last_failed_login_at = NULL,
-             locked_until = NULL,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [userId]
-    );
+    await db
+        .update(adminUsers)
+        .set({
+            failedLoginAttempts: 0,
+            lastFailedLoginAt: null,
+            lockedUntil: null,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(adminUsers.id, userId));
 }
 
 export async function updateAdminLoginContext(input: {
@@ -149,15 +151,15 @@ export async function updateAdminLoginContext(input: {
     ipAddress: string;
     deviceFingerprint: string;
 }): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET last_login = CURRENT_TIMESTAMP,
-             last_login_ip = $2,
-             last_login_fingerprint = $3,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [input.userId, input.ipAddress, input.deviceFingerprint]
-    );
+    await db
+        .update(adminUsers)
+        .set({
+            lastLogin: sql`CURRENT_TIMESTAMP`,
+            lastLoginIp: input.ipAddress,
+            lastLoginFingerprint: input.deviceFingerprint,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(adminUsers.id, input.userId));
 }
 
 export async function upsertAdminTwoFactorSecrets(input: {
@@ -166,45 +168,40 @@ export async function upsertAdminTwoFactorSecrets(input: {
     backupCodesEncrypted: string;
     enableTotp: boolean;
 }): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET totp_secret_encrypted = $2,
-             backup_codes_encrypted = $3,
-             totp_enabled = $4,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [
-            input.userId,
-            input.totpSecretEncrypted,
-            input.backupCodesEncrypted,
-            input.enableTotp ? 1 : 0,
-        ]
-    );
+    await db
+        .update(adminUsers)
+        .set({
+            totpSecretEncrypted: input.totpSecretEncrypted,
+            backupCodesEncrypted: input.backupCodesEncrypted,
+            totpEnabled: input.enableTotp ? 1 : 0,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(adminUsers.id, input.userId));
 }
 
 export async function updateBackupCodesForUser(
     userId: number,
     backupCodesEncrypted: string
 ): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET backup_codes_encrypted = $2,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [userId, backupCodesEncrypted]
-    );
+    await db
+        .update(adminUsers)
+        .set({
+            backupCodesEncrypted: backupCodesEncrypted,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(adminUsers.id, userId));
 }
 
 export async function disableTwoFactorForUser(userId: number): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET totp_enabled = 0,
-             totp_secret_encrypted = NULL,
-             backup_codes_encrypted = NULL,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [userId]
-    );
+    await db
+        .update(adminUsers)
+        .set({
+            totpEnabled: 0,
+            totpSecretEncrypted: null,
+            backupCodesEncrypted: null,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(adminUsers.id, userId));
 }
 
 // ── auth_sessions queries (graceful fallback only for missing table) ────────
@@ -218,22 +215,19 @@ export async function createAuthSession(input: {
     deviceFingerprint: string;
 }): Promise<void> {
     try {
-        await query(
-            `INSERT INTO auth_sessions
-                (admin_user_id, refresh_token_hash, ip_address, user_agent, device_fingerprint, expires_at)
-             VALUES ($1, $2, $3, $4, $5, $6)`,
-            [
-                input.userId,
-                input.refreshTokenHash,
-                input.ipAddress,
-                input.userAgent,
-                input.deviceFingerprint,
-                input.sessionExpiresAt,
-            ]
-        );
+        await db.insert(authSessions).values({
+            adminUserId: input.userId,
+            refreshTokenHash: input.refreshTokenHash,
+            ipAddress: input.ipAddress,
+            userAgent: input.userAgent,
+            deviceFingerprint: input.deviceFingerprint,
+            expiresAt: input.sessionExpiresAt,
+        });
     } catch (error) {
         if (!isMissingTableError(error)) throw error;
-        log.warn('auth_sessions table missing — session not persisted', { route: 'authSecurity.repository' });
+        log.warn('auth_sessions table missing — session not persisted', {
+            route: 'authSecurity.repository',
+        });
     }
 }
 
@@ -241,18 +235,27 @@ export async function getAuthSessionByRefreshHash(
     refreshTokenHash: string
 ): Promise<AuthSessionRecord | null> {
     try {
-        const { rows } = await query<AuthSessionRecord>(
-            `SELECT id, admin_user_id, refresh_token_hash, device_fingerprint, ip_address, user_agent, expires_at, revoked_at
-             FROM auth_sessions
-             WHERE refresh_token_hash = $1
-             LIMIT 1`,
-            [refreshTokenHash]
-        );
+        const rows = await db
+            .select({
+                id: authSessions.id,
+                admin_user_id: authSessions.adminUserId,
+                refresh_token_hash: authSessions.refreshTokenHash,
+                device_fingerprint: authSessions.deviceFingerprint,
+                ip_address: authSessions.ipAddress,
+                user_agent: authSessions.userAgent,
+                expires_at: sql<string>`${authSessions.expiresAt}::text`,
+                revoked_at: sql<string | null>`${authSessions.revokedAt}::text`,
+            })
+            .from(authSessions)
+            .where(eq(authSessions.refreshTokenHash, refreshTokenHash))
+            .limit(1);
 
-        return rows[0] ?? null;
+        return (rows[0] as AuthSessionRecord | undefined) ?? null;
     } catch (error) {
         if (!isMissingTableError(error)) throw error;
-        log.warn('auth_sessions table missing — returning null session', { route: 'authSecurity.repository' });
+        log.warn('auth_sessions table missing — returning null session', {
+            route: 'authSecurity.repository',
+        });
         return null;
     }
 }
@@ -266,89 +269,95 @@ export async function rotateAuthSessionRefreshToken(input: {
     deviceFingerprint: string;
 }): Promise<void> {
     try {
-        await query(
-            `UPDATE auth_sessions
-             SET refresh_token_hash = $2,
-                 expires_at = $3,
-                 ip_address = $4,
-                 user_agent = $5,
-                 device_fingerprint = $6,
-                 last_rotated_at = CURRENT_TIMESTAMP,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $1`,
-            [
-                input.sessionId,
-                input.refreshTokenHash,
-                input.sessionExpiresAt,
-                input.ipAddress,
-                input.userAgent,
-                input.deviceFingerprint,
-            ]
-        );
+        await db
+            .update(authSessions)
+            .set({
+                refreshTokenHash: input.refreshTokenHash,
+                expiresAt: input.sessionExpiresAt,
+                ipAddress: input.ipAddress,
+                userAgent: input.userAgent,
+                deviceFingerprint: input.deviceFingerprint,
+                lastRotatedAt: sql`CURRENT_TIMESTAMP`,
+                updatedAt: sql`CURRENT_TIMESTAMP`,
+            })
+            .where(eq(authSessions.id, input.sessionId));
     } catch (error) {
         if (!isMissingTableError(error)) throw error;
-        log.warn('auth_sessions table missing — rotation skipped', { route: 'authSecurity.repository' });
+        log.warn('auth_sessions table missing — rotation skipped', {
+            route: 'authSecurity.repository',
+        });
     }
 }
 
 export async function revokeAuthSessionById(sessionId: number): Promise<void> {
     try {
-        await query(
-            `UPDATE auth_sessions
-             SET revoked_at = CURRENT_TIMESTAMP,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $1`,
-            [sessionId]
-        );
+        await db
+            .update(authSessions)
+            .set({
+                revokedAt: sql`CURRENT_TIMESTAMP`,
+                updatedAt: sql`CURRENT_TIMESTAMP`,
+            })
+            .where(eq(authSessions.id, sessionId));
     } catch (error) {
         if (!isMissingTableError(error)) throw error;
-        log.warn('auth_sessions table missing — revocation skipped', { route: 'authSecurity.repository' });
+        log.warn('auth_sessions table missing — revocation skipped', {
+            route: 'authSecurity.repository',
+        });
     }
 }
 
 export async function revokeAuthSessionByRefreshHash(refreshTokenHash: string): Promise<void> {
     try {
-        await query(
-            `UPDATE auth_sessions
-             SET revoked_at = CURRENT_TIMESTAMP,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE refresh_token_hash = $1`,
-            [refreshTokenHash]
-        );
+        await db
+            .update(authSessions)
+            .set({
+                revokedAt: sql`CURRENT_TIMESTAMP`,
+                updatedAt: sql`CURRENT_TIMESTAMP`,
+            })
+            .where(eq(authSessions.refreshTokenHash, refreshTokenHash));
     } catch (error) {
         if (!isMissingTableError(error)) throw error;
-        log.warn('auth_sessions table missing — revocation skipped', { route: 'authSecurity.repository' });
+        log.warn('auth_sessions table missing — revocation skipped', {
+            route: 'authSecurity.repository',
+        });
     }
 }
 
 export async function revokeAllSessionsForUser(userId: number): Promise<void> {
     try {
-        await query(
-            `UPDATE auth_sessions
-             SET revoked_at = CURRENT_TIMESTAMP,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE admin_user_id = $1 AND revoked_at IS NULL`,
-            [userId]
-        );
+        await db
+            .update(authSessions)
+            .set({
+                revokedAt: sql`CURRENT_TIMESTAMP`,
+                updatedAt: sql`CURRENT_TIMESTAMP`,
+            })
+            .where(and(eq(authSessions.adminUserId, userId), isNull(authSessions.revokedAt)));
     } catch (error) {
         if (!isMissingTableError(error)) throw error;
-        log.warn('auth_sessions table missing — revocation skipped', { route: 'authSecurity.repository' });
+        log.warn('auth_sessions table missing — revocation skipped', {
+            route: 'authSecurity.repository',
+        });
     }
 }
 
 export async function revokeActiveSessionsForUser(userId: number): Promise<number> {
     try {
-        const { rowCount } = await query(
-            `UPDATE auth_sessions
-             SET revoked_at = CURRENT_TIMESTAMP,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE admin_user_id = $1
-               AND revoked_at IS NULL
-               AND expires_at > CURRENT_TIMESTAMP`,
-            [userId]
-        );
+        const rows = await db
+            .update(authSessions)
+            .set({
+                revokedAt: sql`CURRENT_TIMESTAMP`,
+                updatedAt: sql`CURRENT_TIMESTAMP`,
+            })
+            .where(
+                and(
+                    eq(authSessions.adminUserId, userId),
+                    isNull(authSessions.revokedAt),
+                    gt(authSessions.expiresAt, sql`CURRENT_TIMESTAMP`)
+                )
+            )
+            .returning({ id: authSessions.id });
 
-        return rowCount ?? 0;
+        return rows.length;
     } catch (error) {
         if (!isMissingTableError(error)) throw error;
         log.warn('auth_sessions table missing — returning 0', { route: 'authSecurity.repository' });
@@ -358,27 +367,26 @@ export async function revokeActiveSessionsForUser(userId: number): Promise<numbe
 
 export async function getAuthSessionOverviewForUser(userId: number): Promise<AuthSessionOverview> {
     try {
-        const { rows } = await query<AuthSessionOverviewRow>(
-            `SELECT
-                id,
-                ip_address,
-                user_agent,
-                device_fingerprint,
-                expires_at,
-                revoked_at,
-                last_rotated_at,
-                created_at
-             FROM auth_sessions
-             WHERE admin_user_id = $1
-             ORDER BY created_at DESC`,
-            [userId]
-        );
+        const rows = await db
+            .select({
+                id: authSessions.id,
+                ip_address: authSessions.ipAddress,
+                user_agent: authSessions.userAgent,
+                device_fingerprint: authSessions.deviceFingerprint,
+                expires_at: sql<string>`${authSessions.expiresAt}::text`,
+                revoked_at: sql<string | null>`${authSessions.revokedAt}::text`,
+                last_rotated_at: sql<string | null>`${authSessions.lastRotatedAt}::text`,
+                created_at: sql<string | null>`${authSessions.createdAt}::text`,
+            })
+            .from(authSessions)
+            .where(eq(authSessions.adminUserId, userId))
+            .orderBy(desc(authSessions.createdAt));
 
         let activeSessions = 0;
         let expiredSessions = 0;
         let revokedSessions = 0;
 
-        const sessions = rows.map((row) => {
+        const sessions = (rows as AuthSessionOverviewRow[]).map((row) => {
             const expiresAtDate = new Date(row.expires_at);
             const isExpired = Number.isNaN(expiresAtDate.getTime()) || expiresAtDate <= new Date();
             const status: AuthSessionOverviewItem['status'] = row.revoked_at
@@ -421,7 +429,9 @@ export async function getAuthSessionOverviewForUser(userId: number): Promise<Aut
         };
     } catch (error) {
         if (!isMissingTableError(error)) throw error;
-        log.warn('auth_sessions table missing — returning empty overview', { route: 'authSecurity.repository' });
+        log.warn('auth_sessions table missing — returning empty overview', {
+            route: 'authSecurity.repository',
+        });
 
         return {
             userId,
@@ -461,27 +471,33 @@ export async function getAuthSessionTerminationAuditForUser(
 ): Promise<AuthSessionTerminationAuditItem[]> {
     try {
         const safeLimit = Math.max(1, Math.min(50, limit));
-        const { rows } = await query<AuthSessionTerminationAuditRow>(
-            `SELECT
-                aal.id,
-                aal.event_type,
-                aal.status,
-                aal.request_id,
-                aal.ip_address,
-                aal.created_at,
-                aal.detail_json,
-                aal.admin_user_id AS actor_user_id,
-                actor.email AS actor_email
-             FROM auth_audit_log aal
-             LEFT JOIN admin_users actor ON actor.id = aal.admin_user_id
-             WHERE aal.event_type IN ('auth.session.remote_termination', 'auth.session.remote_termination.noop')
-               AND aal.detail_json ->> 'targetUserId' = $1
-             ORDER BY aal.created_at DESC
-             LIMIT $2`,
-            [String(userId), safeLimit]
-        );
+        const rows = await db
+            .select({
+                id: authAuditLog.id,
+                event_type: authAuditLog.eventType,
+                status: authAuditLog.status,
+                request_id: authAuditLog.requestId,
+                ip_address: authAuditLog.ipAddress,
+                created_at: sql<string>`${authAuditLog.createdAt}::text`,
+                detail_json: authAuditLog.detailJson,
+                actor_user_id: authAuditLog.adminUserId,
+                actor_email: adminUsers.email,
+            })
+            .from(authAuditLog)
+            .leftJoin(adminUsers, eq(adminUsers.id, authAuditLog.adminUserId))
+            .where(
+                and(
+                    inArray(authAuditLog.eventType, [
+                        'auth.session.remote_termination',
+                        'auth.session.remote_termination.noop',
+                    ]),
+                    sql`${authAuditLog.detailJson} ->> 'targetUserId' = ${String(userId)}`
+                )
+            )
+            .orderBy(desc(authAuditLog.createdAt))
+            .limit(safeLimit);
 
-        return rows.map((row) => {
+        return (rows as AuthSessionTerminationAuditRow[]).map((row) => {
             const detail = parseDetailObject(row.detail_json);
 
             return {
@@ -501,7 +517,9 @@ export async function getAuthSessionTerminationAuditForUser(
         });
     } catch (error) {
         if (!isMissingTableError(error)) throw error;
-        log.warn('auth_audit_log table missing — returning empty audit', { route: 'authSecurity.repository' });
+        log.warn('auth_audit_log table missing — returning empty audit', {
+            route: 'authSecurity.repository',
+        });
         return [];
     }
 }
@@ -511,21 +529,25 @@ export async function hasKnownDeviceFingerprint(
     deviceFingerprint: string
 ): Promise<boolean> {
     try {
-        const { rows } = await query<{ found: number }>(
-            `SELECT 1 as found
-             FROM auth_sessions
-             WHERE admin_user_id = $1
-               AND device_fingerprint = $2
-               AND revoked_at IS NULL
-               AND expires_at > CURRENT_TIMESTAMP
-             LIMIT 1`,
-            [userId, deviceFingerprint]
-        );
+        const rows = await db
+            .select({ id: authSessions.id })
+            .from(authSessions)
+            .where(
+                and(
+                    eq(authSessions.adminUserId, userId),
+                    eq(authSessions.deviceFingerprint, deviceFingerprint),
+                    isNull(authSessions.revokedAt),
+                    gt(authSessions.expiresAt, sql`CURRENT_TIMESTAMP`)
+                )
+            )
+            .limit(1);
 
         return rows.length > 0;
     } catch (error) {
         if (!isMissingTableError(error)) throw error;
-        log.warn('auth_sessions table missing — returning false for device check', { route: 'authSecurity.repository' });
+        log.warn('auth_sessions table missing — returning false for device check', {
+            route: 'authSecurity.repository',
+        });
         return false;
     }
 }
@@ -540,20 +562,15 @@ export async function insertAuthAuditEvent(input: {
     detail: Record<string, unknown>;
 }): Promise<void> {
     const safeUserAgent = input.userAgent.slice(0, 512);
-    await query(
-        `INSERT INTO auth_audit_log
-            (admin_user_id, event_type, status, request_id, ip_address, user_agent, detail_json)
-         VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)`,
-        [
-            input.adminUserId,
-            input.eventType,
-            input.status,
-            input.requestId,
-            input.ipAddress,
-            safeUserAgent,
-            JSON.stringify(input.detail),
-        ]
-    );
+    await db.insert(authAuditLog).values({
+        adminUserId: input.adminUserId,
+        eventType: input.eventType,
+        status: input.status,
+        requestId: input.requestId,
+        ipAddress: input.ipAddress,
+        userAgent: safeUserAgent,
+        detailJson: input.detail,
+    });
 }
 
 // ── Audit log listing (superadmin-only) ────────────────────────────────────
@@ -591,58 +608,52 @@ export async function listAuthAuditLogs(options: {
     userId?: number;
     status?: 'success' | 'failure' | 'warning';
 }): Promise<{ items: AuditLogItem[]; total: number }> {
-    const conditions: string[] = [];
-    const params: (string | number)[] = [];
-    let paramIdx = 1;
+    const filters = [];
 
     if (options.eventType) {
-        conditions.push(`aal.event_type = $${paramIdx++}`);
-        params.push(options.eventType);
+        filters.push(eq(authAuditLog.eventType, options.eventType));
     }
 
     if (options.userId) {
-        conditions.push(`aal.admin_user_id = $${paramIdx++}`);
-        params.push(options.userId);
+        filters.push(eq(authAuditLog.adminUserId, options.userId));
     }
 
     if (options.status) {
-        conditions.push(`aal.status = $${paramIdx++}`);
-        params.push(options.status);
+        filters.push(eq(authAuditLog.status, options.status));
     }
 
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const whereCondition = filters.length > 0 ? and(...filters) : undefined;
 
     try {
-        const countResult = await query<{ count: string }>(
-            `SELECT COUNT(*) AS count FROM auth_audit_log aal ${whereClause}`,
-            params
-        );
-        const total = Number.parseInt(countResult.rows[0]?.count ?? '0', 10);
+        const countRows = await db
+            .select({ value: count() })
+            .from(authAuditLog)
+            .where(whereCondition);
+        const total = Number(countRows[0]?.value ?? 0);
 
         const offset = (options.page - 1) * options.limit;
-        const dataParams = [...params, options.limit, offset];
 
-        const { rows } = await query<AuditLogRow>(
-            `SELECT
-                aal.id,
-                aal.admin_user_id,
-                aal.event_type,
-                aal.status,
-                aal.request_id,
-                aal.ip_address,
-                aal.user_agent,
-                aal.detail_json,
-                aal.created_at,
-                au.email AS actor_email
-             FROM auth_audit_log aal
-             LEFT JOIN admin_users au ON au.id = aal.admin_user_id
-             ${whereClause}
-             ORDER BY aal.created_at DESC
-             LIMIT $${paramIdx++} OFFSET $${paramIdx++}`,
-            dataParams
-        );
+        const rows = await db
+            .select({
+                id: authAuditLog.id,
+                admin_user_id: authAuditLog.adminUserId,
+                event_type: authAuditLog.eventType,
+                status: authAuditLog.status,
+                request_id: authAuditLog.requestId,
+                ip_address: authAuditLog.ipAddress,
+                user_agent: authAuditLog.userAgent,
+                detail_json: authAuditLog.detailJson,
+                created_at: sql<string>`${authAuditLog.createdAt}::text`,
+                actor_email: adminUsers.email,
+            })
+            .from(authAuditLog)
+            .leftJoin(adminUsers, eq(adminUsers.id, authAuditLog.adminUserId))
+            .where(whereCondition)
+            .orderBy(desc(authAuditLog.createdAt))
+            .limit(options.limit)
+            .offset(offset);
 
-        const items: AuditLogItem[] = rows.map((row) => ({
+        const items: AuditLogItem[] = (rows as AuditLogRow[]).map((row) => ({
             id: row.id,
             adminUserId: row.admin_user_id,
             actorEmail: row.actor_email,
@@ -658,7 +669,9 @@ export async function listAuthAuditLogs(options: {
         return { items, total };
     } catch (error) {
         if (isMissingTableError(error)) {
-            log.warn('auth_audit_log table missing — returning empty list', { route: 'authSecurity.repository' });
+            log.warn('auth_audit_log table missing — returning empty list', {
+                route: 'authSecurity.repository',
+            });
             return { items: [], total: 0 };
         }
         throw error;
@@ -666,27 +679,29 @@ export async function listAuthAuditLogs(options: {
 }
 
 export async function countSuperadminUsers(): Promise<number> {
-    const { rows } = await query<{ count: string }>(
-        "SELECT COUNT(*) AS count FROM admin_users WHERE role = 'superadmin'"
-    );
-    return Number.parseInt(rows[0]?.count ?? '0', 10);
+    const rows = await db
+        .select({ value: count() })
+        .from(adminUsers)
+        .where(eq(adminUsers.role, 'superadmin'));
+    return Number(rows[0]?.value ?? 0);
 }
 
 // ── Password history (reuse prevention) ────────────────────────────────────
 
 export async function getPasswordHistoryForUser(userId: number, depth: number): Promise<string[]> {
     try {
-        const { rows } = await query<{ password_hash: string }>(
-            `SELECT password_hash FROM password_history
-             WHERE admin_user_id = $1
-             ORDER BY created_at DESC
-             LIMIT $2`,
-            [userId, depth]
-        );
+        const rows = await db
+            .select({ password_hash: passwordHistory.passwordHash })
+            .from(passwordHistory)
+            .where(eq(passwordHistory.adminUserId, userId))
+            .orderBy(desc(passwordHistory.createdAt))
+            .limit(depth);
         return rows.map((row) => row.password_hash);
     } catch (error) {
         if (!isMissingTableError(error)) throw error;
-        log.warn('password_history table missing — returning empty history', { route: 'authSecurity.repository' });
+        log.warn('password_history table missing — returning empty history', {
+            route: 'authSecurity.repository',
+        });
         return [];
     }
 }
@@ -697,24 +712,30 @@ export async function recordPasswordInHistory(
     maxEntries: number
 ): Promise<void> {
     try {
-        await query('INSERT INTO password_history (admin_user_id, password_hash) VALUES ($1, $2)', [
-            userId,
+        await db.insert(passwordHistory).values({
+            adminUserId: userId,
             passwordHash,
-        ]);
+        });
 
-        await query(
-            `DELETE FROM password_history
-             WHERE admin_user_id = $1
-               AND id NOT IN (
-                   SELECT id FROM password_history
-                   WHERE admin_user_id = $1
-                   ORDER BY created_at DESC
-                   LIMIT $2
-               )`,
-            [userId, maxEntries]
-        );
+        const retainedIds = db
+            .select({ id: passwordHistory.id })
+            .from(passwordHistory)
+            .where(eq(passwordHistory.adminUserId, userId))
+            .orderBy(desc(passwordHistory.createdAt))
+            .limit(maxEntries);
+
+        await db
+            .delete(passwordHistory)
+            .where(
+                and(
+                    eq(passwordHistory.adminUserId, userId),
+                    notInArray(passwordHistory.id, retainedIds)
+                )
+            );
     } catch (error) {
         if (!isMissingTableError(error)) throw error;
-        log.warn('password_history table missing — skipped recording', { route: 'authSecurity.repository' });
+        log.warn('password_history table missing — skipped recording', {
+            route: 'authSecurity.repository',
+        });
     }
 }

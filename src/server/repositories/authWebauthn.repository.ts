@@ -1,4 +1,6 @@
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import { adminWebauthnChallenges, adminWebauthnCredentials } from '@/db/schema';
+import { and, asc, eq, isNull, lt, sql } from 'drizzle-orm';
 
 export type AdminWebauthnCredentialRecord = {
     id: number;
@@ -34,13 +36,16 @@ export async function createWebauthnChallenge(input: {
     challenge: string;
     expiresAt: Date;
 }): Promise<number> {
-    const { rows } = await query<{ id: number }>(
-        `INSERT INTO admin_webauthn_challenges
-            (admin_user_id, challenge_type, operation, challenge, expires_at)
-         VALUES ($1, $2, $3, $4, $5)
-         RETURNING id`,
-        [input.adminUserId, input.challengeType, input.operation, input.challenge, input.expiresAt]
-    );
+    const rows = await db
+        .insert(adminWebauthnChallenges)
+        .values({
+            adminUserId: input.adminUserId,
+            challengeType: input.challengeType,
+            operation: input.operation,
+            challenge: input.challenge,
+            expiresAt: input.expiresAt,
+        })
+        .returning({ id: adminWebauthnChallenges.id });
 
     return rows[0]?.id ?? 0;
 }
@@ -50,81 +55,98 @@ export async function consumeWebauthnChallenge(input: {
     adminUserId: number;
     challengeType: 'registration' | 'authentication';
 }): Promise<AdminWebauthnChallengeRecord | null> {
-    const { rows } = await query<AdminWebauthnChallengeRecord>(
-        `UPDATE admin_webauthn_challenges
-         SET consumed_at = CURRENT_TIMESTAMP
-         WHERE id = $1
-           AND admin_user_id = $2
-           AND challenge_type = $3
-           AND consumed_at IS NULL
-         RETURNING id, admin_user_id, challenge_type, operation, challenge, expires_at, consumed_at`,
-        [input.challengeId, input.adminUserId, input.challengeType]
-    );
+    const rows = await db
+        .update(adminWebauthnChallenges)
+        .set({ consumedAt: sql`CURRENT_TIMESTAMP` })
+        .where(
+            and(
+                eq(adminWebauthnChallenges.id, input.challengeId),
+                eq(adminWebauthnChallenges.adminUserId, input.adminUserId),
+                eq(adminWebauthnChallenges.challengeType, input.challengeType),
+                isNull(adminWebauthnChallenges.consumedAt)
+            )
+        )
+        .returning({
+            id: adminWebauthnChallenges.id,
+            admin_user_id: adminWebauthnChallenges.adminUserId,
+            challenge_type: adminWebauthnChallenges.challengeType,
+            operation: adminWebauthnChallenges.operation,
+            challenge: adminWebauthnChallenges.challenge,
+            expires_at: sql<string>`${adminWebauthnChallenges.expiresAt}::text`,
+            consumed_at: sql<string | null>`${adminWebauthnChallenges.consumedAt}::text`,
+        });
 
-    return rows[0] ?? null;
+    return (rows[0] as AdminWebauthnChallengeRecord | undefined) ?? null;
 }
 
 export async function pruneExpiredWebauthnChallenges(): Promise<void> {
-    await query(
-        `DELETE FROM admin_webauthn_challenges
-         WHERE expires_at < CURRENT_TIMESTAMP - INTERVAL '1 day'`
-    );
+    await db
+        .delete(adminWebauthnChallenges)
+        .where(lt(adminWebauthnChallenges.expiresAt, sql`CURRENT_TIMESTAMP - INTERVAL '1 day'`));
 }
 
 export async function listActiveWebauthnCredentialsByUser(
     adminUserId: number
 ): Promise<AdminWebauthnCredentialRecord[]> {
-    const { rows } = await query<AdminWebauthnCredentialRecord>(
-        `SELECT id,
-                admin_user_id,
-                credential_id,
-                credential_public_key_encrypted,
-                counter,
-                transports,
-                aaguid,
-                attestation_format,
-                device_type,
-                backed_up,
-                nickname,
-                last_used_at,
-                revoked_at,
-                created_at
-         FROM admin_webauthn_credentials
-         WHERE admin_user_id = $1
-           AND revoked_at IS NULL
-         ORDER BY created_at ASC`,
-        [adminUserId]
-    );
+    const rows = await db
+        .select({
+            id: adminWebauthnCredentials.id,
+            admin_user_id: adminWebauthnCredentials.adminUserId,
+            credential_id: adminWebauthnCredentials.credentialId,
+            credential_public_key_encrypted: adminWebauthnCredentials.credentialPublicKeyEncrypted,
+            counter: adminWebauthnCredentials.counter,
+            transports: adminWebauthnCredentials.transports,
+            aaguid: adminWebauthnCredentials.aaguid,
+            attestation_format: adminWebauthnCredentials.attestationFormat,
+            device_type: adminWebauthnCredentials.deviceType,
+            backed_up: adminWebauthnCredentials.backedUp,
+            nickname: adminWebauthnCredentials.nickname,
+            last_used_at: sql<string | null>`${adminWebauthnCredentials.lastUsedAt}::text`,
+            revoked_at: sql<string | null>`${adminWebauthnCredentials.revokedAt}::text`,
+            created_at: sql<string>`${adminWebauthnCredentials.createdAt}::text`,
+        })
+        .from(adminWebauthnCredentials)
+        .where(
+            and(
+                eq(adminWebauthnCredentials.adminUserId, adminUserId),
+                isNull(adminWebauthnCredentials.revokedAt)
+            )
+        )
+        .orderBy(asc(adminWebauthnCredentials.createdAt));
 
-    return rows;
+    return rows as AdminWebauthnCredentialRecord[];
 }
 
 export async function getActiveWebauthnCredentialByCredentialId(
     credentialId: string
 ): Promise<AdminWebauthnCredentialRecord | null> {
-    const { rows } = await query<AdminWebauthnCredentialRecord>(
-        `SELECT id,
-                admin_user_id,
-                credential_id,
-                credential_public_key_encrypted,
-                counter,
-                transports,
-                aaguid,
-                attestation_format,
-                device_type,
-                backed_up,
-                nickname,
-                last_used_at,
-                revoked_at,
-                created_at
-         FROM admin_webauthn_credentials
-         WHERE credential_id = $1
-           AND revoked_at IS NULL
-         LIMIT 1`,
-        [credentialId]
-    );
+    const rows = await db
+        .select({
+            id: adminWebauthnCredentials.id,
+            admin_user_id: adminWebauthnCredentials.adminUserId,
+            credential_id: adminWebauthnCredentials.credentialId,
+            credential_public_key_encrypted: adminWebauthnCredentials.credentialPublicKeyEncrypted,
+            counter: adminWebauthnCredentials.counter,
+            transports: adminWebauthnCredentials.transports,
+            aaguid: adminWebauthnCredentials.aaguid,
+            attestation_format: adminWebauthnCredentials.attestationFormat,
+            device_type: adminWebauthnCredentials.deviceType,
+            backed_up: adminWebauthnCredentials.backedUp,
+            nickname: adminWebauthnCredentials.nickname,
+            last_used_at: sql<string | null>`${adminWebauthnCredentials.lastUsedAt}::text`,
+            revoked_at: sql<string | null>`${adminWebauthnCredentials.revokedAt}::text`,
+            created_at: sql<string>`${adminWebauthnCredentials.createdAt}::text`,
+        })
+        .from(adminWebauthnCredentials)
+        .where(
+            and(
+                eq(adminWebauthnCredentials.credentialId, credentialId),
+                isNull(adminWebauthnCredentials.revokedAt)
+            )
+        )
+        .limit(1);
 
-    return rows[0] ?? null;
+    return (rows[0] as AdminWebauthnCredentialRecord | undefined) ?? null;
 }
 
 export async function insertWebauthnCredential(input: {
@@ -139,24 +161,21 @@ export async function insertWebauthnCredential(input: {
     backedUp: boolean;
     nickname: string | null;
 }): Promise<number> {
-    const { rows } = await query<{ id: number }>(
-        `INSERT INTO admin_webauthn_credentials
-            (admin_user_id, credential_id, credential_public_key_encrypted, counter, transports, aaguid, attestation_format, device_type, backed_up, nickname)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-         RETURNING id`,
-        [
-            input.adminUserId,
-            input.credentialId,
-            input.credentialPublicKeyEncrypted,
-            input.counter,
-            input.transports,
-            input.aaguid,
-            input.attestationFormat,
-            input.deviceType,
-            input.backedUp ? 1 : 0,
-            input.nickname,
-        ]
-    );
+    const rows = await db
+        .insert(adminWebauthnCredentials)
+        .values({
+            adminUserId: input.adminUserId,
+            credentialId: input.credentialId,
+            credentialPublicKeyEncrypted: input.credentialPublicKeyEncrypted,
+            counter: input.counter,
+            transports: input.transports,
+            aaguid: input.aaguid,
+            attestationFormat: input.attestationFormat,
+            deviceType: input.deviceType,
+            backedUp: input.backedUp ? 1 : 0,
+            nickname: input.nickname,
+        })
+        .returning({ id: adminWebauthnCredentials.id });
 
     return rows[0]?.id ?? 0;
 }
@@ -165,31 +184,39 @@ export async function updateWebauthnCredentialCounter(input: {
     credentialId: string;
     counter: number;
 }): Promise<void> {
-    await query(
-        `UPDATE admin_webauthn_credentials
-         SET counter = $2,
-             last_used_at = CURRENT_TIMESTAMP,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE credential_id = $1
-           AND revoked_at IS NULL`,
-        [input.credentialId, input.counter]
-    );
+    await db
+        .update(adminWebauthnCredentials)
+        .set({
+            counter: input.counter,
+            lastUsedAt: sql`CURRENT_TIMESTAMP`,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(
+            and(
+                eq(adminWebauthnCredentials.credentialId, input.credentialId),
+                isNull(adminWebauthnCredentials.revokedAt)
+            )
+        );
 }
 
 export async function revokeWebauthnCredentialById(input: {
     credentialId: number;
     adminUserId: number;
 }): Promise<boolean> {
-    const { rows } = await query<{ id: number }>(
-        `UPDATE admin_webauthn_credentials
-         SET revoked_at = CURRENT_TIMESTAMP,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1
-           AND admin_user_id = $2
-           AND revoked_at IS NULL
-         RETURNING id`,
-        [input.credentialId, input.adminUserId]
-    );
+    const rows = await db
+        .update(adminWebauthnCredentials)
+        .set({
+            revokedAt: sql`CURRENT_TIMESTAMP`,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(
+            and(
+                eq(adminWebauthnCredentials.id, input.credentialId),
+                eq(adminWebauthnCredentials.adminUserId, input.adminUserId),
+                isNull(adminWebauthnCredentials.revokedAt)
+            )
+        )
+        .returning({ id: adminWebauthnCredentials.id });
 
     return rows.length > 0;
 }

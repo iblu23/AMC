@@ -1,5 +1,7 @@
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import { contentLocations, locations, news, patientContent, procedures, staff } from '@/db/schema';
 import { log } from '@/lib/logger';
+import { and, asc, desc, eq, isNotNull, ne, sql } from 'drizzle-orm';
 
 export type LocalSeoEntityType = 'procedure' | 'staff' | 'news' | 'patient_content';
 
@@ -651,15 +653,18 @@ function buildContentVariant(
 
 async function ensureTargetLocations(): Promise<LocationRow[]> {
     try {
-        const { rows } = await query<LocationRow>(
-            `SELECT id, name, slug, country
-             FROM locations
-             WHERE is_active = 1
-               AND slug IS NOT NULL
-               AND slug <> ''
-             ORDER BY is_primary DESC, order_index ASC, name ASC`,
-            []
-        );
+        const rows = await db
+            .select({
+                id: locations.id,
+                name: locations.name,
+                slug: locations.slug,
+                country: locations.country,
+            })
+            .from(locations)
+            .where(
+                and(eq(locations.isActive, 1), isNotNull(locations.slug), ne(locations.slug, ''))
+            )
+            .orderBy(desc(locations.isPrimary), asc(locations.orderIndex), asc(locations.name));
 
         if (rows.length > 0) {
             if (TARGET_LOCATION_SEEDS.length > 0) {
@@ -684,15 +689,18 @@ async function ensureTargetLocations(): Promise<LocationRow[]> {
             code: (selectError as DbErrorLike).code ?? 'unknown',
         });
 
-        const { rows } = await query<LocationRow>(
-            `SELECT id, name, slug, country
-             FROM locations
-             WHERE is_active = 1
-               AND slug IS NOT NULL
-               AND slug <> ''
-             ORDER BY name ASC`,
-            []
-        );
+        const rows = await db
+            .select({
+                id: locations.id,
+                name: locations.name,
+                slug: locations.slug,
+                country: locations.country,
+            })
+            .from(locations)
+            .where(
+                and(eq(locations.isActive, 1), isNotNull(locations.slug), ne(locations.slug, ''))
+            )
+            .orderBy(asc(locations.name));
 
         return rows;
     }
@@ -700,11 +708,16 @@ async function ensureTargetLocations(): Promise<LocationRow[]> {
 
 async function fetchProcedureCandidates(): Promise<GatedCandidateRow[]> {
     try {
-        const { rows } = await query<GatedCandidateRow>(
-            `SELECT id, name AS title, slug, seo_title, seo_description
-             FROM procedures
-             WHERE is_active = 1`
-        );
+        const rows = await db
+            .select({
+                id: procedures.id,
+                title: procedures.name,
+                slug: procedures.slug,
+                seo_title: procedures.seoTitle,
+                seo_description: procedures.seoDescription,
+            })
+            .from(procedures)
+            .where(eq(procedures.isActive, 1));
 
         return rows;
     } catch (queryError) {
@@ -724,11 +737,16 @@ async function fetchProcedureCandidates(): Promise<GatedCandidateRow[]> {
 
 async function fetchStaffCandidates(): Promise<GatedCandidateRow[]> {
     try {
-        const { rows } = await query<GatedCandidateRow>(
-            `SELECT id, name AS title, slug, seo_title, seo_description
-             FROM staff
-             WHERE is_active = 1`
-        );
+        const rows = await db
+            .select({
+                id: staff.id,
+                title: staff.name,
+                slug: staff.slug,
+                seo_title: staff.seoTitle,
+                seo_description: staff.seoDescription,
+            })
+            .from(staff)
+            .where(eq(staff.isActive, 1));
 
         return rows;
     } catch (queryError) {
@@ -748,16 +766,22 @@ async function fetchStaffCandidates(): Promise<GatedCandidateRow[]> {
 
 async function fetchNewsCandidates(): Promise<GatedCandidateRow[]> {
     try {
-        const { rows } = await query<GatedCandidateRow>(
-            `SELECT
-                id,
-                title,
-                slug,
-                NULLIF(TRIM(COALESCE(seo_metadata->>'seoTitle', '')), '') AS seo_title,
-                NULLIF(TRIM(COALESCE(seo_metadata->>'metaDescription', '')), '') AS seo_description
-             FROM news
-             WHERE is_published = 1`
-        );
+        const rows = await db
+            .select({
+                id: news.id,
+                title: news.title,
+                slug: news.slug,
+                seo_title: sql<
+                    string | null
+                >`NULLIF(TRIM(COALESCE(${news.seoMetadata}->>'seoTitle', '')), '')`.as('seo_title'),
+                seo_description: sql<
+                    string | null
+                >`NULLIF(TRIM(COALESCE(${news.seoMetadata}->>'metaDescription', '')), '')`.as(
+                    'seo_description'
+                ),
+            })
+            .from(news)
+            .where(eq(news.isPublished, 1));
 
         return rows;
     } catch (queryError) {
@@ -777,17 +801,24 @@ async function fetchNewsCandidates(): Promise<GatedCandidateRow[]> {
 
 async function fetchPatientFaqCandidates(): Promise<GatedCandidateRow[]> {
     try {
-        const { rows } = await query<GatedCandidateRow>(
-            `SELECT
-                id,
-                title,
-                slug,
-                NULLIF(TRIM(COALESCE(seo_metadata->>'seoTitle', '')), '') AS seo_title,
-                NULLIF(TRIM(COALESCE(seo_metadata->>'metaDescription', '')), '') AS seo_description
-             FROM patient_content
-             WHERE is_published = 1
-               AND content_type = 'faq'`
-        );
+        const rows = await db
+            .select({
+                id: patientContent.id,
+                title: patientContent.title,
+                slug: patientContent.slug,
+                seo_title: sql<
+                    string | null
+                >`NULLIF(TRIM(COALESCE(${patientContent.seoMetadata}->>'seoTitle', '')), '')`.as(
+                    'seo_title'
+                ),
+                seo_description: sql<
+                    string | null
+                >`NULLIF(TRIM(COALESCE(${patientContent.seoMetadata}->>'metaDescription', '')), '')`.as(
+                    'seo_description'
+                ),
+            })
+            .from(patientContent)
+            .where(and(eq(patientContent.isPublished, 1), eq(patientContent.contentType, 'faq')));
 
         return rows;
     } catch (queryError) {
@@ -890,55 +921,44 @@ async function insertContentLocationRows(rows: ContentLocationInsertRow[]): Prom
         return 0;
     }
 
-    const values: unknown[] = [];
-    const placeholders = rows
-        .map((row, index) => {
-            const base = index * 9;
-            values.push(
-                row.entityType,
-                row.entityId,
-                row.locationId,
-                row.titleVariant,
-                row.descriptionVariant,
-                row.contentVariant,
-                'approved',
-                row.canonicalUrl,
-                0
-            );
-
-            return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, $${base + 8}, $${base + 9})`;
-        })
-        .join(',\n');
-
-    const result = await query(
-        `INSERT INTO content_locations (
-            entity_type,
-            entity_id,
-            location_id,
-            title_variant,
-            description_variant,
-            content_variant,
-            ai_content_status,
-            canonical_url,
-            is_canonical
+    const affected = await db
+        .insert(contentLocations)
+        .values(
+            rows.map((row) => ({
+                entityType: row.entityType,
+                entityId: row.entityId,
+                locationId: row.locationId,
+                titleVariant: row.titleVariant,
+                descriptionVariant: row.descriptionVariant,
+                contentVariant: row.contentVariant,
+                aiContentStatus: 'approved',
+                canonicalUrl: row.canonicalUrl,
+                isCanonical: 0,
+            }))
         )
-        VALUES ${placeholders}
-        ON CONFLICT (entity_type, entity_id, location_id) DO UPDATE
-        SET title_variant = EXCLUDED.title_variant,
-            description_variant = EXCLUDED.description_variant,
-            content_variant = EXCLUDED.content_variant,
-            ai_content_status = EXCLUDED.ai_content_status,
-            canonical_url = EXCLUDED.canonical_url,
-            is_canonical = EXCLUDED.is_canonical,
-            is_deleted = 0,
-            deleted_at = NULL,
-            deleted_by = NULL,
-            updated_at = NOW()
-        WHERE content_locations.is_deleted = 1`,
-        values
-    );
+        .onConflictDoUpdate({
+            target: [
+                contentLocations.entityType,
+                contentLocations.entityId,
+                contentLocations.locationId,
+            ],
+            set: {
+                titleVariant: sql`excluded.title_variant`,
+                descriptionVariant: sql`excluded.description_variant`,
+                contentVariant: sql`excluded.content_variant`,
+                aiContentStatus: sql`excluded.ai_content_status`,
+                canonicalUrl: sql`excluded.canonical_url`,
+                isCanonical: sql`excluded.is_canonical`,
+                isDeleted: 0,
+                deletedAt: null,
+                deletedBy: null,
+                updatedAt: sql`NOW()`,
+            },
+            setWhere: eq(contentLocations.isDeleted, 1),
+        })
+        .returning({ id: contentLocations.id });
 
-    return result.rowCount ?? 0;
+    return affected.length;
 }
 
 async function insertRowsByEntityType(
@@ -1153,25 +1173,26 @@ export async function deleteAllGeneratedLocalSeoPages(options: {
     permanent?: boolean;
 }): Promise<DeleteAllLocalSeoPagesReport> {
     if (options.permanent) {
-        const result = await query('DELETE FROM content_locations');
+        const result = await db.delete(contentLocations).returning({ id: contentLocations.id });
         return {
-            deleted: result.rowCount ?? 0,
+            deleted: result.length,
             mode: 'permanent',
         };
     }
 
-    const result = await query(
-        `UPDATE content_locations
-         SET is_deleted = 1,
-             deleted_at = NOW(),
-             deleted_by = $1,
-             updated_at = NOW()
-         WHERE is_deleted = 0`,
-        [options.adminId]
-    );
+    const result = await db
+        .update(contentLocations)
+        .set({
+            isDeleted: 1,
+            deletedAt: sql`NOW()`,
+            deletedBy: options.adminId,
+            updatedAt: sql`NOW()`,
+        })
+        .where(eq(contentLocations.isDeleted, 0))
+        .returning({ id: contentLocations.id });
 
     return {
-        deleted: result.rowCount ?? 0,
+        deleted: result.length,
         mode: 'soft',
     };
 }

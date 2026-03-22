@@ -1,4 +1,4 @@
-import { db, query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
 import { contentTranslations, services } from '@/db/schema';
 import { and, asc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 
@@ -109,24 +109,32 @@ export async function createService(input: {
     imageUrl: string | null;
     requiresConsultation: boolean;
 }) {
-    const { rows } = await query(
-        `INSERT INTO services
-            (name, slug, description, duration_minutes, price, category, image_url, requires_consultation)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-         RETURNING *`,
-        [
-            input.name,
-            input.slug,
-            input.description,
-            input.durationMinutes,
-            input.price,
-            input.category,
-            input.imageUrl,
-            input.requiresConsultation ? 1 : 0,
-        ]
-    );
+    const rows = await db
+        .insert(services)
+        .values({
+            name: input.name,
+            slug: input.slug,
+            description: input.description,
+            durationMinutes: input.durationMinutes,
+            price: String(input.price),
+            category: input.category,
+            imageUrl: input.imageUrl,
+            requiresConsultation: input.requiresConsultation ? 1 : 0,
+        })
+        .returning();
 
-    return rows[0];
+    const row = rows[0];
+    if (!row) return null;
+
+    return {
+        ...row,
+        duration_minutes: row.durationMinutes,
+        image_url: row.imageUrl,
+        is_active: row.isActive,
+        requires_consultation: row.requiresConsultation,
+        created_at: row.createdAt,
+        updated_at: row.updatedAt,
+    };
 }
 
 export async function updateService(input: {
@@ -140,37 +148,38 @@ export async function updateService(input: {
     isActive: boolean;
     requiresConsultation: boolean;
 }) {
-    await query(
-        `UPDATE services
-         SET name = $1,
-             description = $2,
-             duration_minutes = $3,
-             price = $4,
-             category = $5,
-             image_url = $6,
-             is_active = $7,
-             requires_consultation = $8,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $9`,
-        [
-            input.name,
-            input.description,
-            input.durationMinutes,
-            input.price,
-            input.category,
-            input.imageUrl,
-            input.isActive ? 1 : 0,
-            input.requiresConsultation ? 1 : 0,
-            input.id,
-        ]
-    );
+    await db
+        .update(services)
+        .set({
+            name: input.name,
+            description: input.description,
+            durationMinutes: input.durationMinutes,
+            price: String(input.price),
+            category: input.category,
+            imageUrl: input.imageUrl,
+            isActive: input.isActive ? 1 : 0,
+            requiresConsultation: input.requiresConsultation ? 1 : 0,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(services.id, input.id));
 
-    const { rows } = await query('SELECT * FROM services WHERE id = $1', [input.id]);
-    return rows[0] ?? null;
+    const rows = await db.select().from(services).where(eq(services.id, input.id)).limit(1);
+    const row = rows[0];
+    if (!row) return null;
+
+    return {
+        ...row,
+        duration_minutes: row.durationMinutes,
+        image_url: row.imageUrl,
+        is_active: row.isActive,
+        requires_consultation: row.requiresConsultation,
+        created_at: row.createdAt,
+        updated_at: row.updatedAt,
+    };
 }
 
 export async function deleteService(id: number) {
-    await query('DELETE FROM services WHERE id = $1', [id]);
+    await db.delete(services).where(eq(services.id, id));
 }
 
 export async function listServiceCategories() {

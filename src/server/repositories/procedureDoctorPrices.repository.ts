@@ -1,6 +1,13 @@
-import { db, query } from '@/db/drizzle';
-import { staff, priceCatalogDoctorOverrides, priceCatalogEntries, procedures } from '@/db/schema';
-import { eq, and, or, sql, asc } from 'drizzle-orm';
+import { db } from '@/db/drizzle';
+import {
+    priceCatalogDoctorOverrides,
+    priceCatalogEntries,
+    priceCatalogEntryStaff,
+    procedures,
+    staff,
+    staffProcedures,
+} from '@/db/schema';
+import { and, asc, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 
 let procedureDoctorPricingSchemaReadyPromise: Promise<void> | null = null;
 let procedureDoctorPricingSchemaSnapshotPromise: Promise<ProcedureDoctorPricingSchemaSnapshot> | null =
@@ -55,33 +62,26 @@ type ProcedureDoctorPricingSchemaSnapshot = {
 };
 
 async function loadProcedureDoctorPricingSchemaSnapshot(tableNames: string[]) {
-    const tablesResult = await query<{ table_name: string }>(
-        `
-            SELECT table_name
-            FROM information_schema.tables
-            WHERE table_schema = 'public'
-              AND table_name = ANY($1::text[])
-        `,
-        [tableNames]
-    );
+    const tablesResult = await db
+        .select({ table_name: sql<string>`table_name` })
+        .from(sql`information_schema.tables`)
+        .where(sql`table_schema = 'public' AND table_name = ANY(${tableNames}::text[])`);
 
     const existingTables = new Set(
-        tablesResult.rows.map((row) => row.table_name).filter((name): name is string => !!name)
+        tablesResult.map((row) => row.table_name).filter((name): name is string => !!name)
     );
 
-    const columnsResult = await query<{ table_name: string; column_name: string }>(
-        `
-            SELECT table_name, column_name
-            FROM information_schema.columns
-            WHERE table_schema = 'public'
-              AND table_name = ANY($1::text[])
-        `,
-        [tableNames]
-    );
+    const columnsResult = await db
+        .select({
+            table_name: sql<string>`table_name`,
+            column_name: sql<string>`column_name`,
+        })
+        .from(sql`information_schema.columns`)
+        .where(sql`table_schema = 'public' AND table_name = ANY(${tableNames}::text[])`);
 
     const columnsByTable = new Map<string, Set<string>>();
 
-    for (const row of columnsResult.rows) {
+    for (const row of columnsResult) {
         if (!row.table_name || !row.column_name) {
             continue;
         }
@@ -292,66 +292,124 @@ export async function listPricingDoctors() {
 
     const staffIds = rows.map((row) => row.id);
 
-    const overrideCountsResult = await query<{ staff_id: number; override_count: number }>(
-        `
-            SELECT pcdo.staff_id, COUNT(*)::int AS override_count
-            FROM price_catalog_doctor_overrides pcdo
-            INNER JOIN price_catalog_entries pce ON pce.id = pcdo.price_catalog_entry_id
-            WHERE pcdo.staff_id = ANY($1::int[])
-              AND pce.is_archived = 0
-            GROUP BY pcdo.staff_id
-        `,
-        [staffIds]
-    );
+    const overrideCountsResult = await db
+        .select({
+            staff_id: priceCatalogDoctorOverrides.staffId,
+            override_count: sql<number>`COUNT(*)::int`,
+        })
+        .from(priceCatalogDoctorOverrides)
+        .innerJoin(
+            priceCatalogEntries,
+            eq(priceCatalogEntries.id, priceCatalogDoctorOverrides.priceCatalogEntryId)
+        )
+        .where(
+            and(
+                inArray(priceCatalogDoctorOverrides.staffId, staffIds),
+                eq(priceCatalogEntries.isArchived, 0)
+            )
+        )
+        .groupBy(priceCatalogDoctorOverrides.staffId);
 
-    const procedureCountSources = [
-        `
-            SELECT pcdo.staff_id, COALESCE(pcdo.procedure_id, pce.procedure_id) AS procedure_id
-            FROM price_catalog_doctor_overrides pcdo
-            INNER JOIN price_catalog_entries pce ON pce.id = pcdo.price_catalog_entry_id
-            WHERE pcdo.staff_id = ANY($1::int[])
-              AND pce.is_archived = 0
-              AND COALESCE(pcdo.procedure_id, pce.procedure_id) IS NOT NULL
-        `,
-    ];
+    const visiblePairs = new Map<number, Set<number>>();
+    const addVisiblePair = (staffId: number, procedureId: number | null) => {
+        if (!Number.isFinite(staffId) || !Number.isFinite(procedureId ?? Number.NaN)) {
+            return;
+        }
+
+        const normalizedStaffId = Number(staffId);
+        const normalizedProcedureId = Number(procedureId);
+        if (!Number.isInteger(normalizedStaffId) || !Number.isInteger(normalizedProcedureId)) {
+            return;
+        }
+
+        const set = visiblePairs.get(normalizedStaffId) ?? new Set<number>();
+        set.add(normalizedProcedureId);
+        visiblePairs.set(normalizedStaffId, set);
+    };
+
+    const overrideVisibleRows = await db
+        .select({
+            staff_id: priceCatalogDoctorOverrides.staffId,
+            procedure_id: sql<
+                number | null
+            >`COALESCE(${priceCatalogDoctorOverrides.procedureId}, ${priceCatalogEntries.procedureId})`,
+        })
+        .from(priceCatalogDoctorOverrides)
+        .innerJoin(
+            priceCatalogEntries,
+            eq(priceCatalogEntries.id, priceCatalogDoctorOverrides.priceCatalogEntryId)
+        )
+        .where(
+            and(
+                inArray(priceCatalogDoctorOverrides.staffId, staffIds),
+                eq(priceCatalogEntries.isArchived, 0),
+                isNotNull(
+                    sql`COALESCE(${priceCatalogDoctorOverrides.procedureId}, ${priceCatalogEntries.procedureId})`
+                )
+            )
+        );
+
+    for (const row of overrideVisibleRows) {
+        addVisiblePair(row.staff_id, row.procedure_id);
+    }
 
     if (supportsLegacyStaffProcedures) {
-        procedureCountSources.push(`
-            SELECT sp.staff_id, sp.procedure_id
-            FROM staff_procedures sp
-            INNER JOIN price_catalog_entries pce ON pce.procedure_id = sp.procedure_id
-            WHERE sp.staff_id = ANY($1::int[])
-              AND pce.is_archived = 0
-        `);
+        const legacyRows = await db
+            .select({
+                staff_id: staffProcedures.staffId,
+                procedure_id: staffProcedures.procedureId,
+            })
+            .from(staffProcedures)
+            .innerJoin(
+                priceCatalogEntries,
+                eq(priceCatalogEntries.procedureId, staffProcedures.procedureId)
+            )
+            .where(
+                and(
+                    inArray(staffProcedures.staffId, staffIds),
+                    eq(priceCatalogEntries.isArchived, 0)
+                )
+            );
+
+        for (const row of legacyRows) {
+            addVisiblePair(row.staff_id, row.procedure_id);
+        }
     }
 
     if (supportsEntryStaffAssignments) {
-        procedureCountSources.push(`
-            SELECT pces.staff_id, pce.procedure_id
-            FROM price_catalog_entry_staff pces
-            INNER JOIN price_catalog_entries pce ON pce.id = pces.price_catalog_entry_id
-            WHERE pces.staff_id = ANY($1::int[])
-              AND pce.is_archived = 0
-              AND pce.procedure_id IS NOT NULL
-        `);
+        const assignmentRows = await db
+            .select({
+                staff_id: priceCatalogEntryStaff.staffId,
+                procedure_id: priceCatalogEntries.procedureId,
+            })
+            .from(priceCatalogEntryStaff)
+            .innerJoin(
+                priceCatalogEntries,
+                eq(priceCatalogEntries.id, priceCatalogEntryStaff.priceCatalogEntryId)
+            )
+            .where(
+                and(
+                    inArray(priceCatalogEntryStaff.staffId, staffIds),
+                    eq(priceCatalogEntries.isArchived, 0),
+                    isNotNull(priceCatalogEntries.procedureId)
+                )
+            );
+
+        for (const row of assignmentRows) {
+            addVisiblePair(row.staff_id, row.procedure_id);
+        }
     }
 
-    const procedureCountsResult = await query<{ staff_id: number; procedure_count: number }>(
-        `
-            SELECT visible.staff_id, COUNT(DISTINCT visible.procedure_id)::int AS procedure_count
-            FROM (
-                ${procedureCountSources.join('\nUNION\n')}
-            ) visible
-            GROUP BY visible.staff_id
-        `,
-        [staffIds]
-    );
+    const procedureCountsResult = Array.from(visiblePairs.entries()).map(([staff_id, set]) => ({
+        staff_id,
+        procedure_count: set.size,
+    }));
 
     const overrideCountsByStaffId = new Map<number, number>(
-        overrideCountsResult.rows.map((row) => [row.staff_id, Number(row.override_count ?? 0)])
+        overrideCountsResult.map((row) => [row.staff_id, Number(row.override_count ?? 0)])
     );
     const procedureCountsByStaffId = new Map<number, number>(
-        procedureCountsResult.rows.map((row) => [row.staff_id, Number(row.procedure_count ?? 0)])
+        procedureCountsResult.map((row) => [row.staff_id, Number(row.procedure_count ?? 0)])
     );
 
     return rows.map((row) => ({

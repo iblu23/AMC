@@ -1,5 +1,6 @@
-import { db, query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
 import {
+    priceCatalogAdditionalCosts,
     priceCatalogEntries,
     priceManagerAdditionalCostLabelOptions,
     priceManagerCategoryOptions,
@@ -47,32 +48,25 @@ async function loadSchemaSnapshot(tableNames: string[]): Promise<{
     existingTables: Set<string>;
     columnsByTable: TableColumnsMap;
 }> {
-    const tablesResult = await query<{ table_name: string }>(
-        `
-            SELECT table_name
-            FROM information_schema.tables
-            WHERE table_schema = 'public'
-              AND table_name = ANY($1::text[])
-        `,
-        [tableNames]
-    );
+    const tablesResult = await db
+        .select({ table_name: sql<string>`table_name` })
+        .from(sql`information_schema.tables`)
+        .where(sql`table_schema = 'public' AND table_name = ANY(${tableNames}::text[])`);
 
     const existingTables = new Set(
-        tablesResult.rows.map((row) => row.table_name).filter((name): name is string => !!name)
+        tablesResult.map((row) => row.table_name).filter((name): name is string => !!name)
     );
 
-    const columnsResult = await query<{ table_name: string; column_name: string }>(
-        `
-            SELECT table_name, column_name
-            FROM information_schema.columns
-            WHERE table_schema = 'public'
-              AND table_name = ANY($1::text[])
-        `,
-        [tableNames]
-    );
+    const columnsResult = await db
+        .select({
+            table_name: sql<string>`table_name`,
+            column_name: sql<string>`column_name`,
+        })
+        .from(sql`information_schema.columns`)
+        .where(sql`table_schema = 'public' AND table_name = ANY(${tableNames}::text[])`);
 
     const columnsByTable: TableColumnsMap = new Map();
-    for (const row of columnsResult.rows) {
+    for (const row of columnsResult) {
         if (!row.table_name || !row.column_name) {
             continue;
         }
@@ -337,21 +331,13 @@ export async function listPriceManagerDropdownOptions(): Promise<{
             .from(procedures)
             .where(eq(procedures.isArchived, 0))
             .orderBy(sql`LOWER(${procedures.name}) ASC`, asc(procedures.id)),
-        query<{ name: string }>(
-            `SELECT MIN(TRIM(candidate.name)) AS name
-                 FROM (
-                     SELECT COALESCE(procedure_name, '') AS name
-                     FROM price_catalog_entries
-                     WHERE is_archived = 0
-                     UNION ALL
-                     SELECT COALESCE(name, '') AS name
-                     FROM price_catalog_entries
-                     WHERE is_archived = 0
-                 ) AS candidate
-                 WHERE candidate.name <> ''
-                 GROUP BY LOWER(TRIM(candidate.name))
-                 ORDER BY LOWER(TRIM(candidate.name)) ASC`
-        ),
+        db
+            .select({
+                procedure_name: priceCatalogEntries.procedureName,
+                entry_name: priceCatalogEntries.name,
+            })
+            .from(priceCatalogEntries)
+            .where(eq(priceCatalogEntries.isArchived, 0)),
         db
             .select({ name: priceManagerAdditionalCostLabelOptions.name })
             .from(priceManagerAdditionalCostLabelOptions)
@@ -359,33 +345,51 @@ export async function listPriceManagerDropdownOptions(): Promise<{
                 asc(priceManagerAdditionalCostLabelOptions.orderIndex),
                 sql`LOWER(${priceManagerAdditionalCostLabelOptions.name}) ASC`
             ),
-        // Backwards compat: include labels from actual price entries (JSONB + normalized table)
-        query<{ name: string }>(
-            `SELECT MIN(TRIM(lbl.label)) AS name
-                 FROM (
-                     SELECT cost_item->>'label' AS label
-                     FROM price_catalog_entries,
-                          LATERAL jsonb_array_elements(
-                              CASE WHEN jsonb_typeof(additional_costs) = 'array'
-                                   THEN additional_costs ELSE '[]'::jsonb END
-                          ) AS cost_item
-                     WHERE cost_item->>'label' IS NOT NULL
-                       AND LENGTH(TRIM(cost_item->>'label')) > 0
-                     UNION
-                     SELECT pac.label
-                     FROM price_catalog_additional_costs pac
-                     WHERE pac.label IS NOT NULL AND LENGTH(TRIM(pac.label)) > 0
-                 ) AS lbl(label)
-                 WHERE lbl.label IS NOT NULL AND LENGTH(TRIM(lbl.label)) > 0
-                 GROUP BY LOWER(TRIM(lbl.label))
-                 ORDER BY LOWER(TRIM(lbl.label)) ASC`
-        ),
+        Promise.all([
+            db
+                .select({ additional_costs: priceCatalogEntries.additionalCosts })
+                .from(priceCatalogEntries),
+            db
+                .select({ label: priceCatalogAdditionalCosts.label })
+                .from(priceCatalogAdditionalCosts),
+        ]),
     ]);
 
     const optionsSet = new Set(costLabelsFromOptions.map((r) => r.name.trim().toLowerCase()));
-    const fromCatalog = costLabelsFromCatalog.rows
-        .map((r) => r.name.trim())
-        .filter((n) => n && !optionsSet.has(n.toLowerCase()));
+    const catalogLabelMap = new Map<string, string>();
+    const [entryCostRows, normalizedCostRows] = costLabelsFromCatalog;
+
+    for (const row of entryCostRows) {
+        const additionalCosts = row.additional_costs;
+        if (!Array.isArray(additionalCosts)) continue;
+
+        for (const item of additionalCosts) {
+            if (!item || typeof item !== 'object') continue;
+            const labelValue = (item as { label?: unknown }).label;
+            if (typeof labelValue !== 'string') continue;
+            const trimmed = labelValue.trim();
+            if (!trimmed) continue;
+            const key = trimmed.toLowerCase();
+            const existing = catalogLabelMap.get(key);
+            if (!existing || trimmed.localeCompare(existing, 'pl', { sensitivity: 'base' }) < 0) {
+                catalogLabelMap.set(key, trimmed);
+            }
+        }
+    }
+
+    for (const row of normalizedCostRows) {
+        const trimmed = row.label?.trim();
+        if (!trimmed) continue;
+        const key = trimmed.toLowerCase();
+        const existing = catalogLabelMap.get(key);
+        if (!existing || trimmed.localeCompare(existing, 'pl', { sensitivity: 'base' }) < 0) {
+            catalogLabelMap.set(key, trimmed);
+        }
+    }
+
+    const fromCatalog = Array.from(catalogLabelMap.values()).filter(
+        (n) => n && !optionsSet.has(n.toLowerCase())
+    );
     const additionalCostLabels = [...costLabelsFromOptions.map((r) => r.name), ...fromCatalog];
 
     const procedureNameSet = new Set<string>();
@@ -395,8 +399,24 @@ export async function listPriceManagerDropdownOptions(): Promise<{
             procedureNameSet.add(normalized);
         }
     }
-    for (const row of priceCatalogNamesResult.rows) {
-        const normalized = row.name.trim();
+    const procedureNameMap = new Map<string, string>();
+    for (const row of priceCatalogNamesResult) {
+        const candidates = [row.procedure_name, row.entry_name];
+        for (const candidate of candidates) {
+            const normalized = candidate?.trim();
+            if (!normalized) continue;
+            const key = normalized.toLowerCase();
+            const existing = procedureNameMap.get(key);
+            if (
+                !existing ||
+                normalized.localeCompare(existing, 'pl', { sensitivity: 'base' }) < 0
+            ) {
+                procedureNameMap.set(key, normalized);
+            }
+        }
+    }
+
+    for (const normalized of procedureNameMap.values()) {
         if (normalized) {
             procedureNameSet.add(normalized);
         }

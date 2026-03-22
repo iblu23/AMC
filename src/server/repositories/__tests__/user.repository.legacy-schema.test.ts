@@ -1,11 +1,55 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const { queryMock } = vi.hoisted(() => ({
-    queryMock: vi.fn(),
-}));
+// ── Chainable Drizzle `db` mock ────────────────────────────────────────────
+// Each queued entry is either { rows: T[] } for success or { error: Error }
+// for rejection. The chain resolves/rejects when awaited.
+
+type QueueEntry = { rows: unknown[] } | { error: Error };
+
+const resultQueue: QueueEntry[] = [];
+
+function createChain(): Record<string, unknown> {
+    const self: Record<string, unknown> = {};
+    const chainMethods = [
+        'select',
+        'from',
+        'where',
+        'limit',
+        'orderBy',
+        'set',
+        'values',
+        'returning',
+        'insert',
+        'update',
+        'delete',
+    ];
+    for (const m of chainMethods) {
+        self[m] = (..._args: unknown[]) => self;
+    }
+    // Make it thenable — dequeue on await
+    self['then'] = (resolve: (v: unknown) => void, reject: (e: unknown) => void) => {
+        const entry = resultQueue.shift();
+        if (!entry) return resolve([]);
+        if ('error' in entry) return reject(entry.error);
+        return resolve(entry.rows);
+    };
+    return self;
+}
+
+const dbMock = {
+    select: (..._args: unknown[]) => createChain(),
+    insert: (..._args: unknown[]) => createChain(),
+    update: (..._args: unknown[]) => createChain(),
+    delete: (..._args: unknown[]) => createChain(),
+};
 
 vi.mock('@/db/drizzle', () => ({
-    query: queryMock,
+    db: dbMock,
+}));
+
+vi.mock('@/db/schema', () => ({
+    adminUsers: {},
+    adminEmailVerificationTokens: {},
 }));
 
 vi.mock('@/lib/logger', () => ({
@@ -23,13 +67,13 @@ import {
     listAdminUsers,
 } from '@/server/repositories/user.repository';
 
-describe('user.repository strict snake_case schema', () => {
+describe('user.repository Drizzle ORM migration', () => {
     afterEach(() => {
-        vi.resetAllMocks();
+        resultQueue.length = 0;
     });
 
     it('returns admin user with snake_case columns from single query', async () => {
-        queryMock.mockResolvedValueOnce({
+        resultQueue.push({
             rows: [
                 {
                     id: 1,
@@ -52,17 +96,15 @@ describe('user.repository strict snake_case schema', () => {
 
         const result = await findActiveAdminUserByEmailWithPassword('admin@example.com');
 
-        expect(queryMock).toHaveBeenCalledTimes(1);
         expect(result).toMatchObject({ id: 1, email: 'admin@example.com' });
     });
 
     it('propagates DB errors without fallback', async () => {
-        queryMock.mockRejectedValueOnce(new Error('connection error'));
+        resultQueue.push({ error: new Error('connection error') });
 
         await expect(findActiveAdminUserByEmailWithPassword('x@e.com')).rejects.toThrow(
             'connection error'
         );
-        expect(queryMock).toHaveBeenCalledTimes(1);
     });
 
     it('falls back to compatibility query when auth columns are missing', async () => {
@@ -70,7 +112,9 @@ describe('user.repository strict snake_case schema', () => {
             code: '42703',
         });
 
-        queryMock.mockRejectedValueOnce(missingColumnError).mockResolvedValueOnce({
+        // First query fails with column error, second succeeds (legacy fallback)
+        resultQueue.push({ error: missingColumnError });
+        resultQueue.push({
             rows: [
                 {
                     id: 1,
@@ -93,7 +137,6 @@ describe('user.repository strict snake_case schema', () => {
 
         const result = await findActiveAdminUserByEmailWithPassword('admin@example.com');
 
-        expect(queryMock).toHaveBeenCalledTimes(2);
         expect(result).toMatchObject({
             id: 1,
             email: 'admin@example.com',
@@ -102,7 +145,7 @@ describe('user.repository strict snake_case schema', () => {
     });
 
     it('returns null when user is not found', async () => {
-        queryMock.mockResolvedValueOnce({ rows: [] });
+        resultQueue.push({ rows: [] });
 
         const result = await findAdminUserById(999);
         expect(result).toBeNull();
@@ -116,7 +159,8 @@ describe('user.repository strict snake_case schema', () => {
             }
         );
 
-        queryMock.mockRejectedValueOnce(missingColumnError).mockResolvedValueOnce({
+        resultQueue.push({ error: missingColumnError });
+        resultQueue.push({
             rows: [
                 {
                     id: 7,
@@ -132,7 +176,6 @@ describe('user.repository strict snake_case schema', () => {
 
         const result = await findAdminUserById(7);
 
-        expect(queryMock).toHaveBeenCalledTimes(2);
         expect(result).toMatchObject({
             id: 7,
             email: 'legacy@example.com',
@@ -141,7 +184,7 @@ describe('user.repository strict snake_case schema', () => {
     });
 
     it('lists admin users without fallback', async () => {
-        queryMock.mockResolvedValueOnce({
+        resultQueue.push({
             rows: [
                 {
                     id: 1,
@@ -160,7 +203,6 @@ describe('user.repository strict snake_case schema', () => {
 
         const result = await listAdminUsers();
 
-        expect(queryMock).toHaveBeenCalledTimes(1);
         expect(result).toHaveLength(1);
         expect(result[0].email).toBe('admin@test.com');
     });
@@ -173,7 +215,8 @@ describe('user.repository strict snake_case schema', () => {
             }
         );
 
-        queryMock.mockRejectedValueOnce(missingColumnError).mockResolvedValueOnce({
+        resultQueue.push({ error: missingColumnError });
+        resultQueue.push({
             rows: [
                 {
                     id: 9,
@@ -192,7 +235,6 @@ describe('user.repository strict snake_case schema', () => {
 
         const result = await listAdminUsers();
 
-        expect(queryMock).toHaveBeenCalledTimes(2);
         expect(result).toHaveLength(1);
         expect(result[0]).toMatchObject({
             id: 9,

@@ -1,4 +1,16 @@
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import {
+    contentLocations,
+    contentTranslations,
+    locationFaqs,
+    locations,
+    locationTestimonials,
+    news,
+    procedures,
+    staff,
+    staffCalendar,
+    staffLocations,
+} from '@/db/schema';
 import { getActiveStaffBySlug, type StaffProfileRow } from '@/server/services/staffPublicService';
 import { listStaffInService } from '@/server/services/staffService';
 import {
@@ -6,6 +18,8 @@ import {
     generateNewsLocationFallback,
     generateStaffLocationFallback,
 } from '@/server/services/locationAiContentService';
+import { alias } from 'drizzle-orm/pg-core';
+import { and, asc, desc, eq, inArray, isNotNull, or, sql } from 'drizzle-orm';
 
 export interface LocationRow {
     id: number;
@@ -101,15 +115,28 @@ function parseNumberArray(input: unknown): number[] {
 }
 
 export async function getLocationBySlug(slug: string): Promise<LocationRow | null> {
-    const { rows } = await query<LocationRow>(
-        `SELECT id, name, slug, type, country, country_code, region, region_code,
-                distance_from_clinic_km, parking_info, public_transport_info,
-                accommodation_info, nearby_landmarks, meta_title, meta_description, seo_keywords
-         FROM locations
-         WHERE slug = $1 AND is_active = 1
-         LIMIT 1`,
-        [slug]
-    );
+    const rows = await db
+        .select({
+            id: locations.id,
+            name: locations.name,
+            slug: locations.slug,
+            type: locations.type,
+            country: locations.country,
+            country_code: locations.countryCode,
+            region: locations.region,
+            region_code: locations.regionCode,
+            distance_from_clinic_km: locations.distanceFromClinicKm,
+            parking_info: locations.parkingInfo,
+            public_transport_info: locations.publicTransportInfo,
+            accommodation_info: locations.accommodationInfo,
+            nearby_landmarks: locations.nearbyLandmarks,
+            meta_title: locations.metaTitle,
+            meta_description: locations.metaDescription,
+            seo_keywords: locations.seoKeywords,
+        })
+        .from(locations)
+        .where(and(eq(locations.slug, slug), eq(locations.isActive, 1)))
+        .limit(1);
 
     return rows[0] ?? null;
 }
@@ -121,36 +148,65 @@ export async function getIntersectionContent(
     locale?: string
 ): Promise<IntersectionContentRow | null> {
     const lang = normalizeLang(locale);
+    const tt = alias(contentTranslations, 'tt');
+    const td = alias(contentTranslations, 'td');
+    const tc = alias(contentTranslations, 'tc');
 
-    const { rows } = await query<IntersectionContentRow>(
-        `SELECT
-                cl.id,
-                COALESCE(tt.value, cl.title_variant) AS title_variant,
-                COALESCE(td.value, cl.description_variant) AS description_variant,
-                COALESCE(tc.value, cl.content_variant) AS content_variant,
-                cl.schema_markup,
-                ai_generated_content, ai_content_status, canonical_url, is_canonical,
-                local_testimonial_ids
-         FROM content_locations cl
-         LEFT JOIN content_translations tt
-           ON tt.entity_type = 'content_locations'
-          AND tt.entity_id = cl.id
-          AND tt.field_name = 'title_variant'
-          AND tt.lang = $4
-         LEFT JOIN content_translations td
-           ON td.entity_type = 'content_locations'
-          AND td.entity_id = cl.id
-          AND td.field_name = 'description_variant'
-          AND td.lang = $4
-         LEFT JOIN content_translations tc
-           ON tc.entity_type = 'content_locations'
-          AND tc.entity_id = cl.id
-          AND tc.field_name = 'content_variant'
-          AND tc.lang = $4
-         WHERE cl.entity_type = $1 AND cl.entity_id = $2 AND cl.location_id = $3
-         LIMIT 1`,
-        [entityType, entityId, locationId, lang]
-    );
+    const rows = await db
+        .select({
+            id: contentLocations.id,
+            title_variant: sql<
+                string | null
+            >`COALESCE(${tt.value}, ${contentLocations.titleVariant})`,
+            description_variant: sql<
+                string | null
+            >`COALESCE(${td.value}, ${contentLocations.descriptionVariant})`,
+            content_variant: sql<
+                string | null
+            >`COALESCE(${tc.value}, ${contentLocations.contentVariant})`,
+            schema_markup: contentLocations.schemaMarkup,
+            ai_generated_content: contentLocations.aiGeneratedContent,
+            ai_content_status: contentLocations.aiContentStatus,
+            canonical_url: contentLocations.canonicalUrl,
+            is_canonical: contentLocations.isCanonical,
+            local_testimonial_ids: contentLocations.localTestimonialIds,
+        })
+        .from(contentLocations)
+        .leftJoin(
+            tt,
+            and(
+                eq(tt.entityType, 'content_locations'),
+                eq(tt.entityId, contentLocations.id),
+                eq(tt.fieldName, 'title_variant'),
+                eq(tt.lang, lang)
+            )
+        )
+        .leftJoin(
+            td,
+            and(
+                eq(td.entityType, 'content_locations'),
+                eq(td.entityId, contentLocations.id),
+                eq(td.fieldName, 'description_variant'),
+                eq(td.lang, lang)
+            )
+        )
+        .leftJoin(
+            tc,
+            and(
+                eq(tc.entityType, 'content_locations'),
+                eq(tc.entityId, contentLocations.id),
+                eq(tc.fieldName, 'content_variant'),
+                eq(tc.lang, lang)
+            )
+        )
+        .where(
+            and(
+                eq(contentLocations.entityType, entityType),
+                eq(contentLocations.entityId, entityId),
+                eq(contentLocations.locationId, locationId)
+            )
+        )
+        .limit(1);
 
     return rows[0] ?? null;
 }
@@ -163,26 +219,23 @@ export async function getLocationFaqs(
 ): Promise<LocationFaqRow[]> {
     const lang = normalizeLang(locale);
 
-    const { rows } = await query<LocationFaqRow>(
-        `SELECT
-            COALESCE(
-                CASE WHEN $4 = 'en' THEN question_en WHEN $4 = 'de' THEN question_de END,
-                question
-            ) AS question,
-            COALESCE(
-                CASE WHEN $4 = 'en' THEN answer_en WHEN $4 = 'de' THEN answer_de END,
-                answer
-            ) AS answer,
-            speakable_text,
-            category
-         FROM location_faqs
-         WHERE location_id = $1
-           AND entity_type = $2
-           AND entity_id = $3
-           AND is_published = 1
-         ORDER BY order_index ASC, created_at ASC`,
-        [locationId, entityType, entityId, lang]
-    );
+    const rows = await db
+        .select({
+            question: sql<string>`COALESCE(CASE WHEN ${lang} = 'en' THEN ${locationFaqs.questionEn} WHEN ${lang} = 'de' THEN ${locationFaqs.questionDe} END, ${locationFaqs.question})`,
+            answer: sql<string>`COALESCE(CASE WHEN ${lang} = 'en' THEN ${locationFaqs.answerEn} WHEN ${lang} = 'de' THEN ${locationFaqs.answerDe} END, ${locationFaqs.answer})`,
+            speakable_text: locationFaqs.speakableText,
+            category: locationFaqs.category,
+        })
+        .from(locationFaqs)
+        .where(
+            and(
+                eq(locationFaqs.locationId, locationId),
+                eq(locationFaqs.entityType, entityType),
+                eq(locationFaqs.entityId, entityId),
+                eq(locationFaqs.isPublished, 1)
+            )
+        )
+        .orderBy(asc(locationFaqs.orderIndex), asc(locationFaqs.createdAt));
 
     return rows;
 }
@@ -197,52 +250,57 @@ export async function getLocationTestimonials(
     const ids = (testimonialIds || []).filter((value) => Number.isFinite(value));
 
     if (ids.length > 0) {
-        const placeholders = ids.map((_, index) => `$${index + 3}`).join(', ');
-        const { rows } = await query<LocationTestimonialRow>(
-            `SELECT
-                id,
-                patient_name,
-                patient_location,
-                procedure_name,
-                COALESCE(
-                    CASE WHEN $2 = 'en' THEN content_en WHEN $2 = 'de' THEN content_de END,
-                    content
-                ) AS content,
-                rating,
-                published_at,
-                travel_distance_km
-             FROM location_testimonials
-             WHERE location_id = $1
-               AND is_published = 1
-               AND id IN (${placeholders})
-             ORDER BY published_at DESC NULLS LAST, created_at DESC
-             LIMIT $${ids.length + 3}`,
-            [locationId, lang, ...ids, limit]
-        );
+        const rows = await db
+            .select({
+                id: locationTestimonials.id,
+                patient_name: locationTestimonials.patientName,
+                patient_location: locationTestimonials.patientLocation,
+                procedure_name: locationTestimonials.procedureName,
+                content: sql<string>`COALESCE(CASE WHEN ${lang} = 'en' THEN ${locationTestimonials.contentEn} WHEN ${lang} = 'de' THEN ${locationTestimonials.contentDe} END, ${locationTestimonials.content})`,
+                rating: locationTestimonials.rating,
+                published_at: sql<string | null>`${locationTestimonials.publishedAt}::text`,
+                travel_distance_km: locationTestimonials.travelDistanceKm,
+            })
+            .from(locationTestimonials)
+            .where(
+                and(
+                    eq(locationTestimonials.locationId, locationId),
+                    eq(locationTestimonials.isPublished, 1),
+                    inArray(locationTestimonials.id, ids)
+                )
+            )
+            .orderBy(
+                sql`${locationTestimonials.publishedAt} DESC NULLS LAST`,
+                desc(locationTestimonials.createdAt)
+            )
+            .limit(limit);
 
         return rows;
     }
 
-    const { rows } = await query<LocationTestimonialRow>(
-        `SELECT
-            id,
-            patient_name,
-            patient_location,
-            procedure_name,
-            COALESCE(
-                CASE WHEN $2 = 'en' THEN content_en WHEN $2 = 'de' THEN content_de END,
-                content
-            ) AS content,
-            rating,
-            published_at,
-            travel_distance_km
-         FROM location_testimonials
-         WHERE location_id = $1
-           AND is_published = 1
-         ORDER BY published_at DESC NULLS LAST, created_at DESC
-         LIMIT $3`,
-        [locationId, lang, limit]
-    );
+    const rows = await db
+        .select({
+            id: locationTestimonials.id,
+            patient_name: locationTestimonials.patientName,
+            patient_location: locationTestimonials.patientLocation,
+            procedure_name: locationTestimonials.procedureName,
+            content: sql<string>`COALESCE(CASE WHEN ${lang} = 'en' THEN ${locationTestimonials.contentEn} WHEN ${lang} = 'de' THEN ${locationTestimonials.contentDe} END, ${locationTestimonials.content})`,
+            rating: locationTestimonials.rating,
+            published_at: sql<string | null>`${locationTestimonials.publishedAt}::text`,
+            travel_distance_km: locationTestimonials.travelDistanceKm,
+        })
+        .from(locationTestimonials)
+        .where(
+            and(
+                eq(locationTestimonials.locationId, locationId),
+                eq(locationTestimonials.isPublished, 1)
+            )
+        )
+        .orderBy(
+            sql`${locationTestimonials.publishedAt} DESC NULLS LAST`,
+            desc(locationTestimonials.createdAt)
+        )
+        .limit(limit);
 
     return rows;
 }
@@ -269,33 +327,47 @@ export async function getStaffLocationIntersection(
         return null;
     }
 
-    const { rows: mapped } = await query<{ is_mapped: boolean }>(
-        `SELECT EXISTS(
-            SELECT 1
-            FROM staff_locations
-            WHERE staff_id = $1 AND location_id = $2 AND is_active = 1
-            UNION
-            SELECT 1
-            FROM content_locations
-            WHERE entity_type = 'staff' AND entity_id = $1 AND location_id = $2
-        ) AS is_mapped`,
-        [staff.id, location.id]
-    );
+    const [staffLocationMapping, contentLocationMapping] = await Promise.all([
+        db
+            .select({ id: staffLocations.id })
+            .from(staffLocations)
+            .where(
+                and(
+                    eq(staffLocations.staffId, staff.id),
+                    eq(staffLocations.locationId, location.id),
+                    eq(staffLocations.isActive, 1)
+                )
+            )
+            .limit(1),
+        db
+            .select({ id: contentLocations.id })
+            .from(contentLocations)
+            .where(
+                and(
+                    eq(contentLocations.entityType, 'staff'),
+                    eq(contentLocations.entityId, staff.id),
+                    eq(contentLocations.locationId, location.id)
+                )
+            )
+            .limit(1),
+    ]);
 
-    if (!mapped[0]?.is_mapped) {
+    if (!staffLocationMapping[0] && !contentLocationMapping[0]) {
         return null;
     }
 
     const [contentLocation, faqs, availability] = await Promise.all([
         getIntersectionContent('staff', staff.id, location.id, locale),
         getLocationFaqs(location.id, 'staff', staff.id, locale),
-        query<StaffAvailabilityRow>(
-            `SELECT day_of_week, start_time, end_time
-             FROM staff_calendar
-             WHERE staff_id = $1
-             ORDER BY day_of_week ASC, start_time ASC`,
-            [staff.id]
-        ).then((result) => result.rows),
+        db
+            .select({
+                day_of_week: staffCalendar.dayOfWeek,
+                start_time: staffCalendar.startTime,
+                end_time: staffCalendar.endTime,
+            })
+            .from(staffCalendar)
+            .where(eq(staffCalendar.staffId, staff.id))
+            .orderBy(asc(staffCalendar.dayOfWeek), asc(staffCalendar.startTime)),
     ]);
 
     const testimonialIds = parseNumberArray(contentLocation?.local_testimonial_ids);
@@ -337,13 +409,20 @@ export async function getStaffLocationIntersection(
 }
 
 export async function getNewsBySlug(slug: string): Promise<NewsRow | null> {
-    const { rows } = await query<NewsRow>(
-        `SELECT id, title, slug, excerpt, content, image_url, image_alt, published_at
-         FROM news
-         WHERE is_published = 1 AND slug = $1
-         LIMIT 1`,
-        [slug]
-    );
+    const rows = await db
+        .select({
+            id: news.id,
+            title: news.title,
+            slug: news.slug,
+            excerpt: news.excerpt,
+            content: news.content,
+            image_url: news.imageUrl,
+            image_alt: news.imageAlt,
+            published_at: sql<string | null>`${news.publishedAt}::text`,
+        })
+        .from(news)
+        .where(and(eq(news.isPublished, 1), eq(news.slug, slug)))
+        .limit(1);
 
     return rows[0] ?? null;
 }
@@ -431,74 +510,85 @@ export async function getLocationHubData(
 
     const [proceduresResult, staffIdResult, articlesResult, testimonials, faqs] = await Promise.all(
         [
-            query<{ id: number; name: string; slug: string; description: string | null }>(
-                `SELECT DISTINCT p.id, p.name, p.slug, p.description
-             FROM procedures p
-             JOIN content_locations cl
-               ON cl.entity_type = 'procedure'
-              AND cl.entity_id = p.id
-              AND cl.location_id = $1
-             WHERE p.is_active = 1
-             ORDER BY p.order_index ASC, p.name ASC
-             LIMIT 50`,
-                [location.id]
-            ),
-            query<{ id: number }>(
-                `SELECT DISTINCT s.id
-             FROM staff s
-             WHERE s.is_active = 1
-               AND (
-                    EXISTS (
-                        SELECT 1
-                        FROM staff_locations sl
-                        WHERE sl.staff_id = s.id
-                          AND sl.location_id = $1
-                          AND sl.is_active = 1
+            db
+                .selectDistinct({
+                    id: procedures.id,
+                    name: procedures.name,
+                    slug: procedures.slug,
+                    description: procedures.description,
+                })
+                .from(procedures)
+                .innerJoin(
+                    contentLocations,
+                    and(
+                        eq(contentLocations.entityType, 'procedure'),
+                        eq(contentLocations.entityId, procedures.id),
+                        eq(contentLocations.locationId, location.id)
                     )
-                    OR EXISTS (
-                        SELECT 1
-                        FROM content_locations cl
-                        WHERE cl.entity_type = 'staff'
-                          AND cl.entity_id = s.id
-                          AND cl.location_id = $1
+                )
+                .where(eq(procedures.isActive, 1))
+                .orderBy(asc(procedures.orderIndex), asc(procedures.name))
+                .limit(50),
+            db
+                .selectDistinct({ id: staff.id })
+                .from(staff)
+                .leftJoin(
+                    staffLocations,
+                    and(
+                        eq(staffLocations.staffId, staff.id),
+                        eq(staffLocations.locationId, location.id),
+                        eq(staffLocations.isActive, 1)
                     )
-               )
-             ORDER BY s.order_index ASC, s.name ASC
-             LIMIT 50`,
-                [location.id]
-            ),
-            query<{ id: number; title: string; slug: string; excerpt: string | null }>(
-                `SELECT DISTINCT n.id, n.title, n.slug, n.excerpt
-             FROM news n
-             JOIN content_locations cl
-               ON cl.entity_type = 'news'
-              AND cl.entity_id = n.id
-              AND cl.location_id = $1
-             WHERE n.is_published = 1
-             ORDER BY n.published_at DESC NULLS LAST, n.updated_at DESC
-             LIMIT 50`,
-                [location.id]
-            ),
+                )
+                .leftJoin(
+                    contentLocations,
+                    and(
+                        eq(contentLocations.entityType, 'staff'),
+                        eq(contentLocations.entityId, staff.id),
+                        eq(contentLocations.locationId, location.id)
+                    )
+                )
+                .where(
+                    and(
+                        eq(staff.isActive, 1),
+                        or(isNotNull(staffLocations.id), isNotNull(contentLocations.id))
+                    )
+                )
+                .orderBy(asc(staff.orderIndex), asc(staff.name))
+                .limit(50),
+            db
+                .selectDistinct({
+                    id: news.id,
+                    title: news.title,
+                    slug: news.slug,
+                    excerpt: news.excerpt,
+                })
+                .from(news)
+                .innerJoin(
+                    contentLocations,
+                    and(
+                        eq(contentLocations.entityType, 'news'),
+                        eq(contentLocations.entityId, news.id),
+                        eq(contentLocations.locationId, location.id)
+                    )
+                )
+                .where(eq(news.isPublished, 1))
+                .orderBy(sql`${news.publishedAt} DESC NULLS LAST`, desc(news.updatedAt))
+                .limit(50),
             getLocationTestimonials(location.id, locale, undefined, 6),
-            query<LocationFaqRow>(
-                `SELECT
-                COALESCE(
-                    CASE WHEN $2 = 'en' THEN question_en WHEN $2 = 'de' THEN question_de END,
-                    question
-                ) AS question,
-                COALESCE(
-                    CASE WHEN $2 = 'en' THEN answer_en WHEN $2 = 'de' THEN answer_de END,
-                    answer
-                ) AS answer,
-                speakable_text,
-                category
-             FROM location_faqs
-             WHERE location_id = $1
-               AND is_published = 1
-             ORDER BY order_index ASC, created_at ASC
-             LIMIT 12`,
-                [location.id, normalizeLang(locale)]
-            ).then((result) => result.rows),
+            db
+                .select({
+                    question: sql<string>`COALESCE(CASE WHEN ${normalizeLang(locale)} = 'en' THEN ${locationFaqs.questionEn} WHEN ${normalizeLang(locale)} = 'de' THEN ${locationFaqs.questionDe} END, ${locationFaqs.question})`,
+                    answer: sql<string>`COALESCE(CASE WHEN ${normalizeLang(locale)} = 'en' THEN ${locationFaqs.answerEn} WHEN ${normalizeLang(locale)} = 'de' THEN ${locationFaqs.answerDe} END, ${locationFaqs.answer})`,
+                    speakable_text: locationFaqs.speakableText,
+                    category: locationFaqs.category,
+                })
+                .from(locationFaqs)
+                .where(
+                    and(eq(locationFaqs.locationId, location.id), eq(locationFaqs.isPublished, 1))
+                )
+                .orderBy(asc(locationFaqs.orderIndex), asc(locationFaqs.createdAt))
+                .limit(12),
         ]
     );
 
@@ -507,16 +597,16 @@ export async function getLocationHubData(
         lang: normalizeLang(locale) === 'pl' ? undefined : normalizeLang(locale),
     });
 
-    const locationStaffIds = new Set(staffIdResult.rows.map((row) => Number(row.id)));
+    const locationStaffIds = new Set(staffIdResult.map((row) => Number(row.id)));
     const staff = translatedStaff.filter((item) =>
         locationStaffIds.has(Number(item.id))
     ) as StaffProfileRow[];
 
     return {
         location,
-        procedures: proceduresResult.rows,
+        procedures: proceduresResult,
         staff,
-        articles: articlesResult.rows,
+        articles: articlesResult,
         testimonials,
         faqs,
     };

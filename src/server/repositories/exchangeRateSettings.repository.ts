@@ -1,4 +1,6 @@
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import { exchangeRateAuditLog, exchangeRateSettings, exchangeRates } from '@/db/schema';
+import { and, desc, eq, sql } from 'drizzle-orm';
 
 export type ExchangeRateSettingTarget = string;
 export type ExchangeRateRoundingMode = 'HALF_UP' | 'UP' | 'DOWN';
@@ -24,43 +26,45 @@ export interface ExchangeRateWithMarginRow {
 }
 
 export async function listExchangeRateSettings(baseCurrency: 'PLN' = 'PLN') {
-    const { rows } = await query<ExchangeRateSettingRow>(
-        `SELECT
-            target_currency,
-            margin_bps,
-            rounding_mode,
-            rounding_increment::float8 as rounding_increment,
-            is_active,
-            updated_by,
-            updated_at
-         FROM exchange_rate_settings
-         WHERE base_currency = $1
-         ORDER BY target_currency ASC`,
-        [baseCurrency]
-    );
+    const rows = await db
+        .select({
+            target_currency: exchangeRateSettings.targetCurrency,
+            margin_bps: exchangeRateSettings.marginBps,
+            rounding_mode: sql<ExchangeRateRoundingMode>`${exchangeRateSettings.roundingMode}`,
+            rounding_increment: sql<number>`${exchangeRateSettings.roundingIncrement}::float8`,
+            is_active: exchangeRateSettings.isActive,
+            updated_by: exchangeRateSettings.updatedBy,
+            updated_at: sql<string>`${exchangeRateSettings.updatedAt}::text`,
+        })
+        .from(exchangeRateSettings)
+        .where(eq(exchangeRateSettings.baseCurrency, baseCurrency))
+        .orderBy(exchangeRateSettings.targetCurrency);
 
     return rows;
 }
 
 export async function listExchangeRatesWithSettings(baseCurrency: 'PLN' = 'PLN') {
-    const { rows } = await query<ExchangeRateWithMarginRow>(
-        `SELECT
-            er.target_currency,
-            er.rate_value::float8 as rate_value,
-            er.source,
-            er.fetched_at,
-            COALESCE(ers.margin_bps, 0) as margin_bps,
-            COALESCE(ers.rounding_mode, 'HALF_UP') as rounding_mode,
-            COALESCE(ers.rounding_increment, 0.01)::float8 as rounding_increment
-         FROM exchange_rates er
-         LEFT JOIN exchange_rate_settings ers
-            ON ers.base_currency = er.base_currency
-           AND ers.target_currency = er.target_currency
-           AND ers.is_active = 1
-         WHERE er.base_currency = $1
-         ORDER BY er.fetched_at DESC`,
-        [baseCurrency]
-    );
+    const rows = await db
+        .select({
+            target_currency: exchangeRates.targetCurrency,
+            rate_value: sql<number>`${exchangeRates.rateValue}::float8`,
+            source: exchangeRates.source,
+            fetched_at: sql<string>`${exchangeRates.fetchedAt}::text`,
+            margin_bps: sql<number>`COALESCE(${exchangeRateSettings.marginBps}, 0)`,
+            rounding_mode: sql<ExchangeRateRoundingMode>`COALESCE(${exchangeRateSettings.roundingMode}, 'HALF_UP')`,
+            rounding_increment: sql<number>`COALESCE(${exchangeRateSettings.roundingIncrement}, 0.01)::float8`,
+        })
+        .from(exchangeRates)
+        .leftJoin(
+            exchangeRateSettings,
+            and(
+                eq(exchangeRateSettings.baseCurrency, exchangeRates.baseCurrency),
+                eq(exchangeRateSettings.targetCurrency, exchangeRates.targetCurrency),
+                eq(exchangeRateSettings.isActive, 1)
+            )
+        )
+        .where(eq(exchangeRates.baseCurrency, baseCurrency))
+        .orderBy(desc(exchangeRates.fetchedAt));
 
     const uniqueByCurrency = new Map<string, ExchangeRateWithMarginRow>();
     for (const row of rows) {
@@ -79,35 +83,30 @@ export async function upsertExchangeRateSetting(input: {
     roundingIncrement: number;
     updatedBy?: number | null;
 }) {
-    await query(
-        `INSERT INTO exchange_rate_settings (
-            base_currency,
-            target_currency,
-            margin_bps,
-            rounding_mode,
-            rounding_increment,
-            is_active,
-            updated_by,
-            created_at,
-            updated_at
-        ) VALUES ($1, $2, $3, $4, $5, 1, $6, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-        ON CONFLICT (base_currency, target_currency)
-        DO UPDATE SET
-            margin_bps = EXCLUDED.margin_bps,
-            rounding_mode = EXCLUDED.rounding_mode,
-            rounding_increment = EXCLUDED.rounding_increment,
-            is_active = 1,
-            updated_by = EXCLUDED.updated_by,
-            updated_at = CURRENT_TIMESTAMP`,
-        [
-            'PLN',
-            input.targetCurrency,
-            input.marginBps,
-            input.roundingMode,
-            input.roundingIncrement,
-            input.updatedBy ?? null,
-        ]
-    );
+    await db
+        .insert(exchangeRateSettings)
+        .values({
+            baseCurrency: 'PLN',
+            targetCurrency: input.targetCurrency,
+            marginBps: input.marginBps,
+            roundingMode: input.roundingMode,
+            roundingIncrement: String(input.roundingIncrement),
+            isActive: 1,
+            updatedBy: input.updatedBy ?? null,
+            createdAt: sql`CURRENT_TIMESTAMP`,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .onConflictDoUpdate({
+            target: [exchangeRateSettings.baseCurrency, exchangeRateSettings.targetCurrency],
+            set: {
+                marginBps: input.marginBps,
+                roundingMode: input.roundingMode,
+                roundingIncrement: String(input.roundingIncrement),
+                isActive: 1,
+                updatedBy: input.updatedBy ?? null,
+                updatedAt: sql`CURRENT_TIMESTAMP`,
+            },
+        });
 }
 
 export async function insertExchangeRateAuditLog(input: {
@@ -120,29 +119,16 @@ export async function insertExchangeRateAuditLog(input: {
     reason?: string | null;
     updatedBy?: number | null;
 }) {
-    await query(
-        `INSERT INTO exchange_rate_audit_log (
-            base_currency,
-            target_currency,
-            previous_rate,
-            next_rate,
-            previous_margin_bps,
-            next_margin_bps,
-            source,
-            reason,
-            updated_by,
-            created_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, CURRENT_TIMESTAMP)`,
-        [
-            'PLN',
-            input.targetCurrency,
-            input.previousRate ?? null,
-            input.nextRate ?? null,
-            input.previousMarginBps ?? null,
-            input.nextMarginBps ?? null,
-            input.source,
-            input.reason ?? null,
-            input.updatedBy ?? null,
-        ]
-    );
+    await db.insert(exchangeRateAuditLog).values({
+        baseCurrency: 'PLN',
+        targetCurrency: input.targetCurrency,
+        previousRate: input.previousRate == null ? null : String(input.previousRate),
+        nextRate: input.nextRate == null ? null : String(input.nextRate),
+        previousMarginBps: input.previousMarginBps ?? null,
+        nextMarginBps: input.nextMarginBps ?? null,
+        source: input.source,
+        reason: input.reason ?? null,
+        updatedBy: input.updatedBy ?? null,
+        createdAt: sql`CURRENT_TIMESTAMP`,
+    });
 }

@@ -14,7 +14,7 @@
  * validation, request/response serialisation, security headers).
  */
 
-import { db, query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
 import { buildCacheKey, cacheFetch, CACHE_PREFIX, CACHE_TTL } from '@/lib/cache/distributed';
 import {
     encodeForCss,
@@ -50,7 +50,7 @@ import {
     parseNewsDraft,
     repairNewsDraftWithModel,
 } from './newsDraftParser';
-import { siteSettings } from '@/db/schema';
+import { chatbotConversations, siteSettings } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 
 /* ------------------------------------------------------------------ */
@@ -181,10 +181,10 @@ function encodeReply(safeReply: string) {
 
 async function persistConversation(userMessage: string, reply: string): Promise<void> {
     try {
-        await query(
-            'INSERT INTO chatbot_conversations (user_message, assistant_reply) VALUES ($1, $2)',
-            [sanitizeHtmlContent(userMessage, MAX_CHATBOT_MESSAGE_LENGTH), reply]
-        );
+        await db.insert(chatbotConversations).values({
+            userMessage: sanitizeHtmlContent(userMessage, MAX_CHATBOT_MESSAGE_LENGTH),
+            assistantReply: reply,
+        });
     } catch {
         // non-critical
     }

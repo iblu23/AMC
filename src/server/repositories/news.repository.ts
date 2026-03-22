@@ -1,4 +1,4 @@
-import { db, query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
 import { contentTranslations, news } from '@/db/schema';
 import { and, desc, eq, inArray, or, sql } from 'drizzle-orm';
 
@@ -122,26 +122,37 @@ export async function createNews(input: {
     seoMetadata: Record<string, unknown> | null;
     headings: Array<{ id: string; level: number; text: string }> | null;
 }) {
-    const { rows } = await query(
-        `INSERT INTO news (title, slug, excerpt, content, image_url, image_alt, author_id, is_published, published_at, seo_metadata, headings)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-         RETURNING *`,
-        [
-            input.title,
-            input.slug,
-            input.excerpt,
-            input.content,
-            input.imageUrl,
-            input.imageAlt,
-            input.authorId,
-            input.isPublished ? 1 : 0,
-            input.publishedAt,
-            input.seoMetadata ? JSON.stringify(input.seoMetadata) : null,
-            input.headings ? JSON.stringify(input.headings) : null,
-        ]
-    );
+    const rows = await db
+        .insert(news)
+        .values({
+            title: input.title,
+            slug: input.slug,
+            excerpt: input.excerpt,
+            content: input.content,
+            imageUrl: input.imageUrl,
+            imageAlt: input.imageAlt,
+            authorId: input.authorId,
+            isPublished: input.isPublished ? 1 : 0,
+            publishedAt: input.publishedAt ? new Date(input.publishedAt) : null,
+            seoMetadata: input.seoMetadata,
+            headings: input.headings,
+        })
+        .returning();
 
-    return rows[0];
+    const row = rows[0];
+    if (!row) return null;
+
+    return {
+        ...row,
+        image_url: row.imageUrl,
+        image_alt: row.imageAlt,
+        author_id: row.authorId,
+        is_published: row.isPublished,
+        published_at: row.publishedAt,
+        seo_metadata: row.seoMetadata,
+        created_at: row.createdAt,
+        updated_at: row.updatedAt,
+    };
 }
 
 export async function updateNews(input: {
@@ -157,36 +168,24 @@ export async function updateNews(input: {
     seoMetadata: Record<string, unknown> | null;
     headings: Array<{ id: string; level: number; text: string }> | null;
 }) {
-    await query(
-        `UPDATE news
-         SET title = $1,
-             excerpt = $2,
-             content = $3,
-             image_url = $4,
-             image_alt = $5,
-             author_id = $6,
-             is_published = $7,
-             published_at = $8,
-             seo_metadata = $9,
-             headings = $10,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $11`,
-        [
-            input.title,
-            input.excerpt,
-            input.content,
-            input.imageUrl,
-            input.imageAlt,
-            input.authorId,
-            input.isPublished ? 1 : 0,
-            input.publishedAt,
-            input.seoMetadata ? JSON.stringify(input.seoMetadata) : null,
-            input.headings ? JSON.stringify(input.headings) : null,
-            input.id,
-        ]
-    );
+    await db
+        .update(news)
+        .set({
+            title: input.title,
+            excerpt: input.excerpt,
+            content: input.content,
+            imageUrl: input.imageUrl,
+            imageAlt: input.imageAlt,
+            authorId: input.authorId,
+            isPublished: input.isPublished ? 1 : 0,
+            publishedAt: input.publishedAt ? new Date(input.publishedAt) : null,
+            seoMetadata: input.seoMetadata,
+            headings: input.headings,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(news.id, input.id));
 }
 
 export async function deleteNews(id: number) {
-    await query('DELETE FROM news WHERE id = $1', [id]);
+    await db.delete(news).where(eq(news.id, id));
 }

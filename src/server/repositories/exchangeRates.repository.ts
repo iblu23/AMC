@@ -1,4 +1,6 @@
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import { exchangeRates } from '@/db/schema';
+import { desc, eq, sql } from 'drizzle-orm';
 
 export interface ExchangeRateRow {
     target_currency: string;
@@ -8,17 +10,16 @@ export interface ExchangeRateRow {
 }
 
 export async function listExchangeRates(baseCurrency: 'PLN' = 'PLN'): Promise<ExchangeRateRow[]> {
-    const { rows } = await query<ExchangeRateRow>(
-        `SELECT
-            target_currency,
-            rate_value::float8 as rate_value,
-            source,
-            fetched_at
-         FROM exchange_rates
-         WHERE base_currency = $1
-         ORDER BY fetched_at DESC`,
-        [baseCurrency]
-    );
+    const rows = await db
+        .select({
+            target_currency: exchangeRates.targetCurrency,
+            rate_value: sql<number>`${exchangeRates.rateValue}::float8`,
+            source: exchangeRates.source,
+            fetched_at: sql<string>`${exchangeRates.fetchedAt}::text`,
+        })
+        .from(exchangeRates)
+        .where(eq(exchangeRates.baseCurrency, baseCurrency))
+        .orderBy(desc(exchangeRates.fetchedAt));
 
     const uniqueByCurrency = new Map<string, ExchangeRateRow>();
     for (const row of rows) {
@@ -37,30 +38,26 @@ export async function upsertExchangeRate(input: {
     source: string;
     updatedBy?: number | null;
 }) {
-    await query(
-        `INSERT INTO exchange_rates (
-            base_currency,
-            target_currency,
-            rate_value,
-            source,
-            updated_by,
-            fetched_at,
-            created_at,
-            updated_at
-        ) VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-        ON CONFLICT (base_currency, target_currency)
-        DO UPDATE SET
-            rate_value = EXCLUDED.rate_value,
-            source = EXCLUDED.source,
-            updated_by = EXCLUDED.updated_by,
-            fetched_at = CURRENT_TIMESTAMP,
-            updated_at = CURRENT_TIMESTAMP`,
-        [
-            input.baseCurrency ?? 'PLN',
-            input.targetCurrency,
-            input.rateValue,
-            input.source,
-            input.updatedBy ?? null,
-        ]
-    );
+    await db
+        .insert(exchangeRates)
+        .values({
+            baseCurrency: input.baseCurrency ?? 'PLN',
+            targetCurrency: input.targetCurrency,
+            rateValue: String(input.rateValue),
+            source: input.source,
+            updatedBy: input.updatedBy ?? null,
+            fetchedAt: sql`CURRENT_TIMESTAMP`,
+            createdAt: sql`CURRENT_TIMESTAMP`,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .onConflictDoUpdate({
+            target: [exchangeRates.baseCurrency, exchangeRates.targetCurrency],
+            set: {
+                rateValue: String(input.rateValue),
+                source: input.source,
+                updatedBy: input.updatedBy ?? null,
+                fetchedAt: sql`CURRENT_TIMESTAMP`,
+                updatedAt: sql`CURRENT_TIMESTAMP`,
+            },
+        });
 }

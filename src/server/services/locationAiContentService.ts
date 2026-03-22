@@ -1,4 +1,6 @@
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import { aiContentQueue } from '@/db/schema';
+import { and, eq, sql } from 'drizzle-orm';
 
 export type LocationAiEntityType = 'staff' | 'news';
 
@@ -17,44 +19,35 @@ export interface AiGenerationContext {
 }
 
 export async function enqueueLocationAiGeneration(context: AiGenerationContext): Promise<void> {
-    const existing = await query<QueueRow>(
-        `SELECT id
-         FROM ai_content_queue
-         WHERE entity_type = $1
-           AND entity_id = $2
-           AND location_id = $3
-           AND task_type = $4
-           AND status IN ('pending', 'processing')
-         LIMIT 1`,
-        [context.entityType, context.entityId, context.locationId, context.taskType]
-    );
+    const existing: QueueRow[] = await db
+        .select({ id: aiContentQueue.id })
+        .from(aiContentQueue)
+        .where(
+            and(
+                eq(aiContentQueue.entityType, context.entityType),
+                eq(aiContentQueue.entityId, context.entityId),
+                eq(aiContentQueue.locationId, context.locationId),
+                eq(aiContentQueue.taskType, context.taskType),
+                sql`${aiContentQueue.status} IN ('pending', 'processing')`
+            )
+        )
+        .limit(1);
 
-    if (existing.rows.length > 0) {
+    if (existing.length > 0) {
         return;
     }
 
-    await query(
-        `INSERT INTO ai_content_queue (
-            entity_type,
-            entity_id,
-            location_id,
-            task_type,
-            status,
-            priority,
-            prompt_template,
-            custom_instructions,
-            review_status
-         ) VALUES ($1, $2, $3, $4, 'pending', $5, $6, $7, 'pending_review')`,
-        [
-            context.entityType,
-            context.entityId,
-            context.locationId,
-            context.taskType,
-            context.priority ?? 5,
-            context.promptTemplate,
-            context.customInstructions ?? null,
-        ]
-    );
+    await db.insert(aiContentQueue).values({
+        entityType: context.entityType,
+        entityId: context.entityId,
+        locationId: context.locationId,
+        taskType: context.taskType,
+        status: 'pending',
+        priority: context.priority ?? 5,
+        promptTemplate: context.promptTemplate,
+        customInstructions: context.customInstructions ?? null,
+        reviewStatus: 'pending_review',
+    });
 }
 
 export function generateStaffLocationFallback(input: {

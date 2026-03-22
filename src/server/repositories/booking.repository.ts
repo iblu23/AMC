@@ -1,4 +1,6 @@
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import { bookings, services } from '@/db/schema';
+import { and, eq, ne } from 'drizzle-orm';
 
 export interface ServiceRecord {
     id: number;
@@ -7,12 +9,24 @@ export interface ServiceRecord {
 }
 
 export async function findActiveServiceById(serviceId: number): Promise<ServiceRecord | null> {
-    const { rows } = await query<ServiceRecord>(
-        'SELECT id, duration_minutes, price FROM services WHERE id = $1 AND is_active = 1',
-        [serviceId]
-    );
+    const rows = await db
+        .select({
+            id: services.id,
+            duration_minutes: services.durationMinutes,
+            price: services.price,
+        })
+        .from(services)
+        .where(and(eq(services.id, serviceId), eq(services.isActive, 1)))
+        .limit(1);
 
-    return rows[0] ?? null;
+    const row = rows[0];
+    if (!row) return null;
+
+    return {
+        id: row.id,
+        duration_minutes: row.duration_minutes,
+        price: Number(row.price),
+    };
 }
 
 export async function hasBookingConflict(
@@ -20,17 +34,23 @@ export async function hasBookingConflict(
     bookingTime: string,
     staffId?: number | null
 ): Promise<boolean> {
-    let existsQuery =
-        "SELECT 1 FROM bookings WHERE booking_date = $1 AND booking_time = $2 AND status != 'cancelled'";
-    const params: unknown[] = [bookingDate, bookingTime];
+    const conditions = [
+        eq(bookings.bookingDate, bookingDate),
+        eq(bookings.bookingTime, bookingTime),
+        ne(bookings.status, 'cancelled'),
+    ];
 
     if (staffId) {
-        existsQuery += ' AND staff_id = $3';
-        params.push(staffId);
+        conditions.push(eq(bookings.staffId, staffId));
     }
 
-    const { rows } = await query(existsQuery, params);
-    return Boolean(rows[0]);
+    const rows = await db
+        .select({ id: bookings.id })
+        .from(bookings)
+        .where(and(...conditions))
+        .limit(1);
+
+    return rows.length > 0;
 }
 
 export interface InsertBookingParams {
@@ -48,37 +68,52 @@ export interface InsertBookingParams {
 }
 
 export async function insertBooking(input: InsertBookingParams): Promise<number> {
-    const { rows } = await query<{ id: number }>(
-        `INSERT INTO bookings (
-            booking_reference, service_id, staff_id, customer_name, customer_email,
-            customer_phone, booking_date, booking_time, duration_minutes, notes, amount
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
-        [
-            input.bookingReference,
-            input.serviceId,
-            input.staffId || null,
-            input.customerName,
-            input.customerEmail,
-            input.customerPhone,
-            input.bookingDate,
-            input.bookingTime,
-            input.durationMinutes,
-            input.notes || null,
-            input.amount,
-        ]
-    );
+    const rows = await db
+        .insert(bookings)
+        .values({
+            bookingReference: input.bookingReference,
+            serviceId: input.serviceId,
+            staffId: input.staffId || null,
+            customerName: input.customerName,
+            customerEmail: input.customerEmail,
+            customerPhone: input.customerPhone,
+            bookingDate: input.bookingDate,
+            bookingTime: input.bookingTime,
+            durationMinutes: input.durationMinutes,
+            notes: input.notes || null,
+            amount: String(input.amount),
+        })
+        .returning({ id: bookings.id });
 
     return rows[0].id;
 }
 
 export async function findBookingWithServiceById(bookingId: number) {
-    const { rows } = await query(
-        `SELECT b.*, s.name AS service_name
-         FROM bookings b
-         LEFT JOIN services s ON b.service_id = s.id
-         WHERE b.id = $1`,
-        [bookingId]
-    );
+    const rows = await db
+        .select({
+            id: bookings.id,
+            bookingReference: bookings.bookingReference,
+            serviceId: bookings.serviceId,
+            staffId: bookings.staffId,
+            customerName: bookings.customerName,
+            customerEmail: bookings.customerEmail,
+            customerPhone: bookings.customerPhone,
+            bookingDate: bookings.bookingDate,
+            bookingTime: bookings.bookingTime,
+            durationMinutes: bookings.durationMinutes,
+            status: bookings.status,
+            paymentStatus: bookings.paymentStatus,
+            amount: bookings.amount,
+            notes: bookings.notes,
+            stripePaymentIntentId: bookings.stripePaymentIntentId,
+            createdAt: bookings.createdAt,
+            updatedAt: bookings.updatedAt,
+            service_name: services.name,
+        })
+        .from(bookings)
+        .leftJoin(services, eq(bookings.serviceId, services.id))
+        .where(eq(bookings.id, bookingId))
+        .limit(1);
 
     return rows[0] ?? null;
 }

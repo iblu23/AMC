@@ -1,4 +1,6 @@
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import { currencyDisplayPreferences } from '@/db/schema';
+import { desc, eq, sql } from 'drizzle-orm';
 import type { DisplayCurrency } from '@/lib/currency';
 
 type CurrencyPreferenceRow = {
@@ -9,14 +11,15 @@ type CurrencyPreferenceRow = {
 export async function getCurrencyPreferenceByAdminUserId(
     adminUserId: number
 ): Promise<CurrencyPreferenceRow | null> {
-    const { rows } = await query<CurrencyPreferenceRow>(
-        `SELECT preferred_currency, updated_at
-         FROM currency_display_preferences
-         WHERE admin_user_id = $1
-         ORDER BY updated_at DESC
-         LIMIT 1`,
-        [adminUserId]
-    );
+    const rows = await db
+        .select({
+            preferred_currency: sql<DisplayCurrency>`${currencyDisplayPreferences.preferredCurrency}`,
+            updated_at: sql<string>`${currencyDisplayPreferences.updatedAt}::text`,
+        })
+        .from(currencyDisplayPreferences)
+        .where(eq(currencyDisplayPreferences.adminUserId, adminUserId))
+        .orderBy(desc(currencyDisplayPreferences.updatedAt))
+        .limit(1);
 
     return rows[0] ?? null;
 }
@@ -24,14 +27,15 @@ export async function getCurrencyPreferenceByAdminUserId(
 export async function getCurrencyPreferenceByVisitorToken(
     visitorToken: string
 ): Promise<CurrencyPreferenceRow | null> {
-    const { rows } = await query<CurrencyPreferenceRow>(
-        `SELECT preferred_currency, updated_at
-         FROM currency_display_preferences
-         WHERE visitor_token = $1
-         ORDER BY updated_at DESC
-         LIMIT 1`,
-        [visitorToken]
-    );
+    const rows = await db
+        .select({
+            preferred_currency: sql<DisplayCurrency>`${currencyDisplayPreferences.preferredCurrency}`,
+            updated_at: sql<string>`${currencyDisplayPreferences.updatedAt}::text`,
+        })
+        .from(currencyDisplayPreferences)
+        .where(eq(currencyDisplayPreferences.visitorToken, visitorToken))
+        .orderBy(desc(currencyDisplayPreferences.updatedAt))
+        .limit(1);
 
     return rows[0] ?? null;
 }
@@ -40,36 +44,40 @@ export async function upsertCurrencyPreferenceForAdminUser(input: {
     adminUserId: number;
     preferredCurrency: DisplayCurrency;
 }) {
-    await query(
-        `INSERT INTO currency_display_preferences (
-            admin_user_id,
-            preferred_currency,
-            created_at,
-            updated_at
-        ) VALUES ($1, $2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-        ON CONFLICT (admin_user_id)
-        DO UPDATE SET
-            preferred_currency = EXCLUDED.preferred_currency,
-            updated_at = CURRENT_TIMESTAMP`,
-        [input.adminUserId, input.preferredCurrency]
-    );
+    await db
+        .insert(currencyDisplayPreferences)
+        .values({
+            adminUserId: input.adminUserId,
+            preferredCurrency: input.preferredCurrency,
+            createdAt: sql`CURRENT_TIMESTAMP`,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .onConflictDoUpdate({
+            target: currencyDisplayPreferences.adminUserId,
+            set: {
+                preferredCurrency: input.preferredCurrency,
+                updatedAt: sql`CURRENT_TIMESTAMP`,
+            },
+        });
 }
 
 export async function upsertCurrencyPreferenceForVisitor(input: {
     visitorToken: string;
     preferredCurrency: DisplayCurrency;
 }) {
-    await query(
-        `INSERT INTO currency_display_preferences (
-            visitor_token,
-            preferred_currency,
-            created_at,
-            updated_at
-        ) VALUES ($1, $2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-        ON CONFLICT (visitor_token)
-        DO UPDATE SET
-            preferred_currency = EXCLUDED.preferred_currency,
-            updated_at = CURRENT_TIMESTAMP`,
-        [input.visitorToken, input.preferredCurrency]
-    );
+    await db
+        .insert(currencyDisplayPreferences)
+        .values({
+            visitorToken: input.visitorToken,
+            preferredCurrency: input.preferredCurrency,
+            createdAt: sql`CURRENT_TIMESTAMP`,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .onConflictDoUpdate({
+            target: currencyDisplayPreferences.visitorToken,
+            set: {
+                preferredCurrency: input.preferredCurrency,
+                updatedAt: sql`CURRENT_TIMESTAMP`,
+            },
+        });
 }

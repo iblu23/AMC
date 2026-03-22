@@ -85,13 +85,8 @@ The platform has completed the major March 2026 security remediation, the P0 pla
 
 ### Priority Dependencies
 
-```
-P0 (Reliability) → P1 (Security) → P2 (Features) → P3 (Performance) → P4 (Architecture)
-    │                 │                                                     │
-    └─────────────────┴─── P5 (Accessibility/Compliance) ──────────────────┘
-                                        ↓
-                                   Production
-```
+- P0 (Reliability) → P1 (Security) → P2 (Features) → P3 (Performance) → P4 (Architecture)
+- P5 (Accessibility/Compliance) runs in parallel with P1-P4
 
 **Execution Rule:** Each priority should achieve stability (≥80% criteria checked) before the next priority receives focus. Critical blocks escalate immediately.
 
@@ -239,15 +234,6 @@ P0 (Reliability) → P1 (Security) → P2 (Features) → P3 (Performance) → P4
 
 Recent additions still need to fully align with the domain-driven structure:
 
-```text
-src/domains/{domain}/
-├── types/
-├── validation/
-├── services/
-│   └── __tests__/
-└── index.ts
-```
-
 ### Action Items
 
 | #   | Task                                                                                                                                                                                                       | Effort | Dependencies | Verification                                                                    |
@@ -274,35 +260,6 @@ src/domains/{domain}/
 | Using `withErrorHandling`      | 186   | 100%       |
 | `success:` envelope references | 342   | —          |
 | `x-request-id` references      | 105   | —          |
-
-#### Target Pattern
-
-All API routes must follow this pattern:
-
-```typescript
-// src/app/api/resource/route.ts
-import { NextRequest, NextResponse } from 'next/server';
-import { withErrorHandling } from '@/lib/withErrorHandling';
-import { log } from '@/lib/logger';
-
-export const GET = withErrorHandling(async (request: NextRequest) => {
-    const data = await fetchResource();
-    return NextResponse.json({ success: true, data });
-});
-
-export const POST = withErrorHandling(async (request: NextRequest) => {
-    const body = await request.json();
-    const data = await createResource(body);
-    return NextResponse.json({ success: true, data }, { status: 201 });
-});
-```
-
-**Requirements:**
-
-1. ✅ All routes use `lib/withErrorHandling.ts` (centralized error handling + request-id propagation)
-2. ✅ All routes use `lib/logger.ts` for structured logging
-3. ✅ All routes propagate `x-request-id` header in responses
-4. ✅ All routes return `{ success: true, data?, error? }` envelope
 
 #### Gap Analysis: Routes Missing Standardization
 
@@ -337,25 +294,27 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
 **Phase 1: Classification & Planning**
 
 ```
+
 Priority A (Critical - ~25 routes)
-├── auth/*
-├── bookings/*
-├── payments/*
-└── patients/*
+├── auth/_
+├── bookings/_
+├── payments/_
+└── patients/_
 
 Priority B (High - ~40 routes)
-├── procedures/*
-├── staff/*
-├── news/*
-└── testimonials/*
+├── procedures/_
+├── staff/_
+├── news/_
+└── testimonials/_
 
 Priority C (Medium - ~50 routes)
-├── price-management/*
-├── locations/*
-└── content-locations/*
+├── price-management/_
+├── locations/_
+└── content-locations/\*
 
 Priority D (Low - remaining)
 └── utilities, health, etc.
+
 ```
 
 **Phase 2: Execution Order**
@@ -371,41 +330,7 @@ Priority D (Low - remaining)
 | 7   | Fix news/testimonials           | 10     | S      | Low    | ✅ Complete |
 | 8   | Fix remaining                   | ~115   | L      | Low    | ✅ Complete |
 
-**Phase 3: Transformation Pattern**
-
-```typescript
-// BEFORE (non-compliant)
-export const GET = async (request: NextRequest) => {
-    try {
-        const data = await db.select().from(table);
-        return NextResponse.json({ success: true, data });
-    } catch (error) {
-        return NextResponse.json({ error: 'Failed' }, { status: 500 });
-    }
-};
-
-// AFTER (compliant)
-export const GET = withErrorHandling(async (request: NextRequest) => {
-    const data = await db.select().from(table);
-    return NextResponse.json({ success: true, data });
-});
-```
-
 #### Verification Commands
-
-```bash
-# Check withErrorHandling usage (target: 192)
-grep -r "withErrorHandling" src/app/api --include="route.ts" | wc -l
-
-# Check response format
-grep -r "success:" src/app/api --include="route.ts" | wc -l
-
-# Check request-id propagation
-grep -r "x-request-id" src/app/api --include="route.ts" | wc -l
-
-# Final verification
-npm run lint
-```
 
 #### Risks & Mitigations
 
@@ -448,22 +373,6 @@ npm run lint
 
 **Delegation Pattern Analysis:**
 
-All 11 controllers follow the correct delegation pattern:
-
-```typescript
-// Controller pattern (correct)
-export async function createResource(request: Request) {
-    // 1. Validate input using Zod schemas from validators/
-    const payload = createResourceSchema.parse(body);
-
-    // 2. Delegate to service layer
-    const result = await createResourceService(payload);
-
-    // 3. Return response
-    return NextResponse.json({ success: true, data: result });
-}
-```
-
 #### Gap Analysis
 
 | Issue                                  | Location                        | Severity | Action                            |
@@ -480,40 +389,7 @@ All controllers already import and use validators. The delegation pattern is in 
 
 **Phase 2: Remove Inline Validation (Optional Enhancement)**
 
-If any controllers still have inline Zod schemas (not imported from validators):
-
-```typescript
-// BEFORE (inline validation)
-export async function createStaff(request: Request) {
-    const schema = z.object({ name: z.string().min(1) }); // ❌ Inline
-    const payload = schema.parse(await request.json());
-}
-
-// AFTER (imported validator)
-export async function createStaff(request: Request) {
-    const payload = staffPayloadSchema.parse(await request.json()); // ✅ From validators/
-}
-```
-
-**Phase 3: Move Business Logic from Controllers to Services**
-
-| Controller      | Inline Logic                                 | Move To                 |
-| --------------- | -------------------------------------------- | ----------------------- |
-| `procedures.ts` | Price formatting (`convertPriceValue`, etc.) | `proceduresService.ts`  |
-| `procedures.ts` | Image upload (`uploadStepImage`)             | `imageUploadService.ts` |
-
 #### Verification Commands
-
-```bash
-# Check all controllers import from validators
-grep -r "from.*validators" src/server/controllers | wc -l
-
-# Check for inline Zod in controllers (should be 0)
-grep -r "z\.object\|z\.string\|z\.number" src/server/controllers --include="*.ts" | grep -v "validators/" | wc -l
-
-# Verify services are called from controllers
-grep -r "InService\|Service" src/server/controllers | wc -l
-```
 
 #### Completion Criteria
 
@@ -556,28 +432,10 @@ grep -r "InService\|Service" src/server/controllers | wc -l
 
 **Domain structure:**
 
-```text
-src/domains/content/
-├── types/
-│   ├── index.ts             # Barrel export
-│   ├── common.ts            # ContentSubDomain, PublishStatus, ContentSeoMetadata, ContentPagination
-│   ├── news.ts              # Re-exports from @/domains/news/types
-│   ├── patient-content.ts   # PatientContentItem, PatientContentType, PatientContentCategory
-│   ├── testimonials.ts      # TestimonialItem, TestimonialSource
-│   ├── gallery.ts           # GallerySection, GalleryPhoto
-│   └── staff.ts             # StaffProfile, ConsultationStatus
-├── validation/
-│   ├── index.ts             # Barrel export
-│   ├── news.ts              # Re-exports client + server news validation
-│   ├── staff.ts             # Re-exports server staff validation
-│   ├── patient-content.ts   # NEW: patientContentCreateSchema, patientContentUpdateSchema, patientContentListQuerySchema
-│   ├── testimonials.ts      # NEW: testimonialCreateSchema, testimonialUpdateSchema, testimonialListQuerySchema
-│   └── gallery.ts           # NEW: gallerySectionCreateSchema, gallerySectionUpdateSchema, galleryPhotoCreateSchema
-├── services/
-│   ├── index.ts             # Barrel export
-│   └── slug.ts              # Consolidated generateSlug() (was duplicated 4+ times)
-└── index.ts                 # Top-level barrel
-```
+- types/: index.ts, common.ts, news.ts, patient-content.ts, testimonials.ts, gallery.ts, staff.ts
+- validation/: index.ts, news.ts, staff.ts, patient-content.ts, testimonials.ts, gallery.ts
+- services/: index.ts, slug.ts
+- index.ts (top-level barrel)
 
 **Server-side files (remain in place, to be incrementally migrated):**
 
@@ -628,57 +486,9 @@ src/domains/content/
 
 (\* = Uses both `db` and `query`)
 
-#### Target Pattern (Reference: `procedures.repository.ts`)
-
-```typescript
-// AFTER (Drizzle ORM - correct pattern)
-export async function findProcedureBySlug(slug: string) {
-    const rows = await db.select().from(procedures).where(eq(procedures.slug, slug)).limit(1);
-    return rows[0] ?? null;
-}
-
-export async function createProcedure(input: { name: string; slug: string }) {
-    const [row] = await db
-        .insert(procedures)
-        .values({ name: input.name, slug: input.slug })
-        .returning({ id: procedures.id });
-    return row?.id ?? null;
-}
-
-export async function updateProcedure(id: number, input: { name: string }) {
-    await db
-        .update(procedures)
-        .set({ name: input.name, updatedAt: new Date() })
-        .where(eq(procedures.id, id));
-}
-
-export async function deleteProcedure(id: number) {
-    await db.delete(procedures).where(eq(procedures.id, id));
-}
-```
-
 #### Gap Analysis: Migration Priority
 
-| Priority | Repository/Service                    | Complexity | Reason for Priority                |
-| -------- | ------------------------------------- | ---------- | ---------------------------------- |
-| P1       | `booking.repository.ts`               | Medium     | Core business logic, 8 functions   |
-| P1       | `patient.repository.ts`               | Medium     | Core business logic, 20+ functions |
-| P2       | `user.repository.ts`                  | Low        | Auth-related, 3 functions          |
-| P2       | `authWebauthn.repository.ts`          | Low        | Auth-related                       |
-| P2       | `authSecurity.repository.ts`          | Medium     | Security audit logging             |
-| P3       | `contactMessages.repository.ts`       | Low        | Message handling                   |
-| P3       | `exchangeRates.repository.ts`         | Low        | Rate configuration                 |
-| P3       | `exchangeRateSettings.repository.ts`  | Low        | Settings                           |
-| P3       | `currencyPreferences.repository.ts`   | Low        | Preferences                        |
-| P4       | `services.repository.ts`              | Medium     | Content management                 |
-| P4       | `news.repository.ts`                  | Medium     | Content management                 |
-| P4       | `priceCatalog.repository.ts`          | High       | Complex pricing logic              |
-| P4       | `procedureDoctorPrices.repository.ts` | Medium     | Pricing overrides                  |
-| P5       | `localSeoGenerationService.ts`        | Low        | SEO generation                     |
-| P5       | `locationAiContentService.ts`         | Low        | AI content                         |
-| P5       | `locationIntersectionService.ts`      | Low        | Location matching                  |
-| P5       | `chatbotService.ts`                   | Medium     | Chatbot conversations              |
-| P5       | `procedures.ts` (controller)          | High       | Image upload logic                 |
+logic |
 
 #### Implementation Plan
 
@@ -717,60 +527,7 @@ Start with repositories that have straightforward CRUD operations:
 4. `chatbotService.ts`
 5. `procedures.ts` (controller - image upload)
 
-#### Transformation Pattern
-
-```typescript
-// BEFORE (raw query)
-export async function findPatientById(patientId: string | number) {
-    const { rows } = await query('SELECT * FROM patients WHERE id = $1 AND is_deleted = 0', [
-        patientId,
-    ]);
-    return rows[0] ?? null;
-}
-
-// AFTER (Drizzle ORM)
-export async function findPatientById(patientId: string | number) {
-    const rows = await db
-        .select()
-        .from(patients)
-        .where(and(eq(patients.id, patientId), eq(patients.isDeleted, 0)))
-        .limit(1);
-    return rows[0] ?? null;
-}
-```
-
-```typescript
-// BEFORE (raw insert)
-export async function insertPatient(input: { first_name: string; last_name: string }) {
-    const { rows } = await query(
-        `INSERT INTO patients (first_name, last_name) VALUES ($1, $2) RETURNING *`,
-        [input.first_name, input.last_name]
-    );
-    return rows[0] ?? null;
-}
-
-// AFTER (Drizzle ORM)
-export async function insertPatient(input: { firstName: string; lastName: string }) {
-    const [row] = await db
-        .insert(patients)
-        .values({ firstName: input.firstName, lastName: input.lastName })
-        .returning();
-    return row ?? null;
-}
-```
-
 #### Verification Commands
-
-```bash
-# Count files still using raw query (target: 0)
-grep -r "import.*query.*from.*drizzle" src/server --include="*.ts" | wc -l
-
-# Check specific repositories
-grep -l "from.*drizzle" src/server/repositories/*.ts | xargs -I {} grep -l "query" {}
-
-# Verify no raw SQL in repositories
-find src/server/repositories -name "*.ts" -exec grep -l "query(" {} \;
-```
 
 #### Completion Criteria
 
@@ -804,9 +561,9 @@ find src/server/repositories -name "*.ts" -exec grep -l "query(" {} \;
 
 ## Priority 3: Feature Completion
 
-**Owner:** Frontend/DevOps  
-**Target Date:** 2026-04-15  
-**Effort:** Large (L)  
+**Owner:** Frontend/DevOps
+**Target Date:** 2026-04-15
+**Effort:** Large (L)
 **Risk Level:** 🟢 Low
 
 ### SEO Management System
@@ -889,9 +646,9 @@ find src/server/repositories -name "*.ts" -exec grep -l "query(" {} \;
 
 ## Priority 4: Performance & Quality
 
-**Owner:** Frontend/DevOps  
-**Target Date:** 2026-04-30  
-**Effort:** Medium (M)  
+**Owner:** Frontend/DevOps
+**Target Date:** 2026-04-30
+**Effort:** Medium (M)
 **Risk Level:** 🟡 Medium
 
 ### Lighthouse Optimization
@@ -902,7 +659,7 @@ find src/server/repositories -name "*.ts" -exec grep -l "query(" {} \;
 | --- | ------------------------------------------------------ | ------ | ------------ | ----------------- |
 | 4.1 | Monitor WebGL context usage in `PremiumBackground.tsx` | S      | None         | Lighthouse report |
 
-> **Analysis Date:** 2026-03-22  
+> **Analysis Date:** 2026-03-22
 > **Current State:** WebGL monitoring partially implemented
 
 #### Current State Analysis
@@ -916,16 +673,7 @@ find src/server/repositories -name "*.ts" -exec grep -l "query(" {} \;
 | `webgl.ts`                      | `src/utils/`         | ✅ Capability detection          | ✅ Renderer, WebGL2, maxTextureSize |
 | `PremiumBackgroundFallback.tsx` | `src/components/3d/` | ❌ Static fallback               | N/A                                 |
 
-**WebGL Context Management (PremiumBackground.tsx lines 291-604):**
-
-```typescript
-// Current Implementation Highlights:
-const renderer = new WebGLRenderer({
-    alpha: true,
-    antialias: initialProfile.antialias,
-    powerPreference: 'high-performance',
-});
-```
+**WebGL Context Management:**
 
 - **Quality Profiles:** 3 levels (low/medium/high) with adaptive DPR (1-2)
 - **Frame Budget:** Targets 30-60 FPS based on profile
@@ -934,17 +682,6 @@ const renderer = new WebGLRenderer({
     - Renderer.dispose()
     - Canvas DOM removal
 - **Error Handling:** Graceful fallback via `PremiumBackgroundFallback`
-
-**Detection Logic (`src/utils/webgl.ts`):**
-
-```typescript
-export interface WebGLCapabilities {
-    supported: boolean;
-    webgl2: boolean;
-    renderer: string | null;
-    maxTextureSize: number;
-}
-```
 
 #### Gap Analysis
 
@@ -956,34 +693,6 @@ export interface WebGLCapabilities {
 | No per-frame GPU memory reporting | Low      | N/A                     | Not available in WebGL |
 
 #### Implementation Plan
-
-**Phase 1: Add Context Loss Detection**
-
-```typescript
-// Add to PremiumBackground.tsx
-useEffect(() => {
-    const canvas = renderer.domElement;
-
-    const handleContextLost = (event: Event) => {
-        event.preventDefault();
-        console.warn('WebGL context lost, attempting recovery...');
-        // Trigger re-initialization
-    };
-
-    const handleContextRestored = () => {
-        console.log('WebGL context restored');
-        // Resume rendering
-    };
-
-    canvas.addEventListener('webglcontextlost', handleContextLost);
-    canvas.addEventListener('webglcontextrestored', handleContextRestored);
-
-    return () => {
-        canvas.removeEventListener('webglcontextlost', handleContextLost);
-        canvas.removeEventListener('webglcontextrestored', handleContextRestored);
-    };
-}, [renderer]);
-```
 
 **Phase 2: Add Performance Metrics**
 
@@ -1026,7 +735,7 @@ useEffect(() => {
 
 | 4.2 | Implement low-power-device fallback for 3D background | M | 4.1 | Device lab test |
 
-> **Analysis Date:** 2026-03-22  
+> **Analysis Date:** 2026-03-22
 > **Current State:** Low-power detection implemented, fallback partially complete
 
 #### Current State Analysis
@@ -1039,20 +748,6 @@ useEffect(() => {
 | `src/hooks/useReducedMotion.ts`            | `shouldDisable3D` returns `true` when low-power OR prefers-reduced-motion | ✅ Implemented |
 | `src/components/3d/PremiumBackground.tsx`  | Uses `usePerformanceMode()` which includes `isLowPower` check             | ✅ Implemented |
 | `src/components/SafePremiumBackground.tsx` | Uses `detectWebGLSupport()` for WebGL availability                        | ✅ Implemented |
-
-**Existing Logic (useReducedMotion.ts lines 140-158):**
-
-```typescript
-const { isMobile, shouldDisable3D, isLowPower } = usePerformanceMode();
-
-const animationLevel: 'full' | 'reduced' | 'minimal' =
-    prefersReducedMotion || isLowPower ? 'minimal' : isMobile ? 'reduced' : 'full';
-
-return {
-    shouldDisable3D: prefersReducedMotion || isLowPower,
-    shouldUseSimpleEffects: isMobile || isLowPower,
-};
-```
 
 **Current Fallback Behavior:**
 
@@ -1072,41 +767,6 @@ return {
 | No network-aware quality adjustment                     | Low      | Not implemented |
 
 #### Implementation Plan
-
-**Phase 1: Enhance GPU Detection**
-
-```typescript
-// Add to webgl.ts
-export function getGPUTier(): 'integrated' | 'discrete' | 'unknown' {
-    const renderer = detectWebGLCapabilities().renderer?.toLowerCase() || '';
-    // Common integrated GPU identifiers
-    const integrated = ['intel', 'mali', 'adreno', 'apple'];
-    // Common discrete GPU identifiers
-    const discrete = ['nvidia', 'amd', 'radeon', 'geforce'];
-
-    if (integrated.some((gpu) => renderer.includes(gpu))) return 'integrated';
-    if (discrete.some((gpu) => renderer.includes(gpu))) return 'discrete';
-    return 'unknown';
-}
-```
-
-**Phase 2: Add User Quality Toggle**
-
-```typescript
-// In PremiumBackground.tsx
-const [userQuality, setUserQuality] = useState<PremiumQuality | null>(null);
-// User preference stored in localStorage 'premium-bg-quality'
-```
-
-**Phase 3: Network-Aware Adjustment**
-
-```typescript
-// Check effective connection type
-const connection = (navigator as any).connection || (navigator as any).mozConnection;
-if (connection?.effectiveType === 'slow') {
-    selectedQuality = 'low';
-}
-```
 
 #### Completion Criteria
 
@@ -1136,34 +796,10 @@ if (connection?.effectiveType === 'slow') {
 
 | 4.3 | Ensure image processing uses `Sharp` consistently | S | None | ✅ Done — Sharp in `serverExternalPackages`, auto-detected by Next.js |
 
-> **Analysis Date:** 2026-03-22  
+> **Analysis Date:** 2026-03-22
 > **Current State:** Sharp listed as dependency but not configured in Next.js
 
 #### Current State Analysis
-
-**Package.json:**
-
-```json
-"sharp": "^0.33.5"
-```
-
-**next.config.ts (line 326):**
-
-```typescript
-// Sharp is externalized in serverless runtime
-externals: [..., 'sharp', 'nodemailer', ...]
-```
-
-**Image Optimization (next.config.ts lines 56-89):**
-
-```typescript
-images: {
-    formats: ['image/avif', 'image/webp'],
-    deviceSizes: [360, 640, 750, 828, 1080, 1200, 1440, 1920, 2048, 2560],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    // Remote patterns configured...
-}
-```
 
 #### Gap Analysis
 
@@ -1175,27 +811,7 @@ images: {
 
 #### Implementation Plan
 
-**Phase 1: Verify Sharp Auto-Detection**
-
-```bash
-# Check if Sharp is being used
-node -e "console.log(require('sharp'))"
-
-# Check build output for Sharp usage
-npm run build 2>&1 | grep -i sharp
-```
-
-**Phase 2: Verify AVIF Support**
-
-```typescript
-// Add to next.config.ts to confirm AVIF priority
-images: {
-    formats: ['image/avif', 'image/webp'],  // AVIF is already first!
-    // ...
-}
-```
-
-**Phase 3: Ensure Consistent Usage**
+**Phase 1: Ensure Consistent Usage**
 
 - Verify all image components use `next/image` (not raw `<img>`)
 - Check that `ResponsiveImage.tsx`, `ProgressiveImage.tsx`, `OptimizedImage.tsx` use `next/image`
@@ -1219,28 +835,16 @@ images: {
 
 | 4.4 | Implement AVIF where supported | M | None | ✅ Done — `formats: ['image/avif', 'image/webp']` in next.config.ts |
 
-> **Analysis Date:** 2026-03-22  
+> **Analysis Date:** 2026-03-22
 > **Current State:** AVIF already configured in next.config.ts
 
 #### Current State Analysis
-
-**Configuration (next.config.ts line 57):**
-
-```typescript
-formats: ['image/avif', 'image/webp'],
-```
 
 This means:
 
 - AVIF is served when browser supports it (highest priority)
 - WebP is fallback for older browsers
 - JPEG is last resort
-
-**Device Sizes:**
-
-```typescript
-deviceSizes: [360, 640, 750, 828, 1080, 1200, 1440, 1920, 2048, 2560];
-```
 
 10 breakpoints covering mobile to 4K displays.
 
@@ -1254,16 +858,6 @@ deviceSizes: [360, 640, 750, 828, 1080, 1200, 1440, 1920, 2048, 2560];
 
 #### Implementation Plan
 
-**Phase 1: Verify AVIF Serving**
-
-```bash
-# Check network tab for AVIF responses
-# In Chrome DevTools:
-# 1. Open Network tab
-# 2. Filter by images
-# 3. Check "Accept" header shows image/avif
-```
-
 **Phase 2: Audit Image Components**
 
 Check these components use `next/image`:
@@ -1273,16 +867,6 @@ Check these components use `next/image`:
 - `src/components/OptimizedImage.tsx`
 - `src/components/Gallery.tsx`
 - `src/components/Testimonials.tsx`
-
-**Phase 3: Test Fallback**
-
-```typescript
-// In Chrome DevTools:
-// 1. Open DevTools
-// 2. Go to Network tab
-// 3. Disable AVIF: More tools > Rendering > Overrideua-button "Enable" > "Disable AVIF image support"
-// 4. Verify WebP is served
-```
 
 #### Completion Criteria
 
@@ -1303,7 +887,7 @@ Check these components use `next/image`:
 
 | 4.5 | Add blur placeholders where beneficial | S | 4.4 | ✅ Done — ProgressiveImage, ResponsiveImage, OptimizedImage, SilkReveal all have blur placeholders |
 
-> **Analysis Date:** 2026-03-22  
+> **Analysis Date:** 2026-03-22
 > **Current State:** Blur placeholder components already exist
 
 #### Current State Analysis
@@ -1317,32 +901,6 @@ Check these components use `next/image`:
 | `OptimizedImage`   | `src/components/OptimizedImage.tsx`          | ✅ Loading placeholder with blur effect      |
 | `SilkReveal`       | `src/components/effects/SilkReveal.tsx`      | ✅ Uses `blurDataURL` prop                   |
 
-**ProgressiveImage Implementation (lines 41-51):**
-
-```typescript
-// Extract dominant color for better placeholder
-useEffect(() => {
-    if (blurDataURL || placeholder) {
-        extractDominantColor(blurDataURL || placeholder || src).then(setPlaceholderColor);
-    }
-}, [blurDataURL, placeholder, src]);
-```
-
-**ResponsiveImage Implementation (lines 156-170):**
-
-```typescript
-// Generate blur placeholder
-const getPlaceholder = () => {
-    if (placeholder === 'empty') return '';
-    if (typeof placeholder === 'string' && placeholder !== 'blur') {
-        return placeholder;
-    }
-    // Generate blur placeholder
-    const canvas = document.createElement('canvas');
-    // ... generates base64 blur data URL
-};
-```
-
 #### Gap Analysis
 
 | Issue                                | Severity | Status                                  |
@@ -1352,30 +910,11 @@ const getPlaceholder = () => {
 
 #### Implementation Plan
 
-**Phase 1: Audit Blur Placeholder Usage**
+**Phase 1: Standardize Usage**
 
-```bash
-# Find images not using ProgressiveImage/ResponsiveImage
-grep -r "next/image" src --include="*.tsx" | grep -v "ProgressiveImage\|ResponsiveImage\|OptimizedImage"
-```
+Ensure all hero images, gallery images, and content images use blur placeholders.
 
-**Phase 2: Standardize Usage**
-
-Ensure all hero images, gallery images, and content images use blur placeholders:
-
-```typescript
-// Recommended pattern
-import { ProgressiveImage } from '@/components/images/ProgressiveImage';
-
-<ProgressiveImage
-    src="/images/hero.jpg"
-    alt="Hero image"
-    blurDataURL={generateBlurPlaceholder()}
-    priority={true} // For LCP images
-/>
-```
-
-**Phase 3: Verify LCP Impact**
+**Phase 2: Verify LCP Impact**
 
 Run Lighthouse before/after to measure LCP improvement.
 
@@ -1401,18 +940,10 @@ Run Lighthouse before/after to measure LCP improvement.
 | --- | ------------------------------------ | ------ | ------------ | ------------- |
 | 4.6 | Monitor with `@next/bundle-analyzer` | S      | None         | Bundle report |
 
-> **Analysis Date:** 2026-03-22  
+> **Analysis Date:** 2026-03-22
 > **Current State:** @next/bundle-analyzer already in devDependencies
 
 #### Current State Analysis
-
-**Package.json (line 132):**
-
-```json
-"@next/bundle-analyzer": "^16.1.6"
-```
-
-**Not yet configured in next.config.ts:**
 
 The bundle analyzer is installed but not wired up for regular use.
 
@@ -1420,39 +951,15 @@ The bundle analyzer is installed but not wired up for regular use.
 
 **Phase 1: Configure Bundle Analyzer**
 
-```typescript
-// Add to next.config.ts
-const withBundleAnalyzer = require('@next/bundle-analyzer')({
-    enabled: process.env.ANALYZE === 'true',
-});
-
-module.exports = withBundleAnalyzer({
-    // existing config
-});
-```
+Add configuration to enable bundle analysis.
 
 **Phase 2: Add npm Scripts**
 
-```json
-{
-    "analyze": "ANALYZE=true npm run build",
-    "analyze:server": "ANALYZE=true npm run build:server",
-    "analyze:browser": "ANALYZE=true npm run build:browser"
-}
-```
+Add npm scripts for running bundle analysis.
 
 **Phase 3: Run Analysis**
 
-```bash
-# Generate bundle report
-npm run analyze
-
-# Opens browser showing interactive treemap
-# - Total bundle size per page
-# - Chunk breakdown (main, framework, lib, etc.)
-# - Unused code detection
-# - Module path drill-down
-```
+Generate and review bundle report.
 
 #### Completion Criteria
 
@@ -1473,7 +980,7 @@ npm run analyze
 
 | 4.7 | Code-split heavy components (3D, charts) | M | None | Bundle size reduced |
 
-> **Analysis Date:** 2026-03-22  
+> **Analysis Date:** 2026-03-22
 > **Current State:** Extensive dynamic imports already in use
 
 #### Current State Analysis
@@ -1486,23 +993,6 @@ npm run analyze
 | `dynamic()` with `ssr:false` | PremiumBackground, Gallery, ChatWidget     | 20+   |
 | Component-level lazy         | BookingWidget steps, ConsultationPage      | 10+   |
 
-**Already Code-Split:**
-
-```typescript
-// Admin Dashboard - lazy load all tabs
-const Dashboard = lazy(() => import('./Dashboard'));
-const StaffManager = lazy(() => import('./StaffManager'));
-
-// Heavy 3D components
-const PremiumBackground = dynamic(() => import('@/components/3d/PremiumBackground'), {
-    ssr: false,
-});
-
-// Marketing page sections
-const Hero = dynamic(() => import('@/components/Hero'), { ssr: false });
-const DeferredHomeSections = dynamic(() => import('@/components/DeferredHomeSections'));
-```
-
 #### Implementation Plan
 
 **Phase 1: Audit Heavy Components**
@@ -1510,13 +1000,6 @@ const DeferredHomeSections = dynamic(() => import('@/components/DeferredHomeSect
 After bundle analyzer (4.6) runs, identify largest chunks and components not yet lazy-loaded.
 
 **Phase 2: Split Identified Heavy Components**
-
-```typescript
-const HeavyComponent = dynamic(() => import('@/components/HeavyComponent'), {
-    ssr: false,
-    loading: () => <Skeleton />,
-});
-```
 
 #### Completion Criteria
 
@@ -1536,31 +1019,16 @@ const HeavyComponent = dynamic(() => import('@/components/HeavyComponent'), {
 
 | 4.8 | Tree-shake unused Lucide icons | S | None | ✅ Done — All imports use named imports, 0 barrel imports |
 
-> **Analysis Date:** 2026-03-22  
+> **Analysis Date:** 2026-03-22
 > **Current State:** Lucide-react in dependencies, tree-shakeable by default
 
 #### Current State Analysis
-
-**Lucide-react is tree-shakeable by default:**
-
-```typescript
-// GOOD - Tree-shakeable (only imports specific icon)
-import { Heart, Star, User } from 'lucide-react';
-
-// BAD - Entire library (no tree-shaking)
-import * as Lucide from 'lucide-react';
-```
 
 Next.js with SWC automatically tree-shakes when individual imports are used.
 
 #### Implementation Plan
 
 **Phase 1: Audit Icon Imports**
-
-```bash
-# Find non-tree-shakeable imports
-grep -r "import.*from 'lucide-react'" src --include="*.tsx" | grep -v "import { "
-```
 
 **Phase 2: Verify Tree-Shaking**
 
@@ -1651,9 +1119,9 @@ Lucide-react is tree-shakeable by default in Next.js with SWC - no special confi
 
 ## Priority 5: Accessibility & Compliance (NEW — Gap Analysis)
 
-**Owner:** Frontend/Security  
-**Target Date:** 2026-05-15  
-**Effort:** Large (L)  
+**Owner:** Frontend/Security
+**Target Date:** 2026-05-15
+**Effort:** Large (L)
 **Risk Level:** 🔴 High (legal/compliance)
 
 > WCAG AA compliance is mandated by the project's accessibility goals but has no automated enforcement. GDPR compliance has gaps identified in the 2026-03-15 security audit.
@@ -1879,7 +1347,7 @@ Lucide-react is tree-shakeable by default in Next.js with SWC - no special confi
 
 ---
 
-**Document Status:** Active  
-**Next Review:** 2026-04-05  
-**Owner:** AMC AGENT  
+**Document Status:** Active
+**Next Review:** 2026-04-05
+**Owner:** AMC AGENT
 **Assigned Owners:** P1: Security/DevOps | P2: Backend Team | P3: Frontend/DevOps | P4: Frontend/DevOps

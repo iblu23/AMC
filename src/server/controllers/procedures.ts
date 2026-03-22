@@ -3,7 +3,8 @@ import { ZodError } from 'zod';
 import { requireServicesManage } from '@/app/api/procedures/auth';
 import { verifyTokenFromRequest } from '@/server/services/authService';
 import { processUploadedImage } from '@/server/services/imageUploadProcessing';
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import { images } from '@/db/schema';
 import {
     assignProcedureStaffInService,
     bulkDeleteProceduresInService,
@@ -117,47 +118,41 @@ async function uploadStepImage(uploadedFile: File): Promise<number> {
     const category = 'procedure-step';
 
     // Try with extended metadata first, fallback to legacy schema
-    let rows: Record<string, unknown>[] = [];
+    let rows: Array<{ id: number }> = [];
     try {
-        const result = await query(
-            `INSERT INTO images (filename, url, alt_text, category, size, mime_type, width, height, original_name, original_url, webp_url, avif_url, storage_folder)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-             RETURNING id`,
-            [
-                processed.filename,
-                processed.webpUrl,
-                null,
+        rows = await db
+            .insert(images)
+            .values({
+                filename: processed.filename,
+                url: processed.webpUrl,
+                altText: null,
                 category,
-                processed.size,
-                processed.mimeType,
-                processed.width,
-                processed.height,
-                uploadedFile.name,
-                processed.originalUrl,
-                processed.webpUrl,
-                processed.avifUrl,
-                processed.storageFolder,
-            ]
-        );
-        rows = result.rows;
+                size: processed.size,
+                mimeType: processed.mimeType,
+                width: processed.width,
+                height: processed.height,
+                originalName: uploadedFile.name,
+                originalUrl: processed.originalUrl,
+                webpUrl: processed.webpUrl,
+                avifUrl: processed.avifUrl,
+                storageFolder: processed.storageFolder,
+            })
+            .returning({ id: images.id });
     } catch {
         // Fallback for legacy schema
-        const result = await query(
-            `INSERT INTO images (filename, url, alt_text, category, size, mime_type, width, height)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-             RETURNING id`,
-            [
-                processed.filename,
-                processed.webpUrl,
-                null,
+        rows = await db
+            .insert(images)
+            .values({
+                filename: processed.filename,
+                url: processed.webpUrl,
+                altText: null,
                 category,
-                processed.size,
-                processed.mimeType,
-                processed.width,
-                processed.height,
-            ]
-        );
-        rows = result.rows;
+                size: processed.size,
+                mimeType: processed.mimeType,
+                width: processed.width,
+                height: processed.height,
+            })
+            .returning({ id: images.id });
     }
 
     if (!rows[0]?.id) {

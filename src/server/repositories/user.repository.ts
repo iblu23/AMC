@@ -1,4 +1,6 @@
-import { query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
+import { adminUsers, adminEmailVerificationTokens } from '@/db/schema';
+import { and, count, desc, eq, gt, isNull, sql } from 'drizzle-orm';
 import { log } from '@/lib/logger';
 
 type PgErrorLike = {
@@ -89,34 +91,36 @@ export type AdminUserPassword = {
     password_hash: string;
 };
 
-// ── Queries (strict snake_case — no fallback branches) ──────────────────────
+// ── Queries (Drizzle ORM) ──────────────────────────────────────────────────
 
 export async function findActiveAdminUserByEmailWithPassword(
     email: string
 ): Promise<AdminUserWithPassword | null> {
     try {
-        const { rows } = await query<AdminUserWithPassword>(
-            `SELECT
-                id,
-                email,
-                password_hash,
-                name,
-                role,
-                COALESCE(failed_login_attempts, 0) AS failed_login_attempts,
-                locked_until,
-                COALESCE(totp_enabled, 0) AS totp_enabled,
-                totp_secret_encrypted,
-                backup_codes_encrypted,
-                last_login_ip,
-                last_login_fingerprint,
-                COALESCE(is_email_verified, 0) AS is_email_verified,
-                email_verified_at
-            FROM admin_users
-            WHERE LOWER(email) = LOWER($1) AND is_active = 1`,
-            [email]
-        );
+        const rows = await db
+            .select({
+                id: adminUsers.id,
+                email: adminUsers.email,
+                password_hash: adminUsers.passwordHash,
+                name: adminUsers.name,
+                role: adminUsers.role,
+                failed_login_attempts: sql<number>`COALESCE(${adminUsers.failedLoginAttempts}, 0)`,
+                locked_until: adminUsers.lockedUntil,
+                totp_enabled: sql<number>`COALESCE(${adminUsers.totpEnabled}, 0)`,
+                totp_secret_encrypted: adminUsers.totpSecretEncrypted,
+                backup_codes_encrypted: adminUsers.backupCodesEncrypted,
+                last_login_ip: adminUsers.lastLoginIp,
+                last_login_fingerprint: adminUsers.lastLoginFingerprint,
+                is_email_verified: sql<number>`COALESCE(${adminUsers.isEmailVerified}, 0)`,
+                email_verified_at: adminUsers.emailVerifiedAt,
+            })
+            .from(adminUsers)
+            .where(
+                and(sql`LOWER(${adminUsers.email}) = LOWER(${email})`, eq(adminUsers.isActive, 1))
+            )
+            .limit(1);
 
-        return rows[0] ?? null;
+        return (rows[0] as AdminUserWithPassword | undefined) ?? null;
     } catch (error) {
         if (!isUndefinedColumnError(error)) {
             throw error;
@@ -131,56 +135,58 @@ export async function findActiveAdminUserByEmailWithPassword(
             }
         );
 
-        const { rows } = await query<AdminUserWithPassword>(
-            `SELECT
-                id,
-                email,
-                password_hash,
-                name,
-                role,
-                0 AS failed_login_attempts,
-                NULL::timestamp AS locked_until,
-                0 AS totp_enabled,
-                NULL::text AS totp_secret_encrypted,
-                NULL::text AS backup_codes_encrypted,
-                NULL::text AS last_login_ip,
-                NULL::text AS last_login_fingerprint,
-                CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END AS is_email_verified,
-                NULL::timestamp AS email_verified_at
-            FROM admin_users
-            WHERE LOWER(email) = LOWER($1)
-            LIMIT 1`,
-            [email]
-        );
+        const rows = await db
+            .select({
+                id: adminUsers.id,
+                email: adminUsers.email,
+                password_hash: adminUsers.passwordHash,
+                name: adminUsers.name,
+                role: adminUsers.role,
+                failed_login_attempts: sql<number>`0`,
+                locked_until: sql<string | null>`NULL::timestamp`,
+                totp_enabled: sql<number>`0`,
+                totp_secret_encrypted: sql<string | null>`NULL::text`,
+                backup_codes_encrypted: sql<string | null>`NULL::text`,
+                last_login_ip: sql<string | null>`NULL::text`,
+                last_login_fingerprint: sql<string | null>`NULL::text`,
+                is_email_verified: sql<number>`CASE WHEN ${adminUsers.role} = 'superadmin' THEN 1 ELSE 0 END`,
+                email_verified_at: sql<string | null>`NULL::timestamp`,
+            })
+            .from(adminUsers)
+            .where(sql`LOWER(${adminUsers.email}) = LOWER(${email})`)
+            .limit(1);
 
-        return rows[0] ?? null;
+        return (rows[0] as AdminUserWithPassword | undefined) ?? null;
     }
 }
 
 export async function updateAdminLastLogin(userId: number): Promise<void> {
-    await query(
-        'UPDATE admin_users SET last_login = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = $1',
-        [userId]
-    );
+    await db
+        .update(adminUsers)
+        .set({
+            lastLogin: sql`CURRENT_TIMESTAMP`,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(adminUsers.id, userId));
 }
 
 export async function findAdminUserById(userId: number): Promise<AdminUserMe | null> {
     try {
-        const { rows } = await query<AdminUserMe>(
-            `SELECT
-                id,
-                email,
-                name,
-                role,
-                COALESCE(is_email_verified, CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END) AS is_email_verified,
-                email_verified_at,
-                last_login
-             FROM admin_users
-             WHERE id = $1`,
-            [userId]
-        );
+        const rows = await db
+            .select({
+                id: adminUsers.id,
+                email: adminUsers.email,
+                name: adminUsers.name,
+                role: adminUsers.role,
+                is_email_verified: sql<number>`COALESCE(${adminUsers.isEmailVerified}, CASE WHEN ${adminUsers.role} = 'superadmin' THEN 1 ELSE 0 END)`,
+                email_verified_at: adminUsers.emailVerifiedAt,
+                last_login: adminUsers.lastLogin,
+            })
+            .from(adminUsers)
+            .where(eq(adminUsers.id, userId))
+            .limit(1);
 
-        return rows[0] ?? null;
+        return (rows[0] as AdminUserMe | undefined) ?? null;
     } catch (error) {
         if (!isUndefinedColumnError(error)) {
             throw error;
@@ -195,44 +201,53 @@ export async function findAdminUserById(userId: number): Promise<AdminUserMe | n
             }
         );
 
-        const { rows } = await query<AdminUserMe>(
-            `SELECT
-                id,
-                email,
-                name,
-                role,
-                CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END AS is_email_verified,
-                NULL::timestamp AS email_verified_at,
-                last_login
-             FROM admin_users
-             WHERE id = $1
-             LIMIT 1`,
-            [userId]
-        );
+        const rows = await db
+            .select({
+                id: adminUsers.id,
+                email: adminUsers.email,
+                name: adminUsers.name,
+                role: adminUsers.role,
+                is_email_verified: sql<number>`CASE WHEN ${adminUsers.role} = 'superadmin' THEN 1 ELSE 0 END`,
+                email_verified_at: sql<string | null>`NULL::timestamp`,
+                last_login: adminUsers.lastLogin,
+            })
+            .from(adminUsers)
+            .where(eq(adminUsers.id, userId))
+            .limit(1);
 
-        return rows[0] ?? null;
+        return (rows[0] as AdminUserMe | undefined) ?? null;
     }
 }
 
 export async function findAdminUserPasswordById(userId: number): Promise<AdminUserPassword | null> {
-    const { rows } = await query<AdminUserPassword>(
-        'SELECT id, password_hash FROM admin_users WHERE id = $1',
-        [userId]
-    );
+    const rows = await db
+        .select({
+            id: adminUsers.id,
+            password_hash: adminUsers.passwordHash,
+        })
+        .from(adminUsers)
+        .where(eq(adminUsers.id, userId))
+        .limit(1);
 
     return rows[0] ?? null;
 }
 
 export async function countAdminUsers(): Promise<number> {
-    const { rows } = await query<{ count: string }>('SELECT COUNT(*) as count FROM admin_users');
-    return Number.parseInt(rows[0]?.count ?? '0', 10);
+    const rows = await db.select({ count: count() }).from(adminUsers);
+    return Number(rows[0]?.count ?? 0);
 }
 
 export async function findAdminUserByEmail(email: string): Promise<AdminUser | null> {
-    const { rows } = await query<AdminUser>(
-        'SELECT id, email, name, role FROM admin_users WHERE LOWER(email) = LOWER($1)',
-        [email]
-    );
+    const rows = await db
+        .select({
+            id: adminUsers.id,
+            email: adminUsers.email,
+            name: adminUsers.name,
+            role: adminUsers.role,
+        })
+        .from(adminUsers)
+        .where(sql`LOWER(${adminUsers.email}) = LOWER(${email})`)
+        .limit(1);
 
     return rows[0] ?? null;
 }
@@ -248,69 +263,75 @@ export async function insertAdminUser(input: {
     const isEmailVerified = input.isEmailVerified ? 1 : 0;
     const emailVerifiedAt = input.emailVerifiedAt ?? (input.isEmailVerified ? new Date() : null);
 
-    const { rows } = await query<AdminUser>(
-        `INSERT INTO admin_users (
-            email,
-            password_hash,
-            name,
-            role,
-            is_email_verified,
-            email_verified_at
-        )
-        VALUES ($1, $2, $3, $4, $5, $6)
-        RETURNING id, email, name, role`,
-        [input.email, input.passwordHash, input.name, input.role, isEmailVerified, emailVerifiedAt]
-    );
+    const rows = await db
+        .insert(adminUsers)
+        .values({
+            email: input.email,
+            passwordHash: input.passwordHash,
+            name: input.name,
+            role: input.role,
+            isEmailVerified: isEmailVerified,
+            emailVerifiedAt: emailVerifiedAt,
+        })
+        .returning({
+            id: adminUsers.id,
+            email: adminUsers.email,
+            name: adminUsers.name,
+            role: adminUsers.role,
+        });
 
     return rows[0];
 }
 
 export async function updateAdminUserPassword(userId: number, passwordHash: string): Promise<void> {
-    await query(
-        'UPDATE admin_users SET password_hash = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
-        [passwordHash, userId]
-    );
+    await db
+        .update(adminUsers)
+        .set({
+            passwordHash: passwordHash,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(adminUsers.id, userId));
 }
 
 export async function updateAdminUserEmail(userId: number, newEmail: string): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET email = $1,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $2`,
-        [newEmail, userId]
-    );
+    await db
+        .update(adminUsers)
+        .set({
+            email: newEmail,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(adminUsers.id, userId));
 }
 
 export async function updateAdminUserRole(userId: number, newRole: string): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET role = $1,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $2`,
-        [newRole, userId]
-    );
+    await db
+        .update(adminUsers)
+        .set({
+            role: newRole,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(adminUsers.id, userId));
 }
 
 export async function listAdminUsers(): Promise<AdminUserListItem[]> {
     try {
-        const { rows } = await query<AdminUserListItem>(
-            `SELECT
-                id,
-                email,
-                name,
-                role,
-                is_active,
-                COALESCE(totp_enabled, 0) AS totp_enabled,
-                COALESCE(is_email_verified, CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END) AS is_email_verified,
-                email_verified_at,
-                last_login,
-                created_at
-             FROM admin_users
-             ORDER BY created_at DESC`
-        );
+        const rows = await db
+            .select({
+                id: adminUsers.id,
+                email: adminUsers.email,
+                name: adminUsers.name,
+                role: adminUsers.role,
+                is_active: adminUsers.isActive,
+                totp_enabled: sql<number>`COALESCE(${adminUsers.totpEnabled}, 0)`,
+                is_email_verified: sql<number>`COALESCE(${adminUsers.isEmailVerified}, CASE WHEN ${adminUsers.role} = 'superadmin' THEN 1 ELSE 0 END)`,
+                email_verified_at: adminUsers.emailVerifiedAt,
+                last_login: adminUsers.lastLogin,
+                created_at: adminUsers.createdAt,
+            })
+            .from(adminUsers)
+            .orderBy(desc(adminUsers.createdAt));
 
-        return rows;
+        return rows as unknown as AdminUserListItem[];
     } catch (error) {
         if (!isUndefinedColumnError(error)) {
             throw error;
@@ -324,59 +345,59 @@ export async function listAdminUsers(): Promise<AdminUserListItem[]> {
             }
         );
 
-        const { rows } = await query<AdminUserListItem>(
-            `SELECT
-                id,
-                email,
-                name,
-                role,
-                1 AS is_active,
-                0 AS totp_enabled,
-                CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END AS is_email_verified,
-                NULL::timestamp AS email_verified_at,
-                NULL::timestamp AS last_login,
-                CURRENT_TIMESTAMP AS created_at
-             FROM admin_users
-             ORDER BY id DESC`
-        );
+        const rows = await db
+            .select({
+                id: adminUsers.id,
+                email: adminUsers.email,
+                name: adminUsers.name,
+                role: adminUsers.role,
+                is_active: sql<number>`1`,
+                totp_enabled: sql<number>`0`,
+                is_email_verified: sql<number>`CASE WHEN ${adminUsers.role} = 'superadmin' THEN 1 ELSE 0 END`,
+                email_verified_at: sql<string | null>`NULL::timestamp`,
+                last_login: sql<string | null>`NULL::timestamp`,
+                created_at: sql<string>`CURRENT_TIMESTAMP`,
+            })
+            .from(adminUsers)
+            .orderBy(desc(adminUsers.id));
 
-        return rows;
+        return rows as unknown as AdminUserListItem[];
     }
 }
 
 export async function deleteAdminUser(userId: number): Promise<void> {
-    await query('DELETE FROM admin_users WHERE id = $1', [userId]);
+    await db.delete(adminUsers).where(eq(adminUsers.id, userId));
 }
 
 export async function findAdminUserVerificationStateByEmail(
     email: string
 ): Promise<AdminUserVerificationState | null> {
-    const { rows } = await query<AdminUserVerificationState>(
-        `SELECT
-            id,
-            email,
-            name,
-            role,
-            COALESCE(is_active, 1) AS is_active,
-            COALESCE(is_email_verified, CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END) AS is_email_verified,
-            email_verified_at
-         FROM admin_users
-         WHERE LOWER(email) = LOWER($1)`,
-        [email]
-    );
+    const rows = await db
+        .select({
+            id: adminUsers.id,
+            email: adminUsers.email,
+            name: adminUsers.name,
+            role: adminUsers.role,
+            is_active: sql<number>`COALESCE(${adminUsers.isActive}, 1)`,
+            is_email_verified: sql<number>`COALESCE(${adminUsers.isEmailVerified}, CASE WHEN ${adminUsers.role} = 'superadmin' THEN 1 ELSE 0 END)`,
+            email_verified_at: adminUsers.emailVerifiedAt,
+        })
+        .from(adminUsers)
+        .where(sql`LOWER(${adminUsers.email}) = LOWER(${email})`)
+        .limit(1);
 
-    return rows[0] ?? null;
+    return (rows[0] as AdminUserVerificationState | undefined) ?? null;
 }
 
 export async function markAdminEmailVerified(userId: number): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET is_email_verified = 1,
-             email_verified_at = COALESCE(email_verified_at, CURRENT_TIMESTAMP),
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [userId]
-    );
+    await db
+        .update(adminUsers)
+        .set({
+            isEmailVerified: 1,
+            emailVerifiedAt: sql`COALESCE(${adminUsers.emailVerifiedAt}, CURRENT_TIMESTAMP)`,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(adminUsers.id, userId));
 }
 
 export async function ensureHardcodedSuperadmin(input: {
@@ -402,17 +423,17 @@ export async function ensureHardcodedSuperadmin(input: {
         return;
     }
 
-    await query(
-        `UPDATE admin_users
-         SET role = 'superadmin',
-             password_hash = $2,
-             is_active = 1,
-             is_email_verified = 1,
-             email_verified_at = COALESCE(email_verified_at, CURRENT_TIMESTAMP),
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [existing.id, input.passwordHash]
-    );
+    await db
+        .update(adminUsers)
+        .set({
+            role: 'superadmin',
+            passwordHash: input.passwordHash,
+            isActive: 1,
+            isEmailVerified: 1,
+            emailVerifiedAt: sql`COALESCE(${adminUsers.emailVerifiedAt}, CURRENT_TIMESTAMP)`,
+            updatedAt: sql`CURRENT_TIMESTAMP`,
+        })
+        .where(eq(adminUsers.id, existing.id));
 }
 
 export async function createAdminEmailVerificationToken(input: {
@@ -420,33 +441,41 @@ export async function createAdminEmailVerificationToken(input: {
     tokenHash: string;
     expiresAt: Date;
 }): Promise<void> {
-    await query(
-        `UPDATE admin_email_verification_tokens
-         SET consumed_at = CURRENT_TIMESTAMP
-         WHERE admin_user_id = $1
-           AND consumed_at IS NULL`,
-        [input.adminUserId]
-    );
+    await db
+        .update(adminEmailVerificationTokens)
+        .set({ consumedAt: sql`CURRENT_TIMESTAMP` })
+        .where(
+            and(
+                eq(adminEmailVerificationTokens.adminUserId, input.adminUserId),
+                isNull(adminEmailVerificationTokens.consumedAt)
+            )
+        );
 
-    await query(
-        `INSERT INTO admin_email_verification_tokens (admin_user_id, token_hash, expires_at)
-         VALUES ($1, $2, $3)`,
-        [input.adminUserId, input.tokenHash, input.expiresAt]
-    );
+    await db.insert(adminEmailVerificationTokens).values({
+        adminUserId: input.adminUserId,
+        tokenHash: input.tokenHash,
+        expiresAt: input.expiresAt,
+    });
 }
 
 export async function consumeAdminEmailVerificationToken(
     tokenHash: string
 ): Promise<AdminEmailVerificationToken | null> {
-    const { rows } = await query<AdminEmailVerificationToken>(
-        `UPDATE admin_email_verification_tokens
-         SET consumed_at = CURRENT_TIMESTAMP
-         WHERE token_hash = $1
-           AND consumed_at IS NULL
-           AND expires_at > CURRENT_TIMESTAMP
-         RETURNING admin_user_id, expires_at, consumed_at`,
-        [tokenHash]
-    );
+    const rows = await db
+        .update(adminEmailVerificationTokens)
+        .set({ consumedAt: sql`CURRENT_TIMESTAMP` })
+        .where(
+            and(
+                eq(adminEmailVerificationTokens.tokenHash, tokenHash),
+                isNull(adminEmailVerificationTokens.consumedAt),
+                gt(adminEmailVerificationTokens.expiresAt, sql`CURRENT_TIMESTAMP`)
+            )
+        )
+        .returning({
+            admin_user_id: adminEmailVerificationTokens.adminUserId,
+            expires_at: adminEmailVerificationTokens.expiresAt,
+            consumed_at: adminEmailVerificationTokens.consumedAt,
+        });
 
-    return rows[0] ?? null;
+    return (rows[0] as unknown as AdminEmailVerificationToken | undefined) ?? null;
 }
