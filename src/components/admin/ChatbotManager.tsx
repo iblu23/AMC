@@ -4,6 +4,7 @@ import { useParams } from 'next/navigation';
 import { adminApi, ChatbotConfig, ChatbotConversation } from '../../services/adminApi';
 import AdminStatusPanel from './AdminStatusPanel';
 import {
+    AlertCircle,
     Bot,
     Save,
     RotateCcw,

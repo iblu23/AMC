@@ -22,6 +22,7 @@ import {
     CheckSquare,
     Square,
     XCircle,
+    LayoutGrid,
 } from 'lucide-react';
 import SectionBackgroundsManager from './SectionBackgroundsManager';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
@@ -48,6 +49,7 @@ function getPhotoUrl(url: string): string {
 interface SectionEditorProps {
     section: GallerySection;
     onRefresh: () => void;
+    defaultExpanded?: boolean;
 }
 
 interface SortablePhotoTileProps {
@@ -144,14 +146,14 @@ function SortablePhotoTile({
     );
 }
 
-function SectionEditor({ section, onRefresh }: SectionEditorProps) {
+function SectionEditor({ section, onRefresh, defaultExpanded = false }: SectionEditorProps) {
     const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
     const MAX_UPLOAD_MB = 25;
 
     const [photos, setPhotos] = useState<GallerySectionPhoto[]>([]);
     const [loading, setLoading] = useState(true);
     const [retryingFailed, setRetryingFailed] = useState(false);
-    const [expanded, setExpanded] = useState(false);
+    const [expanded, setExpanded] = useState(defaultExpanded);
     const [reordering, setReordering] = useState(false);
     const [sectionStatus, setSectionStatus] = useState<{
         type: 'success' | 'error';
@@ -992,15 +994,26 @@ export default function GallerySectionsManager() {
                     .map((section) => (
                         <div key={section.section_key} className="space-y-4">
                             <div className="bg-[#EAF1FB] border border-[#DDE2E8] rounded-xl p-4">
-                                <h3 className="text-lg font-semibold text-[#1A2332] mb-1">
-                                    Zdjęcia Zespołu na Stronie Głównej
-                                </h3>
+                                <div className="flex items-center gap-2 mb-1">
+                                    <h3 className="text-lg font-semibold text-[#1A2332]">
+                                        Zdjęcia Zespołu na Stronie Głównej
+                                    </h3>
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#1D5394] text-white text-xs font-medium rounded-full">
+                                        <LayoutGrid size={12} />
+                                        Hero Grid
+                                    </span>
+                                </div>
                                 <p className="text-sm text-[#1D5394]">
                                     Te zdjęcia wyświetlają się w karuzeli na stronie głównej (sekcja
-                                    &quot;Nasz Zespół&quot;)
+                                    &quot;Nasz Zespół&quot;) oraz w animowanej siatce zdjęć za
+                                    sekcją Hero
                                 </p>
                             </div>
-                            <SectionEditor section={section} onRefresh={loadSections} />
+                            <SectionEditor
+                                section={section}
+                                onRefresh={loadSections}
+                                defaultExpanded={(section.photo_count ?? 0) > 0}
+                            />
                         </div>
                     ))}
 
@@ -1010,15 +1023,26 @@ export default function GallerySectionsManager() {
                     .map((section) => (
                         <div key={section.section_key} className="space-y-4">
                             <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
-                                <h3 className="text-lg font-semibold text-indigo-900 mb-1">
-                                    Wyróżniona Galeria — Strona Główna
-                                </h3>
+                                <div className="flex items-center gap-2 mb-1">
+                                    <h3 className="text-lg font-semibold text-indigo-900">
+                                        Wyróżniona Galeria — Strona Główna
+                                    </h3>
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-indigo-600 text-white text-xs font-medium rounded-full">
+                                        <LayoutGrid size={12} />
+                                        Hero Grid
+                                    </span>
+                                </div>
                                 <p className="text-sm text-indigo-700">
                                     Interaktywna galeria zdjęć wyświetlana obok sekcji &quot;O
-                                    nas&quot; na stronie głównej
+                                    nas&quot; na stronie głównej oraz w animowanej siatce zdjęć za
+                                    sekcją Hero
                                 </p>
                             </div>
-                            <SectionEditor section={section} onRefresh={loadSections} />
+                            <SectionEditor
+                                section={section}
+                                onRefresh={loadSections}
+                                defaultExpanded={(section.photo_count ?? 0) > 0}
+                            />
                         </div>
                     ))}
 
@@ -1028,15 +1052,25 @@ export default function GallerySectionsManager() {
                     .map((section) => (
                         <div key={section.section_key} className="space-y-4">
                             <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-                                <h3 className="text-lg font-semibold text-emerald-900 mb-1">
-                                    Galeria — Nasze Centrum
-                                </h3>
+                                <div className="flex items-center gap-2 mb-1">
+                                    <h3 className="text-lg font-semibold text-emerald-900">
+                                        Galeria — Nasze Centrum
+                                    </h3>
+                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-600 text-white text-xs font-medium rounded-full">
+                                        <LayoutGrid size={12} />
+                                        Hero Grid
+                                    </span>
+                                </div>
                                 <p className="text-sm text-emerald-700">
                                     Zdjęcia prezentowane na stronie &quot;Nasze Centrum&quot; w
-                                    sekcji technologii
+                                    sekcji technologii oraz w animowanej siatce zdjęć za sekcją Hero
                                 </p>
                             </div>
-                            <SectionEditor section={section} onRefresh={loadSections} />
+                            <SectionEditor
+                                section={section}
+                                onRefresh={loadSections}
+                                defaultExpanded={(section.photo_count ?? 0) > 0}
+                            />
                         </div>
                     ))}
             </div>

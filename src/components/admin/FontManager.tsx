@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { adminApi } from '../../services/adminApi';
 import { areJsonValuesEqual } from '@/lib/objectSerialization';
 import AdminStatusPanel from './AdminStatusPanel';
-import { Type, RotateCcw, Save, Eye, ChevronDown, ChevronUp } from 'lucide-react';
+import { Type, RotateCcw, Save, Eye, ChevronDown, ChevronUp, AlertCircle } from 'lucide-react';
 import {
     FontConfig,
     DEFAULT_FONT_CONFIG,

@@ -1,6 +1,7 @@
 'use client';
 
 import * as Sentry from '@sentry/nextjs';
+import Link from 'next/link';
 import { useEffect } from 'react';
 
 export default function GlobalError({ error }: { error: Error & { digest?: string } }) {
@@ -36,12 +37,12 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
                             >
                                 Odśwież stronę
                             </button>
-                            <a
+                            <Link
                                 href="/admin"
                                 className="rounded-full border border-[#DDE2E8] bg-white px-6 py-3 text-sm font-semibold text-[#2D202C] transition-colors hover:bg-[#F7F9FB]"
                             >
                                 Wróć do panelu
-                            </a>
+                            </Link>
                         </div>
                     </div>
                 </main>
