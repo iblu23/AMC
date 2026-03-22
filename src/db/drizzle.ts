@@ -2,6 +2,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import * as schema from './schema';
 import { log } from '@/lib/logger';
+import { normalizeDatabaseConnectionString, resolveDatabaseSslConfig } from './connectionConfig';
 
 const DATABASE_URL =
     process.env.DATABASE_URL ||
@@ -9,30 +10,12 @@ const DATABASE_URL =
     process.env.POSTGRES_URL ||
     process.env.data_POSTGRES_URL;
 
-function normalizeSslMode(connectionString: string): string {
-    if (connectionString.includes('uselibpqcompat=true')) {
-        return connectionString;
-    }
-
-    if (/([?&])sslmode=(prefer|require|verify-ca)(?=(&|$))/i.test(connectionString)) {
-        return connectionString.replace(
-            /([?&])sslmode=(prefer|require|verify-ca)(?=(&|$))/i,
-            '$1sslmode=verify-full'
-        );
-    }
-
-    if (connectionString.includes('sslmode=')) {
-        return connectionString;
-    }
-
-    return `${connectionString}${connectionString.includes('?') ? '&' : '?'}sslmode=verify-full`;
-}
-
 const isVercel = !!process.env.VERCEL;
 
 const connectionConfig = DATABASE_URL
     ? {
-          connectionString: normalizeSslMode(DATABASE_URL),
+          connectionString: normalizeDatabaseConnectionString(DATABASE_URL),
+          ssl: resolveDatabaseSslConfig(DATABASE_URL),
           connectionTimeoutMillis: 10000,
           query_timeout: 30000,
           application_name: 'amc-next-gallery',
