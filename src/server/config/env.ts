@@ -8,6 +8,7 @@ import { log } from '@/lib/logger';
 const optionalString = z.string().trim().optional();
 const optionalEmail = z.string().trim().email().optional();
 const positiveIntString = z.string().trim().regex(/^\d+$/).optional();
+const DEFAULT_GDPR_DPO_EMAIL = 'admin@artmedicalcenter.com';
 
 // ---------------------------------------------------------------------------
 // Schema — production-critical environment variables
@@ -77,7 +78,7 @@ const serverEnvSchema = z.object({
     SECURITY_ALERT_WEBHOOK_URL: optionalString,
 
     // ── GDPR ───────────────────────────────────────────────────────────
-    GDPR_DPO_EMAIL: optionalEmail,
+    GDPR_DPO_EMAIL: z.string().trim().email().default(DEFAULT_GDPR_DPO_EMAIL),
 
     // ── Email / SMTP ───────────────────────────────────────────────────
     SMTP_HOST: optionalString,
@@ -171,23 +172,11 @@ function runProductionAssertions(env: ServerEnv): ValidationIssue[] {
         });
     }
 
-    // --- GDPR contact email ---
-    // Prefer dedicated DPO address, but accept CONTACT_EMAIL as a temporary
-    // operational fallback to avoid full startup outage on non-runtime config.
-    if (isProduction && !env.GDPR_DPO_EMAIL) {
-        if (env.CONTACT_EMAIL) {
-            issues.push({
-                severity: 'warning',
-                message:
-                    'GDPR_DPO_EMAIL is not set in production; using CONTACT_EMAIL as temporary fallback. Set GDPR_DPO_EMAIL explicitly.',
-            });
-        } else {
-            issues.push({
-                severity: 'error',
-                message:
-                    'GDPR_DPO_EMAIL is required in production (or provide CONTACT_EMAIL as fallback contact).',
-            });
-        }
+    if (isProduction && env.GDPR_DPO_EMAIL !== DEFAULT_GDPR_DPO_EMAIL) {
+        issues.push({
+            severity: 'warning',
+            message: `GDPR_DPO_EMAIL differs from default (${DEFAULT_GDPR_DPO_EMAIL}).`,
+        });
     }
 
     return issues;
