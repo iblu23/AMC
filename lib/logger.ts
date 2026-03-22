@@ -33,6 +33,7 @@ const GIT_COMMIT =
     process.env.NEXT_PUBLIC_GIT_COMMIT ?? process.env.VERCEL_GIT_COMMIT_SHA ?? 'unknown';
 const DEBUG_ENABLED = ENVIRONMENT !== 'production' || process.env.NEXT_DEBUG === 'true';
 const PRODUCTION_INFO_ENABLED = process.env.NEXT_ENABLE_PROD_INFO_LOGS === 'true';
+const PRODUCTION_STACKS_ENABLED = process.env.NEXT_ENABLE_PROD_STACKS === 'true';
 
 function isPrimitive(value: unknown): value is Primitive {
     return (
@@ -95,20 +96,62 @@ function normalizeError(error: unknown): Error | null {
     return null;
 }
 
+function getErrorProperty(error: unknown, key: string): unknown {
+    if (!error || typeof error !== 'object') {
+        return undefined;
+    }
+
+    return (error as Record<string, unknown>)[key];
+}
+
+function extractErrorMetadata(error: unknown): Record<string, unknown> | undefined {
+    const normalizedError = normalizeError(error);
+    const errorName = normalizedError?.name;
+    const errorMessage = normalizedError?.message;
+    const errorCode = getErrorProperty(error, 'code');
+    const statusCode = getErrorProperty(error, 'statusCode') ?? getErrorProperty(error, 'status');
+    const digest = getErrorProperty(error, 'digest');
+
+    const metadata = Object.fromEntries(
+        Object.entries({
+            errorName,
+            errorMessage,
+            errorCode,
+            statusCode,
+            digest,
+        }).filter(([, value]) => value !== undefined && value !== null)
+    );
+
+    if (Object.keys(metadata).length === 0) {
+        return undefined;
+    }
+
+    return sanitizeSensitiveValue(metadata) as Record<string, unknown>;
+}
+
 function buildMetadata(context?: LogContext): Record<string, unknown> | undefined {
     if (!context) {
         return undefined;
     }
 
-    const { route: _route, requestId: _requestId, stack: _stack, error: _error, ...rest } = context;
-    const keys = Object.keys(rest);
-    if (keys.length === 0) {
-        return undefined;
-    }
-
     const metadata: Record<string, unknown> = {};
+    const { route: _route, requestId: _requestId, stack: _stack, error: _error, ...rest } = context;
+
     for (const [key, value] of Object.entries(rest)) {
         metadata[key] = sanitizeValue(value);
+    }
+
+    const errorMetadata = extractErrorMetadata(_error);
+    if (errorMetadata) {
+        for (const [key, value] of Object.entries(errorMetadata)) {
+            if (!(key in metadata)) {
+                metadata[key] = value;
+            }
+        }
+    }
+
+    if (Object.keys(metadata).length === 0) {
+        return undefined;
     }
 
     return metadata;
@@ -159,9 +202,11 @@ function write(level: LogLevel, message: string, context?: LogContext): void {
     const normalizedError = normalizeError(context?.error);
     const rawStack = context?.stack ?? normalizedError?.stack ?? null;
     const stack =
-        ENVIRONMENT === 'production' || rawStack === null
+        rawStack === null
             ? null
-            : sanitizeSensitiveString(rawStack);
+            : ENVIRONMENT === 'production' && !PRODUCTION_STACKS_ENABLED
+              ? null
+              : sanitizeSensitiveString(rawStack);
 
     const entry: LogEntry = {
         timestamp: new Date().toISOString(),

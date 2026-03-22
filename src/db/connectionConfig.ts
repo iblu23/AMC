@@ -12,6 +12,11 @@ function parseConnectionString(connectionString: string): URL | null {
     }
 }
 
+function hasLibpqCompatibilityFlag(connectionString: string): boolean {
+    const parsed = parseConnectionString(connectionString);
+    return parsed?.searchParams.get('uselibpqcompat') === 'true';
+}
+
 export function getConnectionSslMode(connectionString: string): SupportedSslMode | null {
     const parsed = parseConnectionString(connectionString);
     const rawMode = parsed?.searchParams.get('sslmode')?.toLowerCase();
@@ -39,14 +44,25 @@ export function isLocalDatabaseConnectionString(connectionString: string): boole
 }
 
 export function normalizeDatabaseConnectionString(connectionString: string): string {
+    if (isLocalDatabaseConnectionString(connectionString)) {
+        return connectionString;
+    }
+
+    const sslMode = getConnectionSslMode(connectionString);
+    if (!sslMode) {
+        const separator = connectionString.includes('?') ? '&' : '?';
+        return `${connectionString}${separator}uselibpqcompat=true&sslmode=require`;
+    }
+
     if (
-        getConnectionSslMode(connectionString) ||
-        isLocalDatabaseConnectionString(connectionString)
+        sslMode === 'disable' ||
+        sslMode === 'verify-full' ||
+        hasLibpqCompatibilityFlag(connectionString)
     ) {
         return connectionString;
     }
 
-    return `${connectionString}${connectionString.includes('?') ? '&' : '?'}sslmode=require`;
+    return `${connectionString}&uselibpqcompat=true`;
 }
 
 export function resolveDatabaseSslConfig(connectionString: string): PoolConfig['ssl'] {

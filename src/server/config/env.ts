@@ -27,6 +27,10 @@ const serverEnvSchema = z.object({
     POSTGRES_URL: optionalString,
     data_POSTGRES_URL: optionalString,
 
+    // ── Logging / Observability ─────────────────────────────────────────
+    NEXT_ENABLE_PROD_INFO_LOGS: optionalString,
+    NEXT_ENABLE_PROD_STACKS: optionalString,
+
     // ── Auth — secrets (minimum 32 chars in production) ─────────────────
     JWT_SECRET: optionalString,
     AUTH_ENCRYPTION_KEY: optionalString,
