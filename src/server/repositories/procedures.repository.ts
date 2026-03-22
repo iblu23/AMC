@@ -1,4 +1,5 @@
 import { db, query } from '@/db/drizzle';
+import { log } from '@/lib/logger';
 import {
     procedures,
     procedureSeoMetadata,
@@ -18,6 +19,7 @@ import {
     priceManagerCategoryOptions,
 } from '@/db/schema';
 import { eq, and, ne, asc, desc, sql, inArray, isNotNull, getTableColumns } from 'drizzle-orm';
+import type { QueryResultRow } from 'pg';
 import { assertSchemaReady } from '@/server/repositories/priceCatalog.repository';
 import { generateSlug } from '@/db/helpers';
 
@@ -52,6 +54,16 @@ function getPgErrorMessage(error: unknown): string {
     return '';
 }
 
+function isUndefinedColumnError(error: unknown): boolean {
+    const code = getPgErrorCode(error);
+    if (code === '42703') {
+        return true;
+    }
+
+    const message = getPgErrorMessage(error).toLowerCase();
+    return message.includes('column') && message.includes('does not exist');
+}
+
 function isLegacyInsertCompatibilityError(error: unknown): boolean {
     const code = getPgErrorCode(error);
     if (code === '22P02' || code === '42703') {
@@ -71,6 +83,120 @@ function isLegacyPriceNotNullError(error: unknown): boolean {
     if (code !== '23502') return false;
     const message = getPgErrorMessage(error).toLowerCase();
     return message.includes('column "price"') && message.includes('not-null');
+}
+
+const MODERN_PROCEDURE_SELECT_COLUMNS = `
+    p.id,
+    p.name,
+    p.slug,
+    p.description,
+    p.detailed_description,
+    p.category,
+    p.subcategory,
+    p.category_id,
+    p.requirements,
+    p.preparations,
+    p.contraindications,
+    p.adverse_events,
+    p.service_id,
+    p.duration,
+    p.duration_minutes,
+    p.recovery_time,
+    p.results,
+    p.price::float8 AS price,
+    p.price_range,
+    p.price_text,
+    p.pricing_config,
+    p.image_url,
+    p.before_after_images,
+    p.is_active,
+    p.is_featured,
+    p.order_index,
+    p.staff_ids,
+    p.seo_title,
+    p.seo_description,
+    p.seo_keywords,
+    p.canonical_url,
+    p.og_title,
+    p.og_description,
+    p.og_image_url,
+    p.og_image_alt,
+    p.image_alt,
+    p.seo_score,
+    p.seo_data,
+    p.is_archived,
+    p.created_at,
+    p.updated_at
+`;
+
+const LEGACY_COMPATIBLE_PROCEDURE_SELECT_COLUMNS = `
+    p.id,
+    p.name,
+    p.slug,
+    p.description,
+    p.detailed_description,
+    p.category,
+    p.subcategory,
+    p.category_id,
+    p.requirements,
+    p.preparations,
+    p.contraindications,
+    p.adverse_events,
+    p.service_id,
+    NULL::text AS duration,
+    p.duration_minutes,
+    NULL::text AS recovery_time,
+    NULL::text AS results,
+    p.price::float8 AS price,
+    NULL::text AS price_range,
+    p.price_text,
+    p.pricing_config,
+    p.image_url,
+    NULL::json AS before_after_images,
+    p.is_active,
+    p.is_featured,
+    p.order_index,
+    p.staff_ids,
+    p.seo_title,
+    p.seo_description,
+    p.seo_keywords,
+    p.canonical_url,
+    p.og_title,
+    p.og_description,
+    p.og_image_url,
+    p.og_image_alt,
+    p.image_alt,
+    p.seo_score,
+    p.seo_data,
+    p.is_archived,
+    p.created_at,
+    p.updated_at
+`;
+
+async function runProcedureReadWithLegacyFallback<T extends QueryResultRow>(input: {
+    modernSql: string;
+    modernParams?: unknown[];
+    legacySql: string;
+    legacyParams?: unknown[];
+    context: 'listProcedures' | 'findProcedureById' | 'findProcedureBySlugOrId';
+}) {
+    try {
+        const result = await query<T>(input.modernSql, input.modernParams ?? []);
+        return result.rows;
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        log.warn('Legacy procedures schema detected; using compatibility query', {
+            route: 'procedures.repository',
+            context: input.context,
+            error: error instanceof Error ? error.message : String(error),
+        });
+
+        const result = await query<T>(input.legacySql, input.legacyParams ?? []);
+        return result.rows;
+    }
 }
 
 async function insertProcedureWithLegacyColumns(input: {
@@ -562,24 +688,34 @@ export async function createProcedure(input: {
 }
 
 export async function listProcedures(activeOnly?: boolean) {
-    const conditions =
+    const whereClause =
         activeOnly === true
-            ? eq(procedures.isActive, 1)
+            ? 'WHERE p.is_active = 1'
             : activeOnly === false
-              ? eq(procedures.isActive, 0)
-              : undefined;
+              ? 'WHERE p.is_active = 0'
+              : '';
 
-    const rows = await db
-        .select({
-            ...getTableColumns(procedures),
-            price: sql<number>`${procedures.price}::float8`.as('price'),
-            serviceName: services.name,
-        })
-        .from(procedures)
-        .leftJoin(services, eq(procedures.serviceId, services.id))
-        .where(conditions)
-        .orderBy(asc(procedures.name));
-    return rows;
+    return runProcedureReadWithLegacyFallback({
+        context: 'listProcedures',
+        modernSql: `
+            SELECT
+                ${MODERN_PROCEDURE_SELECT_COLUMNS},
+                s.name AS service_name
+            FROM procedures p
+            LEFT JOIN services s ON s.id = p.service_id
+            ${whereClause}
+            ORDER BY p.name ASC
+        `,
+        legacySql: `
+            SELECT
+                ${LEGACY_COMPATIBLE_PROCEDURE_SELECT_COLUMNS},
+                s.name AS service_name
+            FROM procedures p
+            LEFT JOIN services s ON s.id = p.service_id
+            ${whereClause}
+            ORDER BY p.name ASC
+        `,
+    });
 }
 
 export async function listProcedureTranslations(lang: string, ids: number[]) {
@@ -621,22 +757,49 @@ export async function listPriceCatalogEntryTranslations(lang: string, ids: numbe
 }
 
 export async function findProcedureBySlugOrId(slugOrId: string, routeId: number) {
-    const rows = await db
-        .select({
-            ...getTableColumns(procedures),
-            price: sql<number>`${procedures.price}::float8`.as('price'),
-            assigned_staff_ids:
-                sql<string>`STRING_AGG(DISTINCT ${staffProcedures.staffId}::text, ',')`.as(
-                    'assigned_staff_ids'
-                ),
-        })
-        .from(procedures)
-        .leftJoin(staffProcedures, eq(procedures.id, staffProcedures.procedureId))
-        .leftJoin(procedureSlugRedirects, eq(procedureSlugRedirects.oldSlug, slugOrId))
-        .where(
-            sql`${procedures.slug} = ${slugOrId} OR ${procedures.id} = ${routeId} OR ${procedures.id} = ${procedureSlugRedirects.procedureId}`
-        )
-        .groupBy(procedures.id);
+    const rows = await runProcedureReadWithLegacyFallback({
+        context: 'findProcedureBySlugOrId',
+        modernSql: `
+            SELECT
+                ${MODERN_PROCEDURE_SELECT_COLUMNS},
+                (
+                    SELECT STRING_AGG(DISTINCT sp.staff_id::text, ',')
+                    FROM staff_procedures sp
+                    WHERE sp.procedure_id = p.id
+                ) AS assigned_staff_ids
+            FROM procedures p
+            WHERE p.slug = $1
+               OR p.id = $2
+               OR EXISTS (
+                    SELECT 1
+                    FROM procedure_slug_redirects psr
+                    WHERE psr.procedure_id = p.id
+                      AND psr.old_slug = $1
+               )
+            LIMIT 1
+        `,
+        modernParams: [slugOrId, routeId],
+        legacySql: `
+            SELECT
+                ${LEGACY_COMPATIBLE_PROCEDURE_SELECT_COLUMNS},
+                (
+                    SELECT STRING_AGG(DISTINCT sp.staff_id::text, ',')
+                    FROM staff_procedures sp
+                    WHERE sp.procedure_id = p.id
+                ) AS assigned_staff_ids
+            FROM procedures p
+            WHERE p.slug = $1
+               OR p.id = $2
+               OR EXISTS (
+                    SELECT 1
+                    FROM procedure_slug_redirects psr
+                    WHERE psr.procedure_id = p.id
+                      AND psr.old_slug = $1
+               )
+            LIMIT 1
+        `,
+        legacyParams: [slugOrId, routeId],
+    });
     return rows[0] ?? null;
 }
 
@@ -722,7 +885,25 @@ export async function updateProcedureStaffIds(procedureId: number, staffIdsJson:
 }
 
 export async function findProcedureById(id: number) {
-    const rows = await db.select().from(procedures).where(eq(procedures.id, id)).limit(1);
+    const rows = await runProcedureReadWithLegacyFallback({
+        context: 'findProcedureById',
+        modernSql: `
+            SELECT
+                ${MODERN_PROCEDURE_SELECT_COLUMNS}
+            FROM procedures p
+            WHERE p.id = $1
+            LIMIT 1
+        `,
+        modernParams: [id],
+        legacySql: `
+            SELECT
+                ${LEGACY_COMPATIBLE_PROCEDURE_SELECT_COLUMNS}
+            FROM procedures p
+            WHERE p.id = $1
+            LIMIT 1
+        `,
+        legacyParams: [id],
+    });
     return rows[0] ?? null;
 }
 

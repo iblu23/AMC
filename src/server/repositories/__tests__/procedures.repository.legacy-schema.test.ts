@@ -25,7 +25,11 @@ vi.mock('@/server/repositories/priceCatalog.repository', () => ({
     assertSchemaReady: vi.fn(),
 }));
 
-import { createProcedure } from '@/server/repositories/procedures.repository';
+import {
+    createProcedure,
+    findProcedureById,
+    listProcedures,
+} from '@/server/repositories/procedures.repository';
 
 describe('procedures.repository legacy schema compatibility', () => {
     afterEach(() => {
@@ -125,5 +129,71 @@ describe('procedures.repository legacy schema compatibility', () => {
         expect(queryMock).toHaveBeenCalledTimes(3);
         expect(queryMock.mock.calls[1]?.[1]?.[10]).toBeNull();
         expect(queryMock.mock.calls[2]?.[1]?.[10]).toBe(0);
+    });
+
+    it('falls back to a compatibility select when listing procedures hits missing modern columns', async () => {
+        queryMock
+            .mockRejectedValueOnce({
+                code: '42703',
+                message: 'column "duration" does not exist',
+            })
+            .mockResolvedValueOnce({
+                rows: [
+                    {
+                        id: 12,
+                        name: 'Legacy Procedure',
+                        slug: 'legacy-procedure',
+                        duration: null,
+                        recovery_time: null,
+                        results: null,
+                        price_range: null,
+                        before_after_images: null,
+                        is_active: 1,
+                        service_name: 'Consultation',
+                    },
+                ],
+            });
+
+        const result = await listProcedures(true);
+
+        expect(queryMock).toHaveBeenCalledTimes(2);
+        expect(String(queryMock.mock.calls[1]?.[0])).toContain('NULL::text AS duration');
+        expect(result).toHaveLength(1);
+        expect(result[0]).toMatchObject({
+            id: 12,
+            slug: 'legacy-procedure',
+            service_name: 'Consultation',
+            duration: null,
+        });
+    });
+
+    it('falls back to a compatibility select when fetching a procedure by id hits missing modern columns', async () => {
+        queryMock
+            .mockRejectedValueOnce({
+                code: '42703',
+                message: 'column "before_after_images" does not exist',
+            })
+            .mockResolvedValueOnce({
+                rows: [
+                    {
+                        id: 44,
+                        name: 'Legacy Lookup Procedure',
+                        slug: 'legacy-lookup-procedure',
+                        before_after_images: null,
+                        pricing_config: null,
+                        staff_ids: '[]',
+                    },
+                ],
+            });
+
+        const result = await findProcedureById(44);
+
+        expect(queryMock).toHaveBeenCalledTimes(2);
+        expect(String(queryMock.mock.calls[1]?.[0])).toContain('NULL::json AS before_after_images');
+        expect(result).toMatchObject({
+            id: 44,
+            slug: 'legacy-lookup-procedure',
+            before_after_images: null,
+        });
     });
 });
