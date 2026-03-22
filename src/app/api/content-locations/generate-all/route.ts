@@ -7,11 +7,12 @@ import {
 import { requireAdmin } from '@/app/api/patient-content/auth';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '@/app/api/_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
     const auth = await requireAdmin(request);
 
@@ -70,7 +71,9 @@ export async function POST(request: NextRequest) {
     }
 }
 
-export async function DELETE(request: NextRequest) {
+export const POST = withErrorHandling(POSTHandler, { route: '/api/content-locations/generate-all' });
+
+async function DELETEHandler(request: NextRequest) {
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
     const auth = await requireAdmin(request);
 
@@ -150,6 +153,8 @@ export async function DELETE(request: NextRequest) {
         );
     }
 }
+
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/content-locations/generate-all' });
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');

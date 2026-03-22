@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     const url = new URL(request.url);
     const slug = url.searchParams.get('slug')?.trim();
     const type = url.searchParams.get('type') || 'procedure';
@@ -59,3 +60,5 @@ export async function GET(request: NextRequest) {
         );
     }
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/admin/check-slug' });

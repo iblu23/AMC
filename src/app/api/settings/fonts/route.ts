@@ -4,11 +4,12 @@ import { log } from '@/lib/logger';
 import { DEFAULT_FONT_CONFIG, normalizeFontConfig } from '@/config/fonts';
 import { requireImagesManage } from '../../gallery-sections/auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function GETHandler() {
     try {
         const { rows } = await query(
             "SELECT setting_value FROM site_settings WHERE setting_key = 'font_config'"
@@ -30,7 +31,9 @@ export async function GET() {
     }
 }
 
-export async function PUT(request: NextRequest) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/settings/fonts' });
+
+async function PUTHandler(request: NextRequest) {
     const auth = await requireImagesManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -64,6 +67,8 @@ export async function PUT(request: NextRequest) {
         return error('Failed to update font settings', 500);
     }
 }
+
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/settings/fonts' });
 
 export const POST = methodNotAllowed('POST');
 export const DELETE = methodNotAllowed('DELETE');

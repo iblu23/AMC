@@ -6,11 +6,12 @@ import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { contentTranslations, testimonials } from '@/db/schema';
 import { and, eq } from 'drizzle-orm';
 import { toTestimonialApiRow } from '../_lib';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function GETHandler(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
         const { id } = await params;
         const rows = await db
@@ -29,7 +30,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/testimonials/[id]' });
+
+async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -100,7 +103,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
 }
 
-export async function DELETE(
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/testimonials/[id]' });
+
+async function DELETEHandler(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -137,5 +142,7 @@ export async function DELETE(
         return error('Failed to delete testimonial', 500);
     }
 }
+
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/testimonials/[id]' });
 
 export const POST = methodNotAllowed('POST');

@@ -3,11 +3,12 @@ import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { requireImagesManage } from '../../gallery-sections/auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const auth = await requireImagesManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -50,7 +51,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
 }
 
-export async function DELETE(
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/images/[id]' });
+
+async function DELETEHandler(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -86,6 +89,8 @@ export async function DELETE(
         );
     }
 }
+
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/images/[id]' });
 
 export const GET = methodNotAllowed('GET');
 export const POST = methodNotAllowed('POST');

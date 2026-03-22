@@ -9,6 +9,7 @@ import {
 } from '../ai/huggingface';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { safeErrorMessage } from '@/server/utils/safeError';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -38,7 +39,7 @@ const items: DataItem[] = [
 
 let nextId = 3;
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     const auth = await requireAdminManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -79,7 +80,9 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export async function POST(request: NextRequest) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/data' });
+
+async function POSTHandler(request: NextRequest) {
     const auth = await requireAdminManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -164,6 +167,8 @@ Title: ${title}`;
         return error('Failed to create data item', 500);
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/data' });
 
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');

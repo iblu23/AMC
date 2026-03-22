@@ -2,11 +2,12 @@ import { NextRequest } from 'next/server';
 import { assignProcedureStaff } from '@/server/controllers/procedures';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 import { requireProceduresManage } from '../../auth';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function PATCH(
+async function PATCHHandler(
     request: NextRequest,
     { params }: { params: Promise<{ slugOrId: string }> }
 ) {
@@ -15,6 +16,8 @@ export async function PATCH(
     const { slugOrId } = await params;
     return assignProcedureStaff(request, slugOrId);
 }
+
+export const PATCH = withErrorHandling(PATCHHandler, { route: '/api/procedures/[slugOrId]/assign-staff' });
 
 export const GET = methodNotAllowed('GET');
 export const POST = methodNotAllowed('POST');

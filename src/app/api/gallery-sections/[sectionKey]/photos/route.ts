@@ -12,6 +12,7 @@ import { safeErrorMessage } from '@/server/utils/safeError';
 import { gallerySectionPhotos, gallerySections } from '@/db/schema';
 import { asc, desc, eq, sql } from 'drizzle-orm';
 import { toGalleryPhotoApiRow } from '../../_lib';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -49,7 +50,7 @@ function isS3UploadError(err: Error): boolean {
 
 const MAX_UPLOAD_FILES = 100;
 
-export async function GET(
+async function GETHandler(
     _request: NextRequest,
     { params }: { params: Promise<{ sectionKey: string }> }
 ) {
@@ -87,7 +88,9 @@ export async function GET(
     }
 }
 
-export async function POST(
+export const GET = withErrorHandling(GETHandler, { route: '/api/gallery-sections/[sectionKey]/photos' });
+
+async function POSTHandler(
     request: NextRequest,
     { params }: { params: Promise<{ sectionKey: string }> }
 ) {
@@ -244,6 +247,8 @@ export async function POST(
         );
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/gallery-sections/[sectionKey]/photos' });
 
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');

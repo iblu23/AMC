@@ -2,11 +2,12 @@ import { NextRequest } from 'next/server';
 import { getProcedure, removeProcedure, updateProcedure } from '@/server/controllers/procedures';
 import { methodNotAllowed } from '@/app/api/_lib/methodNotAllowed';
 import { requireProceduresManage } from '../auth';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(
+async function GETHandler(
     request: NextRequest,
     { params }: { params: Promise<{ slugOrId: string }> }
 ) {
@@ -14,7 +15,9 @@ export async function GET(
     return getProcedure(request, slugOrId);
 }
 
-export async function PUT(
+export const GET = withErrorHandling(GETHandler, { route: '/api/procedures/[slugOrId]' });
+
+async function PUTHandler(
     request: NextRequest,
     { params }: { params: Promise<{ slugOrId: string }> }
 ) {
@@ -24,7 +27,9 @@ export async function PUT(
     return updateProcedure(request, slugOrId);
 }
 
-export async function DELETE(
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/procedures/[slugOrId]' });
+
+async function DELETEHandler(
     request: NextRequest,
     { params }: { params: Promise<{ slugOrId: string }> }
 ) {
@@ -33,5 +38,7 @@ export async function DELETE(
     const { slugOrId } = await params;
     return removeProcedure(request, slugOrId);
 }
+
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/procedures/[slugOrId]' });
 
 export const POST = methodNotAllowed('POST');

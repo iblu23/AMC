@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { buildCanonicalUrl } from '@/lib/seoConfig';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,7 +12,7 @@ interface StaffRow {
     seo_score: number | null;
 }
 
-export async function GET() {
+async function GETHandler() {
     try {
         const { rows } = await query<StaffRow>(
             `SELECT slug, updated_at, seo_score
@@ -62,3 +63,5 @@ ${staffEntries.join('\n')}
         return NextResponse.json({ error: 'Failed to generate sitemap' }, { status: 500 });
     }
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/sitemap/staff' });

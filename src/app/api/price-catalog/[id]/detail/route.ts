@@ -19,6 +19,7 @@ import {
 import { convertFromPln, getCurrentExchangeRates } from '@/server/services/exchangeRatesService';
 import { methodNotAllowed } from '@/app/api/_lib/methodNotAllowed';
 import { applyCacheControl, CACHE_CONTROL } from '@/lib/cache/policies';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -54,7 +55,7 @@ function convertPriceValue(
     return convertFromPln(amountPln, currency, rates);
 }
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function GETHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
         const { id } = await params;
         const procedureId = Number.parseInt(id, 10);
@@ -324,6 +325,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         return NextResponse.json({ success: false, error: message }, { status: 500 });
     }
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/price-catalog/[id]/detail' });
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');

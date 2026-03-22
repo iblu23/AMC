@@ -3,6 +3,7 @@ import { listProcedurePriceList } from '@/server/controllers/procedures';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { applyCacheControl, CACHE_CONTROL } from '@/lib/cache/policies';
 import { cacheFetch, buildCacheKey, CACHE_PREFIX } from '@/lib/cache';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 
@@ -21,7 +22,7 @@ function buildPriceListCacheKey(params: URLSearchParams): string {
     });
 }
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     const url = new URL(request.url);
     const cacheKey = buildPriceListCacheKey(url.searchParams);
 
@@ -53,6 +54,8 @@ export async function GET(request: NextRequest) {
     applyCacheControl(response.headers, CACHE_CONTROL.PRIVATE_SHORT_LIVED, 'Accept-Language');
     return response;
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/procedures/price-list' });
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');

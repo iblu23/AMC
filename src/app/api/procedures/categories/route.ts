@@ -1,12 +1,15 @@
 import { listProcedureCategories } from '@/server/controllers/procedures';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function GETHandler() {
     return listProcedureCategories();
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/procedures/categories' });
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');

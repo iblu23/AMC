@@ -1,10 +1,10 @@
 import Stripe from 'stripe';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
-import { log } from '@/lib/logger';
 import { PUBLIC_SERVICE_UNAVAILABLE_MESSAGE } from '@/server/utils/safeError';
 import { PERMISSIONS, requirePermission } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -12,11 +12,11 @@ export const dynamic = 'force-dynamic';
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
 const stripe = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY) : null;
 
-export async function POST(request: NextRequest) {
-    const auth = await requirePermission(request, PERMISSIONS.PAYMENTS_REFUND);
-    if (!auth.allowed) return auth.response;
+export const POST = withErrorHandling(
+    async (request: NextRequest) => {
+        const auth = await requirePermission(request, PERMISSIONS.PAYMENTS_REFUND);
+        if (!auth.allowed) return auth.response;
 
-    try {
         if (!stripe) {
             return NextResponse.json(
                 { success: false, error: PUBLIC_SERVICE_UNAVAILABLE_MESSAGE },
@@ -75,17 +75,11 @@ export async function POST(request: NextRequest) {
             success: true,
             data: { refund_id: refund.id, amount: refund.amount / 100 },
         });
-    } catch (error) {
-        log.error('Error processing refund', {
-            route: '/api/payments/refund',
-            error,
-        });
-        return NextResponse.json(
-            { success: false, error: 'Failed to process refund' },
-            { status: 500 }
-        );
+    },
+    {
+        route: '/api/payments/refund',
     }
-}
+);
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');

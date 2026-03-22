@@ -7,6 +7,7 @@ import { safeErrorMessage } from '@/server/utils/safeError';
 import { assertNoPromptInjection, RequestValidationError } from '@/server/validators/security';
 import { validationErrorResponse, zodIssues } from '@/server/utils/validationResponses';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,7 +32,7 @@ const analyticsReportRequestSchema = z.object({
     lang: z.enum(['pl', 'en', 'de']).default('en'),
 });
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
     const auth = await requireSettingsAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -164,6 +165,8 @@ ${serialized}`;
         return NextResponse.json({ success: false, error: message }, { status });
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/ai/analytics-report' });
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');

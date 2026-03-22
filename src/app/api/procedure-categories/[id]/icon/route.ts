@@ -11,6 +11,7 @@ import {
 } from '@/server/services/imageUploadProcessing';
 import { requireAdmin } from '../../auth';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,7 @@ function parseId(input: string): number {
     return Number.isNaN(parsed) ? -1 : parsed;
 }
 
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function POSTHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -75,7 +76,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
 }
 
-export async function DELETE(
+export const POST = withErrorHandling(POSTHandler, { route: '/api/procedure-categories/[id]/icon' });
+
+async function DELETEHandler(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -110,6 +113,8 @@ export async function DELETE(
         return error('Failed to delete category icon', 500);
     }
 }
+
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/procedure-categories/[id]/icon' });
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');

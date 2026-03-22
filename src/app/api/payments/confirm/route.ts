@@ -1,9 +1,9 @@
 import Stripe from 'stripe';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
-import { log } from '@/lib/logger';
 import { PUBLIC_SERVICE_UNAVAILABLE_MESSAGE } from '@/server/utils/safeError';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -11,8 +11,8 @@ export const dynamic = 'force-dynamic';
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
 const stripe = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY) : null;
 
-export async function POST(request: NextRequest) {
-    try {
+export const POST = withErrorHandling(
+    async (request: NextRequest) => {
         if (!stripe) {
             return NextResponse.json(
                 { success: false, error: PUBLIC_SERVICE_UNAVAILABLE_MESSAGE },
@@ -81,17 +81,11 @@ export async function POST(request: NextRequest) {
             data: rows[0],
             message: 'Payment confirmed successfully',
         });
-    } catch (error) {
-        log.error('Error confirming payment', {
-            route: '/api/payments/confirm',
-            error,
-        });
-        return NextResponse.json(
-            { success: false, error: 'Failed to confirm payment' },
-            { status: 500 }
-        );
+    },
+    {
+        route: '/api/payments/confirm',
     }
-}
+);
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');

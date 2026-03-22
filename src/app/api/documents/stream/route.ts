@@ -5,6 +5,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { log } from '@/lib/logger';
 import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -100,7 +101,7 @@ async function loadRemotePDF(
     };
 }
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     const requestId = getRequestId(request);
     const route = '/api/documents/stream';
 
@@ -186,6 +187,8 @@ export async function GET(request: NextRequest) {
         return buildError('Failed to stream document', 500, requestId);
     }
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/documents/stream' });
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');

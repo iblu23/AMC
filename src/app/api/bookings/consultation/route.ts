@@ -1,4 +1,3 @@
-import { log } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { ZodError } from 'zod';
@@ -10,126 +9,126 @@ import {
     zodIssues,
 } from '@/server/utils/validationResponses';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
+import { log } from '@/lib/logger';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(request: NextRequest) {
-    try {
-        const clientIp = getClientIp(request);
-        const rateLimit = checkRateLimit({
-            key: `bookings:consultation:${clientIp}`,
-            limit: 15,
-            windowMs: 60_000,
-        });
-
-        if (!rateLimit.allowed) {
-            return rateLimitErrorResponse({
-                route: '/api/bookings/consultation',
-                retryAfterSeconds: rateLimit.retryAfterSeconds,
-                requestId: request.headers.get('x-request-id') ?? undefined,
+export const POST = withErrorHandling(
+    async (request: NextRequest) => {
+        try {
+            const clientIp = getClientIp(request);
+            const rateLimit = checkRateLimit({
+                key: `bookings:consultation:${clientIp}`,
+                limit: 15,
+                windowMs: 60_000,
             });
-        }
 
-        const body = consultationBookingSchema.parse(await request.json());
-        const {
-            customer_name,
-            customer_email,
-            customer_phone,
-            booking_date,
-            booking_time,
-            notes,
-            staff_id,
-        } = body as Record<string, unknown>;
-
-        // Validate staff is an active doctor available for consultation
-        if (staff_id) {
-            const { rows: staffRows } = await query(
-                'SELECT id FROM staff WHERE id = $1 AND is_active = 1 AND is_doctor = 1 AND consultation_status = $2',
-                [staff_id, 'available']
-            );
-            if (!staffRows[0]) {
-                return NextResponse.json(
-                    {
-                        success: false,
-                        error: 'Selected staff member is not available for consultation',
-                    },
-                    { status: 400 }
-                );
+            if (!rateLimit.allowed) {
+                return rateLimitErrorResponse({
+                    route: '/api/bookings/consultation',
+                    retryAfterSeconds: rateLimit.retryAfterSeconds,
+                    requestId: request.headers.get('x-request-id') ?? undefined,
+                });
             }
-        }
 
-        // Check slot availability
-        let existingBookingQuery =
-            "SELECT 1 FROM bookings WHERE booking_date = $1 AND booking_time = $2 AND status != 'cancelled'";
-        const existingParams: unknown[] = [booking_date, booking_time];
-        if (staff_id) {
-            existingBookingQuery += ' AND staff_id = $3';
-            existingParams.push(staff_id);
-        }
-        const { rows: existing } = await query(existingBookingQuery, existingParams);
-        if (existing[0]) {
-            return NextResponse.json(
-                { success: false, error: 'Time slot is no longer available' },
-                { status: 400 }
-            );
-        }
-
-        const serviceId = await resolveConsultationService();
-        const bookingReference = generateBookingReference();
-
-        const { rows: inserted } = await query<{ id: number }>(
-            `INSERT INTO bookings (
-                booking_reference, service_id, staff_id, customer_name, customer_email,
-                customer_phone, booking_date, booking_time, duration_minutes, notes, amount, payment_status
-             ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
-            [
-                bookingReference,
-                serviceId,
-                staff_id || null,
+            const body = consultationBookingSchema.parse(await request.json());
+            const {
                 customer_name,
                 customer_email,
                 customer_phone,
                 booking_date,
                 booking_time,
-                60,
-                notes || 'Bezpłatna konsultacja',
-                0,
-                'paid',
-            ]
-        );
+                notes,
+                staff_id,
+            } = body as Record<string, unknown>;
 
-        const { rows: newBooking } = await query(
-            `SELECT b.*, COALESCE(s.name, 'Bezpłatna konsultacja') AS service_name, st.name AS staff_name
+            // Validate staff is an active doctor available for consultation
+            if (staff_id) {
+                const { rows: staffRows } = await query(
+                    'SELECT id FROM staff WHERE id = $1 AND is_active = 1 AND is_doctor = 1 AND consultation_status = $2',
+                    [staff_id, 'available']
+                );
+                if (!staffRows[0]) {
+                    return NextResponse.json(
+                        {
+                            success: false,
+                            error: 'Selected staff member is not available for consultation',
+                        },
+                        { status: 400 }
+                    );
+                }
+            }
+
+            // Check slot availability
+            let existingBookingQuery =
+                "SELECT 1 FROM bookings WHERE booking_date = $1 AND booking_time = $2 AND status != 'cancelled'";
+            const existingParams: unknown[] = [booking_date, booking_time];
+            if (staff_id) {
+                existingBookingQuery += ' AND staff_id = $3';
+                existingParams.push(staff_id);
+            }
+            const { rows: existing } = await query(existingBookingQuery, existingParams);
+            if (existing[0]) {
+                return NextResponse.json(
+                    { success: false, error: 'Time slot is no longer available' },
+                    { status: 400 }
+                );
+            }
+
+            const serviceId = await resolveConsultationService();
+            const bookingReference = generateBookingReference();
+
+            const { rows: inserted } = await query<{ id: number }>(
+                `INSERT INTO bookings (
+                booking_reference, service_id, staff_id, customer_name, customer_email,
+                customer_phone, booking_date, booking_time, duration_minutes, notes, amount, payment_status
+             ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
+                [
+                    bookingReference,
+                    serviceId,
+                    staff_id || null,
+                    customer_name,
+                    customer_email,
+                    customer_phone,
+                    booking_date,
+                    booking_time,
+                    60,
+                    notes || 'Bezpłatna konsultacja',
+                    0,
+                    'paid',
+                ]
+            );
+
+            const { rows: newBooking } = await query(
+                `SELECT b.*, COALESCE(s.name, 'Bezpłatna konsultacja') AS service_name, st.name AS staff_name
              FROM bookings b
              LEFT JOIN services s ON b.service_id = s.id
              LEFT JOIN staff st ON b.staff_id = st.id
              WHERE b.id = $1`,
-            [inserted[0].id]
-        );
+                [inserted[0].id]
+            );
 
-        return NextResponse.json({ success: true, data: newBooking[0] }, { status: 201 });
-    } catch (error) {
-        if (error instanceof ZodError) {
-            return validationErrorResponse({
-                route: '/api/bookings/consultation',
-                message: 'Invalid consultation booking payload',
-                issues: zodIssues(error),
-                status: 400,
-                requestId: request.headers.get('x-request-id') ?? undefined,
-            });
+            return NextResponse.json({ success: true, data: newBooking[0] }, { status: 201 });
+        } catch (error) {
+            if (error instanceof ZodError) {
+                return validationErrorResponse({
+                    route: '/api/bookings/consultation',
+                    message: 'Invalid consultation booking payload',
+                    issues: zodIssues(error),
+                    status: 400,
+                    requestId: request.headers.get('x-request-id') ?? undefined,
+                });
+            }
+
+            throw error;
         }
-
-        log.error('Error creating consultation booking', {
-            error,
-            route: '/api/bookings/consultation',
-        });
-        return NextResponse.json(
-            { success: false, error: 'Failed to create consultation booking' },
-            { status: 500 }
-        );
+    },
+    {
+        route: '/api/bookings/consultation',
     }
-}
+);
 
 async function resolveConsultationService(): Promise<number | null> {
     // Try to find free consultation service first

@@ -6,6 +6,7 @@ import { log } from '@/lib/logger';
 import { getJwtSecret } from '@/server/security/jwtSecret';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { getChatbotConfig } from '@/server/services/chatbot';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -67,7 +68,7 @@ function maskKey(value: string): string {
     return value.slice(0, 7) + '...' + value.slice(-4);
 }
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     const user = verifyAdmin(request.headers.get('authorization'));
     if (!user) return error('Unauthorized', 401);
 
@@ -94,7 +95,9 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export async function PUT(request: NextRequest) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/chatbot/config' });
+
+async function PUTHandler(request: NextRequest) {
     const user = verifyAdmin(request.headers.get('authorization'));
     if (!user) return error('Unauthorized', 401);
 
@@ -159,6 +162,8 @@ export async function PUT(request: NextRequest) {
         return error('Failed to update chatbot configuration', 500);
     }
 }
+
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/chatbot/config' });
 
 export const POST = methodNotAllowed('POST');
 export const DELETE = methodNotAllowed('DELETE');

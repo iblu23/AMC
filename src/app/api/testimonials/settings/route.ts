@@ -4,11 +4,12 @@ import { log } from '@/lib/logger';
 import { requireAdmin } from '../auth';
 import { siteSettings } from '@/db/schema';
 import { eq } from 'drizzle-orm';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -31,7 +32,9 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export async function PUT(request: NextRequest) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/testimonials/settings' });
+
+async function PUTHandler(request: NextRequest) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -72,3 +75,5 @@ export async function PUT(request: NextRequest) {
         return error('Failed to update testimonial settings', 500);
     }
 }
+
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/testimonials/settings' });

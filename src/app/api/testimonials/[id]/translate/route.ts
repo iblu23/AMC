@@ -6,11 +6,12 @@ import { callHuggingFaceWithRetries, getHuggingFaceApiKey } from '../../../ai/hu
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 import { contentTranslations, testimonials } from '@/db/schema';
 import { eq } from 'drizzle-orm';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function POSTHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -102,6 +103,8 @@ Rules:
         return error('Translation failed', 502);
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/testimonials/[id]/translate' });
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');

@@ -10,6 +10,7 @@ import {
 } from '@/server/services/imageUploadProcessing';
 import { requireSettingsAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -41,7 +42,7 @@ function parseIdOrNull(value: string): number | null {
     return Number.isNaN(parsed) ? null : parsed;
 }
 
-export async function GET(_request: NextRequest, { params }: { params: { id: string } }) {
+async function GETHandler(_request: NextRequest, { params }: { params: { id: string } }) {
     try {
         const id = parseIdOrNull(params.id);
         if (id === null) {
@@ -68,7 +69,9 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
     }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/specialties/[id]' });
+
+async function PUTHandler(request: NextRequest, { params }: { params: { id: string } }) {
     const auth = await requireSettingsAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -169,7 +172,9 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/specialties/[id]' });
+
+async function DELETEHandler(request: NextRequest, { params }: { params: { id: string } }) {
     const auth = await requireSettingsAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -200,5 +205,7 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
         );
     }
 }
+
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/specialties/[id]' });
 
 export const POST = methodNotAllowed('POST');

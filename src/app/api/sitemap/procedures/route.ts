@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { buildCanonicalUrl } from '@/lib/seoConfig';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,7 +24,7 @@ interface ContentLocationRow {
     updated_at: string;
 }
 
-export async function GET() {
+async function GETHandler() {
     try {
         // Fetch all active procedures
         const { rows: procedures } = await query<ProcedureRow>(
@@ -109,3 +110,5 @@ ${locationProcedureEntries.join('\n')}
         return NextResponse.json({ error: 'Failed to generate sitemap' }, { status: 500 });
     }
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/sitemap/procedures' });

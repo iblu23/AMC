@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db/drizzle';
 import { procedures } from '@/db/schema';
 import { and, eq, ne } from 'drizzle-orm';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     const url = new URL(request.url);
     const slug = url.searchParams.get('slug');
     const excludeId = url.searchParams.get('exclude_id');
@@ -35,3 +36,5 @@ export async function GET(request: NextRequest) {
         },
     });
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/procedures/check-slug' });

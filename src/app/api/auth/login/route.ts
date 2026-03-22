@@ -9,6 +9,7 @@ import {
     recordFailedAttemptByIp,
 } from '@/server/utils/rateLimit';
 import { withLogging } from '@/server/utils/withLogging';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -67,9 +68,9 @@ const postHandler = withLogging(
     { route: '/api/auth/login' }
 );
 
-export async function POST(request: NextRequest) {
-    return postHandler(request);
-}
+export const POST = withErrorHandling(async (request: NextRequest) => postHandler(request), {
+    route: '/api/auth/login',
+});
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');

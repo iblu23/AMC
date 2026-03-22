@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { requireAdmin } from '@/app/api/patient-content/auth';
 import { log } from '@/lib/logger';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,7 @@ const VALID_ACTIONS: BulkAction[] = [
     'permanent_delete',
 ];
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
@@ -123,3 +124,5 @@ export async function POST(request: NextRequest) {
         { headers: { 'x-request-id': requestId } }
     );
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/content-locations/bulk' });

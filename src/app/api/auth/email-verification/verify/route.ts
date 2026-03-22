@@ -3,6 +3,7 @@ import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 import { verifyAdminEmail } from '@/server/controllers/auth';
 import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 import { withLogging } from '@/server/utils/withLogging';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,7 +20,7 @@ function extractTokenFromQuery(request: NextRequest): string | null {
     return token && token.length > 0 ? token : null;
 }
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     const token = extractTokenFromQuery(request);
     if (!token) {
         return NextResponse.json(
@@ -40,7 +41,9 @@ export async function GET(request: NextRequest) {
     return postHandler(forwardRequest);
 }
 
-export async function POST(request: NextRequest) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/auth/email-verification/verify' });
+
+async function POSTHandler(request: NextRequest) {
     const clientIp = getClientIp(request);
     const rateLimit = checkRateLimit({
         key: `auth-email-verification-verify:${clientIp}`,
@@ -65,6 +68,8 @@ export async function POST(request: NextRequest) {
 
     return postHandler(request);
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/auth/email-verification/verify' });
 
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');

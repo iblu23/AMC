@@ -7,11 +7,12 @@ import { requireAdmin } from './auth';
 import { contentTranslations, siteSettings, testimonials } from '@/db/schema';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { toTestimonialApiRow } from './_lib';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     try {
         const clientIp = getClientIp(request);
         const rateLimit = checkRateLimit({
@@ -89,7 +90,9 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export async function POST(request: NextRequest) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/testimonials' });
+
+async function POSTHandler(request: NextRequest) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -147,6 +150,8 @@ export async function POST(request: NextRequest) {
         return error('Failed to create testimonial', 500);
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/testimonials' });
 
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');

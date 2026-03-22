@@ -29,14 +29,14 @@ Completed work has been moved to [COMPLETED_WORK.md](./COMPLETED_WORK.md).
 
 ## Quick Status Board
 
-| Priority | Area                             | Owner | Risk | Target Date | Progress |
-| -------- | -------------------------------- | ----- | ---- | ----------- | -------- |
-| P0       | Platform reliability (NEW)       | TBD   | �    | 2026-03-29  | ✅       |
-| P1       | Security monitoring              | TBD   | 🟢   | 2026-04-05  | 📋       |
-| P2       | Architecture stabilization       | TBD   | 🟡   | 2026-04-19  | 📋       |
-| P3       | Feature completion               | TBD   | 🟢   | 2026-04-15  | 📋       |
-| P4       | Performance & quality            | TBD   | 🟡   | 2026-04-30  | 📋       |
-| P5       | Accessibility & compliance (NEW) | TBD   | 🔴   | 2026-05-15  | 📋       |
+| Priority | Area                             | Owner | Risk | Target Date | Progress     |
+| -------- | -------------------------------- | ----- | ---- | ----------- | ------------ |
+| P0       | Platform reliability (NEW)       | TBD   | �    | 2026-03-29  | ✅           |
+| P1       | Security monitoring              | TBD   | 🟢   | 2026-04-05  | 📋           |
+| P2       | Architecture stabilization       | TBD   | 🟡   | 2026-04-19  | 📋 ~60% done |
+| P3       | Feature completion               | TBD   | 🟢   | 2026-04-15  | 📋 ~40% done |
+| P4       | Performance & quality            | TBD   | 🟡   | 2026-04-30  | 📋 ~30% done |
+| P5       | Accessibility & compliance (NEW) | TBD   | 🔴   | 2026-05-15  | 📋           |
 
 > **Note:** Assign specific owners (e.g., "Backend Team", "Frontend Team", "Security Team", "DevOps") before execution.
 
@@ -60,7 +60,7 @@ The platform has completed the major March 2026 security remediation, the P0 pla
 | API Route Files      | 183+  |
 | Runtime Dependencies | 59    |
 | Dev Dependencies     | 64    |
-| Domain Modules       | 8     |
+| Domain Modules       | 10    |
 | Server Services      | 25+   |
 | Server Repositories  | 17+   |
 | Security Modules     | 11    |
@@ -250,13 +250,13 @@ src/domains/{domain}/
 
 ### Action Items
 
-| #   | Task                                                                                                                                                                                                       | Effort | Dependencies | Verification                                          |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------ | ----------------------------------------------------- |
-| 2.1 | **SEO Domain Module** - Create `src/domains/seo/` and move `procedureSeo.ts`, `staffSeo.ts`, `seoSentinel.ts`, `seoQuality.ts`, `medicalSchema.ts`, `seoConfig.ts`                                         | L      | None         | ✅ Done — Domain module exists with all SEO utilities |
-| 2.2 | **Content Domain Module** - Create `src/domains/content/` consolidating Patient Content, News, Testimonials, Gallery Sections, Staff profiles, Procedures, Price Catalog, and "Our Center" pages           | L      | None         | Domain module exists with unified validation          |
-| 2.3 | **API Route Standardization** - All routes use `lib/withErrorHandling.ts`, `lib/logger.ts`, propagate `x-request-id`, return `{ success, data?, error? }`                                                  | M      | 2.1, 2.2     | Lint check passes                                     |
-| 2.4 | **Server Layer Enforcement** - Move inline validation from controllers to `validators/`, ensure delegation pattern                                                                                         | M      | 2.3          | Code review                                           |
-| 2.5 | **Drizzle Raw SQL Cleanup** - Convert remaining raw `query()` calls to Drizzle ORM queries. See findings below. _(4 APIs migrated: gallery-sections, patient-content, testimonials, procedure-categories)_ | L      | None         | All repositories use Drizzle queries                  |
+| #   | Task                                                                                                                                                                                                       | Effort | Dependencies | Verification                                                                    |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------ | ------------------------------------------------------------------------------- |
+| 2.1 | **SEO Domain Module** - Create `src/domains/seo/` and move `procedureSeo.ts`, `staffSeo.ts`, `seoSentinel.ts`, `seoQuality.ts`, `medicalSchema.ts`, `seoConfig.ts`                                         | L      | None         | ✅ Done — Domain module exists with all SEO utilities                           |
+| 2.2 | **Content Domain Module** - Create `src/domains/content/` consolidating Patient Content, News, Testimonials, Gallery Sections, Staff profiles, Procedures, Price Catalog, and "Our Center" pages           | L      | None         | ✅ Done — Domain module exists with unified types, validation, and slug utility |
+| 2.3 | **API Route Standardization** - All routes use `lib/withErrorHandling.ts`, `lib/logger.ts`, propagate `x-request-id`, return `{ success, data?, error? }`                                                  | M      | 2.1, 2.2     | Lint check passes                                                               |
+| 2.4 | **Server Layer Enforcement** - Move inline validation from controllers to `validators/`, ensure delegation pattern                                                                                         | M      | 2.3          | Code review                                                                     |
+| 2.5 | **Drizzle Raw SQL Cleanup** - Convert remaining raw `query()` calls to Drizzle ORM queries. See findings below. _(4 APIs migrated: gallery-sections, patient-content, testimonials, procedure-categories)_ | L      | None         | All repositories use Drizzle queries                                            |
 
 ---
 
@@ -360,16 +360,16 @@ Priority D (Low - remaining)
 
 **Phase 2: Execution Order**
 
-| #   | Action                          | Routes | Effort | Risk   |
-| --- | ------------------------------- | ------ | ------ | ------ |
-| 1   | Fix auth routes (`auth/*`)      | 15     | S      | High   |
-| 2   | Fix bookings (`bookings/*`)     | 8      | M      | Medium |
-| 3   | Fix patients (`patients/*`)     | 6      | M      | Medium |
-| 4   | Fix payments (`payments/*`)     | 5      | M      | Medium |
-| 5   | Fix procedures (`procedures/*`) | 15     | M      | Medium |
-| 6   | Fix staff (`staff/*`)           | 18     | M      | Low    |
-| 7   | Fix news/testimonials           | 10     | S      | Low    |
-| 8   | Fix remaining                   | ~115   | L      | Low    |
+| #   | Action                          | Routes | Effort | Risk   | Status         |
+| --- | ------------------------------- | ------ | ------ | ------ | -------------- |
+| 1   | Fix auth routes (`auth/*`)      | 15     | S      | High   | ✅ Complete    |
+| 2   | Fix bookings (`bookings/*`)     | 8      | M      | Medium | ✅ Complete    |
+| 3   | Fix patients (`patients/*`)     | 6      | M      | Medium | ✅ Complete    |
+| 4   | Fix payments (`payments/*`)     | 5      | M      | Medium | ✅ Complete    |
+| 5   | Fix procedures (`procedures/*`) | 15     | M      | Medium | 📋 In progress |
+| 6   | Fix staff (`staff/*`)           | 18     | M      | Low    | 📋 Not started |
+| 7   | Fix news/testimonials           | 10     | S      | Low    | 📋 Not started |
+| 8   | Fix remaining                   | ~115   | L      | Low    | 📋 Not started |
 
 **Phase 3: Transformation Pattern**
 
@@ -520,7 +520,7 @@ grep -r "InService\|Service" src/server/controllers | wc -l
 - [x] All controllers import validation schemas from `src/server/validators/`
 - [x] All controllers delegate to services (not direct DB access)
 - [ ] Complex business logic in controllers moved to services (optional)
-- [ ] No inline validation schemas in controllers
+- [x] No inline validation schemas in controllers (verified: 0 inline Zod in controllers)
 
 #### Risk Assessment
 
@@ -550,16 +550,45 @@ grep -r "InService\|Service" src/server/controllers | wc -l
 
 > **Note:** Old `src/lib/` files are now `@deprecated` re-export stubs pointing to `@/domains/seo/services/`. All 66 existing importers continue working. New code should import from `@/domains/seo`. The SEO domain is not re-exported from the top-level `src/domains/index.ts` barrel due to a `GeoCoordinates` naming collision with `medical-travel` — import directly from `@/domains/seo`.
 
-**Content Files (to move to `src/domains/content/`):**
+**Content Domain (✅ CREATED at `src/domains/content/`):**
 
-- Patient Content: `src/server/controllers/patientContent.ts`, `src/server/services/patientContentService.ts`
+> **Created:** 2026-03-22. The content domain module provides unified types, validation schemas, and a consolidated slug utility for all content sub-domains. Import directly from `@/domains/content` (not re-exported from `src/domains/index.ts` to avoid naming collisions with news SEO types).
+
+**Domain structure:**
+
+```text
+src/domains/content/
+├── types/
+│   ├── index.ts             # Barrel export
+│   ├── common.ts            # ContentSubDomain, PublishStatus, ContentSeoMetadata, ContentPagination
+│   ├── news.ts              # Re-exports from @/domains/news/types
+│   ├── patient-content.ts   # PatientContentItem, PatientContentType, PatientContentCategory
+│   ├── testimonials.ts      # TestimonialItem, TestimonialSource
+│   ├── gallery.ts           # GallerySection, GalleryPhoto
+│   └── staff.ts             # StaffProfile, ConsultationStatus
+├── validation/
+│   ├── index.ts             # Barrel export
+│   ├── news.ts              # Re-exports client + server news validation
+│   ├── staff.ts             # Re-exports server staff validation
+│   ├── patient-content.ts   # NEW: patientContentCreateSchema, patientContentUpdateSchema, patientContentListQuerySchema
+│   ├── testimonials.ts      # NEW: testimonialCreateSchema, testimonialUpdateSchema, testimonialListQuerySchema
+│   └── gallery.ts           # NEW: gallerySectionCreateSchema, gallerySectionUpdateSchema, galleryPhotoCreateSchema
+├── services/
+│   ├── index.ts             # Barrel export
+│   └── slug.ts              # Consolidated generateSlug() (was duplicated 4+ times)
+└── index.ts                 # Top-level barrel
+```
+
+**Server-side files (remain in place, to be incrementally migrated):**
+
+- Patient Content: `src/app/api/patient-content/**` route handlers (inline logic)
 - News: `src/server/controllers/news.ts`, `src/server/services/newsService.ts`, `src/domains/news/`
-- Testimonials: `src/server/controllers/testimonials.ts`
-- Gallery Sections: `src/app/api/gallery-sections/**` routes
+- Testimonials: `src/app/api/testimonials/**` route handlers (inline logic)
+- Gallery Sections: `src/app/api/gallery-sections/**` route handlers (inline logic)
 - Staff: `src/server/services/staffService.ts`, `src/server/services/staffPublicService.ts`, `src/server/controllers/staff.ts`
-- Procedures: Already in `src/domains/procedures/` (consider integration)
-- Price Catalog: Already in `src/domains/price-management/` (consider integration)
-- Our Center (nasze-centrum): Location content for `/nasze-centrum` page
+- Procedures: Already in `src/domains/procedures/` (separate domain)
+- Price Catalog: Already in `src/domains/price-management/` (separate domain)
+- Our Center (nasze-centrum): `src/app/[locale]/(marketing)/nasze-centrum/page.tsx` (static page)
 
 ### Risks & Mitigations
 
@@ -572,7 +601,7 @@ grep -r "InService\|Service" src/server/controllers | wc -l
 ### Architecture Completion Criteria
 
 - [x] 2.1 SEO utilities are consolidated into a dedicated domain module (`src/domains/seo/` exists)
-- [ ] 2.2 Content management logic is consolidated into a dedicated domain module
+- [x] 2.2 Content domain module created with unified types, validation, and slug utility (`src/domains/content/` exists)
 - [ ] 2.3 Controllers are thin and avoid inline validation or direct DB access
 - [ ] 2.4 API route conventions are consistent across the remaining outliers
 
@@ -782,52 +811,52 @@ find src/server/repositories -name "*.ts" -exec grep -l "query(" {} \;
 
 ### SEO Management System
 
-| #   | Task                                                         | Effort | Dependencies | Verification                 |
-| --- | ------------------------------------------------------------ | ------ | ------------ | ---------------------------- |
-| 3.1 | Integrate `seoSentinel.ts` validation into publish workflows | M      | None         | Publish blocks on low score  |
-| 3.2 | Add gating logic to prevent low-SEO-score publication        | S      | 3.1          | Admin UI shows validation    |
-| 3.3 | Implement indexation monitoring                              | M      | None         | Dashboard shows index status |
-| 3.4 | Auto-regenerate sitemap on content publish                   | S      | None         | Sitemap updates within 5min  |
-| 3.5 | Add `lastmod` timestamps for all entities                    | S      | None         | Sitemap XML inspection       |
-| 3.6 | Implement a sitemap index for large datasets                 | M      | 3.5          | Sitemap index valid          |
-| 3.7 | Expand `medicalSchema.ts` builders                           | M      | None         | Schema.org validation passes |
-| 3.8 | Add location-based structured data                           | M      | None         | Rich results test            |
-| 3.9 | Implement `BreadcrumbList` schemas                           | S      | None         | Rich results test            |
+| #   | Task                                                         | Effort | Dependencies | Verification                                                                                                     |
+| --- | ------------------------------------------------------------ | ------ | ------------ | ---------------------------------------------------------------------------------------------------------------- |
+| 3.1 | Integrate `seoSentinel.ts` validation into publish workflows | M      | None         | ✅ Done — PatientContentManager (line 519) + NewsArticleEditor (line 407) gate on `canPublish`                   |
+| 3.2 | Add gating logic to prevent low-SEO-score publication        | S      | 3.1          | ✅ Done — `buildSeoSentinelReport().canPublish` blocks publication in both editors                               |
+| 3.3 | Implement indexation monitoring                              | M      | None         | Dashboard shows index status                                                                                     |
+| 3.4 | Auto-regenerate sitemap on content publish                   | S      | None         | ⚠️ Partial — Sitemap dynamically built from DB but no ISR revalidate/webhook on publish                          |
+| 3.5 | Add `lastmod` timestamps for all entities                    | S      | None         | ✅ Done — `sitemap-shared.ts` includes `lastmod` from DB `updated_at`                                            |
+| 3.6 | Implement a sitemap index for large datasets                 | M      | 3.5          | Sitemap index valid                                                                                              |
+| 3.7 | Expand `medicalSchema.ts` builders                           | M      | None         | Schema.org validation passes                                                                                     |
+| 3.8 | Add location-based structured data                           | M      | None         | Rich results test                                                                                                |
+| 3.9 | Implement `BreadcrumbList` schemas                           | S      | None         | ✅ Done — BreadcrumbList in structuredData.ts, BreadcrumbNav.tsx, medicalSchema.ts, procedureSeo.ts, staffSeo.ts |
 
 ### Patient Content Management
 
 > ⚠️ **Note:** Backend is complete per COMPLETED_WORK.md. Focus on frontend integration.
 
-| #    | Task                                             | Effort | Dependencies | Verification                      |
-| ---- | ------------------------------------------------ | ------ | ------------ | --------------------------------- |
-| 3.10 | Create `PatientContentList` for `/dla-pacjentow` | M      | None         | Page renders correctly            |
-| 3.11 | Implement category grouping and filtering        | S      | 3.10         | Filter UI works                   |
-| 3.12 | Add download tracking UI for resources           | M      | None         | Analytics shows downloads         |
-| 3.13 | Implement scheduled publish via cron job         | L      | None         | Content publishes on time         |
-| 3.14 | Add `scheduled_publish_at` validation            | S      | 3.13         | Validation prevents invalid dates |
-| 3.15 | Add translation completeness validation          | S      | None         | Translation tab shows status      |
+| #    | Task                                             | Effort | Dependencies | Verification                                                                             |
+| ---- | ------------------------------------------------ | ------ | ------------ | ---------------------------------------------------------------------------------------- |
+| 3.10 | Create `PatientContentList` for `/dla-pacjentow` | M      | None         | ✅ Done — List page + detail page exist at `src/app/[locale]/(marketing)/dla-pacjentow/` |
+| 3.11 | Implement category grouping and filtering        | S      | 3.10         | Filter UI works                                                                          |
+| 3.12 | Add download tracking UI for resources           | M      | None         | Analytics shows downloads                                                                |
+| 3.13 | Implement scheduled publish via cron job         | L      | None         | Content publishes on time                                                                |
+| 3.14 | Add `scheduled_publish_at` validation            | S      | 3.13         | Validation prevents invalid dates                                                        |
+| 3.15 | Add translation completeness validation          | S      | None         | Translation tab shows status                                                             |
 
 ### News Block Editor
 
-| #    | Task                                  | Effort | Dependencies | Verification               |
-| ---- | ------------------------------------- | ------ | ------------ | -------------------------- |
-| 3.16 | Add Video block type                  | M      | None         | Video uploads and plays    |
-| 3.17 | Add Embed block for YouTube/Vimeo     | S      | None         | Embeds load correctly      |
-| 3.18 | Add Gallery/Carousel block type       | M      | None         | Gallery navigable          |
-| 3.19 | Improve Word/Google Docs paste        | M      | None         | Paste preserves formatting |
-| 3.20 | Add Markdown paste support            | S      | None         | Markdown renders correctly |
-| 3.21 | Auto-generate SEO fields from content | M      | None         | SEO fields populate        |
-| 3.22 | Add readability analysis              | S      | None         | Score displays in editor   |
+| #    | Task                                  | Effort | Dependencies | Verification                                                                                          |
+| ---- | ------------------------------------- | ------ | ------------ | ----------------------------------------------------------------------------------------------------- |
+| 3.16 | Add Video block type                  | M      | None         | Video uploads and plays                                                                               |
+| 3.17 | Add Embed block for YouTube/Vimeo     | S      | None         | Embeds load correctly                                                                                 |
+| 3.18 | Add Gallery/Carousel block type       | M      | None         | Gallery navigable                                                                                     |
+| 3.19 | Improve Word/Google Docs paste        | M      | None         | Paste preserves formatting                                                                            |
+| 3.20 | Add Markdown paste support            | S      | None         | Markdown renders correctly                                                                            |
+| 3.21 | Auto-generate SEO fields from content | M      | None         | ✅ Done — `generateSeoSuggestions` in NewsArticleEditor auto-populates SEO fields                     |
+| 3.22 | Add readability analysis              | S      | None         | ✅ Done — Flesch-Kincaid via `calculateFleschKincaid` + readability gating (≥45) in NewsArticleEditor |
 
 ### Chatbot Enhancements
 
-| #    | Task                                      | Effort | Dependencies | Verification                |
-| ---- | ----------------------------------------- | ------ | ------------ | --------------------------- |
-| 3.23 | Automatic language detection from context | S      | None         | Language switches correctly |
-| 3.24 | Persistent language selection             | S      | 3.23         | Preference persists         |
-| 3.25 | Medical disclaimer on all responses       | S      | None         | Disclaimer visible          |
-| 3.26 | Emergency detection and escalation        | M      | None         | Emergencies flagged         |
-| 3.27 | Conversation audit logging                | M      | None         | Logs accessible             |
+| #    | Task                                      | Effort | Dependencies | Verification                                                                                   |
+| ---- | ----------------------------------------- | ------ | ------------ | ---------------------------------------------------------------------------------------------- |
+| 3.23 | Automatic language detection from context | S      | None         | ✅ Done — `targetLanguage` in promptBuilder.ts with `localeToLanguageName` mapping             |
+| 3.24 | Persistent language selection             | S      | 3.23         | ✅ Done — Admin locale passed as `targetLanguage` via chatbotService.ts                        |
+| 3.25 | Medical disclaimer on all responses       | S      | None         | ⚠️ Partial — Disclaimer injected in prompt engineering but no visible UI element in ChatWidget |
+| 3.26 | Emergency detection and escalation        | M      | None         | Emergencies flagged                                                                            |
+| 3.27 | Conversation audit logging                | M      | None         | Logs accessible                                                                                |
 
 ### Risks & Mitigations
 
@@ -838,10 +867,16 @@ find src/server/repositories -name "*.ts" -exec grep -l "query(" {} \;
 
 ### Feature Completion Criteria
 
-- [ ] 3.1-3.9 SEO publish workflows enforce quality thresholds
-- [ ] 3.10-3.15 Patient content is fully visible and usable on the frontend
-- [ ] 3.16-3.22 News editor supports richer media and stronger paste handling
-- [ ] 3.23-3.27 Chatbot behavior includes medical safety and multilingual controls
+- [x] 3.1-3.2 SEO publish workflows enforce quality thresholds (seoSentinel gating in PatientContentManager + NewsArticleEditor)
+- [ ] 3.3-3.8 Remaining SEO features (indexation monitoring, sitemap index, structured data expansion)
+- [x] 3.5 Sitemap `lastmod` timestamps from DB `updated_at`
+- [x] 3.9 BreadcrumbList schemas implemented across 5+ files
+- [x] 3.10 Patient content list page at `/dla-pacjentow` (list + detail)
+- [ ] 3.11-3.15 Patient content filtering, download tracking, scheduled publish, translation validation
+- [ ] 3.16-3.20 News editor media blocks (video, embed, gallery, paste improvements)
+- [x] 3.21-3.22 News editor SEO auto-generation + readability analysis
+- [x] 3.23-3.24 Chatbot language detection + persistent selection
+- [ ] 3.25-3.27 Chatbot medical safety (disclaimer UI, emergency detection, audit logging)
 
 ### Key References
 
@@ -1099,7 +1134,7 @@ if (connection?.effectiveType === 'slow') {
 
 ---
 
-| 4.3 | Ensure image processing uses `Sharp` consistently | S | None | Build output inspection |
+| 4.3 | Ensure image processing uses `Sharp` consistently | S | None | ✅ Done — Sharp in `serverExternalPackages`, auto-detected by Next.js |
 
 > **Analysis Date:** 2026-03-22  
 > **Current State:** Sharp listed as dependency but not configured in Next.js
@@ -1167,8 +1202,8 @@ images: {
 
 #### Completion Criteria
 
-- [ ] Sharp auto-detected and working
-- [ ] AVIF format serving where supported
+- [x] Sharp auto-detected and working
+- [x] AVIF format serving where supported
 - [ ] All image components use `next/image`
 
 #### Dependencies
@@ -1182,7 +1217,7 @@ images: {
 
 ---
 
-| 4.4 | Implement AVIF where supported | M | None | Network tab shows AVIF |
+| 4.4 | Implement AVIF where supported | M | None | ✅ Done — `formats: ['image/avif', 'image/webp']` in next.config.ts |
 
 > **Analysis Date:** 2026-03-22  
 > **Current State:** AVIF already configured in next.config.ts
@@ -1251,8 +1286,8 @@ Check these components use `next/image`:
 
 #### Completion Criteria
 
-- [ ] Network tab shows AVIF for supported browsers
-- [ ] WebP fallback works for unsupported browsers
+- [x] Network tab shows AVIF for supported browsers
+- [x] WebP fallback works for unsupported browsers
 - [ ] All images use `next/image`
 
 #### Dependencies
@@ -1266,7 +1301,7 @@ Check these components use `next/image`:
 
 ---
 
-| 4.5 | Add blur placeholders where beneficial | S | 4.4 | LCP improvement |
+| 4.5 | Add blur placeholders where beneficial | S | 4.4 | ✅ Done — ProgressiveImage, ResponsiveImage, OptimizedImage, SilkReveal all have blur placeholders |
 
 > **Analysis Date:** 2026-03-22  
 > **Current State:** Blur placeholder components already exist
@@ -1362,20 +1397,201 @@ Run Lighthouse before/after to measure LCP improvement.
 
 ### Bundle Size Reduction
 
-| #   | Task                                     | Effort | Dependencies | Verification        |
-| --- | ---------------------------------------- | ------ | ------------ | ------------------- |
-| 4.6 | Monitor with `@next/bundle-analyzer`     | S      | None         | Bundle report       |
-| 4.7 | Code-split heavy components (3D, charts) | M      | None         | Bundle size reduced |
-| 4.8 | Tree-shake unused Lucide icons           | S      | None         | Bundle analysis     |
+| #   | Task                                 | Effort | Dependencies | Verification  |
+| --- | ------------------------------------ | ------ | ------------ | ------------- |
+| 4.6 | Monitor with `@next/bundle-analyzer` | S      | None         | Bundle report |
+
+> **Analysis Date:** 2026-03-22  
+> **Current State:** @next/bundle-analyzer already in devDependencies
+
+#### Current State Analysis
+
+**Package.json (line 132):**
+
+```json
+"@next/bundle-analyzer": "^16.1.6"
+```
+
+**Not yet configured in next.config.ts:**
+
+The bundle analyzer is installed but not wired up for regular use.
+
+#### Implementation Plan
+
+**Phase 1: Configure Bundle Analyzer**
+
+```typescript
+// Add to next.config.ts
+const withBundleAnalyzer = require('@next/bundle-analyzer')({
+    enabled: process.env.ANALYZE === 'true',
+});
+
+module.exports = withBundleAnalyzer({
+    // existing config
+});
+```
+
+**Phase 2: Add npm Scripts**
+
+```json
+{
+    "analyze": "ANALYZE=true npm run build",
+    "analyze:server": "ANALYZE=true npm run build:server",
+    "analyze:browser": "ANALYZE=true npm run build:browser"
+}
+```
+
+**Phase 3: Run Analysis**
+
+```bash
+# Generate bundle report
+npm run analyze
+
+# Opens browser showing interactive treemap
+# - Total bundle size per page
+# - Chunk breakdown (main, framework, lib, etc.)
+# - Unused code detection
+# - Module path drill-down
+```
+
+#### Completion Criteria
+
+- [ ] Bundle analyzer configured in next.config.ts
+- [ ] npm scripts added for easy execution
+- [ ] Initial bundle analysis run and documented
+
+#### Dependencies
+
+- **Requires:** None
+- **Enables:** 4.7 (code-split heavy components), 4.8 (tree-shake Lucide)
+
+#### Effort Estimate
+
+- **Total:** 1-2 hours (Small)
+
+---
+
+| 4.7 | Code-split heavy components (3D, charts) | M | None | Bundle size reduced |
+
+> **Analysis Date:** 2026-03-22  
+> **Current State:** Extensive dynamic imports already in use
+
+#### Current State Analysis
+
+**Existing Dynamic Imports (56 locations):**
+
+| Pattern                      | Examples                                   | Count |
+| ---------------------------- | ------------------------------------------ | ----- |
+| `lazy()` for admin tabs      | Dashboard, StaffManager, NewsManager, etc. | 16    |
+| `dynamic()` with `ssr:false` | PremiumBackground, Gallery, ChatWidget     | 20+   |
+| Component-level lazy         | BookingWidget steps, ConsultationPage      | 10+   |
+
+**Already Code-Split:**
+
+```typescript
+// Admin Dashboard - lazy load all tabs
+const Dashboard = lazy(() => import('./Dashboard'));
+const StaffManager = lazy(() => import('./StaffManager'));
+
+// Heavy 3D components
+const PremiumBackground = dynamic(() => import('@/components/3d/PremiumBackground'), {
+    ssr: false,
+});
+
+// Marketing page sections
+const Hero = dynamic(() => import('@/components/Hero'), { ssr: false });
+const DeferredHomeSections = dynamic(() => import('@/components/DeferredHomeSections'));
+```
+
+#### Implementation Plan
+
+**Phase 1: Audit Heavy Components**
+
+After bundle analyzer (4.6) runs, identify largest chunks and components not yet lazy-loaded.
+
+**Phase 2: Split Identified Heavy Components**
+
+```typescript
+const HeavyComponent = dynamic(() => import('@/components/HeavyComponent'), {
+    ssr: false,
+    loading: () => <Skeleton />,
+});
+```
+
+#### Completion Criteria
+
+- [ ] Bundle analyzer identifies remaining heavy chunks
+- [ ] Additional components code-split where beneficial
+- [ ] Bundle size reduction measured (target: 10-20%)
+
+#### Dependencies
+
+- **Requires:** 4.6 (bundle analyzer)
+
+#### Effort Estimate
+
+- **Total:** 4-6 hours (Medium)
+
+---
+
+| 4.8 | Tree-shake unused Lucide icons | S | None | ✅ Done — All imports use named imports, 0 barrel imports |
+
+> **Analysis Date:** 2026-03-22  
+> **Current State:** Lucide-react in dependencies, tree-shakeable by default
+
+#### Current State Analysis
+
+**Lucide-react is tree-shakeable by default:**
+
+```typescript
+// GOOD - Tree-shakeable (only imports specific icon)
+import { Heart, Star, User } from 'lucide-react';
+
+// BAD - Entire library (no tree-shaking)
+import * as Lucide from 'lucide-react';
+```
+
+Next.js with SWC automatically tree-shakes when individual imports are used.
+
+#### Implementation Plan
+
+**Phase 1: Audit Icon Imports**
+
+```bash
+# Find non-tree-shakeable imports
+grep -r "import.*from 'lucide-react'" src --include="*.tsx" | grep -v "import { "
+```
+
+**Phase 2: Verify Tree-Shaking**
+
+Lucide-react is tree-shakeable by default in Next.js with SWC - no special config needed.
+
+#### Completion Criteria
+
+- [x] All Lucide imports use named imports (tree-shakeable)
+- [x] No barrel imports from lucide-react
+- [ ] Bundle shows reduced icon chunk size
+
+#### Dependencies
+
+- **Requires:** 4.6 (bundle analyzer to verify)
+
+#### Effort Estimate
+
+- **Total:** 2-3 hours (Small)
+
+---
+
+| 4.8 | Tree-shake unused Lucide icons | S | None | ✅ Done — All imports use named imports, 0 barrel imports |
 
 ### Testing Coverage
 
-| #    | Task                                                                                            | Effort | Dependencies | Verification      |
-| ---- | ----------------------------------------------------------------------------------------------- | ------ | ------------ | ----------------- |
-| 4.9  | Add regression tests for authentication _(login schema mismatch + legacy fallback tests added)_ | M      | None         | Test suite passes |
-| 4.10 | Add tests for rate limiting                                                                     | S      | None         | Test suite passes |
-| 4.11 | Add tests for input validation                                                                  | M      | None         | Test suite passes |
-| 4.12 | Add tests for authorization checks                                                              | M      | None         | Test suite passes |
+| #    | Task                                                                                            | Effort | Dependencies | Verification                                                                                                     |
+| ---- | ----------------------------------------------------------------------------------------------- | ------ | ------------ | ---------------------------------------------------------------------------------------------------------------- |
+| 4.9  | Add regression tests for authentication _(login schema mismatch + legacy fallback tests added)_ | M      | None         | ✅ Done — 8 auth test files (login, me, listAdminUsers, session, passwords, tokens, webauthn, emailVerification) |
+| 4.10 | Add tests for rate limiting                                                                     | S      | None         | Test suite passes                                                                                                |
+| 4.11 | Add tests for input validation                                                                  | M      | None         | Test suite passes                                                                                                |
+| 4.12 | Add tests for authorization checks                                                              | M      | None         | Test suite passes                                                                                                |
 
 ### Testing Coverage Expansion (NEW — Gap Analysis)
 
@@ -1413,10 +1629,12 @@ Run Lighthouse before/after to measure LCP improvement.
 
 ### Performance Completion Criteria
 
-- [ ] 4.1-4.5 Lighthouse scores reach or stay above `90`
-- [ ] 4.2 Low-power devices avoid WebGL-heavy failure paths
-- [ ] 4.6-4.8 Heavy client bundles are split or reduced
-- [ ] 4.9-4.12 Security-sensitive areas have regression coverage
+- [ ] 4.1-4.2 WebGL monitoring and low-power fallback
+- [x] 4.3-4.5 Sharp, AVIF, and blur placeholders all configured and working
+- [ ] 4.6-4.7 Bundle analyzer configured and heavy chunks identified
+- [x] 4.8 Lucide-react tree-shaking verified (all named imports)
+- [x] 4.9 Auth regression tests in place (8 test files)
+- [ ] 4.10-4.12 Rate limiting, input validation, and authorization tests
 - [ ] 4.13 Payment/booking integration flow has E2E test (NEW)
 - [ ] 4.14 Critical public API routes have ≥ 80% coverage (NEW)
 - [ ] 4.16 Test coverage threshold enforced in CI (NEW)
@@ -1442,25 +1660,25 @@ Run Lighthouse before/after to measure LCP improvement.
 
 ### WCAG AA Enforcement
 
-| #   | Task                                                                               | Effort | Dependencies | Verification                      |
-| --- | ---------------------------------------------------------------------------------- | ------ | ------------ | --------------------------------- |
-| 5.1 | Add "Skip to content" link on root layout (`src/app/layout.tsx`)                   | S      | None         | Keyboard Tab reveals skip link    |
-| 5.2 | Audit and fix form inputs: add `aria-describedby` linking error messages to fields | M      | None         | axe-core reports 0 form issues    |
-| 5.3 | Audit modals/overlays: add `aria-modal="true"` and focus trapping                  | M      | None         | Focus trapped in open modals      |
-| 5.4 | Audit admin data tables: add proper `<thead>`, `<th scope>`, and table roles       | M      | None         | Screen reader reads table headers |
-| 5.5 | Audit icon buttons: ensure all icon-only buttons have `aria-label`                 | S      | None         | No unlabeled buttons in axe scan  |
-| 5.6 | Add automated accessibility tests (axe-core/jest-axe) for key pages                | M      | None         | Accessibility test suite passes   |
-| 5.7 | Add `accessibility-audit.yml` CI workflow (axe-core or pa11y on 5 critical pages)  | M      | 5.6          | CI blocks on accessibility issues |
-| 5.8 | Verify color contrast ratios meet AA standards across glassmorphism components     | M      | None         | Contrast checker passes all pages |
+| #   | Task                                                                               | Effort | Dependencies | Verification                                                                                              |
+| --- | ---------------------------------------------------------------------------------- | ------ | ------------ | --------------------------------------------------------------------------------------------------------- |
+| 5.1 | Add "Skip to content" link on root layout (`src/app/layout.tsx`)                   | S      | None         | ⚠️ Partial — `id=\"main-content\"` + `createSkipLink` utility exist, but skip link NOT rendered in layout |
+| 5.2 | Audit and fix form inputs: add `aria-describedby` linking error messages to fields | M      | None         | axe-core reports 0 form issues                                                                            |
+| 5.3 | Audit modals/overlays: add `aria-modal="true"` and focus trapping                  | M      | None         | Focus trapped in open modals                                                                              |
+| 5.4 | Audit admin data tables: add proper `<thead>`, `<th scope>`, and table roles       | M      | None         | Screen reader reads table headers                                                                         |
+| 5.5 | Audit icon buttons: ensure all icon-only buttons have `aria-label`                 | S      | None         | No unlabeled buttons in axe scan                                                                          |
+| 5.6 | Add automated accessibility tests (axe-core/jest-axe) for key pages                | M      | None         | Accessibility test suite passes                                                                           |
+| 5.7 | Add `accessibility-audit.yml` CI workflow (axe-core or pa11y on 5 critical pages)  | M      | 5.6          | CI blocks on accessibility issues                                                                         |
+| 5.8 | Verify color contrast ratios meet AA standards across glassmorphism components     | M      | None         | Contrast checker passes all pages                                                                         |
 
 ### GDPR Compliance Completeness
 
-| #    | Task                                                                                        | Effort | Dependencies | Verification                             |
-| ---- | ------------------------------------------------------------------------------------------- | ------ | ------------ | ---------------------------------------- |
-| 5.9  | Ensure `GDPR_DPO_EMAIL` is configured and displayed on privacy policy page                  | S      | P0.5         | Privacy page shows DPO contact           |
-| 5.10 | Audit `admin_audit_log` for trigger coverage on sensitive data updates (patient data, auth) | M      | None         | All sensitive updates generate log entry |
-| 5.11 | Implement data export endpoint for GDPR subject access requests (`/api/gdpr/export`)        | M      | None         | Export returns patient data as JSON      |
-| 5.12 | Implement data deletion endpoint for GDPR right to erasure (`/api/gdpr/delete`)             | M      | 5.11         | Deletion removes PII, preserves audit    |
+| #    | Task                                                                                        | Effort | Dependencies | Verification                                                                                                        |
+| ---- | ------------------------------------------------------------------------------------------- | ------ | ------------ | ------------------------------------------------------------------------------------------------------------------- |
+| 5.9  | Ensure `GDPR_DPO_EMAIL` is configured and displayed on privacy policy page                  | S      | P0.5         | ⚠️ Partial — env.ts enforces `GDPR_DPO_EMAIL` in production, but email not dynamically displayed on privacy page UI |
+| 5.10 | Audit `admin_audit_log` for trigger coverage on sensitive data updates (patient data, auth) | M      | None         | All sensitive updates generate log entry                                                                            |
+| 5.11 | Implement data export endpoint for GDPR subject access requests (`/api/gdpr/export`)        | M      | None         | Export returns patient data as JSON                                                                                 |
+| 5.12 | Implement data deletion endpoint for GDPR right to erasure (`/api/gdpr/delete`)             | M      | 5.11         | Deletion removes PII, preserves audit                                                                               |
 
 ### i18n Quality
 
@@ -1481,11 +1699,11 @@ Run Lighthouse before/after to measure LCP improvement.
 
 ### Accessibility & Compliance Completion Criteria
 
-- [ ] 5.1 Skip link present on all pages
+- [ ] 5.1 Skip link present on all pages (⚠️ utility exists, needs rendering in layout)
 - [ ] 5.3 All modals trap focus correctly
 - [ ] 5.6-5.7 Automated accessibility tests run in CI
 - [ ] 5.8 Color contrast passes WCAG AA across all theme variants
-- [ ] 5.9 GDPR DPO contact visible on privacy page
+- [ ] 5.9 GDPR DPO contact visible on privacy page (⚠️ env var enforced, needs UI display)
 - [ ] 5.10 Audit log covers all sensitive data mutations
 - [ ] 5.13-5.14 Translation parity enforced in CI
 

@@ -4,6 +4,7 @@ import { requirePriceManage } from '../auth';
 import { priceAuditFiltersSchema } from '@/domains/price-management/validation';
 import { PriceManagementError, listPriceAuditLog } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -27,7 +28,7 @@ function toErrorResponse(error: unknown, fallbackMessage: string) {
     return NextResponse.json({ success: false, error: message }, { status: 500 });
 }
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     const auth = await requirePriceManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -61,6 +62,8 @@ export async function GET(request: NextRequest) {
         return toErrorResponse(error, 'Failed to fetch audit log');
     }
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/price-management/audit' });
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');

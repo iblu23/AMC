@@ -6,11 +6,12 @@ import { log } from '@/lib/logger';
 import { requireImagesManage } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { toGalleryPhotoApiRow, toGallerySectionApiRow } from '../_lib';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(
+async function GETHandler(
     _request: NextRequest,
     { params }: { params: Promise<{ sectionKey: string }> }
 ) {
@@ -46,7 +47,9 @@ export async function GET(
     }
 }
 
-export async function PUT(
+export const GET = withErrorHandling(GETHandler, { route: '/api/gallery-sections/[sectionKey]' });
+
+async function PUTHandler(
     request: NextRequest,
     { params }: { params: Promise<{ sectionKey: string }> }
 ) {
@@ -94,6 +97,8 @@ export async function PUT(
         return error('Failed to update section', 500);
     }
 }
+
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/gallery-sections/[sectionKey]' });
 
 export const POST = methodNotAllowed('POST');
 export const DELETE = methodNotAllowed('DELETE');

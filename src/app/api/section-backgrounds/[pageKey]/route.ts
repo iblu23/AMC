@@ -8,11 +8,12 @@ import {
 } from '@/server/services/imageUploadProcessing';
 import { requireImagesManage } from '../../gallery-sections/auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(
+async function GETHandler(
     _request: NextRequest,
     { params }: { params: Promise<{ pageKey: string }> }
 ) {
@@ -37,7 +38,9 @@ export async function GET(
     }
 }
 
-export async function POST(
+export const GET = withErrorHandling(GETHandler, { route: '/api/section-backgrounds/[pageKey]' });
+
+async function POSTHandler(
     request: NextRequest,
     { params }: { params: Promise<{ pageKey: string }> }
 ) {
@@ -162,7 +165,9 @@ export async function POST(
     }
 }
 
-export async function DELETE(
+export const POST = withErrorHandling(POSTHandler, { route: '/api/section-backgrounds/[pageKey]' });
+
+async function DELETEHandler(
     request: NextRequest,
     { params }: { params: Promise<{ pageKey: string }> }
 ) {
@@ -189,5 +194,7 @@ export async function DELETE(
         return error('Failed to delete section background', 500);
     }
 }
+
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/section-backgrounds/[pageKey]' });
 
 export const PUT = methodNotAllowed('PUT');

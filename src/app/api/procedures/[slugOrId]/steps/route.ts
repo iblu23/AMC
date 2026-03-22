@@ -2,11 +2,12 @@ import { NextRequest } from 'next/server';
 import { createProcedureStep, listProcedureSteps } from '@/server/controllers/procedures';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 import { requireProceduresManage } from '../../auth';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(
+async function GETHandler(
     _request: NextRequest,
     { params }: { params: Promise<{ slugOrId: string }> }
 ) {
@@ -14,7 +15,9 @@ export async function GET(
     return listProcedureSteps(slugOrId);
 }
 
-export async function POST(
+export const GET = withErrorHandling(GETHandler, { route: '/api/procedures/[slugOrId]/steps' });
+
+async function POSTHandler(
     request: NextRequest,
     { params }: { params: Promise<{ slugOrId: string }> }
 ) {
@@ -23,6 +26,8 @@ export async function POST(
     const { slugOrId } = await params;
     return createProcedureStep(request, slugOrId);
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/procedures/[slugOrId]/steps' });
 
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');

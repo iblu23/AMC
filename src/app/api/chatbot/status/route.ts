@@ -1,11 +1,12 @@
 import { success } from '@/db/drizzle';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { getChatbotConfig } from '@/server/services/chatbot';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function GETHandler() {
     try {
         const config = await getChatbotConfig();
 
@@ -23,6 +24,8 @@ export async function GET() {
         return success({ enabled: false, welcomeMessage: null });
     }
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/chatbot/status' });
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');

@@ -6,11 +6,12 @@ import { methodNotAllowed } from '../../../../_lib/methodNotAllowed';
 import { gallerySectionPhotos, gallerySections } from '@/db/schema';
 import { asc, eq } from 'drizzle-orm';
 import { toGalleryPhotoApiRow } from '../../../_lib';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function PATCH(
+async function PATCHHandler(
     request: NextRequest,
     { params }: { params: Promise<{ sectionKey: string }> }
 ) {
@@ -90,6 +91,8 @@ export async function PATCH(
         return error('Failed to reorder section photos', 500);
     }
 }
+
+export const PATCH = withErrorHandling(PATCHHandler, { route: '/api/gallery-sections/[sectionKey]/photos/reorder' });
 
 export const GET = methodNotAllowed('GET');
 export const POST = methodNotAllowed('POST');

@@ -13,6 +13,7 @@ import {
     validateTranslationQuality,
 } from '@/server/services/translationIntegrityService';
 import { upsertContentTranslation } from '../_lib/upsertContentTranslation';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +30,7 @@ class HuggingFaceTranslationError extends Error {
     }
 }
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
     try {
         const body = (await request.json()) as {
             entityType?: string;
@@ -197,6 +198,8 @@ export async function POST(request: NextRequest) {
         );
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/translations/auto-translate' });
 
 async function revalidateTranslatedContentLocation(contentLocationId: number): Promise<void> {
     const { rows } = await query<{

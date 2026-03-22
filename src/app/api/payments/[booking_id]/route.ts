@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
-import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(_request: NextRequest, { params }: { params: { booking_id: string } }) {
-    try {
+export const GET = withErrorHandling(
+    async (_request: NextRequest, { params }: { params: { booking_id: string } }) => {
         const { rows } = await query(
             `SELECT * FROM payments
              WHERE booking_id = $1
@@ -24,17 +24,11 @@ export async function GET(_request: NextRequest, { params }: { params: { booking
         }
 
         return NextResponse.json({ success: true, data: rows[0] });
-    } catch (error) {
-        log.error('Error fetching payment status', {
-            route: '/api/payments/[booking_id]',
-            error,
-        });
-        return NextResponse.json(
-            { success: false, error: 'Failed to fetch payment' },
-            { status: 500 }
-        );
+    },
+    {
+        route: '/api/payments/[booking_id]',
     }
-}
+);
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');

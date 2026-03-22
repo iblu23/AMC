@@ -6,6 +6,7 @@ import { procedureCategories } from '@/db/schema';
 import { requireAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { toApiRow } from '../_lib';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -34,7 +35,7 @@ function getPgCode(err: unknown): string | undefined {
     return undefined;
 }
 
-export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function GETHandler(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
         const { id } = await params;
         const categoryId = parseId(id);
@@ -58,7 +59,9 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     }
 }
 
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/procedure-categories/[id]' });
+
+async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -121,7 +124,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
 }
 
-export async function DELETE(
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/procedure-categories/[id]' });
+
+async function DELETEHandler(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -151,5 +156,7 @@ export async function DELETE(
         return error('Failed to delete category', 500);
     }
 }
+
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/procedure-categories/[id]' });
 
 export const POST = methodNotAllowed('POST');

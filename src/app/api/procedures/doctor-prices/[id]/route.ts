@@ -5,6 +5,7 @@ import {
     updateProcedureDoctorPrice,
 } from '@/server/controllers/procedureDoctorPrices';
 import { methodNotAllowed } from '@/app/api/_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -16,7 +17,7 @@ function parseId(value: string) {
 
 export const GET = methodNotAllowed('GET');
 
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const auth = await requireServicesManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -30,7 +31,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     return updateProcedureDoctorPrice(request, parsedId);
 }
 
-export async function DELETE(
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/procedures/doctor-prices/[id]' });
+
+async function DELETEHandler(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -46,5 +49,7 @@ export async function DELETE(
 
     return removeProcedureDoctorPrice(parsedId, request);
 }
+
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/procedures/doctor-prices/[id]' });
 
 export const POST = methodNotAllowed('POST');

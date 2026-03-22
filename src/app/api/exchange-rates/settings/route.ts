@@ -6,22 +6,27 @@ import {
     updateExchangeRateSettingsController,
 } from '@/server/controllers/exchangeRateSettings';
 import { requireExchangeRatesManage } from '../auth';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function GETHandler() {
     const response = await getExchangeRateSettingsController();
     applyCacheControl(response.headers, CACHE_CONTROL.SEMI_DYNAMIC_SWR);
     return response;
 }
 
-export async function PUT(request: NextRequest) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/exchange-rates/settings' });
+
+async function PUTHandler(request: NextRequest) {
     const auth = await requireExchangeRatesManage(request);
     if (!auth.allowed) return auth.response;
 
     return updateExchangeRateSettingsController(request, auth.user);
 }
+
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/exchange-rates/settings' });
 
 export const POST = methodNotAllowed('POST');
 export const DELETE = methodNotAllowed('DELETE');

@@ -10,11 +10,12 @@ import {
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { log } from '@/lib/logger';
 import { invalidateProceduresContent } from '@/lib/cache';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function PATCHHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const auth = await requirePriceManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -85,7 +86,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
 }
 
-export async function DELETE(
+export const PATCH = withErrorHandling(PATCHHandler, { route: '/api/price-management/[id]' });
+
+async function DELETEHandler(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -135,6 +138,8 @@ export async function DELETE(
         return NextResponse.json({ success: false, error: message }, { status: 400 });
     }
 }
+
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/price-management/[id]' });
 
 export const GET = methodNotAllowed('GET');
 export const POST = methodNotAllowed('POST');

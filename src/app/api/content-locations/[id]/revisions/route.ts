@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { requireAdmin } from '@/app/api/patient-content/auth';
 import { log } from '@/lib/logger';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -25,7 +26,7 @@ interface RevisionRow {
     created_at: string;
 }
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function GETHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
@@ -72,8 +73,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     );
 }
 
+export const GET = withErrorHandling(GETHandler, { route: '/api/content-locations/[id]/revisions' });
+
 // POST - Rollback to a specific revision
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function POSTHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
@@ -194,3 +197,5 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         { headers: { 'x-request-id': requestId } }
     );
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/content-locations/[id]/revisions' });

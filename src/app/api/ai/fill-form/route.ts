@@ -12,6 +12,7 @@ import {
 } from '@/server/validators/security';
 import { validationErrorResponse, zodIssues } from '@/server/utils/validationResponses';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -22,7 +23,7 @@ const fillFormRequestSchema = z.object({
     lang: z.enum(['pl', 'en', 'de']).default('pl'),
 });
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
     const auth = await requireSettingsAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -173,6 +174,8 @@ ${text}`;
         return NextResponse.json({ success: false, error: message }, { status });
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/ai/fill-form' });
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');

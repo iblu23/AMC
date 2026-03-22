@@ -4,11 +4,12 @@ import { log } from '@/lib/logger';
 import { DEFAULT_FONT_CONFIG } from '@/config/fonts';
 import { requireImagesManage } from '../../../gallery-sections/auth';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
     const auth = await requireImagesManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -23,6 +24,8 @@ export async function POST(request: NextRequest) {
         return error('Failed to reset font settings', 500);
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/settings/fonts/reset' });
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');

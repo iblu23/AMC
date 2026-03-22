@@ -6,11 +6,12 @@ import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { contentTranslations, patientContent } from '@/db/schema';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { toPatientContentApiRow } from './_lib';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     try {
         const { searchParams } = request.nextUrl;
         const contentType = searchParams.get('type');
@@ -101,6 +102,8 @@ export async function GET(request: NextRequest) {
     }
 }
 
+export const GET = withErrorHandling(GETHandler, { route: '/api/patient-content' });
+
 function generateSlug(title: string): string {
     return title
         .toLowerCase()
@@ -117,7 +120,7 @@ function generateSlug(title: string): string {
         .replace(/^-+|-+$/g, '');
 }
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -179,6 +182,8 @@ export async function POST(request: NextRequest) {
         return error('Failed to create patient content', 500);
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/patient-content' });
 
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');

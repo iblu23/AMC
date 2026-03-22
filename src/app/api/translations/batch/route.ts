@@ -4,6 +4,7 @@ import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { requireTranslationPermission, TRANSLATION_PERMISSIONS } from '../auth';
 import { isSupportedTranslationEntity } from '../rbac';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -12,7 +13,7 @@ const SUPPORTED_LANGS = ['pl', 'en', 'de'];
 
 type BatchEntity = { entity_type: string; entity_id: number };
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
     const auth = await requireTranslationPermission(request, TRANSLATION_PERMISSIONS.READ);
     if (!auth.allowed) return auth.response;
 
@@ -93,6 +94,8 @@ export async function POST(request: NextRequest) {
         );
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/translations/batch' });
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');

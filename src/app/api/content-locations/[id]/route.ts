@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { requireAdmin } from '@/app/api/patient-content/auth';
 import { log } from '@/lib/logger';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -100,7 +101,7 @@ function formatRow(row: ContentLocationDetailRow) {
     };
 }
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function GETHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
@@ -142,6 +143,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     );
 }
 
+export const GET = withErrorHandling(GETHandler, { route: '/api/content-locations/[id]' });
+
 interface UpdateBody {
     titleVariant?: string;
     descriptionVariant?: string;
@@ -169,7 +172,7 @@ interface UpdateBody {
     changeSummary?: string;
 }
 
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
@@ -364,7 +367,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     );
 }
 
-export async function DELETE(
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/content-locations/[id]' });
+
+async function DELETEHandler(
     request: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -416,3 +421,5 @@ export async function DELETE(
         { headers: { 'x-request-id': requestId } }
     );
 }
+
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/content-locations/[id]' });

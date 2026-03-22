@@ -18,6 +18,7 @@ import {
     MAX_CHATBOT_MESSAGE_LENGTH,
     MAX_CHATBOT_HISTORY_ITEMS,
 } from '@/server/services/chatbot';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -74,7 +75,7 @@ function chatbotSuccess<T>(data: T, meta?: Record<string, unknown>): Response {
 /*  POST handler                                                      */
 /* ------------------------------------------------------------------ */
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
     try {
         /* Rate limiting */
         const clientIp = getClientIp(request);
@@ -145,6 +146,8 @@ export async function POST(request: NextRequest) {
         return chatbotError(safeErrorMessage(e, 'Chatbot error'), 500);
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/chatbot/message' });
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');

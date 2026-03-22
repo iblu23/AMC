@@ -3,11 +3,12 @@ import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { requireAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -100,6 +101,8 @@ export async function POST(request: NextRequest) {
         return error('Sync failed', 500);
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/testimonials/sync' });
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');

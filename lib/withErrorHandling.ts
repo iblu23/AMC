@@ -6,12 +6,17 @@ interface ErrorHandlingOptions {
     route: string;
 }
 
-type AsyncResult<T = NextResponse> = Promise<T> | T;
+type AsyncResult<T = Response> = Promise<T> | T;
 
-type RouteHandler<TContext = unknown> = (
-    request: NextRequest,
+type RouteHandler<TRequest extends Request = NextRequest, TContext = unknown> = (
+    request: TRequest,
     context: TContext
-) => AsyncResult<NextResponse>;
+) => AsyncResult<Response>;
+
+type WrappedRouteHandler<TRequest extends Request = NextRequest, TContext = unknown> = (
+    request: TRequest,
+    context?: TContext
+) => Promise<Response>;
 
 type SsrHandler<T> = () => Promise<T>;
 
@@ -35,18 +40,15 @@ function normalizeError(error: unknown): Error {
     return new Error('Unknown error');
 }
 
-export function withErrorHandling<TContext = unknown>(
-    handler: RouteHandler<TContext>,
+export function withErrorHandling<TRequest extends Request = NextRequest, TContext = unknown>(
+    handler: RouteHandler<TRequest, TContext>,
     options: ErrorHandlingOptions
-): RouteHandler<TContext> {
-    return async function wrappedHandler(
-        request: NextRequest,
-        context: TContext
-    ): Promise<NextResponse> {
+): WrappedRouteHandler<TRequest, TContext> {
+    return async function wrappedHandler(request: TRequest, context?: TContext): Promise<Response> {
         const requestId = normalizeRequestId(request.headers.get('x-request-id'));
 
         try {
-            const response = await handler(request, context);
+            const response = await handler(request, context as TContext);
             response.headers.set('x-request-id', requestId);
             return response;
         } catch (caught) {
@@ -62,7 +64,7 @@ export function withErrorHandling<TContext = unknown>(
             });
 
             return NextResponse.json(
-                { message: 'Internal error', requestId },
+                { success: false, error: 'Internal error', requestId },
                 {
                     status: 500,
                     headers: {

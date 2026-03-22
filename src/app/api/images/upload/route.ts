@@ -9,6 +9,7 @@ import {
 import { requireImagesManage } from '../../gallery-sections/auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { safeErrorMessage } from '@/server/utils/safeError';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -37,7 +38,7 @@ function isStorageConfigError(error: unknown): error is Error {
     );
 }
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
     const auth = await requireImagesManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -175,6 +176,8 @@ export async function POST(request: NextRequest) {
         );
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/images/upload' });
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');

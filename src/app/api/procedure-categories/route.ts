@@ -11,6 +11,7 @@ import {
 } from '@/server/services/imageUploadProcessing';
 import { requireAdmin } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -113,7 +114,7 @@ async function parseCreatePayload(
     };
 }
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     try {
         const activeOnlyParam =
             request.nextUrl.searchParams.get('activeOnly') ??
@@ -139,7 +140,9 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export async function POST(request: NextRequest) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/procedure-categories' });
+
+async function POSTHandler(request: NextRequest) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -185,6 +188,8 @@ export async function POST(request: NextRequest) {
         return error('Failed to create category', 500);
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/procedure-categories' });
 
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');

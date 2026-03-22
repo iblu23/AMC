@@ -6,6 +6,7 @@ import { getJwtSecret } from '@/server/security/jwtSecret';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { chatbotConversations } from '@/db/schema';
 import { desc } from 'drizzle-orm';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ function verifyAdmin(header: string | null): boolean {
     }
 }
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     if (!verifyAdmin(request.headers.get('authorization'))) {
         return error('Unauthorized', 401);
     }
@@ -59,7 +60,9 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export async function DELETE(request: NextRequest) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/chatbot/conversations' });
+
+async function DELETEHandler(request: NextRequest) {
     if (!verifyAdmin(request.headers.get('authorization'))) {
         return error('Unauthorized', 401);
     }
@@ -75,6 +78,8 @@ export async function DELETE(request: NextRequest) {
         return error('Failed to clear conversations', 500);
     }
 }
+
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/chatbot/conversations' });
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');

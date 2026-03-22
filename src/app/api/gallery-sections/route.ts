@@ -6,11 +6,12 @@ import { asc, eq, sql } from 'drizzle-orm';
 import { requireImagesManage } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { toGallerySectionApiRow } from './_lib';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(_request: NextRequest) {
+async function GETHandler(_request: NextRequest) {
     try {
         const sections = await db
             .select()
@@ -42,7 +43,9 @@ export async function GET(_request: NextRequest) {
     }
 }
 
-export async function POST(request: NextRequest) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/gallery-sections' });
+
+async function POSTHandler(request: NextRequest) {
     const auth = await requireImagesManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -95,6 +98,8 @@ export async function POST(request: NextRequest) {
         return error('Failed to create section', 500);
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/gallery-sections' });
 
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');

@@ -6,11 +6,12 @@ import { methodNotAllowed } from '../../../../_lib/methodNotAllowed';
 import { gallerySectionPhotos } from '@/db/schema';
 import { and, asc, desc, eq } from 'drizzle-orm';
 import { toGalleryPhotoApiRow } from '../../../_lib';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function PUT(
+async function PUTHandler(
     request: NextRequest,
     { params }: { params: Promise<{ sectionKey: string; photoId: string }> }
 ) {
@@ -61,7 +62,9 @@ export async function PUT(
     }
 }
 
-export async function DELETE(
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/gallery-sections/[sectionKey]/photos/[photoId]' });
+
+async function DELETEHandler(
     request: NextRequest,
     { params }: { params: Promise<{ sectionKey: string; photoId: string }> }
 ) {
@@ -114,6 +117,8 @@ export async function DELETE(
         return error('Failed to delete section photo', 500);
     }
 }
+
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/gallery-sections/[sectionKey]/photos/[photoId]' });
 
 export const GET = methodNotAllowed('GET');
 export const POST = methodNotAllowed('POST');

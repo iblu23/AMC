@@ -2,11 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     try {
         const { searchParams } = request.nextUrl;
         const category = searchParams.get('category');
@@ -54,6 +55,8 @@ export async function GET(request: NextRequest) {
         );
     }
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/images' });
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');

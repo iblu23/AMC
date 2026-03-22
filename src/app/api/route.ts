@@ -1,9 +1,10 @@
 import { methodNotAllowed } from './_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function GETHandler() {
     return Response.json({
         message: 'AMC API',
         version: '1.0.0',
@@ -20,6 +21,8 @@ export async function GET() {
         },
     });
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api' });
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');

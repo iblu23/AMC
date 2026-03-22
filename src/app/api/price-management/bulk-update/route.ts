@@ -4,11 +4,12 @@ import { bulkPriceUpdateRequestSchema } from '@/domains/price-management/validat
 import { bulkUpdatePriceEntries } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { invalidateProceduresContent } from '@/lib/cache';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function PATCH(request: NextRequest) {
+async function PATCHHandler(request: NextRequest) {
     const auth = await requirePriceManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -33,6 +34,8 @@ export async function PATCH(request: NextRequest) {
         return NextResponse.json({ success: false, error: message }, { status: 400 });
     }
 }
+
+export const PATCH = withErrorHandling(PATCHHandler, { route: '/api/price-management/bulk-update' });
 
 export const GET = methodNotAllowed('GET');
 export const POST = methodNotAllowed('POST');

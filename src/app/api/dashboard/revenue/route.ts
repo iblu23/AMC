@@ -3,6 +3,7 @@ import { query, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -77,7 +78,7 @@ function getDateFilter(period: string | null): string {
     }
 }
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     const auth = await requireAdminRole(request);
     if (!auth.allowed) {
         return auth.response;
@@ -180,6 +181,8 @@ export async function GET(request: NextRequest) {
         return error('Failed to fetch revenue report', 500);
     }
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/dashboard/revenue' });
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');

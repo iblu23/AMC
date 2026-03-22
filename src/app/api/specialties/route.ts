@@ -10,6 +10,7 @@ import {
 } from '@/server/services/imageUploadProcessing';
 import { requireSettingsAdmin } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -25,7 +26,7 @@ const specialtySelect = {
     updated_at: specialties.updatedAt,
 };
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     try {
         const activeOnly = request.nextUrl.searchParams.get('active_only') ?? 'true';
         const rows =
@@ -52,7 +53,9 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export async function POST(request: NextRequest) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/specialties' });
+
+async function POSTHandler(request: NextRequest) {
     const auth = await requireSettingsAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -130,6 +133,8 @@ export async function POST(request: NextRequest) {
         );
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/specialties' });
 
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');

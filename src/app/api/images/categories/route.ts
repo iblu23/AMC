@@ -1,11 +1,12 @@
 import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function GETHandler() {
     try {
         const { rows } = await query(`
             SELECT category, COUNT(*) as count
@@ -23,6 +24,8 @@ export async function GET() {
         return error('Failed to fetch image categories', 500);
     }
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/images/categories' });
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');

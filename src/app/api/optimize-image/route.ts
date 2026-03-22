@@ -6,6 +6,7 @@ import sharp from 'sharp';
 import { log } from '@/lib/logger';
 import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -91,7 +92,7 @@ async function loadImageSource(src: string): Promise<Buffer> {
     return Buffer.from(bytes);
 }
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     const requestId = getRequestId(request);
     const route = '/api/optimize-image';
     const clientIp = getClientIp(request);
@@ -167,12 +168,16 @@ export async function GET(request: NextRequest) {
     }
 }
 
+export const GET = withErrorHandling(GETHandler, { route: '/api/optimize-image' });
+
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');
 
-export async function OPTIONS() {
+const OPTIONSHandler = async (_request: NextRequest) => {
     return new NextResponse(null, {
         status: 204,
     });
-}
+};
+
+export const OPTIONS = withErrorHandling(OPTIONSHandler, { route: '/api/optimize-image' });

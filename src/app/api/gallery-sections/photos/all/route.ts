@@ -1,6 +1,7 @@
 import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -30,7 +31,7 @@ function isSchemaCompatibilityError(error: unknown): boolean {
     return code === '42P01' || code === '42703';
 }
 
-export async function GET(request: Request) {
+async function GETHandler(request: Request) {
     try {
         const { searchParams } = new URL(request.url);
         const sectionKeysParam = searchParams.get('sections');
@@ -91,6 +92,8 @@ export async function GET(request: Request) {
         return error('Failed to fetch gallery photos', 500);
     }
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/gallery-sections/photos/all' });
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');

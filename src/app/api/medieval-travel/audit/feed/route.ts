@@ -2,11 +2,12 @@ import { NextRequest } from 'next/server';
 import { query } from '@/db/drizzle';
 import { requireAdmin } from '@/app/api/patient-content/auth';
 import { mapAuditRow } from '@/domains/medieval-travel';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -59,3 +60,5 @@ export async function GET(request: NextRequest) {
         },
     });
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/medieval-travel/audit/feed' });

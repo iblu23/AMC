@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSiteUrlForLocale } from '@/lib/seoConfig';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,7 +15,7 @@ const SITEMAPS = [
     `${SITE_URL}/api/sitemap/patients`,
 ];
 
-export async function GET() {
+async function GETHandler() {
     const now = new Date().toISOString();
 
     const body = `<?xml version="1.0" encoding="UTF-8"?>
@@ -31,3 +32,5 @@ ${SITEMAPS.map(
         },
     });
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/sitemap/index' });

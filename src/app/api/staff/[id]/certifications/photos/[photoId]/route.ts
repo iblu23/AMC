@@ -3,6 +3,7 @@ import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { PERMISSIONS, requirePermission } from '../../../../auth';
 import { methodNotAllowed } from '../../../../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -11,7 +12,7 @@ function getCertificationCategory(staffId: number): string {
     return `staff-certification-${staffId}`;
 }
 
-export async function DELETE(
+async function DELETEHandler(
     request: NextRequest,
     { params }: { params: Promise<{ id: string; photoId: string }> }
 ) {
@@ -51,6 +52,8 @@ export async function DELETE(
         );
     }
 }
+
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/staff/[id]/certifications/photos/[photoId]' });
 
 export const GET = methodNotAllowed('GET');
 export const POST = methodNotAllowed('POST');

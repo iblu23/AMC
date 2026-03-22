@@ -8,6 +8,7 @@ import {
     processUploadedImage,
     UnsupportedImageFormatError,
 } from '@/server/services/imageUploadProcessing';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,7 +24,7 @@ function isMissingColumnError(error: unknown, columnName: string): boolean {
     return (candidate.message || '').toLowerCase().includes(columnName.toLowerCase());
 }
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function GETHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
     const staffId = Number.parseInt(id, 10);
     if (Number.isNaN(staffId)) {
@@ -62,7 +63,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
 }
 
-export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/staff/[id]/certifications/photos' });
+
+async function POSTHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const auth = await requirePermission(request, PERMISSIONS.STAFF_MANAGE);
     if (!auth.allowed) return auth.response;
 
@@ -185,6 +188,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         );
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/staff/[id]/certifications/photos' });
 
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');

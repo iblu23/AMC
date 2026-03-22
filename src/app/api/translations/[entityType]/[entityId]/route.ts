@@ -12,6 +12,7 @@ import {
     validateTranslationQuality,
 } from '@/server/services/translationIntegrityService';
 import { upsertContentTranslation } from '../../_lib/upsertContentTranslation';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -102,7 +103,7 @@ function parseIssues(value: string | null): string[] {
     }
 }
 
-export async function GET(
+async function GETHandler(
     request: NextRequest,
     { params }: { params: { entityType: string; entityId: string } }
 ) {
@@ -226,7 +227,9 @@ export async function GET(
     }
 }
 
-export async function PUT(
+export const GET = withErrorHandling(GETHandler, { route: '/api/translations/[entityType]/[entityId]' });
+
+async function PUTHandler(
     request: NextRequest,
     { params }: { params: { entityType: string; entityId: string } }
 ) {
@@ -389,7 +392,9 @@ export async function PUT(
     }
 }
 
-export async function DELETE(
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/translations/[entityType]/[entityId]' });
+
+async function DELETEHandler(
     request: NextRequest,
     { params }: { params: { entityType: string; entityId: string } }
 ) {
@@ -433,7 +438,9 @@ export async function DELETE(
     }
 }
 
-export async function PATCH(
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/translations/[entityType]/[entityId]' });
+
+async function PATCHHandler(
     request: NextRequest,
     { params }: { params: { entityType: string; entityId: string } }
 ) {
@@ -554,5 +561,7 @@ export async function PATCH(
         );
     }
 }
+
+export const PATCH = withErrorHandling(PATCHHandler, { route: '/api/translations/[entityType]/[entityId]' });
 
 export const POST = methodNotAllowed('POST');

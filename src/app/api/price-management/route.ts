@@ -28,6 +28,7 @@ import {
 } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { invalidateProceduresContent } from '@/lib/cache';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -48,7 +49,7 @@ function toErrorResponse(error: unknown, fallbackMessage: string) {
     return NextResponse.json({ success: false, error: message }, { status: 500 });
 }
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     const auth = await requirePriceManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -113,7 +114,9 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export async function POST(request: NextRequest) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/price-management' });
+
+async function POSTHandler(request: NextRequest) {
     const auth = await requirePriceManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -198,6 +201,8 @@ export async function POST(request: NextRequest) {
         return toErrorResponse(error, 'Failed to create price entry');
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/price-management' });
 
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');

@@ -6,11 +6,12 @@ import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 import { testimonials } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { toTestimonialApiRow } from '../../_lib';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function PATCHHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -43,6 +44,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         return error('Failed to toggle visibility', 500);
     }
 }
+
+export const PATCH = withErrorHandling(PATCHHandler, { route: '/api/testimonials/[id]/visibility' });
 
 export const GET = methodNotAllowed('GET');
 export const POST = methodNotAllowed('POST');

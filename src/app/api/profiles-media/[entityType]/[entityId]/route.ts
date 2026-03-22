@@ -4,11 +4,12 @@ import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 import { profilesMedia } from '@/db/schema';
 import { and, asc, eq } from 'drizzle-orm';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(
+async function GETHandler(
     _request: NextRequest,
     { params }: { params: Promise<{ entityType: string; entityId: string }> }
 ) {
@@ -63,6 +64,8 @@ export async function GET(
         return error('Failed to fetch profiles media', 500);
     }
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/profiles-media/[entityType]/[entityId]' });
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');

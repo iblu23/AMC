@@ -5,6 +5,7 @@ import { log } from '@/lib/logger';
 import { asc, eq } from 'drizzle-orm';
 import { requireSettingsAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,7 @@ const specialtySelect = {
     updated_at: specialties.updatedAt,
 };
 
-export async function PUT(request: NextRequest) {
+async function PUTHandler(request: NextRequest) {
     const auth = await requireSettingsAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -58,6 +59,8 @@ export async function PUT(request: NextRequest) {
         );
     }
 }
+
+export const PUT = withErrorHandling(PUTHandler, { route: '/api/specialties/reorder' });
 
 export const GET = methodNotAllowed('GET');
 export const POST = methodNotAllowed('POST');

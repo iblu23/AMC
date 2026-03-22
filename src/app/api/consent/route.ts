@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -24,7 +25,7 @@ function sanitize(val: unknown, maxLen: number): string | null {
     return val.slice(0, maxLen).replace(/[^\x20-\x7E]/g, '');
 }
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
 
     try {
@@ -88,6 +89,10 @@ export async function POST(request: NextRequest) {
     }
 }
 
-export async function GET() {
+export const POST = withErrorHandling(POSTHandler, { route: '/api/consent' });
+
+async function GETHandler() {
     return NextResponse.json({ success: false, error: 'Method not allowed' }, { status: 405 });
 }
+
+export const GET = withErrorHandling(GETHandler, { route: '/api/consent' });

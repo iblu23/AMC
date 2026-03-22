@@ -5,6 +5,7 @@ import { detectDuplicateContent, updateIndexationStatus } from '@/lib/seoQuality
 import { log } from '@/lib/logger';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -613,7 +614,7 @@ async function buildSeoQaPayload(limit: number, includeSsrChecks: boolean, reque
     };
 }
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
 
     const auth = await requireAdminRole(request);
@@ -648,7 +649,9 @@ export async function GET(request: NextRequest) {
     }
 }
 
-export async function POST(request: NextRequest) {
+export const GET = withErrorHandling(GETHandler, { route: '/api/dashboard/seo-qa' });
+
+async function POSTHandler(request: NextRequest) {
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
 
     const auth = await requireAdminRole(request);
@@ -722,6 +725,8 @@ export async function POST(request: NextRequest) {
         return error('Failed to refresh SEO QA dashboard', 500);
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/dashboard/seo-qa' });
 
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');

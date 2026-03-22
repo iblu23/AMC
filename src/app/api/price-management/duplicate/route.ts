@@ -5,11 +5,12 @@ import { duplicatePriceEntry } from '@/server/services/priceManagementService';
 import { generateSeoSlug } from '@/lib/procedureSeo';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { invalidateProceduresContent } from '@/lib/cache';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
     const auth = await requirePriceManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -38,6 +39,8 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: false, error: message }, { status });
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/price-management/duplicate' });
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');

@@ -3,6 +3,7 @@ import { query, error } from '@/db/drizzle';
 import { invalidateDashboardContent } from '@/lib/cache/invalidation';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -88,7 +89,7 @@ function normalizeSource(source?: string): string {
     return 'direct';
 }
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
     const requestId = request.headers.get('x-request-id') ?? 'unknown';
 
     try {
@@ -267,6 +268,8 @@ export async function POST(request: NextRequest) {
         return error('Failed to track visit', 500);
     }
 }
+
+export const POST = withErrorHandling(POSTHandler, { route: '/api/visits' });
 
 export const GET = methodNotAllowed('GET');
 export const PUT = methodNotAllowed('PUT');
