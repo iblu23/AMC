@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { adminApi } from '@/services/adminApi';
 import { useSectionPhotos } from '@/hooks/useGallerySections';
 import { useSectionBackground } from '@/hooks/useSectionBackground';
 import { COUNTRY_CONFIG, type CountryCode } from './internationalData';
@@ -14,27 +13,20 @@ import {
 } from '@/utils/responsiveImageUrl';
 
 const DEFAULT_SECTION_KEY = 'international_plastic_surgery_poland';
-const DEFAULT_IMAGES_CATEGORY = 'international_plastic_surgery_poland';
 const DEFAULT_BACKGROUND_PAGE_KEY = 'international-plastic-surgery-poland';
 const AUTOPLAY_MS = 5200;
 
-const COUNTRY_GALLERY_MAP: Record<
-    CountryCode,
-    { sectionKey: string; imagesCategory: string; pageKey: string }
-> = {
+const COUNTRY_GALLERY_MAP: Record<CountryCode, { sectionKey: string; pageKey: string }> = {
     de: {
         sectionKey: 'international_plastic_surgery_germany',
-        imagesCategory: 'plastic-surgery-germany-patients',
         pageKey: 'plastic-surgery-germany-patients',
     },
     gb: {
         sectionKey: 'international_plastic_surgery_uk',
-        imagesCategory: 'plastic-surgery-uk-patients',
         pageKey: 'plastic-surgery-uk-patients',
     },
     us: {
         sectionKey: 'international_plastic_surgery_usa',
-        imagesCategory: 'plastic-surgery-usa-patients',
         pageKey: 'plastic-surgery-usa-patients',
     },
 };
@@ -58,80 +50,13 @@ export default function InternationalGalleryGridCarousel({
         ? COUNTRY_GALLERY_MAP[country]
         : {
               sectionKey: DEFAULT_SECTION_KEY,
-              imagesCategory: DEFAULT_IMAGES_CATEGORY,
               pageKey: DEFAULT_BACKGROUND_PAGE_KEY,
           };
 
     const { photos, loading: sectionLoading } = useSectionPhotos(galleryConfig.sectionKey);
     const { backgroundUrl } = useSectionBackground(galleryConfig.pageKey);
-    const [fallbackImages, setFallbackImages] = useState<GalleryItem[]>([]);
-    const [fallbackLoading, setFallbackLoading] = useState(false);
     const [activeIndex, setActiveIndex] = useState(0);
     const [isHovering, setIsHovering] = useState(false);
-
-    useEffect(() => {
-        if (sectionLoading || photos.length > 0) return;
-
-        let cancelled = false;
-        const loadFallbackImages = async () => {
-            setFallbackLoading(true);
-            try {
-                const categoryCandidates = [
-                    galleryConfig.imagesCategory,
-                    DEFAULT_IMAGES_CATEGORY,
-                ].filter((value, index, self) => value && self.indexOf(value) === index);
-
-                let allImages: Array<{
-                    id: number;
-                    url: string;
-                    alt_text?: string;
-                    original_name: string;
-                    width?: number;
-                    height?: number;
-                }> = [];
-                for (const category of categoryCandidates) {
-                    allImages = await adminApi.fetchAllPages((page) =>
-                        adminApi.getImages(category, page, 30)
-                    );
-                    if (allImages.length > 0) {
-                        break;
-                    }
-                }
-
-                if (cancelled) return;
-
-                const normalized = allImages
-                    .map((img) => {
-                        const source = normalizeImageSource(img.url);
-                        if (!source) return null;
-                        return {
-                            id: img.id,
-                            url: source,
-                            alt: img.alt_text || img.original_name || 'Art Medical Center',
-                            width: img.width ?? 1280,
-                            height: img.height ?? 860,
-                        } satisfies GalleryItem;
-                    })
-                    .filter((item): item is GalleryItem => item !== null);
-
-                setFallbackImages(normalized);
-            } catch {
-                if (!cancelled) {
-                    setFallbackImages([]);
-                }
-            } finally {
-                if (!cancelled) {
-                    setFallbackLoading(false);
-                }
-            }
-        };
-
-        loadFallbackImages();
-
-        return () => {
-            cancelled = true;
-        };
-    }, [galleryConfig.imagesCategory, photos, sectionLoading]);
 
     const sectionItems = useMemo(
         () =>
@@ -151,8 +76,8 @@ export default function InternationalGalleryGridCarousel({
         [photos]
     );
 
-    const items = sectionItems.length > 0 ? sectionItems : fallbackImages;
-    const loading = sectionLoading || (sectionItems.length === 0 && fallbackLoading);
+    const items = sectionItems;
+    const loading = sectionLoading;
 
     useEffect(() => {
         if (items.length === 0) {
@@ -261,8 +186,7 @@ export default function InternationalGalleryGridCarousel({
                                         className="text-sm"
                                         style={{ color: 'rgba(45, 32, 44, 0.7)' }}
                                     >
-                                        Gallery will appear once media is added in Gallery Sections
-                                        or Images category.
+                                        Gallery will appear once media is added in Gallery Sections.
                                     </p>
                                 </div>
                             )}

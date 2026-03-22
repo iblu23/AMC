@@ -296,16 +296,16 @@ export default function ImageManager() {
             </div>
 
             {/* Bulk Action Bar */}
-            {selectMode && selectedIds.size > 0 && (
+            {selectMode && (
                 <div className="flex items-center gap-4 mb-4 p-4 bg-[#F0F4F8] rounded-lg">
                     <span className="text-[#5A6A7E]">
-                        Wybrano: <strong>{selectedIds.size}</strong> zdjęć
+                        Wybrano: <strong>{selectedIds.size}</strong> z {images.length}
                     </span>
                     <button
                         onClick={handleSelectAll}
                         className="flex items-center gap-2 text-[#1D5394] hover:underline"
                     >
-                        {selectedIds.size === images.length ? (
+                        {selectedIds.size === images.length && images.length > 0 ? (
                             <>
                                 <CheckSquare size={18} />
                                 Odznacz wszystkie
@@ -317,14 +317,16 @@ export default function ImageManager() {
                             </>
                         )}
                     </button>
-                    <button
-                        onClick={handleBulkDelete}
-                        disabled={deleting}
-                        className="flex items-center gap-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:opacity-50 transition-colors ml-auto"
-                    >
-                        <Trash2 size={18} />
-                        {deleting ? 'Usuwanie...' : `Usuń ${selectedIds.size} zdjęć`}
-                    </button>
+                    {selectedIds.size > 0 && (
+                        <button
+                            onClick={handleBulkDelete}
+                            disabled={deleting}
+                            className="flex items-center gap-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:opacity-50 transition-colors ml-auto"
+                        >
+                            <Trash2 size={18} />
+                            {deleting ? 'Usuwanie...' : `Usuń ${selectedIds.size} zdjęć`}
+                        </button>
+                    )}
                 </div>
             )}
 
