@@ -181,11 +181,10 @@ describe('POST /api/gallery-sections/[sectionKey]/photos', () => {
 
     it('falls back to a legacy insert when filename metadata columns are missing', async () => {
         limitMock.mockResolvedValueOnce([{ sectionKey: 'home_team' }]);
-        selectMock
-            .mockImplementationOnce(() => ({ from: fromMock }))
-            .mockImplementationOnce(() => ({
-                from: vi.fn(() => ({ where: vi.fn().mockResolvedValue([{ maxOrder: 2 }]) })),
-            }));
+        const maxOrderWhereMock = vi.fn().mockResolvedValue([{ maxOrder: 2 }]);
+        fromMock
+            .mockImplementationOnce(() => ({ where: whereMock }))
+            .mockImplementationOnce(() => ({ where: maxOrderWhereMock }));
         whereMock.mockImplementationOnce(() => ({ limit: limitMock, orderBy: orderByMock }));
 
         processUploadedImageMock.mockResolvedValue({
@@ -258,6 +257,7 @@ describe('POST /api/gallery-sections/[sectionKey]/photos', () => {
                 sectionKey: 'home_team',
             })
         );
+        expect(maxOrderWhereMock).toHaveBeenCalledTimes(1);
         expect(logErrorMock).not.toHaveBeenCalled();
     });
 });
