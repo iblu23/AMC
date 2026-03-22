@@ -23,6 +23,30 @@ function isStorageConfigError(error: unknown): error is Error {
     );
 }
 
+function isDatabaseSchemaError(err: Error): boolean {
+    const msg = err.message.toLowerCase();
+    return (
+        (msg.includes('column') && (msg.includes('does not exist') || msg.includes('not found'))) ||
+        (msg.includes('relation') && msg.includes('does not exist')) ||
+        msg.includes('undefined column')
+    );
+}
+
+function isS3UploadError(err: Error): boolean {
+    const msg = err.message.toLowerCase();
+    const name = (err.name || '').toLowerCase();
+    return (
+        name.includes('accessdenied') ||
+        name.includes('nosuchbucket') ||
+        name.includes('invalidaccesskeyid') ||
+        msg.includes('access denied') ||
+        msg.includes('no such bucket') ||
+        msg.includes('invalid access key') ||
+        msg.includes('signaturemismatch') ||
+        msg.includes('the request signature we calculated')
+    );
+}
+
 const MAX_UPLOAD_FILES = 100;
 
 export async function GET(
@@ -49,10 +73,16 @@ export async function GET(
 
         return success(photos.map(toGalleryPhotoApiRow));
     } catch (e) {
+        const err = e instanceof Error ? e : new Error(String(e));
         log.error('Error fetching section photos', {
             route: '/api/gallery-sections/[sectionKey]/photos',
+            errorMessage: err.message,
+            errorName: err.name,
             error: e,
         });
+        if (isDatabaseSchemaError(err)) {
+            return error('Gallery database schema is out of date. Please run migrations.', 500);
+        }
         return error('Failed to fetch section photos', 500);
     }
 }
@@ -185,8 +215,27 @@ export async function POST(
             );
         }
 
+        if (isDatabaseSchemaError(err)) {
+            log.error('Database schema error during upload', {
+                route: '/api/gallery-sections/[sectionKey]/photos',
+                errorMessage: err.message,
+            });
+            return error('Gallery database schema is out of date. Please run migrations.', 500);
+        }
+
+        if (isS3UploadError(err)) {
+            log.error('R2/S3 upload error', {
+                route: '/api/gallery-sections/[sectionKey]/photos',
+                errorMessage: err.message,
+                errorName: err.name,
+            });
+            return error('Cloud storage upload failed. Please check storage configuration.', 503);
+        }
+
         log.error('Error uploading section photos', {
             route: '/api/gallery-sections/[sectionKey]/photos',
+            errorMessage: err.message,
+            errorName: err.name,
             error: err,
         });
         return error(

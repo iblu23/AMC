@@ -16,10 +16,10 @@ import {
     Users,
     AlertCircle,
     CheckCircle,
+    Layers,
 } from 'lucide-react';
 import ProcedureCategorySelect from './ProcedureCategorySelect';
 import ProcedureImagePicker from './ProcedureImagePicker';
-import { Layers } from 'lucide-react';
 
 interface ProcedureEditorProps {
     procedureId?: number;

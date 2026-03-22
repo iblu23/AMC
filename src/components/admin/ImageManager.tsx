@@ -1,5 +1,5 @@
 import { logger } from '@/lib/client-logger';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import { adminApi, type GalleryImage } from '../../services/adminApi';
 import { getImageUrl } from '../../services/galleryApi';
@@ -19,6 +19,7 @@ import { MAX_BATCH_UPLOAD_FILES, useBatchUpload } from './useBatchUpload';
 export default function ImageManager() {
     const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
     const MAX_UPLOAD_MB = 25;
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
 
     const [images, setImages] = useState<GalleryImage[]>([]);
     const [categories, setCategories] = useState<{ category: string; count: number }[]>([]);
@@ -204,6 +205,14 @@ export default function ImageManager() {
         e.target.value = '';
     };
 
+    const handleOpenFilePicker = useCallback(() => {
+        if (batchUpload.isUploading) {
+            return;
+        }
+
+        fileInputRef.current?.click();
+    }, [batchUpload.isUploading]);
+
     const handleDelete = async (id: number) => {
         if (!confirm('Czy na pewno chcesz usunąć to zdjęcie?')) return;
 
@@ -274,80 +283,126 @@ export default function ImageManager() {
         );
     }
 
+    const hasImages = images.length > 0;
+    const allImagesSelected = hasImages && selectedIds.size === images.length;
+
     return (
         <div>
-            <div className="flex justify-between items-center mb-6">
+            <div className="mb-4 flex justify-center text-center">
                 <h2 className="text-2xl font-bold text-[#1A2332]">Galeria zdjęć</h2>
-                {images.length > 0 && (
+            </div>
+
+            <div className="sticky top-0 z-20 mb-6 flex justify-center pb-2 pt-1">
+                <div className="flex w-full max-w-6xl flex-wrap items-center justify-center gap-3 rounded-2xl border border-[#E8ECF0] bg-white/95 p-4 shadow-[0_18px_40px_rgba(17,24,39,0.08)] backdrop-blur-sm">
                     <button
                         onClick={() => {
                             setSelectMode(!selectMode);
                             if (selectMode) setSelectedIds(new Set());
                         }}
-                        className={`px-4 py-2 rounded-lg transition-colors ${
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors text-sm font-medium ${
                             selectMode
                                 ? 'bg-[#1D5394] text-white'
-                                : 'bg-[#F0F4F8] hover:bg-[#E8ECF0] text-[#5A6A7E]'
+                                : 'bg-white border border-[#DDE2E8] text-[#5A6A7E] hover:bg-[#F0F4F8]'
                         }`}
                     >
-                        {selectMode ? 'Anuluj' : 'Wybierz'}
+                        <CheckSquare size={16} />
+                        {selectMode ? 'Tryb zaznaczania' : 'Zaznacz'}
                     </button>
-                )}
-            </div>
 
-            {/* Bulk Action Bar */}
-            {selectMode && (
-                <div className="flex items-center gap-4 mb-4 p-4 bg-[#F0F4F8] rounded-lg">
-                    <span className="text-[#5A6A7E]">
-                        Wybrano: <strong>{selectedIds.size}</strong> z {images.length}
-                    </span>
-                    <button
-                        onClick={handleSelectAll}
-                        className="flex items-center gap-2 text-[#1D5394] hover:underline"
-                    >
-                        {selectedIds.size === images.length && images.length > 0 ? (
-                            <>
-                                <CheckSquare size={18} />
-                                Odznacz wszystkie
-                            </>
-                        ) : (
-                            <>
-                                <Square size={18} />
-                                Zaznacz wszystkie
-                            </>
-                        )}
-                    </button>
-                    {selectedIds.size > 0 && (
-                        <button
-                            onClick={handleBulkDelete}
-                            disabled={deleting}
-                            className="flex items-center gap-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:opacity-50 transition-colors ml-auto"
-                        >
-                            <Trash2 size={18} />
-                            {deleting ? 'Usuwanie...' : `Usuń ${selectedIds.size} zdjęć`}
-                        </button>
+                    {hasImages && selectMode && (
+                        <>
+                            <div className="hidden h-6 w-px bg-[#DDE2E8] md:block" />
+                            <button
+                                onClick={handleSelectAll}
+                                className="flex items-center gap-2 px-3 py-2 text-sm text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
+                            >
+                                {allImagesSelected ? (
+                                    <>
+                                        <CheckSquare size={16} />
+                                        Odznacz wszystkie
+                                    </>
+                                ) : (
+                                    <>
+                                        <Square size={16} />
+                                        Zaznacz wszystkie
+                                    </>
+                                )}
+                            </button>
+
+                            <span className="rounded-full bg-[#F7F9FB] px-3 py-2 text-sm text-[#5A6A7E]">
+                                {selectedIds.size > 0
+                                    ? `Wybrano ${selectedIds.size} z ${images.length}`
+                                    : `${images.length} zdjęć`}
+                            </span>
+
+                            {selectedIds.size > 0 && (
+                                <button
+                                    onClick={handleBulkDelete}
+                                    disabled={deleting}
+                                    className="flex items-center gap-2 px-4 py-2 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:opacity-50 transition-colors"
+                                >
+                                    <Trash2 size={16} />
+                                    {deleting
+                                        ? 'Usuwanie...'
+                                        : `Usuń zaznaczone (${selectedIds.size})`}
+                                </button>
+                            )}
+
+                            <button
+                                onClick={() => {
+                                    setSelectMode(false);
+                                    setSelectedIds(new Set());
+                                }}
+                                className="px-3 py-2 text-sm text-[#5A6A7E] hover:bg-white rounded-lg transition-colors"
+                            >
+                                Anuluj
+                            </button>
+                        </>
                     )}
-                </div>
-            )}
 
-            {/* Categories */}
-            <div className="flex gap-2 mb-6 flex-wrap">
-                <button
-                    onClick={() => setSelectedCategory(undefined)}
-                    className={`px-4 py-2 rounded-lg transition-colors ${!selectedCategory ? 'bg-[#1D5394] text-white' : 'bg-[#F0F4F8] hover:bg-[#E8ECF0] text-[#5A6A7E]'}`}
-                >
-                    Wszystkie
-                </button>
-                {categories.map((cat) => (
+                    {hasImages && <div className="hidden h-6 w-px bg-[#DDE2E8] lg:block" />}
+
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                        <button
+                            onClick={() => setSelectedCategory(undefined)}
+                            className={`px-4 py-2 rounded-lg transition-colors ${!selectedCategory ? 'bg-[#1D5394] text-white' : 'bg-[#F0F4F8] hover:bg-[#E8ECF0] text-[#5A6A7E]'}`}
+                        >
+                            Wszystkie
+                        </button>
+                        {categories.map((cat) => (
+                            <button
+                                key={cat.category}
+                                onClick={() => setSelectedCategory(cat.category)}
+                                className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-2 ${selectedCategory === cat.category ? 'bg-[#1D5394] text-white' : 'bg-[#F0F4F8] hover:bg-[#E8ECF0] text-[#5A6A7E]'}`}
+                            >
+                                <FolderOpen size={16} />
+                                {cat.category} ({cat.count})
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="hidden h-6 w-px bg-[#DDE2E8] lg:block" />
+
                     <button
-                        key={cat.category}
-                        onClick={() => setSelectedCategory(cat.category)}
-                        className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-2 ${selectedCategory === cat.category ? 'bg-[#1D5394] text-white' : 'bg-[#F0F4F8] hover:bg-[#E8ECF0] text-[#5A6A7E]'}`}
+                        type="button"
+                        onClick={handleOpenFilePicker}
+                        disabled={batchUpload.isUploading}
+                        className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${batchUpload.isUploading ? 'cursor-not-allowed bg-[#A8B6C8] text-white' : 'bg-[#1D5394] text-white hover:bg-[#174680]'}`}
                     >
-                        <FolderOpen size={16} />
-                        {cat.category} ({cat.count})
+                        <Upload size={16} />
+                        {batchUpload.isUploading ? 'Przesyłanie...' : 'Wybierz pliki'}
                     </button>
-                ))}
+
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handleFileSelect}
+                        className="hidden"
+                        disabled={batchUpload.isUploading}
+                    />
+                </div>
             </div>
 
             {/* Upload Area */}
@@ -369,21 +424,14 @@ export default function ImageManager() {
                     JPEG/PNG/WebP/AVIF/TIFF, maks. {MAX_UPLOAD_MB}MB, do {MAX_BATCH_UPLOAD_FILES}{' '}
                     plików naraz, rekomendowane min. 1600px szerokości
                 </p>
-                <label className="inline-block">
-                    <span
-                        className={`px-6 py-2 rounded-lg transition-colors ${batchUpload.isUploading ? 'bg-[#A8B6C8] text-white cursor-not-allowed' : 'bg-[#1D5394] text-white cursor-pointer hover:bg-[#174680]'}`}
-                    >
-                        {batchUpload.isUploading ? 'Przesyłanie...' : 'Wybierz pliki'}
-                    </span>
-                    <input
-                        type="file"
-                        accept="image/*"
-                        multiple
-                        onChange={handleFileSelect}
-                        className="hidden"
-                        disabled={batchUpload.isUploading}
-                    />
-                </label>
+                <button
+                    type="button"
+                    onClick={handleOpenFilePicker}
+                    disabled={batchUpload.isUploading}
+                    className={`px-6 py-2 rounded-lg transition-colors ${batchUpload.isUploading ? 'bg-[#A8B6C8] text-white cursor-not-allowed' : 'bg-[#1D5394] text-white hover:bg-[#174680]'}`}
+                >
+                    {batchUpload.isUploading ? 'Przesyłanie...' : 'Wybierz pliki'}
+                </button>
             </div>
 
             <BatchUploadProgressPanel
@@ -407,43 +455,55 @@ export default function ImageManager() {
                             }
                             className={`aspect-square rounded-lg overflow-hidden bg-[#F0F4F8] cursor-pointer transition-all group relative ${
                                 isSelected
-                                    ? 'ring-4 ring-red-500'
+                                    ? 'ring-4 ring-[#1D5394] ring-opacity-80'
                                     : 'hover:ring-2 hover:ring-[#1D5394]'
                             }`}
                         >
-                            {selectMode && (
-                                <div className="absolute top-2 left-2 z-10">
-                                    {isSelected ? (
-                                        <CheckSquare
-                                            size={24}
-                                            className="text-red-500 bg-white rounded"
-                                        />
-                                    ) : (
-                                        <Square
-                                            size={24}
-                                            className="text-white bg-white/50 rounded"
-                                        />
-                                    )}
-                                </div>
-                            )}
+                            {/* Checkbox - visible on hover or always in select mode */}
+                            <div
+                                className={`absolute top-2 left-2 z-10 transition-opacity ${
+                                    selectMode ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                                }`}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (!selectMode) {
+                                        setSelectMode(true);
+                                    }
+                                    handleToggleSelect(image.id);
+                                }}
+                            >
+                                {isSelected ? (
+                                    <CheckSquare
+                                        size={24}
+                                        className="text-[#1D5394] bg-white rounded drop-shadow-md"
+                                    />
+                                ) : (
+                                    <Square
+                                        size={24}
+                                        className="text-white bg-black/30 rounded drop-shadow-md hover:bg-black/50 transition-colors"
+                                    />
+                                )}
+                            </div>
                             <Image
                                 src={getImageUrl(image.url)}
                                 alt={image.alt_text || image.original_name}
-                                className="w-full h-full object-cover"
+                                className={`w-full h-full object-cover transition-opacity ${
+                                    selectMode && isSelected ? 'opacity-80' : ''
+                                }`}
                                 fill
                                 sizes="(max-width: 768px) 50vw, 16vw"
                                 unoptimized
                             />
                             {!selectMode && (
-                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
+                                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-end justify-end p-2">
                                     <button
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             handleDelete(image.id);
                                         }}
-                                        className="opacity-0 group-hover:opacity-100 p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-all"
+                                        className="opacity-0 group-hover:opacity-100 p-1.5 bg-red-500 text-white rounded-md hover:bg-red-600 transition-all"
                                     >
-                                        <Trash2 size={16} />
+                                        <Trash2 size={14} />
                                     </button>
                                 </div>
                             )}
