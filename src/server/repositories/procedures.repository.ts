@@ -1,4 +1,4 @@
-import { db, query } from '@/db/drizzle';
+import { db } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import {
     procedures,
@@ -22,6 +22,7 @@ import { eq, and, ne, asc, desc, sql, inArray, isNotNull, getTableColumns } from
 import type { QueryResultRow } from 'pg';
 import { assertSchemaReady } from '@/server/repositories/priceCatalog.repository';
 import { generateSlug } from '@/db/helpers';
+import { query as executeRawSql } from '@/db/query';
 
 type TranslationRow = {
     entity_id: number;
@@ -181,7 +182,7 @@ async function runProcedureReadWithLegacyFallback<T extends QueryResultRow>(inpu
     context: 'listProcedures' | 'findProcedureById' | 'findProcedureBySlugOrId';
 }) {
     try {
-        const result = await query<T>(input.modernSql, input.modernParams ?? []);
+        const result = await executeRawSql<T>(input.modernSql, input.modernParams ?? []);
         return result.rows;
     } catch (error) {
         if (!isUndefinedColumnError(error)) {
@@ -194,7 +195,7 @@ async function runProcedureReadWithLegacyFallback<T extends QueryResultRow>(inpu
             error: error instanceof Error ? error.message : String(error),
         });
 
-        const result = await query<T>(input.legacySql, input.legacyParams ?? []);
+        const result = await executeRawSql<T>(input.legacySql, input.legacyParams ?? []);
         return result.rows;
     }
 }
@@ -217,7 +218,7 @@ async function insertProcedureWithLegacyColumns(input: {
     isFeatured: boolean;
     serviceId: number | null;
 }) {
-    const result = await query<{ id: number }>(
+    const result = await executeRawSql<{ id: number }>(
         `INSERT INTO procedures (
             name,
             slug,
@@ -548,7 +549,7 @@ export async function createProcedure(input: {
 
     // Check for existing slug and append suffix if needed
     while (true) {
-        const existing = await query<{ id: number }>(
+        const existing = await executeRawSql<{ id: number }>(
             'SELECT id FROM procedures WHERE slug = $1 LIMIT 1',
             [finalSlug]
         );
@@ -558,7 +559,7 @@ export async function createProcedure(input: {
     }
 
     try {
-        const modernInsert = await query<{ id: number }>(
+        const modernInsert = await executeRawSql<{ id: number }>(
             `INSERT INTO procedures (
                 name,
                 slug,

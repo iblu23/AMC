@@ -152,18 +152,11 @@ export async function listPatientsInService(input: {
     page: number;
     limit: number;
 }) {
-    const conditions: string[] = ['is_deleted = 0'];
-    const params: unknown[] = [];
-
-    if (input.activeOnly) {
-        conditions.push('is_active = 1');
-    }
-
-    const whereClause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     const offset = (input.page - 1) * input.limit;
+    const filters = { activeOnly: input.activeOnly };
 
     if (input.search) {
-        const allPatients = await listPatientsForFiltering(whereClause, params);
+        const allPatients = await listPatientsForFiltering(filters);
         const normalizedSearch = input.search.toLowerCase();
         const parsedPatients = allPatients.map((patient) =>
             parsePatientFromDb(patient as Record<string, unknown>)
@@ -191,8 +184,8 @@ export async function listPatientsInService(input: {
     }
 
     const [patients, total] = await Promise.all([
-        listPatients(whereClause, params, input.limit, offset),
-        countPatients(whereClause, params),
+        listPatients(filters, input.limit, offset),
+        countPatients(filters),
     ]);
 
     return {

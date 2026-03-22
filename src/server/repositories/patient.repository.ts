@@ -1,67 +1,154 @@
-import { query } from '@/db/drizzle';
+import { and, asc, count, desc, eq, leftJoin, ne, sql } from 'drizzle-orm';
+import {
+    adminUsers,
+    patientBookings,
+    patientCommunications,
+    patients,
+    procedures,
+    staff,
+} from '@/db/schema';
+import { db } from '@/db/drizzle';
 
-export async function listPatients(
-    whereClause: string,
-    params: unknown[],
-    limit: number,
-    offset: number
-) {
-    const limitIndex = params.length + 1;
-    const offsetIndex = params.length + 2;
-    const { rows } = await query(
-        `SELECT * FROM patients ${whereClause}
-         ORDER BY last_name, first_name
-         LIMIT $${limitIndex} OFFSET $${offsetIndex}`,
-        [...params, limit, offset]
-    );
-    return rows;
+type PatientListFilters = {
+    activeOnly: boolean;
+};
+
+const patientSelectFields = {
+    id: patients.id,
+    first_name: patients.firstName,
+    last_name: patients.lastName,
+    email: patients.email,
+    phone: patients.phone,
+    date_of_birth: patients.dateOfBirth,
+    pesel: patients.pesel,
+    address: patients.address,
+    medical_history: patients.medicalHistory,
+    notes: patients.notes,
+    is_active: patients.isActive,
+    is_deleted: patients.isDeleted,
+    deleted_at: patients.deletedAt,
+    retention_until: patients.retentionUntil,
+    created_at: patients.createdAt,
+    updated_at: patients.updatedAt,
+};
+
+const patientBookingSelectFields = {
+    id: patientBookings.id,
+    patient_id: patientBookings.patientId,
+    staff_id: patientBookings.staffId,
+    procedure_id: patientBookings.procedureId,
+    booking_date: patientBookings.bookingDate,
+    status: patientBookings.status,
+    notes: patientBookings.notes,
+    created_at: patientBookings.createdAt,
+    updated_at: patientBookings.updatedAt,
+};
+
+const patientCommunicationSelectFields = {
+    id: patientCommunications.id,
+    patient_id: patientCommunications.patientId,
+    type: patientCommunications.type,
+    subject: patientCommunications.subject,
+    content: patientCommunications.content,
+    sent_by: patientCommunications.sentBy,
+    sent_at: patientCommunications.sentAt,
+    created_at: patientCommunications.createdAt,
+};
+
+function toPositiveInteger(value: string | number): number | null {
+    const numericValue = typeof value === 'number' ? value : Number(value);
+    if (!Number.isInteger(numericValue) || numericValue <= 0) {
+        return null;
+    }
+    return numericValue;
 }
 
-export async function countPatients(whereClause: string, params: unknown[]) {
-    const { rows } = await query<{ total: string }>(
-        `SELECT COUNT(*) AS total FROM patients ${whereClause}`,
-        params
-    );
-    return Number.parseInt(rows[0]?.total ?? '0', 10);
+function buildPatientFilters(filters: PatientListFilters) {
+    const clauses = [eq(patients.isDeleted, 0)];
+    if (filters.activeOnly) {
+        clauses.push(eq(patients.isActive, 1));
+    }
+
+    return clauses.length === 1 ? clauses[0] : and(...clauses);
 }
 
-export async function listPatientsForFiltering(whereClause: string, params: unknown[]) {
-    const { rows } = await query(
-        `SELECT * FROM patients ${whereClause}
-         ORDER BY last_name, first_name`,
-        params
-    );
-    return rows;
+export async function listPatients(filters: PatientListFilters, limit: number, offset: number) {
+    return db
+        .select(patientSelectFields)
+        .from(patients)
+        .where(buildPatientFilters(filters))
+        .orderBy(asc(patients.lastName), asc(patients.firstName))
+        .limit(limit)
+        .offset(offset);
+}
+
+export async function countPatients(filters: PatientListFilters) {
+    const rows = await db
+        .select({ total: count() })
+        .from(patients)
+        .where(buildPatientFilters(filters));
+
+    return Number(rows[0]?.total ?? 0);
+}
+
+export async function listPatientsForFiltering(filters: PatientListFilters) {
+    return db
+        .select(patientSelectFields)
+        .from(patients)
+        .where(buildPatientFilters(filters))
+        .orderBy(asc(patients.lastName), asc(patients.firstName));
 }
 
 export async function listPatientEmailRecords() {
-    const { rows } = await query<{ id: number; email: string | null }>(
-        `SELECT id, email
-         FROM patients
-         WHERE is_deleted = 0`
-    );
-    return rows;
+    return db
+        .select({ id: patients.id, email: patients.email })
+        .from(patients)
+        .where(eq(patients.isDeleted, 0));
 }
 
 export async function findPatientById(patientId: string | number) {
-    const { rows } = await query('SELECT * FROM patients WHERE id = $1 AND is_deleted = 0', [
-        patientId,
-    ]);
+    const normalizedPatientId = toPositiveInteger(patientId);
+    if (normalizedPatientId === null) {
+        return null;
+    }
+
+    const rows = await db
+        .select(patientSelectFields)
+        .from(patients)
+        .where(and(eq(patients.id, normalizedPatientId), eq(patients.isDeleted, 0)))
+        .limit(1);
+
     return rows[0] ?? null;
 }
 
 export async function findPatientByEmail(email: string) {
-    const { rows } = await query('SELECT id FROM patients WHERE email = $1 AND is_deleted = 0', [
-        email,
-    ]);
+    const rows = await db
+        .select({ id: patients.id })
+        .from(patients)
+        .where(and(eq(patients.email, email), eq(patients.isDeleted, 0)))
+        .limit(1);
+
     return rows[0] ?? null;
 }
 
 export async function findPatientByEmailExcludingId(email: string, patientId: string | number) {
-    const { rows } = await query(
-        'SELECT id FROM patients WHERE email = $1 AND id != $2 AND is_deleted = 0',
-        [email, patientId]
-    );
+    const normalizedPatientId = toPositiveInteger(patientId);
+    if (normalizedPatientId === null) {
+        return null;
+    }
+
+    const rows = await db
+        .select({ id: patients.id })
+        .from(patients)
+        .where(
+            and(
+                eq(patients.email, email),
+                ne(patients.id, normalizedPatientId),
+                eq(patients.isDeleted, 0)
+            )
+        )
+        .limit(1);
+
     return rows[0] ?? null;
 }
 
@@ -76,22 +163,21 @@ export async function insertPatient(input: {
     medical_history: string | null;
     notes: string | null;
 }) {
-    const { rows } = await query(
-        `INSERT INTO patients (first_name, last_name, email, phone, date_of_birth, pesel, address, medical_history, notes)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-         RETURNING *`,
-        [
-            input.first_name,
-            input.last_name,
-            input.email,
-            input.phone,
-            input.date_of_birth,
-            input.pesel,
-            input.address,
-            input.medical_history,
-            input.notes,
-        ]
-    );
+    const rows = await db
+        .insert(patients)
+        .values({
+            firstName: input.first_name,
+            lastName: input.last_name,
+            email: input.email,
+            phone: input.phone,
+            dateOfBirth: input.date_of_birth,
+            pesel: input.pesel,
+            address: input.address,
+            medicalHistory: input.medical_history,
+            notes: input.notes,
+        })
+        .returning(patientSelectFields);
+
     return rows[0] ?? null;
 }
 
@@ -108,60 +194,62 @@ export async function updatePatient(input: {
     notes: string | null;
     is_active: number;
 }) {
-    await query(
-        `UPDATE patients
-         SET first_name = $1,
-             last_name = $2,
-             email = $3,
-             phone = $4,
-             date_of_birth = $5,
-             pesel = $6,
-             address = $7,
-             medical_history = $8,
-             notes = $9,
-             is_active = $10,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $11`,
-        [
-            input.first_name,
-            input.last_name,
-            input.email,
-            input.phone,
-            input.date_of_birth,
-            input.pesel,
-            input.address,
-            input.medical_history,
-            input.notes,
-            input.is_active,
-            input.patientId,
-        ]
-    );
+    const normalizedPatientId = toPositiveInteger(input.patientId);
+    if (normalizedPatientId === null) {
+        return;
+    }
+
+    await db
+        .update(patients)
+        .set({
+            firstName: input.first_name,
+            lastName: input.last_name,
+            email: input.email,
+            phone: input.phone,
+            dateOfBirth: input.date_of_birth,
+            pesel: input.pesel,
+            address: input.address,
+            medicalHistory: input.medical_history,
+            notes: input.notes,
+            isActive: input.is_active,
+            updatedAt: new Date(),
+        })
+        .where(eq(patients.id, normalizedPatientId));
 }
 
 export async function deletePatient(patientId: string | number) {
-    await query(
-        `UPDATE patients
-         SET is_deleted = 1,
-             deleted_at = CURRENT_TIMESTAMP,
-             retention_until = COALESCE(retention_until, CURRENT_TIMESTAMP + INTERVAL '20 years'),
-             is_active = 0,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1
-           AND is_deleted = 0`,
-        [patientId]
-    );
+    const normalizedPatientId = toPositiveInteger(patientId);
+    if (normalizedPatientId === null) {
+        return;
+    }
+
+    await db
+        .update(patients)
+        .set({
+            isDeleted: 1,
+            deletedAt: new Date(),
+            retentionUntil: sql`COALESCE(${patients.retentionUntil}, CURRENT_TIMESTAMP + INTERVAL '20 years')`,
+            isActive: 0,
+            updatedAt: new Date(),
+        })
+        .where(and(eq(patients.id, normalizedPatientId), eq(patients.isDeleted, 0)));
 }
 
 export async function listPatientCommunications(patientId: string | number) {
-    const { rows } = await query(
-        `SELECT pc.*, au.name AS sent_by_name
-         FROM patient_communications pc
-         LEFT JOIN admin_users au ON pc.sent_by = au.id
-         WHERE pc.patient_id = $1
-         ORDER BY pc.sent_at DESC`,
-        [patientId]
-    );
-    return rows;
+    const normalizedPatientId = toPositiveInteger(patientId);
+    if (normalizedPatientId === null) {
+        return [];
+    }
+
+    return db
+        .select({
+            ...patientCommunicationSelectFields,
+            sent_by_name: adminUsers.name,
+        })
+        .from(patientCommunications)
+        .leftJoin(adminUsers, eq(patientCommunications.sentBy, adminUsers.id))
+        .where(eq(patientCommunications.patientId, normalizedPatientId))
+        .orderBy(desc(patientCommunications.sentAt));
 }
 
 export async function insertPatientCommunication(input: {
@@ -171,41 +259,58 @@ export async function insertPatientCommunication(input: {
     content: string;
     sentBy: number;
 }) {
-    const { rows } = await query<{ id: number }>(
-        `INSERT INTO patient_communications (patient_id, type, subject, content, sent_by)
-         VALUES ($1, $2, $3, $4, $5)
-         RETURNING id`,
-        [input.patientId, input.type, input.subject, input.content, input.sentBy]
-    );
+    const normalizedPatientId = toPositiveInteger(input.patientId);
+    if (normalizedPatientId === null) {
+        return null;
+    }
+
+    const rows = await db
+        .insert(patientCommunications)
+        .values({
+            patientId: normalizedPatientId,
+            type: input.type,
+            subject: input.subject,
+            content: input.content,
+            sentBy: input.sentBy,
+        })
+        .returning({ id: patientCommunications.id });
+
     return rows[0]?.id ?? null;
 }
 
 export async function findPatientCommunicationById(communicationId: number) {
-    const { rows } = await query(
-        `SELECT pc.*, au.name AS sent_by_name
-         FROM patient_communications pc
-         LEFT JOIN admin_users au ON pc.sent_by = au.id
-         WHERE pc.id = $1`,
-        [communicationId]
-    );
+    const rows = await db
+        .select({
+            ...patientCommunicationSelectFields,
+            sent_by_name: adminUsers.name,
+        })
+        .from(patientCommunications)
+        .leftJoin(adminUsers, eq(patientCommunications.sentBy, adminUsers.id))
+        .where(eq(patientCommunications.id, communicationId))
+        .limit(1);
+
     return rows[0] ?? null;
 }
 
 export async function listPatientBookings(patientId: string | number) {
-    const { rows } = await query(
-        `SELECT pb.*,
-                s.name AS staff_name,
-                s.title AS staff_title,
-                p.name AS procedure_name,
-                p.category AS procedure_category
-         FROM patient_bookings pb
-         LEFT JOIN staff s ON pb.staff_id = s.id
-         LEFT JOIN procedures p ON pb.procedure_id = p.id
-         WHERE pb.patient_id = $1
-         ORDER BY pb.booking_date DESC`,
-        [patientId]
-    );
-    return rows;
+    const normalizedPatientId = toPositiveInteger(patientId);
+    if (normalizedPatientId === null) {
+        return [];
+    }
+
+    return db
+        .select({
+            ...patientBookingSelectFields,
+            staff_name: staff.name,
+            staff_title: staff.title,
+            procedure_name: procedures.name,
+            procedure_category: procedures.category,
+        })
+        .from(patientBookings)
+        .leftJoin(staff, eq(patientBookings.staffId, staff.id))
+        .leftJoin(procedures, eq(patientBookings.procedureId, procedures.id))
+        .where(eq(patientBookings.patientId, normalizedPatientId))
+        .orderBy(desc(patientBookings.bookingDate));
 }
 
 export async function insertPatientBooking(input: {
@@ -215,12 +320,22 @@ export async function insertPatientBooking(input: {
     bookingDate: string;
     notes: string | null;
 }) {
-    const { rows } = await query<{ id: number }>(
-        `INSERT INTO patient_bookings (patient_id, staff_id, procedure_id, booking_date, notes)
-         VALUES ($1, $2, $3, $4, $5)
-         RETURNING id`,
-        [input.patientId, input.staffId, input.procedureId, input.bookingDate, input.notes]
-    );
+    const normalizedPatientId = toPositiveInteger(input.patientId);
+    if (normalizedPatientId === null) {
+        return null;
+    }
+
+    const rows = await db
+        .insert(patientBookings)
+        .values({
+            patientId: normalizedPatientId,
+            staffId: input.staffId,
+            procedureId: input.procedureId,
+            bookingDate: input.bookingDate,
+            notes: input.notes,
+        })
+        .returning({ id: patientBookings.id });
+
     return rows[0]?.id ?? null;
 }
 
@@ -228,22 +343,40 @@ export async function findPatientBookingById(
     patientId: string | number,
     bookingId: string | number
 ) {
-    const { rows } = await query(
-        'SELECT * FROM patient_bookings WHERE id = $1 AND patient_id = $2',
-        [bookingId, patientId]
-    );
+    const normalizedPatientId = toPositiveInteger(patientId);
+    const normalizedBookingId = toPositiveInteger(bookingId);
+    if (normalizedPatientId === null || normalizedBookingId === null) {
+        return null;
+    }
+
+    const rows = await db
+        .select(patientBookingSelectFields)
+        .from(patientBookings)
+        .where(
+            and(
+                eq(patientBookings.id, normalizedBookingId),
+                eq(patientBookings.patientId, normalizedPatientId)
+            )
+        )
+        .limit(1);
+
     return rows[0] ?? null;
 }
 
 export async function findPatientBookingWithRelations(bookingId: number) {
-    const { rows } = await query(
-        `SELECT pb.*, s.name AS staff_name, s.title AS staff_title, p.name AS procedure_name
-         FROM patient_bookings pb
-         LEFT JOIN staff s ON pb.staff_id = s.id
-         LEFT JOIN procedures p ON pb.procedure_id = p.id
-         WHERE pb.id = $1`,
-        [bookingId]
-    );
+    const rows = await db
+        .select({
+            ...patientBookingSelectFields,
+            staff_name: staff.name,
+            staff_title: staff.title,
+            procedure_name: procedures.name,
+        })
+        .from(patientBookings)
+        .leftJoin(staff, eq(patientBookings.staffId, staff.id))
+        .leftJoin(procedures, eq(patientBookings.procedureId, procedures.id))
+        .where(eq(patientBookings.id, bookingId))
+        .limit(1);
+
     return rows[0] ?? null;
 }
 
@@ -252,12 +385,17 @@ export async function updatePatientBooking(input: {
     status: string;
     notes: string | null;
 }) {
-    await query(
-        `UPDATE patient_bookings
-         SET status = $1,
-             notes = $2,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $3`,
-        [input.status, input.notes, input.bookingId]
-    );
+    const normalizedBookingId = toPositiveInteger(input.bookingId);
+    if (normalizedBookingId === null) {
+        return;
+    }
+
+    await db
+        .update(patientBookings)
+        .set({
+            status: input.status,
+            notes: input.notes,
+            updatedAt: new Date(),
+        })
+        .where(eq(patientBookings.id, normalizedBookingId));
 }

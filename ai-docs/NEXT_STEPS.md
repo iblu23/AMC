@@ -143,7 +143,7 @@ All 8 tasks delivered in commit e53ed53 (2026-03-22):
 | 2.2 | **Content Domain Module** (`src/domains/content/`)                      | L      | ✅ Done — unified types, validation, slug utility |
 | 2.3 | **API Route Standardization** — withErrorHandling, logger, x-request-id | M      | ✅ Done — 186/186 routes (100%)                   |
 | 2.4 | **Server Layer Enforcement** — validators in all controllers            | M      | ✅ Done — 11/11 controllers use validators (90%+) |
-| 2.5 | **Drizzle Raw SQL Cleanup** — convert raw `query()` to Drizzle ORM      | L      | 📋 18 files remain (4 APIs migrated so far)       |
+| 2.5 | **Drizzle Raw SQL Cleanup** — convert raw `query()` to Drizzle ORM      | L      | 📋 Near complete — 1 repository file remains      |
 
 ### 2.4 Server Layer — Remaining Optional Enhancement
 
@@ -158,30 +158,32 @@ Effort: 2-4 hours optional.
 
 ### 2.5 Drizzle Raw SQL Cleanup — Details
 
-**18 files still use raw `query()` function:**
+**1 file still uses raw `query()` function in `src/server/`:**
 
-| Category         | Files                                                                                                                                                                                  | Count |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **Services**     | locationAiContent, localSeoGeneration, locationIntersection, chatbot                                                                                                                   | 4     |
-| **Repositories** | authWebauthn, contactMessages, patient, exchangeRates, authSecurity, currencyPreferences, exchangeRateSettings, user, booking, services*, news*, priceCatalog*, procedureDoctorPrices* | 13    |
-| **Controllers**  | procedures.ts                                                                                                                                                                          | 1     |
+| Category         | Files                 | Count |
+| ---------------- | --------------------- | ----- |
+| **Services**     | —                     | 0     |
+| **Repositories** | patient.repository.ts | 1     |
+| **Controllers**  | —                     | 0     |
 
-_(\* = Uses both `db` and `query`)_
+**Remaining dependency outside `src/server/`:**
+
+- `src/db/drizzle.ts` still exports `query()` wrapper for backward compatibility.
 
 **Migration Phases:**
 
-| Phase | Scope                                               | Files | Effort |
-| ----- | --------------------------------------------------- | ----- | ------ |
-| 1     | Simple repos (user, auth, FX)                       | 5     | 8-12h  |
-| 2     | Core business (booking, patient, authSecurity)      | 3     | 8-12h  |
-| 3     | Content repos (services, news, contactMessages)     | 3     | 8-12h  |
-| 4     | Complex repos (priceCatalog, procedureDoctorPrices) | 2     | 8-12h  |
-| 5     | Services + controller                               | 5     | 8-12h  |
+| Phase | Scope                                               | Files | Effort | Status                                            |
+| ----- | --------------------------------------------------- | ----- | ------ | ------------------------------------------------- |
+| 1     | Simple repos (user, auth, FX)                       | 5     | 8-12h  | ✅ Complete                                       |
+| 2     | Core business (booking, patient, authSecurity)      | 3     | 8-12h  | ✅ Complete (except patient repo final migration) |
+| 3     | Content repos (services, news, contactMessages)     | 3     | 8-12h  | ✅ Complete                                       |
+| 4     | Complex repos (priceCatalog, procedureDoctorPrices) | 2     | 8-12h  | ✅ Complete                                       |
+| 5     | Services + controller                               | 5     | 8-12h  | 📋 Final cleanup pending                          |
 
 **Completion Criteria:**
 
 - [ ] All 5 phases complete
-- [ ] No `query()` calls remain in `src/server/`
+- [ ] No `query()` calls remain in `src/server/` (currently: `src/server/repositories/patient.repository.ts`)
 - [ ] Remove `query()` wrapper from `src/db/drizzle.ts`
 
 ### Domain Structure Notes
@@ -245,15 +247,19 @@ Content domain structure: `types/` (common, news, patient-content, testimonials,
 
 ### News Block Editor
 
-| #    | Task                               | Effort | Status                                                  |
-| ---- | ---------------------------------- | ------ | ------------------------------------------------------- |
-| 3.16 | Video block type                   | M      | 📋                                                      |
-| 3.17 | YouTube/Vimeo embed block          | S      | 📋                                                      |
-| 3.18 | Gallery/Carousel block type        | M      | 📋                                                      |
-| 3.19 | Word/Google Docs paste improvement | M      | 📋                                                      |
-| 3.20 | Markdown paste support             | S      | 📋                                                      |
-| 3.21 | Auto-generate SEO fields           | M      | ✅ Done — `generateSeoSuggestions` in NewsArticleEditor |
-| 3.22 | Readability analysis               | S      | ✅ Done — Flesch-Kincaid + readability gating (≥45)     |
+| #    | Task                               | Effort | Status / Notes                                                      |
+| ---- | ---------------------------------- | ------ | ------------------------------------------------------------------- |
+| 3.23 | Drag-and-drop block reordering     | M      | Improves UX for arranging sections                                  |
+| 3.24 | Inline image editing (crop/resize) | M      | Makes image handling easier without leaving the editor              |
+| 3.25 | Pull metadata from pasted URLs     | S      | Auto-fetch titles, images, descriptions when pasting links          |
+| 3.26 | Table block type                   | M      | Structured content support for data-heavy articles                  |
+| 3.27 | Custom block templates             | S      | Predefined layouts for repeating patterns (e.g., interviews, lists) |
+| 3.28 | Inline commenting/annotations      | M      | Useful for collaborative editing                                    |
+| 3.29 | Embed tweets, Instagram posts      | S      | Expands social media integration                                    |
+| 3.30 | Accessibility checker              | S      | Warns about contrast, alt text, headings for compliance             |
+| 3.31 | Version history & rollback         | M      | Track changes and revert edits                                      |
+| 3.32 | AI-assisted summary generation     | M      | Generates concise summaries or highlights from the article content  |
+| 3.33 | Auto-tagging / topic suggestion    | S      | Uses NLP to suggest relevant tags or categories                     |
 
 ### Chatbot
 

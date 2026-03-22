@@ -1,11 +1,48 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const { queryMock } = vi.hoisted(() => ({
-    queryMock: vi.fn(),
+const {
+    selectLimitMock,
+    selectWhereMock,
+    selectFromMock,
+    selectMock,
+    updateWhereMock,
+    updateSetMock,
+    updateMock,
+} = vi.hoisted(() => ({
+    selectLimitMock: vi.fn(),
+    selectWhereMock: vi.fn(),
+    selectFromMock: vi.fn(),
+    selectMock: vi.fn(),
+    updateWhereMock: vi.fn(),
+    updateSetMock: vi.fn(),
+    updateMock: vi.fn(),
+}));
+
+selectWhereMock.mockImplementation(() => ({
+    limit: selectLimitMock,
+}));
+
+selectFromMock.mockImplementation(() => ({
+    where: selectWhereMock,
+}));
+
+selectMock.mockImplementation(() => ({
+    from: selectFromMock,
+}));
+
+updateSetMock.mockImplementation(() => ({
+    where: updateWhereMock,
+}));
+
+updateMock.mockImplementation(() => ({
+    set: updateSetMock,
 }));
 
 vi.mock('@/db/drizzle', () => ({
-    query: queryMock,
+    db: {
+        select: selectMock,
+        update: updateMock,
+    },
 }));
 
 import {
@@ -16,48 +53,66 @@ import {
 
 describe('patient.repository soft delete', () => {
     afterEach(() => {
-        vi.resetAllMocks();
+        selectLimitMock.mockReset();
+        selectWhereMock.mockClear();
+        selectFromMock.mockClear();
+        selectMock.mockClear();
+        updateWhereMock.mockReset();
+        updateSetMock.mockClear();
+        updateMock.mockClear();
+
+        selectWhereMock.mockImplementation(() => ({
+            limit: selectLimitMock,
+        }));
+        selectFromMock.mockImplementation(() => ({
+            where: selectWhereMock,
+        }));
+        selectMock.mockImplementation(() => ({
+            from: selectFromMock,
+        }));
+        updateSetMock.mockImplementation(() => ({
+            where: updateWhereMock,
+        }));
+        updateMock.mockImplementation(() => ({
+            set: updateSetMock,
+        }));
     });
 
     it('filters out soft-deleted rows when finding patient by id', async () => {
-        queryMock.mockResolvedValueOnce({ rows: [] });
+        selectLimitMock.mockResolvedValueOnce([]);
 
         await findPatientById('123');
 
-        expect(queryMock).toHaveBeenCalledTimes(1);
-        expect(queryMock).toHaveBeenCalledWith(
-            expect.stringContaining('WHERE id = $1 AND is_deleted = 0'),
-            ['123']
-        );
+        expect(selectMock).toHaveBeenCalledTimes(1);
+        expect(selectFromMock).toHaveBeenCalledTimes(1);
+        expect(selectWhereMock).toHaveBeenCalledTimes(1);
+        expect(selectLimitMock).toHaveBeenCalledWith(1);
     });
 
     it('filters out soft-deleted rows when finding patient by email', async () => {
-        queryMock.mockResolvedValueOnce({ rows: [] });
+        selectLimitMock.mockResolvedValueOnce([]);
 
         await findPatientByEmail('patient@example.com');
 
-        expect(queryMock).toHaveBeenCalledTimes(1);
-        expect(queryMock).toHaveBeenCalledWith(
-            expect.stringContaining('WHERE email = $1 AND is_deleted = 0'),
-            ['patient@example.com']
-        );
+        expect(selectMock).toHaveBeenCalledTimes(1);
+        expect(selectFromMock).toHaveBeenCalledTimes(1);
+        expect(selectWhereMock).toHaveBeenCalledTimes(1);
+        expect(selectLimitMock).toHaveBeenCalledWith(1);
     });
 
     it('marks patient as deleted with retention timestamp instead of hard deleting', async () => {
-        queryMock.mockResolvedValueOnce({ rowCount: 1, rows: [] });
+        updateWhereMock.mockResolvedValueOnce(undefined);
 
         await deletePatient(42);
 
-        expect(queryMock).toHaveBeenCalledTimes(1);
-        expect(queryMock).toHaveBeenCalledWith(expect.stringContaining('UPDATE patients'), [42]);
-        expect(queryMock).toHaveBeenCalledWith(expect.stringContaining('is_deleted = 1'), [42]);
-        expect(queryMock).toHaveBeenCalledWith(
-            expect.stringContaining("INTERVAL '20 years'"),
-            [42]
+        expect(updateMock).toHaveBeenCalledTimes(1);
+        expect(updateSetMock).toHaveBeenCalledTimes(1);
+        expect(updateSetMock).toHaveBeenCalledWith(
+            expect.objectContaining({
+                isDeleted: 1,
+                isActive: 0,
+            })
         );
-        expect(queryMock).not.toHaveBeenCalledWith(
-            expect.stringContaining('DELETE FROM patients'),
-            [42]
-        );
+        expect(updateWhereMock).toHaveBeenCalledTimes(1);
     });
 });

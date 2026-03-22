@@ -1,5 +1,5 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
-import { Pool, type QueryResult, type QueryResultRow } from 'pg';
+import { Pool } from 'pg';
 import * as schema from './schema';
 import { log } from '@/lib/logger';
 
@@ -91,15 +91,9 @@ globalForDb._drizzlePool = pool;
 // Create Drizzle instance with schema for relations and type safety
 export const db = drizzle(pool, { schema, logger: process.env.NODE_ENV === 'development' });
 
-export async function query<T extends QueryResultRow = QueryResultRow>(
-    text: string,
-    params?: unknown[]
-): Promise<QueryResult<T>> {
-    return pool.query<T>(text, params);
-}
-
 // Export pool for advanced use cases
 export { pool };
+export { query } from './query';
 
 // Helper function for response formatting (backward compatibility with existing code)
 export function success<T>(data: T, meta?: Record<string, unknown>) {
