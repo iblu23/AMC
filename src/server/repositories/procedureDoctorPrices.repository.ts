@@ -181,9 +181,10 @@ const doctorOverrideSelect = {
     ),
     created_at: priceCatalogDoctorOverrides.createdAt,
     updated_at: priceCatalogDoctorOverrides.updatedAt,
-    procedure_name: sql<string>`COALESCE(${procedures.name}, ${priceCatalogEntries.name})`.as(
-        'procedure_name'
-    ),
+    procedure_name:
+        sql<string>`COALESCE(${priceCatalogEntries.procedureName}, ${procedures.name}, ${priceCatalogEntries.name})`.as(
+            'procedure_name'
+        ),
     procedure_slug: sql<
         string | null
     >`COALESCE(${procedures.slug}, ${priceCatalogEntries.slug})`.as('procedure_slug'),
@@ -248,25 +249,7 @@ export async function listPricingDoctors() {
             ), 0)`.as('procedure_count'),
         })
         .from(staff)
-        .where(
-            and(
-                eq(staff.isActive, 1),
-                sql`(
-                    ${staff.isDoctor} = 1
-                    OR EXISTS (
-                        SELECT 1 FROM staff_procedures sp_any
-                        WHERE sp_any.staff_id = ${staff.id}
-                    )
-                    OR COALESCE((
-                        SELECT COUNT(*)::int
-                        FROM price_catalog_doctor_overrides pcdo3
-                        INNER JOIN price_catalog_entries pce ON pce.id = pcdo3.price_catalog_entry_id
-                        WHERE pcdo3.staff_id = ${staff.id}
-                          AND pce.is_archived = 0
-                    ), 0) > 0
-                )`
-            )
-        )
+        .where(and(eq(staff.isActive, 1), eq(staff.isDoctor, 1)))
         .orderBy(asc(staff.orderIndex), asc(staff.name));
 
     return rows;
