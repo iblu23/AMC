@@ -40,6 +40,7 @@ import {
 import { JwtPayload } from '@/server/services/authService';
 import { generateSeoSlug } from '@/lib/procedureSeo';
 import { resolveProcedurePricingConfig } from '@/domains/procedures/services/pricing';
+import { log } from '@/lib/logger';
 import { recordPriceAuditEntry, type PriceAuditActor } from '@/server/services/priceAuditService';
 import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
 import { resolveCategoryId, syncProcedureToTriangle } from '@/server/services/triangleSyncService';
@@ -56,6 +57,39 @@ export class ProceduresDomainError extends Error {
         super(message);
         this.name = 'ProceduresDomainError';
         this.statusCode = statusCode;
+    }
+}
+
+function isPriceCatalogSchemaNotReadyError(error: unknown): boolean {
+    if (!(error instanceof Error)) {
+        return false;
+    }
+
+    return error.message.toLowerCase().includes('price catalog schema is not ready');
+}
+
+async function syncPriceManagerProcedureOptions(input: {
+    category: string | null | undefined;
+    procedureName: string | null | undefined;
+    procedureId: number;
+}) {
+    try {
+        await Promise.all([
+            upsertPriceManagerCategoryOption(input.category),
+            upsertPriceManagerProcedureNameOption({
+                name: input.procedureName,
+                procedureId: input.procedureId,
+            }),
+        ]);
+    } catch (error) {
+        if (!isPriceCatalogSchemaNotReadyError(error)) {
+            throw error;
+        }
+
+        log.warn('Skipping price-manager option sync due to schema not ready', {
+            route: 'procedures.service',
+            procedureId: input.procedureId,
+        });
     }
 }
 
@@ -540,10 +574,11 @@ export async function createProcedureInService(
         throw new ProceduresDomainError('Failed to create procedure', 500);
     }
 
-    await Promise.all([
-        upsertPriceManagerCategoryOption(input.category ?? null),
-        upsertPriceManagerProcedureNameOption({ name: input.name, procedureId }),
-    ]);
+    await syncPriceManagerProcedureOptions({
+        category: input.category ?? null,
+        procedureName: input.name,
+        procedureId,
+    });
 
     if (input.staff_ids && input.staff_ids.length > 0) {
         for (const sid of input.staff_ids) {
@@ -832,13 +867,11 @@ export async function updateProcedureInService(
         throw new ProceduresDomainError('Failed to update procedure', 500);
     }
 
-    await Promise.all([
-        upsertPriceManagerCategoryOption((updated.category as string | null | undefined) ?? null),
-        upsertPriceManagerProcedureNameOption({
-            name: (updated.name as string | null | undefined) ?? null,
-            procedureId: existing.id,
-        }),
-    ]);
+    await syncPriceManagerProcedureOptions({
+        category: (updated.category as string | null | undefined) ?? null,
+        procedureName: (updated.name as string | null | undefined) ?? null,
+        procedureId: existing.id,
+    });
 
     updated._previous_slug = txResult.previousSlug ?? undefined;
     updated._current_slug = txResult.currentSlug;

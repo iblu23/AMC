@@ -164,4 +164,42 @@ describe('user.repository strict snake_case schema', () => {
         expect(result).toHaveLength(1);
         expect(result[0].email).toBe('admin@test.com');
     });
+
+    it('falls back when listAdminUsers hits legacy schema columns', async () => {
+        const missingColumnError = Object.assign(
+            new Error('column "totp_enabled" does not exist'),
+            {
+                code: '42703',
+            }
+        );
+
+        queryMock.mockRejectedValueOnce(missingColumnError).mockResolvedValueOnce({
+            rows: [
+                {
+                    id: 9,
+                    email: 'legacy-admin@test.com',
+                    name: 'Legacy Admin',
+                    role: 'superadmin',
+                    is_active: 1,
+                    totp_enabled: 0,
+                    is_email_verified: 1,
+                    email_verified_at: null,
+                    last_login: null,
+                    created_at: '2024-01-01',
+                },
+            ],
+        });
+
+        const result = await listAdminUsers();
+
+        expect(queryMock).toHaveBeenCalledTimes(2);
+        expect(result).toHaveLength(1);
+        expect(result[0]).toMatchObject({
+            id: 9,
+            email: 'legacy-admin@test.com',
+            role: 'superadmin',
+            totp_enabled: 0,
+            is_email_verified: 1,
+        });
+    });
 });

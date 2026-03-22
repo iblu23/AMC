@@ -293,23 +293,55 @@ export async function updateAdminUserRole(userId: number, newRole: string): Prom
 }
 
 export async function listAdminUsers(): Promise<AdminUserListItem[]> {
-    const { rows } = await query<AdminUserListItem>(
-        `SELECT
-            id,
-            email,
-            name,
-            role,
-            is_active,
-            COALESCE(totp_enabled, 0) AS totp_enabled,
-            COALESCE(is_email_verified, CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END) AS is_email_verified,
-            email_verified_at,
-            last_login,
-            created_at
-         FROM admin_users
-         ORDER BY created_at DESC`
-    );
+    try {
+        const { rows } = await query<AdminUserListItem>(
+            `SELECT
+                id,
+                email,
+                name,
+                role,
+                is_active,
+                COALESCE(totp_enabled, 0) AS totp_enabled,
+                COALESCE(is_email_verified, CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END) AS is_email_verified,
+                email_verified_at,
+                last_login,
+                created_at
+             FROM admin_users
+             ORDER BY created_at DESC`
+        );
 
-    return rows;
+        return rows;
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        log.warn(
+            'Legacy admin_users schema detected during admin users listing; using compatibility query',
+            {
+                route: 'user.repository',
+                error: error instanceof Error ? error.message : String(error),
+            }
+        );
+
+        const { rows } = await query<AdminUserListItem>(
+            `SELECT
+                id,
+                email,
+                name,
+                role,
+                1 AS is_active,
+                0 AS totp_enabled,
+                CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END AS is_email_verified,
+                NULL::timestamp AS email_verified_at,
+                NULL::timestamp AS last_login,
+                CURRENT_TIMESTAMP AS created_at
+             FROM admin_users
+             ORDER BY id DESC`
+        );
+
+        return rows;
+    }
 }
 
 export async function deleteAdminUser(userId: number): Promise<void> {

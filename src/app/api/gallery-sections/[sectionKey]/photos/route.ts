@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { db, success, error } from '@/db/drizzle';
+import { db, success, error, query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import {
     ImageUploadValidationError,
@@ -50,6 +50,57 @@ function isS3UploadError(err: Error): boolean {
 
 const MAX_UPLOAD_FILES = 100;
 
+type LegacyGalleryPhotoApiRecord = {
+    id: number;
+    section_key: string;
+    filename: string | null;
+    original_name: string | null;
+    url: string;
+    alt_text: string | null;
+    order_index: number;
+    original_url: string | null;
+    webp_url: string | null;
+    avif_url: string | null;
+    storage_folder: string | null;
+    size: number | null;
+    mime_type: string | null;
+    width: number | null;
+    height: number | null;
+    created_at: string;
+};
+
+async function fetchLegacySectionPhotos(
+    sectionKey: string
+): Promise<LegacyGalleryPhotoApiRecord[]> {
+    const result = await query<LegacyGalleryPhotoApiRecord>(
+        `
+            SELECT
+                gsp.id,
+                gsp.section_key,
+                gsp.original_name AS filename,
+                gsp.original_name,
+                gsp.url,
+                gsp.alt_text,
+                gsp.order_index,
+                gsp.original_url,
+                gsp.webp_url,
+                gsp.avif_url,
+                gsp.storage_folder,
+                gsp.size,
+                gsp.mime_type,
+                gsp.width,
+                gsp.height,
+                gsp.created_at
+            FROM gallery_section_photos gsp
+            WHERE gsp.section_key = $1
+            ORDER BY gsp.order_index ASC, gsp.created_at DESC
+        `,
+        [sectionKey]
+    );
+
+    return result.rows;
+}
+
 async function GETHandler(
     _request: NextRequest,
     { params }: { params: Promise<{ sectionKey: string }> }
@@ -66,13 +117,39 @@ async function GETHandler(
             return error('Section not found', 404);
         }
 
-        const photos = await db
-            .select()
-            .from(gallerySectionPhotos)
-            .where(eq(gallerySectionPhotos.sectionKey, sectionKey))
-            .orderBy(asc(gallerySectionPhotos.orderIndex), desc(gallerySectionPhotos.createdAt));
+        let photos: ReturnType<typeof toGalleryPhotoApiRow>[] | LegacyGalleryPhotoApiRecord[] = [];
 
-        return success(photos.map(toGalleryPhotoApiRow));
+        try {
+            const rows = await db
+                .select()
+                .from(gallerySectionPhotos)
+                .where(eq(gallerySectionPhotos.sectionKey, sectionKey))
+                .orderBy(
+                    asc(gallerySectionPhotos.orderIndex),
+                    desc(gallerySectionPhotos.createdAt)
+                );
+
+            photos = rows.map(toGalleryPhotoApiRow);
+        } catch (photoQueryError) {
+            const photoErr =
+                photoQueryError instanceof Error
+                    ? photoQueryError
+                    : new Error(String(photoQueryError));
+
+            if (!isDatabaseSchemaError(photoErr)) {
+                throw photoQueryError;
+            }
+
+            log.warn('Falling back to legacy gallery photo query for section photos', {
+                route: '/api/gallery-sections/[sectionKey]/photos',
+                sectionKey,
+                errorMessage: photoErr.message,
+            });
+
+            photos = await fetchLegacySectionPhotos(sectionKey);
+        }
+
+        return success(photos);
     } catch (e) {
         const err = e instanceof Error ? e : new Error(String(e));
         log.error('Error fetching section photos', {
@@ -88,7 +165,9 @@ async function GETHandler(
     }
 }
 
-export const GET = withErrorHandling(GETHandler, { route: '/api/gallery-sections/[sectionKey]/photos' });
+export const GET = withErrorHandling(GETHandler, {
+    route: '/api/gallery-sections/[sectionKey]/photos',
+});
 
 async function POSTHandler(
     request: NextRequest,
@@ -248,7 +327,9 @@ async function POSTHandler(
     }
 }
 
-export const POST = withErrorHandling(POSTHandler, { route: '/api/gallery-sections/[sectionKey]/photos' });
+export const POST = withErrorHandling(POSTHandler, {
+    route: '/api/gallery-sections/[sectionKey]/photos',
+});
 
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');
