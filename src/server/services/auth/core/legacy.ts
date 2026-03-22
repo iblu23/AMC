@@ -135,6 +135,56 @@ export class AuthDomainError extends Error {
     }
 }
 
+function getErrorCode(error: unknown): string | undefined {
+    if (!error || typeof error !== 'object') {
+        return undefined;
+    }
+
+    if (typeof (error as { code?: unknown }).code === 'string') {
+        return (error as { code: string }).code;
+    }
+
+    const cause = (error as { cause?: unknown }).cause;
+    if (
+        cause &&
+        typeof cause === 'object' &&
+        typeof (cause as { code?: unknown }).code === 'string'
+    ) {
+        return (cause as { code: string }).code;
+    }
+
+    return undefined;
+}
+
+function isRecoverableAuthStorageError(error: unknown): boolean {
+    const code = getErrorCode(error);
+    if (code === '42P01' || code === '42703') {
+        return true;
+    }
+
+    if (
+        code?.startsWith('08') ||
+        code === '57P01' ||
+        code === 'ETIMEDOUT' ||
+        code === 'ECONNREFUSED' ||
+        code === 'ECONNRESET' ||
+        code === 'ENOTFOUND'
+    ) {
+        return true;
+    }
+
+    const message =
+        typeof (error as { message?: unknown })?.message === 'string'
+            ? ((error as { message: string }).message ?? '').toLowerCase()
+            : '';
+
+    return (
+        message.includes('does not exist') ||
+        message.includes('relation') ||
+        message.includes('column')
+    );
+}
+
 const ACCESS_TOKEN_TTL_SECONDS = parseAuthPositiveIntEnv('AUTH_ACCESS_TOKEN_TTL', 900);
 const REFRESH_TOKEN_TTL_SECONDS = parseAuthPositiveIntEnv(
     'AUTH_REFRESH_TOKEN_TTL',
@@ -763,14 +813,20 @@ async function issueAuthArtifacts(input: {
         clientFingerprint: input.context.clientFingerprint,
     });
 
-    await createAuthSession({
-        userId: input.userId,
-        refreshTokenHash,
-        sessionExpiresAt: getRefreshSessionExpiry(),
-        ipAddress: input.context.clientIp,
-        userAgent: input.context.userAgent,
-        deviceFingerprint,
-    });
+    try {
+        await createAuthSession({
+            userId: input.userId,
+            refreshTokenHash,
+            sessionExpiresAt: getRefreshSessionExpiry(),
+            ipAddress: input.context.clientIp,
+            userAgent: input.context.userAgent,
+            deviceFingerprint,
+        });
+    } catch (error) {
+        if (!isRecoverableAuthStorageError(error)) {
+            throw error;
+        }
+    }
 
     try {
         await updateAdminLoginContext({
@@ -937,7 +993,14 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
         acceptLanguage: context.acceptLanguage,
         clientFingerprint: context.clientFingerprint,
     });
-    const knownFingerprint = await hasKnownDeviceFingerprint(user.id, deviceFingerprint);
+    let knownFingerprint = false;
+    try {
+        knownFingerprint = await hasKnownDeviceFingerprint(user.id, deviceFingerprint);
+    } catch (error) {
+        if (!isRecoverableAuthStorageError(error)) {
+            throw error;
+        }
+    }
 
     const tokens = await issueAuthArtifacts({
         userId: user.id,

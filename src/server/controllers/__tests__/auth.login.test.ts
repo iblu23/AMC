@@ -56,6 +56,40 @@ describe('auth controller login()', () => {
         });
     });
 
+    it('returns classified 503 when schema mismatch code exists on nested cause', async () => {
+        getJwtSecretMock.mockReturnValue('unit-test-secret');
+
+        const wrappedError = new Error('query failed');
+        (wrappedError as Error & { cause?: unknown }).cause = {
+            code: '42703',
+            message: 'column "device_fingerprint" does not exist',
+        };
+
+        loginInServiceMock.mockRejectedValue(wrappedError);
+
+        const request = new Request('http://localhost/api/auth/login', {
+            method: 'POST',
+            headers: {
+                'content-type': 'application/json',
+                'x-request-id': 'req-login-nested-schema-mismatch',
+            },
+            body: JSON.stringify({
+                email: 'admin@example.com',
+                password: 'StrongPassword123!',
+            }),
+        });
+
+        const response = await login(request);
+        const payload = await response.json();
+
+        expect(response.status).toBe(503);
+        expect(payload).toMatchObject({
+            success: false,
+            code: 'AUTH_STORAGE_SCHEMA_MISMATCH',
+            requestId: 'req-login-nested-schema-mismatch',
+        });
+    });
+
     it('returns 400 when login payload is malformed JSON', async () => {
         getJwtSecretMock.mockReturnValue('unit-test-secret');
 

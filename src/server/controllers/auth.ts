@@ -234,11 +234,33 @@ type LoginInternalErrorClassification = {
     message: string;
 };
 
+function getErrorCode(error: unknown): string | undefined {
+    if (!error || typeof error !== 'object') {
+        return undefined;
+    }
+
+    if (typeof (error as { code?: unknown }).code === 'string') {
+        return (error as { code: string }).code;
+    }
+
+    const cause = (error as { cause?: unknown }).cause;
+    if (
+        cause &&
+        typeof cause === 'object' &&
+        typeof (cause as { code?: unknown }).code === 'string'
+    ) {
+        return (cause as { code: string }).code;
+    }
+
+    return undefined;
+}
+
 function classifyLoginInternalError(error: unknown): LoginInternalErrorClassification {
-    const errorCode =
-        typeof (error as { code?: unknown })?.code === 'string'
-            ? (error as { code: string }).code
-            : undefined;
+    const errorCode = getErrorCode(error);
+    const errorMessage =
+        typeof (error as { message?: unknown })?.message === 'string'
+            ? (error as { message: string }).message.toLowerCase()
+            : '';
 
     if (errorCode === '42P01') {
         return {
@@ -250,6 +272,18 @@ function classifyLoginInternalError(error: unknown): LoginInternalErrorClassific
     }
 
     if (errorCode === '42703') {
+        return {
+            status: 503,
+            code: 'AUTH_STORAGE_SCHEMA_MISMATCH',
+            message:
+                'Authentication service is temporarily unavailable due to a database schema mismatch.',
+        };
+    }
+
+    if (
+        errorMessage.includes('does not exist') &&
+        (errorMessage.includes('column') || errorMessage.includes('relation'))
+    ) {
         return {
             status: 503,
             code: 'AUTH_STORAGE_SCHEMA_MISMATCH',

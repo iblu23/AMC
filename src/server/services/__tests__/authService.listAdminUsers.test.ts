@@ -422,6 +422,62 @@ describe('loginInService superadmin bootstrap fallback', () => {
         expect(authSecurityRepositoryMock.createAuthSession).toHaveBeenCalledTimes(1);
     });
 
+    it('continues login when auth storage schema mismatch occurs during session heuristics', async () => {
+        countAdminUsersMock.mockResolvedValue(1);
+        findActiveAdminUserByEmailWithPasswordMock.mockResolvedValue({
+            id: 5,
+            email: 'admin@example.com',
+            password_hash: '$legacy-hash',
+            name: 'Admin User',
+            role: 'admin',
+            failed_login_attempts: 0,
+            locked_until: null,
+            totp_enabled: 0,
+            totp_secret_encrypted: null,
+            backup_codes_encrypted: null,
+            last_login_ip: null,
+            last_login_fingerprint: null,
+            is_email_verified: 1,
+            email_verified_at: null,
+        });
+        verifyAdminPasswordMock.mockResolvedValue({
+            valid: true,
+            requiresRehash: false,
+        });
+
+        const schemaMismatch = Object.assign(
+            new Error('column "device_fingerprint" does not exist'),
+            {
+                code: '42703',
+            }
+        );
+
+        authSecurityRepositoryMock.hasKnownDeviceFingerprint.mockRejectedValue(schemaMismatch);
+        authSecurityRepositoryMock.createAuthSession.mockRejectedValue(schemaMismatch);
+
+        await expect(
+            loginInService(
+                {
+                    email: 'admin@example.com',
+                    password: 'StrongPassword123!',
+                },
+                'unit-test-secret',
+                {
+                    clientIp: '127.0.0.1',
+                    userAgent: 'vitest',
+                    acceptLanguage: 'pl',
+                    requestId: 'req-login-schema-mismatch-tolerant',
+                }
+            )
+        ).resolves.toMatchObject({
+            user: {
+                id: 5,
+                email: 'admin@example.com',
+                role: 'admin',
+            },
+        });
+    });
+
     it('resolves superadmin via legacy login alias when canonical email changes', async () => {
         countAdminUsersMock.mockResolvedValue(1);
         findActiveAdminUserByEmailWithPasswordMock
