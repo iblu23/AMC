@@ -196,4 +196,35 @@ describe('procedures.repository legacy schema compatibility', () => {
             before_after_images: null,
         });
     });
+
+    it('uses a NULL category_id in compatibility selects for schemas that do not have procedures.category_id', async () => {
+        queryMock
+            .mockRejectedValueOnce({
+                code: '42703',
+                message: 'column "category_id" does not exist',
+            })
+            .mockResolvedValueOnce({
+                rows: [
+                    {
+                        id: 77,
+                        name: 'Category-less Legacy Procedure',
+                        slug: 'category-less-legacy-procedure',
+                        category_id: null,
+                        before_after_images: null,
+                        pricing_config: null,
+                        staff_ids: '[]',
+                    },
+                ],
+            });
+
+        const result = await findProcedureById(77);
+
+        expect(queryMock).toHaveBeenCalledTimes(2);
+        expect(String(queryMock.mock.calls[1]?.[0])).toContain('NULL::integer AS category_id');
+        expect(result).toMatchObject({
+            id: 77,
+            slug: 'category-less-legacy-procedure',
+            category_id: null,
+        });
+    });
 });

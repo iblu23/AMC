@@ -34,12 +34,12 @@ const REQUIRED_SCHEMA_COLUMNS: Record<string, string[]> = {
     price_catalog_doctor_overrides: ['id', 'price_catalog_entry_id', 'staff_id', 'price'],
     price_manager_category_options: ['id', 'name', 'order_index'],
     price_manager_procedure_name_options: ['id', 'name', 'procedure_id'],
-    price_manager_additional_cost_label_options: ['id', 'name', 'order_index'],
 };
 
 const OPTIONAL_COMPAT_COLUMNS: Record<string, string[]> = {
     price_catalog_additional_costs: ['required', 'counts_toward_max'],
     price_catalog_doctor_overrides: ['price_mode', 'price_range_min', 'price_range_max'],
+    price_manager_additional_cost_label_options: ['id', 'name', 'order_index'],
 };
 
 type TableColumnsMap = Map<string, Set<string>>;
@@ -87,6 +87,51 @@ function findMissingColumns(
     const existingColumns = columnsByTable.get(tableName) ?? new Set<string>();
 
     return expectedColumns.filter((columnName) => !existingColumns.has(columnName));
+}
+
+function isMissingTableOrColumnError(error: unknown, tableName?: string): boolean {
+    if (!error || typeof error !== 'object') {
+        return false;
+    }
+
+    const candidate = error as { code?: unknown; message?: unknown };
+    const code = typeof candidate.code === 'string' ? candidate.code : '';
+    const message = typeof candidate.message === 'string' ? candidate.message.toLowerCase() : '';
+
+    if (code === '42P01') {
+        return tableName ? message.includes(tableName.toLowerCase()) : true;
+    }
+
+    if (code === '42703') {
+        return true;
+    }
+
+    if (message.includes('does not exist')) {
+        return tableName ? message.includes(tableName.toLowerCase()) : true;
+    }
+
+    return false;
+}
+
+async function listOptionalAdditionalCostLabelOptionNames(): Promise<Array<{ name: string }>> {
+    try {
+        return await db
+            .select({ name: priceManagerAdditionalCostLabelOptions.name })
+            .from(priceManagerAdditionalCostLabelOptions)
+            .orderBy(
+                asc(priceManagerAdditionalCostLabelOptions.orderIndex),
+                sql`LOWER(${priceManagerAdditionalCostLabelOptions.name}) ASC`
+            );
+    } catch (error) {
+        if (!isMissingTableOrColumnError(error, 'price_manager_additional_cost_label_options')) {
+            throw error;
+        }
+
+        log.warn('Additional cost label options table is unavailable; using catalog-only labels', {
+            route: 'schema/price-catalog',
+        });
+        return [];
+    }
 }
 
 const priceManagerCategoryOptionSelect = {
@@ -338,13 +383,7 @@ export async function listPriceManagerDropdownOptions(): Promise<{
             })
             .from(priceCatalogEntries)
             .where(eq(priceCatalogEntries.isArchived, 0)),
-        db
-            .select({ name: priceManagerAdditionalCostLabelOptions.name })
-            .from(priceManagerAdditionalCostLabelOptions)
-            .orderBy(
-                asc(priceManagerAdditionalCostLabelOptions.orderIndex),
-                sql`LOWER(${priceManagerAdditionalCostLabelOptions.name}) ASC`
-            ),
+        listOptionalAdditionalCostLabelOptionNames(),
         Promise.all([
             db
                 .select({ additional_costs: priceCatalogEntries.additionalCosts })
@@ -360,15 +399,25 @@ export async function listPriceManagerDropdownOptions(): Promise<{
     const [entryCostRows, normalizedCostRows] = costLabelsFromCatalog;
 
     for (const row of entryCostRows) {
-        const additionalCosts = row.additional_costs;
-        if (!Array.isArray(additionalCosts)) continue;
+        if (!Array.isArray(row.additional_costs)) {
+            continue;
+        }
 
-        for (const item of additionalCosts) {
-            if (!item || typeof item !== 'object') continue;
+        for (const item of row.additional_costs) {
+            if (!item || typeof item !== 'object') {
+                continue;
+            }
+
             const labelValue = (item as { label?: unknown }).label;
-            if (typeof labelValue !== 'string') continue;
+            if (typeof labelValue !== 'string') {
+                continue;
+            }
+
             const trimmed = labelValue.trim();
-            if (!trimmed) continue;
+            if (!trimmed) {
+                continue;
+            }
+
             const key = trimmed.toLowerCase();
             const existing = catalogLabelMap.get(key);
             if (!existing || trimmed.localeCompare(existing, 'pl', { sensitivity: 'base' }) < 0) {
@@ -752,13 +801,27 @@ export async function listPriceManagerAdditionalCostLabels(): Promise<
 > {
     await assertSchemaReady();
 
-    return db
-        .select(priceManagerAdditionalCostLabelOptionSelect)
-        .from(priceManagerAdditionalCostLabelOptions)
-        .orderBy(
-            asc(priceManagerAdditionalCostLabelOptions.orderIndex),
-            sql`LOWER(${priceManagerAdditionalCostLabelOptions.name}) ASC`
+    try {
+        return await db
+            .select(priceManagerAdditionalCostLabelOptionSelect)
+            .from(priceManagerAdditionalCostLabelOptions)
+            .orderBy(
+                asc(priceManagerAdditionalCostLabelOptions.orderIndex),
+                sql`LOWER(${priceManagerAdditionalCostLabelOptions.name}) ASC`
+            );
+    } catch (error) {
+        if (!isMissingTableOrColumnError(error, 'price_manager_additional_cost_label_options')) {
+            throw error;
+        }
+
+        log.warn(
+            'Additional cost label options table is unavailable; returning empty option list',
+            {
+                route: 'schema/price-catalog',
+            }
         );
+        return [];
+    }
 }
 
 export async function createPriceManagerAdditionalCostLabel(

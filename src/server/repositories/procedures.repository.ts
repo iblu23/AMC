@@ -138,7 +138,7 @@ const LEGACY_COMPATIBLE_PROCEDURE_SELECT_COLUMNS = `
     p.detailed_description,
     p.category,
     p.subcategory,
-    p.category_id,
+    NULL::integer AS category_id,
     p.requirements,
     p.preparations,
     p.contraindications,

@@ -18,10 +18,28 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
+type PgLikeError = {
+    code?: string;
+    message?: string;
+};
+
 function isStorageConfigError(error: unknown): error is Error {
     return (
         error instanceof Error && error.message.includes('Cloud image storage is not configured')
     );
+}
+
+function isMissingColumnError(error: unknown, columnName: string): error is PgLikeError {
+    if (!error || typeof error !== 'object') {
+        return false;
+    }
+
+    const candidate = error as PgLikeError;
+    if (candidate.code === '42703') {
+        return true;
+    }
+
+    return (candidate.message || '').toLowerCase().includes(columnName.toLowerCase());
 }
 
 function isDatabaseSchemaError(err: Error): boolean {
@@ -100,6 +118,161 @@ type LegacyGalleryPhotoApiRecord = {
     height: number | null;
     created_at: string;
 };
+
+type GalleryPhotoInsertRow = {
+    id: number;
+    section_key: string;
+    filename?: string | null;
+    original_name?: string | null;
+    url: string;
+    alt_text: string | null;
+    order_index: number;
+    original_url?: string | null;
+    webp_url?: string | null;
+    avif_url?: string | null;
+    storage_folder?: string | null;
+    size: number | null;
+    mime_type: string | null;
+    width: number | null;
+    height: number | null;
+    created_at: string;
+};
+
+async function insertSectionPhotoWithCompatibility(input: {
+    sectionKey: string;
+    file: File;
+    altText: string | null;
+    orderIndex: number;
+    processed: Awaited<ReturnType<typeof processUploadedImage>>;
+}): Promise<GalleryPhotoInsertRow> {
+    try {
+        const result = await query<GalleryPhotoInsertRow>(
+            `INSERT INTO gallery_section_photos (
+                section_key,
+                filename,
+                original_name,
+                url,
+                alt_text,
+                order_index,
+                original_url,
+                webp_url,
+                avif_url,
+                storage_folder,
+                size,
+                mime_type,
+                width,
+                height
+            ) VALUES (
+                $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
+            ) RETURNING
+                id,
+                section_key,
+                filename,
+                original_name,
+                url,
+                alt_text,
+                order_index,
+                original_url,
+                webp_url,
+                avif_url,
+                storage_folder,
+                size,
+                mime_type,
+                width,
+                height,
+                created_at::text AS created_at`,
+            [
+                input.sectionKey,
+                input.processed.filename,
+                input.file.name,
+                input.processed.webpUrl,
+                input.altText,
+                input.orderIndex,
+                input.processed.originalUrl,
+                input.processed.webpUrl,
+                input.processed.avifUrl,
+                input.processed.storageFolder,
+                input.processed.size,
+                input.processed.mimeType,
+                input.processed.width,
+                input.processed.height,
+            ]
+        );
+
+        return result.rows[0];
+    } catch (insertError) {
+        if (
+            !isMissingColumnError(insertError, 'filename') &&
+            !isMissingColumnError(insertError, 'original_name') &&
+            !isMissingColumnError(insertError, 'original_url') &&
+            !isMissingColumnError(insertError, 'webp_url') &&
+            !isMissingColumnError(insertError, 'avif_url') &&
+            !isMissingColumnError(insertError, 'storage_folder')
+        ) {
+            throw insertError;
+        }
+
+        log.warn('Gallery photo insert falling back to legacy schema compatibility mode', {
+            route: '/api/gallery-sections/[sectionKey]/photos',
+            sectionKey: input.sectionKey,
+        });
+
+        const result = await query<GalleryPhotoInsertRow>(
+            `INSERT INTO gallery_section_photos (
+                section_key,
+                url,
+                alt_text,
+                order_index,
+                size,
+                mime_type,
+                width,
+                height
+            ) VALUES (
+                $1, $2, $3, $4, $5, $6, $7, $8
+            ) RETURNING
+                id,
+                section_key,
+                url,
+                alt_text,
+                order_index,
+                size,
+                mime_type,
+                width,
+                height,
+                created_at::text AS created_at`,
+            [
+                input.sectionKey,
+                input.processed.webpUrl,
+                input.altText,
+                input.orderIndex,
+                input.processed.size,
+                input.processed.mimeType,
+                input.processed.width,
+                input.processed.height,
+            ]
+        );
+
+        const row = result.rows[0];
+        return {
+            id: row.id,
+            section_key: row.section_key,
+            filename: input.processed.filename,
+            original_name: input.file.name,
+            url: row.url,
+            alt_text: row.alt_text,
+            order_index: row.order_index,
+            original_url: input.processed.originalUrl,
+            webp_url: input.processed.webpUrl,
+            avif_url: input.processed.avifUrl,
+            storage_folder: input.processed.storageFolder,
+            size: row.size,
+            mime_type: row.mime_type,
+            width: row.width,
+            height: row.height,
+            created_at: row.created_at,
+        };
+    }
+}
 
 async function fetchLegacySectionPhotos(
     sectionKey: string
@@ -269,29 +442,16 @@ async function POSTHandler(
         const created: Record<string, unknown>[] = [];
         for (const file of files) {
             const processed = await processUploadedImage(file);
-            const inserted = await db
-                .insert(gallerySectionPhotos)
-                .values({
-                    sectionKey,
-                    filename: processed.filename,
-                    originalName: file.name,
-                    url: processed.webpUrl,
-                    altText,
-                    orderIndex: nextOrder,
-                    originalUrl: processed.originalUrl,
-                    webpUrl: processed.webpUrl,
-                    avifUrl: processed.avifUrl,
-                    storageFolder: processed.storageFolder,
-                    size: processed.size,
-                    mimeType: processed.mimeType,
-                    width: processed.width,
-                    height: processed.height,
-                })
-                .returning();
-            const row = inserted[0];
+            const row = await insertSectionPhotoWithCompatibility({
+                sectionKey,
+                file,
+                altText,
+                orderIndex: nextOrder,
+                processed,
+            });
 
             created.push({
-                ...toGalleryPhotoApiRow(row),
+                ...row,
                 original_name: file.name,
             });
             nextOrder += 1;

@@ -9,6 +9,8 @@ const {
     queryMock,
     logWarnMock,
     logErrorMock,
+    requireImagesManageMock,
+    processUploadedImageMock,
 } = vi.hoisted(() => {
     const limitMock = vi.fn();
     const orderByMock = vi.fn();
@@ -28,6 +30,8 @@ const {
         queryMock: vi.fn(),
         logWarnMock: vi.fn(),
         logErrorMock: vi.fn(),
+        requireImagesManageMock: vi.fn(),
+        processUploadedImageMock: vi.fn(),
     };
 });
 
@@ -48,8 +52,14 @@ vi.mock('@/lib/logger', () => ({
     },
 }));
 
-vi.mock('@/app/api/gallery-sections/auth', () => ({
-    requireImagesManage: vi.fn(),
+vi.mock('../../auth', () => ({
+    requireImagesManage: requireImagesManageMock,
+}));
+
+vi.mock('@/server/services/imageUploadProcessing', () => ({
+    ImageUploadValidationError: class ImageUploadValidationError extends Error {},
+    UnsupportedImageFormatError: class UnsupportedImageFormatError extends Error {},
+    processUploadedImage: processUploadedImageMock,
 }));
 
 describe('GET /api/gallery-sections/[sectionKey]/photos', () => {
@@ -62,6 +72,10 @@ describe('GET /api/gallery-sections/[sectionKey]/photos', () => {
         queryMock.mockReset();
         logWarnMock.mockReset();
         logErrorMock.mockReset();
+        requireImagesManageMock.mockReset();
+        processUploadedImageMock.mockReset();
+
+        requireImagesManageMock.mockResolvedValue({ allowed: true });
     });
 
     it('falls back to legacy query when schema is missing newer columns', async () => {
@@ -145,6 +159,105 @@ describe('GET /api/gallery-sections/[sectionKey]/photos', () => {
         expect(json).toEqual({ success: true, data: [] });
         expect(queryMock).toHaveBeenCalledTimes(1);
         expect(logWarnMock).toHaveBeenCalledTimes(2);
+        expect(logErrorMock).not.toHaveBeenCalled();
+    });
+});
+
+describe('POST /api/gallery-sections/[sectionKey]/photos', () => {
+    beforeEach(() => {
+        limitMock.mockReset();
+        orderByMock.mockReset();
+        whereMock.mockClear();
+        fromMock.mockClear();
+        selectMock.mockClear();
+        queryMock.mockReset();
+        logWarnMock.mockReset();
+        logErrorMock.mockReset();
+        requireImagesManageMock.mockReset();
+        processUploadedImageMock.mockReset();
+
+        requireImagesManageMock.mockResolvedValue({ allowed: true });
+    });
+
+    it('falls back to a legacy insert when filename metadata columns are missing', async () => {
+        limitMock.mockResolvedValueOnce([{ sectionKey: 'home_team' }]);
+        selectMock
+            .mockImplementationOnce(() => ({ from: fromMock }))
+            .mockImplementationOnce(() => ({
+                from: vi.fn(() => ({ where: vi.fn().mockResolvedValue([{ maxOrder: 2 }]) })),
+            }));
+        whereMock.mockImplementationOnce(() => ({ limit: limitMock, orderBy: orderByMock }));
+
+        processUploadedImageMock.mockResolvedValue({
+            filename: 'doctor-optimized.webp',
+            originalUrl: '/images/doctor-original.jpg',
+            webpUrl: '/images/doctor-optimized.webp',
+            avifUrl: '/images/doctor-optimized.avif',
+            storageFolder: 'gallery/home_team',
+            size: 120000,
+            mimeType: 'image/webp',
+            width: 1200,
+            height: 800,
+        });
+
+        queryMock
+            .mockRejectedValueOnce(
+                Object.assign(new Error('column "filename" does not exist'), { code: '42703' })
+            )
+            .mockResolvedValueOnce({
+                rows: [
+                    {
+                        id: 17,
+                        section_key: 'home_team',
+                        url: '/images/doctor-optimized.webp',
+                        alt_text: 'Doctor portrait',
+                        order_index: 3,
+                        size: 120000,
+                        mime_type: 'image/webp',
+                        width: 1200,
+                        height: 800,
+                        created_at: '2026-03-22T00:00:00.000Z',
+                    },
+                ],
+            });
+
+        const { POST } = await import('./route');
+
+        const formData = new FormData();
+        formData.append('images', new File(['image-bytes'], 'doctor.jpg', { type: 'image/jpeg' }));
+        formData.append('alt_text', 'Doctor portrait');
+        const request = {
+            headers: new Headers(),
+            formData: vi.fn().mockResolvedValue(formData),
+        } as unknown as Request;
+
+        const response = await POST(request as never, {
+            params: Promise.resolve({ sectionKey: 'home_team' }),
+        });
+
+        const json = await response.json();
+
+        expect(response.status).toBe(200);
+        expect(json.success).toBe(true);
+        expect(json.data).toHaveLength(1);
+        expect(json.data[0]).toMatchObject({
+            id: 17,
+            section_key: 'home_team',
+            filename: 'doctor-optimized.webp',
+            original_name: 'doctor.jpg',
+            order_index: 3,
+            webp_url: '/images/doctor-optimized.webp',
+            avif_url: '/images/doctor-optimized.avif',
+            storage_folder: 'gallery/home_team',
+        });
+        expect(queryMock).toHaveBeenCalledTimes(2);
+        expect(logWarnMock).toHaveBeenCalledWith(
+            'Gallery photo insert falling back to legacy schema compatibility mode',
+            expect.objectContaining({
+                route: '/api/gallery-sections/[sectionKey]/photos',
+                sectionKey: 'home_team',
+            })
+        );
         expect(logErrorMock).not.toHaveBeenCalled();
     });
 });
