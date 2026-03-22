@@ -33,7 +33,6 @@ const isVercel = !!process.env.VERCEL;
 const connectionConfig = DATABASE_URL
     ? {
           connectionString: normalizeSslMode(DATABASE_URL),
-          ssl: false,
           connectionTimeoutMillis: 10000,
           query_timeout: 30000,
           application_name: 'amc-next-gallery',
