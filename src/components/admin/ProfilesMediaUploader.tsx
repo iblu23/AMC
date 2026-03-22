@@ -21,10 +21,13 @@ export default function ProfilesMediaUploader({
     const [uploadingProfile, setUploadingProfile] = useState(false);
     const [profileUploadProgress, setProfileUploadProgress] = useState(0);
     const [profileUploadStatus, setProfileUploadStatus] = useState<UploadStatus>('idle');
+    const [profileUploadLabel, setProfileUploadLabel] = useState<string | null>(null);
 
     const [uploadingDesc, setUploadingDesc] = useState(false);
     const [descUploadProgress, setDescUploadProgress] = useState(0);
     const [descUploadStatus, setDescUploadStatus] = useState<UploadStatus>('idle');
+    const [descUploadLabel, setDescUploadLabel] = useState<string | null>(null);
+    const [descUploadTotal, setDescUploadTotal] = useState(0);
 
     const [dragOver, setDragOver] = useState<'profile' | 'desc' | null>(null);
 
@@ -53,17 +56,18 @@ export default function ProfilesMediaUploader({
         setUploadingProfile(true);
         setProfileUploadStatus('uploading');
         setProfileUploadProgress(0);
-
-        const progressInterval = setInterval(() => {
-            setProfileUploadProgress((prev) => {
-                if (prev >= 90) return prev;
-                return prev + Math.random() * 15;
-            });
-        }, 200);
+        setProfileUploadLabel(file.name);
 
         try {
-            const response = await adminApi.uploadProfilePhoto(entityType, entityId, file);
-            clearInterval(progressInterval);
+            const response = await adminApi.uploadProfilePhoto(
+                entityType,
+                entityId,
+                file,
+                undefined,
+                (progress) => {
+                    setProfileUploadProgress(progress);
+                }
+            );
             setProfileUploadProgress(100);
             setProfileUploadStatus('success');
 
@@ -74,15 +78,16 @@ export default function ProfilesMediaUploader({
             setTimeout(() => {
                 setProfileUploadStatus('idle');
                 setUploadingProfile(false);
+                setProfileUploadLabel(null);
             }, 1500);
         } catch (error) {
-            clearInterval(progressInterval);
             setProfileUploadStatus('error');
             logger.error('Failed to upload profile photo:', { error: error });
 
             setTimeout(() => {
                 setProfileUploadStatus('idle');
                 setUploadingProfile(false);
+                setProfileUploadLabel(null);
             }, 2000);
         }
     };
@@ -92,17 +97,19 @@ export default function ProfilesMediaUploader({
         setUploadingDesc(true);
         setDescUploadStatus('uploading');
         setDescUploadProgress(0);
-
-        const progressInterval = setInterval(() => {
-            setDescUploadProgress((prev) => {
-                if (prev >= 90) return prev;
-                return prev + Math.random() * 15;
-            });
-        }, 200);
+        setDescUploadTotal(files.length);
+        setDescUploadLabel(files.length === 1 ? files[0].name : `${files.length} plików`);
 
         try {
-            const response = await adminApi.uploadDescPhotos(entityType, entityId, files);
-            clearInterval(progressInterval);
+            const response = await adminApi.uploadDescPhotos(
+                entityType,
+                entityId,
+                files,
+                undefined,
+                (progress) => {
+                    setDescUploadProgress(progress);
+                }
+            );
             setDescUploadProgress(100);
             setDescUploadStatus('success');
 
@@ -114,15 +121,18 @@ export default function ProfilesMediaUploader({
             setTimeout(() => {
                 setDescUploadStatus('idle');
                 setUploadingDesc(false);
+                setDescUploadLabel(null);
+                setDescUploadTotal(0);
             }, 1500);
         } catch (error) {
-            clearInterval(progressInterval);
             setDescUploadStatus('error');
             logger.error('Failed to upload desc photos:', { error: error });
 
             setTimeout(() => {
                 setDescUploadStatus('idle');
                 setUploadingDesc(false);
+                setDescUploadLabel(null);
+                setDescUploadTotal(0);
             }, 2000);
         }
     };
@@ -204,11 +214,16 @@ export default function ProfilesMediaUploader({
                         }`}
                     >
                         {uploadingProfile ? (
-                            <div className="flex justify-center py-4">
+                            <div className="py-2">
                                 <MedicalUploadProgress
                                     progress={profileUploadProgress}
                                     status={profileUploadStatus}
-                                    className="scale-75 -my-4"
+                                    title="Przesyłanie zdjęcia profilowego"
+                                    currentItemLabel={profileUploadLabel}
+                                    totalItems={1}
+                                    successMessage="Zdjęcie profilowe zostało przesłane pomyślnie."
+                                    errorMessage="Nie udało się przesłać zdjęcia profilowego."
+                                    className="border-blue-100"
                                 />
                             </div>
                         ) : profilePhoto ? (
@@ -314,11 +329,16 @@ export default function ProfilesMediaUploader({
 
                     {/* Upload area */}
                     {uploadingDesc ? (
-                        <div className="flex justify-center py-6 border-2 border-dashed border-[#DDE2E8] rounded-xl">
+                        <div className="py-2 border-2 border-dashed border-[#DDE2E8] rounded-xl bg-white/70">
                             <MedicalUploadProgress
                                 progress={descUploadProgress}
                                 status={descUploadStatus}
-                                className="scale-75 -my-4"
+                                title="Przesyłanie zdjęć opisowych"
+                                currentItemLabel={descUploadLabel}
+                                totalItems={descUploadTotal || 1}
+                                successMessage="Zdjęcia opisowe zostały przesłane pomyślnie."
+                                errorMessage="Nie udało się przesłać zdjęć opisowych."
+                                className="border-blue-100"
                             />
                         </div>
                     ) : (

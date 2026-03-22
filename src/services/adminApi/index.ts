@@ -1652,24 +1652,38 @@ class AdminApiService {
         return this.request<ProfilesMediaResponse>(`/profiles-media/${entityType}/${entityId}`);
     }
 
-    async uploadProfilePhoto(entityType: string, entityId: number, file: File, altText?: string) {
+    async uploadProfilePhoto(
+        entityType: string,
+        entityId: number,
+        file: File,
+        altText?: string,
+        onProgress?: UploadProgressCallback
+    ) {
         const formData = new FormData();
         formData.append('image', file);
         if (altText) formData.append('alt_text', altText);
-        return this.request<ProfilesMediaItem>(
+        return this.requestWithUploadProgress<ProfilesMediaItem>(
             `/profiles-media/${entityType}/${entityId}/profile`,
-            { method: 'POST', body: formData }
+            formData,
+            onProgress
         );
     }
 
-    async uploadDescPhotos(entityType: string, entityId: number, files: File[], altText?: string) {
+    async uploadDescPhotos(
+        entityType: string,
+        entityId: number,
+        files: File[],
+        altText?: string,
+        onProgress?: UploadProgressCallback
+    ) {
         const formData = new FormData();
         files.forEach((f) => formData.append('images', f));
         if (altText) formData.append('alt_text', altText);
-        return this.request<ProfilesMediaItem[]>(`/profiles-media/${entityType}/${entityId}/desc`, {
-            method: 'POST',
-            body: formData,
-        });
+        return this.requestWithUploadProgress<ProfilesMediaItem[]>(
+            `/profiles-media/${entityType}/${entityId}/desc`,
+            formData,
+            onProgress
+        );
     }
 
     async deleteProfilesMedia(id: number) {

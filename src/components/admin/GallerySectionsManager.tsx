@@ -26,8 +26,19 @@ import {
 import SectionBackgroundsManager from './SectionBackgroundsManager';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
+import AdminOperationProgressPanel from './AdminOperationProgressPanel';
 import BatchUploadProgressPanel from './BatchUploadProgressPanel';
 import { MAX_BATCH_UPLOAD_FILES, useBatchUpload } from './useBatchUpload';
+
+type DeleteOperationState = {
+    status: 'idle' | 'running' | 'success' | 'error';
+    percentage: number;
+    total: number;
+    deleted: number;
+    failed: number;
+    currentLabel: string | null;
+    errorMessage?: string;
+};
 
 function getPhotoUrl(url: string): string {
     return resolveMediaUrl(url);
@@ -43,6 +54,7 @@ interface SortablePhotoTileProps {
     index: number;
     selectMode: boolean;
     isSelected: boolean;
+    disableDelete: boolean;
     onToggleSelect: (photoId: number) => void;
     onDelete: (photoId: number) => void;
     onPreview: (photo: GallerySectionPhoto) => void;
@@ -53,6 +65,7 @@ function SortablePhotoTile({
     index,
     selectMode,
     isSelected,
+    disableDelete,
     onToggleSelect,
     onDelete,
     onPreview,
@@ -103,6 +116,7 @@ function SortablePhotoTile({
                             event.stopPropagation();
                             onDelete(photo.id);
                         }}
+                        disabled={disableDelete}
                         className="p-1.5 bg-red-500/90 text-white rounded-md hover:bg-red-600 transition-colors"
                         title="Usuń"
                     >
@@ -145,8 +159,17 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
     const [selectMode, setSelectMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [deleting, setDeleting] = useState(false);
+    const [deleteOperation, setDeleteOperation] = useState<DeleteOperationState>({
+        status: 'idle',
+        percentage: 0,
+        total: 0,
+        deleted: 0,
+        failed: 0,
+        currentLabel: null,
+    });
     const [previewPhoto, setPreviewPhoto] = useState<GallerySectionPhoto | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const deleteProgressResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
     const getErrorMessage = (error: unknown, fallback: string) => {
@@ -180,6 +203,93 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
             return uploadedPhoto;
         },
     });
+
+    const clearDeleteProgressTimer = useCallback(() => {
+        if (deleteProgressResetRef.current) {
+            clearTimeout(deleteProgressResetRef.current);
+            deleteProgressResetRef.current = null;
+        }
+    }, []);
+
+    const scheduleDeleteProgressReset = useCallback(() => {
+        clearDeleteProgressTimer();
+        deleteProgressResetRef.current = setTimeout(() => {
+            setDeleteOperation({
+                status: 'idle',
+                percentage: 0,
+                total: 0,
+                deleted: 0,
+                failed: 0,
+                currentLabel: null,
+            });
+        }, 4000);
+    }, [clearDeleteProgressTimer]);
+
+    const startDeleteProgress = useCallback(
+        (total: number, currentLabel: string) => {
+            clearDeleteProgressTimer();
+            setDeleteOperation({
+                status: 'running',
+                percentage: total > 1 ? 6 : 18,
+                total,
+                deleted: 0,
+                failed: 0,
+                currentLabel,
+            });
+        },
+        [clearDeleteProgressTimer]
+    );
+
+    const updateDeleteProgress = useCallback(
+        (
+            processedCount: number,
+            total: number,
+            deletedCount: number,
+            failedCount: number,
+            currentLabel: string | null
+        ) => {
+            clearDeleteProgressTimer();
+            setDeleteOperation({
+                status: 'running',
+                percentage: Math.min(96, Math.max(8, Math.round((processedCount / total) * 100))),
+                total,
+                deleted: deletedCount,
+                failed: failedCount,
+                currentLabel,
+            });
+        },
+        [clearDeleteProgressTimer]
+    );
+
+    const finishDeleteProgress = useCallback(
+        (
+            status: 'success' | 'error',
+            total: number,
+            deletedCount: number,
+            failedCount: number,
+            currentLabel: string | null,
+            errorMessage?: string
+        ) => {
+            clearDeleteProgressTimer();
+            setDeleteOperation({
+                status,
+                percentage: 100,
+                total,
+                deleted: deletedCount,
+                failed: failedCount,
+                currentLabel,
+                errorMessage,
+            });
+            scheduleDeleteProgressReset();
+        },
+        [clearDeleteProgressTimer, scheduleDeleteProgressReset]
+    );
+
+    useEffect(() => {
+        return () => {
+            clearDeleteProgressTimer();
+        };
+    }, [clearDeleteProgressTimer]);
 
     const loadPhotos = useCallback(async () => {
         try {
@@ -288,7 +398,12 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
     }, [batchUpload, getErrorMessage, loadPhotos, onRefresh, setSectionUploadStatus]);
 
     const handleDelete = async (photoId: number) => {
+        if (deleting) return;
         if (!confirm('Czy na pewno chcesz usunąć to zdjęcie?')) return;
+
+        const photoLabel = photos.find((photo) => photo.id === photoId)?.original_name || 'Zdjęcie';
+        setDeleting(true);
+        startDeleteProgress(1, photoLabel);
 
         try {
             await adminApi.deleteSectionPhoto(section.section_key, photoId);
@@ -299,14 +414,25 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                 return next;
             });
             onRefresh();
+            finishDeleteProgress('success', 1, 1, 0, photoLabel);
             setSectionStatus({ type: 'success', message: 'Zdjęcie usunięte' });
             setTimeout(() => setSectionStatus(null), 4000);
         } catch (error) {
             logger.error('Delete failed:', { error: error });
+            finishDeleteProgress(
+                'error',
+                1,
+                0,
+                1,
+                photoLabel,
+                getErrorMessage(error, 'Nie udało się usunąć zdjęcia')
+            );
             setSectionStatus({
                 type: 'error',
                 message: getErrorMessage(error, 'Nie udało się usunąć zdjęcia'),
             });
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -326,20 +452,35 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
     const deselectAll = () => setSelectedIds(new Set());
 
     const handleDeleteSelected = async () => {
-        if (selectedIds.size === 0) return;
+        if (selectedIds.size === 0 || deleting) return;
         if (!confirm(`Czy na pewno chcesz usunąć ${selectedIds.size} zaznaczonych zdjęć?`)) return;
+
+        const ids = Array.from(selectedIds);
+        const photoLabelById = new Map(
+            photos.map((photo) => [photo.id, photo.original_name || 'Zdjęcie'])
+        );
 
         setDeleting(true);
         let deletedCount = 0;
         let failedCount = 0;
+        startDeleteProgress(selectedIds.size, photoLabelById.get(ids[0]) || 'Zdjęcie');
 
-        for (const photoId of selectedIds) {
+        for (const [index, photoId] of ids.entries()) {
+            const currentLabel = photoLabelById.get(photoId) || `Zdjęcie ${index + 1}`;
             try {
                 await adminApi.deleteSectionPhoto(section.section_key, photoId);
                 deletedCount++;
             } catch {
                 failedCount++;
             }
+
+            updateDeleteProgress(
+                index + 1,
+                ids.length,
+                deletedCount,
+                failedCount,
+                index + 1 < ids.length ? (photoLabelById.get(ids[index + 1]) ?? null) : currentLabel
+            );
         }
 
         await loadPhotos();
@@ -349,8 +490,17 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
         onRefresh();
 
         if (failedCount === 0) {
+            finishDeleteProgress('success', ids.length, deletedCount, 0, `${deletedCount} zdjęć`);
             setSectionStatus({ type: 'success', message: `Usunięto ${deletedCount} zdjęć` });
         } else {
+            finishDeleteProgress(
+                'error',
+                ids.length,
+                deletedCount,
+                failedCount,
+                `${deletedCount}/${ids.length} zdjęć`,
+                `Usunięto ${deletedCount}, nie udało się: ${failedCount}`
+            );
             setSectionStatus({
                 type: 'error',
                 message: `Usunięto ${deletedCount}, nie udało się: ${failedCount}`,
@@ -522,6 +672,57 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                         retrying={retryingFailed}
                     />
 
+                    <AdminOperationProgressPanel
+                        title="Postęp usuwania"
+                        description={
+                            deleteOperation.status === 'running'
+                                ? 'Usuwanie zdjęć w sekcji trwa. Pasek aktualizuje się po każdym zakończonym żądaniu.'
+                                : deleteOperation.status === 'error'
+                                  ? 'Operacja usuwania zakończyła się częściowo lub całkowicie błędem.'
+                                  : 'Usuwanie zdjęć w sekcji zakończyło się pomyślnie.'
+                        }
+                        status={deleteOperation.status}
+                        percentage={deleteOperation.percentage}
+                        currentItemLabel={deleteOperation.currentLabel}
+                        currentItemPrefix="Bieżące zdjęcie:"
+                        stats={[
+                            { label: 'Usunięte', value: deleteOperation.deleted, tone: 'success' },
+                            {
+                                label: 'W toku',
+                                value: deleteOperation.status === 'running' ? 1 : 0,
+                                tone: 'info',
+                            },
+                            {
+                                label: 'Pozostałe',
+                                value: Math.max(
+                                    0,
+                                    deleteOperation.total -
+                                        deleteOperation.deleted -
+                                        deleteOperation.failed
+                                ),
+                                tone: 'neutral',
+                            },
+                            {
+                                label: 'Błędy',
+                                value: deleteOperation.failed,
+                                tone: deleteOperation.failed > 0 ? 'danger' : 'neutral',
+                            },
+                        ]}
+                        issues={
+                            deleteOperation.errorMessage
+                                ? [
+                                      {
+                                          id: `delete-error-${section.section_key}`,
+                                          label:
+                                              deleteOperation.currentLabel ??
+                                              `Sekcja ${section.title}`,
+                                          message: deleteOperation.errorMessage,
+                                      },
+                                  ]
+                                : []
+                        }
+                    />
+
                     {reordering && (
                         <div className="text-xs text-[#5A6A7E]">
                             Zapisywanie nowej kolejności...
@@ -556,6 +757,7 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                                             index={idx}
                                             selectMode={selectMode}
                                             isSelected={selectedIds.has(photo.id)}
+                                            disableDelete={deleting}
                                             onToggleSelect={toggleSelect}
                                             onDelete={handleDelete}
                                             onPreview={setPreviewPhoto}
