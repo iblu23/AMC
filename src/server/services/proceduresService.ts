@@ -68,6 +68,49 @@ function isPriceCatalogSchemaNotReadyError(error: unknown): boolean {
     return error.message.toLowerCase().includes('price catalog schema is not ready');
 }
 
+function isTriangleSyncSchemaCompatibilityError(error: unknown): boolean {
+    if (error instanceof Error) {
+        const message = error.message.toLowerCase();
+        return (
+            message.includes('does not exist') ||
+            message.includes('undefined column') ||
+            message.includes('relation')
+        );
+    }
+
+    return false;
+}
+
+async function syncProcedureTriangleBestEffort(procedureId: number, category: string | null) {
+    try {
+        const categoryId = await resolveCategoryId(category);
+        if (categoryId != null) {
+            const { db } = await import('@/db/drizzle');
+            const { procedures: procTable } = await import('@/db/schema');
+            const { eq } = await import('drizzle-orm');
+            await db
+                .update(procTable)
+                .set({ categoryId, updatedAt: new Date() })
+                .where(eq(procTable.id, procedureId));
+        }
+
+        await syncProcedureToTriangle(procedureId);
+    } catch (error) {
+        if (!isTriangleSyncSchemaCompatibilityError(error)) {
+            log.warn('Skipping triangle sync after procedure mutation due to sync error', {
+                route: 'procedures.service',
+                procedureId,
+            });
+            return;
+        }
+
+        log.warn('Skipping triangle sync after procedure mutation due to schema compatibility', {
+            route: 'procedures.service',
+            procedureId,
+        });
+    }
+}
+
 async function syncPriceManagerProcedureOptions(input: {
     category: string | null | undefined;
     procedureName: string | null | undefined;
@@ -607,19 +650,7 @@ export async function createProcedureInService(
         });
     }
 
-    // Triangle sync: resolve categoryId and propagate to linked price catalog entries
-    await resolveCategoryId(input.category ?? null).then(async (categoryId) => {
-        if (categoryId != null) {
-            const { db } = await import('@/db/drizzle');
-            const { procedures: procTable } = await import('@/db/schema');
-            const { eq } = await import('drizzle-orm');
-            await db
-                .update(procTable)
-                .set({ categoryId, updatedAt: new Date() })
-                .where(eq(procTable.id, procedureId));
-        }
-    });
-    void syncProcedureToTriangle(procedureId).catch(() => {});
+    await syncProcedureTriangleBestEffort(procedureId, input.category ?? null);
 
     return findProcedureById(procedureId);
 }
@@ -876,20 +907,8 @@ export async function updateProcedureInService(
     updated._previous_slug = txResult.previousSlug ?? undefined;
     updated._current_slug = txResult.currentSlug;
 
-    // Triangle sync: resolve categoryId and propagate to linked price catalog entries
     const nextCategory = (updated.category as string | null | undefined) ?? null;
-    await resolveCategoryId(nextCategory).then(async (categoryId) => {
-        if (categoryId != null) {
-            const { db } = await import('@/db/drizzle');
-            const { procedures: procTable } = await import('@/db/schema');
-            const { eq } = await import('drizzle-orm');
-            await db
-                .update(procTable)
-                .set({ categoryId, updatedAt: new Date() })
-                .where(eq(procTable.id, existing.id));
-        }
-    });
-    void syncProcedureToTriangle(existing.id).catch(() => {});
+    await syncProcedureTriangleBestEffort(existing.id, nextCategory);
 
     return updated;
 }

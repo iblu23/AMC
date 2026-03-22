@@ -40,11 +40,43 @@ function isS3UploadError(err: Error): boolean {
         name.includes('accessdenied') ||
         name.includes('nosuchbucket') ||
         name.includes('invalidaccesskeyid') ||
+        name.includes('signaturedoesnotmatch') ||
+        name.includes('networkingerror') ||
+        name.includes('timeouterror') ||
+        name.includes('requesttimeout') ||
+        name.includes('serviceunavailable') ||
+        name.includes('internalerror') ||
         msg.includes('access denied') ||
         msg.includes('no such bucket') ||
         msg.includes('invalid access key') ||
         msg.includes('signaturemismatch') ||
-        msg.includes('the request signature we calculated')
+        msg.includes('the request signature we calculated') ||
+        msg.includes('fetch failed') ||
+        msg.includes('socket hang up') ||
+        msg.includes('econnreset') ||
+        msg.includes('etimedout') ||
+        msg.includes('enotfound') ||
+        msg.includes('eai_again') ||
+        msg.includes('network error')
+    );
+}
+
+function isMultipartParsingError(err: Error): boolean {
+    const msg = err.message.toLowerCase();
+    return (
+        msg.includes('failed to parse body as formdata') ||
+        msg.includes('multipart') ||
+        msg.includes('boundary')
+    );
+}
+
+function isPayloadTooLargeError(err: Error): boolean {
+    const msg = err.message.toLowerCase();
+    return (
+        msg.includes('request entity too large') ||
+        msg.includes('payload too large') ||
+        msg.includes('body exceeded') ||
+        msg.includes('body size limit')
     );
 }
 
@@ -176,8 +208,11 @@ async function POSTHandler(
     const auth = await requireImagesManage(request);
     if (!auth.allowed) return auth.response;
 
+    let sectionKey = 'unknown';
+
     try {
-        const { sectionKey } = await params;
+        const resolvedParams = await params;
+        sectionKey = resolvedParams.sectionKey;
 
         const sectionRows = await db
             .select({ sectionKey: gallerySections.sectionKey })
@@ -253,6 +288,26 @@ async function POSTHandler(
         }
 
         const err = e instanceof Error ? e : new Error(String(e));
+        if (isPayloadTooLargeError(err)) {
+            log.error('Upload payload exceeded configured limits', {
+                route: '/api/gallery-sections/[sectionKey]/photos',
+                sectionKey,
+                errorMessage: err.message,
+            });
+            return error(
+                'Upload payload is too large. Please reduce file size or upload fewer files at once.',
+                413
+            );
+        }
+
+        if (isMultipartParsingError(err)) {
+            log.error('Failed to parse multipart upload payload', {
+                route: '/api/gallery-sections/[sectionKey]/photos',
+                sectionKey,
+                errorMessage: err.message,
+            });
+            return error('Invalid upload payload. Please retry the upload.', 400);
+        }
 
         // Detect sharp/image processing errors
         const errorMessage = err.message.toLowerCase();
@@ -300,6 +355,7 @@ async function POSTHandler(
         if (isDatabaseSchemaError(err)) {
             log.error('Database schema error during upload', {
                 route: '/api/gallery-sections/[sectionKey]/photos',
+                sectionKey,
                 errorMessage: err.message,
             });
             return error('Gallery database schema is out of date. Please run migrations.', 500);
@@ -308,14 +364,19 @@ async function POSTHandler(
         if (isS3UploadError(err)) {
             log.error('R2/S3 upload error', {
                 route: '/api/gallery-sections/[sectionKey]/photos',
+                sectionKey,
                 errorMessage: err.message,
                 errorName: err.name,
             });
-            return error('Cloud storage upload failed. Please check storage configuration.', 503);
+            return error(
+                'Cloud storage upload failed. Please retry in a moment or check storage configuration.',
+                503
+            );
         }
 
         log.error('Error uploading section photos', {
             route: '/api/gallery-sections/[sectionKey]/photos',
+            sectionKey,
             errorMessage: err.message,
             errorName: err.name,
             error: err,

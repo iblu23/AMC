@@ -490,20 +490,14 @@ class AdminApiService {
         const normalized = errorMessage.toLowerCase();
         const normalizedEndpoint = (endpoint || '').toLowerCase();
 
-        if (
-            status === 500 &&
-            normalizedEndpoint.includes('/gallery-sections/') &&
-            normalizedEndpoint.includes('/photos')
-        ) {
-            return '500 Uploading section photos failed during server-side processing. Please try again with smaller JPG/PNG/WebP files. If the issue persists, contact support and include the upload time and filename.';
-        }
-
         if (status === 503 && normalized.includes('cloud image storage is not configured')) {
             return '503 Image uploads are temporarily unavailable. Cloud storage is not configured. Please contact support and ask them to set R2 storage variables.';
         }
 
         if (
             status === 500 &&
+            normalizedEndpoint.includes('/gallery-sections/') &&
+            normalizedEndpoint.includes('/photos') &&
             (normalized.includes('failed to process image upload') ||
                 normalized.includes('failed to process image uploads') ||
                 normalized.includes('failed to upload section photos'))
