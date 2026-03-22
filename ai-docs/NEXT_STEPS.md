@@ -161,6 +161,8 @@ src/domains/{domain}/
 | 2.2 | **Content Domain Module** - Create `src/domains/content/` with Patient Content, News, Testimonials                                                        | L      | None         | Domain module exists with unified validation |
 | 2.3 | **API Route Standardization** - All routes use `lib/withErrorHandling.ts`, `lib/logger.ts`, propagate `x-request-id`, return `{ success, data?, error? }` | M      | 2.1, 2.2     | Lint check passes                            |
 | 2.4 | **Server Layer Enforcement** - Move inline validation from controllers to `validators/`, ensure delegation pattern                                        | M      | 2.3          | Code review                                  |
+| 2.5 | **Drizzle Raw SQL Cleanup** - Convert 101 raw `query()` calls to Drizzle ORM queries. See findings below.                                               | L      | None         | All repositories use Drizzle queries          |
+
 
 ### Existing SEO/Content Files to Consolidate
 
@@ -198,6 +200,90 @@ src/domains/{domain}/
 - Domain pattern: `src/domains/medical-travel/` (reference implementation)
 - Validation pattern: `src/server/validators/`
 - API pattern: `src/app/api/price-management/` (best practice)
+
+### Raw SQL Migration Findings (2026-03-21)
+
+**Analysis Date:** 2026-03-21  
+**Total Raw SQL Locations Found:** 101
+
+#### Issue Summary
+
+The migration to Drizzle ORM is **incomplete**. While Drizzle is installed and configured in `@/db/drizzle.ts`, the codebase still uses a **raw SQL wrapper function** (`query()`) instead of Drizzle's type-safe query builder.
+
+#### Root Cause
+
+In `src/db/drizzle.ts` (lines 95-100), the `query` function is a raw SQL wrapper:
+
+```typescript
+export async function query<T extends QueryResultRow = QueryResultRow>(
+    text: string,
+    params?: unknown[]
+): Promise<QueryResult<T>> {
+    return pool.query<T>(text, params);
+}
+```
+
+This was intentionally created during migration for backward compatibility but was never fully migrated to Drizzle's `.insert()`, `.update()`, `.delete()`, and `.select()` builders.
+
+#### Affected Files (101 locations)
+
+**Services using raw `query()`:**
+- `src/server/services/localSeoGenerationService.ts` - INSERT/DELETE/UPDATE on `content_locations`
+- `src/server/services/locationAiContentService.ts` - INSERT into `ai_content_queue`
+- `src/server/services/chatbot/chatbotService.ts` - INSERT into `chatbot_conversations`
+- `src/server/services/triangleSyncService.ts` - Uses both Drizzle `sql` and raw query
+
+**Repositories using raw `query()` (16 files):**
+- `src/server/repositories/authSecurity.repository.ts` - UPDATE/INSERT/DELETE on `admin_users`, `auth_sessions`, `auth_audit_log`, `password_history`
+- `src/server/repositories/news.repository.ts` - INSERT/UPDATE/DELETE on `news`
+- `src/server/repositories/exchangeRates.repository.ts` - INSERT into `exchange_rates`
+- `src/server/repositories/exchangeRateSettings.repository.ts` - INSERT operations
+- `src/server/repositories/currencyPreferences.repository.ts` - INSERT operations
+- `src/server/repositories/user.repository.ts` - UPDATE on `admin_users`
+- `src/server/repositories/authWebauthn.repository.ts` - DELETE/UPDATE on `admin_webauthn_*`
+- `src/server/repositories/booking.repository.ts` - SELECT queries
+- `src/server/repositories/services.repository.ts` - INSERT/UPDATE/DELETE on `services`
+- `src/server/repositories/patient.repository.ts` - SELECT/INSERT/UPDATE/DELETE on `patients`
+- `src/server/repositories/priceCatalog.repository.ts` - Mixed: Drizzle `sql` + raw query
+- `src/server/repositories/staff.repository.ts` - Uses Drizzle `sql` for complex expressions
+
+**Controllers using raw `query()`:**
+- `src/server/controllers/procedures.ts` - INSERT into `images`
+
+#### Acceptable Patterns (Not Issues)
+
+The following patterns are **correct** and should NOT be changed:
+- Drizzle's `sql` template tag for complex expressions: `sql`${table.column} = ${value}``
+- Drizzle's built-in query builders: `.select()`, `.insert()`, `.update()`, `.delete()`
+
+#### Legacy References to Remove
+
+Rules files reference `server/config/database.js` which doesn't exist (migrated to `@/db/drizzle.ts`):
+- `.kilocode/rules/debug.md`
+- `.kilocode/rules/review.md`
+- `.agents/rules/debug.md`
+- `.agents/rules/review.md`
+
+#### Recommended Approach
+
+1. **Phase 1** - Convert repositories one by one, starting with simpler ones:
+   - Convert `user.repository.ts` (straightforward UPDATE patterns)
+   - Convert `news.repository.ts` (straightforward CRUD)
+   
+2. **Phase 2** - Convert services that depend on repositories
+
+3. **Phase 3** - Handle complex cases in `authSecurity.repository.ts` and `patient.repository.ts`
+
+4. **Phase 4** - Remove the raw `query()` wrapper from `@/db/drizzle.ts` once all migrations complete
+
+#### Benefits of Complete Migration
+
+- Type safety for all database queries
+- Automatic schema validation
+- Better IDE autocomplete
+- Reduced risk of SQL injection errors
+- Consistent query patterns across codebase
+
 
 ---
 

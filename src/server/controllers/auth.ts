@@ -52,6 +52,7 @@ import {
 } from '@/server/validators/auth';
 import { clearFailedAttemptsByIp, getClientIp } from '@/server/utils/rateLimit';
 import { parseAuthPositiveIntEnv } from '@/server/security/authEnv';
+import { getSafeErrorLogDetails } from '@/lib/safeErrorLog';
 
 const ACCESS_COOKIE_NAME = 'admin_access_token';
 const LEGACY_COOKIE_NAME = 'admin_token';
@@ -227,6 +228,58 @@ function handleControllerError(
     );
 }
 
+type LoginInternalErrorClassification = {
+    status: number;
+    code: string;
+    message: string;
+};
+
+function classifyLoginInternalError(error: unknown): LoginInternalErrorClassification {
+    const errorCode =
+        typeof (error as { code?: unknown })?.code === 'string'
+            ? (error as { code: string }).code
+            : undefined;
+
+    if (errorCode === '42P01') {
+        return {
+            status: 503,
+            code: 'AUTH_STORAGE_MISSING_TABLES',
+            message:
+                'Authentication service is temporarily unavailable due to missing database tables.',
+        };
+    }
+
+    if (errorCode === '42703') {
+        return {
+            status: 503,
+            code: 'AUTH_STORAGE_SCHEMA_MISMATCH',
+            message:
+                'Authentication service is temporarily unavailable due to a database schema mismatch.',
+        };
+    }
+
+    if (
+        errorCode?.startsWith('08') ||
+        errorCode === '57P01' ||
+        errorCode === 'ETIMEDOUT' ||
+        errorCode === 'ECONNREFUSED' ||
+        errorCode === 'ECONNRESET' ||
+        errorCode === 'ENOTFOUND'
+    ) {
+        return {
+            status: 503,
+            code: 'AUTH_STORAGE_UNAVAILABLE',
+            message: 'Authentication service is temporarily unavailable. Please try again shortly.',
+        };
+    }
+
+    return {
+        status: 500,
+        code: 'AUTH_LOGIN_INTERNAL_ERROR',
+        message: 'Login failed due to an internal server error.',
+    };
+}
+
 export async function login(request: Request): Promise<Response> {
     const jwtSecret = getJwtSecret();
     if (!jwtSecret) {
@@ -247,7 +300,59 @@ export async function login(request: Request): Promise<Response> {
         const response = NextResponse.json({ success: true, data: result });
         return withAuthCookies(response, result.accessToken, result.refreshToken);
     } catch (error) {
-        return handleControllerError(error, '/api/auth/login', 'Login failed');
+        const requestId = request.headers.get('x-request-id') ?? 'unknown';
+
+        if (error instanceof SyntaxError) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Invalid JSON payload',
+                },
+                { status: 400 }
+            );
+        }
+
+        if (error instanceof ZodError) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Invalid payload',
+                },
+                { status: 400 }
+            );
+        }
+
+        if (error instanceof AuthDomainError) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: error.message,
+                    code: error.code,
+                },
+                { status: error.statusCode }
+            );
+        }
+
+        const safeDetails = getSafeErrorLogDetails(error);
+        const classification = classifyLoginInternalError(error);
+
+        log.error('Auth login internal failure', {
+            route: '/api/auth/login',
+            requestId,
+            ...safeDetails,
+            classifiedCode: classification.code,
+            classifiedStatus: classification.status,
+        });
+
+        return NextResponse.json(
+            {
+                success: false,
+                error: classification.message,
+                code: classification.code,
+                requestId,
+            },
+            { status: classification.status }
+        );
     }
 }
 

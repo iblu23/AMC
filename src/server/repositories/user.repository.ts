@@ -1,6 +1,24 @@
 import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 
+type PgErrorLike = {
+    code?: string;
+    message?: string;
+};
+
+function isUndefinedColumnError(error: unknown): boolean {
+    const pgError = error as PgErrorLike;
+    if (pgError?.code === '42703') {
+        return true;
+    }
+
+    return (
+        typeof pgError?.message === 'string' &&
+        pgError.message.toLowerCase().includes('column') &&
+        pgError.message.toLowerCase().includes('does not exist')
+    );
+}
+
 // ── Types ───────────────────────────────────────────────────────────────────
 
 export type AdminUserWithPassword = {
@@ -76,28 +94,67 @@ export type AdminUserPassword = {
 export async function findActiveAdminUserByEmailWithPassword(
     email: string
 ): Promise<AdminUserWithPassword | null> {
-    const { rows } = await query<AdminUserWithPassword>(
-        `SELECT
-            id,
-            email,
-            password_hash,
-            name,
-            role,
-            COALESCE(failed_login_attempts, 0) AS failed_login_attempts,
-            locked_until,
-            COALESCE(totp_enabled, 0) AS totp_enabled,
-            totp_secret_encrypted,
-            backup_codes_encrypted,
-            last_login_ip,
-            last_login_fingerprint,
-            COALESCE(is_email_verified, 0) AS is_email_verified,
-            email_verified_at
-        FROM admin_users
-        WHERE LOWER(email) = LOWER($1) AND is_active = 1`,
-        [email]
-    );
+    try {
+        const { rows } = await query<AdminUserWithPassword>(
+            `SELECT
+                id,
+                email,
+                password_hash,
+                name,
+                role,
+                COALESCE(failed_login_attempts, 0) AS failed_login_attempts,
+                locked_until,
+                COALESCE(totp_enabled, 0) AS totp_enabled,
+                totp_secret_encrypted,
+                backup_codes_encrypted,
+                last_login_ip,
+                last_login_fingerprint,
+                COALESCE(is_email_verified, 0) AS is_email_verified,
+                email_verified_at
+            FROM admin_users
+            WHERE LOWER(email) = LOWER($1) AND is_active = 1`,
+            [email]
+        );
 
-    return rows[0] ?? null;
+        return rows[0] ?? null;
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        log.warn(
+            'Legacy admin_users schema detected during login lookup; using compatibility query',
+            {
+                route: 'user.repository',
+                email: '***',
+                error: error instanceof Error ? error.message : String(error),
+            }
+        );
+
+        const { rows } = await query<AdminUserWithPassword>(
+            `SELECT
+                id,
+                email,
+                password_hash,
+                name,
+                role,
+                0 AS failed_login_attempts,
+                NULL::timestamp AS locked_until,
+                0 AS totp_enabled,
+                NULL::text AS totp_secret_encrypted,
+                NULL::text AS backup_codes_encrypted,
+                NULL::text AS last_login_ip,
+                NULL::text AS last_login_fingerprint,
+                CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END AS is_email_verified,
+                NULL::timestamp AS email_verified_at
+            FROM admin_users
+            WHERE LOWER(email) = LOWER($1)
+            LIMIT 1`,
+            [email]
+        );
+
+        return rows[0] ?? null;
+    }
 }
 
 export async function updateAdminLastLogin(userId: number): Promise<void> {
@@ -170,14 +227,7 @@ export async function insertAdminUser(input: {
         )
         VALUES ($1, $2, $3, $4, $5, $6)
         RETURNING id, email, name, role`,
-        [
-            input.email,
-            input.passwordHash,
-            input.name,
-            input.role,
-            isEmailVerified,
-            emailVerifiedAt,
-        ]
+        [input.email, input.passwordHash, input.name, input.role, isEmailVerified, emailVerifiedAt]
     );
 
     return rows[0];

@@ -356,13 +356,15 @@ class AdminApiService {
                 throw new AdminApiError(
                     `401 Unauthorized: ${data.error || 'Authentication required'}`,
                     401,
-                    data.code
+                    data.code,
+                    data.requestId
                 );
             }
             throw new AdminApiError(
                 `${response.status} ${data.error || 'Request failed'}`,
                 response.status,
-                data.code
+                data.code,
+                data.requestId
             );
         }
 
@@ -1960,7 +1962,8 @@ export class AdminApiError extends Error {
     constructor(
         message: string,
         public readonly status: number,
-        public readonly code?: string
+        public readonly code?: string,
+        public readonly requestId?: string
     ) {
         super(message);
         this.name = 'AdminApiError';

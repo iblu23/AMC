@@ -48,6 +48,25 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
     const [totpCode, setTotpCode] = useState('');
     const [backupCode, setBackupCode] = useState('');
 
+    const formatLoginInfrastructureError = (apiError: AdminApiError): string | null => {
+        const requestIdSegment = apiError.requestId
+            ? ` Support reference: ${apiError.requestId}.`
+            : '';
+
+        switch (apiError.code) {
+            case 'AUTH_STORAGE_MISSING_TABLES':
+                return `Authentication database tables are missing in the active environment.${requestIdSegment}`;
+            case 'AUTH_STORAGE_SCHEMA_MISMATCH':
+                return `Authentication database schema mismatch detected in the active environment.${requestIdSegment}`;
+            case 'AUTH_STORAGE_UNAVAILABLE':
+                return `Authentication database is currently unavailable.${requestIdSegment}`;
+            case 'AUTH_LOGIN_INTERNAL_ERROR':
+                return `Internal authentication error. Please try again in a moment.${requestIdSegment}`;
+            default:
+                return null;
+        }
+    };
+
     useEffect(() => {
         const reasonMessage = mapReasonToMessage(reason, t);
         if (reasonMessage) {
@@ -116,6 +135,15 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
                 if (process.env.NODE_ENV !== 'production') {
                     logger.error('Login error:', { error: err });
                 }
+
+                if (err instanceof AdminApiError) {
+                    const infraMessage = formatLoginInfrastructureError(err);
+                    if (infraMessage) {
+                        setError(infraMessage);
+                        return;
+                    }
+                }
+
                 setError(err instanceof Error ? err.message : t('admin.login.loginFailed'));
             }
         } finally {

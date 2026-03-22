@@ -65,6 +65,42 @@ describe('user.repository strict snake_case schema', () => {
         expect(queryMock).toHaveBeenCalledTimes(1);
     });
 
+    it('falls back to compatibility query when auth columns are missing', async () => {
+        const missingColumnError = Object.assign(new Error('column "is_active" does not exist'), {
+            code: '42703',
+        });
+
+        queryMock.mockRejectedValueOnce(missingColumnError).mockResolvedValueOnce({
+            rows: [
+                {
+                    id: 1,
+                    email: 'admin@example.com',
+                    password_hash: '$2b$12$hash',
+                    name: 'Admin',
+                    role: 'superadmin',
+                    failed_login_attempts: 0,
+                    locked_until: null,
+                    totp_enabled: 0,
+                    totp_secret_encrypted: null,
+                    backup_codes_encrypted: null,
+                    last_login_ip: null,
+                    last_login_fingerprint: null,
+                    is_email_verified: 1,
+                    email_verified_at: null,
+                },
+            ],
+        });
+
+        const result = await findActiveAdminUserByEmailWithPassword('admin@example.com');
+
+        expect(queryMock).toHaveBeenCalledTimes(2);
+        expect(result).toMatchObject({
+            id: 1,
+            email: 'admin@example.com',
+            role: 'superadmin',
+        });
+    });
+
     it('returns null when user is not found', async () => {
         queryMock.mockResolvedValueOnce({ rows: [] });
 
