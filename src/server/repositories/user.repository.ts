@@ -165,21 +165,53 @@ export async function updateAdminLastLogin(userId: number): Promise<void> {
 }
 
 export async function findAdminUserById(userId: number): Promise<AdminUserMe | null> {
-    const { rows } = await query<AdminUserMe>(
-        `SELECT
-            id,
-            email,
-            name,
-            role,
-            COALESCE(is_email_verified, CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END) AS is_email_verified,
-            email_verified_at,
-            last_login
-         FROM admin_users
-         WHERE id = $1`,
-        [userId]
-    );
+    try {
+        const { rows } = await query<AdminUserMe>(
+            `SELECT
+                id,
+                email,
+                name,
+                role,
+                COALESCE(is_email_verified, CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END) AS is_email_verified,
+                email_verified_at,
+                last_login
+             FROM admin_users
+             WHERE id = $1`,
+            [userId]
+        );
 
-    return rows[0] ?? null;
+        return rows[0] ?? null;
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        log.warn(
+            'Legacy admin_users schema detected during user lookup; using compatibility query',
+            {
+                route: 'user.repository',
+                userId,
+                error: error instanceof Error ? error.message : String(error),
+            }
+        );
+
+        const { rows } = await query<AdminUserMe>(
+            `SELECT
+                id,
+                email,
+                name,
+                role,
+                CASE WHEN role = 'superadmin' THEN 1 ELSE 0 END AS is_email_verified,
+                NULL::timestamp AS email_verified_at,
+                last_login
+             FROM admin_users
+             WHERE id = $1
+             LIMIT 1`,
+            [userId]
+        );
+
+        return rows[0] ?? null;
+    }
 }
 
 export async function findAdminUserPasswordById(userId: number): Promise<AdminUserPassword | null> {

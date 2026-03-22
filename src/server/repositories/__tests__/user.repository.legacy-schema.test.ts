@@ -108,6 +108,38 @@ describe('user.repository strict snake_case schema', () => {
         expect(result).toBeNull();
     });
 
+    it('falls back when findAdminUserById hits legacy schema columns', async () => {
+        const missingColumnError = Object.assign(
+            new Error('column "is_email_verified" does not exist'),
+            {
+                code: '42703',
+            }
+        );
+
+        queryMock.mockRejectedValueOnce(missingColumnError).mockResolvedValueOnce({
+            rows: [
+                {
+                    id: 7,
+                    email: 'legacy@example.com',
+                    name: 'Legacy User',
+                    role: 'superadmin',
+                    is_email_verified: 1,
+                    email_verified_at: null,
+                    last_login: null,
+                },
+            ],
+        });
+
+        const result = await findAdminUserById(7);
+
+        expect(queryMock).toHaveBeenCalledTimes(2);
+        expect(result).toMatchObject({
+            id: 7,
+            email: 'legacy@example.com',
+            is_email_verified: 1,
+        });
+    });
+
     it('lists admin users without fallback', async () => {
         queryMock.mockResolvedValueOnce({
             rows: [
