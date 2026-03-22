@@ -23,10 +23,9 @@ import {
     ArrowDown,
     Languages,
     ChevronDown,
-    CheckCircle,
-    AlertCircle,
 } from 'lucide-react';
 import AIFormFillButton from './AIFormFillButton';
+import AdminStatusPanel from './AdminStatusPanel';
 import TranslationTabs from './TranslationTabs';
 import SeoSentinel from './SeoSentinel';
 import { buildSeoSentinelReport, type SeoSentinelReport } from '../../lib/seoSentinel';
@@ -770,26 +769,14 @@ export default function PatientContentManager() {
         <div className="space-y-6">
             {/* Status alert */}
             {saveStatus && (
-                <div
-                    className={`flex items-center gap-2 px-4 py-3 rounded-xl text-sm ${
-                        saveStatus.type === 'success'
-                            ? 'bg-green-50 border border-green-200 text-green-700'
-                            : 'bg-red-50 border border-red-200 text-red-700'
-                    }`}
-                >
-                    {saveStatus.type === 'success' ? (
-                        <CheckCircle size={16} className="flex-shrink-0" />
-                    ) : (
-                        <AlertCircle size={16} className="flex-shrink-0" />
-                    )}
-                    <span>{saveStatus.message}</span>
-                    <button
-                        onClick={() => setSaveStatus(null)}
-                        className="ml-auto p-1 hover:bg-black/5 rounded"
-                    >
-                        <X size={14} />
-                    </button>
-                </div>
+                <AdminStatusPanel
+                    status={saveStatus.type}
+                    message={saveStatus.message}
+                    title={
+                        saveStatus.type === 'success' ? 'Treść zapisana' : 'Treść wymaga korekty'
+                    }
+                    onDismiss={() => setSaveStatus(null)}
+                />
             )}
 
             {/* Header */}

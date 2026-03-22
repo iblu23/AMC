@@ -2,16 +2,8 @@ import { logger } from '@/lib/client-logger';
 import { useState, useEffect, useCallback } from 'react';
 import { adminApi } from '../../services/adminApi';
 import { areJsonValuesEqual } from '@/lib/objectSerialization';
-import {
-    Type,
-    RotateCcw,
-    Save,
-    Eye,
-    ChevronDown,
-    ChevronUp,
-    AlertCircle,
-    Check,
-} from 'lucide-react';
+import AdminStatusPanel from './AdminStatusPanel';
+import { Type, RotateCcw, Save, Eye, ChevronDown, ChevronUp } from 'lucide-react';
 import {
     FontConfig,
     DEFAULT_FONT_CONFIG,
@@ -370,20 +362,16 @@ export default function FontManager() {
 
             {/* Status message */}
             {status && (
-                <div
-                    className={`flex items-center gap-2 px-4 py-3 rounded-lg mb-6 ${
+                <AdminStatusPanel
+                    status={status.type}
+                    message={status.message}
+                    title={
                         status.type === 'success'
-                            ? 'bg-green-50 text-green-700 border border-green-200'
-                            : 'bg-red-50 text-red-700 border border-red-200'
-                    }`}
-                >
-                    {status.type === 'success' ? (
-                        <Check className="w-5 h-5" />
-                    ) : (
-                        <AlertCircle className="w-5 h-5" />
-                    )}
-                    {status.message}
-                </div>
+                            ? 'Ustawienia czcionek zapisane'
+                            : 'Ustawienia czcionek wymagają uwagi'
+                    }
+                    className="mb-6"
+                />
             )}
 
             {/* Unsaved changes indicator */}

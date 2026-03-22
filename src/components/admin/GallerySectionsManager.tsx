@@ -27,6 +27,7 @@ import SectionBackgroundsManager from './SectionBackgroundsManager';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
 import AdminOperationProgressPanel from './AdminOperationProgressPanel';
+import AdminStatusPanel from './AdminStatusPanel';
 import BatchUploadProgressPanel from './BatchUploadProgressPanel';
 import { MAX_BATCH_UPLOAD_FILES, useBatchUpload } from './useBatchUpload';
 
@@ -653,15 +654,15 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
 
                     {/* Status feedback */}
                     {sectionStatus && (
-                        <div
-                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm ${
+                        <AdminStatusPanel
+                            status={sectionStatus.type}
+                            message={sectionStatus.message}
+                            title={
                                 sectionStatus.type === 'success'
-                                    ? 'bg-green-50 text-green-700 border border-green-200'
-                                    : 'bg-red-50 text-red-700 border border-red-200'
-                            }`}
-                        >
-                            {sectionStatus.message}
-                        </div>
+                                    ? 'Sekcja zaktualizowana'
+                                    : 'Sekcja wymaga uwagi'
+                            }
+                        />
                     )}
 
                     <BatchUploadProgressPanel

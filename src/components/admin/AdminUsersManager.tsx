@@ -2,17 +2,8 @@ import { useEffect, useState } from 'react';
 import { AdminApiError, adminApi } from '../../services/adminApi';
 import { runWebauthnAuthenticationCeremony } from '../../lib/webauthnClient';
 import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser';
-import {
-    AlertCircle,
-    Check,
-    Eye,
-    LogOut,
-    Mail,
-    Shield,
-    ShieldCheck,
-    ShieldOff,
-    Trash2,
-} from 'lucide-react';
+import AdminStatusPanel from './AdminStatusPanel';
+import { Eye, LogOut, Mail, Shield, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react';
 
 type AdminUserRecord = {
     id: number;
@@ -334,17 +325,15 @@ export default function AdminUsersManager() {
             </div>
 
             {error && (
-                <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3 text-red-700">
-                    <AlertCircle size={20} />
-                    <span>{error}</span>
-                </div>
+                <AdminStatusPanel
+                    status="error"
+                    message={error}
+                    title="Operacja nie powiodła się"
+                />
             )}
 
             {success && (
-                <div className="p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3 text-green-700">
-                    <Check size={20} />
-                    <span>{success}</span>
-                </div>
+                <AdminStatusPanel status="success" message={success} title="Operacja zakończona" />
             )}
 
             <div className="bg-white border border-[#E8ECF0] rounded-xl p-6">

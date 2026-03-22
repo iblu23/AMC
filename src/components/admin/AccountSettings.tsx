@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { adminApi } from '../../services/adminApi';
-import { Lock, Check, AlertCircle, Shield, KeyRound } from 'lucide-react';
+import { Lock, Shield, KeyRound } from 'lucide-react';
+import AdminStatusPanel from './AdminStatusPanel';
 import {
     runWebauthnAuthenticationCeremony,
     runWebauthnRegistrationCeremony,
@@ -365,17 +366,21 @@ export default function AccountSettings() {
             </p>
 
             {success && (
-                <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3 text-green-700">
-                    <Check size={20} />
-                    <span>Hasło zostało zmienione pomyślnie</span>
-                </div>
+                <AdminStatusPanel
+                    status="success"
+                    message="Hasło zostało zmienione pomyślnie"
+                    title="Hasło zaktualizowane"
+                    className="mb-6"
+                />
             )}
 
             {error && (
-                <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3 text-red-600">
-                    <AlertCircle size={20} />
-                    <span>{error}</span>
-                </div>
+                <AdminStatusPanel
+                    status="error"
+                    message={error}
+                    title="Nie udało się zmienić hasła"
+                    className="mb-6"
+                />
             )}
 
             <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] border border-[#DDE2E8] p-6">
@@ -474,15 +479,21 @@ export default function AccountSettings() {
                 </p>
 
                 {twoFactorError && (
-                    <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
-                        {twoFactorError}
-                    </div>
+                    <AdminStatusPanel
+                        status="error"
+                        message={twoFactorError}
+                        title="2FA wymaga uwagi"
+                        className="mb-4"
+                    />
                 )}
 
                 {twoFactorSuccess && (
-                    <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
-                        {twoFactorSuccess}
-                    </div>
+                    <AdminStatusPanel
+                        status="success"
+                        message={twoFactorSuccess}
+                        title="2FA zaktualizowane"
+                        className="mb-4"
+                    />
                 )}
 
                 {!twoFactorSetup ? (

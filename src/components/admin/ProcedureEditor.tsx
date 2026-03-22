@@ -14,12 +14,11 @@ import {
     Image as ImageIcon,
     Clock,
     Users,
-    AlertCircle,
-    CheckCircle,
     Layers,
 } from 'lucide-react';
 import ProcedureCategorySelect from './ProcedureCategorySelect';
 import ProcedureImagePicker from './ProcedureImagePicker';
+import AdminStatusPanel from './AdminStatusPanel';
 
 interface ProcedureEditorProps {
     procedureId?: number;
@@ -418,23 +417,23 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
 
             {/* Alerts */}
             {error && (
-                <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3 text-red-700">
-                    <AlertCircle size={20} />
-                    <span>{error}</span>
-                    <button onClick={() => setError(null)} className="ml-auto">
-                        <X size={18} />
-                    </button>
-                </div>
+                <AdminStatusPanel
+                    status="error"
+                    message={error}
+                    title="Nie udało się zapisać zabiegu"
+                    onDismiss={() => setError(null)}
+                    className="mb-6"
+                />
             )}
 
             {success && (
-                <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3 text-green-700">
-                    <CheckCircle size={20} />
-                    <span>{success}</span>
-                    <button onClick={() => setSuccess(null)} className="ml-auto">
-                        <X size={18} />
-                    </button>
-                </div>
+                <AdminStatusPanel
+                    status="success"
+                    message={success}
+                    title="Zabieg zapisany"
+                    onDismiss={() => setSuccess(null)}
+                    className="mb-6"
+                />
             )}
 
             <form onSubmit={handleSubmit} className="space-y-6">
