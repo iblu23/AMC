@@ -115,4 +115,36 @@ describe('GET /api/gallery-sections/[sectionKey]/photos', () => {
         expect(logWarnMock).toHaveBeenCalledTimes(1);
         expect(logErrorMock).not.toHaveBeenCalled();
     });
+
+    it('returns an empty list when the section lookup hits a legacy schema mismatch after fallback', async () => {
+        orderByMock.mockRejectedValueOnce(
+            Object.assign(new Error('column "filename" does not exist'), { code: '42703' })
+        );
+
+        queryMock.mockResolvedValueOnce({
+            rows: [],
+        });
+
+        limitMock.mockRejectedValueOnce(
+            Object.assign(new Error('relation "gallery_sections" does not exist'), {
+                code: '42P01',
+            })
+        );
+
+        const { GET } = await import('./route');
+
+        const response = await GET(
+            new Request('http://localhost/api/gallery-sections/home_featured/photos') as never,
+            {
+                params: Promise.resolve({ sectionKey: 'home_featured' }),
+            }
+        );
+
+        const json = await response.json();
+        expect(response.status).toBe(200);
+        expect(json).toEqual({ success: true, data: [] });
+        expect(queryMock).toHaveBeenCalledTimes(1);
+        expect(logWarnMock).toHaveBeenCalledTimes(2);
+        expect(logErrorMock).not.toHaveBeenCalled();
+    });
 });

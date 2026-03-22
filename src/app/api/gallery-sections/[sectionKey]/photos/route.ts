@@ -140,15 +140,6 @@ async function GETHandler(
     try {
         const { sectionKey } = await params;
 
-        const sectionRows = await db
-            .select({ sectionKey: gallerySections.sectionKey })
-            .from(gallerySections)
-            .where(eq(gallerySections.sectionKey, sectionKey))
-            .limit(1);
-        if (!sectionRows[0]) {
-            return error('Section not found', 404);
-        }
-
         let photos: ReturnType<typeof toGalleryPhotoApiRow>[] | LegacyGalleryPhotoApiRecord[] = [];
 
         try {
@@ -179,6 +170,37 @@ async function GETHandler(
             });
 
             photos = await fetchLegacySectionPhotos(sectionKey);
+        }
+
+        if (photos.length > 0) {
+            return success(photos);
+        }
+
+        try {
+            const sectionRows = await db
+                .select({ sectionKey: gallerySections.sectionKey })
+                .from(gallerySections)
+                .where(eq(gallerySections.sectionKey, sectionKey))
+                .limit(1);
+
+            if (!sectionRows[0]) {
+                return error('Section not found', 404);
+            }
+        } catch (sectionLookupError) {
+            const sectionErr =
+                sectionLookupError instanceof Error
+                    ? sectionLookupError
+                    : new Error(String(sectionLookupError));
+
+            if (!isDatabaseSchemaError(sectionErr)) {
+                throw sectionLookupError;
+            }
+
+            log.warn('Skipping gallery section existence check due to schema compatibility', {
+                route: '/api/gallery-sections/[sectionKey]/photos',
+                sectionKey,
+                errorMessage: sectionErr.message,
+            });
         }
 
         return success(photos);
