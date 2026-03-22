@@ -250,23 +250,305 @@ src/domains/{domain}/
 
 ### Action Items
 
-| #   | Task                                                                                                                                                                                                       | Effort | Dependencies | Verification                                 |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------ | -------------------------------------------- |
-| 2.1 | **SEO Domain Module** - Create `src/domains/seo/` and move `procedureSeo.ts`, `staffSeo.ts`, `seoSentinel.ts`, `seoQuality.ts` ✓ COMPLETE                                                                  | L      | None         | Domain module exists with all SEO utilities  |
-| 2.2 | **Content Domain Module** - Create `src/domains/content/` consolidating Patient Content, News, Testimonials, Gallery Sections, Staff profiles, Procedures, Price Catalog, and "Our Center" pages           | L      | None         | Domain module exists with unified validation |
-| 2.3 | **API Route Standardization** - All routes use `lib/withErrorHandling.ts`, `lib/logger.ts`, propagate `x-request-id`, return `{ success, data?, error? }`                                                  | M      | 2.1, 2.2     | Lint check passes                            |
-| 2.4 | **Server Layer Enforcement** - Move inline validation from controllers to `validators/`, ensure delegation pattern                                                                                         | M      | 2.3          | Code review                                  |
-| 2.5 | **Drizzle Raw SQL Cleanup** - Convert remaining raw `query()` calls to Drizzle ORM queries. See findings below. _(4 APIs migrated: gallery-sections, patient-content, testimonials, procedure-categories)_ | L      | None         | All repositories use Drizzle queries         |
+| #   | Task                                                                                                                                                                                                       | Effort | Dependencies | Verification                                          |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------ | ----------------------------------------------------- |
+| 2.1 | **SEO Domain Module** - Create `src/domains/seo/` and move `procedureSeo.ts`, `staffSeo.ts`, `seoSentinel.ts`, `seoQuality.ts`, `medicalSchema.ts`, `seoConfig.ts`                                         | L      | None         | ✅ Done — Domain module exists with all SEO utilities |
+| 2.2 | **Content Domain Module** - Create `src/domains/content/` consolidating Patient Content, News, Testimonials, Gallery Sections, Staff profiles, Procedures, Price Catalog, and "Our Center" pages           | L      | None         | Domain module exists with unified validation          |
+| 2.3 | **API Route Standardization** - All routes use `lib/withErrorHandling.ts`, `lib/logger.ts`, propagate `x-request-id`, return `{ success, data?, error? }`                                                  | M      | 2.1, 2.2     | Lint check passes                                     |
+| 2.4 | **Server Layer Enforcement** - Move inline validation from controllers to `validators/`, ensure delegation pattern                                                                                         | M      | 2.3          | Code review                                           |
+| 2.5 | **Drizzle Raw SQL Cleanup** - Convert remaining raw `query()` calls to Drizzle ORM queries. See findings below. _(4 APIs migrated: gallery-sections, patient-content, testimonials, procedure-categories)_ | L      | None         | All repositories use Drizzle queries                  |
+
+---
+
+### 2.3 API Route Standardization - Implementation Strategy
+
+> **Analysis Date:** 2026-03-22
+> **Current Compliance:** ~13.5% (26/192 routes use `withErrorHandling`)
+> **Target:** 100% compliance
+
+#### Current State Metrics
+
+| Metric                           | Count | Percentage |
+| -------------------------------- | ----- | ---------- |
+| Total API Routes                 | 192   | 100%       |
+| Using `withErrorHandling`        | 26    | 13.5%      |
+| Using `success: true` pattern    | 120   | 62.5%      |
+| Using `x-request-id` propagation | 105   | 54.7%      |
+
+#### Target Pattern
+
+All API routes must follow this pattern:
+
+```typescript
+// src/app/api/resource/route.ts
+import { NextRequest, NextResponse } from 'next/server';
+import { withErrorHandling } from '@/lib/withErrorHandling';
+import { log } from '@/lib/logger';
+
+export const GET = withErrorHandling(async (request: NextRequest) => {
+    const data = await fetchResource();
+    return NextResponse.json({ success: true, data });
+});
+
+export const POST = withErrorHandling(async (request: NextRequest) => {
+    const body = await request.json();
+    const data = await createResource(body);
+    return NextResponse.json({ success: true, data }, { status: 201 });
+});
+```
+
+**Requirements:**
+
+1. ✅ All routes use `lib/withErrorHandling.ts` (centralized error handling + request-id propagation)
+2. ✅ All routes use `lib/logger.ts` for structured logging
+3. ✅ All routes propagate `x-request-id` header in responses
+4. ✅ All routes return `{ success: true, data?, error? }` envelope
+
+#### Gap Analysis: Routes Missing Standardization
+
+**High Priority (Critical Business Logic):**
+
+| Category     | Routes Missing                                                                           | Issue                                               |
+| ------------ | ---------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| **Auth**     | `auth/login`, `auth/register`, `auth/me`, `auth/password`, `auth/logout`, `auth/refresh` | No `withErrorHandling`, manual error handling       |
+| **Bookings** | `bookings/*` (bulk, available-slots, consultation, [id]/status)                          | Rate limiting but inconsistent error handling       |
+| **Patients** | `patients/*`                                                                             | Manual error handling, inconsistent response format |
+| **Payments** | `payments/*`                                                                             | Mixed patterns                                      |
+
+**Medium Priority (Admin/Management):**
+
+| Category          | Routes Missing                          | Issue                                     |
+| ----------------- | --------------------------------------- | ----------------------------------------- |
+| **Procedures**    | `procedures/[slugOrId]/*`               | Inline validation, no `withErrorHandling` |
+| **Staff**         | `staff/*`                               | Mixed patterns                            |
+| **News**          | `news/*`                                | Partial standardization                   |
+| **Price Catalog** | `price-catalog/*`, `price-management/*` | Most use correct pattern                  |
+
+**Lower Priority (Utilities/System):**
+
+| Category         | Routes           | Issue                              |
+| ---------------- | ---------------- | ---------------------------------- |
+| **Images**       | `images/*`       | Inconsistent                       |
+| **Translations** | `translations/*` | Complex, manual handling           |
+| **Chatbot**      | `chatbot/*`      | Has rate limiting but inconsistent |
+
+#### Implementation Plan
+
+**Phase 1: Classification & Planning**
+
+```
+Priority A (Critical - ~25 routes)
+├── auth/*
+├── bookings/*
+├── payments/*
+└── patients/*
+
+Priority B (High - ~40 routes)
+├── procedures/*
+├── staff/*
+├── news/*
+└── testimonials/*
+
+Priority C (Medium - ~50 routes)
+├── price-management/*
+├── locations/*
+└── content-locations/*
+
+Priority D (Low - remaining)
+└── utilities, health, etc.
+```
+
+**Phase 2: Execution Order**
+
+| #   | Action                          | Routes | Effort | Risk   |
+| --- | ------------------------------- | ------ | ------ | ------ |
+| 1   | Fix auth routes (`auth/*`)      | 15     | S      | High   |
+| 2   | Fix bookings (`bookings/*`)     | 8      | M      | Medium |
+| 3   | Fix patients (`patients/*`)     | 6      | M      | Medium |
+| 4   | Fix payments (`payments/*`)     | 5      | M      | Medium |
+| 5   | Fix procedures (`procedures/*`) | 15     | M      | Medium |
+| 6   | Fix staff (`staff/*`)           | 18     | M      | Low    |
+| 7   | Fix news/testimonials           | 10     | S      | Low    |
+| 8   | Fix remaining                   | ~115   | L      | Low    |
+
+**Phase 3: Transformation Pattern**
+
+```typescript
+// BEFORE (non-compliant)
+export const GET = async (request: NextRequest) => {
+    try {
+        const data = await db.select().from(table);
+        return NextResponse.json({ success: true, data });
+    } catch (error) {
+        return NextResponse.json({ error: 'Failed' }, { status: 500 });
+    }
+};
+
+// AFTER (compliant)
+export const GET = withErrorHandling(async (request: NextRequest) => {
+    const data = await db.select().from(table);
+    return NextResponse.json({ success: true, data });
+});
+```
+
+#### Verification Commands
+
+```bash
+# Check withErrorHandling usage (target: 192)
+grep -r "withErrorHandling" src/app/api --include="route.ts" | wc -l
+
+# Check response format
+grep -r "success:" src/app/api --include="route.ts" | wc -l
+
+# Check request-id propagation
+grep -r "x-request-id" src/app/api --include="route.ts" | wc -l
+
+# Final verification
+npm run lint
+```
+
+#### Risks & Mitigations
+
+| Risk                             | Mitigation                                                      |
+| -------------------------------- | --------------------------------------------------------------- |
+| Breaking auth routes             | Test each auth flow manually after change                       |
+| Rate limiting conflicts          | `withErrorHandling` doesn't affect rate-limit headers           |
+| Response format breaking clients | Maintain backward compatibility with `{ success, data, error }` |
+
+#### Effort Estimate
+
+- **Total:** 20-24 hours (Medium-Large)
+- **Verification:** `npm run lint` passes
+- **Dependencies:** Requires 2.1 (SEO Domain) and 2.2 (Content Domain) completion
+
+---
+
+### 2.4 Server Layer Enforcement - Implementation Strategy
+
+> **Analysis Date:** 2026-03-22
+> **Current Status:** Mostly Compliant (11/11 controllers use validators)
+
+#### Current State Analysis
+
+**Controllers and Their Validator Usage:**
+
+| Controller                 | Validator File                        | Status              |
+| -------------------------- | ------------------------------------- | ------------------- |
+| `auth.ts`                  | `validators/auth.ts`                  | ✅ Using validators |
+| `booking.ts`               | `validators/booking.ts`               | ✅ Using validators |
+| `currencyPreference.ts`    | `validators/currencyPreference.ts`    | ✅ Using validators |
+| `exchangeRates.ts`         | `validators/exchangeRates.ts`         | ✅ Using validators |
+| `exchangeRateSettings.ts`  | `validators/exchangeRateSettings.ts`  | ✅ Using validators |
+| `news.ts`                  | `validators/news.ts`                  | ✅ Using validators |
+| `patient.ts`               | `validators/patient.ts`               | ✅ Using validators |
+| `procedureDoctorPrices.ts` | `validators/procedureDoctorPrices.ts` | ✅ Using validators |
+| `procedures.ts`            | `validators/procedures.ts`            | ✅ Using validators |
+| `services.ts`              | `validators/services.ts`              | ✅ Using validators |
+| `staff.ts`                 | `validators/staff.ts`                 | ✅ Using validators |
+
+**Delegation Pattern Analysis:**
+
+All 11 controllers follow the correct delegation pattern:
+
+```typescript
+// Controller pattern (correct)
+export async function createResource(request: Request) {
+    // 1. Validate input using Zod schemas from validators/
+    const payload = createResourceSchema.parse(body);
+
+    // 2. Delegate to service layer
+    const result = await createResourceService(payload);
+
+    // 3. Return response
+    return NextResponse.json({ success: true, data: result });
+}
+```
+
+#### Gap Analysis
+
+| Issue                                  | Location                        | Severity | Action                            |
+| -------------------------------------- | ------------------------------- | -------- | --------------------------------- |
+| Inline helper functions in controllers | `procedures.ts` (lines 59-478)  | Low      | Move price formatting to service  |
+| Raw SQL in controller                  | `procedures.ts` (lines 100-146) | Medium   | Move image upload to service      |
+| Complex response building              | `procedures.ts` (lines 239-424) | Low      | Consider moving to domain service |
+
+#### Implementation Plan
+
+**Phase 1: Verify Delegation Pattern (Complete)**
+
+All controllers already import and use validators. The delegation pattern is in place.
+
+**Phase 2: Remove Inline Validation (Optional Enhancement)**
+
+If any controllers still have inline Zod schemas (not imported from validators):
+
+```typescript
+// BEFORE (inline validation)
+export async function createStaff(request: Request) {
+    const schema = z.object({ name: z.string().min(1) }); // ❌ Inline
+    const payload = schema.parse(await request.json());
+}
+
+// AFTER (imported validator)
+export async function createStaff(request: Request) {
+    const payload = staffPayloadSchema.parse(await request.json()); // ✅ From validators/
+}
+```
+
+**Phase 3: Move Business Logic from Controllers to Services**
+
+| Controller      | Inline Logic                                 | Move To                 |
+| --------------- | -------------------------------------------- | ----------------------- |
+| `procedures.ts` | Price formatting (`convertPriceValue`, etc.) | `proceduresService.ts`  |
+| `procedures.ts` | Image upload (`uploadStepImage`)             | `imageUploadService.ts` |
+
+#### Verification Commands
+
+```bash
+# Check all controllers import from validators
+grep -r "from.*validators" src/server/controllers | wc -l
+
+# Check for inline Zod in controllers (should be 0)
+grep -r "z\.object\|z\.string\|z\.number" src/server/controllers --include="*.ts" | grep -v "validators/" | wc -l
+
+# Verify services are called from controllers
+grep -r "InService\|Service" src/server/controllers | wc -l
+```
+
+#### Completion Criteria
+
+- [x] All controllers import validation schemas from `src/server/validators/`
+- [x] All controllers delegate to services (not direct DB access)
+- [ ] Complex business logic in controllers moved to services (optional)
+- [ ] No inline validation schemas in controllers
+
+#### Risk Assessment
+
+| Risk                                        | Impact | Mitigation                      |
+| ------------------------------------------- | ------ | ------------------------------- |
+| Breaking existing validators                | High   | Ensure all schemas have tests   |
+| Moving business logic breaks existing flows | Medium | Test thoroughly after each move |
+
+#### Effort Estimate
+
+- **Current State:** 90% complete
+- **Remaining Work:** 2-4 hours (optional enhancements)
+- **Dependencies:** Requires 2.3 (API Route Standardization) completion
+
+---
 
 ### Existing SEO/Content Files to Consolidate
 
-**SEO Files (to move to `src/domains/seo/`):**
+**SEO Files (✅ MOVED to `src/domains/seo/services/`):**
 
-- `src/lib/seo/procedureSeo.ts` → `src/domains/seo/services/`
-- `src/lib/seo/staffSeo.ts` → `src/domains/seo/services/`
-- `src/lib/seoSentinel.ts` → `src/domains/seo/services/`
-- `src/lib/seoQuality.ts` → `src/domains/seo/services/`
-- `src/lib/medicalSchema.ts` → `src/domains/seo/services/`
+- ✅ `src/lib/procedureSeo.ts` → `src/domains/seo/services/procedureSeo.ts` (re-export alias at old path)
+- ✅ `src/lib/staffSeo.ts` → `src/domains/seo/services/staffSeo.ts` (re-export alias at old path)
+- ✅ `src/lib/seoSentinel.ts` → `src/domains/seo/services/seoSentinel.ts` (re-export alias at old path)
+- ✅ `src/lib/seoQuality.ts` → `src/domains/seo/services/seoQuality.ts` (re-export alias at old path)
+- ✅ `src/lib/medicalSchema.ts` → `src/domains/seo/services/medicalSchema.ts` (re-export alias at old path)
+- ✅ `src/lib/seoConfig.ts` → `src/domains/seo/services/seoConfig.ts` (re-export alias at old path)
+
+> **Note:** Old `src/lib/` files are now `@deprecated` re-export stubs pointing to `@/domains/seo/services/`. All 66 existing importers continue working. New code should import from `@/domains/seo`. The SEO domain is not re-exported from the top-level `src/domains/index.ts` barrel due to a `GeoCoordinates` naming collision with `medical-travel` — import directly from `@/domains/seo`.
 
 **Content Files (to move to `src/domains/content/`):**
 
@@ -300,92 +582,194 @@ src/domains/{domain}/
 - Validation pattern: `src/server/validators/`
 - API pattern: `src/app/api/price-management/` (best practice)
 
-### Raw SQL Migration Findings (2026-03-21)
+### 2.5 Drizzle Raw SQL Cleanup - Implementation Strategy
 
-**Analysis Date:** 2026-03-21  
-**Total Raw SQL Locations Found:** 101
+> **Analysis Date:** 2026-03-22
+> **Current State:** 18 files still use raw `query()` function
 
-#### Issue Summary
+#### Current State Analysis
 
-The migration to Drizzle ORM is **incomplete**. While Drizzle is installed and configured in `@/db/drizzle.ts`, the codebase still uses a **raw SQL wrapper function** (`query()`) instead of Drizzle's type-safe query builder.
+**Files Using Raw `query()` (18 locations):**
 
-#### Root Cause
+| Category         | Files                                                                                                                                                                                                                                                                                                                                                                                                  | Count |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| **Services**     | `locationAiContentService.ts`, `localSeoGenerationService.ts`, `locationIntersectionService.ts`, `chatbotService.ts`                                                                                                                                                                                                                                                                                   | 4     |
+| **Repositories** | `authWebauthn.repository.ts`, `contactMessages.repository.ts`, `patient.repository.ts`, `exchangeRates.repository.ts`, `authSecurity.repository.ts`, `currencyPreferences.repository.ts`, `exchangeRateSettings.repository.ts`, `user.repository.ts`, `booking.repository.ts`, `services.repository.ts*`, `news.repository.ts*`, `priceCatalog.repository.ts*`, `procedureDoctorPrices.repository.ts*` | 13    |
+| **Controllers**  | `procedures.ts`                                                                                                                                                                                                                                                                                                                                                                                        | 1     |
 
-In `src/db/drizzle.ts` (lines 95-100), the `query` function is a raw SQL wrapper:
+(\* = Uses both `db` and `query`)
+
+#### Target Pattern (Reference: `procedures.repository.ts`)
 
 ```typescript
-export async function query<T extends QueryResultRow = QueryResultRow>(
-    text: string,
-    params?: unknown[]
-): Promise<QueryResult<T>> {
-    return pool.query<T>(text, params);
+// AFTER (Drizzle ORM - correct pattern)
+export async function findProcedureBySlug(slug: string) {
+    const rows = await db.select().from(procedures).where(eq(procedures.slug, slug)).limit(1);
+    return rows[0] ?? null;
+}
+
+export async function createProcedure(input: { name: string; slug: string }) {
+    const [row] = await db
+        .insert(procedures)
+        .values({ name: input.name, slug: input.slug })
+        .returning({ id: procedures.id });
+    return row?.id ?? null;
+}
+
+export async function updateProcedure(id: number, input: { name: string }) {
+    await db
+        .update(procedures)
+        .set({ name: input.name, updatedAt: new Date() })
+        .where(eq(procedures.id, id));
+}
+
+export async function deleteProcedure(id: number) {
+    await db.delete(procedures).where(eq(procedures.id, id));
 }
 ```
 
-This was intentionally created during migration for backward compatibility but was never fully migrated to Drizzle's `.insert()`, `.update()`, `.delete()`, and `.select()` builders.
+#### Gap Analysis: Migration Priority
 
-#### Affected Files (101 locations)
+| Priority | Repository/Service                    | Complexity | Reason for Priority                |
+| -------- | ------------------------------------- | ---------- | ---------------------------------- |
+| P1       | `booking.repository.ts`               | Medium     | Core business logic, 8 functions   |
+| P1       | `patient.repository.ts`               | Medium     | Core business logic, 20+ functions |
+| P2       | `user.repository.ts`                  | Low        | Auth-related, 3 functions          |
+| P2       | `authWebauthn.repository.ts`          | Low        | Auth-related                       |
+| P2       | `authSecurity.repository.ts`          | Medium     | Security audit logging             |
+| P3       | `contactMessages.repository.ts`       | Low        | Message handling                   |
+| P3       | `exchangeRates.repository.ts`         | Low        | Rate configuration                 |
+| P3       | `exchangeRateSettings.repository.ts`  | Low        | Settings                           |
+| P3       | `currencyPreferences.repository.ts`   | Low        | Preferences                        |
+| P4       | `services.repository.ts`              | Medium     | Content management                 |
+| P4       | `news.repository.ts`                  | Medium     | Content management                 |
+| P4       | `priceCatalog.repository.ts`          | High       | Complex pricing logic              |
+| P4       | `procedureDoctorPrices.repository.ts` | Medium     | Pricing overrides                  |
+| P5       | `localSeoGenerationService.ts`        | Low        | SEO generation                     |
+| P5       | `locationAiContentService.ts`         | Low        | AI content                         |
+| P5       | `locationIntersectionService.ts`      | Low        | Location matching                  |
+| P5       | `chatbotService.ts`                   | Medium     | Chatbot conversations              |
+| P5       | `procedures.ts` (controller)          | High       | Image upload logic                 |
 
-**Services using raw `query()`:**
+#### Implementation Plan
 
-- `src/server/services/localSeoGenerationService.ts` - INSERT/DELETE/UPDATE on `content_locations`
-- `src/server/services/locationAiContentService.ts` - INSERT into `ai_content_queue`
-- `src/server/services/chatbot/chatbotService.ts` - INSERT into `chatbot_conversations`
-- `src/server/services/triangleSyncService.ts` - Uses both Drizzle `sql` and raw query
+**Phase 1: Simple Repositories (Low-Hanging Fruit)**
 
-**Repositories using raw `query()` (16 files):**
+Start with repositories that have straightforward CRUD operations:
 
-- `src/server/repositories/authSecurity.repository.ts` - UPDATE/INSERT/DELETE on `admin_users`, `auth_sessions`, `auth_audit_log`, `password_history`
-- `src/server/repositories/news.repository.ts` - INSERT/UPDATE/DELETE on `news`
-- `src/server/repositories/exchangeRates.repository.ts` - INSERT into `exchange_rates`
-- `src/server/repositories/exchangeRateSettings.repository.ts` - INSERT operations
-- `src/server/repositories/currencyPreferences.repository.ts` - INSERT operations
-- `src/server/repositories/user.repository.ts` - UPDATE on `admin_users`
-- `src/server/repositories/authWebauthn.repository.ts` - DELETE/UPDATE on `admin_webauthn_*`
-- `src/server/repositories/booking.repository.ts` - SELECT queries
-- `src/server/repositories/services.repository.ts` - INSERT/UPDATE/DELETE on `services`
-- `src/server/repositories/patient.repository.ts` - SELECT/INSERT/UPDATE/DELETE on `patients`
-- `src/server/repositories/priceCatalog.repository.ts` - Mixed: Drizzle `sql` + raw query
-- `src/server/repositories/staff.repository.ts` - Uses Drizzle `sql` for complex expressions
+1. `user.repository.ts` → 3 functions
+2. `authWebauthn.repository.ts` → 3 functions
+3. `exchangeRates.repository.ts` → 2 functions
+4. `exchangeRateSettings.repository.ts` → 2 functions
+5. `currencyPreferences.repository.ts` → 1 function
 
-**Controllers using raw `query()`:**
+**Phase 2: Core Business Logic**
 
-- `src/server/controllers/procedures.ts` - INSERT into `images`
+1. `booking.repository.ts` → 8 functions
+2. `patient.repository.ts` → 20+ functions (highest impact)
+3. `authSecurity.repository.ts` → ~10 functions
 
-#### Acceptable Patterns (Not Issues)
+**Phase 3: Content Repositories**
 
-The following patterns are **correct** and should NOT be changed:
+1. `services.repository.ts` → ~8 functions
+2. `news.repository.ts` → ~8 functions
+3. `contactMessages.repository.ts` → ~6 functions
 
-- Drizzle's `sql` template tag for complex expressions: `sql`${table.column} = ${value}``
-- Drizzle's built-in query builders: `.select()`, `.insert()`, `.update()`, `.delete()`
+**Phase 4: Complex Repositories**
 
-#### Legacy References to Remove
+1. `priceCatalog.repository.ts` → Complex pricing logic
+2. `procedureDoctorPrices.repository.ts` → Pricing overrides
 
-Rules files reference `server/config/database.js` which doesn't exist (migrated to `@/db/drizzle.ts`):
+**Phase 5: Services & Controllers**
 
-- `.kilocode/rules/debug.md`
-- `.kilocode/rules/review.md`
-- `.agents/rules/debug.md`
-- `.agents/rules/review.md`
+1. `localSeoGenerationService.ts`
+2. `locationAiContentService.ts`
+3. `locationIntersectionService.ts`
+4. `chatbotService.ts`
+5. `procedures.ts` (controller - image upload)
 
-#### Recommended Approach
+#### Transformation Pattern
 
-1. **Phase 1** - Convert repositories one by one, starting with simpler ones:
-    - Convert `user.repository.ts` (straightforward UPDATE patterns)
-    - Convert `news.repository.ts` (straightforward CRUD)
-2. **Phase 2** - Convert services that depend on repositories
+```typescript
+// BEFORE (raw query)
+export async function findPatientById(patientId: string | number) {
+    const { rows } = await query('SELECT * FROM patients WHERE id = $1 AND is_deleted = 0', [
+        patientId,
+    ]);
+    return rows[0] ?? null;
+}
 
-3. **Phase 3** - Handle complex cases in `authSecurity.repository.ts` and `patient.repository.ts`
+// AFTER (Drizzle ORM)
+export async function findPatientById(patientId: string | number) {
+    const rows = await db
+        .select()
+        .from(patients)
+        .where(and(eq(patients.id, patientId), eq(patients.isDeleted, 0)))
+        .limit(1);
+    return rows[0] ?? null;
+}
+```
 
-4. **Phase 4** - Remove the raw `query()` wrapper from `@/db/drizzle.ts` once all migrations complete
+```typescript
+// BEFORE (raw insert)
+export async function insertPatient(input: { first_name: string; last_name: string }) {
+    const { rows } = await query(
+        `INSERT INTO patients (first_name, last_name) VALUES ($1, $2) RETURNING *`,
+        [input.first_name, input.last_name]
+    );
+    return rows[0] ?? null;
+}
 
-#### Benefits of Complete Migration
+// AFTER (Drizzle ORM)
+export async function insertPatient(input: { firstName: string; lastName: string }) {
+    const [row] = await db
+        .insert(patients)
+        .values({ firstName: input.firstName, lastName: input.lastName })
+        .returning();
+    return row ?? null;
+}
+```
 
-- Type safety for all database queries
-- Automatic schema validation
-- Better IDE autocomplete
-- Reduced risk of SQL injection errors
-- Consistent query patterns across codebase
+#### Verification Commands
+
+```bash
+# Count files still using raw query (target: 0)
+grep -r "import.*query.*from.*drizzle" src/server --include="*.ts" | wc -l
+
+# Check specific repositories
+grep -l "from.*drizzle" src/server/repositories/*.ts | xargs -I {} grep -l "query" {}
+
+# Verify no raw SQL in repositories
+find src/server/repositories -name "*.ts" -exec grep -l "query(" {} \;
+```
+
+#### Completion Criteria
+
+- [ ] Phase 1 complete: Simple repositories migrated (5 files)
+- [ ] Phase 2 complete: Core business logic migrated (3 files)
+- [ ] Phase 3 complete: Content repositories migrated (3 files)
+- [ ] Phase 4 complete: Complex repositories migrated (2 files)
+- [ ] Phase 5 complete: Services and controllers migrated (5 files)
+- [ ] No `query()` function calls remain in `src/server/`
+
+#### Risk Assessment
+
+| Risk                      | Impact | Mitigation                                            |
+| ------------------------- | ------ | ----------------------------------------------------- |
+| Query behavior difference | High   | Test each converted function thoroughly               |
+| Breaking existing queries | High   | Compare results before/after conversion               |
+| Transaction handling      | Medium | Use `db.transaction()` for multi-statement operations |
+
+#### Dependencies
+
+- **Requires:** Schema in `src/db/schema.ts` is correctly defined
+- **Optional:** Remove `query()` wrapper from `src/db/drizzle.ts` after all migrations complete
+
+#### Effort Estimate
+
+- **Total:** 40-60 hours (Large)
+- **Phased:** 8-12 hours per phase
+- **Verification:** All repository tests pass, no regressions
 
 ---
 
@@ -479,13 +863,502 @@ Rules files reference `server/config/database.js` which doesn't exist (migrated 
 
 **Target:** `>= 90` on all metrics (currently varies by page)
 
-| #   | Task                                                   | Effort | Dependencies | Verification            |
-| --- | ------------------------------------------------------ | ------ | ------------ | ----------------------- |
-| 4.1 | Monitor WebGL context usage in `PremiumBackground.tsx` | S      | None         | Lighthouse report       |
-| 4.2 | Implement low-power-device fallback for 3D background  | M      | 4.1          | Device lab test         |
-| 4.3 | Ensure image processing uses `Sharp` consistently      | S      | None         | Build output inspection |
-| 4.4 | Implement AVIF where supported                         | M      | None         | Network tab shows AVIF  |
-| 4.5 | Add blur placeholders where beneficial                 | S      | 4.4          | LCP improvement         |
+| #   | Task                                                   | Effort | Dependencies | Verification      |
+| --- | ------------------------------------------------------ | ------ | ------------ | ----------------- |
+| 4.1 | Monitor WebGL context usage in `PremiumBackground.tsx` | S      | None         | Lighthouse report |
+
+> **Analysis Date:** 2026-03-22  
+> **Current State:** WebGL monitoring partially implemented
+
+#### Current State Analysis
+
+**WebGL Implementation in `PremiumBackground.tsx`:**
+
+| Component                       | File                 | WebGL Usage                      | Monitoring                          |
+| ------------------------------- | -------------------- | -------------------------------- | ----------------------------------- |
+| `PremiumBackground.tsx`         | `src/components/3d/` | ✅ WebGLRenderer, Scene, Camera  | ✅ Frame timing, quality adjustment |
+| `SafePremiumBackground.tsx`     | `src/components/`    | ✅ Error boundary + lazy loading | ✅ Error recovery                   |
+| `webgl.ts`                      | `src/utils/`         | ✅ Capability detection          | ✅ Renderer, WebGL2, maxTextureSize |
+| `PremiumBackgroundFallback.tsx` | `src/components/3d/` | ❌ Static fallback               | N/A                                 |
+
+**WebGL Context Management (PremiumBackground.tsx lines 291-604):**
+
+```typescript
+// Current Implementation Highlights:
+const renderer = new WebGLRenderer({
+    alpha: true,
+    antialias: initialProfile.antialias,
+    powerPreference: 'high-performance',
+});
+```
+
+- **Quality Profiles:** 3 levels (low/medium/high) with adaptive DPR (1-2)
+- **Frame Budget:** Targets 30-60 FPS based on profile
+- **Memory Management:** Proper disposal in cleanup (lines 548-566)
+    - Mesh/geometry/material disposal
+    - Renderer.dispose()
+    - Canvas DOM removal
+- **Error Handling:** Graceful fallback via `PremiumBackgroundFallback`
+
+**Detection Logic (`src/utils/webgl.ts`):**
+
+```typescript
+export interface WebGLCapabilities {
+    supported: boolean;
+    webgl2: boolean;
+    renderer: string | null;
+    maxTextureSize: number;
+}
+```
+
+#### Gap Analysis
+
+| Issue                             | Severity | Location                | Status                 |
+| --------------------------------- | -------- | ----------------------- | ---------------------- |
+| No WebGL context count tracking   | Low      | `PremiumBackground.tsx` | Not implemented        |
+| No GPU memory usage monitoring    | Low      | `PremiumBackground.tsx` | Not implemented        |
+| No context loss event handling    | Medium   | `PremiumBackground.tsx` | Not implemented        |
+| No per-frame GPU memory reporting | Low      | N/A                     | Not available in WebGL |
+
+#### Implementation Plan
+
+**Phase 1: Add Context Loss Detection**
+
+```typescript
+// Add to PremiumBackground.tsx
+useEffect(() => {
+    const canvas = renderer.domElement;
+
+    const handleContextLost = (event: Event) => {
+        event.preventDefault();
+        console.warn('WebGL context lost, attempting recovery...');
+        // Trigger re-initialization
+    };
+
+    const handleContextRestored = () => {
+        console.log('WebGL context restored');
+        // Resume rendering
+    };
+
+    canvas.addEventListener('webglcontextlost', handleContextLost);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored);
+
+    return () => {
+        canvas.removeEventListener('webglcontextlost', handleContextLost);
+        canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+    };
+}, [renderer]);
+```
+
+**Phase 2: Add Performance Metrics**
+
+- Track frame time variance
+- Monitor render loop health
+- Log quality downgrade events
+- Emit metrics to performance monitoring
+
+**Phase 3: Integrate with Lighthouse**
+
+- Measure LCP impact of WebGL initialization
+- Track TTI (Time to Interactive) with 3D enabled/disabled
+- Report WebGL initialization duration
+
+#### Completion Criteria
+
+- [ ] WebGL context loss/recovery handling implemented
+- [ ] Performance metrics logged to console (debug) / monitoring (production)
+- [ ] WebGL initialization time tracked for Lighthouse
+- [ ] GPU fallback triggers correctly on context failure
+
+#### Risk Assessment
+
+| Risk                                          | Impact | Mitigation                         |
+| --------------------------------------------- | ------ | ---------------------------------- |
+| Adding context listeners increases complexity | Low    | Minimal code addition              |
+| Memory leak from event listeners              | Medium | Proper cleanup in useEffect return |
+
+#### Dependencies
+
+- **Requires:** None (standalone improvement)
+- **Enables:** 4.2 (low-power-device fallback)
+
+#### Effort Estimate
+
+- **Total:** 4-6 hours (Small)
+- **Verification:** Lighthouse score remains ≥90
+
+---
+
+| 4.2 | Implement low-power-device fallback for 3D background | M | 4.1 | Device lab test |
+
+> **Analysis Date:** 2026-03-22  
+> **Current State:** Low-power detection implemented, fallback partially complete
+
+#### Current State Analysis
+
+**Low-Power Detection (Existing):**
+
+| File                                       | Implementation                                                            | Status         |
+| ------------------------------------------ | ------------------------------------------------------------------------- | -------------- |
+| `src/hooks/useReducedMotion.ts`            | `useLowPowerMode()` hook detects battery-saver mode                       | ✅ Implemented |
+| `src/hooks/useReducedMotion.ts`            | `shouldDisable3D` returns `true` when low-power OR prefers-reduced-motion | ✅ Implemented |
+| `src/components/3d/PremiumBackground.tsx`  | Uses `usePerformanceMode()` which includes `isLowPower` check             | ✅ Implemented |
+| `src/components/SafePremiumBackground.tsx` | Uses `detectWebGLSupport()` for WebGL availability                        | ✅ Implemented |
+
+**Existing Logic (useReducedMotion.ts lines 140-158):**
+
+```typescript
+const { isMobile, shouldDisable3D, isLowPower } = usePerformanceMode();
+
+const animationLevel: 'full' | 'reduced' | 'minimal' =
+    prefersReducedMotion || isLowPower ? 'minimal' : isMobile ? 'reduced' : 'full';
+
+return {
+    shouldDisable3D: prefersReducedMotion || isLowPower,
+    shouldUseSimpleEffects: isMobile || isLowPower,
+};
+```
+
+**Current Fallback Behavior:**
+
+| Trigger                            | Action                             | Component                                |
+| ---------------------------------- | ---------------------------------- | ---------------------------------------- |
+| `shouldDisable3D === true`         | Render `PremiumBackgroundFallback` | `PremiumBackground.tsx` line 606-608     |
+| WebGL not supported                | Render `PremiumBackgroundFallback` | `SafePremiumBackground.tsx` line 146     |
+| Error boundary catches WebGL error | Render `PremiumBackgroundFallback` | `SafePremiumBackground.tsx` line 183-187 |
+
+#### Gap Analysis
+
+| Issue                                                   | Severity | Status          |
+| ------------------------------------------------------- | -------- | --------------- |
+| No explicit GPU tier detection (integrated vs discrete) | Low      | Not implemented |
+| No dynamic quality adjustment based on FPS feedback     | Medium   | Not implemented |
+| No user-initiated quality toggle                        | Low      | Not implemented |
+| No network-aware quality adjustment                     | Low      | Not implemented |
+
+#### Implementation Plan
+
+**Phase 1: Enhance GPU Detection**
+
+```typescript
+// Add to webgl.ts
+export function getGPUTier(): 'integrated' | 'discrete' | 'unknown' {
+    const renderer = detectWebGLCapabilities().renderer?.toLowerCase() || '';
+    // Common integrated GPU identifiers
+    const integrated = ['intel', 'mali', 'adreno', 'apple'];
+    // Common discrete GPU identifiers
+    const discrete = ['nvidia', 'amd', 'radeon', 'geforce'];
+
+    if (integrated.some((gpu) => renderer.includes(gpu))) return 'integrated';
+    if (discrete.some((gpu) => renderer.includes(gpu))) return 'discrete';
+    return 'unknown';
+}
+```
+
+**Phase 2: Add User Quality Toggle**
+
+```typescript
+// In PremiumBackground.tsx
+const [userQuality, setUserQuality] = useState<PremiumQuality | null>(null);
+// User preference stored in localStorage 'premium-bg-quality'
+```
+
+**Phase 3: Network-Aware Adjustment**
+
+```typescript
+// Check effective connection type
+const connection = (navigator as any).connection || (navigator as any).mozConnection;
+if (connection?.effectiveType === 'slow') {
+    selectedQuality = 'low';
+}
+```
+
+#### Completion Criteria
+
+- [ ] GPU tier detection working (integrated/discrete/unknown)
+- [ ] User can manually select quality level
+- [ ] Network-aware quality adjustment active
+- [ ] Device lab test passes on low-end devices
+
+#### Risk Assessment
+
+| Risk                                     | Impact | Mitigation                       |
+| ---------------------------------------- | ------ | -------------------------------- |
+| GPU detection inaccurate on some devices | Low    | Default to 'discrete' behavior   |
+| User toggle causes confusion             | Low    | Show current quality level in UI |
+
+#### Dependencies
+
+- **Requires:** 4.1 (WebGL monitoring) for feedback loop
+- **Enables:** Lighthouse scores on low-end devices
+
+#### Effort Estimate
+
+- **Total:** 6-8 hours (Medium)
+- **Verification:** Device lab test on low-power devices
+
+---
+
+| 4.3 | Ensure image processing uses `Sharp` consistently | S | None | Build output inspection |
+
+> **Analysis Date:** 2026-03-22  
+> **Current State:** Sharp listed as dependency but not configured in Next.js
+
+#### Current State Analysis
+
+**Package.json:**
+
+```json
+"sharp": "^0.33.5"
+```
+
+**next.config.ts (line 326):**
+
+```typescript
+// Sharp is externalized in serverless runtime
+externals: [..., 'sharp', 'nodemailer', ...]
+```
+
+**Image Optimization (next.config.ts lines 56-89):**
+
+```typescript
+images: {
+    formats: ['image/avif', 'image/webp'],
+    deviceSizes: [360, 640, 750, 828, 1080, 1200, 1440, 1920, 2048, 2560],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    // Remote patterns configured...
+}
+```
+
+#### Gap Analysis
+
+| Issue                                      | Severity | Status                       |
+| ------------------------------------------ | -------- | ---------------------------- |
+| Sharp not explicitly configured in Next.js | Medium   | Next.js auto-detects         |
+| No custom image loader using Sharp         | Low      | Using default Next.js loader |
+| AVIF configuration present but untested    | Low      | Already configured           |
+
+#### Implementation Plan
+
+**Phase 1: Verify Sharp Auto-Detection**
+
+```bash
+# Check if Sharp is being used
+node -e "console.log(require('sharp'))"
+
+# Check build output for Sharp usage
+npm run build 2>&1 | grep -i sharp
+```
+
+**Phase 2: Verify AVIF Support**
+
+```typescript
+// Add to next.config.ts to confirm AVIF priority
+images: {
+    formats: ['image/avif', 'image/webp'],  // AVIF is already first!
+    // ...
+}
+```
+
+**Phase 3: Ensure Consistent Usage**
+
+- Verify all image components use `next/image` (not raw `<img>`)
+- Check that `ResponsiveImage.tsx`, `ProgressiveImage.tsx`, `OptimizedImage.tsx` use `next/image`
+
+#### Completion Criteria
+
+- [ ] Sharp auto-detected and working
+- [ ] AVIF format serving where supported
+- [ ] All image components use `next/image`
+
+#### Dependencies
+
+- **Requires:** None
+- **Enables:** 4.4 (AVIF implementation), 4.5 (blur placeholders)
+
+#### Effort Estimate
+
+- **Total:** 2-3 hours (Small)
+
+---
+
+| 4.4 | Implement AVIF where supported | M | None | Network tab shows AVIF |
+
+> **Analysis Date:** 2026-03-22  
+> **Current State:** AVIF already configured in next.config.ts
+
+#### Current State Analysis
+
+**Configuration (next.config.ts line 57):**
+
+```typescript
+formats: ['image/avif', 'image/webp'],
+```
+
+This means:
+
+- AVIF is served when browser supports it (highest priority)
+- WebP is fallback for older browsers
+- JPEG is last resort
+
+**Device Sizes:**
+
+```typescript
+deviceSizes: [360, 640, 750, 828, 1080, 1200, 1440, 1920, 2048, 2560];
+```
+
+10 breakpoints covering mobile to 4K displays.
+
+#### Gap Analysis
+
+| Issue                              | Severity | Status            |
+| ---------------------------------- | -------- | ----------------- |
+| AVIF not tested in production      | Low      | Need verification |
+| Some images may not use next/image | Medium   | Need audit        |
+| Browser fallback not tested        | Low      | Need verification |
+
+#### Implementation Plan
+
+**Phase 1: Verify AVIF Serving**
+
+```bash
+# Check network tab for AVIF responses
+# In Chrome DevTools:
+# 1. Open Network tab
+# 2. Filter by images
+# 3. Check "Accept" header shows image/avif
+```
+
+**Phase 2: Audit Image Components**
+
+Check these components use `next/image`:
+
+- `src/components/images/ProgressiveImage.tsx`
+- `src/components/images/ResponsiveImage.tsx`
+- `src/components/OptimizedImage.tsx`
+- `src/components/Gallery.tsx`
+- `src/components/Testimonials.tsx`
+
+**Phase 3: Test Fallback**
+
+```typescript
+// In Chrome DevTools:
+// 1. Open DevTools
+// 2. Go to Network tab
+// 3. Disable AVIF: More tools > Rendering > Overrideua-button "Enable" > "Disable AVIF image support"
+// 4. Verify WebP is served
+```
+
+#### Completion Criteria
+
+- [ ] Network tab shows AVIF for supported browsers
+- [ ] WebP fallback works for unsupported browsers
+- [ ] All images use `next/image`
+
+#### Dependencies
+
+- **Requires:** 4.3 (Sharp consistency)
+- **Enables:** 4.5 (blur placeholders benefit from AVIF)
+
+#### Effort Estimate
+
+- **Total:** 3-4 hours (Medium)
+
+---
+
+| 4.5 | Add blur placeholders where beneficial | S | 4.4 | LCP improvement |
+
+> **Analysis Date:** 2026-03-22  
+> **Current State:** Blur placeholder components already exist
+
+#### Current State Analysis
+
+**Existing Blur Placeholder Components:**
+
+| Component          | File                                         | Blur Implementation                          |
+| ------------------ | -------------------------------------------- | -------------------------------------------- |
+| `ProgressiveImage` | `src/components/images/ProgressiveImage.tsx` | ✅ `blurDataURL` + dominant color extraction |
+| `ResponsiveImage`  | `src/components/images/ResponsiveImage.tsx`  | ✅ Canvas-generated blur placeholder         |
+| `OptimizedImage`   | `src/components/OptimizedImage.tsx`          | ✅ Loading placeholder with blur effect      |
+| `SilkReveal`       | `src/components/effects/SilkReveal.tsx`      | ✅ Uses `blurDataURL` prop                   |
+
+**ProgressiveImage Implementation (lines 41-51):**
+
+```typescript
+// Extract dominant color for better placeholder
+useEffect(() => {
+    if (blurDataURL || placeholder) {
+        extractDominantColor(blurDataURL || placeholder || src).then(setPlaceholderColor);
+    }
+}, [blurDataURL, placeholder, src]);
+```
+
+**ResponsiveImage Implementation (lines 156-170):**
+
+```typescript
+// Generate blur placeholder
+const getPlaceholder = () => {
+    if (placeholder === 'empty') return '';
+    if (typeof placeholder === 'string' && placeholder !== 'blur') {
+        return placeholder;
+    }
+    // Generate blur placeholder
+    const canvas = document.createElement('canvas');
+    // ... generates base64 blur data URL
+};
+```
+
+#### Gap Analysis
+
+| Issue                                | Severity | Status                                  |
+| ------------------------------------ | -------- | --------------------------------------- |
+| Not all images use blur placeholders | Medium   | Need audit                              |
+| No consistent placeholder strategy   | Low      | Components exist but inconsistent usage |
+
+#### Implementation Plan
+
+**Phase 1: Audit Blur Placeholder Usage**
+
+```bash
+# Find images not using ProgressiveImage/ResponsiveImage
+grep -r "next/image" src --include="*.tsx" | grep -v "ProgressiveImage\|ResponsiveImage\|OptimizedImage"
+```
+
+**Phase 2: Standardize Usage**
+
+Ensure all hero images, gallery images, and content images use blur placeholders:
+
+```typescript
+// Recommended pattern
+import { ProgressiveImage } from '@/components/images/ProgressiveImage';
+
+<ProgressiveImage
+    src="/images/hero.jpg"
+    alt="Hero image"
+    blurDataURL={generateBlurPlaceholder()}
+    priority={true} // For LCP images
+/>
+```
+
+**Phase 3: Verify LCP Impact**
+
+Run Lighthouse before/after to measure LCP improvement.
+
+#### Completion Criteria
+
+- [ ] All LCP images have blur placeholders
+- [ ] Lighthouse shows LCP improvement
+- [ ] Consistent placeholder strategy across components
+
+#### Dependencies
+
+- **Requires:** 4.4 (AVIF - blur works better with AVIF due to smaller base images)
+
+#### Effort Estimate
+
+- **Total:** 2-3 hours (Small)
+
+---
 
 ### Bundle Size Reduction
 
