@@ -18,6 +18,8 @@ import {
     CheckCircle,
 } from 'lucide-react';
 import ProcedureCategorySelect from './ProcedureCategorySelect';
+import ProcedureImagePicker from './ProcedureImagePicker';
+import { Layers } from 'lucide-react';
 
 interface ProcedureEditorProps {
     procedureId?: number;
@@ -69,6 +71,8 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
     });
     const [mainImage, setMainImage] = useState<File | null>(null);
     const [mainImagePreview, setMainImagePreview] = useState<string | null>(null);
+    const [showImagePicker, setShowImagePicker] = useState(false);
+    const [imagePickerTarget, setImagePickerTarget] = useState<'main' | string>('main');
 
     // Drag state
     const [draggedStep, setDraggedStep] = useState<string | null>(null);
@@ -256,6 +260,25 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         }
     };
 
+    const openImagePicker = (target: 'main' | string) => {
+        setImagePickerTarget(target);
+        setShowImagePicker(true);
+    };
+
+    const handleImagePickerSelect = (imageUrl: string) => {
+        if (imagePickerTarget === 'main') {
+            setMainImage(null);
+            setMainImagePreview(imageUrl);
+        } else {
+            updateStep(imagePickerTarget, {
+                image_file: undefined,
+                image_preview: imageUrl,
+                image_url: imageUrl,
+            });
+        }
+        setShowImagePicker(false);
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!formData.name.trim()) {
@@ -288,6 +311,12 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             }
             if (mainImage) {
                 procedureFormData.append('image', mainImage);
+            } else if (mainImagePreview && !procedureId) {
+                // Image selected from library (URL, not a File upload)
+                procedureFormData.append('image_url', mainImagePreview);
+            } else if (mainImagePreview && procedureId) {
+                // Preserve or update the image URL when editing
+                procedureFormData.append('image_url', mainImagePreview);
             }
 
             let savedProcedureId = procedureId;
@@ -437,16 +466,26 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                                 Zdjęcie główne
                             </label>
-                            <label className="inline-flex items-center gap-2 px-4 py-2 bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-lg cursor-pointer transition-colors">
-                                <Upload size={18} />
-                                <span>Wybierz zdjęcie</span>
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    onChange={handleMainImageChange}
-                                    className="hidden"
-                                />
-                            </label>
+                            <div className="flex flex-wrap gap-2">
+                                <label className="inline-flex items-center gap-2 px-4 py-2 bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-lg cursor-pointer transition-colors">
+                                    <Upload size={18} />
+                                    <span>Prześlij nowe</span>
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        onChange={handleMainImageChange}
+                                        className="hidden"
+                                    />
+                                </label>
+                                <button
+                                    type="button"
+                                    onClick={() => openImagePicker('main')}
+                                    className="inline-flex items-center gap-2 px-4 py-2 bg-[#EDE8F5] hover:bg-[#DDD5F0] text-[#5A6A7E] rounded-lg transition-colors"
+                                >
+                                    <Layers size={18} />
+                                    <span>Wybierz z biblioteki</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -790,30 +829,43 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                                         </div>
                                                     </div>
                                                 ) : (
-                                                    <label className="flex flex-col items-center justify-center py-6 cursor-pointer text-[#8FA0B4] hover:text-[#1D5394] transition-colors">
-                                                        <div className="p-3 bg-white rounded-full shadow-sm mb-2">
-                                                            <Upload size={20} />
+                                                    <div className="flex flex-col items-center justify-center py-6 text-[#8FA0B4]">
+                                                        <div className="flex gap-3 mb-2">
+                                                            <label className="flex flex-col items-center gap-1 px-4 py-3 bg-white rounded-lg shadow-sm cursor-pointer hover:text-[#1D5394] transition-colors">
+                                                                <Upload size={20} />
+                                                                <span className="text-xs font-medium">
+                                                                    Prześlij
+                                                                </span>
+                                                                <input
+                                                                    type="file"
+                                                                    accept="image/*"
+                                                                    onChange={(e) =>
+                                                                        e.target.files?.[0] &&
+                                                                        handleStepImageChange(
+                                                                            step.tempId,
+                                                                            e.target.files[0]
+                                                                        )
+                                                                    }
+                                                                    className="hidden"
+                                                                />
+                                                            </label>
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    openImagePicker(step.tempId)
+                                                                }
+                                                                className="flex flex-col items-center gap-1 px-4 py-3 bg-white rounded-lg shadow-sm hover:text-[#1D5394] transition-colors"
+                                                            >
+                                                                <Layers size={20} />
+                                                                <span className="text-xs font-medium">
+                                                                    Biblioteka
+                                                                </span>
+                                                            </button>
                                                         </div>
-                                                        <span className="text-sm font-medium">
-                                                            Przeciągnij lub kliknij, aby dodać
-                                                            zdjęcie
+                                                        <span className="text-xs text-[#8FA0B4]">
+                                                            JPG, PNG (max 5MB)
                                                         </span>
-                                                        <span className="text-xs text-[#8FA0B4] mt-1">
-                                                            Sugerowany format: JPG, PNG (max 5MB)
-                                                        </span>
-                                                        <input
-                                                            type="file"
-                                                            accept="image/*"
-                                                            onChange={(e) =>
-                                                                e.target.files?.[0] &&
-                                                                handleStepImageChange(
-                                                                    step.tempId,
-                                                                    e.target.files[0]
-                                                                )
-                                                            }
-                                                            className="hidden"
-                                                        />
-                                                    </label>
+                                                    </div>
                                                 )}
                                             </div>
                                         </div>
@@ -852,6 +904,15 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                     </button>
                 </div>
             </form>
+
+            {/* Image Picker Modal */}
+            {showImagePicker && (
+                <ProcedureImagePicker
+                    onSelect={handleImagePickerSelect}
+                    onClose={() => setShowImagePicker(false)}
+                    category="procedure"
+                />
+            )}
 
             {/* Delete Step Confirmation Modal */}
             {deleteConfirm && (

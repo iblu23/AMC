@@ -41,6 +41,7 @@ import ProcedureNameSelect, {
     invalidateProcedureNameCache,
 } from '../../components/admin/ProcedureNameSelect';
 import ProcedureSeoFields, { type SeoFormData } from '../../components/admin/ProcedureSeoFields';
+import ProcedureImagePicker from '../../components/admin/ProcedureImagePicker';
 import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
 import { ADMIN_MODAL_HEADER_P6_CLASS } from '@/components/admin/sharedClasses';
 
@@ -125,6 +126,8 @@ export default function ProceduresManager() {
     const [uploadingMedia, setUploadingMedia] = useState(false);
     const [mediaUploadType, setMediaUploadType] = useState<'icon' | 'card'>('card');
     const [mediaUploadProcedure, setMediaUploadProcedure] = useState<Procedure | null>(null);
+    const [showImagePicker, setShowImagePicker] = useState(false);
+    const [imagePickerContext, setImagePickerContext] = useState<'form' | 'media'>('form');
     const [showCategoryEditor, setShowCategoryEditor] = useState(false);
     const [editingCategory, setEditingCategory] = useState<ProcedureCategory | null>(null);
     const [managedCategories, setManagedCategories] = useState<ProcedureCategory[]>([]);
@@ -362,6 +365,9 @@ export default function ProceduresManager() {
                     logger.error('Procedure image upload failed', { error: uploadError });
                     // Continue without image - it's optional
                 }
+            } else if (imagePreview) {
+                // Image selected from library (URL, not a File upload)
+                data.append('image_url', imagePreview);
             }
 
             let savedProcedure: Procedure | null = null;
@@ -569,6 +575,42 @@ export default function ProceduresManager() {
         } finally {
             setUploadingMedia(false);
         }
+    };
+
+    const handleImagePickerSelect = (imageUrl: string) => {
+        if (imagePickerContext === 'form') {
+            setImageFile(null);
+            setImagePreview(imageUrl);
+        } else if (imagePickerContext === 'media' && mediaUploadProcedure) {
+            // For media upload (icon/card), update the procedure directly via API
+            const updateProcedureImage = async () => {
+                setUploadingMedia(true);
+                try {
+                    const formData = new FormData();
+                    formData.append('image_url', imageUrl);
+                    if (mediaUploadType === 'icon') {
+                        formData.append('icon_url', imageUrl);
+                        await adminApi.updateProcedure(mediaUploadProcedure.id, formData);
+                    } else {
+                        await adminApi.updateProcedure(mediaUploadProcedure.id, formData);
+                    }
+                    loadData();
+                    setSaveStatus({
+                        type: 'success',
+                        message: `${mediaUploadType === 'icon' ? 'Ikona' : 'Zdjęcie karty'} ustawione z biblioteki`,
+                    });
+                    setTimeout(() => setSaveStatus(null), 4000);
+                } catch (error) {
+                    logger.error('Failed to set image from library', { error });
+                    setSaveStatus({ type: 'error', message: 'Nie udało się ustawić zdjęcia' });
+                } finally {
+                    setUploadingMedia(false);
+                    setShowMediaUpload(false);
+                }
+            };
+            updateProcedureImage();
+        }
+        setShowImagePicker(false);
     };
 
     const toggleSelectAll = () => {
@@ -1147,10 +1189,11 @@ export default function ProceduresManager() {
                                         </div>
                                     )}
                                 </div>
-                                <div>
+                                <div className="flex flex-wrap gap-2">
                                     <label className="block">
-                                        <span className="px-4 py-2 bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-lg cursor-pointer inline-block transition-colors">
-                                            Wybierz zdjęcie
+                                        <span className="px-4 py-2 bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-lg cursor-pointer inline-flex items-center gap-2 transition-colors">
+                                            <Upload size={16} />
+                                            Prześlij nowe
                                         </span>
                                         <input
                                             type="file"
@@ -1159,6 +1202,16 @@ export default function ProceduresManager() {
                                             className="hidden"
                                         />
                                     </label>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setImagePickerContext('form');
+                                            setShowImagePicker(true);
+                                        }}
+                                        className="px-4 py-2 bg-[#EDE8F5] hover:bg-[#DDD5F0] text-[#5A6A7E] rounded-lg inline-flex items-center gap-2 transition-colors"
+                                    >
+                                        <Layers size={16} />Z biblioteki
+                                    </button>
                                 </div>
                             </div>
 
@@ -1617,16 +1670,33 @@ export default function ProceduresManager() {
                         <form onSubmit={handleMediaUploadSubmit} className="p-6">
                             <div className="mb-4">
                                 <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
-                                    Wybierz plik
+                                    Prześlij nowy plik
                                 </label>
                                 <input
                                     type="file"
                                     name="media"
                                     accept="image/*"
-                                    required
                                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
+
+                            <div className="mb-4 flex items-center gap-3">
+                                <div className="flex-1 border-t border-[#E8ECF0]" />
+                                <span className="text-xs text-[#8FA0B4] uppercase">lub</span>
+                                <div className="flex-1 border-t border-[#E8ECF0]" />
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setImagePickerContext('media');
+                                    setShowImagePicker(true);
+                                }}
+                                className="w-full mb-4 flex items-center justify-center gap-2 px-4 py-3 bg-[#EDE8F5] hover:bg-[#DDD5F0] text-[#5A6A7E] rounded-lg transition-colors"
+                            >
+                                <Layers size={18} />
+                                Wybierz z biblioteki
+                            </button>
 
                             <div className="flex justify-end gap-3">
                                 <button
@@ -1714,6 +1784,15 @@ export default function ProceduresManager() {
                         </div>
                     </div>
                 </div>
+            )}
+
+            {/* Image Picker Modal */}
+            {showImagePicker && (
+                <ProcedureImagePicker
+                    onSelect={handleImagePickerSelect}
+                    onClose={() => setShowImagePicker(false)}
+                    category="procedure"
+                />
             )}
         </div>
     );
