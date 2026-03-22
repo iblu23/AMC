@@ -7,10 +7,31 @@ import { log } from '@/lib/logger';
 type PgErrorLike = {
     code?: string;
     message?: string;
+    cause?: unknown;
 };
 
+function resolvePgErrorLike(error: unknown): PgErrorLike | null {
+    if (!error || typeof error !== 'object') {
+        return null;
+    }
+
+    const candidate = error as PgErrorLike;
+    if (candidate.cause && typeof candidate.cause === 'object') {
+        const nested = resolvePgErrorLike(candidate.cause);
+        if (nested) {
+            return nested;
+        }
+    }
+
+    if (typeof candidate.code === 'string' || typeof candidate.message === 'string') {
+        return candidate;
+    }
+
+    return null;
+}
+
 function isUndefinedColumnError(error: unknown): boolean {
-    const pgError = error as PgErrorLike;
+    const pgError = resolvePgErrorLike(error);
     if (pgError?.code === '42703') {
         return true;
     }

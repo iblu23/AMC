@@ -7,7 +7,17 @@ import { log } from '@/lib/logger';
 
 function isMissingTableError(error: unknown): boolean {
     if (!error || typeof error !== 'object') return false;
-    return 'code' in error && (error as { code?: string }).code === '42P01';
+
+    const candidate = error as { code?: string; cause?: unknown };
+    if (candidate.code === '42P01') {
+        return true;
+    }
+
+    if (candidate.cause && typeof candidate.cause === 'object') {
+        return (candidate.cause as { code?: string }).code === '42P01';
+    }
+
+    return false;
 }
 
 // ── Types ───────────────────────────────────────────────────────────────────

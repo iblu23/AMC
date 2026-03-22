@@ -6,6 +6,7 @@ const {
     countAdminUsersMock,
     findActiveAdminUserByEmailWithPasswordMock,
     verifyAdminPasswordMock,
+    decryptSensitiveValueMock,
     authSecurityRepositoryMock,
     authWebauthnRepositoryMock,
 } = vi.hoisted(() => {
@@ -18,6 +19,7 @@ const {
         countAdminUsersMock: vi.fn(),
         findActiveAdminUserByEmailWithPasswordMock: vi.fn(),
         verifyAdminPasswordMock: vi.fn(),
+        decryptSensitiveValueMock: vi.fn((value: string) => value),
         authSecurityRepositoryMock: {
             clearFailedLoginAttemptsForUser: vi.fn(),
             createAuthSession: vi.fn(),
@@ -76,6 +78,17 @@ vi.mock('@/server/security/passwordHasher', async () => {
     return {
         ...actual,
         verifyAdminPassword: verifyAdminPasswordMock,
+    };
+});
+
+vi.mock('@/server/security/encryption', async () => {
+    const actual = await vi.importActual<typeof import('@/server/security/encryption')>(
+        '@/server/security/encryption'
+    );
+
+    return {
+        ...actual,
+        decryptSensitiveValue: decryptSensitiveValueMock,
     };
 });
 
@@ -534,5 +547,53 @@ describe('loginInService superadmin bootstrap fallback', () => {
             2,
             'root-superadmin@example.com'
         );
+    });
+
+    it('returns a domain error when encrypted MFA state can no longer be decrypted', async () => {
+        countAdminUsersMock.mockResolvedValue(1);
+        findActiveAdminUserByEmailWithPasswordMock.mockResolvedValue({
+            id: 14,
+            email: 'admin@artmedicalcenter.com',
+            password_hash: '$legacy-hash',
+            name: 'AMC Superadmin',
+            role: 'superadmin',
+            failed_login_attempts: 0,
+            locked_until: null,
+            totp_enabled: 1,
+            totp_secret_encrypted: 'broken-secret',
+            backup_codes_encrypted: 'broken-backups',
+            last_login_ip: null,
+            last_login_fingerprint: null,
+            is_email_verified: 1,
+            email_verified_at: null,
+        });
+        verifyAdminPasswordMock.mockResolvedValue({
+            valid: true,
+            requiresRehash: false,
+        });
+        decryptSensitiveValueMock.mockImplementation(() => {
+            throw new Error('Unsupported state or unable to authenticate data');
+        });
+
+        await expect(
+            loginInService(
+                {
+                    email: 'admin@artmedicalcenter.com',
+                    password: 'StrongPassword123!',
+                    totpCode: '123456',
+                },
+                'unit-test-secret',
+                {
+                    clientIp: '127.0.0.1',
+                    userAgent: 'vitest',
+                    acceptLanguage: 'pl',
+                    requestId: 'req-login-stale-mfa-config',
+                }
+            )
+        ).rejects.toMatchObject({
+            name: 'AuthDomainError',
+            code: 'MFA_CONFIGURATION_INVALID',
+            statusCode: 409,
+        });
     });
 });

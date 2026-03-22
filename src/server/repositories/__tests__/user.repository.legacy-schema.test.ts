@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // for rejection. The chain resolves/rejects when awaited.
 
 type QueueEntry = { rows: unknown[] } | { error: Error };
-const resultQueue: QueueEntry[] = [];
+const { resultQueue } = vi.hoisted(() => ({
+    resultQueue: [] as QueueEntry[],
+}));
 
 function createChain(): Record<string, unknown> {
     const self: Record<string, unknown> = {};
@@ -25,7 +27,6 @@ function createChain(): Record<string, unknown> {
     for (const m of chainMethods) {
         self[m] = (..._args: unknown[]) => self;
     }
-    // Make it thenable — dequeue on await
     self['then'] = (resolve: (v: unknown) => void, reject: (e: unknown) => void) => {
         const entry = resultQueue.shift();
         if (!entry) return resolve([]);
@@ -192,6 +193,44 @@ describe('user.repository Drizzle ORM migration', () => {
             id: 11,
             email: 'legacy-password@example.com',
             role: 'admin',
+        });
+    });
+
+    it('falls back when Drizzle wraps an undefined-column error in cause', async () => {
+        const wrappedError = Object.assign(new Error('Failed query: select ...'), {
+            cause: Object.assign(new Error('column "is_email_verified" does not exist'), {
+                code: '42703',
+            }),
+        });
+
+        resultQueue.push({ error: wrappedError as Error });
+        resultQueue.push({
+            rows: [
+                {
+                    id: 14,
+                    email: 'admin@artmedicalcenter.com',
+                    password_hash: '$2b$12$hash',
+                    name: 'Superadmin',
+                    role: 'superadmin',
+                    failed_login_attempts: 0,
+                    locked_until: null,
+                    totp_enabled: 0,
+                    totp_secret_encrypted: null,
+                    backup_codes_encrypted: null,
+                    last_login_ip: null,
+                    last_login_fingerprint: null,
+                    is_email_verified: 1,
+                    email_verified_at: null,
+                },
+            ],
+        });
+
+        const result = await findActiveAdminUserByEmailWithPassword('admin@artmedicalcenter.com');
+
+        expect(result).toMatchObject({
+            id: 14,
+            email: 'admin@artmedicalcenter.com',
+            role: 'superadmin',
         });
     });
 

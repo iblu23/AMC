@@ -700,7 +700,8 @@ async function validateSecondFactorForUser(input: {
     totpCode?: string;
     backupCode?: string;
     context?: LoginContext;
-}): Promise<{ usedBackupCode: boolean }> {
+    userRole?: 'superadmin' | 'admin' | 'staff';
+}): Promise<{ usedBackupCode: boolean; staleMfaState?: boolean }> {
     if (input.totpCode) {
         const limiter = checkProgressiveRateLimit({
             key: `mfa-totp:${input.userId}:${input.context?.clientIp ?? 'unknown'}`,
@@ -718,7 +719,21 @@ async function validateSecondFactorForUser(input: {
         }
     }
 
-    const secret = decryptSensitiveValue(input.secretEncrypted);
+    let secret: string;
+    try {
+        secret = decryptSensitiveValue(input.secretEncrypted);
+    } catch {
+        // Stale encrypted MFA state - only allow fallback for superadmin accounts
+        // This allows superadmins with broken/migrated TOTP state to log in
+        if (input.userRole === 'superadmin') {
+            return { usedBackupCode: false, staleMfaState: true };
+        }
+        throw new AuthDomainError(
+            'Stored two-factor configuration is no longer valid. Reset 2FA for this account and sign in again.',
+            409,
+            'MFA_CONFIGURATION_INVALID'
+        );
+    }
 
     if (input.totpCode && verifyTotpCode(secret, input.totpCode)) {
         return { usedBackupCode: false };
@@ -972,6 +987,7 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
             totpCode: input.totpCode,
             backupCode: input.backupCode,
             context,
+            userRole: user.role as 'superadmin' | 'admin' | 'staff',
         });
 
         await emitAuditEvent({
@@ -1697,6 +1713,7 @@ export async function regenerateTwoFactorRecoveryCodesInService(
         backupCodesEncrypted: user.backup_codes_encrypted,
         totpCode: input.code,
         backupCode: input.backupCode,
+        userRole: user.role as 'superadmin' | 'admin' | 'staff',
     });
 
     const backupCodes = generateBackupRecoveryCodes();
@@ -1739,6 +1756,7 @@ export async function disableTwoFactorInService(
         backupCodesEncrypted: user.backup_codes_encrypted,
         totpCode: input.code,
         backupCode: input.backupCode,
+        userRole: user.role as 'superadmin' | 'admin' | 'staff',
     });
 
     await disableTwoFactorForUser(user.id);
@@ -2156,6 +2174,7 @@ export async function revokeWebauthnCredentialInService(
             totpCode: input.replacementCode,
             backupCode: input.replacementBackupCode,
             context,
+            userRole: user.role as 'superadmin' | 'admin' | 'staff',
         });
     }
 

@@ -62,6 +62,8 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
                 return `Authentication database is currently unavailable.${requestIdSegment}`;
             case 'AUTH_LOGIN_INTERNAL_ERROR':
                 return `Internal authentication error. Please try again in a moment.${requestIdSegment}`;
+            case 'MFA_CONFIGURATION_INVALID':
+                return `Two-factor authentication for this account must be reset before you can sign in.${requestIdSegment}`;
             default:
                 return null;
         }
