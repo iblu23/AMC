@@ -252,8 +252,8 @@ src/domains/{domain}/
 
 | #   | Task                                                                                                                                                                                                       | Effort | Dependencies | Verification                                 |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------ | -------------------------------------------- |
-| 2.1 | **SEO Domain Module** - Create `src/domains/seo/` and move `procedureSeo.ts`, `staffSeo.ts`, `seoSentinel.ts`, `seoQuality.ts`                                                                             | L      | None         | Domain module exists with all SEO utilities  |
-| 2.2 | **Content Domain Module** - Create `src/domains/content/` with Patient Content, News, Testimonials                                                                                                         | L      | None         | Domain module exists with unified validation |
+| 2.1 | **SEO Domain Module** - Create `src/domains/seo/` and move `procedureSeo.ts`, `staffSeo.ts`, `seoSentinel.ts`, `seoQuality.ts` ✓ COMPLETE                                                                  | L      | None         | Domain module exists with all SEO utilities  |
+| 2.2 | **Content Domain Module** - Create `src/domains/content/` consolidating Patient Content, News, Testimonials, Gallery Sections, Staff profiles, Procedures, Price Catalog, and "Our Center" pages           | L      | None         | Domain module exists with unified validation |
 | 2.3 | **API Route Standardization** - All routes use `lib/withErrorHandling.ts`, `lib/logger.ts`, propagate `x-request-id`, return `{ success, data?, error? }`                                                  | M      | 2.1, 2.2     | Lint check passes                            |
 | 2.4 | **Server Layer Enforcement** - Move inline validation from controllers to `validators/`, ensure delegation pattern                                                                                         | M      | 2.3          | Code review                                  |
 | 2.5 | **Drizzle Raw SQL Cleanup** - Convert remaining raw `query()` calls to Drizzle ORM queries. See findings below. _(4 APIs migrated: gallery-sections, patient-content, testimonials, procedure-categories)_ | L      | None         | All repositories use Drizzle queries         |
@@ -271,8 +271,13 @@ src/domains/{domain}/
 **Content Files (to move to `src/domains/content/`):**
 
 - Patient Content: `src/server/controllers/patientContent.ts`, `src/server/services/patientContentService.ts`
-- News: `src/server/controllers/news.ts`, `src/server/services/newsService.ts`
+- News: `src/server/controllers/news.ts`, `src/server/services/newsService.ts`, `src/domains/news/`
 - Testimonials: `src/server/controllers/testimonials.ts`
+- Gallery Sections: `src/app/api/gallery-sections/**` routes
+- Staff: `src/server/services/staffService.ts`, `src/server/services/staffPublicService.ts`, `src/server/controllers/staff.ts`
+- Procedures: Already in `src/domains/procedures/` (consider integration)
+- Price Catalog: Already in `src/domains/price-management/` (consider integration)
+- Our Center (nasze-centrum): Location content for `/nasze-centrum` page
 
 ### Risks & Mitigations
 
@@ -284,7 +289,7 @@ src/domains/{domain}/
 
 ### Architecture Completion Criteria
 
-- [ ] 2.1 SEO utilities are consolidated into a dedicated domain module
+- [x] 2.1 SEO utilities are consolidated into a dedicated domain module (`src/domains/seo/` exists)
 - [ ] 2.2 Content management logic is consolidated into a dedicated domain module
 - [ ] 2.3 Controllers are thin and avoid inline validation or direct DB access
 - [ ] 2.4 API route conventions are consistent across the remaining outliers
