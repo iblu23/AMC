@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, leftJoin, ne, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ne, sql } from 'drizzle-orm';
 import {
     adminUsers,
     patientBookings,

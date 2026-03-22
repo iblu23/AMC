@@ -137,13 +137,13 @@ All 8 tasks delivered in commit e53ed53 (2026-03-22):
 
 ### Tasks
 
-| #   | Task                                                                    | Effort | Status                                            |
-| --- | ----------------------------------------------------------------------- | ------ | ------------------------------------------------- |
-| 2.1 | **SEO Domain Module** (`src/domains/seo/`)                              | L      | ✅ Done — all SEO utilities consolidated          |
-| 2.2 | **Content Domain Module** (`src/domains/content/`)                      | L      | ✅ Done — unified types, validation, slug utility |
-| 2.3 | **API Route Standardization** — withErrorHandling, logger, x-request-id | M      | ✅ Done — 186/186 routes (100%)                   |
-| 2.4 | **Server Layer Enforcement** — validators in all controllers            | M      | ✅ Done — 11/11 controllers use validators (90%+) |
-| 2.5 | **Drizzle Raw SQL Cleanup** — convert raw `query()` to Drizzle ORM      | L      | 📋 Near complete — 1 repository file remains      |
+| #   | Task                                                                    | Effort | Status                                                   |
+| --- | ----------------------------------------------------------------------- | ------ | -------------------------------------------------------- |
+| 2.1 | **SEO Domain Module** (`src/domains/seo/`)                              | L      | ✅ Done — all SEO utilities consolidated                 |
+| 2.2 | **Content Domain Module** (`src/domains/content/`)                      | L      | ✅ Done — unified types, validation, slug utility        |
+| 2.3 | **API Route Standardization** — withErrorHandling, logger, x-request-id | M      | ✅ Done — 186/186 routes (100%)                          |
+| 2.4 | **Server Layer Enforcement** — validators in all controllers            | M      | ✅ Done — 11/11 controllers use validators (90%+)        |
+| 2.5 | **Drizzle Raw SQL Cleanup** — convert raw `query()` to Drizzle ORM      | L      | ✅ Complete — no `query()` calls remain in `src/server/` |
 
 ### 2.4 Server Layer — Remaining Optional Enhancement
 
@@ -158,33 +158,34 @@ Effort: 2-4 hours optional.
 
 ### 2.5 Drizzle Raw SQL Cleanup — Details
 
-**1 file still uses raw `query()` function in `src/server/`:**
+**No files use raw `query()` function in `src/server/`:**
 
-| Category         | Files                 | Count |
-| ---------------- | --------------------- | ----- |
-| **Services**     | —                     | 0     |
-| **Repositories** | patient.repository.ts | 1     |
-| **Controllers**  | —                     | 0     |
+| Category         | Files | Count |
+| ---------------- | ----- | ----- |
+| **Services**     | —     | 0     |
+| **Repositories** | —     | 0     |
+| **Controllers**  | —     | 0     |
 
-**Remaining dependency outside `src/server/`:**
+**Compatibility note outside `src/server/`:**
 
-- `src/db/drizzle.ts` still exports `query()` wrapper for backward compatibility.
+- `src/db/drizzle.ts` no longer defines the `query()` wrapper.
+- Raw SQL helper implementation has been moved to `src/db/query.ts` for compatibility with non-server modules.
 
 **Migration Phases:**
 
-| Phase | Scope                                               | Files | Effort | Status                                            |
-| ----- | --------------------------------------------------- | ----- | ------ | ------------------------------------------------- |
-| 1     | Simple repos (user, auth, FX)                       | 5     | 8-12h  | ✅ Complete                                       |
-| 2     | Core business (booking, patient, authSecurity)      | 3     | 8-12h  | ✅ Complete (except patient repo final migration) |
-| 3     | Content repos (services, news, contactMessages)     | 3     | 8-12h  | ✅ Complete                                       |
-| 4     | Complex repos (priceCatalog, procedureDoctorPrices) | 2     | 8-12h  | ✅ Complete                                       |
-| 5     | Services + controller                               | 5     | 8-12h  | 📋 Final cleanup pending                          |
+| Phase | Scope                                               | Files | Effort | Status      |
+| ----- | --------------------------------------------------- | ----- | ------ | ----------- |
+| 1     | Simple repos (user, auth, FX)                       | 5     | 8-12h  | ✅ Complete |
+| 2     | Core business (booking, patient, authSecurity)      | 3     | 8-12h  | ✅ Complete |
+| 3     | Content repos (services, news, contactMessages)     | 3     | 8-12h  | ✅ Complete |
+| 4     | Complex repos (priceCatalog, procedureDoctorPrices) | 2     | 8-12h  | ✅ Complete |
+| 5     | Services + controller                               | 5     | 8-12h  | ✅ Complete |
 
 **Completion Criteria:**
 
-- [ ] All 5 phases complete
-- [ ] No `query()` calls remain in `src/server/` (currently: `src/server/repositories/patient.repository.ts`)
-- [ ] Remove `query()` wrapper from `src/db/drizzle.ts`
+- [x] All 5 phases complete
+- [x] No `query()` calls remain in `src/server/`
+- [x] Remove `query()` wrapper from `src/db/drizzle.ts`
 
 ### Domain Structure Notes
 
@@ -210,7 +211,7 @@ Content domain structure: `types/` (common, news, patient-content, testimonials,
 - [x] 2.2 Content domain module exists
 - [x] 2.3 100% API route standardization (186/186)
 - [x] 2.4 All controllers use validators (11/11)
-- [ ] 2.5 All raw SQL converted to Drizzle ORM
+- [x] 2.5 All raw SQL converted to Drizzle ORM in `src/server/`
 
 **Key References:** Domain pattern: `src/domains/medical-travel/` | Validation: `src/server/validators/` | API pattern: `src/app/api/price-management/`
 
@@ -247,19 +248,20 @@ Content domain structure: `types/` (common, news, patient-content, testimonials,
 
 ### News Block Editor
 
-| #    | Task                               | Effort | Status / Notes                                                      |
-| ---- | ---------------------------------- | ------ | ------------------------------------------------------------------- |
-| 3.23 | Drag-and-drop block reordering     | M      | Improves UX for arranging sections                                  |
-| 3.24 | Inline image editing (crop/resize) | M      | Makes image handling easier without leaving the editor              |
-| 3.25 | Pull metadata from pasted URLs     | S      | Auto-fetch titles, images, descriptions when pasting links          |
-| 3.26 | Table block type                   | M      | Structured content support for data-heavy articles                  |
-| 3.27 | Custom block templates             | S      | Predefined layouts for repeating patterns (e.g., interviews, lists) |
-| 3.28 | Inline commenting/annotations      | M      | Useful for collaborative editing                                    |
-| 3.29 | Embed tweets, Instagram posts      | S      | Expands social media integration                                    |
-| 3.30 | Accessibility checker              | S      | Warns about contrast, alt text, headings for compliance             |
-| 3.31 | Version history & rollback         | M      | Track changes and revert edits                                      |
-| 3.32 | AI-assisted summary generation     | M      | Generates concise summaries or highlights from the article content  |
-| 3.33 | Auto-tagging / topic suggestion    | S      | Uses NLP to suggest relevant tags or categories                     |
+| #    | Task                                 | Effort | Status / Notes                                                              |
+| ---- | ------------------------------------ | ------ | --------------------------------------------------------------------------- |
+| 3.34 | AI-assisted headline suggestions     | S      | Generate catchy, SEO-friendly headlines based on article content            |
+| 3.35 | Smart image recommendations          | M      | Suggest images from internal library or stock based on content context      |
+| 3.36 | Auto-captioning for video blocks     | M      | Generate captions for accessibility & SEO                                   |
+| 3.37 | Related articles / internal linking  | S      | Suggest links to existing content to boost engagement                       |
+| 3.38 | Sentiment analysis of content        | S      | Show tone/reader perception metrics                                         |
+| 3.39 | Multi-language / translation support | M      | AI-assisted translation or language switching                               |
+| 3.40 | Schema.org / structured data export  | S      | Improve rich snippet compatibility for SEO                                  |
+| 3.41 | Content performance prediction       | M      | Predict engagement based on headline, length, readability, SEO              |
+| 3.42 | AI-assisted content enrichment       | M      | Suggest statistics, quotes, or supporting info automatically                |
+| 3.43 | Adaptive content blocks              | M      | Blocks that can change layout dynamically based on device or content length |
+| 3.44 | SEO heatmap & keyword optimization   | S      | Highlight keywords and meta optimizations in real-time                      |
+| 3.45 | Social snippet preview               | S      | Preview how the article appears on Twitter, Facebook, LinkedIn              |
 
 ### Chatbot
 
