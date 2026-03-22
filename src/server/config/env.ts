@@ -6,7 +6,6 @@ import { log } from '@/lib/logger';
 // ---------------------------------------------------------------------------
 
 const optionalString = z.string().trim().optional();
-const optionalEmail = z.string().trim().email().optional();
 const positiveIntString = z.string().trim().regex(/^\d+$/).optional();
 const DEFAULT_GDPR_DPO_EMAIL = 'admin@artmedicalcenter.com';
 
