@@ -198,7 +198,13 @@ function computeCostTotal(advanced: ProcedurePricingAdvancedConfig | undefined) 
 export function parseProcedurePricingConfig(value: unknown): ProcedurePricingConfig | null {
     if (value == null) return null;
 
-    const parsedValue = typeof value === 'string' ? JSON.parse(value) : value;
+    let parsedValue: unknown;
+    try {
+        parsedValue = typeof value === 'string' ? JSON.parse(value) : value;
+    } catch {
+        return null;
+    }
+
     const parsed = procedurePricingConfigSchema.safeParse(parsedValue);
     return parsed.success ? parsed.data : null;
 }

@@ -16,6 +16,7 @@ import {
     type PriceCategoryInfo,
     type ExchangeRatesSnapshot,
     type ProcedurePricingConfig,
+    type ProcedureDoctorPriceOverride,
     type Staff,
     type ManagedCategoryOption,
     type ManagedProcedureNameOption,
@@ -593,14 +594,20 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 continue;
             }
 
-            const existing = await adminApi.getProcedureDoctorPrices({
-                staffId: da.doctorId,
-                procedureId: effectiveProcedureId,
-            });
+            // Try to look up existing override; if GET fails, skip to create
+            let existingRecord: ProcedureDoctorPriceOverride | null = null;
+            try {
+                const existing = await adminApi.getProcedureDoctorPrices({
+                    staffId: da.doctorId,
+                    procedureId: effectiveProcedureId,
+                });
+                existingRecord = existing.data?.[0] ?? null;
+            } catch {
+                // GET failed — fall through to create directly
+            }
 
-            const record = existing.data?.[0] ?? null;
-            if (record) {
-                await adminApi.updateProcedureDoctorPrice(record.id, payload);
+            if (existingRecord) {
+                await adminApi.updateProcedureDoctorPrice(existingRecord.id, payload);
             } else {
                 try {
                     await adminApi.createProcedureDoctorPrice(payload);
@@ -610,11 +617,16 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         error.status === 409 &&
                         error.message.includes('already has a custom price')
                     ) {
-                        const conflict = await adminApi.getProcedureDoctorPrices({
-                            staffId: da.doctorId,
-                            procedureId: effectiveProcedureId,
-                        });
-                        const conflictRecord = conflict.data?.[0] ?? null;
+                        let conflictRecord: ProcedureDoctorPriceOverride | null = null;
+                        try {
+                            const conflict = await adminApi.getProcedureDoctorPrices({
+                                staffId: da.doctorId,
+                                procedureId: effectiveProcedureId,
+                            });
+                            conflictRecord = conflict.data?.[0] ?? null;
+                        } catch {
+                            // Conflict resolution GET also failed — skip
+                        }
                         if (conflictRecord) {
                             await adminApi.updateProcedureDoctorPrice(conflictRecord.id, payload);
                             continue;

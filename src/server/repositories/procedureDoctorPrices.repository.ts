@@ -37,6 +37,7 @@ const PROCEDURE_DOCTOR_PRICING_REQUIRED_COLUMNS: Record<string, string[]> = {
         'price',
         'price_text',
         'pricing_config',
+        'procedure_name',
     ],
     price_catalog_doctor_overrides: [
         'id',

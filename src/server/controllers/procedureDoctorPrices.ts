@@ -15,6 +15,7 @@ import {
     procedureDoctorPriceUpdateSchema,
 } from '@/server/validators/procedureDoctorPrices';
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
+import { log } from '@/lib/logger';
 
 function handleProcedureDoctorPriceError(error: unknown, fallbackMessage: string) {
     if (error instanceof ZodError) {
@@ -30,6 +31,15 @@ function handleProcedureDoctorPriceError(error: unknown, fallbackMessage: string
             { status: error.statusCode }
         );
     }
+
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const errorStack = error instanceof Error ? error.stack : undefined;
+    log.error('Doctor prices controller error', {
+        route: 'doctor-prices',
+        error: errorMessage,
+        stack: errorStack,
+        fallbackMessage,
+    });
 
     return NextResponse.json({ success: false, error: fallbackMessage }, { status: 500 });
 }

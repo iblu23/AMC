@@ -845,11 +845,16 @@ export async function listProcedurePriceList(request: NextRequest) {
         );
         const procedures = (await listPriceListInService(lang)) as Array<Record<string, unknown>>;
         const doctorOverrideMap = new Map<number, DoctorOverride>();
-        const selectedDoctorOverrides = staffId
-            ? await listProcedureDoctorPricesInService({
-                  staffId,
-              })
-            : [];
+        let selectedDoctorOverrides: DoctorOverride[] = [];
+        try {
+            selectedDoctorOverrides = staffId
+                ? await listProcedureDoctorPricesInService({
+                      staffId,
+                  })
+                : [];
+        } catch {
+            // Gracefully degrade – show base prices without doctor overrides
+        }
 
         for (const override of selectedDoctorOverrides) {
             const overrideProcedureId = parsePositiveId(override.procedure_id);
@@ -864,9 +869,12 @@ export async function listProcedurePriceList(request: NextRequest) {
             }
         }
 
-        const allDoctorOverrides: DoctorOverride[] = !staffId
-            ? await listProcedureDoctorPricesInService()
-            : [];
+        let allDoctorOverrides: DoctorOverride[] = [];
+        try {
+            allDoctorOverrides = !staffId ? await listProcedureDoctorPricesInService() : [];
+        } catch {
+            // Gracefully degrade – show base prices without doctor overrides
+        }
         const doctorOverridesByProcedure = new Map<number, DoctorOverride[]>();
 
         if (!staffId) {
