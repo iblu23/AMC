@@ -2,6 +2,7 @@ import { logger } from '@/lib/client-logger';
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Upload, X, Loader2, Image as ImageIcon } from 'lucide-react';
+import { adminApi } from '@/services/adminApi';
 
 interface CertificationPhoto {
     id: number;
@@ -35,11 +36,10 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
 
     const fetchPhotos = async () => {
         try {
-            const token = localStorage.getItem('admin_token') || localStorage.getItem('adminToken');
+            const token = adminApi.getToken();
             const response = await fetch(`/api/staff/${staffId}/certifications/photos`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
+                credentials: 'include',
             });
             const data = await response.json();
             if (data.success) {
@@ -56,15 +56,14 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
         if (files.length === 0) return;
         setUploading(true);
         try {
-            const token = localStorage.getItem('admin_token') || localStorage.getItem('adminToken');
+            const token = adminApi.getToken();
             const formData = new FormData();
             files.forEach((file) => formData.append('photos', file));
 
             const response = await fetch(`/api/staff/${staffId}/certifications/photos`, {
                 method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
+                credentials: 'include',
                 body: formData,
             });
 
@@ -88,12 +87,11 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
         }
 
         try {
-            const token = localStorage.getItem('admin_token') || localStorage.getItem('adminToken');
+            const token = adminApi.getToken();
             const response = await fetch(`/api/staff/${staffId}/certifications/photos/${photoId}`, {
                 method: 'DELETE',
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
+                credentials: 'include',
             });
 
             const data = await response.json();

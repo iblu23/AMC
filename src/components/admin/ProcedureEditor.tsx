@@ -35,6 +35,7 @@ interface LocalStep {
     image_url?: string;
     image_file?: File;
     image_preview?: string;
+    image_id?: number;
     isNew?: boolean;
     isDeleted?: boolean;
     keepImageInGallery?: boolean;
@@ -264,7 +265,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         setShowImagePicker(true);
     };
 
-    const handleImagePickerSelect = (imageUrl: string) => {
+    const handleImagePickerSelect = (imageUrl: string, imageId?: number) => {
         if (imagePickerTarget === 'main') {
             setMainImage(null);
             setMainImagePreview(imageUrl);
@@ -273,6 +274,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                 image_file: undefined,
                 image_preview: imageUrl,
                 image_url: imageUrl,
+                image_id: imageId,
             });
         }
         setShowImagePicker(false);
@@ -354,6 +356,8 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
 
                 if (step.image_file) {
                     stepFormData.append('image', step.image_file);
+                } else if (step.image_id) {
+                    stepFormData.append('image_id', String(step.image_id));
                 }
 
                 if (step.id) {

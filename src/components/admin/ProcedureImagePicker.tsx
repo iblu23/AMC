@@ -5,7 +5,7 @@ import { X, Search, Upload, Check, ChevronLeft, ChevronRight, ImageIcon } from '
 import { logger } from '@/lib/client-logger';
 
 interface ProcedureImagePickerProps {
-    onSelect: (imageUrl: string) => void;
+    onSelect: (imageUrl: string, imageId?: number) => void;
     onClose: () => void;
     /** Optional: also allow uploading a new image from this picker */
     allowUpload?: boolean;
@@ -75,7 +75,7 @@ export default function ProcedureImagePicker({
 
     const handleConfirm = () => {
         if (selectedImage) {
-            onSelect(selectedImage.url);
+            onSelect(selectedImage.url, selectedImage.id);
         }
     };
 
@@ -87,7 +87,7 @@ export default function ProcedureImagePicker({
         try {
             const res = await adminApi.uploadImage(file, selectedCategory || 'procedure');
             if (res.success && res.data) {
-                onSelect(res.data.url);
+                onSelect(res.data.url, res.data.id);
             }
         } catch (err) {
             logger.error('Failed to upload image from picker', { error: err });

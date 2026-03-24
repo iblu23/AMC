@@ -1534,6 +1534,15 @@ export async function createProcedureStep(request: NextRequest, slugOrId: string
             if (uploadedImage instanceof File && uploadedImage.size > 0) {
                 // Upload the image and get the image ID
                 imageId = await uploadStepImage(uploadedImage);
+            } else {
+                // Check for library image reference by ID
+                const rawImageId = parseFormValue(form.get('image_id'));
+                if (rawImageId) {
+                    const parsed = Number.parseInt(rawImageId, 10);
+                    if (Number.isFinite(parsed) && parsed > 0) {
+                        imageId = parsed;
+                    }
+                }
             }
 
             input = {
@@ -1597,6 +1606,15 @@ export async function updateProcedureStep(request: NextRequest, slugOrId: string
             if (uploadedImage instanceof File && uploadedImage.size > 0) {
                 // Upload the image and get the image ID
                 imageId = await uploadStepImage(uploadedImage);
+            } else {
+                // Check for library image reference by ID
+                const rawImageId = parseFormValue(form.get('image_id'));
+                if (rawImageId) {
+                    const parsed = Number.parseInt(rawImageId, 10);
+                    if (Number.isFinite(parsed) && parsed > 0) {
+                        imageId = parsed;
+                    }
+                }
             }
 
             input = {
