@@ -43,6 +43,9 @@ export function invalidateNewsContent(slug?: string): void {
 
     revalidateLocalizedPaths(localizedLegacyPaths);
 
+    // Purge CDN cache for the news API endpoint
+    revalidatePath('/api/news');
+
     revalidatePath('/sitemap.xml');
     revalidatePath('/api/sitemap/index');
     revalidatePath('/api/sitemap/news');
@@ -61,6 +64,14 @@ export function invalidateProceduresContent(slug?: string): void {
 
     revalidateLocalizedPaths(localizedLegacyPaths);
 
+    // Purge CDN cache for API endpoints that serve procedure data.
+    // The middleware applies s-maxage on these routes; without explicit
+    // revalidation the CDN can serve stale responses for minutes.
+    revalidatePath('/api/procedures');
+    revalidatePath('/api/procedures/featured');
+    revalidatePath('/api/procedures/price-list');
+    revalidatePath('/api/procedure-categories');
+
     // Price list page — shares the PROCEDURES cache prefix
     revalidatePath('/cennik');
     revalidateLocalizedPaths(['/cennik']);
@@ -77,6 +88,10 @@ export function invalidateStaffContent(): void {
 
     revalidatePath('/zespol');
     revalidateLocalizedPaths(['/zespol']);
+
+    // Purge CDN cache for the staff API endpoint
+    revalidatePath('/api/staff');
+
     revalidateTag('staff');
 }
 
