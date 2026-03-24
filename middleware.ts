@@ -129,8 +129,6 @@ const PERSONALIZED_API_PREFIXES = [
     '/api/user/preferences',
 ];
 const SEMI_DYNAMIC_API_PREFIXES = [
-    '/api/news',
-    '/api/procedures',
     '/api/services',
     '/api/specialties',
     '/api/sitemap',
