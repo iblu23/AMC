@@ -5,6 +5,7 @@ import {
     priceCatalogAdditionalCosts,
     priceCatalogDoctorOverrides,
     priceAuditLog,
+    procedureCategories,
     procedures,
     staffProcedures,
     staff,
@@ -774,17 +775,32 @@ export async function listPriceCategories(): Promise<
 > {
     await assertSchemaReady();
 
-    const [entries, managedCategories] = await Promise.all([
+    const [entries, managedCategories, dbProcedureCategories] = await Promise.all([
         db
             .select({ category: priceCatalogEntries.category, price: priceCatalogEntries.price })
             .from(priceCatalogEntries)
             .where(eq(priceCatalogEntries.isArchived, 0)),
         repoListCategories(),
+        db
+            .select({
+                name: procedureCategories.name,
+                order_index: procedureCategories.orderIndex,
+            })
+            .from(procedureCategories)
+            .where(eq(procedureCategories.isActive, 1))
+            .orderBy(asc(procedureCategories.orderIndex)),
     ]);
 
     const orderMap = new Map(
         managedCategories.map((category) => [category.name.toLowerCase(), category.order_index])
     );
+    for (const dbCat of dbProcedureCategories) {
+        const key = dbCat.name.toLowerCase();
+        if (!orderMap.has(key)) {
+            orderMap.set(key, dbCat.order_index);
+        }
+    }
+
     const grouped = new Map<string, { count: number; totalPrice: number }>();
 
     for (const entry of entries) {

@@ -5,6 +5,7 @@ import {
     priceManagerAdditionalCostLabelOptions,
     priceManagerCategoryOptions,
     priceManagerProcedureNameOptions,
+    procedureCategories,
     procedures,
 } from '@/db/schema';
 import { log } from '@/lib/logger';
@@ -48,10 +49,15 @@ async function loadSchemaSnapshot(tableNames: string[]): Promise<{
     existingTables: Set<string>;
     columnsByTable: TableColumnsMap;
 }> {
+    const tableNameList = sql.join(
+        tableNames.map((name) => sql`${name}`),
+        sql`, `
+    );
+
     const tablesResult = await db
         .select({ table_name: sql<string>`table_name` })
         .from(sql`information_schema.tables`)
-        .where(sql`table_schema = 'public' AND table_name = ANY(${tableNames}::text[])`);
+        .where(sql`table_schema = 'public' AND table_name IN (${tableNameList})`);
 
     const existingTables = new Set(
         tablesResult.map((row) => row.table_name).filter((name): name is string => !!name)
@@ -63,7 +69,7 @@ async function loadSchemaSnapshot(tableNames: string[]): Promise<{
             column_name: sql<string>`column_name`,
         })
         .from(sql`information_schema.columns`)
-        .where(sql`table_schema = 'public' AND table_name = ANY(${tableNames}::text[])`);
+        .where(sql`table_schema = 'public' AND table_name IN (${tableNameList})`);
 
     const columnsByTable: TableColumnsMap = new Map();
     for (const row of columnsResult) {
@@ -326,6 +332,32 @@ export async function removePriceManagerProcedureNameOptionsByProcedureIds(proce
         .where(inArray(priceManagerProcedureNameOptions.procedureId, normalizedIds));
 }
 
+function mergeCategories(
+    priceManagerCategories: { name: string }[],
+    dbProcedureCategories: { name: string }[]
+): string[] {
+    const seen = new Set<string>();
+    const merged: string[] = [];
+
+    for (const row of priceManagerCategories) {
+        const key = row.name.trim().toLowerCase();
+        if (key && !seen.has(key)) {
+            seen.add(key);
+            merged.push(row.name);
+        }
+    }
+
+    for (const row of dbProcedureCategories) {
+        const key = row.name.trim().toLowerCase();
+        if (key && !seen.has(key)) {
+            seen.add(key);
+            merged.push(row.name);
+        }
+    }
+
+    return merged;
+}
+
 export async function listPriceManagerDropdownOptions(): Promise<{
     categories: string[];
     procedureNames: string[];
@@ -344,6 +376,7 @@ export async function listPriceManagerDropdownOptions(): Promise<{
 
     const [
         categoriesResult,
+        procedureCategoriesResult,
         namesResult,
         procedureOptionsResult,
         priceCatalogNamesResult,
@@ -356,6 +389,14 @@ export async function listPriceManagerDropdownOptions(): Promise<{
             .orderBy(
                 asc(priceManagerCategoryOptions.orderIndex),
                 sql`LOWER(${priceManagerCategoryOptions.name}) ASC`
+            ),
+        db
+            .select({ name: procedureCategories.name })
+            .from(procedureCategories)
+            .where(eq(procedureCategories.isActive, 1))
+            .orderBy(
+                asc(procedureCategories.orderIndex),
+                sql`LOWER(${procedureCategories.name}) ASC`
             ),
         db
             .selectDistinct({
@@ -478,7 +519,7 @@ export async function listPriceManagerDropdownOptions(): Promise<{
     }
 
     return {
-        categories: categoriesResult.map((row) => row.name),
+        categories: mergeCategories(categoriesResult, procedureCategoriesResult),
         procedureNames: [...procedureNameSet].sort((left, right) =>
             left.localeCompare(right, 'pl', { sensitivity: 'base' })
         ),
