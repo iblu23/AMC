@@ -284,22 +284,20 @@ const Hero = memo(() => {
                             }}
                         />
 
-                        {/* Layer 2: Glass Panel Container with gradient border */}
-                        <div className="relative rounded-[2.5rem] overflow-hidden">
-                            {/* Gradient border frame */}
-                            <div className="absolute inset-0 rounded-[2.5rem] p-px pointer-events-none">
-                                <div className="w-full h-full rounded-[2.5rem] bg-gradient-to-br from-white/50 via-white/20 to-white/40 dark:from-white/30 dark:via-white/15 dark:to-white/25" />
-                            </div>
+                        {/* Layer 2: Glass Panel Container with purple gradient border */}
+                        <div className="relative rounded-[2.5rem]">
+                            {/* Purple gradient border frame */}
+                            <div className="absolute -inset-[20px] rounded-[2.5rem] bg-gradient-to-r from-primary/70 via-primary/50 to-primary/70 opacity-[0.35] group-hover:opacity-[0.45] transition-opacity duration-300 pointer-events-none" />
                             {/* Inner glow border */}
                             <div
-                                className="absolute inset-0 rounded-[2.5rem] -z-10 blur-sm pointer-events-none"
+                                className="absolute -inset-[16px] rounded-[2.5rem] blur-sm pointer-events-none"
                                 style={{
                                     background:
-                                        'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
+                                        'linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(206, 162, 119, 0.15) 50%, rgba(139, 92, 246, 0.2) 100%)',
                                 }}
                             />
                             {/* Main glass panel */}
-                            <div className="relative rounded-[2.5rem] bg-gradient-to-br from-white/45 via-white/30 to-white/40 dark:from-white/15 dark:via-white/8 dark:to-white/12 backdrop-blur-[24px] shadow-2xl border border-white/30 dark:border-white/8 transition-all duration-500 overflow-hidden">
+                            <div className="relative rounded-[2.5rem] bg-white dark:bg-gray-900 backdrop-blur-[24px] shadow-2xl border border-white/30 dark:border-white/8 transition-all duration-500 overflow-hidden">
                                 {/* Inner Shimmer */}
                                 <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50 pointer-events-none" />
                                 {/* Multi-layer glass effect */}
@@ -310,19 +308,19 @@ const Hero = memo(() => {
                                     {/* Decorative lines use CSS animations instead of Framer Motion
                                         to avoid hydration overhead that delays LCP paint. */}
                                     <div
-                                        className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent pointer-events-none"
+                                        className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none"
                                         style={{
                                             animation: 'heroLineScale 1.5s ease-out 0.2s both',
                                         }}
                                     />
                                     <div
-                                        className="absolute top-1 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-warm/20 to-transparent pointer-events-none"
+                                        className="absolute top-1 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-[#cea277]/20 to-transparent pointer-events-none"
                                         style={{
                                             animation: 'heroLineScale 1.8s ease-out 0.3s both',
                                         }}
                                     />
                                     <div
-                                        className="absolute bottom-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-warm/20 to-transparent pointer-events-none"
+                                        className="absolute bottom-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-[#cea277]/20 to-transparent pointer-events-none"
                                         style={{
                                             animation: 'heroLineScale 1.8s ease-out 0.4s both',
                                         }}
@@ -340,7 +338,7 @@ const Hero = memo(() => {
                                                 className="absolute inset-0 -z-10 w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-full blur-xl pointer-events-none"
                                                 style={{
                                                     background:
-                                                        'radial-gradient(circle, rgba(139, 92, 246, 0.2) 0%, rgba(206, 162, 119, 0.15) 40%, transparent 70%)',
+                                                        'radial-gradient(circle, rgba(206, 162, 119, 0.2) 0%, rgba(206, 162, 119, 0.1) 40%, transparent 70%)',
                                                 }}
                                             />
                                             <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/60 dark:bg-white/10 backdrop-blur-md border border-white/30 dark:border-white/20 shadow-lg flex items-center justify-center overflow-hidden">
@@ -361,11 +359,11 @@ const Hero = memo(() => {
                                         className="flex items-center gap-3 mb-8"
                                         style={{ animation: 'heroFadeIn 0.6s ease-out 0.25s both' }}
                                     >
-                                        <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/30" />
+                                        <div className="h-px w-8 bg-gradient-to-r from-transparent to-[#cea277]/30" />
                                         <span className="text-xs uppercase tracking-[0.25em] text-foreground/50 font-medium">
                                             Art Medical Center
                                         </span>
-                                        <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary/30" />
+                                        <div className="h-px w-8 bg-gradient-to-l from-transparent to-[#cea277]/30" />
                                     </div>
 
                                     <div className="space-y-8 relative">
@@ -377,9 +375,9 @@ const Hero = memo(() => {
                                                     'heroSlideUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.3s both',
                                             }}
                                         >
-                                            <div className="h-px w-12 bg-gradient-to-r from-transparent to-primary/40" />
-                                            <div className="w-1.5 h-1.5 rounded-full bg-primary/50 rotate-45" />
-                                            <div className="h-px w-12 bg-gradient-to-l from-transparent to-primary/40" />
+                                            <div className="h-px w-12 bg-gradient-to-r from-transparent to-[#cea277]/40" />
+                                            <div className="w-1.5 h-1.5 rounded-full bg-[#cea277]/50 rotate-45" />
+                                            <div className="h-px w-12 bg-gradient-to-l from-transparent to-[#cea277]/40" />
                                         </div>
 
                                         <h1 className="font-script relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[0.9] tracking-tight">

@@ -75,22 +75,22 @@ const OurCenterContent = ({ cspNonce }: OurCenterContentProps) => {
                             viewport={{ once: true }}
                             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
                         >
-                            {/* Glass panel frame with gradient border */}
-                            <div className="relative rounded-[2rem] overflow-hidden">
-                                {/* Gradient border effect */}
-                                <div className="absolute inset-0 rounded-[2rem] p-px">
-                                    <div
-                                        className="w-full h-full rounded-[2rem]"
-                                        style={{
-                                            background:
-                                                'linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 50%, rgba(206, 162, 119, 0.3) 100%)',
-                                        }}
-                                    />
-                                </div>
+                            {/* Glass panel frame with purple gradient border */}
+                            <div className="relative rounded-[2rem]">
+                                {/* Purple gradient border frame */}
+                                <div className="absolute -inset-[20px] rounded-[2rem] bg-gradient-to-r from-primary/70 via-primary/50 to-primary/70 opacity-[0.35] group-hover:opacity-[0.45] transition-opacity duration-300 pointer-events-none" />
+                                {/* Inner glow border */}
+                                <div
+                                    className="absolute -inset-[16px] rounded-[2rem] blur-sm pointer-events-none"
+                                    style={{
+                                        background:
+                                            'linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(206, 162, 119, 0.15) 50%, rgba(139, 92, 246, 0.2) 100%)',
+                                    }}
+                                />
 
                                 {/* Glass background layers */}
                                 <div
-                                    className="relative rounded-[2rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/5 dark:to-white/15 backdrop-blur-xl"
+                                    className="relative rounded-[2rem] bg-white dark:bg-gray-900 backdrop-blur-xl border border-white/30 dark:border-white/10"
                                     style={{
                                         boxShadow:
                                             '0 8px 32px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.3)',

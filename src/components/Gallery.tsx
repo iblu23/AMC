@@ -429,6 +429,12 @@ const Gallery = memo(() => {
                                 animate={heroInView ? { opacity: 1, y: 0, scale: 1 } : {}}
                                 transition={{ duration: 0.8, ease: EASE_LUXE }}
                             >
+                                {/* Layer 2: Purple glass border frame */}
+                                <div className="absolute -inset-[20px] rounded-[2rem] bg-gradient-to-r from-primary/70 via-primary/50 to-primary/70 opacity-[0.35] group-hover:opacity-[0.45] transition-opacity duration-300 pointer-events-none" />
+
+                                {/* Inner glow border */}
+                                <div className="absolute -inset-[16px] rounded-[1.75rem] border border-primary/20 pointer-events-none" />
+
                                 {/* Gradient border frame — champagne to platinum */}
                                 <div className="absolute inset-0 rounded-[2rem] p-px pointer-events-none">
                                     <div
@@ -442,10 +448,8 @@ const Gallery = memo(() => {
 
                                 {/* Multi-layer glass backdrop */}
                                 <div
-                                    className="relative rounded-[2rem] gallery-diffusion-shadow overflow-hidden"
+                                    className="relative rounded-[2rem] gallery-diffusion-shadow overflow-hidden bg-white dark:bg-gray-900"
                                     style={{
-                                        background:
-                                            'linear-gradient(135deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.28) 100%)',
                                         backdropFilter: 'blur(32px) saturate(1.5)',
                                         WebkitBackdropFilter: 'blur(32px) saturate(1.5)',
                                     }}

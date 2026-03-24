@@ -964,6 +964,12 @@ export default function UnifiedPriceList() {
                                     ease: [0.22, 1, 0.36, 1],
                                 }}
                             >
+                                {/* Layer 2: Purple glass border frame */}
+                                <div className="absolute -inset-[20px] rounded-[2rem] bg-gradient-to-r from-primary/70 via-primary/50 to-primary/70 opacity-[0.35] group-hover:opacity-[0.45] transition-opacity duration-300 pointer-events-none" />
+
+                                {/* Inner glow border */}
+                                <div className="absolute -inset-[16px] rounded-[1.75rem] border border-primary/20 pointer-events-none" />
+
                                 <div className="relative rounded-[2rem] overflow-hidden">
                                     {/* Gradient border effect */}
                                     <div className="absolute inset-0 rounded-[2rem] p-px">
@@ -978,7 +984,7 @@ export default function UnifiedPriceList() {
 
                                     {/* Glass background layers */}
                                     <div
-                                        className="relative rounded-[2rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/5 dark:to-white/15 backdrop-blur-xl"
+                                        className="relative rounded-[2rem] bg-white dark:bg-gray-900 backdrop-blur-xl"
                                         style={{
                                             boxShadow:
                                                 '0 8px 32px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.3)',

@@ -151,6 +151,7 @@ export default function StaffPageClient() {
                 <section className="relative pt-12 pb-8 overflow-visible bg-transparent">
                     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
                         <div className="relative max-w-2xl mx-auto">
+                            {/* Layer 0: Ambient glow */}
                             <div
                                 className="absolute -inset-6 rounded-[2.5rem] blur-2xl"
                                 style={{
@@ -165,18 +166,19 @@ export default function StaffPageClient() {
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                             >
-                                <div className="relative rounded-[1.75rem] overflow-hidden">
-                                    <div className="absolute inset-0 rounded-[1.75rem] p-px">
-                                        <div
-                                            className="w-full h-full rounded-[1.75rem]"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 50%, rgba(206, 162, 119, 0.3) 100%)',
-                                            }}
-                                        />
-                                    </div>
+                                <div className="relative rounded-[1.75rem]">
+                                    {/* Purple gradient border frame */}
+                                    <div className="absolute -inset-[20px] rounded-[1.75rem] bg-gradient-to-r from-primary/70 via-primary/50 to-primary/70 opacity-[0.35] group-hover:opacity-[0.45] transition-opacity duration-300 pointer-events-none" />
+                                    {/* Inner glow border */}
                                     <div
-                                        className="relative rounded-[1.75rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/5 dark:to-white/15 backdrop-blur-xl"
+                                        className="absolute -inset-[16px] rounded-[1.75rem] blur-sm pointer-events-none"
+                                        style={{
+                                            background:
+                                                'linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(206, 162, 119, 0.15) 50%, rgba(139, 92, 246, 0.2) 100%)',
+                                        }}
+                                    />
+                                    <div
+                                        className="relative rounded-[1.75rem] bg-white dark:bg-gray-900 backdrop-blur-xl border border-white/30 dark:border-white/10"
                                         style={{
                                             boxShadow:
                                                 '0 8px 32px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.3)',
