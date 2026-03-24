@@ -143,6 +143,40 @@ BEGIN
     END IF;
 END $$;
 
+-- ── price_catalog_doctor_overrides: range pricing columns ────────────────────
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'price_catalog_doctor_overrides'
+          AND column_name = 'price_mode'
+    ) THEN
+        ALTER TABLE "price_catalog_doctor_overrides" ADD COLUMN "price_mode" text DEFAULT 'exact';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'price_catalog_doctor_overrides'
+          AND column_name = 'price_range_min'
+    ) THEN
+        ALTER TABLE "price_catalog_doctor_overrides" ADD COLUMN "price_range_min" numeric(10, 2);
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'price_catalog_doctor_overrides'
+          AND column_name = 'price_range_max'
+    ) THEN
+        ALTER TABLE "price_catalog_doctor_overrides" ADD COLUMN "price_range_max" numeric(10, 2);
+    END IF;
+END $$;
+
 -- ── password_history table ──────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS "password_history" (
     "id" serial PRIMARY KEY NOT NULL,

@@ -46,6 +46,9 @@ const PROCEDURE_DOCTOR_PRICING_REQUIRED_COLUMNS: Record<string, string[]> = {
         'price',
         'price_text',
         'pricing_config',
+        'price_mode',
+        'price_range_min',
+        'price_range_max',
     ],
 };
 
