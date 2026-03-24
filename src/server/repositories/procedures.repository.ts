@@ -526,16 +526,11 @@ export async function updateProcedureAtomic(input: {
         }
     });
 
-    const updatedRows = await db
-        .select()
-        .from(procedures)
-        .where(eq(procedures.id, input.id))
-        .limit(1);
-    const updated = updatedRows[0] ?? null;
+    const updated = await findProcedureById(input.id);
 
     return {
         previousSlug: input.previousSlug,
-        currentSlug: updated?.slug ?? input.slug,
+        currentSlug: (updated?.slug as string) ?? input.slug,
         procedure: updated,
     };
 }
