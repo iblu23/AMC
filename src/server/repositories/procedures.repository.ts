@@ -42,6 +42,9 @@ function getPgErrorCode(error: unknown): string | null {
             return code;
         }
     }
+    if (typeof error === 'object' && error !== null && 'cause' in error) {
+        return getPgErrorCode((error as { cause?: unknown }).cause);
+    }
     return null;
 }
 
@@ -51,6 +54,10 @@ function getPgErrorMessage(error: unknown): string {
         if (typeof message === 'string') {
             return message;
         }
+    }
+    if (typeof error === 'object' && error !== null && 'cause' in error) {
+        const causeMessage = getPgErrorMessage((error as { cause?: unknown }).cause);
+        if (causeMessage) return causeMessage;
     }
     return '';
 }
@@ -179,7 +186,11 @@ async function runProcedureReadWithLegacyFallback<T extends QueryResultRow>(inpu
     modernParams?: unknown[];
     legacySql: string;
     legacyParams?: unknown[];
-    context: 'listProcedures' | 'findProcedureById' | 'findProcedureBySlugOrId';
+    context:
+        | 'listProcedures'
+        | 'findProcedureById'
+        | 'findProcedureBySlugOrId'
+        | 'findProcedureBySlug';
 }) {
     try {
         const result = await executeRawSql<T>(input.modernSql, input.modernParams ?? []);
@@ -264,7 +275,25 @@ async function insertProcedureWithLegacyColumns(input: {
 }
 
 export async function findProcedureBySlug(slug: string) {
-    const rows = await db.select().from(procedures).where(eq(procedures.slug, slug)).limit(1);
+    const rows = await runProcedureReadWithLegacyFallback({
+        context: 'findProcedureBySlug',
+        modernSql: `
+            SELECT
+                ${MODERN_PROCEDURE_SELECT_COLUMNS}
+            FROM procedures p
+            WHERE p.slug = $1
+            LIMIT 1
+        `,
+        modernParams: [slug],
+        legacySql: `
+            SELECT
+                ${LEGACY_COMPATIBLE_PROCEDURE_SELECT_COLUMNS}
+            FROM procedures p
+            WHERE p.slug = $1
+            LIMIT 1
+        `,
+        legacyParams: [slug],
+    });
     return rows[0] ?? null;
 }
 

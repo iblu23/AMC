@@ -62,6 +62,10 @@ function getPgCode(error: unknown): string | undefined {
         const code = (error as { code?: unknown }).code;
         if (typeof code === 'string') return code;
     }
+    // Unwrap Drizzle-wrapped errors (DrizzleQueryError stores pg error in cause)
+    if (typeof error === 'object' && error !== null && 'cause' in error) {
+        return getPgCode((error as { cause?: unknown }).cause);
+    }
     return undefined;
 }
 
@@ -70,6 +74,9 @@ function getPgConstraint(error: unknown): string | undefined {
         const constraint = (error as { constraint?: unknown }).constraint;
         if (typeof constraint === 'string') return constraint;
     }
+    if (typeof error === 'object' && error !== null && 'cause' in error) {
+        return getPgConstraint((error as { cause?: unknown }).cause);
+    }
     return undefined;
 }
 
@@ -77,6 +84,9 @@ function getPgMessage(error: unknown): string | undefined {
     if (typeof error === 'object' && error !== null && 'message' in error) {
         const message = (error as { message?: unknown }).message;
         if (typeof message === 'string') return message;
+    }
+    if (typeof error === 'object' && error !== null && 'cause' in error) {
+        return getPgMessage((error as { cause?: unknown }).cause);
     }
     return undefined;
 }
