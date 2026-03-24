@@ -66,10 +66,15 @@ type ProcedureDoctorPricingSchemaSnapshot = {
 };
 
 async function loadProcedureDoctorPricingSchemaSnapshot(tableNames: string[]) {
+    const tableNamesList = sql.join(
+        tableNames.map((name) => sql`${name}`),
+        sql`, `
+    );
+
     const tablesResult = await db
         .select({ table_name: sql<string>`table_name` })
         .from(sql`information_schema.tables`)
-        .where(sql`table_schema = 'public' AND table_name = ANY(${tableNames}::text[])`);
+        .where(sql`table_schema = 'public' AND table_name IN (${tableNamesList})`);
 
     const existingTables = new Set(
         tablesResult.map((row) => row.table_name).filter((name): name is string => !!name)
@@ -81,7 +86,7 @@ async function loadProcedureDoctorPricingSchemaSnapshot(tableNames: string[]) {
             column_name: sql<string>`column_name`,
         })
         .from(sql`information_schema.columns`)
-        .where(sql`table_schema = 'public' AND table_name = ANY(${tableNames}::text[])`);
+        .where(sql`table_schema = 'public' AND table_name IN (${tableNamesList})`);
 
     const columnsByTable = new Map<string, Set<string>>();
 
