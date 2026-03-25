@@ -50,8 +50,8 @@ const AboutSection = () => {
                 <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-20 pointer-events-none" />
                 <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-tl from-white/10 via-transparent to-transparent opacity-15 pointer-events-none" />
 
-                <div className="relative z-10 flex h-full items-start justify-center w-full p-6 md:p-8 lg:p-10">
-                    <div className="space-y-6 relative z-10 w-full max-w-md">
+                <div className="relative z-10 flex h-full items-start justify-center w-full p-6 md:p-8 lg:p-12">
+                    <div className="space-y-6 relative z-10 w-full max-w-2xl">
                         {/* Premium label */}
                         <motion.div
                             initial={{ opacity: 0, y: 10 }}
@@ -73,7 +73,7 @@ const AboutSection = () => {
                             transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
                             className="space-y-1"
                         >
-                            <h2 className="font-script text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground leading-tight">
+                            <h2 className="font-script text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-foreground leading-tight">
                                 {t('home.about.title')}
                             </h2>
                         </motion.div>
@@ -100,7 +100,7 @@ const AboutSection = () => {
                             initial={{ opacity: 0, y: 15 }}
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
                             transition={{ duration: 0.6, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                            className="space-y-4 text-sm md:text-base leading-relaxed text-foreground/60 font-light"
+                            className="space-y-4 text-base md:text-lg leading-relaxed text-foreground/60 font-light"
                         >
                             <p>{t('home.about.paragraph1')}</p>
                             <p>{t('home.about.paragraph2')}</p>

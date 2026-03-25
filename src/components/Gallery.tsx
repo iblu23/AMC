@@ -4,19 +4,19 @@ import {
     LayoutGroup,
     motion,
     AnimatePresence,
-    useInView,
     useScroll,
     useTransform,
     useSpring,
     useReducedMotion,
+    useInView,
 } from 'framer-motion';
-import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import BackgroundDecoration from './shared/BackgroundDecoration';
 import { getPhotoEffect } from './PhotoEffects';
 import { useGallerySections, useSectionPhotos } from '../hooks/useGallerySections';
 import SectionIntroBackground from './SectionIntroBackground';
+import IntroGlassPanel from './IntroGlassPanel';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { SharedElement } from './motion/SharedElement';
 
@@ -361,7 +361,6 @@ const Gallery = memo(() => {
     const { t } = useTranslation();
     const { sections, loading: sectionsLoading } = useGallerySections();
     const heroRef = useRef<HTMLDivElement>(null);
-    const heroInView = useInView(heroRef, { once: true, amount: 0.2 });
     const prefersReduced = useReducedMotion();
 
     const { scrollYProgress: heroScrollY } = useScroll({
@@ -411,162 +410,15 @@ const Gallery = memo(() => {
                     <SectionIntroBackground pageKey="gallery" />
                     <BackgroundDecoration variant="section" />
 
-                    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-                        <div className="relative w-full max-w-md mx-auto">
-                            {/* Layer 0: Deep chromatic ambient glow */}
-                            <div
-                                className="absolute -inset-8 rounded-[3rem] blur-2xl"
-                                style={{
-                                    background:
-                                        'radial-gradient(ellipse at 40% 30%, rgba(139, 92, 246, 0.1) 0%, transparent 55%), radial-gradient(ellipse at 60% 70%, rgba(206, 162, 119, 0.08) 0%, transparent 55%)',
-                                }}
-                            />
-
-                            {/* Main Glass Panel */}
-                            <motion.div
-                                className="relative group gallery-frosted-texture"
-                                initial={{ opacity: 0, y: 30, scale: 0.97 }}
-                                animate={heroInView ? { opacity: 1, y: 0, scale: 1 } : {}}
-                                transition={{ duration: 0.8, ease: EASE_LUXE }}
-                            >
-                                {/* Layer 2: Purple glass border frame */}
-                                <div className="absolute -inset-[20px] rounded-[2rem] bg-gradient-to-r from-primary/70 via-primary/50 to-primary/70 opacity-[0.35] group-hover:opacity-[0.45] transition-opacity duration-300 pointer-events-none" />
-
-                                {/* Inner glow border */}
-                                <div className="absolute -inset-[16px] rounded-[1.75rem] border border-primary/20 pointer-events-none" />
-
-                                {/* Gradient border frame — champagne to platinum */}
-                                <div className="absolute inset-0 rounded-[2rem] p-px pointer-events-none">
-                                    <div
-                                        className="w-full h-full rounded-[2rem]"
-                                        style={{
-                                            background:
-                                                'linear-gradient(135deg, rgba(229,213,194,0.45) 0%, rgba(255,255,255,0.15) 30%, rgba(200,200,220,0.25) 60%, rgba(206,162,119,0.35) 100%)',
-                                        }}
-                                    />
-                                </div>
-
-                                {/* Multi-layer glass backdrop */}
-                                <div
-                                    className="relative rounded-[2rem] gallery-diffusion-shadow overflow-hidden bg-white dark:bg-gray-900"
-                                    style={{
-                                        backdropFilter: 'blur(32px) saturate(1.5)',
-                                        WebkitBackdropFilter: 'blur(32px) saturate(1.5)',
-                                    }}
-                                >
-                                    {/* Radial highlight layers */}
-                                    <div
-                                        className="absolute inset-0 rounded-[2rem] pointer-events-none"
-                                        style={{
-                                            background:
-                                                'radial-gradient(ellipse at 30% 0%, rgba(255,255,255,0.25) 0%, transparent 50%), radial-gradient(ellipse at 70% 100%, rgba(206, 162, 119, 0.08) 0%, transparent 40%)',
-                                        }}
-                                    />
-
-                                    {/* Content with editorial spacing */}
-                                    <div className="relative z-10 px-8 sm:px-10 py-10 sm:py-12">
-                                        {/* Logo with ethereal glow */}
-                                        <motion.div
-                                            className="flex justify-center mb-7"
-                                            initial={{ opacity: 0, scale: 0.8 }}
-                                            animate={heroInView ? { opacity: 1, scale: 1 } : {}}
-                                            transition={{
-                                                duration: 0.6,
-                                                delay: 0.15,
-                                                ease: EASE_LUXE,
-                                            }}
-                                        >
-                                            <div className="relative w-9 h-9 md:w-11 md:h-11">
-                                                <Image
-                                                    src="/Kwiatek.png"
-                                                    alt="Art Medical Center"
-                                                    fill
-                                                    className="object-contain p-0.5"
-                                                    sizes="(max-width: 768px) 36px, 44px"
-                                                />
-                                                <div
-                                                    className="absolute inset-0 -z-10 rounded-full blur-xl"
-                                                    style={{
-                                                        background:
-                                                            'radial-gradient(circle, rgba(206, 162, 119, 0.2) 0%, rgba(139, 92, 246, 0.1) 50%, transparent 70%)',
-                                                    }}
-                                                />
-                                            </div>
-                                        </motion.div>
-
-                                        {/* Title — architectural typography */}
-                                        <motion.h2
-                                            className="font-script text-xl sm:text-2xl md:text-3xl lg:text-[2rem] font-semibold tracking-tight leading-[1.15] text-center mb-6"
-                                            initial={{ opacity: 0, y: 20 }}
-                                            animate={heroInView ? { opacity: 1, y: 0 } : {}}
-                                            transition={{
-                                                duration: 0.6,
-                                                delay: 0.25,
-                                                ease: EASE_LUXE,
-                                            }}
-                                        >
-                                            <span className="text-black">
-                                                {t('gallery.title')}
-                                                <br />
-                                                {t('gallery.titleHighlight')}
-                                            </span>
-                                        </motion.h2>
-
-                                        {/* Purple accent line */}
-                                        <motion.div
-                                            className="flex justify-center mb-5"
-                                            initial={{ opacity: 0, scaleX: 0 }}
-                                            animate={heroInView ? { opacity: 1, scaleX: 1 } : {}}
-                                            transition={{
-                                                duration: 0.7,
-                                                delay: 0.35,
-                                                ease: EASE_LUXE,
-                                            }}
-                                        >
-                                            <div
-                                                className="h-[2px] w-20 rounded-full"
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.6) 30%, rgba(139, 92, 246, 0.85) 50%, rgba(139, 92, 246, 0.6) 70%, transparent 100%)',
-                                                }}
-                                            />
-                                        </motion.div>
-
-                                        {/* Decorative platinum ornament */}
-                                        <motion.div
-                                            className="flex justify-center"
-                                            initial={{ opacity: 0 }}
-                                            animate={heroInView ? { opacity: 1 } : {}}
-                                            transition={{ duration: 0.5, delay: 0.45 }}
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <div
-                                                    className="h-px w-6"
-                                                    style={{
-                                                        background:
-                                                            'linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.5))',
-                                                    }}
-                                                />
-                                                <div
-                                                    className="w-1.5 h-1.5 rounded-full"
-                                                    style={{
-                                                        background: 'rgba(139, 92, 246, 0.6)',
-                                                    }}
-                                                />
-                                                <div
-                                                    className="h-px w-6"
-                                                    style={{
-                                                        background:
-                                                            'linear-gradient(90deg, rgba(139, 92, 246, 0.5), transparent)',
-                                                    }}
-                                                />
-                                            </div>
-                                        </motion.div>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        </div>
-                    </div>
+                    <IntroGlassPanel
+                        title={
+                            <>
+                                {t('gallery.title')}
+                                <br />
+                                {t('gallery.titleHighlight')}
+                            </>
+                        }
+                    />
                 </motion.section>
 
                 {/* Gallery Sections — immersive spatial layout */}
