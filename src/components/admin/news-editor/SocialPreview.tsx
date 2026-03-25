@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Facebook, Twitter } from 'lucide-react';
+import { Facebook, Twitter } from '@/components/icons/BrandIcons';
 
 interface SocialPreviewProps {
     ogTitle: string;

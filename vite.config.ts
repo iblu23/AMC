@@ -8,12 +8,6 @@ export default defineConfig({
     plugins: [
         react({
             jsxRuntime: 'automatic',
-            babel: {
-                plugins: [
-                    // Enable React Compiler optimizations if available
-                    ...(process.env.NODE_ENV === 'development' ? [] : []),
-                ],
-            },
         }),
         // Pre-compress assets with gzip and brotli for faster serving
         compression({
@@ -61,8 +55,6 @@ export default defineConfig({
         },
         rollupOptions: {
             output: {
-                // Enhanced chunking strategy with experimental features
-                experimentalMinChunkSize: 1000,
                 manualChunks: (id) => {
                     if (id.includes('node_modules')) {
                         // React ecosystem - critical chunks
@@ -197,18 +189,8 @@ export default defineConfig({
                     }
                     return 'assets/[ext]/[name]-[hash][extname]';
                 },
-                // Enhanced tree-shaking
-                interop: 'auto',
-                generatedCode: {
-                    arrowFunctions: true,
-                    constBindings: true,
-                    objectShorthand: true,
-                    reservedNamesAsProps: false,
-                    symbols: true,
-                },
             },
             treeshake: {
-                preset: 'recommended',
                 moduleSideEffects: (id) => {
                     // Mark side-effect free modules
                     return !id.includes('analytics') && !id.includes('sentry');

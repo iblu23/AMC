@@ -48,8 +48,6 @@ export {
     Phone,
     MapPin,
     Clock,
-    Facebook,
-    Instagram,
 
     // Utility Icons
     Calendar,
@@ -57,6 +55,9 @@ export {
     ExternalLink,
     Search,
 } from 'lucide-react';
+
+// Brand icons (removed from lucide-react v1)
+export { Facebook, Instagram, Twitter } from './BrandIcons';
 
 // Custom 2D Medical Specialty Icons
 export { PlasticSurgeryIcon } from './PlasticSurgeryIcon';

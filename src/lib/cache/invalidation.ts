@@ -49,7 +49,7 @@ export function invalidateNewsContent(slug?: string): void {
     revalidatePath('/sitemap.xml');
     revalidatePath('/api/sitemap/index');
     revalidatePath('/api/sitemap/news');
-    revalidateTag('news');
+    revalidateTag('news', { expire: 0 });
 }
 
 export function invalidateProceduresContent(slug?: string): void {
@@ -79,8 +79,8 @@ export function invalidateProceduresContent(slug?: string): void {
     revalidatePath('/sitemap.xml');
     revalidatePath('/api/sitemap/index');
     revalidatePath('/api/sitemap/procedures');
-    revalidateTag('procedures');
-    revalidateTag('price-list');
+    revalidateTag('procedures', { expire: 0 });
+    revalidateTag('price-list', { expire: 0 });
 }
 
 export function invalidateStaffContent(): void {
@@ -92,18 +92,18 @@ export function invalidateStaffContent(): void {
     // Purge CDN cache for the staff API endpoint
     revalidatePath('/api/staff');
 
-    revalidateTag('staff');
+    revalidateTag('staff', { expire: 0 });
 }
 
 export function invalidateBookingsContent(): void {
     invalidateBothTiers(CACHE_PREFIX.BOOKINGS);
-    revalidateTag('bookings');
+    revalidateTag('bookings', { expire: 0 });
 }
 
 export function invalidateDashboardContent(): void {
     invalidateBothTiers(CACHE_PREFIX.DASHBOARD);
     invalidateBothTiers(CACHE_PREFIX.ANALYTICS);
-    revalidateTag('dashboard');
+    revalidateTag('dashboard', { expire: 0 });
 }
 
 export function invalidateLocationsContent(slug?: string): void {
@@ -114,10 +114,10 @@ export function invalidateLocationsContent(slug?: string): void {
         revalidatePath(path);
     }
 
-    revalidateTag('locations');
+    revalidateTag('locations', { expire: 0 });
 }
 
 export function invalidateChatbotConfigCache(): void {
     invalidateBothTiers(CACHE_PREFIX.CHATBOT);
-    revalidateTag('chatbot');
+    revalidateTag('chatbot', { expire: 0 });
 }

@@ -33,9 +33,6 @@ const nextConfig: NextConfig = {
     poweredByHeader: false,
     reactStrictMode: true,
     productionBrowserSourceMaps: false,
-    eslint: {
-        ignoreDuringBuilds: false,
-    },
     typescript: {
         ignoreBuildErrors: false,
     },

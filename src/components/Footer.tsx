@@ -1,6 +1,7 @@
 'use client';
 
-import { Facebook, Instagram, Mail, MapPin, Phone, Smartphone, Clock } from 'lucide-react';
+import { Mail, MapPin, Phone, Smartphone, Clock } from 'lucide-react';
+import { Facebook, Instagram } from './icons/BrandIcons';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { memo, useRef } from 'react';

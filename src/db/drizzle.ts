@@ -1,4 +1,5 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
+import type { NodePgClient } from 'drizzle-orm/node-postgres/session';
 import { Pool } from 'pg';
 import * as schema from './schema';
 import { log } from '@/lib/logger';
@@ -72,7 +73,11 @@ const pool = globalForDb._drizzlePool ?? createPool();
 globalForDb._drizzlePool = pool;
 
 // Create Drizzle instance with schema for relations and type safety
-export const db = drizzle(pool, { schema, logger: process.env.NODE_ENV === 'development' });
+// Cast needed: pnpm may hoist different @types/pg versions causing Pool type conflicts
+export const db = drizzle(pool as unknown as NodePgClient, {
+    schema,
+    logger: process.env.NODE_ENV === 'development',
+});
 
 // Export pool for advanced use cases
 export { pool };

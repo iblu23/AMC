@@ -29,9 +29,8 @@ import {
     Upload,
     Loader2,
     PlusCircle,
-    Facebook,
-    Twitter,
 } from 'lucide-react';
+import { Facebook, Twitter } from '@/components/icons/BrandIcons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
