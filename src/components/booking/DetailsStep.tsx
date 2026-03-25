@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { ChevronLeft, User, Mail, Phone, CreditCard } from 'lucide-react';
 import { createBooking } from '@/domains/booking/services/client';
-import { createPaymentIntent } from '@/domains/payments/services/client';
 import { trackVisitEvent } from '@/lib/visitTracking';
 import { formatDate, type DetailsStepProps } from './types';
 
 interface DetailsStepFullProps extends DetailsStepProps {
-    setClientSecret: React.Dispatch<React.SetStateAction<string>>;
     setBookingReference: React.Dispatch<React.SetStateAction<string>>;
 }
 
@@ -18,7 +16,6 @@ export default function DetailsStep({
     setLoading,
     setError,
     selectedDate,
-    setClientSecret,
     setBookingReference,
 }: DetailsStepFullProps) {
     const [submitting, setSubmitting] = useState(false);
@@ -43,17 +40,7 @@ export default function DetailsStep({
             if (response.success && response.data) {
                 setBookingReference(response.data.booking_reference);
                 trackVisitEvent({ eventType: 'booking_create_success', isConversion: true });
-
-                if (bookingData.service_price <= 0) {
-                    setStep('confirmation');
-                    return;
-                }
-
-                const paymentResponse = await createPaymentIntent(response.data.id);
-                if (paymentResponse.data?.clientSecret) {
-                    setClientSecret(paymentResponse.data.clientSecret);
-                    setStep('payment');
-                }
+                setStep('confirmation');
             } else {
                 throw new Error(response.error || 'Nie udało się utworzyć rezerwacji');
             }

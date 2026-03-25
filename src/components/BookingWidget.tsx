@@ -15,14 +15,12 @@ import {
 const ServiceStep = lazy(() => import('./booking/ServiceStep'));
 const DateTimeStep = lazy(() => import('./booking/DateTimeStep'));
 const DetailsStep = lazy(() => import('./booking/DetailsStep'));
-const PaymentStep = lazy(() => import('./booking/PaymentStep'));
 const ConfirmationStep = lazy(() => import('./booking/ConfirmationStep'));
 
 const STEP_LABELS: Record<BookingStep, string> = {
     service: 'Usługa',
     datetime: 'Termin',
     details: 'Dane',
-    payment: 'Płatność',
     confirmation: 'Gotowe',
 };
 
@@ -44,7 +42,6 @@ export default function BookingWidget() {
     const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
     const [bookingData, setBookingData] = useState<BookingData>(INITIAL_BOOKING_DATA);
     const [bookingReference, setBookingReference] = useState<string>('');
-    const [clientSecret, setClientSecret] = useState<string>('');
     const [error, setError] = useState<string>('');
 
     useEffect(() => {
@@ -123,15 +120,16 @@ export default function BookingWidget() {
         <div className="max-w-2xl mx-auto relative group">
             {/* Ambient Background Glow Effect */}
             <div className="absolute -inset-4 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.15)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none rounded-[3rem]" />
-            
+
             {/* Outer glassmorphic shell */}
             <div className="surface-glass rounded-3xl overflow-hidden border border-[hsl(var(--border)/0.5)] shadow-[0_8px_32px_-4px_rgba(0,0,0,0.1)] backdrop-blur-2xl relative z-10 transition-all duration-500">
                 {/* Top accent line — thin geometric highlight */}
                 <div
                     className="h-[2px] w-full"
                     style={{
-                        background: 'linear-gradient(90deg, transparent 0%, hsl(var(--warm) / 0.6) 30%, hsl(var(--warm) / 0.9) 50%, hsl(var(--warm) / 0.6) 70%, transparent 100%)',
-                        boxShadow: '0 1px 10px 0 hsl(var(--warm) / 0.35)'
+                        background:
+                            'linear-gradient(90deg, transparent 0%, hsl(var(--warm) / 0.6) 30%, hsl(var(--warm) / 0.9) 50%, hsl(var(--warm) / 0.6) 70%, transparent 100%)',
+                        boxShadow: '0 1px 10px 0 hsl(var(--warm) / 0.35)',
                     }}
                 />
 
@@ -150,11 +148,12 @@ export default function BookingWidget() {
                                             className={`
                                                 w-9 h-9 rounded-full flex items-center justify-center text-xs font-medium
                                                 transition-all duration-500 ease-out relative z-10
-                                                ${isCurrent
-                                                    ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-[0_0_20px_hsl(var(--primary)/0.4)] scale-110'
-                                                    : isCompleted
-                                                      ? 'bg-[hsl(var(--primary)/0.15)] text-[hsl(var(--primary))] border border-[hsl(var(--primary)/0.4)] shadow-[inset_0_0_10px_hsl(var(--primary)/0.1)]'
-                                                      : 'bg-[hsl(var(--secondary)/0.3)] text-[hsl(var(--muted-foreground)/0.7)] border border-[hsl(var(--border))] backdrop-blur-md'
+                                                ${
+                                                    isCurrent
+                                                        ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-[0_0_20px_hsl(var(--primary)/0.4)] scale-110'
+                                                        : isCompleted
+                                                          ? 'bg-[hsl(var(--primary)/0.15)] text-[hsl(var(--primary))] border border-[hsl(var(--primary)/0.4)] shadow-[inset_0_0_10px_hsl(var(--primary)/0.1)]'
+                                                          : 'bg-[hsl(var(--secondary)/0.3)] text-[hsl(var(--muted-foreground)/0.7)] border border-[hsl(var(--border))] backdrop-blur-md'
                                                 }
                                             `}
                                         >
@@ -168,11 +167,12 @@ export default function BookingWidget() {
                                             className={`
                                                 text-[10px] uppercase tracking-[0.15em] font-medium hidden sm:block
                                                 transition-all duration-500
-                                                ${isCurrent
-                                                    ? 'text-[hsl(var(--foreground))] drop-shadow-[0_0_8px_hsl(var(--primary)/0.3)]'
-                                                    : isCompleted
-                                                      ? 'text-[hsl(var(--muted-foreground))]'
-                                                      : 'text-[hsl(var(--muted-foreground)/0.5)]'
+                                                ${
+                                                    isCurrent
+                                                        ? 'text-[hsl(var(--foreground))] drop-shadow-[0_0_8px_hsl(var(--primary)/0.3)]'
+                                                        : isCompleted
+                                                          ? 'text-[hsl(var(--muted-foreground))]'
+                                                          : 'text-[hsl(var(--muted-foreground)/0.5)]'
                                                 }
                                             `}
                                         >
@@ -186,9 +186,10 @@ export default function BookingWidget() {
                                             <div
                                                 className={`
                                                     h-[2px] w-full transition-all duration-500 rounded-full
-                                                    ${isCompleted
-                                                        ? 'bg-[hsl(var(--primary)/0.5)] shadow-[0_0_8px_hsl(var(--primary)/0.3)]'
-                                                        : 'bg-[hsl(var(--border)/0.5)]'
+                                                    ${
+                                                        isCompleted
+                                                            ? 'bg-[hsl(var(--primary)/0.5)] shadow-[0_0_8px_hsl(var(--primary)/0.3)]'
+                                                            : 'bg-[hsl(var(--border)/0.5)]'
                                                     }
                                                 `}
                                             />
@@ -229,16 +230,7 @@ export default function BookingWidget() {
                             <DetailsStep
                                 {...sharedProps}
                                 selectedDate={selectedDate}
-                                setClientSecret={setClientSecret}
                                 setBookingReference={setBookingReference}
-                            />
-                        )}
-
-                        {step === 'payment' && clientSecret && (
-                            <PaymentStep
-                                {...sharedProps}
-                                clientSecret={clientSecret}
-                                selectedDate={selectedDate}
                             />
                         )}
 

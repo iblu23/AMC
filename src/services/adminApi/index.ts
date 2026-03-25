@@ -1061,30 +1061,6 @@ class AdminApiService {
         });
     }
 
-    // Payments
-    async createPaymentIntent(bookingId: number) {
-        return this.request<{
-            clientSecret: string;
-            paymentIntentId: string;
-            amount: number;
-            currency: string;
-        }>('/payments/create-intent', {
-            method: 'POST',
-            body: JSON.stringify({ booking_id: bookingId }),
-        });
-    }
-
-    async confirmPayment(paymentIntentId: string) {
-        return this.request<Booking>('/payments/confirm', {
-            method: 'POST',
-            body: JSON.stringify({ payment_intent_id: paymentIntentId }),
-        });
-    }
-
-    async getPaymentStatus(bookingId: number) {
-        return this.request<{ status: string; amount: number }>(`/payments/${bookingId}`);
-    }
-
     // Contact
     async submitContactForm(data: {
         name: string;

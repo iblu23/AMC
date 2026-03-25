@@ -381,7 +381,7 @@ describe('evaluateWafRequest', () => {
         process.env.WAF_SLOWLORIS_BURST_LIMIT = '1';
         process.env.WAF_SLOWLORIS_WINDOW_MS = '60000';
 
-        const request = createRequest('https://example.com/api/payments', {
+        const request = createRequest('https://example.com/api/bookings', {
             method: 'POST',
             headers: {
                 'user-agent': 'slowhttptest/1.8',

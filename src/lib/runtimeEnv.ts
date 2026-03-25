@@ -44,10 +44,6 @@ export const runtimeEnv = {
         (process.env.NEXT_PUBLIC_ENABLE_ERROR_TRACKING ||
             process.env.VITE_ENABLE_ERROR_TRACKING ||
             'true') === 'true',
-    stripePublicKey:
-        process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY ||
-        process.env.VITE_STRIPE_PUBLIC_KEY ||
-        'pk_test_placeholder',
     hcaptchaSiteKey:
         process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY ||
         process.env.VITE_HCAPTCHA_SITE_KEY ||

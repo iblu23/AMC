@@ -1,6 +1,6 @@
 import type { Service, TimeSlot } from '../../services/adminApi';
 
-export type BookingStep = 'service' | 'datetime' | 'details' | 'payment' | 'confirmation';
+export type BookingStep = 'service' | 'datetime' | 'details' | 'confirmation';
 
 export interface BookingData {
     service_id: number | null;
@@ -26,7 +26,7 @@ export const INITIAL_BOOKING_DATA: BookingData = {
     notes: '',
 };
 
-export const STEP_ORDER: BookingStep[] = ['service', 'datetime', 'details', 'payment', 'confirmation'];
+export const STEP_ORDER: BookingStep[] = ['service', 'datetime', 'details', 'confirmation'];
 
 export interface StepProps {
     bookingData: BookingData;
@@ -51,11 +51,6 @@ export interface DateTimeStepProps extends StepProps {
 }
 
 export interface DetailsStepProps extends StepProps {
-    selectedDate: Date;
-}
-
-export interface PaymentStepProps extends StepProps {
-    clientSecret: string;
     selectedDate: Date;
 }
 

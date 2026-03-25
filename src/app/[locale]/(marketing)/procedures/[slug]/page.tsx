@@ -1,1 +1,2 @@
-export { default, generateMetadata, revalidate } from '../../zabiegi/[slug]/page';
+export { default, generateMetadata } from '../../zabiegi/[slug]/page';
+export const revalidate = 300;

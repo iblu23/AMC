@@ -125,7 +125,6 @@ const PERSONALIZED_API_PREFIXES = [
     '/api/dashboard',
     '/api/patients',
     '/api/bookings',
-    '/api/payments',
     '/api/user/preferences',
 ];
 const SEMI_DYNAMIC_API_PREFIXES = [
@@ -151,7 +150,6 @@ const CSP_SCRIPT_SOURCES = [
     'https://t.contentsquare.net',
     'https://us-assets.i.posthog.com',
     'https://eu-assets.i.posthog.com',
-    'https://js.stripe.com',
 ];
 
 const CSP_REPORT_GROUP = 'csp-endpoint';
@@ -175,10 +173,10 @@ function buildContentSecurityPolicy(cspNonce: string): string {
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "img-src 'self' data: https: blob:",
         "font-src 'self' data: https://fonts.gstatic.com",
-        "connect-src 'self' https: wss: https://hcaptcha.com https://newassets.hcaptcha.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://us.i.posthog.com https://eu.i.posthog.com https://api.stripe.com https://*.sentry.io https://*.ingest.sentry.io",
+        "connect-src 'self' https: wss: https://hcaptcha.com https://newassets.hcaptcha.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://us.i.posthog.com https://eu.i.posthog.com https://*.sentry.io https://*.ingest.sentry.io",
         "worker-src 'self' blob:",
         "child-src 'self' blob:",
-        "frame-src 'self' https://js.hcaptcha.com https://newassets.hcaptcha.com https://hcaptcha.com https://www.youtube.com https://www.youtube-nocookie.com https://js.stripe.com",
+        "frame-src 'self' https://js.hcaptcha.com https://newassets.hcaptcha.com https://hcaptcha.com https://www.youtube.com https://www.youtube-nocookie.com",
         "object-src 'none'",
         "frame-ancestors 'none'",
         "base-uri 'self'",

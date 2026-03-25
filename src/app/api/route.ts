@@ -17,7 +17,6 @@ async function GETHandler() {
             news: '/api/news',
             images: '/api/images',
             auth: '/api/auth',
-            payments: '/api/payments',
         },
     });
 }

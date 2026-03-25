@@ -1,7 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { adminApi, type GalleryImage } from '../../services/adminApi';
-import { X, Search, Upload, Check, ChevronLeft, ChevronRight, ImageIcon } from 'lucide-react';
+import {
+    X,
+    Search,
+    Upload,
+    Check,
+    ChevronLeft,
+    ChevronRight,
+    Image as ImageIcon,
+} from 'lucide-react';
 import { logger } from '@/lib/client-logger';
 
 interface ProcedureImagePickerProps {

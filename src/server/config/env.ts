@@ -91,9 +91,6 @@ const serverEnvSchema = z.object({
     SMTP_FROM: optionalString,
     CONTACT_EMAIL: optionalString,
 
-    // ── Payments ───────────────────────────────────────────────────────
-    STRIPE_SECRET_KEY: optionalString,
-
     // ── Redis / Cache ──────────────────────────────────────────────────
     REDIS_URL: optionalString,
     KV_URL: optionalString,

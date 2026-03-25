@@ -112,7 +112,7 @@ const nextConfig: NextConfig = {
             },
             {
                 // Vendor chunks get aggressive caching — their content-hash changes on update
-                source: '/_next/static/chunks/:name(framer-motion-vendor|three-vendor|analytics-vendor|stripe-vendor|dndkit-vendor).:hash.js',
+                source: '/_next/static/chunks/:name(framer-motion-vendor|three-vendor|analytics-vendor|dndkit-vendor).:hash.js',
                 headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
             },
             {
@@ -324,7 +324,6 @@ const nextConfig: NextConfig = {
         'nodemailer',
         'bcryptjs',
         'jsonwebtoken',
-        'stripe',
         'pg',
         'express',
         '@neondatabase/serverless',
@@ -371,14 +370,6 @@ const nextConfig: NextConfig = {
                         name: 'analytics-vendor',
                         chunks: 'async' as const,
                         priority: 30,
-                        reuseExistingChunk: true,
-                        enforce: true,
-                    },
-                    stripe: {
-                        test: /[\\/]node_modules[\\/]@?stripe[\\/]/,
-                        name: 'stripe-vendor',
-                        chunks: 'async' as const,
-                        priority: 25,
                         reuseExistingChunk: true,
                         enforce: true,
                     },
