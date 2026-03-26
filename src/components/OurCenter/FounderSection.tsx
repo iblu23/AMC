@@ -1,12 +1,90 @@
 'use client';
 
-import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
+import { useRef, useState, useEffect, useMemo } from 'react';
 import { motion, useInView, AnimatePresence, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
 import { useFounderPhotos } from '../../hooks/useFounderPhotos';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
 
-const AUTOPLAY_MS = 5000;
+const ROTATE_MS = 3500;
+const SEGMENT_COUNT = 3;
+
+function pickRandomSegment(exclude?: number): number {
+    let idx: number;
+    do {
+        idx = Math.floor(Math.random() * SEGMENT_COUNT);
+    } while (idx === exclude);
+    return idx;
+}
+
+function pickRandomImage(totalImages: number, exclude: number[]): number {
+    if (totalImages <= exclude.length) {
+        return Math.floor(Math.random() * totalImages);
+    }
+    let idx: number;
+    do {
+        idx = Math.floor(Math.random() * totalImages);
+    } while (exclude.includes(idx));
+    return idx;
+}
+
+interface SegmentCellProps {
+    imageUrl: string;
+    imageAlt: string;
+    reducedMotion: boolean | null;
+    segmentKey: string;
+    className?: string;
+    sizes?: string;
+}
+
+const SegmentCell = ({
+    imageUrl,
+    imageAlt,
+    reducedMotion,
+    segmentKey,
+    className = '',
+    sizes = '(max-width: 1024px) 50vw, 30vw',
+}: SegmentCellProps) => (
+    <div className={`relative overflow-hidden w-full h-full ${className}`}>
+        {reducedMotion ? (
+            <Image
+                src={imageUrl}
+                alt={imageAlt}
+                fill
+                className="object-cover object-center"
+                sizes={sizes}
+                unoptimized
+            />
+        ) : (
+            <AnimatePresence mode="wait">
+                <motion.div
+                    key={segmentKey}
+                    className="absolute inset-0"
+                    initial={{ opacity: 0, scale: 1.06 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                >
+                    <Image
+                        src={imageUrl}
+                        alt={imageAlt}
+                        fill
+                        className="object-cover object-center"
+                        sizes={sizes}
+                        unoptimized
+                    />
+                </motion.div>
+            </AnimatePresence>
+        )}
+        <div
+            className="absolute inset-0 pointer-events-none z-10"
+            style={{
+                background:
+                    'radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.12) 100%)',
+            }}
+        />
+    </div>
+);
 
 const FounderSection = () => {
     const sectionRef = useRef<HTMLElement>(null);
@@ -19,24 +97,52 @@ const FounderSection = () => {
             photos.map((p) => ({
                 url: resolveMediaUrl(p.url),
                 alt: p.alt_text || p.display_name || 'Art Medical Center',
-                width: p.width ?? 1080,
-                height: p.height ?? 810,
             })),
         [photos]
     );
 
-    const [current, setCurrent] = useState(0);
-    const [isHovering, setIsHovering] = useState(false);
     const count = images.length;
 
-    const next = useCallback(() => setCurrent((i) => (i + 1) % count), [count]);
-    const prev = useCallback(() => setCurrent((i) => (i - 1 + count) % count), [count]);
+    const [segments, setSegments] = useState<[number, number, number]>([0, 1, 2]);
+    const [segmentKeys, setSegmentKeys] = useState<[number, number, number]>([0, 0, 0]);
+    const [isHovering, setIsHovering] = useState(false);
+    const lastRotatedRef = useRef<number>(-1);
+
+    useEffect(() => {
+        if (count < SEGMENT_COUNT) {
+            const init = Array.from(
+                { length: SEGMENT_COUNT },
+                (_, i) => i % Math.max(count, 1)
+            ) as [number, number, number];
+            setSegments(init);
+        } else {
+            setSegments([0, 1, 2]);
+        }
+        setSegmentKeys([0, 0, 0]);
+    }, [count]);
 
     useEffect(() => {
         if (count <= 1 || isHovering || prefersReducedMotion) return;
-        const id = setInterval(next, AUTOPLAY_MS);
+
+        const id = setInterval(() => {
+            setSegments((prev) => {
+                const segIdx = pickRandomSegment(lastRotatedRef.current);
+                lastRotatedRef.current = segIdx;
+                const newImgIdx = pickRandomImage(count, [...prev]);
+                const next = [...prev] as [number, number, number];
+                next[segIdx] = newImgIdx;
+                return next;
+            });
+            setSegmentKeys((prev) => {
+                const next = [...prev] as [number, number, number];
+                const segIdx = lastRotatedRef.current;
+                next[segIdx] = prev[segIdx] + 1;
+                return next;
+            });
+        }, ROTATE_MS);
+
         return () => clearInterval(id);
-    }, [count, next, isHovering, prefersReducedMotion]);
+    }, [count, isHovering, prefersReducedMotion]);
 
     return (
         <section
@@ -98,116 +204,35 @@ const FounderSection = () => {
                                 )}
 
                                 {!loading && count > 0 && (
-                                    <>
-                                        {prefersReducedMotion ? (
-                                            <div className="absolute inset-0 w-full h-full">
-                                                <Image
-                                                    src={images[current].url}
-                                                    alt={images[current].alt}
-                                                    fill
-                                                    className="object-cover"
-                                                    sizes="(max-width: 1024px) 100vw, 58vw"
-                                                    priority={current === 0}
-                                                    unoptimized
-                                                />
-                                            </div>
-                                        ) : (
-                                            <AnimatePresence mode="wait">
-                                                <motion.div
-                                                    key={current}
-                                                    className="absolute inset-0 w-full h-full"
-                                                    initial={{ opacity: 0, scale: 1.04 }}
-                                                    animate={{ opacity: 1, scale: 1 }}
-                                                    exit={{ opacity: 0, scale: 0.97 }}
-                                                    transition={{
-                                                        duration: 0.6,
-                                                        ease: [0.22, 1, 0.36, 1],
-                                                    }}
-                                                >
-                                                    <Image
-                                                        src={images[current].url}
-                                                        alt={images[current].alt}
-                                                        fill
-                                                        className="object-cover"
-                                                        sizes="(max-width: 1024px) 100vw, 58vw"
-                                                        priority={current === 0}
-                                                        unoptimized
-                                                    />
-                                                </motion.div>
-                                            </AnimatePresence>
-                                        )}
-
-                                        {/* Warm cinematic vignette */}
-                                        <div
-                                            className="absolute inset-0 pointer-events-none z-10"
-                                            style={{
-                                                background:
-                                                    'radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.2) 100%), linear-gradient(to top, rgba(0,0,0,0.25) 0%, transparent 30%)',
-                                            }}
+                                    <div className="absolute inset-0 grid grid-cols-[1fr_1fr] grid-rows-[1fr_1fr] gap-[3px] p-[3px]">
+                                        {/* Left: tall rectangle spanning 2 rows */}
+                                        <SegmentCell
+                                            imageUrl={images[segments[0] % count]?.url ?? ''}
+                                            imageAlt={images[segments[0] % count]?.alt ?? ''}
+                                            reducedMotion={prefersReducedMotion}
+                                            segmentKey={`s0-${segmentKeys[0]}`}
+                                            className="row-span-2 rounded-l-[2.3rem] rounded-r-md"
+                                            sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
                                         />
-
-                                        {/* Navigation arrows */}
-                                        {count > 1 && (
-                                            <>
-                                                <button
-                                                    onClick={prev}
-                                                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white/90 hover:bg-white/35 hover:scale-110 active:scale-95 transition-all duration-300"
-                                                    aria-label="Previous photo"
-                                                >
-                                                    <svg
-                                                        className="w-4 h-4"
-                                                        fill="none"
-                                                        viewBox="0 0 24 24"
-                                                        stroke="currentColor"
-                                                        strokeWidth={2}
-                                                    >
-                                                        <path
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                            d="M15 19l-7-7 7-7"
-                                                        />
-                                                    </svg>
-                                                </button>
-                                                <button
-                                                    onClick={next}
-                                                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white/90 hover:bg-white/35 hover:scale-110 active:scale-95 transition-all duration-300"
-                                                    aria-label="Next photo"
-                                                >
-                                                    <svg
-                                                        className="w-4 h-4"
-                                                        fill="none"
-                                                        viewBox="0 0 24 24"
-                                                        stroke="currentColor"
-                                                        strokeWidth={2}
-                                                    >
-                                                        <path
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                            d="M9 5l7 7-7 7"
-                                                        />
-                                                    </svg>
-                                                </button>
-                                            </>
-                                        )}
-
-                                        {/* Dot indicators */}
-                                        {count > 1 && (
-                                            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex gap-1.5">
-                                                {images.map((_, idx) => (
-                                                    <button
-                                                        key={idx}
-                                                        onClick={() => setCurrent(idx)}
-                                                        className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                                                            idx === current
-                                                                ? 'bg-white/90 w-5'
-                                                                : 'bg-white/40 hover:bg-white/60'
-                                                        }`}
-                                                        aria-label={`Photo ${idx + 1}`}
-                                                    />
-                                                ))}
-                                            </div>
-                                        )}
-                                    </>
+                                        {/* Top-right: square */}
+                                        <SegmentCell
+                                            imageUrl={images[segments[1] % count]?.url ?? ''}
+                                            imageAlt={images[segments[1] % count]?.alt ?? ''}
+                                            reducedMotion={prefersReducedMotion}
+                                            segmentKey={`s1-${segmentKeys[1]}`}
+                                            className="rounded-tr-[2.3rem] rounded-bl-md rounded-br-md rounded-tl-md"
+                                            sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
+                                        />
+                                        {/* Bottom-right: square */}
+                                        <SegmentCell
+                                            imageUrl={images[segments[2] % count]?.url ?? ''}
+                                            imageAlt={images[segments[2] % count]?.alt ?? ''}
+                                            reducedMotion={prefersReducedMotion}
+                                            segmentKey={`s2-${segmentKeys[2]}`}
+                                            className="rounded-br-[2.3rem] rounded-tl-md rounded-tr-md rounded-bl-md"
+                                            sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
+                                        />
+                                    </div>
                                 )}
                             </div>
                         </motion.div>
