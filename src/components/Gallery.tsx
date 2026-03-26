@@ -16,7 +16,7 @@ import BackgroundDecoration from './shared/BackgroundDecoration';
 import { getPhotoEffect } from './PhotoEffects';
 import { useGallerySections, useSectionPhotos } from '../hooks/useGallerySections';
 import SectionIntroBackground from './SectionIntroBackground';
-import IntroGlassPanel from './IntroGlassPanel';
+import SectionIntroPanel from './SectionIntroPanel';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 import { SharedElement } from './motion/SharedElement';
 
@@ -410,14 +410,9 @@ const Gallery = memo(() => {
                     <SectionIntroBackground pageKey="gallery" />
                     <BackgroundDecoration variant="section" />
 
-                    <IntroGlassPanel
-                        title={
-                            <>
-                                {t('gallery.title')}
-                                <br />
-                                {t('gallery.titleHighlight')}
-                            </>
-                        }
+                    <SectionIntroPanel
+                        title={t('gallery.title')}
+                        highlight={t('gallery.titleHighlight')}
                     />
                 </motion.section>
 

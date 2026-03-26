@@ -77,20 +77,20 @@ export const FuturisticHeroPanel = memo(({
                       ║  BORDER SYSTEM — 4 stacked layers, all outside the panel    ║
                       ║  The warm beige surface never sees any purple.              ║
                       ╚══════════════════════════════════════════════════════════════╝
-
+{/*
                       Layer A — outermost soft halo (large, blurred radial gradient)
                     */}
                     <div
                         aria-hidden
                         className="pointer-events-none absolute"
                         style={{
-                            inset: '-40px',
-                            borderRadius: '3.5rem',
+                            inset: '-160px',
+                            borderRadius: '5.5rem',
                             background: `radial-gradient(ellipse at 50% 50%,
                                 rgba(168, 120, 168, 0.20) 0%,
                                 rgba(140, 100, 140, 0.10) 48%,
                                 transparent 70%)`,
-                            filter: 'blur(26px)',
+                            filter: 'blur(104px)',
                             zIndex: 0,
                         }}
                     />
@@ -102,13 +102,13 @@ export const FuturisticHeroPanel = memo(({
                         aria-hidden
                         className="pointer-events-none absolute"
                         style={{
-                            inset: '-14px',
-                            borderRadius: '2.6rem',
+                            inset: '-56px',
+                            borderRadius: '3.4rem',
                             background: `radial-gradient(ellipse at 50% 50%,
                                 rgba(180, 140, 180, 0.14) 0%,
                                 rgba(155, 115, 155, 0.09) 55%,
                                 transparent 72%)`,
-                            filter: 'blur(10px)',
+                            filter: 'blur(40px)',
                             zIndex: 0,
                         }}
                     />
@@ -122,7 +122,7 @@ export const FuturisticHeroPanel = memo(({
                         className="pointer-events-none absolute inset-0"
                         style={{
                             borderRadius: '2rem',
-                            padding: '4px',
+                            padding: '16px',
                             background: `linear-gradient(
                                 148deg,
                                 #7a5a7a   0%,
@@ -148,9 +148,9 @@ export const FuturisticHeroPanel = memo(({
                         className="pointer-events-none absolute inset-0 rounded-[2rem]"
                         style={{
                             boxShadow: `
-                                0 0  8px 1px rgba(212, 176, 212, 0.28),
-                                0 0 22px 4px rgba(155, 115, 155, 0.20),
-                                0 0 48px 8px rgba(140, 100, 140, 0.10)
+                                0 0 32px 4px rgba(212, 176, 212, 0.28),
+                                0 0 88px 16px rgba(155, 115, 155, 0.20),
+                                0 0 192px 32px rgba(140, 100, 140, 0.10)
                             `,
                             zIndex: 0,
                         }}
@@ -222,7 +222,7 @@ export const FuturisticHeroPanel = memo(({
                     >
                         <div className="h-px w-8" style={{ background: 'linear-gradient(90deg, transparent, rgba(206,163,120,0.38))' }} />
                         <span className="text-xs uppercase font-medium"
-                            style={{ letterSpacing: '0.22em', color: 'rgba(46,25,43,0.45)' }}>
+                            style={{ letterSpacing: '0.22em', color: 'rgba(46,25,43,0.82)' }}>
                             Art Medical Center
                         </span>
                         <div className="h-px w-8" style={{ background: 'linear-gradient(270deg, transparent, rgba(206,163,120,0.38))' }} />
@@ -243,12 +243,12 @@ export const FuturisticHeroPanel = memo(({
                     <motion.h1
                         initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.65, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                        className="font-script relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[0.9] tracking-tight text-center"
+                        className="font-script relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[1.15] tracking-tight text-center"
                     >
                         <span className="block mb-2" style={{ color: 'rgba(46,25,43,0.85)' }}>
                             {headlineLine1Start}
                         </span>
-                        <span className="block" style={{
+                        <span className="block pb-2" style={{
                             background:           'linear-gradient(135deg, #c9935a 0%, #cea378 45%, #b8845a 100%)',
                             WebkitBackgroundClip: 'text',
                             WebkitTextFillColor:  'transparent',
@@ -269,7 +269,7 @@ export const FuturisticHeroPanel = memo(({
                         initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.55, delay: 0.42 }}
                         className="relative text-base sm:text-lg md:text-xl max-w-2xl mx-auto px-4 leading-relaxed font-light tracking-wide mt-8 text-center"
-                        style={{ color: 'rgba(46,25,43,0.55)' }}
+                        style={{ color: 'rgba(46,25,43,0.82)' }}
                     >
                         {description}
                     </motion.p>

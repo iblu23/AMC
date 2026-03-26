@@ -10,7 +10,7 @@ import type { StaffMember as ModalStaffMember } from '@/components/StaffModal';
 import { StaffCarousel } from '@/components/StaffCarousel';
 import { adminApi, type Staff } from '@/services/adminApi';
 import PageIntroBackground from '@/components/PageIntroBackground';
-import IntroGlassPanel from '@/components/IntroGlassPanel';
+import SectionIntroPanel from '@/components/SectionIntroPanel';
 
 const StaffModal = dynamic(() => import('@/components/StaffModal').then((mod) => mod.StaffModal), {
     ssr: false,
@@ -144,13 +144,9 @@ export default function StaffPageClient() {
             <PageIntroBackground />
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-10">
                 <section className="relative pt-12 pb-8 overflow-visible bg-transparent">
-                    <IntroGlassPanel
-                        title={
-                            <>
-                                {t('staff.title')} {t('staff.titleHighlight')}
-                            </>
-                        }
-                        subtitle={t('staff.subtitle')}
+                    <SectionIntroPanel
+                        title={t('staff.title')}
+                        highlight={t('staff.titleHighlight')}
                     />
                 </section>
 

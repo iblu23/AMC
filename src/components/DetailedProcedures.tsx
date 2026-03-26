@@ -13,7 +13,7 @@ import {
     type Procedure,
     type ProcedureCategory as DbProcedureCategory,
 } from '../services/adminApi';
-import IntroGlassPanel from './IntroGlassPanel';
+import SectionIntroPanel from './SectionIntroPanel';
 import ProcedureSearchBar from './ProcedureSearchBar';
 import {
     buildProcedureCategoryVisualMap,
@@ -469,11 +469,7 @@ const DetailedProcedures = memo(
                         data-bp="procedures-intro"
                         className="relative pt-12 pb-16 overflow-visible bg-transparent"
                     >
-                        <IntroGlassPanel
-                            titleHtml={t('proceduresDetailed.title')}
-                            title={null}
-                            subtitle={t('proceduresDetailed.subtitle')}
-                        />
+                        <SectionIntroPanel titleHtml={t('proceduresDetailed.title')} title={null} />
                     </section>
 
                     <LayoutGroup id="procedures-shared-elements">

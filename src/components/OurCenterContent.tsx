@@ -10,7 +10,7 @@ import FounderSection from './OurCenter/FounderSection';
 import SafetyPillars from './OurCenter/SafetyPillars';
 import TechnologyFeatures from './OurCenter/TechnologyFeatures';
 import CenterGallery from './OurCenter/CenterGallery';
-import IntroGlassPanel from './IntroGlassPanel';
+import SectionIntroPanel from './SectionIntroPanel';
 
 type OurCenterContentProps = {
     cspNonce?: string;
@@ -20,7 +20,7 @@ const OurCenterContent = ({ cspNonce }: OurCenterContentProps) => {
     const { t } = useTranslation();
 
     const introTitleSegments = t('ourCenter.intro.title')
-        .split('.')
+        .split(' ')
         .map((segment) => segment.trim())
         .filter(Boolean);
 
@@ -30,8 +30,8 @@ const OurCenterContent = ({ cspNonce }: OurCenterContentProps) => {
             {introTitleSegments.map((segment, index) => (
                 <span key={segment + index}>
                     {segment}
-                    {index < introTitleSegments.length - 1 && <span>.</span>}
-                    {index === introTitleSegments.length - 1 && <span>.</span>}
+                    {index < introTitleSegments.length - 1 && <span> </span>}
+                    {index === introTitleSegments.length - 1 && <span></span>}
                     {index === 1 && <br className="block" />}
                 </span>
             ))}
@@ -40,12 +40,12 @@ const OurCenterContent = ({ cspNonce }: OurCenterContentProps) => {
 
     return (
         <div className="space-y-8">
-            {/* 1. Intro & Mission - Luxurious Glass Panel Design */}
+            {/* 1. Intro - Luxurious Glass Panel Design */}
             <section
                 data-bp="center-intro"
                 className="relative pt-12 pb-16 overflow-visible bg-transparent"
             >
-                <IntroGlassPanel title={formattedTitle} subtitle={t('ourCenter.intro.mission')} />
+                <SectionIntroPanel title={formattedTitle} />
             </section>
 
             {/* 1b. Founder & Owner Section */}

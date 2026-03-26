@@ -1,1629 +1,1616 @@
 {
-  "nav": {
-    "home": "Start",
-    "about": "O Nas",
-    "team": "Zespół",
-    "procedures": "Zabiegi",
-    "patients": "Dla Pacjenta",
-    "pricing": "Cennik",
-    "gallery": "Galeria",
-    "testimonials": "Rekomendacje",
-    "questions": "FAQ",
-    "news": "Aktualności",
-    "international": "Międzynarodowi",
-    "contact": "Kontakt",
-    "consultation": "Konsultacja"
-  },
-  "buttons": {
-    "bookAppointment": "Umów Wizytę",
-    "bookConsultation": "Umów Konsultację",
-    "discoverClinic": "Odkryj Klinikę",
-    "readMore": "Czytaj więcej",
-    "seeMore": "Zobacz więcej",
-    "close": "Zamknij",
-    "retry": "Spróbuj ponownie"
-  },
-  "hero": {
-    "tagline": "Twoje Zdrowie i Piękno",
-    "headline": {
-      "line1Start": "Poczuj się",
-      "highlight": "Wyjątkowo",
-      "line2": ""
+    "nav": {
+        "home": "Start",
+        "about": "O Nas",
+        "team": "Zespół",
+        "procedures": "Zabiegi",
+        "patients": "Dla Pacjenta",
+        "pricing": "Cennik",
+        "gallery": "Galeria",
+        "testimonials": "Rekomendacje",
+        "questions": "FAQ",
+        "news": "Aktualności",
+        "international": "Międzynarodowi",
+        "contact": "Kontakt",
+        "consultation": "Konsultacja"
     },
-    "description": "Art Medical Center to miejsce, gdzie luksus spotyka się z nauką. Odkryj najwyższy standard opieki i nowoczesne zabiegi chirurgii plastycznej.",
-    "primaryCta": "Umów Konsultację",
-    "secondaryCta": "Odkryj Klinikę"
-  },
-  "home": {
-    "team": {
-      "label": "Nasz Zespół",
-      "altText": "Zespół Art Medical Center"
+    "buttons": {
+        "bookAppointment": "Umów Wizytę",
+        "bookConsultation": "Umów Konsultację",
+        "discoverClinic": "Odkryj Klinikę",
+        "readMore": "Czytaj więcej",
+        "seeMore": "Zobacz więcej",
+        "close": "Zamknij",
+        "retry": "Spróbuj ponownie"
     },
-    "specialties": {
-      "aestheticMedicine": "Medycyna Estetyczna",
-      "cosmeticSurgery": "Chirurgia Plastyczna",
-      "generalSurgery": "Chirurgia Ogólna",
-      "laryngology": "Laryngologia",
-      "orthopedics": "Ortopedia",
-      "aestheticGynecology": "Ginekologia Estetyczna"
-    },
-    "about": {
-      "tag": "Doskonałość w Każdym Detalu",
-      "title": "Art Medical Center",
-      "paragraph1": "Odkryj sanktuarium medycznej doskonałości, gdzie światowej klasy chirurgia plastyczna spotyka się z niezrównaną, spersonalizowaną opieką. Nasz nowoczesny obiekt ucieleśnia szczyt luksusowej opieki zdrowotnej, ustanawiając nowe standardy w procedurach estetycznych i rekonstrukcyjnych.",
-      "paragraph2": "Pod przewodnictwem dr n. med. Artura Śliwińskiego, wyróżniającego się konsultanta w zakresie chirurgii plastycznej i rekonstrukcyjnej, nasz zespół łączy dziesięciolecia doświadczenia z najnowszymi technikami. Każdy szczegół Twojej podróży jest starannie dopracowany, aby dostarczyć rezultaty przekraczające oczekiwania."
-    },
-    "recommended": {
-      "tag": "Polecane Zabiegi",
-      "title": {
-        "regular": "Szczególnie",
-        "highlight": "Polecamy"
-      },
-      "subtitle": "Poznaj nasze najbardziej popularne zabiegi, które cieszą się największym zaufaniem pacjentów i przynoszą spektakularne efekty.",
-      "defaultDescription": "Poznaj szczegóły zabiegu i możliwe efekty.",
-      "procedures": {
-        "augmentation": {
-          "title": "Powiększanie Piersi",
-          "description": "Modelowanie sylwetki z wykorzystaniem najnowocześniejszych implantów dla naturalnego efektu."
+    "hero": {
+        "tagline": "Twoje Zdrowie i Piękno",
+        "headline": {
+            "line1Start": "Poczuj się",
+            "highlight": "Wyjątkowo",
+            "line2": ""
         },
-        "rhinoplasty": {
-          "title": "Korekta Nosa",
-          "description": "Precyzyjna chirurgia plastyczna nosa dla harmonijnych proporcji twarzy."
+        "description": "Art Medical Center to miejsce, gdzie luksus spotyka się z nauką. Odkryj najwyższy standard opieki i nowoczesne zabiegi chirurgii plastycznej.",
+        "primaryCta": "Umów Konsultację",
+        "secondaryCta": "Odkryj Klinikę"
+    },
+    "home": {
+        "team": {
+            "label": "Nasz Zespół",
+            "altText": "Zespół Art Medical Center"
         },
-        "liposuction": {
-          "title": "Liposukcja HD",
-          "description": "Zaawansowana technika modelowania sylwetki z precyzyjnym usuwaniem tkanki tłuszczowej."
+        "specialties": {
+            "aestheticMedicine": "Medycyna Estetyczna",
+            "cosmeticSurgery": "Chirurgia Plastyczna",
+            "generalSurgery": "Chirurgia Ogólna",
+            "laryngology": "Laryngologia",
+            "orthopedics": "Ortopedia",
+            "aestheticGynecology": "Ginekologia Estetyczna"
         },
-        "facelift": {
-          "title": "Lifting Twarzy",
-          "description": "Kompleksowe odmłodzenie twarzy i szyi dla naturalnego, świeżego wyglądu."
+        "about": {
+            "tag": "Doskonałość w Każdym Detalu",
+            "title": "Art Medical Center",
+            "paragraph1": "Odkryj sanktuarium medycznej doskonałości, gdzie światowej klasy chirurgia plastyczna spotyka się z niezrównaną, spersonalizowaną opieką. Nasz nowoczesny obiekt ucieleśnia szczyt luksusowej opieki zdrowotnej, ustanawiając nowe standardy w procedurach estetycznych i rekonstrukcyjnych.",
+            "paragraph2": "Pod przewodnictwem dr n. med. Artura Śliwińskiego, wyróżniającego się konsultanta w zakresie chirurgii plastycznej i rekonstrukcyjnej, nasz zespół łączy dziesięciolecia doświadczenia z najnowszymi technikami. Każdy szczegół Twojej podróży jest starannie dopracowany, aby dostarczyć rezultaty przekraczające oczekiwania."
+        },
+        "recommended": {
+            "tag": "Polecane Zabiegi",
+            "title": {
+                "regular": "Szczególnie",
+                "highlight": "Polecamy"
+            },
+            "subtitle": "Poznaj nasze najbardziej popularne zabiegi, które cieszą się największym zaufaniem pacjentów i przynoszą spektakularne efekty.",
+            "defaultDescription": "Poznaj szczegóły zabiegu i możliwe efekty.",
+            "procedures": {
+                "augmentation": {
+                    "title": "Powiększanie Piersi",
+                    "description": "Modelowanie sylwetki z wykorzystaniem najnowocześniejszych implantów dla naturalnego efektu."
+                },
+                "rhinoplasty": {
+                    "title": "Korekta Nosa",
+                    "description": "Precyzyjna chirurgia plastyczna nosa dla harmonijnych proporcji twarzy."
+                },
+                "liposuction": {
+                    "title": "Liposukcja HD",
+                    "description": "Zaawansowana technika modelowania sylwetki z precyzyjnym usuwaniem tkanki tłuszczowej."
+                },
+                "facelift": {
+                    "title": "Lifting Twarzy",
+                    "description": "Kompleksowe odmłodzenie twarzy i szyi dla naturalnego, świeżego wyglądu."
+                }
+            }
         }
-      }
-    }
-  },
-  "footer": {
-    "description": "Tworzymy piękno w oparciu o bezpieczeństwo i zaufanie. Nowoczesna klinika w sercu Szczecina, oferująca światowe standardy medyczne.",
-    "navigationTitle": "Nawigacja",
-    "proceduresTitle": "Popularne Zabiegi",
-    "contactTitle": "Kontakt",
-    "address": "ul. Mariana Langiewicza 28/U1\n70-263 Szczecin, Polska",
-    "phone": "+48 91 820 20 20",
-    "phone2": "+48 797 702 401",
-    "email": "amc@artmedicalcenter.eu",
-    "newsletterTitle": "Bądź na bieżąco",
-    "newsletterDescription": "Ekskluzywne informacje o medycynie estetycznej i wellness prosto na Twoją skrzynkę.",
-    "newsletterPlaceholder": "Twój adres e-mail",
-    "newsletterButton": "Zapisz się",
-    "privacyPolicy": "Polityka Prywatności",
-    "cookiePolicy": "Polityka Cookies",
-    "terms": "Warunki Korzystania",
-    "copyright": "© {year} Art Medical Center. Stworzone z precyzją.",
-    "hoursTitle": "Godziny Otwarcia",
-    "hoursWeekdays": "Pon – Pt: 10:00 – 17:00",
-    "hoursSaturday": "Sob – Nd: nieczynne",
-    "newsletterSuccess": "Dziękujemy za subskrypcję!",
-    "legalLinksLabel": "Linki prawne"
-  },
-  "language": {
-    "switcherLabel": "Zmień język na {language}",
-    "en": "Angielski",
-    "pl": "Polski",
-    "de": "Niemiecki"
-  },
-  "a11y": {
-    "breadcrumb": "Nawigacja okruszkowa",
-    "loadingImage": "Ładowanie obrazu",
-    "imageLoadFailed": "Błąd ładowania obrazu",
-    "imageUnavailable": "Obraz niedostępny",
-    "previous": "Poprzednie",
-    "next": "Następne",
-    "slide": "Slajd {index}",
-    "previousImage": "Poprzednie zdjęcie",
-    "nextImage": "Następne zdjęcie",
-    "galleryViewer": "Podgląd galerii zdjęć",
-    "galleryImage": "Zdjęcie galerii",
-    "closeGallery": "Zamknij galerię",
-    "testimonialsRegion": "Rekomendacje pacjentów",
-    "skipToMain": "Przejdź do treści głównej",
-    "openMenu": "Otwórz menu",
-    "closeMenu": "Zamknij menu"
-  },
-  "chatbot": {
-    "title": "Asystent AMC",
-    "welcome": "Witaj! 👋 Jestem asystentem Art Medical Center. Jak mogę Ci pomóc?",
-    "status": {
-      "online": "Online",
-      "thinking": "Myślę..."
     },
-    "disclaimer": {
-      "ai": "Asystent AI ma charakter informacyjny. W sprawie indywidualnych zaleceń skontaktuj się z kliniką.",
-      "contactFallback": "Skontaktuj się z nami telefonicznie lub odwiedź klinikę."
+    "footer": {
+        "description": "Tworzymy piękno w oparciu o bezpieczeństwo i zaufanie. Nowoczesna klinika w sercu Szczecina, oferująca światowe standardy medyczne.",
+        "navigationTitle": "Nawigacja",
+        "proceduresTitle": "Popularne Zabiegi",
+        "contactTitle": "Kontakt",
+        "address": "ul. Mariana Langiewicza 28/U1\n70-263 Szczecin, Polska",
+        "phone": "+48 91 820 20 20",
+        "phone2": "+48 797 702 401",
+        "email": "amc@artmedicalcenter.eu",
+        "newsletterTitle": "Bądź na bieżąco",
+        "newsletterDescription": "Ekskluzywne informacje o medycynie estetycznej i wellness prosto na Twoją skrzynkę.",
+        "newsletterPlaceholder": "Twój adres e-mail",
+        "newsletterButton": "Zapisz się",
+        "privacyPolicy": "Polityka Prywatności",
+        "cookiePolicy": "Polityka Cookies",
+        "terms": "Warunki Korzystania",
+        "copyright": "© {year} Art Medical Center. Stworzone z precyzją.",
+        "hoursTitle": "Godziny Otwarcia",
+        "hoursWeekdays": "Pon – Pt: 10:00 – 17:00",
+        "hoursSaturday": "Sob – Nd: nieczynne",
+        "newsletterSuccess": "Dziękujemy za subskrypcję!",
+        "legalLinksLabel": "Linki prawne"
     },
-    "actions": {
-      "open": "Otwórz czat",
-      "close": "Zamknij czat",
-      "send": "Wyślij wiadomość"
+    "language": {
+        "switcherLabel": "Zmień język na {language}",
+        "en": "Angielski",
+        "pl": "Polski",
+        "de": "Niemiecki"
     },
-    "placeholder": "Napisz wiadomość...",
-    "fallbackMessage": "Dziękuję za wiadomość! Nasz asystent AI jest w trakcie konfiguracji. W międzyczasie prosimy o kontakt:\n\n📞 +48 797 702 401\n📧 amc@artmedicalcenter.eu\n📍 ul. Langiewicza 28/U1, Szczecin\n\nOdpowiemy najszybciej jak to możliwe!",
+    "a11y": {
+        "breadcrumb": "Nawigacja okruszkowa",
+        "loadingImage": "Ładowanie obrazu",
+        "imageLoadFailed": "Błąd ładowania obrazu",
+        "imageUnavailable": "Obraz niedostępny",
+        "previous": "Poprzednie",
+        "next": "Następne",
+        "slide": "Slajd {index}",
+        "previousImage": "Poprzednie zdjęcie",
+        "nextImage": "Następne zdjęcie",
+        "galleryViewer": "Podgląd galerii zdjęć",
+        "galleryImage": "Zdjęcie galerii",
+        "closeGallery": "Zamknij galerię",
+        "testimonialsRegion": "Rekomendacje pacjentów",
+        "skipToMain": "Przejdź do treści głównej",
+        "openMenu": "Otwórz menu",
+        "closeMenu": "Zamknij menu"
+    },
+    "chatbot": {
+        "title": "Asystent AMC",
+        "welcome": "Witaj! 👋 Jestem asystentem Art Medical Center. Jak mogę Ci pomóc?",
+        "status": {
+            "online": "Online",
+            "thinking": "Myślę..."
+        },
+        "disclaimer": {
+            "ai": "Asystent AI ma charakter informacyjny. W sprawie indywidualnych zaleceń skontaktuj się z kliniką.",
+            "contactFallback": "Skontaktuj się z nami telefonicznie lub odwiedź klinikę."
+        },
+        "actions": {
+            "open": "Otwórz czat",
+            "close": "Zamknij czat",
+            "send": "Wyślij wiadomość"
+        },
+        "placeholder": "Napisz wiadomość...",
+        "fallbackMessage": "Dziękuję za wiadomość! Nasz asystent AI jest w trakcie konfiguracji. W międzyczasie prosimy o kontakt:\n\n📞 +48 797 702 401\n📧 amc@artmedicalcenter.eu\n📍 ul. Langiewicza 28/U1, Szczecin\n\nOdpowiemy najszybciej jak to możliwe!",
+        "errors": {
+            "sendFailed": "Przepraszam, wystąpił błąd. Proszę spróbować ponownie.",
+            "unavailable": "Przepraszam, nie mogę teraz odpowiedzieć. Proszę spróbować później lub skontaktować się z kliniką bezpośrednio."
+        }
+    },
+    "ourCenter": {
+        "intro": {
+            "welcome": "Witamy w AMC",
+            "title": "Bezpieczeństwo Technologia Komfort"
+        },
+        "video": {
+            "title": "Wideo Art Medical Center"
+        },
+        "safety": {
+            "title": "5 Filarów\nBezpieczeństwa AMC",
+            "subtitle": "Rygorystyczne procedury, które chronią Twoje zdrowie.",
+            "pillars": {
+                "sanitary": {
+                    "title": "Ścisły Rygor Sanitarny",
+                    "desc": "Najwyższe standardy higieny i procedury dezynfekcji."
+                },
+                "verification": {
+                    "title": "Weryfikacja Pacjentów",
+                    "desc": "Szczegółowa kwalifikacja do zabiegów dla bezpieczeństwa wszystkich."
+                },
+                "isolation": {
+                    "title": "Izolacja i Komfort",
+                    "desc": "Jednoosobowe sale zapewniające prywatność i bezpieczeństwo."
+                },
+                "staff": {
+                    "title": "Dedykowany Personel",
+                    "desc": "Nasz zespół pracuje wyłącznie w AMC, minimalizując ryzyko transmisji."
+                },
+                "diagnostics": {
+                    "title": "Rozszerzona Diagnostyka",
+                    "desc": "Wymóg dodatkowych badań laboratoryjnych dla pełnego obrazu zdrowia."
+                }
+            }
+        },
+        "stats": {
+            "area": {
+                "label": "Powierzchni Medycznej"
+            },
+            "theaters": {
+                "label": "Sale Operacyjne"
+            },
+            "beds": {
+                "label": "Łóżek dla Pacjentów"
+            },
+            "standards": {
+                "label": "Standardy Bezpieczeństwa"
+            }
+        },
+        "innovation": {
+            "tag": "Innowacje",
+            "title": "Inteligentna Klinika\nXXI Wieku",
+            "items": {
+                "integra": {
+                    "title": "Inteligentne Sale INTEGRA",
+                    "desc": "Cyfrowy system zarządzania salą operacyjną. Sterowanie oświetleniem, obrazem i urządzeniami z jednego panelu, bez odrywania rąk chirurga."
+                },
+                "biocare": {
+                    "title": "Powłoki Biocare",
+                    "desc": "Ściany i sufity pokryte specjalnymi powłokami z jonami srebra, a uchwyty wykonane z miedzi dla maksymalnej ochrony antybakteryjnej."
+                },
+                "hvac": {
+                    "title": "Klimatyzacja i Wentylacja",
+                    "desc": "Zaawansowane systemy filtracji powietrza (laminarny przepływ) zapewniające sterylność pola operacyjnego."
+                },
+                "transmission": {
+                    "title": "Transmisja Obrazu",
+                    "desc": "Kamery wysokiej rozdzielczości umożliwiające konsultacje w czasie rzeczywistym i cele edukacyjne bez obecności osób trzecich."
+                },
+                "apartment": {
+                    "title": "Apartamenty",
+                    "desc": "Prywatny apartament z garażem dla pacjentów i osób towarzyszących."
+                }
+            }
+        }
+    },
+    "services": {
+        "section": {
+            "tag": "Nasza Oferta",
+            "title": "Kompleksowe podejście do",
+            "titleHighlight": "Twojego Piękna",
+            "allButton": "Wszystkie Zabiegi",
+            "galleryButton": "Galeria",
+            "priceListButton": "Cennik"
+        },
+        "carousel": {
+            "label": "Karuzela usług"
+        },
+        "items": {
+            "plasticSurgery": {
+                "title": "Chirurgia Plastyczna",
+                "desc": "Zabiegi transformacyjne z najwyższymi standardami bezpieczeństwa, zapewniające naturalne i trwałe rezultaty.",
+                "link": "/zabiegi#chirurgia-plastyczna"
+            },
+            "aestheticGynecology": {
+                "title": "Ginekologia Estetyczna",
+                "desc": "Specjalistyczne zabiegi zwiększające komfort i pewność siebie z wykorzystaniem najnowocześniejszych technik.",
+                "link": "/zabiegi#ginekologia-estetyczna"
+            },
+            "aestheticMedicine": {
+                "title": "Medycyna Estetyczna",
+                "desc": "Nieinwazyjne rozwiązania odmładzające i upiększające, dostosowane do indywidualnych potrzeb.",
+                "link": "/zabiegi#medycyna-estetyczna"
+            },
+            "cosmetology": {
+                "title": "Kosmetologia Hi-Tech",
+                "desc": "Innowacyjne terapie laserowe i zabiegi ujędrniające z wykorzystaniem najnowszych technologii."
+            },
+            "dermatology": {
+                "title": "Dermatologia",
+                "desc": "Kompleksowa diagnostyka skóry i skuteczne leczenie schorzeń dermatologicznych."
+            },
+            "orthopedics": {
+                "title": "Ortopedia",
+                "desc": "Zaawansowana opieka nad schorzeniami układu mięśniowo-szkieletowego, zapewniająca mobilność i ulgę w bólu.",
+                "link": "/zabiegi#ortopedia"
+            },
+            "generalSurgery": {
+                "title": "Chirurgia Ogólna",
+                "desc": "Precyzyjne interwencje chirurgiczne z naciskiem na bezpieczeństwo pacjenta i rekonwalescencję.",
+                "link": "/zabiegi#chirurgia-ogolna"
+            },
+            "urology": {
+                "title": "Urologia",
+                "desc": "Kompleksowe leczenie schorzeń urologicznych z wykorzystaniem najnowocześniejszych technologii.",
+                "link": "/zabiegi#urologia"
+            }
+        },
+        "learnMore": "Dowiedz się więcej"
+    },
+    "testimonials": {
+        "title": "Rekomendacje pacjentów",
+        "description": "Autentyczne opinie ZnanyLekarz opisujące profesjonalizm, jakość opieki i satysfakcję pacjentów.",
+        "ratingLabel": "5,0 / 5,0",
+        "reviewCount": "{count} opinii",
+        "cta": "Zobacz wszystkie rekomendacje na ZnanyLekarz",
+        "slideLabel": "Opinia {index} z {total}"
+    },
     "errors": {
-      "sendFailed": "Przepraszam, wystąpił błąd. Proszę spróbować ponownie.",
-      "unavailable": "Przepraszam, nie mogę teraz odpowiedzieć. Proszę spróbować później lub skontaktować się z kliniką bezpośrednio."
-    }
-  },
-  "ourCenter": {
-    "intro": {
-      "welcome": "Witamy w AMC",
-      "title": "Bezpieczeństwo. Technologia. Komfort.",
-      "mission": "Art Medical Center to prywatne centrum medyczne w Szczecinie, zaprojektowane od podstaw zgodnie z najbardziej restrykcyjnymi standardami szpitalnymi. Naszą misją jest łączenie światowej klasy chirurgii plastycznej z absolutnym priorytetem bezpieczeństwa pacjenta."
+        "loadFailed": "Nie udało się załadować danych. Spróbuj ponownie."
     },
-    "video": {
-      "title": "Wideo Art Medical Center"
-    },
-    "safety": {
-      "title": "5 Filarów\nBezpieczeństwa AMC",
-      "subtitle": "Rygorystyczne procedury, które chronią Twoje zdrowie.",
-      "pillars": {
-        "sanitary": {
-          "title": "Ścisły Rygor Sanitarny",
-          "desc": "Najwyższe standardy higieny i procedury dezynfekcji."
+    "pricing": {
+        "title": "Cennik",
+        "titleHighlight": "Zabiegów",
+        "menuBadge": "Luksusowe menu",
+        "visibleItems": "{count} pozycji cennika",
+        "visibleCategories": "{count} kategorii",
+        "selectedDoctorSummary": "Wyświetlamy zabiegi przypisane do lekarza {doctor}, z priorytetem dla indywidualnych stawek i domyślną ceną kliniki jako fallback.",
+        "defaultDoctorSummary": "Przeglądaj pełne menu kliniki. Wybierz lekarza, aby zobaczyć przypisane zabiegi i jego indywidualne ceny.",
+        "doctorLabel": "Lekarz",
+        "doctorAllOption": "Wszyscy lekarze (ceny domyślne)",
+        "defaultPricesLabel": "ceny domyślne",
+        "currencyLabel": "Waluta wyświetlania",
+        "currencyFallbackNotice": "Nie udało się pobrać kursów walut. Wyświetlamy ceny w PLN.",
+        "rateSource": "Źródło kursu: {source}",
+        "staleRateWarning": "Kursy walut mogą być nieaktualne. Wyświetlane wartości mają charakter informacyjny.",
+        "emptyDoctorState": "Brak pozycji cennika przypisanych obecnie do lekarza {doctor}.",
+        "emptyState": "Menu cennika jest aktualnie przygotowywane. Sprawdź ponownie wkrótce.",
+        "priceSourceDoctor": "menu lekarza",
+        "priceSourceDefault": "domyślna kliniki",
+        "rateSourceUnavailable": "brak",
+        "currencyOptions": {
+            "PLN": "PLN (Polski Złoty)",
+            "EUR": "EUR (Euro)",
+            "USD": "USD (Dolar amerykański)"
         },
-        "verification": {
-          "title": "Weryfikacja Pacjentów",
-          "desc": "Szczegółowa kwalifikacja do zabiegów dla bezpieczeństwa wszystkich."
+        "badges": {
+            "additionalOptions": "dostępne opcje dodatkowe",
+            "recurringCharges": "zawiera opłaty cykliczne za pobyt",
+            "startingAt": "od {{price}}"
         },
-        "isolation": {
-          "title": "Izolacja i Komfort",
-          "desc": "Jednoosobowe sale zapewniające prywatność i bezpieczeństwo."
+        "disclaimer": "Podane ceny są orientacyjne i mogą ulec zmianie po konsultacji.",
+        "downloadButton": "Pobierz Pełny Cennik PDF",
+        "categories": {
+            "face": "Chirurgia Twarzy",
+            "breast": "Chirurgia Piersi",
+            "body": "Modelowanie Sylwetki"
         },
-        "staff": {
-          "title": "Dedykowany Personel",
-          "desc": "Nasz zespół pracuje wyłącznie w AMC, minimalizując ryzyko transmisji."
-        },
-        "diagnostics": {
-          "title": "Rozszerzona Diagnostyka",
-          "desc": "Wymóg dodatkowych badań laboratoryjnych dla pełnego obrazu zdrowia."
-        }
-      }
-    },
-    "stats": {
-      "area": {
-        "label": "Powierzchni Medycznej"
-      },
-      "theaters": {
-        "label": "Sale Operacyjne"
-      },
-      "beds": {
-        "label": "Łóżek dla Pacjentów"
-      },
-      "standards": {
-        "label": "Standardy Bezpieczeństwa"
-      }
-    },
-    "innovation": {
-      "tag": "Innowacje",
-      "title": "Inteligentna Klinika\nXXI Wieku",
-      "items": {
-        "integra": {
-          "title": "Inteligentne Sale INTEGRA",
-          "desc": "Cyfrowy system zarządzania salą operacyjną. Sterowanie oświetleniem, obrazem i urządzeniami z jednego panelu, bez odrywania rąk chirurga."
-        },
-        "biocare": {
-          "title": "Powłoki Biocare",
-          "desc": "Ściany i sufity pokryte specjalnymi powłokami z jonami srebra, a uchwyty wykonane z miedzi dla maksymalnej ochrony antybakteryjnej."
-        },
-        "hvac": {
-          "title": "Klimatyzacja i Wentylacja",
-          "desc": "Zaawansowane systemy filtracji powietrza (laminarny przepływ) zapewniające sterylność pola operacyjnego."
-        },
-        "transmission": {
-          "title": "Transmisja Obrazu",
-          "desc": "Kamery wysokiej rozdzielczości umożliwiające konsultacje w czasie rzeczywistym i cele edukacyjne bez obecności osób trzecich."
-        },
-        "apartment": {
-          "title": "Apartamenty",
-          "desc": "Prywatny apartament z garażem dla pacjentów i osób towarzyszących."
-        }
-      }
-    }
-  },
-  "services": {
-    "section": {
-      "tag": "Nasza Oferta",
-      "title": "Kompleksowe podejście do",
-      "titleHighlight": "Twojego Piękna",
-      "allButton": "Wszystkie Zabiegi",
-      "galleryButton": "Galeria",
-      "priceListButton": "Cennik"
-    },
-    "carousel": {
-      "label": "Karuzela usług"
-    },
-    "items": {
-      "plasticSurgery": {
-        "title": "Chirurgia Plastyczna",
-        "desc": "Zabiegi transformacyjne z najwyższymi standardami bezpieczeństwa, zapewniające naturalne i trwałe rezultaty.",
-        "link": "/zabiegi#chirurgia-plastyczna"
-      },
-      "aestheticGynecology": {
-        "title": "Ginekologia Estetyczna",
-        "desc": "Specjalistyczne zabiegi zwiększające komfort i pewność siebie z wykorzystaniem najnowocześniejszych technik.",
-        "link": "/zabiegi#ginekologia-estetyczna"
-      },
-      "aestheticMedicine": {
-        "title": "Medycyna Estetyczna",
-        "desc": "Nieinwazyjne rozwiązania odmładzające i upiększające, dostosowane do indywidualnych potrzeb.",
-        "link": "/zabiegi#medycyna-estetyczna"
-      },
-      "cosmetology": {
-        "title": "Kosmetologia Hi-Tech",
-        "desc": "Innowacyjne terapie laserowe i zabiegi ujędrniające z wykorzystaniem najnowszych technologii."
-      },
-      "dermatology": {
-        "title": "Dermatologia",
-        "desc": "Kompleksowa diagnostyka skóry i skuteczne leczenie schorzeń dermatologicznych."
-      },
-      "orthopedics": {
-        "title": "Ortopedia",
-        "desc": "Zaawansowana opieka nad schorzeniami układu mięśniowo-szkieletowego, zapewniająca mobilność i ulgę w bólu.",
-        "link": "/zabiegi#ortopedia"
-      },
-      "generalSurgery": {
-        "title": "Chirurgia Ogólna",
-        "desc": "Precyzyjne interwencje chirurgiczne z naciskiem na bezpieczeństwo pacjenta i rekonwalescencję.",
-        "link": "/zabiegi#chirurgia-ogolna"
-      },
-      "urology": {
-        "title": "Urologia",
-        "desc": "Kompleksowe leczenie schorzeń urologicznych z wykorzystaniem najnowocześniejszych technologii.",
-        "link": "/zabiegi#urologia"
-      }
-    },
-    "learnMore": "Dowiedz się więcej"
-  },
-  "testimonials": {
-    "title": "Rekomendacje pacjentów",
-    "description": "Autentyczne opinie ZnanyLekarz opisujące profesjonalizm, jakość opieki i satysfakcję pacjentów.",
-    "ratingLabel": "5,0 / 5,0",
-    "reviewCount": "{count} opinii",
-    "cta": "Zobacz wszystkie rekomendacje na ZnanyLekarz",
-    "slideLabel": "Opinia {index} z {total}"
-  },
-  "errors": {
-    "loadFailed": "Nie udało się załadować danych. Spróbuj ponownie."
-  },
-  "pricing": {
-    "title": "Cennik",
-    "titleHighlight": "Zabiegów",
-    "subtitle": "Poznaj zakres zabiegów i orientacyjne koszty leczenia.",
-    "menuBadge": "Luksusowe menu",
-    "visibleItems": "{count} pozycji cennika",
-    "visibleCategories": "{count} kategorii",
-    "selectedDoctorSummary": "Wyświetlamy zabiegi przypisane do lekarza {doctor}, z priorytetem dla indywidualnych stawek i domyślną ceną kliniki jako fallback.",
-    "defaultDoctorSummary": "Przeglądaj pełne menu kliniki. Wybierz lekarza, aby zobaczyć przypisane zabiegi i jego indywidualne ceny.",
-    "doctorLabel": "Lekarz",
-    "doctorAllOption": "Wszyscy lekarze (ceny domyślne)",
-    "defaultPricesLabel": "ceny domyślne",
-    "currencyLabel": "Waluta wyświetlania",
-    "currencyFallbackNotice": "Nie udało się pobrać kursów walut. Wyświetlamy ceny w PLN.",
-    "rateSource": "Źródło kursu: {source}",
-    "staleRateWarning": "Kursy walut mogą być nieaktualne. Wyświetlane wartości mają charakter informacyjny.",
-    "emptyDoctorState": "Brak pozycji cennika przypisanych obecnie do lekarza {doctor}.",
-    "emptyState": "Menu cennika jest aktualnie przygotowywane. Sprawdź ponownie wkrótce.",
-    "priceSourceDoctor": "menu lekarza",
-    "priceSourceDefault": "domyślna kliniki",
-    "rateSourceUnavailable": "brak",
-    "currencyOptions": {
-      "PLN": "PLN (Polski Złoty)",
-      "EUR": "EUR (Euro)",
-      "USD": "USD (Dolar amerykański)"
-    },
-    "badges": {
-      "additionalOptions": "dostępne opcje dodatkowe",
-      "recurringCharges": "zawiera opłaty cykliczne za pobyt",
-      "startingAt": "od {{price}}"
-    },
-    "disclaimer": "Podane ceny są orientacyjne i mogą ulec zmianie po konsultacji.",
-    "downloadButton": "Pobierz Pełny Cennik PDF",
-    "categories": {
-      "face": "Chirurgia Twarzy",
-      "breast": "Chirurgia Piersi",
-      "body": "Modelowanie Sylwetki"
-    },
-    "items": {
-      "deepPlane": "Deep Plane Face Lift",
-      "eyelids": "Korekcja powiek górnych",
-      "ears": "Korekcja uszu",
-      "implants": "Powiększanie implantami",
-      "lift": "Podniesienie piersi",
-      "reduction": "Redukcja piersi",
-      "tummy": "Plastyka brzucha",
-      "lipo": "Liposukcja (1 okolica)",
-      "arms": "Plastyka ramion"
-    }
-  },
-  "unifiedPricing": {
-    "badge": "Cennik Zintegrowany",
-    "summary": "Poniżej znajdziesz wszystkie zabiegi z najniższą dostępną ceną. Rozwiń dowolny zabieg wykonywany przez wielu lekarzy, aby porównać indywidualne ceny.",
-    "from": "od",
-    "doctorCount": "{count} lekarzy",
-    "comparePrices": "Porównaj ceny",
-    "hidePrices": "Ukryj ceny",
-    "priceComparison": "Porównanie cen wg lekarza",
-    "lowestBadge": "Najniższa",
-    "clinicDefault": "Cena kliniki",
-    "expand": "Rozwiń",
-    "collapse": "Zwiń"
-  },
-  "patients": {
-    "title": "Niezbędnik",
-    "titleHighlight": "Pacjenta",
-    "subtitle": "Niezbędne narzędzia i zasoby zaprojektowane wokół opieki nad pacjentem.",
-    "items": {
-      "prep": {
-        "title": "Przygotowanie",
-        "desc": "Dowiedz się jak przygotować się do pierwszej wizyty i planowanego zabiegu."
-      },
-      "recovery": {
-        "title": "Rekonwalescencja",
-        "desc": "Wskazówki dotyczące opieki pooperacyjnej dla szybkiego i bezpiecznego powrotu do formy."
-      },
-      "stay": {
-        "title": "Pobyt w Klinice",
-        "desc": "Zapewniamy najwyższy standard opieki i komfortowy pobyt w naszych apartamentach."
-      },
-      "finance": {
-        "title": "Finansowanie",
-        "desc": "Oferujemy dogodne systemy ratalne dopasowane do Twoich potrzeb."
-      }
-    }
-  },
-  "gallery": {
-    "title": "Nasza",
-    "titleHighlight": "Galeria",
-    "view": "Zobacz",
-    "emptySectionPhotos": "Brak zdjęć w tej sekcji",
-    "emptySections": "Brak sekcji galerii.",
-    "showLess": "Pokaż mniej",
-    "showAll": "Pokaż wszystkie ({count})",
-    "counterLabel": "Galeria",
-    "imageAlt": "Zdjęcie galerii {index}"
-  },
-  "procedureModal": {
-    "currency": "PLN",
-    "minutes": "min",
-    "aboutTitle": "O zabiegu",
-    "stepsTitle": "Przebieg zabiegu",
-    "requirementsTitle": "Wymagania i przygotowanie",
-    "preparationsTitle": "Przygotowanie do zabiegu",
-    "contraindicationsTitle": "Przeciwwskazania do zabiegu",
-    "adverseEventsTitle": "Zdarzenia niepożądane",
-    "specialistsTitle": "Specjaliści",
-    "stepFallback": "Krok",
-    "pricingLoadError": "Nie udało się wczytać kalkulatora cen.",
-    "pricingCalcError": "Nie udało się przeliczyć ceny.",
-    "priceManagerTitle": "Kalkulator ceny",
-    "priceManagerSubtitle": "Skonfiguruj dodatki, znieczulenie, pobyt i procedury uzupełniające.",
-    "doctorSelectLabel": "Wybierz lekarza",
-    "doctorSelectDefault": "Wszyscy lekarze (cena domyślna)",
-    "pricingDoctorApplied": "Wycena dla lekarza: {{doctor}}",
-    "priceLoading": "Aktualizowanie kalkulacji…",
-    "priceIncluded": "w cenie",
-    "priceAdditional": "dopłata",
-    "perDay": "za dzień",
-    "perUnit": "za jednostkę",
-    "quantity": "Ilość",
-    "includedTotal": "Łącznie w cenie",
-    "additionalTotal": "Łączne dopłaty",
-    "grandTotal": "Szacunkowa suma",
-    "validUntil": "Ważne do {{date}}"
-  },
-  "contact": {
-    "title": "Bądźmy w",
-    "titleHighlight": "Kontakcie",
-    "info": {
-      "title": "Informacje Kontaktowe",
-      "labels": {
-        "address": "Adres",
-        "phone": "Telefon",
-        "mobile": "Telefon komórkowy",
-        "email": "Email",
-        "hours": "Godziny Otwarcia"
-      },
-      "hours": {
-        "weekdays": "Pon - Pt: 10:00 - 17:00",
-        "saturday": "Sob - Nd: nieczynne"
-      }
-    },
-    "form": {
-      "name": "Imię i Nazwisko",
-      "email": "Email",
-      "subject": "Temat",
-      "message": "Wiadomość",
-      "submit": "Wyślij Wiadomość",
-      "submitting": "Wysyłanie...",
-      "successMessage": "Dziękujemy! Twoja wiadomość została wysłana pomyślnie. Skontaktujemy się z Tobą wkrótce.",
-      "errorMessage": "Przepraszamy, wystąpił błąd podczas wysyłania wiadomości. Spróbuj ponownie lub skontaktuj się z nami bezpośrednio.",
-      "errors": {
-        "nameRequired": "Imię i nazwisko jest wymagane",
-        "nameTooShort": "Imię i nazwisko musi mieć co najmniej 2 znaki",
-        "emailRequired": "Email jest wymagany",
-        "emailInvalid": "Proszę podać prawidłowy adres email",
-        "subjectRequired": "Temat jest wymagany",
-        "messageRequired": "Wiadomość jest wymagana",
-        "messageTooShort": "Wiadomość musi mieć co najmniej 10 znaków",
-        "captchaRequired": "Proszę potwierdzić CAPTCHA",
-        "rateLimitExceeded": "Przekroczono limit wysyłania wiadomości. Spróbuj ponownie za chwilę."
-      }
-    }
-  },
-  "news": {
-    "title": "Aktualności",
-    "seeAll": "Zobacz wszystkie",
-    "readMore": "Czytaj więcej",
-    "noArticles": "Brak artykułów",
-    "pageTitle": "Najnowsze Aktualności",
-    "pageSubtitle": "Bądź na bieżąco z wydarzeniami, konferencjami i innowacjami w Art Medical Center.",
-    "items": {
-      "item1": {
-        "title": "Kurs Estetyczny w Akademikliniken Stockholm",
-        "excerpt": "Dr Artur Śliwiński uczestniczył w Kursie Estetycznym w Akademikliniken Stockholm w Szwecji, prowadzonym przez dr Pera Hedena."
-      },
-      "item2": {
-        "title": "Innowacyjny zabieg w AMC",
-        "excerpt": "AMC było pierwszą placówką w Europie, która przeprowadziła innowacyjną operację ortopedyczną stawu kolanowego. Jesteśmy dumni z tego osiągnięcia."
-      },
-      "item3": {
-        "title": "24. Kongres ISAPS - Miami Beach",
-        "excerpt": "Dr Artur Śliwiński spędził 5 dni na 24. Kongresie ISAPS w Miami na Florydzie, omawiając bezprecedensowy zakres tematów chirurgii estetycznej."
-      },
-      "item4": {
-        "title": "VII Konferencja Szkoleniowa w PUM",
-        "excerpt": "Konferencja pt.: „Nowotwory – naukowo potwierdzona terapia wspierająca profilaktykę i żywienie” odbyła się w Pomorskim Uniwersytecie Medycznym."
-      },
-      "item5": {
-        "title": "7. Międzynarodowe Sympozjum Piersi",
-        "excerpt": "Dzielenie się doświadczeniami i szukanie odpowiedzi na pytanie: jaki rodzaj operacji zadowoli pacjenta? Düsseldorf 2019."
-      },
-      "item6": {
-        "title": "Chirurgia Rekonstrukcyjna i Estetyczna",
-        "excerpt": "Dr Śliwiński stale poszerza swoją wiedzę i doskonali nowe umiejętności w zakresie chirurgii plastycznej, aby oferować najlepszą opiekę."
-      },
-      "item7": {
-        "title": "Pierwsza Europejska Konferencja BioBridge Generation Regeneration",
-        "excerpt": "Pierwsza Europejska Konferencja BioBridge Generation Regeneration odbyła się w Wenecji, przyciągając licznych gości specjalnych."
-      },
-      "item8": {
-        "title": "Współczesne Kontrowersje i Najnowsze Techniki w Chirurgii Piersi",
-        "excerpt": "Dr Artur Śliwiński brał udział w 5. Sympozjum Breast Care Surgical Excellence w Hamburgu, poświęconym najnowszym technikom."
-      },
-      "item9": {
-        "title": "3. Międzynarodowy Kongres Ginekologii Plastycznej i Estetycznej",
-        "excerpt": "Dr Artur Śliwiński był gościem i prelegentem na 3. Międzynarodowym Kongresie Ginekologii Plastycznej i Estetycznej w Warszawie."
-      },
-      "item10": {
-        "title": "Szósty Otwarty Kurs Rynoplastyki w Bergamo",
-        "excerpt": "Kolejne międzynarodowe wydarzenie z udziałem dr. Artura Śliwińskiego. Kurs w Bergamo to największe wydarzenie rynoplastyczne na świecie."
-      },
-      "item11": {
-        "title": "Międzynarodowy Kurs Wideo Rekonstrukcji Piersi",
-        "excerpt": "Kurs odbył się w Rzymie pod przewodnictwem prof. Stefano Pompei. Dr Śliwiński był jednym z niewielu zaproszonych lekarzy z Polski."
-      },
-      "item12": {
-        "title": "BioBridge Polska 2018",
-        "excerpt": "Największa konferencja naukowa w Polsce poświęcona medycynie regeneracyjnej. Prelegentem był dr n. med. Artur Śliwiński."
-      },
-      "item13": {
-        "title": "PANI - piękne piersi",
-        "excerpt": "Październik jest miesiącem świadomości raka piersi. Z tej okazji polecamy lekturę na temat zdrowia i profilaktyki piersi."
-      },
-      "item14": {
-        "title": "II KONFERENCJA RAK PIERSI – ONKOLOGIA I CHIRURGIA PLASTYCZNA",
-        "excerpt": "Druga konferencja w Poznaniu poświęcona onkologii i chirurgii plastycznej, podczas której dr Śliwiński wygłosił wykład."
-      }
-    }
-  },
-  "proceduresDetailed": {
-    "title": "Zabiegi",
-    "subtitle": "Szczegółowe opisy zabiegów medycznych przedstawione w celu promowania zrozumienia, bezpieczeństwa i świadomej opieki nad pacjentem.",
-    "categories": {
-      "plasticSurgery": {
-        "title": "Chirurgia Plastyczna",
-        "description": "Najwyższa precyzja zabiegów operacyjnych modelujących sylwetkę i korygujących rysy twarzy.",
-        "subcategories": {
-          "face": {
-            "title": "Twarz",
-            "items": {
-              "silhouette": {
-                "name": "Face lifting (nici silhouette)",
-                "desc": "Bezinwazyjne odmładzanie twarzy przy użyciu nici silhouette."
-              },
-              "upperEyels": {
-                "name": "Plastyka powiek górnych",
-                "desc": "Redukcja nadmiaru skóry powiek górnych, przywracająca świeże spojrzenie."
-              },
-              "lowerEyels": {
-                "name": "Plastyka powiek dolnych",
-                "desc": "Usunięcie worków pod oczami i wygładzenie dolnej powieki."
-              },
-              "nose": {
-                "name": "Korekta nosa",
-                "desc": "Precyzyjna chirurgia plastyczna nosa dla lepszej harmonii twarzy."
-              },
-              "lips": {
-                "name": "Korekta warg",
-                "desc": "Poprawa konturu i objętości warg."
-              },
-              "ears": {
-                "name": "Korekta uszu",
-                "desc": "Korekta odstających uszu i modelowanie chrząstki."
-              },
-              "facelift": {
-                "name": "Chirurgia twarzy (face lifting)",
-                "desc": "Chirurgiczne napięcie tkanek i usunięcie nadmiaru skóry twarzy.",
-                "longDescription": "Zabieg polegający na uniesieniu warstwy skóry twarzy i umożliwieniu usunięcia nadmiaru skóry oraz nadmiaru tkanki tłuszczowej. Zabieg ten może być wykonany jako pełny lifting twarzy, obejmujący korekcję twarzy i szyi, lub jako częściowy lifting twarzy, skupiający się tylko na korekcji twarzy w okolicy żuchwy. W celu uzyskania najbardziej satysfakcjonujących rezultatów, ten konkretny zabieg często łączy się z korekcją powiek. Lifting twarzy nie zatrzymuje procesu starzenia, jednak daje efekt znacznego odmłodzenia, dlatego najlepszymi kandydatami do poddania się temu zabiegowi są pacjenci w średnim wieku.\n\nKlasyczny lifting twarzy obejmuje:\n- Lifting podskórny (przygotowanie płata skórno-tłuszczowego w warstwie podskórnej)\n- Rotację uniesienia i cofnięcia płata, aż do uzyskania redukcji opadania\n- Usunięcie nadmiaru skóry\n\nTa technika nie wpływa na efekt starzenia ani na opadanie głębszych struktur twarzy i szyi w zakresie SMAS. Cięcia są prowadzone w sposób ułatwiający ukrycie blizn. Zabieg przeprowadzany jest na sali operacyjnej, w znieczuleniu ogólnym, z udziałem personelu anestezjologicznego i chirurgicznego. Zabieg trwa od 2 do 4 godzin. Pacjent musi pozostać w klinice od 3 do 5 dni."
-              }
-            }
-          },
-          "breasts": {
-            "title": "Piersi",
-            "items": {
-              "lift": {
-                "name": "Podniesienie piersi",
-                "desc": "Przywrócenie jędrności i kształtu piersiom."
-              },
-              "augmentation": {
-                "name": "Powiększanie piersi",
-                "desc": "Powiększenie piersi przy użyciu nowoczesnych implantów."
-              }
-            }
-          },
-          "body": {
-            "title": "Ciało",
-            "items": {
-              "abdomen": {
-                "name": "Plastyka brzucha",
-                "desc": "Modelowanie brzucha poprzez usunięcie nadmiaru skóry i tkanki tłuszczowej."
-              },
-              "thighs": {
-                "name": "Podniesienie ud",
-                "desc": "Ujędrnienie i wymodelowanie konturu ud."
-              },
-              "arms": {
-                "name": "Plastyka ramion",
-                "desc": "Redukcja wiotkiej skóry ramion."
-              }
-            }
-          }
-        }
-      },
-      "generalSurgery": {
-        "title": "Chirurgia Ogólna",
-        "description": "Profesjonalne zabiegi chirurgiczne wykonywane w najwyższym standardzie bezpieczeństwa.",
         "items": {
-          "inguinal": {
-            "name": "Przepuklina pachwinowa",
-            "desc": "Chirurgiczne zaopatrzenie przepukliny w pachwinie."
-          },
-          "umbilical": {
-            "name": "Przepuklina pępkowa",
-            "desc": "Naprawa ubytku w powłoce brzusznej w okolicy pępka."
-          }
+            "deepPlane": "Deep Plane Face Lift",
+            "eyelids": "Korekcja powiek górnych",
+            "ears": "Korekcja uszu",
+            "implants": "Powiększanie implantami",
+            "lift": "Podniesienie piersi",
+            "reduction": "Redukcja piersi",
+            "tummy": "Plastyka brzucha",
+            "lipo": "Liposukcja (1 okolica)",
+            "arms": "Plastyka ramion"
         }
-      },
-      "aestheticMedicine": {
-        "title": "Medycyna Estetyczna",
-        "description": "Małoinwazyjne zabiegi odmładzające i regenerujące skórę.",
-        "items": {
-          "hyaluronic": {
-            "name": "Kwas hialuronowy",
-            "desc": "Naturalne wypełnianie zmarszczek i modelowanie rysów twarzy."
-          },
-          "cellular": {
-            "name": "Cellular Matrix",
-            "desc": "Innowacyjna terapia łącząca osocze bogatopłytkowe z kwasem hialuronowym."
-          }
-        }
-      },
-      "laryngology": {
-        "title": "Laryngologia",
-        "description": "Specjalistyczne zabiegi laryngologiczne w zakresie chorób gardła, nosa i uszu z wykorzystaniem nowoczesnych technik.",
-        "items": {
-          "throatExam": {
-            "name": "Badanie gardła",
-            "desc": "Kompleksowe badanie diagnostyczne gardła i strun głosowych."
-          },
-          "voiceTherapy": {
-            "name": "Terapia głosu",
-            "desc": "Profesjonalne leczenie zaburzeń głosu i schorzeń strun głosowych."
-          }
-        }
-      },
-      "orthopedics": {
-        "title": "Ortopedia",
-        "description": "Zaawansowane leczenie ortopedyczne schorzeń układu mięśniowo-szkieletowego i stawów.",
-        "items": {
-          "jointPain": {
-            "name": "Leczenie bólu stawów",
-            "desc": "Diagnostyka i leczenie bólu stawów oraz problemów z ruchomością."
-          },
-          "sportsInjury": {
-            "name": "Rehabilitacja urazów sportowych",
-            "desc": "Specjalistyczna opieka nad urazami sportowymi i rekonwalescencją."
-          }
-        }
-      },
-      "aestheticGynecology": {
-        "title": "Ginekologia Estetyczna",
-        "description": "Specjalistyczne zabiegi estetyczne dla zdrowia intymnego kobiet i odmładzania.",
-        "items": {
-          "rejuvenation": {
-            "name": "Rewitalizacja laserowa",
-            "desc": "Nieinwazyjne leczenie laserowe do odmładzania okolic intymnych."
-          },
-          "labiaplasty": {
-            "name": "Labioplastyka",
-            "desc": "Chirurgiczna korekta kształtu i wielkości warg sromowych dla komfortu estetycznego."
-          }
-        }
-      }
-    }
-  },
-  "procedures": {
-    "chooseCategory": "Wybierz kategorię",
-    "chooseCategoryDesc": "Poznaj dostępne zabiegi w wybranej kategorii.",
-    "details": "Szczegóły",
-    "procedure": "zabieg",
-    "procedures": "zabiegi"
-  },
-  "staff": {
-    "title": "Nasz",
-    "titleHighlight": "Zespół",
-    "subtitle": "Poznaj naszych ekspertów, dla których praca jest pasją, a bezpieczeństwo pacjenta najwyższą wartością.",
-    "viewCertifications": "Zobacz certyfikaty",
-    "member": {
-      "name": "Specjalista AMC",
-      "role": "Ekspert AMC",
-      "bio": "Członek zespołu Art Medical Center dbający o najwyższy standard opieki nad pacjentem."
     },
-    "arturSliwinski": {
-      "name": "Artur Śliwiński, MD, PhD",
-      "role": "Specjalista Chirurgii Plastycznej, Rekonstrukcyjnej i Estetycznej | Specjalista Chirurgii Ogólnej",
-      "bio": "Dr Artur Śliwiński jest certyfikowanym chirurgiem plastycznym i rekonstrukcyjnym z ponad 30-letnim doświadczeniem zawodowym w chirurgii estetycznej i rekonstrukcyjnej, medycynie estetycznej oraz chirurgii ogólnej. Jest znany z łączenia zaawansowanych technik chirurgicznych z silnym naciskiem na bezpieczeństwo pacjenta, naturalne wyniki i indywidualną opiekę.\n\nJest Założycielem i Dyrektorem Medycznym AMC Art Medical Center oraz konsultantem chirurgii plastycznej i rekonstrukcyjnej w Zachodniopomorskim Centrum Onkologicznym w Szczecinie, gdzie specjalizuje się w chirurgii rekonstrukcji piersi. W latach 2010-2012 pełnił funkcję Kierownika Oddziału Chirurgii Plastycznej i Rekonstrukcyjnej w 109 Szpitalu Wojskowym w Szczecinie.\n\nDr Śliwiński jest aktywnym członkiem wiodących krajowych i międzynarodowych towarzystw zawodowych, w tym ISAPS, IPRAS, EACS i Polskiego Towarzystwa Chirurgii Plastycznej, Rekonstrukcyjnej i Estetycznej, oraz regularnie uczestniczy w międzynarodowych konferencjach i zaawansowanych programach szkoleniowych."
-    }
-  },
-  "consultation": {
-    "title": "Umów się na konsultację",
-    "subtitle": "Wybierz dogodny termin na konsultację. Nasi specjaliści pomogą dopasować zabieg do Twoich potrzeb.",
-    "steps": {
-      "date": "Termin",
-      "data": "Dane",
-      "confirmation": "Potwierdzenie",
-      "specialist": "Specjalista",
-      "time": "Godzina"
-    },
-    "calendar": {
-      "selectDate": "Wybierz termin",
-      "time": "Godzina",
-      "loading": "Ładowanie dostępnych terminów...",
-      "unavailable": "Niedostępne",
-      "available": "Dostępne",
-      "selectPrompt": "Wybierz termin aby kontynuować",
-      "continue": "Kontynuuj",
-      "weekdays": [
-        "Pon",
-        "Wt",
-        "Śr",
-        "Czw",
-        "Pt"
-      ],
-      "changeSpecialist": "Zmień specjalistę",
-      "noAvailableDates": "Brak dostępnych terminów dla wybranej daty"
-    },
-    "form": {
-      "changeDate": "Zmień termin",
-      "yourDetails": "Twoje dane kontaktowe",
-      "name": "Imię i nazwisko",
-      "namePlaceholder": "Jan Kowalski",
-      "email": "Adres email",
-      "emailPlaceholder": "jan@example.com",
-      "phone": "Numer telefonu",
-      "phonePlaceholder": "+48 123 456 789",
-      "notes": "Dodatkowe informacje (opcjonalnie)",
-      "notesPlaceholder": "Opisz czego szukasz lub jakie masz pytania...",
-      "confirmBooking": "Potwierdź rezerwację",
-      "at": "o",
-      "changeTime": "Zmień godzinę",
-      "fillRequired": "Uzupełnij wszystkie wymagane pola"
-    },
-    "confirmation": {
-      "title": "Rezerwacja potwierdzona!",
-      "message": "Dziękujemy za umówienie się na konsultację. Wkrótce otrzymasz potwierdzenie na adres email.",
-      "date": "Data",
-      "time": "Godzina",
-      "contact": "Kontakt",
-      "backHome": "Wróć na stronę główną",
-      "specialist": "Specjalista"
-    },
-    "specialist": {
-      "title": "Wybierz specjalistę AMC",
-      "subtitle": "Wybierz lekarza, z którym chcesz się skonsultować",
-      "loading": "Ładowanie specjalistów...",
-      "noAvailable": "Brak dostępnych specjalistów. Prosimy spróbować później.",
-      "continue": "Dalej - Wybierz datę",
-      "selectPrompt": "Wybierz specjalistę aby kontynuować"
-    },
-    "time": {
-      "changeDate": "Zmień datę",
-      "selectTime": "Wybierz godzinę",
-      "loading": "Ładowanie dostępnych godzin...",
-      "noSlots": "Brak dostępnych godzin",
-      "continue": "Kontynuuj",
-      "selectPrompt": "Wybierz godzinę aby kontynuować"
-    }
-  },
-  "admin": {
-    "common": {
-      "title": "AMC Admin",
-      "menu": "Menu",
-      "openMenu": "Otwórz menu",
-      "closeMenu": "Zamknij menu",
-      "logout": "Wyloguj"
-    },
-    "dashboard": {
-      "loadFailed": "Nie udało się załadować danych panelu. Backend może być niedostępny.",
-      "errorLabel": "Błąd:",
-      "title": "Dashboard",
-      "updatedAt": "Zaktualizowano:",
-      "pendingCount": "{count} oczekujących",
-      "registered": "zarejestrowanych",
-      "active": "aktywnych",
-      "revenue": "Przychód",
-      "last30DaysValue": "ostatnie {amount} dni",
-      "quickActions": "Szybkie akcje",
-      "pendingShortCount": "{count} ocz.",
-      "patient": "Pacjent",
-      "addNew": "Dodaj nowego",
-      "procedure": "Zabieg",
-      "new": "Nowy",
-      "prices": "Ceny",
-      "update": "Aktualizuj",
-      "websiteVisits": "Odwiedziny strony",
-      "todayCount": "Dzisiaj: {count}",
-      "todayVisits": "Dzisiejsze wizyty",
-      "noVisitsToday": "Brak wizyt dzisiaj",
-      "visitsWillAppear": "Wizyty pojawią się tutaj po ich dodaniu",
-      "consultation": "Konsultacja",
-      "recentBookings": "Ostatnie rezerwacje",
-      "noBookings": "Brak rezerwacji",
-      "newBookingsWillAppear": "Nowe rezerwacje pojawią się tutaj",
-      "popularCategories": "Popularne kategorie",
-      "noData": "Brak danych",
-      "statsWillAppear": "Statystyki pojawią się po rezerwacjach",
-      "visitsCount": "{count} wizyt",
-      "revenueOverview": "Przegląd przychodów",
-      "last7Days": "Ostatnie 7 dni",
-      "of30Days": "{percent}% z 30 dni",
-      "last30Days": "Ostatnie 30 dni",
-      "mainPeriod": "Główny okres",
-      "totalRevenue": "Całkowity przychód",
-      "allTime": "Cały okres",
-      "dailyRevenue": "Przychód dzienny",
-      "byCategory": "Wg kategorii",
-      "byDoctor": "Wg lekarza"
-    },
-    "status": {
-      "pending": "Oczekująca",
-      "confirmed": "Potwierdzona",
-      "completed": "Zakończona",
-      "cancelled": "Anulowana",
-      "noShow": "Nieobecność",
-      "pendingShort": "Ocz.",
-      "confirmedShort": "Potw."
-    },
-    "payment": {
-      "paid": "Opłacona",
-      "refunded": "Zwrócona",
-      "unpaid": "Nieopłacona"
-    },
-    "bookings": {
-      "all": "Wszystkie",
-      "selectAll": "Zaznacz wszystkie",
-      "deleteSelected": "Usuń zaznaczone ({count})",
-      "noBookings": "Brak rezerwacji",
-      "noBookingsForFilters": "Brak rezerwacji dla wybranych filtrów",
-      "bookingRef": "Nr rezerwacji",
-      "client": "Klient",
-      "specialist": "Specjalista",
-      "dateTime": "Data i godzina",
-      "status": "Status",
-      "payment": "Płatność",
-      "amount": "Kwota",
-      "unassigned": "Nieprzypisany",
-      "confirmDeleteTitle": "Potwierdź usunięcie",
-      "confirmDeleteDesc": "Ta operacja jest nieodwracalna.",
-      "confirmDeletePrefix": "Czy na pewno chcesz usunąć {count} rezerwacji?",
-      "adminPassword": "Hasło administratora",
-      "adminPasswordPlaceholder": "Wprowadź hasło",
-      "passwordRequired": "Hasło jest wymagane",
-      "deleting": "Usuwanie...",
-      "deleteForever": "Usuń na stałe",
-      "detailsTitle": "Szczegóły rezerwacji",
-      "service": "Usługa",
-      "freeConsultation": "Konsultacja",
-      "date": "Data",
-      "time": "Godzina",
-      "clientData": "Dane klienta",
-      "notes": "Notatki",
-      "changeStatus": "Zmień status",
-      "confirmAction": "Potwierdź",
-      "completeAction": "Zakończ",
-      "cancelAction": "Anuluj"
+    "unifiedPricing": {
+        "badge": "Cennik Zintegrowany",
+        "summary": "Poniżej znajdziesz wszystkie zabiegi z najniższą dostępną ceną. Rozwiń dowolny zabieg wykonywany przez wielu lekarzy, aby porównać indywidualne ceny.",
+        "from": "od",
+        "doctorCount": "{count} lekarzy",
+        "comparePrices": "Porównaj ceny",
+        "hidePrices": "Ukryj ceny",
+        "priceComparison": "Porównanie cen wg lekarza",
+        "lowestBadge": "Najniższa",
+        "clinicDefault": "Cena kliniki",
+        "expand": "Rozwiń",
+        "collapse": "Zwiń"
     },
     "patients": {
-      "title": "Zarządzanie pacjentami",
-      "addPatient": "Dodaj pacjenta",
-      "searchPlaceholder": "Szukaj pacjenta (imię, nazwisko, email, telefon)...",
-      "active": "Aktywny",
-      "inactive": "Nieaktywny",
-      "details": "Szczegóły",
-      "edit": "Edytuj",
-      "delete": "Usuń",
-      "noResults": "Brak wyników",
-      "noPatients": "Brak pacjentów",
-      "noResultsForSearch": "Brak wyników dla podanego wyszukiwania",
-      "noPatientsAddFirst": "Brak pacjentów. Kliknij \"Dodaj pacjenta\" aby dodać pierwszego.",
-      "patient": "Pacjent",
-      "contact": "Kontakt",
-      "birthDate": "Data urodzenia",
-      "statusLabel": "Status",
-      "actions": "Akcje",
-      "pesel": "PESEL",
-      "confirmDelete": "Czy na pewno chcesz usunąć tego pacjenta? Ta operacja jest nieodwracalna.",
-      "tabs": {
-        "bookings": "Rezerwacje ({count})",
-        "communications": "Komunikacja ({count})"
-      },
-      "form": {
-        "editTitle": "Edytuj pacjenta",
-        "newTitle": "Nowy pacjent",
-        "firstNameRequired": "Imię *",
-        "lastNameRequired": "Nazwisko *",
-        "email": "Email",
-        "phone": "Telefon",
-        "birthDate": "Data urodzenia",
-        "pesel": "PESEL",
-        "address": "Adres",
-        "notes": "Notatki",
-        "notesPlaceholder": "Dodatkowe informacje o pacjencie..."
-      },
-      "detailsModal": {
-        "bookingHistory": "Historia rezerwacji",
-        "communicationHistory": "Historia komunikacji"
-      },
-      "booking": {
-        "new": "Nowa rezerwacja",
-        "selectProcedure": "Wybierz zabieg...",
-        "selectDoctor": "Wybierz lekarza...",
-        "create": "Utwórz",
-        "doctorLabel": "Lekarz"
-      },
-      "communication": {
-        "sms": "SMS",
-        "email": "Email",
-        "addEntry": "Dodaj wpis",
-        "noEntries": "Brak wpisów komunikacji",
-        "sentBy": "przez {name}",
-        "type": "Typ",
-        "note": "Notatka",
-        "call": "Rozmowa telefoniczna",
-        "subject": "Temat",
-        "contentRequired": "Treść *",
-        "add": "Dodaj"
-      },
-      "prompts": {
-        "smsContent": "Wpisz treść wiadomości SMS:",
-        "emailSubject": "Temat wiadomości:",
-        "emailContent": "Treść wiadomości:"
-      },
-      "status": {
-        "patientUpdated": "Pacjent zaktualizowany",
-        "patientCreated": "Pacjent utworzony",
-        "patientSaveFailed": "Nie udało się zapisać pacjenta",
-        "patientDeleted": "Pacjent usunięty",
-        "patientDeleteFailed": "Nie udało się usunąć pacjenta",
-        "bookingCreateFailed": "Nie udało się utworzyć rezerwacji",
-        "communicationAddFailed": "Nie udało się dodać wpisu",
-        "noPhone": "Pacjent nie ma numeru telefonu",
-        "smsLogged": "SMS został zalogowany (integracja w toku)",
-        "smsSendFailed": "Nie udało się wysłać SMS",
-        "noEmail": "Pacjent nie ma adresu email",
-        "emailLogged": "Email został zalogowany (integracja w toku)",
-        "emailSendFailed": "Nie udało się wysłać email"
-      }
-    },
-    "nav": {
-      "dashboard": "Dashboard",
-      "analytics": "Analityka",
-      "bookings": "Rezerwacje",
-      "patients": "Pacjenci",
-      "staff": "Zespół",
-      "procedures": "Zabiegi",
-      "prices": "Cennik",
-      "services": "Usługi",
-      "news": "Aktualności",
-      "gallery": "Galeria",
-      "gallerySections": "Sekcje Galerii",
-      "fonts": "Czcionki",
-      "chatbot": "AI Chatbot",
-      "testimonials": "Opinie",
-      "account": "Konto"
-    },
-    "login": {
-      "createAccount": "Utwórz konto administratora",
-      "signIn": "Zaloguj się do panelu",
-      "loginFailed": "Logowanie nie powiodło się",
-      "fullName": "Imię i nazwisko",
-      "fullNamePlaceholder": "Jan Kowalski",
-      "email": "Email",
-      "emailPlaceholder": "admin@amc.com",
-      "password": "Hasło",
-      "register": "Zarejestruj",
-      "login": "Zaloguj",
-      "hasAccount": "Masz już konto? Zaloguj się",
-      "firstTime": "Pierwszy raz? Utwórz konto"
-    },
-    "save": {
-      "unsaved": "Masz niezapisane zmiany",
-      "saved": "Wszystkie zmiany zapisane",
-      "discard": "Odrzuć",
-      "saving": "Zapisywanie...",
-      "saveChanges": "Zapisz zmiany"
-    },
-    "analytics": {
-      "title": "Panel analityki WWW",
-      "errorTitle": "Nie udało się załadować analityki",
-      "retry": "Spróbuj ponownie",
-      "totalVisitors": "Liczba użytkowników",
-      "pageViews": "Odsłony",
-      "avgSession": "Śr. czas sesji",
-      "bounceRate": "Współczynnik odrzuceń",
-      "trends": "Trend w czasie",
-      "realtime": "Aktywność w czasie rzeczywistym",
-      "trafficSources": "Źródła ruchu i konwersje",
-      "geography": "Mapa geograficzna",
-      "browserBreakdown": "Rozkład przeglądarek",
-      "deviceBreakdown": "Rozkład urządzeń",
-      "retention": "Retencja i churn",
-      "platformBreakdown": "Systemy operacyjne i rozdzielczości"
-    }
-  },
-  "cookies": {
-    "banner": {
-      "title": "Preferencje plików cookie",
-      "description": "Używamy plików cookie, aby poprawić Twoje doświadczenia, analizować ruch na stronie i personalizować treści. Możesz wybrać, które pliki cookie chcesz zaakceptować. Niezbędne pliki cookie są zawsze aktywne, ponieważ są konieczne do działania strony.",
-      "acceptAll": "Zaakceptuj wszystkie",
-      "rejectAll": "Odrzuć wszystkie",
-      "customize": "Dostosuj",
-      "policyLink": "Dowiedz się więcej w naszej",
-      "policyLinkText": "Polityce cookies"
-    },
-    "settings": {
-      "title": "Ustawienia plików cookie",
-      "description": "Wybierz, na jakie rodzaje plików cookie wyrażasz zgodę. Niezbędne pliki cookie nie mogą być wyłączone, ponieważ są wymagane do podstawowego działania strony.",
-      "savePreferences": "Zapisz preferencje",
-      "alwaysOn": "Zawsze włączone",
-      "close": "Zamknij"
-    },
-    "categories": {
-      "essential": {
-        "title": "Niezbędne",
-        "description": "Wymagane do działania strony. Umożliwiają podstawowe funkcje, takie jak bezpieczeństwo, zarządzanie sesją i dostępność."
-      },
-      "functional": {
-        "title": "Funkcjonalne",
-        "description": "Umożliwiają rozszerzoną funkcjonalność, taką jak monitorowanie wydajności i spersonalizowane ustawienia."
-      },
-      "analytics": {
-        "title": "Analityczne",
-        "description": "Pomagają nam zrozumieć, w jaki sposób odwiedzający korzystają ze strony, zbierając anonimowe dane o użytkowaniu."
-      },
-      "marketing": {
-        "title": "Marketingowe",
-        "description": "Służą do śledzenia odwiedzających na stronach internetowych i wyświetlania odpowiednich reklam i narzędzi zaangażowania."
-      }
-    },
-    "trigger": {
-      "label": "Ustawienia plików cookie"
-    }
-  },
-  "cookiePolicy": {
-    "title": "Polityka plików cookie",
-    "lastUpdated": "Ostatnia aktualizacja: marzec 2026",
-    "whatAreCookies": {
-      "title": "Czym są pliki cookie?",
-      "content": "Pliki cookie to małe pliki tekstowe umieszczane na Twoim urządzeniu podczas odwiedzania strony internetowej. Są powszechnie stosowane, aby strony działały prawidłowo i dostarczały informacji właścicielom witryn."
-    },
-    "howWeUse": {
-      "title": "Jak używamy plików cookie",
-      "content": "Art Medical Center wykorzystuje pliki cookie i podobne technologie, aby zapewnić prawidłowe działanie naszej strony internetowej, analizować ruch i stosowanie oraz dostarczać spersonalizowane treści. Szanujemy Twoją prywatność i przestrzegamy Ogólnego Rozporządzenia o Ochronie Danych Osobowych (RODO) oraz Dyrektywy ePrivacy."
-    },
-    "categories": {
-      "title": "Rodzaje plików cookie, które stosujemy",
-      "essential": {
-        "title": "Niezbędne pliki cookie",
-        "description": "Te pliki cookie są ściśle niezbędne do działania strony. Umożliwiają podstawowe funkcje, takie jak bezpieczeństwo, zarządzanie sesją i zarządzanie siecią.",
-        "examples": "Przykłady: pliki cookie sesji, tokeny CSRF, preferencje języka"
-      },
-      "functional": {
-        "title": "Funkcjonalne pliki cookie",
-        "description": "Te pliki cookie umożliwiają rozszerzoną funkcjonalność i personalizację, taką jak zapamiętywanie preferencji motywu i dostarczanie informacji o wydajności.",
-        "examples": "Przykłady: Vercel Analytics, Speed Insights, ustawienia motywu"
-      },
-      "analytics": {
-        "title": "Analityczne pliki cookie",
-        "description": "Te pliki cookie pomagają nam zrozumieć, w jaki sposób odwiedzający korzystają z naszej strony, zbierając i raportując informacje anonimowo.",
-        "examples": "Przykłady: Google Analytics, PostHog"
-      },
-      "marketing": {
-        "title": "Marketingowe pliki cookie",
-        "description": "Te pliki cookie służą do śledzenia odwiedzających na stronach internetowych i wyświetlania odpowiednich reklam i narzędzi zaangażowania.",
-        "examples": "Przykłady: Hotjar, Mixpanel, ContentSquare"
-      }
-    },
-    "manageConsent": {
-      "title": "Zarządzanie zgodą",
-      "content": "Możesz zmienić lub wycofać zgodę na pliki cookie w dowolnym momencie, korzystając z przycisku ustawień plików cookie na tej stronie lub w lewym dolnym rogu dowolnej strony naszej witryny.",
-      "currentStatus": "Twoja obecna zgoda",
-      "essential": "Niezbędne",
-      "functional": "Funkcjonalne",
-      "analytics": "Analityczne",
-      "marketing": "Marketingowe",
-      "changePreferences": "Zmień preferencje plików cookie"
-    },
-    "thirdParty": {
-      "title": "Usługi stron trzecich",
-      "content": "Korzystamy z następujących usług stron trzecich, które mogą ustawiać pliki cookie:"
-    },
-    "rights": {
-      "title": "Twoje prawa",
-      "content": "Na mocy RODO masz prawo do dostępu, sprostowania i usunięcia swoich danych osobowych. Możesz również sprzeciwić się przetwarzaniu danych lub żądać przenoszenia danych. W przypadku jakichkolwiek zapytań prosimy o kontakt, korzystając z poniższych informacji."
-    },
-    "contact": {
-      "title": "Kontakt",
-      "content": "Jeśli masz pytania dotyczące naszego stosowania plików cookie, skontaktuj się z Art Medical Center pod adresem kontakt@artmedicalcenter.pl."
-    }
-  },
-  "privacyPolicy": {
-    "title": "Polityka prywatności (RODO / GDPR)",
-    "lastUpdated": "Ostatnia aktualizacja: marzec 2026",
-    "intro": "Art Medical Center przetwarza dane osobowe zgodnie z RODO (UE 2016/679), w tym dane dotyczące zdrowia jako szczególnej kategorii danych (art. 9). Wdrożyliśmy środki organizacyjne i techniczne zapewniające poufność, integralność i dostępność danych.",
-    "lawfulBasis": {
-      "title": "Podstawy prawne przetwarzania",
-      "content": "Dla każdego procesu przetwarzania określamy podstawę prawną i cel. W przypadku danych zdrowotnych stosujemy dodatkowe przesłanki z art. 9 RODO.",
-      "items": {
-        "consent": "Wyraźna zgoda osoby, której dane dotyczą",
-        "contract": "Wykonanie umowy lub działania przedumowne",
-        "legalObligation": "Wypełnienie obowiązku prawnego",
-        "legitimateInterests": "Prawnie uzasadniony interes administratora (jeśli dopuszczalny)"
-      }
-    },
-    "specialCategory": {
-      "title": "Dane szczególnej kategorii (zdrowotne)",
-      "content": "Dane medyczne przetwarzamy wyłącznie przy spełnieniu warunków art. 9 RODO, m.in. na podstawie wyraźnej zgody lub gdy przetwarzanie jest niezbędne do świadczenia opieki zdrowotnej."
-    },
-    "dpo": {
-      "title": "Inspektor Ochrony Danych (IOD/DPO)",
-      "content": "Oceniamy obowiązek wyznaczenia IOD w zależności od skali i charakteru przetwarzania danych wrażliwych. Kontakt do IOD jest publikowany po formalnym ustanowieniu funkcji."
-    },
-    "dpia": {
-      "title": "Ocena skutków dla ochrony danych (DPIA)",
-      "content": "Dla operacji wysokiego ryzyka — w szczególności związanych z danymi zdrowotnymi — prowadzimy i aktualizujemy DPIA przed uruchomieniem nowych procesów lub systemów."
-    },
-    "dpa": {
-      "title": "Umowy powierzenia (DPA) z podmiotami przetwarzającymi",
-      "content": "Każdy dostawca przetwarzający dane w naszym imieniu (np. infrastruktura chmurowa) podlega umowie powierzenia określającej zakres, cel, środki bezpieczeństwa i obowiązki stron."
-    },
-    "security": {
-      "title": "Środki techniczne i organizacyjne",
-      "items": {
-        "encryption": "Szyfrowanie transmisji i danych zgodnie z politykami bezpieczeństwa",
-        "accessControl": "Kontrola dostępu i zasada najmniejszych uprawnień",
-        "logging": "Rejestrowanie operacji i monitorowanie incydentów",
-        "backups": "Bezpieczne kopie zapasowe i procedury odtwarzania"
-      }
-    },
-    "retention": {
-      "title": "Okresy retencji",
-      "content": "Dane przechowujemy wyłącznie przez okres niezbędny do realizacji celu przetwarzania lub przez czas wymagany przepisami prawa."
-    },
-    "polishHealthcareLaw": {
-      "title": "Polskie przepisy: prawa pacjenta i dokumentacja medyczna",
-      "content": "Przestrzegamy krajowych wymogów dotyczących prowadzenia i ochrony dokumentacji medycznej, w tym zasad bezpieczeństwa i interoperacyjności systemów.",
-      "items": {
-        "patientRightsAct": "Przetwarzanie dokumentacji zgodnie z ustawą o prawach pacjenta i Rzeczniku Praw Pacjenta",
-        "ehrSecurity": "Elektroniczna dokumentacja medyczna zabezpieczona organizacyjnie i technicznie",
-        "ehrInteroperability": "Wspieranie standardów interoperacyjności, m.in. HL7 CDA/FHIR"
-      }
-    },
-    "medicalRetention": {
-      "title": "Retencja dokumentacji medycznej",
-      "content": "Dla dokumentacji medycznej stosujemy rozszerzone okresy przechowywania wymagane prawem.",
-      "items": {
-        "standardWindow": "Typowy okres retencji dokumentacji medycznej wynosi 20–30 lat (zależnie od kategorii danych i zdarzeń)",
-        "legalExceptions": "Szczególne przypadki retencji są realizowane zgodnie z przepisami sektorowymi"
-      }
-    },
-    "leastPrivilege": {
-      "title": "Minimalne uprawnienia dostępu",
-      "content": "Dostęp do danych medycznych jest nadawany zgodnie z zasadą najmniejszych uprawnień i ograniczony do osób, które muszą je przetwarzać w ramach swoich obowiązków."
-    },
-    "healthcareInfoSystemLaw": {
-      "title": "Ustawa o systemie informacji w ochronie zdrowia",
-      "content": "W obszarach objętych ustawą stosujemy właściwe standardy e-zdrowia i wymagane protokoły bezpieczeństwa dla podmiotów przetwarzających dane medyczne."
-    },
-    "codeOfConduct": {
-      "title": "Kodeks postępowania dla ochrony zdrowia",
-      "content": "Uwzględniamy krajowy kodeks postępowania RODO dla sektora zdrowia jako dobrowolny standard wspierający wykazanie zgodności."
-    },
-    "standards": {
-      "title": "4. Stosowane standardy i certyfikacje",
-      "content": "Poniższe standardy, choć nie zawsze są bezpośrednio wymagane przepisami, są często wymagane przez klientów enterprise w Polsce.",
-      "items": {
-        "iso27001": "ISO/IEC 27001 — System Zarządzania Bezpieczeństwem Informacji (de facto standard dla SaaS)",
-        "iso27701": "ISO/IEC 27701 — System Zarządzania Informacją o Prywatności (zgodność z GDPR/RODO)",
-        "iso9001": "ISO 9001 — System Zarządzania Jakością",
-        "industryCodes": "Branżowe kodeksy postępowania lub certyfikacje istotne dla bezpieczeństwa danych zdrowotnych"
-      },
-      "status": {
-        "label": "status",
-        "values": {
-          "certified": "certyfikowany",
-          "notCertified": "brak certyfikacji",
-          "inProgress": "w trakcie",
-          "planned": "planowany",
-          "underReview": "w przeglądzie",
-          "unknown": "nieznany"
+        "title": "Niezbędnik",
+        "titleHighlight": "Pacjenta",
+        "items": {
+            "prep": {
+                "title": "Przygotowanie",
+                "desc": "Dowiedz się jak przygotować się do pierwszej wizyty i planowanego zabiegu."
+            },
+            "recovery": {
+                "title": "Rekonwalescencja",
+                "desc": "Wskazówki dotyczące opieki pooperacyjnej dla szybkiego i bezpiecznego powrotu do formy."
+            },
+            "stay": {
+                "title": "Pobyt w Klinice",
+                "desc": "Zapewniamy najwyższy standard opieki i komfortowy pobyt w naszych apartamentach."
+            },
+            "finance": {
+                "title": "Finansowanie",
+                "desc": "Oferujemy dogodne systemy ratalne dopasowane do Twoich potrzeb."
+            }
         }
-      }
     },
-    "rights": {
-      "title": "Prawa osób, których dane dotyczą",
-      "items": {
-        "access": "Prawo dostępu do danych",
-        "rectification": "Prawo do sprostowania danych",
-        "erasure": "Prawo do usunięcia danych",
-        "restriction": "Prawo do ograniczenia przetwarzania",
-        "portability": "Prawo do przenoszenia danych",
-        "objection": "Prawo sprzeciwu wobec przetwarzania"
-      }
+    "gallery": {
+        "title": "Nasza",
+        "titleHighlight": "Galeria",
+        "view": "Zobacz",
+        "emptySectionPhotos": "Brak zdjęć w tej sekcji",
+        "emptySections": "Brak sekcji galerii.",
+        "showLess": "Pokaż mniej",
+        "showAll": "Pokaż wszystkie ({count})",
+        "counterLabel": "Galeria",
+        "imageAlt": "Zdjęcie galerii {index}"
     },
-    "requestForm": {
-      "title": "Wniosek o realizację praw (RODO)",
-      "description": "Skorzystaj z formularza, aby złożyć wniosek dotyczący Twoich danych osobowych. Odpowiadamy bez zbędnej zwłoki, co do zasady w terminie 30 dni.",
-      "localeCode": "pl",
-      "fields": {
-        "requestType": "Rodzaj wniosku",
-        "fullName": "Imię i nazwisko",
-        "email": "Adres e-mail",
-        "phone": "Telefon (opcjonalnie)",
-        "country": "Kraj (opcjonalnie)",
-        "details": "Szczegóły wniosku (opcjonalnie)",
-        "identityConsent": "Potwierdzam zgodę na weryfikację tożsamości w celu realizacji wniosku."
-      },
-      "requestTypes": {
-        "access": "Dostęp do danych",
-        "rectification": "Sprostowanie danych",
-        "erasure": "Usunięcie danych",
-        "restriction": "Ograniczenie przetwarzania",
-        "portability": "Przenoszenie danych",
-        "objection": "Sprzeciw",
-        "withdraw_consent": "Wycofanie zgody"
-      },
-      "submit": "Wyślij wniosek",
-      "submitting": "Wysyłanie...",
-      "success": "Wniosek został przyjęty. Numer referencyjny: {reference}",
-      "errors": {
-        "submitFailed": "Nie udało się wysłać wniosku. Spróbuj ponownie."
-      }
+    "procedureModal": {
+        "currency": "PLN",
+        "minutes": "min",
+        "aboutTitle": "O zabiegu",
+        "stepsTitle": "Przebieg zabiegu",
+        "requirementsTitle": "Wymagania i przygotowanie",
+        "preparationsTitle": "Przygotowanie do zabiegu",
+        "contraindicationsTitle": "Przeciwwskazania do zabiegu",
+        "adverseEventsTitle": "Zdarzenia niepożądane",
+        "specialistsTitle": "Specjaliści",
+        "stepFallback": "Krok",
+        "pricingLoadError": "Nie udało się wczytać kalkulatora cen.",
+        "pricingCalcError": "Nie udało się przeliczyć ceny.",
+        "priceManagerTitle": "Kalkulator ceny",
+        "priceManagerSubtitle": "Skonfiguruj dodatki, znieczulenie, pobyt i procedury uzupełniające.",
+        "doctorSelectLabel": "Wybierz lekarza",
+        "doctorSelectDefault": "Wszyscy lekarze (cena domyślna)",
+        "pricingDoctorApplied": "Wycena dla lekarza: {{doctor}}",
+        "priceLoading": "Aktualizowanie kalkulacji…",
+        "priceIncluded": "w cenie",
+        "priceAdditional": "dopłata",
+        "perDay": "za dzień",
+        "perUnit": "za jednostkę",
+        "quantity": "Ilość",
+        "includedTotal": "Łącznie w cenie",
+        "additionalTotal": "Łączne dopłaty",
+        "grandTotal": "Szacunkowa suma",
+        "validUntil": "Ważne do {{date}}"
     },
     "contact": {
-      "title": "Kontakt w sprawach prywatności",
-      "content": "W sprawach ochrony danych napisz do nas: kontakt@artmedicalcenter.pl",
-      "cookiePolicyLink": "Zobacz również politykę cookies"
-    }
-  },
-  "medicalTravel": {
-    "hero": {
-      "tag": "Międzynarodowa Opieka Pacjentów",
-      "title": "Koordynacja Podróży Medycznej",
-      "subtitle": "Zaawansowana koordynacja opieki zdrowotnej oparta na sztucznej inteligencji dla wymagających pacjentów międzynarodowych. Od oceny medycznej po rekonwalescencję — każdy szczegół dopracowany z precyzją."
+        "title": "Bądźmy w",
+        "titleHighlight": "Kontakcie",
+        "info": {
+            "title": "Informacje Kontaktowe",
+            "labels": {
+                "address": "Adres",
+                "phone": "Telefon",
+                "mobile": "Telefon komórkowy",
+                "email": "Email",
+                "hours": "Godziny Otwarcia"
+            },
+            "hours": {
+                "weekdays": "Pon - Pt: 10:00 - 17:00",
+                "saturday": "Sob - Nd: nieczynne"
+            }
+        },
+        "form": {
+            "name": "Imię i Nazwisko",
+            "email": "Email",
+            "subject": "Temat",
+            "message": "Wiadomość",
+            "submit": "Wyślij Wiadomość",
+            "submitting": "Wysyłanie...",
+            "successMessage": "Dziękujemy! Twoja wiadomość została wysłana pomyślnie. Skontaktujemy się z Tobą wkrótce.",
+            "errorMessage": "Przepraszamy, wystąpił błąd podczas wysyłania wiadomości. Spróbuj ponownie lub skontaktuj się z nami bezpośrednio.",
+            "errors": {
+                "nameRequired": "Imię i nazwisko jest wymagane",
+                "nameTooShort": "Imię i nazwisko musi mieć co najmniej 2 znaki",
+                "emailRequired": "Email jest wymagany",
+                "emailInvalid": "Proszę podać prawidłowy adres email",
+                "subjectRequired": "Temat jest wymagany",
+                "messageRequired": "Wiadomość jest wymagana",
+                "messageTooShort": "Wiadomość musi mieć co najmniej 10 znaków",
+                "captchaRequired": "Proszę potwierdzić CAPTCHA",
+                "rateLimitExceeded": "Przekroczono limit wysyłania wiadomości. Spróbuj ponownie za chwilę."
+            }
+        }
     },
-    "wizard": {
-      "phaseNavigation": "Etapy planowania podróży",
-      "completed": "ukończone",
-      "current": "aktualny krok",
-      "upcoming": "nadchodzące",
-      "processing": "Przetwarzanie",
-      "back": "Wstecz",
-      "continue": "Kontynuuj",
-      "generateDossier": "Generuj Plan Podróży"
+    "news": {
+        "title": "Aktualności",
+        "seeAll": "Zobacz wszystkie",
+        "readMore": "Czytaj więcej",
+        "noArticles": "Brak artykułów",
+        "pageTitle": "Najnowsze Aktualności",
+        "items": {
+            "item1": {
+                "title": "Kurs Estetyczny w Akademikliniken Stockholm",
+                "excerpt": "Dr Artur Śliwiński uczestniczył w Kursie Estetycznym w Akademikliniken Stockholm w Szwecji, prowadzonym przez dr Pera Hedena."
+            },
+            "item2": {
+                "title": "Innowacyjny zabieg w AMC",
+                "excerpt": "AMC było pierwszą placówką w Europie, która przeprowadziła innowacyjną operację ortopedyczną stawu kolanowego. Jesteśmy dumni z tego osiągnięcia."
+            },
+            "item3": {
+                "title": "24. Kongres ISAPS - Miami Beach",
+                "excerpt": "Dr Artur Śliwiński spędził 5 dni na 24. Kongresie ISAPS w Miami na Florydzie, omawiając bezprecedensowy zakres tematów chirurgii estetycznej."
+            },
+            "item4": {
+                "title": "VII Konferencja Szkoleniowa w PUM",
+                "excerpt": "Konferencja pt.: „Nowotwory – naukowo potwierdzona terapia wspierająca profilaktykę i żywienie” odbyła się w Pomorskim Uniwersytecie Medycznym."
+            },
+            "item5": {
+                "title": "7. Międzynarodowe Sympozjum Piersi",
+                "excerpt": "Dzielenie się doświadczeniami i szukanie odpowiedzi na pytanie: jaki rodzaj operacji zadowoli pacjenta? Düsseldorf 2019."
+            },
+            "item6": {
+                "title": "Chirurgia Rekonstrukcyjna i Estetyczna",
+                "excerpt": "Dr Śliwiński stale poszerza swoją wiedzę i doskonali nowe umiejętności w zakresie chirurgii plastycznej, aby oferować najlepszą opiekę."
+            },
+            "item7": {
+                "title": "Pierwsza Europejska Konferencja BioBridge Generation Regeneration",
+                "excerpt": "Pierwsza Europejska Konferencja BioBridge Generation Regeneration odbyła się w Wenecji, przyciągając licznych gości specjalnych."
+            },
+            "item8": {
+                "title": "Współczesne Kontrowersje i Najnowsze Techniki w Chirurgii Piersi",
+                "excerpt": "Dr Artur Śliwiński brał udział w 5. Sympozjum Breast Care Surgical Excellence w Hamburgu, poświęconym najnowszym technikom."
+            },
+            "item9": {
+                "title": "3. Międzynarodowy Kongres Ginekologii Plastycznej i Estetycznej",
+                "excerpt": "Dr Artur Śliwiński był gościem i prelegentem na 3. Międzynarodowym Kongresie Ginekologii Plastycznej i Estetycznej w Warszawie."
+            },
+            "item10": {
+                "title": "Szósty Otwarty Kurs Rynoplastyki w Bergamo",
+                "excerpt": "Kolejne międzynarodowe wydarzenie z udziałem dr. Artura Śliwińskiego. Kurs w Bergamo to największe wydarzenie rynoplastyczne na świecie."
+            },
+            "item11": {
+                "title": "Międzynarodowy Kurs Wideo Rekonstrukcji Piersi",
+                "excerpt": "Kurs odbył się w Rzymie pod przewodnictwem prof. Stefano Pompei. Dr Śliwiński był jednym z niewielu zaproszonych lekarzy z Polski."
+            },
+            "item12": {
+                "title": "BioBridge Polska 2018",
+                "excerpt": "Największa konferencja naukowa w Polsce poświęcona medycynie regeneracyjnej. Prelegentem był dr n. med. Artur Śliwiński."
+            },
+            "item13": {
+                "title": "PANI - piękne piersi",
+                "excerpt": "Październik jest miesiącem świadomości raka piersi. Z tej okazji polecamy lekturę na temat zdrowia i profilaktyki piersi."
+            },
+            "item14": {
+                "title": "II KONFERENCJA RAK PIERSI – ONKOLOGIA I CHIRURGIA PLASTYCZNA",
+                "excerpt": "Druga konferencja w Poznaniu poświęcona onkologii i chirurgii plastycznej, podczas której dr Śliwiński wygłosił wykład."
+            }
+        }
     },
-    "phases": {
-      "medical-assessment": {
-        "title": "Ocena Medyczna",
-        "short": "Ocena",
-        "subtitle": "Określ wymagania dotyczące zabiegu i historię medyczną",
-        "primaryProcedure": "Główny Zabieg",
-        "medicalHistory": "Historia Medyczna"
-      },
-      "destination-selection": {
-        "title": "Wybór Placówki",
-        "short": "Placówka",
-        "subtitle": "Wybierz akredytowaną placówkę medyczną i lekarza",
-        "noResults": "Brak klinik spełniających kryteria wyszukiwania"
-      },
-      "temporal-planning": {
-        "title": "Planowanie Terminów",
-        "short": "Terminy",
-        "subtitle": "Zaplanuj harmonogram leczenia i wizyty kontrolne",
-        "preferredDates": "Preferowane Daty Podróży",
-        "stayDuration": "Pobyt Przed i Po Zabiegu",
-        "followUpSchedule": "Zalecany Harmonogram Wizyt Kontrolnych",
-        "schedulingNote": "Ostateczne terminy potwierdzane są po uzyskaniu zgody medycznej i sprawdzeniu dostępności lekarza."
-      },
-      "mobility-mapping": {
-        "title": "Mobilność i Transport",
-        "short": "Transport",
-        "subtitle": "Skonfiguruj premium transport, zakwaterowanie i potrzeby dostępności",
-        "flightClass": "Klasa Lotu",
-        "groundTransport": "Preferowany Transport Naziemny",
-        "accessibilityNeeds": "Wymagania Dotyczące Zakwaterowania i Dostępności",
-        "clearanceNote": "Zgoda medyczna na podróż lotniczą zostanie oceniona po zabiegu. Planowanie lotu powrotnego uwzględnia czas buforowy zgodnie z zaleceniami lekarza."
-      },
-      "recovery-timeline": {
-        "title": "Harmonogram Rekonwalescencji",
-        "short": "Rekonwalescencja",
-        "subtitle": "Przejrzyj plan rekonwalescencji pooperacyjnej i protokoły awaryjne",
-        "recoveryPhases": "Fazy Rekonwalescencji",
-        "emergencyContacts": "Kontakty Alarmowe",
-        "dossierReady": "Gotowe do wygenerowania planu podróży",
-        "dossierDescription": "Kompleksowy plan podróży medycznej obejmie trasy lotów, szczegóły zakwaterowania, harmonogram leczenia, protokoły rekonwalescencji, zestawienie kosztów i zalecenia dotyczące pakowania."
-      }
+    "proceduresDetailed": {
+        "title": "Zabiegi",
+        "categories": {
+            "plasticSurgery": {
+                "title": "Chirurgia Plastyczna",
+                "description": "Najwyższa precyzja zabiegów operacyjnych modelujących sylwetkę i korygujących rysy twarzy.",
+                "subcategories": {
+                    "face": {
+                        "title": "Twarz",
+                        "items": {
+                            "silhouette": {
+                                "name": "Face lifting (nici silhouette)",
+                                "desc": "Bezinwazyjne odmładzanie twarzy przy użyciu nici silhouette."
+                            },
+                            "upperEyels": {
+                                "name": "Plastyka powiek górnych",
+                                "desc": "Redukcja nadmiaru skóry powiek górnych, przywracająca świeże spojrzenie."
+                            },
+                            "lowerEyels": {
+                                "name": "Plastyka powiek dolnych",
+                                "desc": "Usunięcie worków pod oczami i wygładzenie dolnej powieki."
+                            },
+                            "nose": {
+                                "name": "Korekta nosa",
+                                "desc": "Precyzyjna chirurgia plastyczna nosa dla lepszej harmonii twarzy."
+                            },
+                            "lips": {
+                                "name": "Korekta warg",
+                                "desc": "Poprawa konturu i objętości warg."
+                            },
+                            "ears": {
+                                "name": "Korekta uszu",
+                                "desc": "Korekta odstających uszu i modelowanie chrząstki."
+                            },
+                            "facelift": {
+                                "name": "Chirurgia twarzy (face lifting)",
+                                "desc": "Chirurgiczne napięcie tkanek i usunięcie nadmiaru skóry twarzy.",
+                                "longDescription": "Zabieg polegający na uniesieniu warstwy skóry twarzy i umożliwieniu usunięcia nadmiaru skóry oraz nadmiaru tkanki tłuszczowej. Zabieg ten może być wykonany jako pełny lifting twarzy, obejmujący korekcję twarzy i szyi, lub jako częściowy lifting twarzy, skupiający się tylko na korekcji twarzy w okolicy żuchwy. W celu uzyskania najbardziej satysfakcjonujących rezultatów, ten konkretny zabieg często łączy się z korekcją powiek. Lifting twarzy nie zatrzymuje procesu starzenia, jednak daje efekt znacznego odmłodzenia, dlatego najlepszymi kandydatami do poddania się temu zabiegowi są pacjenci w średnim wieku.\n\nKlasyczny lifting twarzy obejmuje:\n- Lifting podskórny (przygotowanie płata skórno-tłuszczowego w warstwie podskórnej)\n- Rotację uniesienia i cofnięcia płata, aż do uzyskania redukcji opadania\n- Usunięcie nadmiaru skóry\n\nTa technika nie wpływa na efekt starzenia ani na opadanie głębszych struktur twarzy i szyi w zakresie SMAS. Cięcia są prowadzone w sposób ułatwiający ukrycie blizn. Zabieg przeprowadzany jest na sali operacyjnej, w znieczuleniu ogólnym, z udziałem personelu anestezjologicznego i chirurgicznego. Zabieg trwa od 2 do 4 godzin. Pacjent musi pozostać w klinice od 3 do 5 dni."
+                            }
+                        }
+                    },
+                    "breasts": {
+                        "title": "Piersi",
+                        "items": {
+                            "lift": {
+                                "name": "Podniesienie piersi",
+                                "desc": "Przywrócenie jędrności i kształtu piersiom."
+                            },
+                            "augmentation": {
+                                "name": "Powiększanie piersi",
+                                "desc": "Powiększenie piersi przy użyciu nowoczesnych implantów."
+                            }
+                        }
+                    },
+                    "body": {
+                        "title": "Ciało",
+                        "items": {
+                            "abdomen": {
+                                "name": "Plastyka brzucha",
+                                "desc": "Modelowanie brzucha poprzez usunięcie nadmiaru skóry i tkanki tłuszczowej."
+                            },
+                            "thighs": {
+                                "name": "Podniesienie ud",
+                                "desc": "Ujędrnienie i wymodelowanie konturu ud."
+                            },
+                            "arms": {
+                                "name": "Plastyka ramion",
+                                "desc": "Redukcja wiotkiej skóry ramion."
+                            }
+                        }
+                    }
+                }
+            },
+            "generalSurgery": {
+                "title": "Chirurgia Ogólna",
+                "description": "Profesjonalne zabiegi chirurgiczne wykonywane w najwyższym standardzie bezpieczeństwa.",
+                "items": {
+                    "inguinal": {
+                        "name": "Przepuklina pachwinowa",
+                        "desc": "Chirurgiczne zaopatrzenie przepukliny w pachwinie."
+                    },
+                    "umbilical": {
+                        "name": "Przepuklina pępkowa",
+                        "desc": "Naprawa ubytku w powłoce brzusznej w okolicy pępka."
+                    }
+                }
+            },
+            "aestheticMedicine": {
+                "title": "Medycyna Estetyczna",
+                "description": "Małoinwazyjne zabiegi odmładzające i regenerujące skórę.",
+                "items": {
+                    "hyaluronic": {
+                        "name": "Kwas hialuronowy",
+                        "desc": "Naturalne wypełnianie zmarszczek i modelowanie rysów twarzy."
+                    },
+                    "cellular": {
+                        "name": "Cellular Matrix",
+                        "desc": "Innowacyjna terapia łącząca osocze bogatopłytkowe z kwasem hialuronowym."
+                    }
+                }
+            },
+            "laryngology": {
+                "title": "Laryngologia",
+                "description": "Specjalistyczne zabiegi laryngologiczne w zakresie chorób gardła, nosa i uszu z wykorzystaniem nowoczesnych technik.",
+                "items": {
+                    "throatExam": {
+                        "name": "Badanie gardła",
+                        "desc": "Kompleksowe badanie diagnostyczne gardła i strun głosowych."
+                    },
+                    "voiceTherapy": {
+                        "name": "Terapia głosu",
+                        "desc": "Profesjonalne leczenie zaburzeń głosu i schorzeń strun głosowych."
+                    }
+                }
+            },
+            "orthopedics": {
+                "title": "Ortopedia",
+                "description": "Zaawansowane leczenie ortopedyczne schorzeń układu mięśniowo-szkieletowego i stawów.",
+                "items": {
+                    "jointPain": {
+                        "name": "Leczenie bólu stawów",
+                        "desc": "Diagnostyka i leczenie bólu stawów oraz problemów z ruchomością."
+                    },
+                    "sportsInjury": {
+                        "name": "Rehabilitacja urazów sportowych",
+                        "desc": "Specjalistyczna opieka nad urazami sportowymi i rekonwalescencją."
+                    }
+                }
+            },
+            "aestheticGynecology": {
+                "title": "Ginekologia Estetyczna",
+                "description": "Specjalistyczne zabiegi estetyczne dla zdrowia intymnego kobiet i odmładzania.",
+                "items": {
+                    "rejuvenation": {
+                        "name": "Rewitalizacja laserowa",
+                        "desc": "Nieinwazyjne leczenie laserowe do odmładzania okolic intymnych."
+                    },
+                    "labiaplasty": {
+                        "name": "Labioplastyka",
+                        "desc": "Chirurgiczna korekta kształtu i wielkości warg sromowych dla komfortu estetycznego."
+                    }
+                }
+            }
+        }
     },
-    "fields": {
-      "procedureName": "Nazwa Zabiegu",
-      "procedureNamePlaceholder": "np. Plastyka nosa, Powiększanie piersi",
-      "category": "Kategoria",
-      "selectCategory": "Wybierz kategorię zabiegu",
-      "complexity": "Poziom Złożoności",
-      "selectComplexity": "Wybierz złożoność",
-      "urgencyLevel": "Poziom Pilności",
-      "medicalHistorySummary": "Podsumowanie Historii Medycznej",
-      "medicalHistoryPlaceholder": "Istotna historia medyczna, wcześniejsze schorzenia, alergie...",
-      "currentSymptoms": "Aktualne Objawy / Problemy",
-      "currentSymptomsPlaceholder": "Opisz aktualne objawy lub problemy estetyczne...",
-      "searchClinics": "Szukaj Klinik",
-      "searchClinicsPlaceholder": "Szukaj po nazwie, mieście, kraju lub specjalizacji...",
-      "arrivalDate": "Preferowany Przylot",
-      "departureDate": "Preferowany Odlot",
-      "preOpDays": "Dni Przed Zabiegiem",
-      "preOpDaysHelp": "Dni przed operacją na badania",
-      "postOpDays": "Dni Po Zabiegu",
-      "postOpDaysHelp": "Dni rekonwalescencji przed zgodą na podróż",
-      "totalDays": "Łącznie Dni",
-      "localEmergencyNumber": "Lokalny Numer Alarmowy",
-      "clinicEmergencyLine": "Telefon Alarmowy Kliniki",
-      "coordinatorPhone": "Koordynator Podróży",
-      "insuranceEmergencyLine": "Telefon Alarmowy Ubezpieczenia"
+    "procedures": {
+        "chooseCategory": "Wybierz kategorię",
+        "chooseCategoryDesc": "Poznaj dostępne zabiegi w wybranej kategorii.",
+        "details": "Szczegóły",
+        "procedure": "zabieg",
+        "procedures": "zabiegi"
     },
-    "labels": {
-      "elite": "Elitarny",
-      "partner": "Partner",
-      "verified": "Zweryfikowany",
-      "reviews": "opinii",
-      "min": "min",
-      "day": "Dzień",
-      "activities": "Aktywności",
-      "warningSignals": "Sygnały Ostrzegawcze"
+    "staff": {
+        "title": "Nasz",
+        "titleHighlight": "Zespół",
+        "viewCertifications": "Zobacz certyfikaty",
+        "member": {
+            "name": "Specjalista AMC",
+            "role": "Ekspert AMC",
+            "bio": "Członek zespołu Art Medical Center dbający o najwyższy standard opieki nad pacjentem."
+        },
+        "arturSliwinski": {
+            "name": "Artur Śliwiński, MD, PhD",
+            "role": "Specjalista Chirurgii Plastycznej, Rekonstrukcyjnej i Estetycznej | Specjalista Chirurgii Ogólnej",
+            "bio": "Dr Artur Śliwiński jest certyfikowanym chirurgiem plastycznym i rekonstrukcyjnym z ponad 30-letnim doświadczeniem zawodowym w chirurgii estetycznej i rekonstrukcyjnej, medycynie estetycznej oraz chirurgii ogólnej. Jest znany z łączenia zaawansowanych technik chirurgicznych z silnym naciskiem na bezpieczeństwo pacjenta, naturalne wyniki i indywidualną opiekę.\n\nJest Założycielem i Dyrektorem Medycznym AMC Art Medical Center oraz konsultantem chirurgii plastycznej i rekonstrukcyjnej w Zachodniopomorskim Centrum Onkologicznym w Szczecinie, gdzie specjalizuje się w chirurgii rekonstrukcji piersi. W latach 2010-2012 pełnił funkcję Kierownika Oddziału Chirurgii Plastycznej i Rekonstrukcyjnej w 109 Szpitalu Wojskowym w Szczecinie.\n\nDr Śliwiński jest aktywnym członkiem wiodących krajowych i międzynarodowych towarzystw zawodowych, w tym ISAPS, IPRAS, EACS i Polskiego Towarzystwa Chirurgii Plastycznej, Rekonstrukcyjnej i Estetycznej, oraz regularnie uczestniczy w międzynarodowych konferencjach i zaawansowanych programach szkoleniowych."
+        }
     },
-    "privacy": {
-      "encryptionNotice": "Wszystkie informacje medyczne są szyfrowane standardem AES-256 i przechowywane zgodnie z HIPAA i RODO. Twoje dane nigdy nie są udostępniane bez wyraźnej zgody."
+    "consultation": {
+        "title": "Umów się na konsultację",
+        "steps": {
+            "date": "Termin",
+            "data": "Dane",
+            "confirmation": "Potwierdzenie",
+            "specialist": "Specjalista",
+            "time": "Godzina"
+        },
+        "calendar": {
+            "selectDate": "Wybierz termin",
+            "time": "Godzina",
+            "loading": "Ładowanie dostępnych terminów...",
+            "unavailable": "Niedostępne",
+            "available": "Dostępne",
+            "selectPrompt": "Wybierz termin aby kontynuować",
+            "continue": "Kontynuuj",
+            "weekdays": ["Pon", "Wt", "Śr", "Czw", "Pt"],
+            "changeSpecialist": "Zmień specjalistę",
+            "noAvailableDates": "Brak dostępnych terminów dla wybranej daty"
+        },
+        "form": {
+            "changeDate": "Zmień termin",
+            "yourDetails": "Twoje dane kontaktowe",
+            "name": "Imię i nazwisko",
+            "namePlaceholder": "Jan Kowalski",
+            "email": "Adres email",
+            "emailPlaceholder": "jan@example.com",
+            "phone": "Numer telefonu",
+            "phonePlaceholder": "+48 123 456 789",
+            "notes": "Dodatkowe informacje (opcjonalnie)",
+            "notesPlaceholder": "Opisz czego szukasz lub jakie masz pytania...",
+            "confirmBooking": "Potwierdź rezerwację",
+            "at": "o",
+            "changeTime": "Zmień godzinę",
+            "fillRequired": "Uzupełnij wszystkie wymagane pola"
+        },
+        "confirmation": {
+            "title": "Rezerwacja potwierdzona!",
+            "message": "Dziękujemy za umówienie się na konsultację. Wkrótce otrzymasz potwierdzenie na adres email.",
+            "date": "Data",
+            "time": "Godzina",
+            "contact": "Kontakt",
+            "backHome": "Wróć na stronę główną",
+            "specialist": "Specjalista"
+        },
+        "specialist": {
+            "title": "Wybierz specjalistę AMC",
+            "subtitle": "Wybierz lekarza, z którym chcesz się skonsultować",
+            "loading": "Ładowanie specjalistów...",
+            "noAvailable": "Brak dostępnych specjalistów. Prosimy spróbować później.",
+            "continue": "Dalej - Wybierz datę",
+            "selectPrompt": "Wybierz specjalistę aby kontynuować"
+        },
+        "time": {
+            "changeDate": "Zmień datę",
+            "selectTime": "Wybierz godzinę",
+            "loading": "Ładowanie dostępnych godzin...",
+            "noSlots": "Brak dostępnych godzin",
+            "continue": "Kontynuuj",
+            "selectPrompt": "Wybierz godzinę aby kontynuować"
+        }
     },
-    "chat": {
-      "title": "Concierge Podróży Medycznej",
-      "encrypted": "Szyfrowanie end-to-end",
-      "openChat": "Otwórz czat concierge podróży medycznej",
-      "close": "Zamknij czat",
-      "placeholder": "Pytaj o zabiegi, podróże, rekonwalescencję...",
-      "inputLabel": "Wpisz wiadomość",
-      "send": "Wyślij wiadomość"
-    },
-    "dossier": {
-      "title": "Twój Plan Podróży",
-      "subtitle": "Kompleksowy plan podróży medycznej dostosowany do Twoich potrzeb",
-      "generated": "Plan Wygenerowany",
-      "procedurePending": "Oczekiwanie na wybór",
-      "clinicPending": "Oczekiwanie na wybór",
-      "downloadPdf": "Pobierz PDF",
-      "emailDossier": "Wyślij Emailem",
-      "shareableLink": "Link do Udostępnienia",
-      "sections": {
-        "medical": "Podsumowanie Medyczne",
-        "destination": "Placówka",
-        "schedule": "Harmonogram",
-        "flights": "Plan Lotów",
-        "accommodation": "Zakwaterowanie",
-        "transport": "Transport Naziemny",
-        "carbon": "Wpływ na Środowisko",
-        "budget": "Przegląd Budżetu",
-        "packing": "Zalecenia Pakowania"
-      },
-      "procedure": "Zabieg",
-      "complexity": "Złożoność",
-      "urgency": "Pilność",
-      "clinic": "Klinika",
-      "location": "Lokalizacja",
-      "accreditation": "Akredytacja",
-      "arrival": "Przylot",
-      "departure": "Odlot",
-      "preOpDays": "Dni Przed Zabiegiem",
-      "postOpDays": "Dni Po Zabiegu",
-      "cabinClass": "Klasa Kabiny",
-      "cost": "Szacowany Koszt",
-      "property": "Typ Obiektu",
-      "luxuryRecovery": "5-gwiazdkowy apartament rekonwalescencyjny (do 15 min od kliniki)",
-      "vehicleType": "Typ Pojazdu",
-      "totalEmissions": "Całkowite CO₂e",
-      "offsetCost": "Koszt Kompensacji",
-      "offsetProvider": "Dostawca Kompensacji",
-      "costLabels": {
-        "medical": "Medyczne i Chirurgiczne",
-        "flights": "Loty",
-        "accommodation": "Zakwaterowanie",
-        "transport": "Transport Naziemny",
-        "concierge": "Usługi Concierge",
-        "insurance": "Ubezpieczenie Podróżne",
-        "carbonOffset": "Kompensacja Emisji",
-        "subtotal": "Suma Częściowa",
-        "taxes": "Podatki i Opłaty",
-        "total": "Suma",
-        "localCurrency": "Równowartość (Lokalna)"
-      }
-    }
-  },
-  "termsOfUse": {
-    "title": "Regulamin — Warunki Korzystania",
-    "lastUpdated": "Ostatnia aktualizacja: marzec 2026",
-    "intro": "Niniejszy Regulamin (\"Regulamin\") określa zasady dostępu i korzystania z platformy Art Medical Center (\"Platforma\"), obejmującej wszystkie strony internetowe, aplikacje i usługi obsługiwane przez Art Medical Center Sp. z o.o. (\"Operator\", \"my\", \"nas\"). Korzystając z Platformy, wyrażasz zgodę na przestrzeganie niniejszego Regulaminu. Regulamin został opracowany zgodnie z Ogólnym Rozporządzeniem o Ochronie Danych (UE 2016/679, \"RODO\"), ustawą HIPAA (Health Insurance Portability and Accountability Act), normami ISO/IEC 27001, ISO/IEC 27701, ISO 9001 oraz obowiązującym polskim prawem ochrony zdrowia.",
-    "definitions": {
-      "title": "1. Definicje",
-      "items": {
-        "platform": "\"Platforma\" — strona internetowa artmedicalcenter.eu, wszystkie powiązane subdomeny, aplikacje mobilne i usługi cyfrowe obsługiwane przez Art Medical Center.",
-        "operator": "\"Operator\" (Administrator Danych) — Art Medical Center Sp. z o.o., ul. Mariana Langiewicza 28/U1, 70-263 Szczecin, Polska, NIP: [zarejestrowany NIP], wpisana do KRS.",
-        "user": "\"Użytkownik\" — każda osoba fizyczna, która uzyskuje dostęp do Platformy lub korzysta z niej, niezależnie od tego, czy jest zarejestrowana.",
-        "patient": "\"Pacjent\" — Użytkownik, który skorzystał lub zamierza skorzystać z usług medycyny estetycznej, konsultacji lub zabiegów Art Medical Center.",
-        "services": "\"Usługi\" — wszystkie usługi informacyjne, rezerwacyjne, konsultacyjne i komunikacyjne świadczone za pośrednictwem Platformy, z wyłączeniem bezpośredniego leczenia.",
-        "content": "\"Treści\" — wszelkie teksty, obrazy, grafiki, wideo, dane, oprogramowanie i inne materiały publikowane na Platformie.",
-        "personalData": "\"Dane Osobowe\" — wszelkie informacje dotyczące zidentyfikowanej lub możliwej do zidentyfikowania osoby fizycznej, zgodnie z art. 4 ust. 1 RODO.",
-        "healthData": "\"Dane Dotyczące Zdrowia\" (Dane Szczególnej Kategorii) — dane osobowe dotyczące zdrowia fizycznego lub psychicznego, w tym świadczenia usług zdrowotnych, zgodnie z art. 4 ust. 15 RODO, stanowiące chronione informacje zdrowotne (PHI) w rozumieniu HIPAA."
-      }
-    },
-    "acceptance": {
-      "title": "2. Akceptacja Regulaminu",
-      "content": "Uzyskując dostęp do Platformy, przeglądając ją lub korzystając z niej w jakikolwiek sposób, potwierdzasz, że zapoznałeś/aś się z niniejszym Regulaminem, Polityką Prywatności i Polityką Cookies, rozumiesz je i wyrażasz zgodę na ich przestrzeganie. Jeśli nie zgadzasz się z jakąkolwiek częścią niniejszego Regulaminu, musisz natychmiast zaprzestać korzystania z Platformy. Dalsze korzystanie po aktualizacji niniejszego Regulaminu oznacza akceptację wprowadzonych zmian."
-    },
-    "eligibility": {
-      "title": "3. Uprawnienia do korzystania",
-      "content": "Platforma jest przeznaczona dla użytkowników, którzy ukończyli 18 lat. Osoby poniżej 18 roku życia mogą korzystać z Platformy wyłącznie pod nadzorem rodzica lub opiekuna prawnego, który wyraża zgodę na przestrzeganie niniejszego Regulaminu. Do konsultacji lub zabiegów medycyny estetycznej minimalny wiek wynosi 18 lat lub jak tego wymaga obowiązujące polskie prawo. Zastrzegamy sobie prawo do żądania dowodu wieku lub zdolności prawnej w każdym czasie."
-    },
-    "platformServices": {
-      "title": "4. Usługi Platformy",
-      "content": "Platforma świadczy następujące usługi cyfrowe, które nie stanowią bezpośredniego leczenia:",
-      "items": {
-        "information": "Ogólne informacje o zabiegach medycyny estetycznej, technologiach i zespole medycznym",
-        "booking": "Rezerwacja wizyt online i umawianie konsultacji",
-        "consultation": "Formularze przedkonsultacyjne i składanie ankiet",
-        "gallery": "Galerie zdjęć przed i po zabiegu (za zgodą pacjenta zgodnie z art. 6 i art. 9 RODO)",
-        "contact": "Bezpieczne kanały komunikacji i przesyłania wiadomości"
-      }
-    },
-    "medicalDisclaimer": {
-      "title": "5. Zastrzeżenie medyczne",
-      "content": "Informacje udostępniane na Platformie mają charakter wyłącznie ogólny, edukacyjny i informacyjny. Nie stanowią porady medycznej, diagnozy ani zaleceń leczniczych.",
-      "items": {
-        "noSubstitute": "Treści na Platformie nie zastępują profesjonalnej porady medycznej, diagnozy ani leczenia. Zawsze konsultuj się z wykwalifikowanym lekarzem w sprawie każdego stanu zdrowia.",
-        "informedConsent": "Wszystkie zabiegi medyczne wymagają odrębnej, udokumentowanej świadomej zgody uzyskanej osobiście, zgodnie z Ustawą o prawach pacjenta i Rzeczniku Praw Pacjenta.",
-        "individualResults": "Indywidualne wyniki leczenia mogą się różnić. Zdjęcia, opinie i opisy efektów mają charakter wyłącznie ilustracyjny i nie gwarantują konkretnych rezultatów."
-      }
-    },
-    "userObligations": {
-      "title": "6. Obowiązki Użytkownika",
-      "content": "Korzystając z Platformy, zobowiązujesz się do:",
-      "items": {
-        "accurateInfo": "Podawania dokładnych, kompletnych i prawdziwych informacji podczas wypełniania formularzy, zakładania kont lub komunikacji przez Platformę",
-        "lawfulUse": "Korzystania z Platformy wyłącznie w celach zgodnych z prawem oraz z obowiązującymi przepisami, w tym RODO, HIPAA (w stosownych przypadkach) i prawem polskim",
-        "noInterference": "Niepodejmowania prób ingerencji w bezpieczeństwo, integralność lub dostępność Platformy lub jej infrastruktury, ani ich zakłócania lub naruszania",
-        "confidentiality": "Zachowania poufności danych logowania i niezwłocznego powiadomienia nas o każdym nieautoryzowanym dostępie lub naruszeniu bezpieczeństwa",
-        "noScraping": "Niepodejmowania zautomatyzowanego zbierania danych, web scrapingu, inżynierii wstecznej ani żadnych działań mających na celu wyodrębnienie danych z Platformy bez uprzedniej pisemnej zgody"
-      }
-    },
-    "accountSecurity": {
-      "title": "7. Bezpieczeństwo konta i uwierzytelnianie",
-      "content": "Dla użytkowników tworzących konta na Platformie obowiązują następujące środki bezpieczeństwa i zobowiązania, zgodne z kontrolami ISO/IEC 27001 Annex A:",
-      "items": {
-        "credentials": "Ponosisz wyłączną odpowiedzialność za zachowanie poufności swoich danych logowania (nazwa użytkownika, hasło, kody odzyskiwania). Hasła muszą spełniać nasze minimalne wymagania dotyczące siły.",
-        "twoFactor": "Jeśli uwierzytelnianie dwuskładnikowe (2FA/TOTP) jest dostępne, zdecydowanie zalecamy jego używanie. Dla kont administracyjnych 2FA jest obowiązkowe.",
-        "sessionManagement": "Sesje podlegają automatycznemu wygasaniu, bezpiecznej rotacji tokenów i ograniczeniom jednoczesnych sesji w celu ochrony przed nieuprawnionym dostępem.",
-        "breachNotification": "Musisz natychmiast powiadomić nas pod adresem amc@artmedicalcenter.eu w przypadku podejrzenia nieautoryzowanego dostępu do Twojego konta. Przeprowadzimy dochodzenie i podejmiemy działania naprawcze zgodnie z naszym Planem Reagowania na Incydenty."
-      }
-    },
-    "dataProtection": {
-      "title": "8. Ochrona danych i zgodność z RODO",
-      "content": "Przetwarzamy dane osobowe ściśle zgodnie z Ogólnym Rozporządzeniem o Ochronie Danych (UE 2016/679), polską Ustawą o ochronie danych osobowych oraz wytycznymi Prezesa Urzędu Ochrony Danych Osobowych (UODO). Nasze działania przetwarzania przestrzegają następujących zasad RODO:",
-      "items": {
-        "lawfulness": "Zgodność z prawem, rzetelność i przejrzystość (art. 5 ust. 1 lit. a) — dane przetwarzane są zgodnie z prawem, rzetelnie i przejrzyście",
-        "purposeLimitation": "Ograniczenie celu (art. 5 ust. 1 lit. b) — dane zbierane są w konkretnych, wyraźnych i prawnie uzasadnionych celach",
-        "dataMinimization": "Minimalizacja danych (art. 5 ust. 1 lit. c) — zbierane są tylko dane adekwatne, istotne i niezbędne",
-        "accuracy": "Prawidłowość (art. 5 ust. 1 lit. d) — dane osobowe są utrzymywane w stanie prawidłowym i aktualnym",
-        "storageLimitation": "Ograniczenie przechowywania (art. 5 ust. 1 lit. e) — dane przechowywane są tylko tak długo, jak jest to konieczne do celów przetwarzania",
-        "integrity": "Integralność i poufność (art. 5 ust. 1 lit. f) — odpowiednie środki techniczne i organizacyjne zapewniają bezpieczeństwo danych",
-        "accountability": "Rozliczalność (art. 5 ust. 2) — wykazujemy zgodność poprzez dokumentację, audyty i oceny skutków"
-      },
-      "privacyPolicyLink": "Szczegółowe informacje o przetwarzaniu danych znajdują się w naszej",
-      "privacyPolicyLinkText": "Polityce Prywatności"
-    },
-    "hipaa": {
-      "title": "9. Zobowiązanie do zgodności z HIPAA",
-      "content": "Chociaż HIPAA jest przede wszystkim regulacją Stanów Zjednoczonych, Art Medical Center dobrowolnie przyjmuje zabezpieczenia zgodne z HIPAA jako międzynarodową najlepszą praktykę ochrony informacji zdrowotnych, szczególnie dla pacjentów ze Stanów Zjednoczonych i innych jurysdykcji o równoważnych standardach:",
-      "items": {
-        "phi": "Chronione Informacje Zdrowotne (PHI) — wszystkie indywidualnie identyfikowalne informacje zdrowotne są chronione zabezpieczeniami administracyjnymi, fizycznymi i technicznymi",
-        "minimumNecessary": "Zasada niezbędnego minimum — dostęp do PHI jest ograniczony do minimalnej ilości niezbędnej do zamierzonego celu",
-        "safeguards": "Zabezpieczenia administracyjne, fizyczne i techniczne — w tym szkolenia personelu, kontrola dostępu do obiektów, szyfrowanie i kontrole audytowe zgodnie z 45 CFR §§ 164.308–164.312",
-        "breachNotification": "Zasada powiadamiania o naruszeniach — utrzymujemy procedury wykrywania, zgłaszania i reagowania na naruszenia niezabezpieczonych PHI, w tym powiadamianie osób poszkodowanych i właściwych organów",
-        "businessAssociate": "Umowy z podmiotami przetwarzającymi (BAA) — dostawcy zewnętrzni przetwarzający PHI w naszym imieniu są zobowiązani zabezpieczeniami umownymi równoważnymi z wymaganiami HIPAA",
-        "patientRights": "Prawa pacjenta — prawo dostępu, poprawiania i otrzymywania zestawienia ujawnień PHI, zgodnie z HIPAA Privacy Rule (45 CFR § 164.524–528)"
-      }
-    },
-    "isoCompliance": {
-      "title": "10. Zgodność z normami ISO",
-      "content": "Nasz system zarządzania bezpieczeństwem informacji (ISMS) i system zarządzania informacjami o prywatności (PIMS) są zaprojektowane zgodnie z uznanymi międzynarodowo normami ISO:",
-      "items": {
-        "iso27001": "ISO/IEC 27001 — System Zarządzania Bezpieczeństwem Informacji (ISMS): podejście oparte na ryzyku do ochrony zasobów informacyjnych, z kontrolami mapowanymi do Załącznika A",
-        "iso27701": "ISO/IEC 27701 — System Zarządzania Informacjami o Prywatności (PIMS): rozszerzenie ISO 27001 zapewniające ramy zarządzania przetwarzaniem danych osobowych, zgodne z wymaganiami RODO",
-        "iso9001": "ISO 9001 — System Zarządzania Jakością (QMS): procesy ciągłego doskonalenia jakości usług, w tym przepływy pracy opieki nad pacjentem i świadczenia usług cyfrowych",
-        "iso27018": "ISO/IEC 27018 — Ochrona PII w chmurach publicznych: kontrole ochrony danych osobowych w środowiskach chmurowych, mające zastosowanie do naszej infrastruktury"
-      }
-    },
-    "polishLaw": {
-      "title": "11. Polskie prawo ochrony zdrowia",
-      "content": "Jako placówka medyczna działająca w Polsce, przestrzegamy wszystkich obowiązujących polskich przepisów dotyczących ochrony zdrowia, w tym:",
-      "items": {
-        "patientRights": "Ustawa o prawach pacjenta i Rzeczniku Praw Pacjenta — gwarantująca prawa pacjentów do informacji, zgody, prywatności i dostępu do dokumentacji medycznej",
-        "medicalRecords": "Przechowywanie dokumentacji medycznej przez minimum 20 lat od końca roku kalendarzowego, w którym dokonano ostatniego wpisu, zgodnie z wymogami polskiego prawa, z wyjątkami dla określonych rodzajów dokumentacji",
-        "informedConsent": "Wymogi świadomej zgody — wszystkie zabiegi medyczne wymagają udokumentowanej, dobrowolnej świadomej zgody uzyskanej osobiście przez wykwalifikowanego lekarza",
-        "healthcareActivity": "Ustawa o działalności leczniczej — zgodność z wymogami rejestracji, sprawozdawczości i prowadzenia działalności placówek medycznych"
-      }
-    },
-    "healthData": {
-      "title": "12. Dane szczególnej kategorii: przetwarzanie danych zdrowotnych",
-      "content": "Dane zdrowotne stanowią dane szczególnej kategorii na podstawie art. 9 RODO oraz Chronione Informacje Zdrowotne w rozumieniu HIPAA. Przetwarzamy dane zdrowotne wyłącznie na następujących podstawach prawnych:",
-      "items": {
-        "explicitConsent": "Wyraźna zgoda (art. 9 ust. 2 lit. a RODO) — dobrowolna, konkretna, świadoma i jednoznaczna zgoda na określone cele przetwarzania",
-        "medicalNecessity": "Świadczenie usług zdrowotnych (art. 9 ust. 2 lit. h RODO) — przetwarzanie niezbędne do diagnozy medycznej, leczenia lub zarządzania systemami opieki zdrowotnej",
-        "vitalInterests": "Żywotne interesy (art. 9 ust. 2 lit. c RODO) — gdy osoba, której dane dotyczą, jest fizycznie lub prawnie niezdolna do wyrażenia zgody, a przetwarzanie jest konieczne do ochrony żywotnych interesów",
-        "publicHealth": "Zdrowie publiczne (art. 9 ust. 2 lit. i RODO) — przetwarzanie niezbędne ze względu na interes publiczny w dziedzinie zdrowia publicznego"
-      }
-    },
-    "securityMeasures": {
-      "title": "13. Techniczne i organizacyjne środki bezpieczeństwa",
-      "content": "Zgodnie z art. 32 RODO, HIPAA Security Rule i ISO/IEC 27001, wdrażamy kompleksowe środki bezpieczeństwa w celu ochrony Platformy i wszystkich przetwarzanych za jej pośrednictwem danych:",
-      "items": {
-        "encryption": "Szyfrowanie — TLS 1.2+ dla danych w transmisji; szyfrowanie AES-256 dla danych w spoczynku. Wszystkie transmisje danych wrażliwych są zabezpieczone protokołami kryptograficznymi zgodnie ze standardami branżowymi.",
-        "accessControl": "Kontrola dostępu — kontrola dostępu oparta na rolach (RBAC) z zasadą najmniejszych uprawnień. Uwierzytelnianie wieloskładnikowe dla funkcji administracyjnych. Regularne przeglądy dostępu i audyty uprawnień.",
-        "auditLogging": "Logowanie audytowe — kompleksowe rejestrowanie zdarzeń bezpieczeństwa z redakcją PII, przechowywanie logów odpornych na manipulację oraz automatyczne wykrywanie anomalii. Logi przechowywane zgodnie z wymogami regulacyjnymi.",
-        "waf": "Zapora aplikacji webowej (WAF) — ochrona w czasie rzeczywistym przed SQL injection, cross-site scripting (XSS), local file inclusion (LFI) i innymi zagrożeniami OWASP Top 10 z oceną anomalii.",
-        "incidentResponse": "Reagowanie na incydenty — udokumentowany Plan Reagowania na Incydenty (IRP) z określonymi poziomami ważności, procedurami eskalacji, protokołami powstrzymywania i odzyskiwania oraz przeglądem po incydencie.",
-        "backups": "Ciągłość działania — szyfrowane kopie zapasowe z przetestowanymi procedurami odzyskiwania, zdefiniowane cele punktu odzyskiwania (RPO) i cele czasu odzyskiwania (RTO)."
-      }
-    },
-    "dataSubjectRights": {
-      "title": "14. Prawa osoby, której dane dotyczą",
-      "content": "Na podstawie RODO i uzupełniających regulacji przysługują Ci następujące prawa dotyczące Twoich danych osobowych. Żądania są realizowane w ciągu 30 dni (z możliwością przedłużenia o 60 dni w przypadku złożonych żądań) i wymagają weryfikacji tożsamości:",
-      "items": {
-        "access": "Prawo dostępu (art. 15) — uzyskanie potwierdzenia, czy Twoje dane są przetwarzane, oraz otrzymanie kopii tych danych",
-        "rectification": "Prawo do sprostowania (art. 16) — żądanie poprawienia niedokładnych danych osobowych lub uzupełnienia niekompletnych danych",
-        "erasure": "Prawo do usunięcia danych (art. 17) — żądanie usunięcia danych osobowych, z zastrzeżeniem prawnych obowiązków przechowywania (np. okresy przechowywania dokumentacji medycznej)",
-        "restriction": "Prawo do ograniczenia przetwarzania (art. 18) — żądanie ograniczenia przetwarzania w określonych okolicznościach, np. gdy kwestionowana jest dokładność danych",
-        "portability": "Prawo do przenoszenia danych (art. 20) — otrzymanie danych w ustrukturyzowanym, powszechnie używanym formacie nadającym się do odczytu maszynowego (JSON, CSV)",
-        "objection": "Prawo do sprzeciwu (art. 21) — sprzeciw wobec przetwarzania opartego na uzasadnionych interesach, w tym profilowania i marketingu bezpośredniego",
-        "withdrawConsent": "Prawo do wycofania zgody (art. 7 ust. 3) — wycofanie zgody w dowolnym momencie bez wpływu na zgodność z prawem przetwarzania dokonanego przed wycofaniem",
-        "complaint": "Prawo do złożenia skargi — złożenie skargi do Prezesa Urzędu Ochrony Danych Osobowych (UODO) lub właściwego organu nadzorczego"
-      }
-    },
-    "dataRetention": {
-      "title": "15. Polityka przechowywania danych",
-      "content": "Przechowujemy dane osobowe tylko tak długo, jak jest to niezbędne do realizacji celów, dla których zostały zebrane, lub jak wymaga tego prawo. Konkretne okresy przechowywania obejmują:",
-      "items": {
-        "medicalRecords": "Dokumentacja medyczna — minimum 20 lat od końca roku kalendarzowego, w którym dokonano ostatniego wpisu, zgodnie z polskim prawem ochrony zdrowia",
-        "contractual": "Dane umowne — przechowywane przez czas trwania stosunku umownego plus obowiązujący okres przedawnienia (zwykle 6 lat na podstawie polskiego prawa cywilnego)",
-        "consent": "Dane przetwarzane na podstawie zgody — przechowywane do momentu wycofania zgody, po czym dane są bezpiecznie usuwane lub anonimizowane w ciągu 30 dni",
-        "legal": "Dane wynikające z obowiązków prawnych — przechowywane przez okres wymagany przez obowiązujące prawo (np. dokumentacja podatkowa: 5 lat; dokumentacja pracownicza: 50 lat zgodnie z polskim prawem pracy)"
-      }
-    },
-    "internationalTransfers": {
-      "title": "16. Międzynarodowe przekazywanie danych",
-      "content": "W przypadku przekazywania danych osobowych poza Europejski Obszar Gospodarczy (EOG) zapewniamy odpowiedni poziom ochrony za pomocą zatwierdzonych mechanizmów transferu: Standardowych Klauzul Umownych UE (SCC) zgodnie z decyzją wykonawczą Komisji (UE) 2021/914, decyzji o adekwatności Komisji Europejskiej lub wiążących reguł korporacyjnych. Wszystkie międzynarodowe transfery są dokumentowane, oceniane pod kątem ryzyka i podlegają środkom uzupełniającym w razie potrzeby, zgodnie z wyrokiem Schrems II (C-311/18)."
-    },
-    "intellectualProperty": {
-      "title": "17. Własność intelektualna",
-      "content": "Wszystkie Treści na Platformie, w tym między innymi teksty, grafiki, logo, obrazy, oprogramowanie, znaki towarowe, nazwy handlowe i elementy projektowe, stanowią wyłączną własność Art Medical Center lub jego licencjodawców i są chronione polskim i międzynarodowym prawem własności intelektualnej. Nie wolno reprodukować, rozpowszechniać, modyfikować, tworzyć dzieł pochodnych, publicznie wyświetlać ani komercyjnie wykorzystywać jakichkolwiek Treści bez uprzedniej pisemnej zgody Operatora."
+    "admin": {
+        "common": {
+            "title": "AMC Admin",
+            "menu": "Menu",
+            "openMenu": "Otwórz menu",
+            "closeMenu": "Zamknij menu",
+            "logout": "Wyloguj"
+        },
+        "dashboard": {
+            "loadFailed": "Nie udało się załadować danych panelu. Backend może być niedostępny.",
+            "errorLabel": "Błąd:",
+            "title": "Dashboard",
+            "updatedAt": "Zaktualizowano:",
+            "pendingCount": "{count} oczekujących",
+            "registered": "zarejestrowanych",
+            "active": "aktywnych",
+            "revenue": "Przychód",
+            "last30DaysValue": "ostatnie {amount} dni",
+            "quickActions": "Szybkie akcje",
+            "pendingShortCount": "{count} ocz.",
+            "patient": "Pacjent",
+            "addNew": "Dodaj nowego",
+            "procedure": "Zabieg",
+            "new": "Nowy",
+            "prices": "Ceny",
+            "update": "Aktualizuj",
+            "websiteVisits": "Odwiedziny strony",
+            "todayCount": "Dzisiaj: {count}",
+            "todayVisits": "Dzisiejsze wizyty",
+            "noVisitsToday": "Brak wizyt dzisiaj",
+            "visitsWillAppear": "Wizyty pojawią się tutaj po ich dodaniu",
+            "consultation": "Konsultacja",
+            "recentBookings": "Ostatnie rezerwacje",
+            "noBookings": "Brak rezerwacji",
+            "newBookingsWillAppear": "Nowe rezerwacje pojawią się tutaj",
+            "popularCategories": "Popularne kategorie",
+            "noData": "Brak danych",
+            "statsWillAppear": "Statystyki pojawią się po rezerwacjach",
+            "visitsCount": "{count} wizyt",
+            "revenueOverview": "Przegląd przychodów",
+            "last7Days": "Ostatnie 7 dni",
+            "of30Days": "{percent}% z 30 dni",
+            "last30Days": "Ostatnie 30 dni",
+            "mainPeriod": "Główny okres",
+            "totalRevenue": "Całkowity przychód",
+            "allTime": "Cały okres",
+            "dailyRevenue": "Przychód dzienny",
+            "byCategory": "Wg kategorii",
+            "byDoctor": "Wg lekarza"
+        },
+        "status": {
+            "pending": "Oczekująca",
+            "confirmed": "Potwierdzona",
+            "completed": "Zakończona",
+            "cancelled": "Anulowana",
+            "noShow": "Nieobecność",
+            "pendingShort": "Ocz.",
+            "confirmedShort": "Potw."
+        },
+        "payment": {
+            "paid": "Opłacona",
+            "refunded": "Zwrócona",
+            "unpaid": "Nieopłacona"
+        },
+        "bookings": {
+            "all": "Wszystkie",
+            "selectAll": "Zaznacz wszystkie",
+            "deleteSelected": "Usuń zaznaczone ({count})",
+            "noBookings": "Brak rezerwacji",
+            "noBookingsForFilters": "Brak rezerwacji dla wybranych filtrów",
+            "bookingRef": "Nr rezerwacji",
+            "client": "Klient",
+            "specialist": "Specjalista",
+            "dateTime": "Data i godzina",
+            "status": "Status",
+            "payment": "Płatność",
+            "amount": "Kwota",
+            "unassigned": "Nieprzypisany",
+            "confirmDeleteTitle": "Potwierdź usunięcie",
+            "confirmDeleteDesc": "Ta operacja jest nieodwracalna.",
+            "confirmDeletePrefix": "Czy na pewno chcesz usunąć {count} rezerwacji?",
+            "adminPassword": "Hasło administratora",
+            "adminPasswordPlaceholder": "Wprowadź hasło",
+            "passwordRequired": "Hasło jest wymagane",
+            "deleting": "Usuwanie...",
+            "deleteForever": "Usuń na stałe",
+            "detailsTitle": "Szczegóły rezerwacji",
+            "service": "Usługa",
+            "freeConsultation": "Konsultacja",
+            "date": "Data",
+            "time": "Godzina",
+            "clientData": "Dane klienta",
+            "notes": "Notatki",
+            "changeStatus": "Zmień status",
+            "confirmAction": "Potwierdź",
+            "completeAction": "Zakończ",
+            "cancelAction": "Anuluj"
+        },
+        "patients": {
+            "title": "Zarządzanie pacjentami",
+            "addPatient": "Dodaj pacjenta",
+            "searchPlaceholder": "Szukaj pacjenta (imię, nazwisko, email, telefon)...",
+            "active": "Aktywny",
+            "inactive": "Nieaktywny",
+            "details": "Szczegóły",
+            "edit": "Edytuj",
+            "delete": "Usuń",
+            "noResults": "Brak wyników",
+            "noPatients": "Brak pacjentów",
+            "noResultsForSearch": "Brak wyników dla podanego wyszukiwania",
+            "noPatientsAddFirst": "Brak pacjentów. Kliknij \"Dodaj pacjenta\" aby dodać pierwszego.",
+            "patient": "Pacjent",
+            "contact": "Kontakt",
+            "birthDate": "Data urodzenia",
+            "statusLabel": "Status",
+            "actions": "Akcje",
+            "pesel": "PESEL",
+            "confirmDelete": "Czy na pewno chcesz usunąć tego pacjenta? Ta operacja jest nieodwracalna.",
+            "tabs": {
+                "bookings": "Rezerwacje ({count})",
+                "communications": "Komunikacja ({count})"
+            },
+            "form": {
+                "editTitle": "Edytuj pacjenta",
+                "newTitle": "Nowy pacjent",
+                "firstNameRequired": "Imię *",
+                "lastNameRequired": "Nazwisko *",
+                "email": "Email",
+                "phone": "Telefon",
+                "birthDate": "Data urodzenia",
+                "pesel": "PESEL",
+                "address": "Adres",
+                "notes": "Notatki",
+                "notesPlaceholder": "Dodatkowe informacje o pacjencie..."
+            },
+            "detailsModal": {
+                "bookingHistory": "Historia rezerwacji",
+                "communicationHistory": "Historia komunikacji"
+            },
+            "booking": {
+                "new": "Nowa rezerwacja",
+                "selectProcedure": "Wybierz zabieg...",
+                "selectDoctor": "Wybierz lekarza...",
+                "create": "Utwórz",
+                "doctorLabel": "Lekarz"
+            },
+            "communication": {
+                "sms": "SMS",
+                "email": "Email",
+                "addEntry": "Dodaj wpis",
+                "noEntries": "Brak wpisów komunikacji",
+                "sentBy": "przez {name}",
+                "type": "Typ",
+                "note": "Notatka",
+                "call": "Rozmowa telefoniczna",
+                "subject": "Temat",
+                "contentRequired": "Treść *",
+                "add": "Dodaj"
+            },
+            "prompts": {
+                "smsContent": "Wpisz treść wiadomości SMS:",
+                "emailSubject": "Temat wiadomości:",
+                "emailContent": "Treść wiadomości:"
+            },
+            "status": {
+                "patientUpdated": "Pacjent zaktualizowany",
+                "patientCreated": "Pacjent utworzony",
+                "patientSaveFailed": "Nie udało się zapisać pacjenta",
+                "patientDeleted": "Pacjent usunięty",
+                "patientDeleteFailed": "Nie udało się usunąć pacjenta",
+                "bookingCreateFailed": "Nie udało się utworzyć rezerwacji",
+                "communicationAddFailed": "Nie udało się dodać wpisu",
+                "noPhone": "Pacjent nie ma numeru telefonu",
+                "smsLogged": "SMS został zalogowany (integracja w toku)",
+                "smsSendFailed": "Nie udało się wysłać SMS",
+                "noEmail": "Pacjent nie ma adresu email",
+                "emailLogged": "Email został zalogowany (integracja w toku)",
+                "emailSendFailed": "Nie udało się wysłać email"
+            }
+        },
+        "nav": {
+            "dashboard": "Dashboard",
+            "analytics": "Analityka",
+            "bookings": "Rezerwacje",
+            "patients": "Pacjenci",
+            "staff": "Zespół",
+            "procedures": "Zabiegi",
+            "prices": "Cennik",
+            "services": "Usługi",
+            "news": "Aktualności",
+            "gallery": "Galeria",
+            "gallerySections": "Sekcje Galerii",
+            "fonts": "Czcionki",
+            "chatbot": "AI Chatbot",
+            "testimonials": "Opinie",
+            "account": "Konto"
+        },
+        "login": {
+            "createAccount": "Utwórz konto administratora",
+            "signIn": "Zaloguj się do panelu",
+            "loginFailed": "Logowanie nie powiodło się",
+            "fullName": "Imię i nazwisko",
+            "fullNamePlaceholder": "Jan Kowalski",
+            "email": "Email",
+            "emailPlaceholder": "admin@amc.com",
+            "password": "Hasło",
+            "register": "Zarejestruj",
+            "login": "Zaloguj",
+            "hasAccount": "Masz już konto? Zaloguj się",
+            "firstTime": "Pierwszy raz? Utwórz konto"
+        },
+        "save": {
+            "unsaved": "Masz niezapisane zmiany",
+            "saved": "Wszystkie zmiany zapisane",
+            "discard": "Odrzuć",
+            "saving": "Zapisywanie...",
+            "saveChanges": "Zapisz zmiany"
+        },
+        "analytics": {
+            "title": "Panel analityki WWW",
+            "errorTitle": "Nie udało się załadować analityki",
+            "retry": "Spróbuj ponownie",
+            "totalVisitors": "Liczba użytkowników",
+            "pageViews": "Odsłony",
+            "avgSession": "Śr. czas sesji",
+            "bounceRate": "Współczynnik odrzuceń",
+            "trends": "Trend w czasie",
+            "realtime": "Aktywność w czasie rzeczywistym",
+            "trafficSources": "Źródła ruchu i konwersje",
+            "geography": "Mapa geograficzna",
+            "browserBreakdown": "Rozkład przeglądarek",
+            "deviceBreakdown": "Rozkład urządzeń",
+            "retention": "Retencja i churn",
+            "platformBreakdown": "Systemy operacyjne i rozdzielczości"
+        }
     },
     "cookies": {
-      "title": "18. Pliki cookies i technologie śledzenia",
-      "content": "Platforma wykorzystuje pliki cookies i podobne technologie zgodnie z Dyrektywą ePrivacy (2002/58/WE zmienioną dyrektywą 2009/136/WE), RODO i polskim Prawem telekomunikacyjnym. Przed umieszczeniem nieistotnych plików cookies uzyskujemy wyraźną, świadomą zgodę. Szczegółowe informacje znajdują się w naszej",
-      "linkText": "Polityce Cookies"
+        "banner": {
+            "title": "Preferencje plików cookie",
+            "description": "Używamy plików cookie, aby poprawić Twoje doświadczenia, analizować ruch na stronie i personalizować treści. Możesz wybrać, które pliki cookie chcesz zaakceptować. Niezbędne pliki cookie są zawsze aktywne, ponieważ są konieczne do działania strony.",
+            "acceptAll": "Zaakceptuj wszystkie",
+            "rejectAll": "Odrzuć wszystkie",
+            "customize": "Dostosuj",
+            "policyLink": "Dowiedz się więcej w naszej",
+            "policyLinkText": "Polityce cookies"
+        },
+        "settings": {
+            "title": "Ustawienia plików cookie",
+            "description": "Wybierz, na jakie rodzaje plików cookie wyrażasz zgodę. Niezbędne pliki cookie nie mogą być wyłączone, ponieważ są wymagane do podstawowego działania strony.",
+            "savePreferences": "Zapisz preferencje",
+            "alwaysOn": "Zawsze włączone",
+            "close": "Zamknij"
+        },
+        "categories": {
+            "essential": {
+                "title": "Niezbędne",
+                "description": "Wymagane do działania strony. Umożliwiają podstawowe funkcje, takie jak bezpieczeństwo, zarządzanie sesją i dostępność."
+            },
+            "functional": {
+                "title": "Funkcjonalne",
+                "description": "Umożliwiają rozszerzoną funkcjonalność, taką jak monitorowanie wydajności i spersonalizowane ustawienia."
+            },
+            "analytics": {
+                "title": "Analityczne",
+                "description": "Pomagają nam zrozumieć, w jaki sposób odwiedzający korzystają ze strony, zbierając anonimowe dane o użytkowaniu."
+            },
+            "marketing": {
+                "title": "Marketingowe",
+                "description": "Służą do śledzenia odwiedzających na stronach internetowych i wyświetlania odpowiednich reklam i narzędzi zaangażowania."
+            }
+        },
+        "trigger": {
+            "label": "Ustawienia plików cookie"
+        }
     },
-    "thirdPartyLinks": {
-      "title": "19. Linki i usługi stron trzecich",
-      "content": "Platforma może zawierać linki do stron internetowych lub usług stron trzecich (np. media społecznościowe, dostawcy płatności). Strony trzecie działają na podstawie własnych regulaminów i polityk prywatności, nad którymi nie mamy kontroli. Nie ponosimy odpowiedzialności za treści, praktyki dotyczące prywatności ani bezpieczeństwo usług stron trzecich. Zalecamy zapoznanie się z odpowiednimi regulaminami i politykami prywatności przed udostępnieniem danych osobowych stronom trzecim."
+    "cookiePolicy": {
+        "title": "Polityka plików cookie",
+        "lastUpdated": "Ostatnia aktualizacja: marzec 2026",
+        "whatAreCookies": {
+            "title": "Czym są pliki cookie?",
+            "content": "Pliki cookie to małe pliki tekstowe umieszczane na Twoim urządzeniu podczas odwiedzania strony internetowej. Są powszechnie stosowane, aby strony działały prawidłowo i dostarczały informacji właścicielom witryn."
+        },
+        "howWeUse": {
+            "title": "Jak używamy plików cookie",
+            "content": "Art Medical Center wykorzystuje pliki cookie i podobne technologie, aby zapewnić prawidłowe działanie naszej strony internetowej, analizować ruch i stosowanie oraz dostarczać spersonalizowane treści. Szanujemy Twoją prywatność i przestrzegamy Ogólnego Rozporządzenia o Ochronie Danych Osobowych (RODO) oraz Dyrektywy ePrivacy."
+        },
+        "categories": {
+            "title": "Rodzaje plików cookie, które stosujemy",
+            "essential": {
+                "title": "Niezbędne pliki cookie",
+                "description": "Te pliki cookie są ściśle niezbędne do działania strony. Umożliwiają podstawowe funkcje, takie jak bezpieczeństwo, zarządzanie sesją i zarządzanie siecią.",
+                "examples": "Przykłady: pliki cookie sesji, tokeny CSRF, preferencje języka"
+            },
+            "functional": {
+                "title": "Funkcjonalne pliki cookie",
+                "description": "Te pliki cookie umożliwiają rozszerzoną funkcjonalność i personalizację, taką jak zapamiętywanie preferencji motywu i dostarczanie informacji o wydajności.",
+                "examples": "Przykłady: Vercel Analytics, Speed Insights, ustawienia motywu"
+            },
+            "analytics": {
+                "title": "Analityczne pliki cookie",
+                "description": "Te pliki cookie pomagają nam zrozumieć, w jaki sposób odwiedzający korzystają z naszej strony, zbierając i raportując informacje anonimowo.",
+                "examples": "Przykłady: Google Analytics, PostHog"
+            },
+            "marketing": {
+                "title": "Marketingowe pliki cookie",
+                "description": "Te pliki cookie służą do śledzenia odwiedzających na stronach internetowych i wyświetlania odpowiednich reklam i narzędzi zaangażowania.",
+                "examples": "Przykłady: Hotjar, Mixpanel, ContentSquare"
+            }
+        },
+        "manageConsent": {
+            "title": "Zarządzanie zgodą",
+            "content": "Możesz zmienić lub wycofać zgodę na pliki cookie w dowolnym momencie, korzystając z przycisku ustawień plików cookie na tej stronie lub w lewym dolnym rogu dowolnej strony naszej witryny.",
+            "currentStatus": "Twoja obecna zgoda",
+            "essential": "Niezbędne",
+            "functional": "Funkcjonalne",
+            "analytics": "Analityczne",
+            "marketing": "Marketingowe",
+            "changePreferences": "Zmień preferencje plików cookie"
+        },
+        "thirdParty": {
+            "title": "Usługi stron trzecich",
+            "content": "Korzystamy z następujących usług stron trzecich, które mogą ustawiać pliki cookie:"
+        },
+        "rights": {
+            "title": "Twoje prawa",
+            "content": "Na mocy RODO masz prawo do dostępu, sprostowania i usunięcia swoich danych osobowych. Możesz również sprzeciwić się przetwarzaniu danych lub żądać przenoszenia danych. W przypadku jakichkolwiek zapytań prosimy o kontakt, korzystając z poniższych informacji."
+        },
+        "contact": {
+            "title": "Kontakt",
+            "content": "Jeśli masz pytania dotyczące naszego stosowania plików cookie, skontaktuj się z Art Medical Center pod adresem kontakt@artmedicalcenter.pl."
+        }
     },
-    "liability": {
-      "title": "20. Ograniczenie odpowiedzialności",
-      "content": "W najszerszym zakresie dozwolonym przez obowiązujące prawo Operator nie ponosi odpowiedzialności za jakiekolwiek pośrednie, przypadkowe, szczególne, następcze lub karne szkody wynikające z korzystania lub niemożności korzystania z Platformy, w tym między innymi utratę danych, utratę zysków lub przerwy w działalności. Platforma jest udostępniana \"taką, jaka jest\" i \"w miarę dostępności\" bez jakichkolwiek gwarancji, wyraźnych lub dorozumianych. Żadne postanowienie niniejszego Regulaminu nie ogranicza ani nie wyklucza odpowiedzialności za śmierć lub uszkodzenie ciała spowodowane zaniedbaniem, oszustwo ani jakiejkolwiek odpowiedzialności, która nie może być ograniczona lub wyłączona na mocy obowiązującego prawa polskiego lub unijnego."
+    "privacyPolicy": {
+        "title": "Polityka prywatności (RODO / GDPR)",
+        "lastUpdated": "Ostatnia aktualizacja: marzec 2026",
+        "intro": "Art Medical Center przetwarza dane osobowe zgodnie z RODO (UE 2016/679), w tym dane dotyczące zdrowia jako szczególnej kategorii danych (art. 9). Wdrożyliśmy środki organizacyjne i techniczne zapewniające poufność, integralność i dostępność danych.",
+        "lawfulBasis": {
+            "title": "Podstawy prawne przetwarzania",
+            "content": "Dla każdego procesu przetwarzania określamy podstawę prawną i cel. W przypadku danych zdrowotnych stosujemy dodatkowe przesłanki z art. 9 RODO.",
+            "items": {
+                "consent": "Wyraźna zgoda osoby, której dane dotyczą",
+                "contract": "Wykonanie umowy lub działania przedumowne",
+                "legalObligation": "Wypełnienie obowiązku prawnego",
+                "legitimateInterests": "Prawnie uzasadniony interes administratora (jeśli dopuszczalny)"
+            }
+        },
+        "specialCategory": {
+            "title": "Dane szczególnej kategorii (zdrowotne)",
+            "content": "Dane medyczne przetwarzamy wyłącznie przy spełnieniu warunków art. 9 RODO, m.in. na podstawie wyraźnej zgody lub gdy przetwarzanie jest niezbędne do świadczenia opieki zdrowotnej."
+        },
+        "dpo": {
+            "title": "Inspektor Ochrony Danych (IOD/DPO)",
+            "content": "Oceniamy obowiązek wyznaczenia IOD w zależności od skali i charakteru przetwarzania danych wrażliwych. Kontakt do IOD jest publikowany po formalnym ustanowieniu funkcji."
+        },
+        "dpia": {
+            "title": "Ocena skutków dla ochrony danych (DPIA)",
+            "content": "Dla operacji wysokiego ryzyka — w szczególności związanych z danymi zdrowotnymi — prowadzimy i aktualizujemy DPIA przed uruchomieniem nowych procesów lub systemów."
+        },
+        "dpa": {
+            "title": "Umowy powierzenia (DPA) z podmiotami przetwarzającymi",
+            "content": "Każdy dostawca przetwarzający dane w naszym imieniu (np. infrastruktura chmurowa) podlega umowie powierzenia określającej zakres, cel, środki bezpieczeństwa i obowiązki stron."
+        },
+        "security": {
+            "title": "Środki techniczne i organizacyjne",
+            "items": {
+                "encryption": "Szyfrowanie transmisji i danych zgodnie z politykami bezpieczeństwa",
+                "accessControl": "Kontrola dostępu i zasada najmniejszych uprawnień",
+                "logging": "Rejestrowanie operacji i monitorowanie incydentów",
+                "backups": "Bezpieczne kopie zapasowe i procedury odtwarzania"
+            }
+        },
+        "retention": {
+            "title": "Okresy retencji",
+            "content": "Dane przechowujemy wyłącznie przez okres niezbędny do realizacji celu przetwarzania lub przez czas wymagany przepisami prawa."
+        },
+        "polishHealthcareLaw": {
+            "title": "Polskie przepisy: prawa pacjenta i dokumentacja medyczna",
+            "content": "Przestrzegamy krajowych wymogów dotyczących prowadzenia i ochrony dokumentacji medycznej, w tym zasad bezpieczeństwa i interoperacyjności systemów.",
+            "items": {
+                "patientRightsAct": "Przetwarzanie dokumentacji zgodnie z ustawą o prawach pacjenta i Rzeczniku Praw Pacjenta",
+                "ehrSecurity": "Elektroniczna dokumentacja medyczna zabezpieczona organizacyjnie i technicznie",
+                "ehrInteroperability": "Wspieranie standardów interoperacyjności, m.in. HL7 CDA/FHIR"
+            }
+        },
+        "medicalRetention": {
+            "title": "Retencja dokumentacji medycznej",
+            "content": "Dla dokumentacji medycznej stosujemy rozszerzone okresy przechowywania wymagane prawem.",
+            "items": {
+                "standardWindow": "Typowy okres retencji dokumentacji medycznej wynosi 20–30 lat (zależnie od kategorii danych i zdarzeń)",
+                "legalExceptions": "Szczególne przypadki retencji są realizowane zgodnie z przepisami sektorowymi"
+            }
+        },
+        "leastPrivilege": {
+            "title": "Minimalne uprawnienia dostępu",
+            "content": "Dostęp do danych medycznych jest nadawany zgodnie z zasadą najmniejszych uprawnień i ograniczony do osób, które muszą je przetwarzać w ramach swoich obowiązków."
+        },
+        "healthcareInfoSystemLaw": {
+            "title": "Ustawa o systemie informacji w ochronie zdrowia",
+            "content": "W obszarach objętych ustawą stosujemy właściwe standardy e-zdrowia i wymagane protokoły bezpieczeństwa dla podmiotów przetwarzających dane medyczne."
+        },
+        "codeOfConduct": {
+            "title": "Kodeks postępowania dla ochrony zdrowia",
+            "content": "Uwzględniamy krajowy kodeks postępowania RODO dla sektora zdrowia jako dobrowolny standard wspierający wykazanie zgodności."
+        },
+        "standards": {
+            "title": "4. Stosowane standardy i certyfikacje",
+            "content": "Poniższe standardy, choć nie zawsze są bezpośrednio wymagane przepisami, są często wymagane przez klientów enterprise w Polsce.",
+            "items": {
+                "iso27001": "ISO/IEC 27001 — System Zarządzania Bezpieczeństwem Informacji (de facto standard dla SaaS)",
+                "iso27701": "ISO/IEC 27701 — System Zarządzania Informacją o Prywatności (zgodność z GDPR/RODO)",
+                "iso9001": "ISO 9001 — System Zarządzania Jakością",
+                "industryCodes": "Branżowe kodeksy postępowania lub certyfikacje istotne dla bezpieczeństwa danych zdrowotnych"
+            },
+            "status": {
+                "label": "status",
+                "values": {
+                    "certified": "certyfikowany",
+                    "notCertified": "brak certyfikacji",
+                    "inProgress": "w trakcie",
+                    "planned": "planowany",
+                    "underReview": "w przeglądzie",
+                    "unknown": "nieznany"
+                }
+            }
+        },
+        "rights": {
+            "title": "Prawa osób, których dane dotyczą",
+            "items": {
+                "access": "Prawo dostępu do danych",
+                "rectification": "Prawo do sprostowania danych",
+                "erasure": "Prawo do usunięcia danych",
+                "restriction": "Prawo do ograniczenia przetwarzania",
+                "portability": "Prawo do przenoszenia danych",
+                "objection": "Prawo sprzeciwu wobec przetwarzania"
+            }
+        },
+        "requestForm": {
+            "title": "Wniosek o realizację praw (RODO)",
+            "description": "Skorzystaj z formularza, aby złożyć wniosek dotyczący Twoich danych osobowych. Odpowiadamy bez zbędnej zwłoki, co do zasady w terminie 30 dni.",
+            "localeCode": "pl",
+            "fields": {
+                "requestType": "Rodzaj wniosku",
+                "fullName": "Imię i nazwisko",
+                "email": "Adres e-mail",
+                "phone": "Telefon (opcjonalnie)",
+                "country": "Kraj (opcjonalnie)",
+                "details": "Szczegóły wniosku (opcjonalnie)",
+                "identityConsent": "Potwierdzam zgodę na weryfikację tożsamości w celu realizacji wniosku."
+            },
+            "requestTypes": {
+                "access": "Dostęp do danych",
+                "rectification": "Sprostowanie danych",
+                "erasure": "Usunięcie danych",
+                "restriction": "Ograniczenie przetwarzania",
+                "portability": "Przenoszenie danych",
+                "objection": "Sprzeciw",
+                "withdraw_consent": "Wycofanie zgody"
+            },
+            "submit": "Wyślij wniosek",
+            "submitting": "Wysyłanie...",
+            "success": "Wniosek został przyjęty. Numer referencyjny: {reference}",
+            "errors": {
+                "submitFailed": "Nie udało się wysłać wniosku. Spróbuj ponownie."
+            }
+        },
+        "contact": {
+            "title": "Kontakt w sprawach prywatności",
+            "content": "W sprawach ochrony danych napisz do nas: kontakt@artmedicalcenter.pl",
+            "cookiePolicyLink": "Zobacz również politykę cookies"
+        }
     },
-    "indemnification": {
-      "title": "21. Zwolnienie z odpowiedzialności",
-      "content": "Zobowiązujesz się zwolnić z odpowiedzialności, bronić i chronić Art Medical Center, jego dyrektorów, członków zarządu, pracowników, agentów i podmioty powiązane przed wszelkimi roszczeniami, zobowiązaniami, szkodami, stratami, kosztami i wydatkami (w tym uzasadnionymi kosztami obsługi prawnej) wynikającymi z lub związanymi z: (a) naruszeniem niniejszego Regulaminu; (b) naruszeniem jakiegokolwiek obowiązującego prawa lub regulacji; (c) korzystaniem z Platformy; lub (d) jakimikolwiek treściami przesłanymi przez Ciebie za pośrednictwem Platformy."
+    "medicalTravel": {
+        "hero": {
+            "tag": "Międzynarodowa Opieka Pacjentów",
+            "title": "Koordynacja Podróży Medycznej",
+            "subtitle": "Zaawansowana koordynacja opieki zdrowotnej oparta na sztucznej inteligencji dla wymagających pacjentów międzynarodowych. Od oceny medycznej po rekonwalescencję — każdy szczegół dopracowany z precyzją."
+        },
+        "wizard": {
+            "phaseNavigation": "Etapy planowania podróży",
+            "completed": "ukończone",
+            "current": "aktualny krok",
+            "upcoming": "nadchodzące",
+            "processing": "Przetwarzanie",
+            "back": "Wstecz",
+            "continue": "Kontynuuj",
+            "generateDossier": "Generuj Plan Podróży"
+        },
+        "phases": {
+            "medical-assessment": {
+                "title": "Ocena Medyczna",
+                "short": "Ocena",
+                "subtitle": "Określ wymagania dotyczące zabiegu i historię medyczną",
+                "primaryProcedure": "Główny Zabieg",
+                "medicalHistory": "Historia Medyczna"
+            },
+            "destination-selection": {
+                "title": "Wybór Placówki",
+                "short": "Placówka",
+                "subtitle": "Wybierz akredytowaną placówkę medyczną i lekarza",
+                "noResults": "Brak klinik spełniających kryteria wyszukiwania"
+            },
+            "temporal-planning": {
+                "title": "Planowanie Terminów",
+                "short": "Terminy",
+                "subtitle": "Zaplanuj harmonogram leczenia i wizyty kontrolne",
+                "preferredDates": "Preferowane Daty Podróży",
+                "stayDuration": "Pobyt Przed i Po Zabiegu",
+                "followUpSchedule": "Zalecany Harmonogram Wizyt Kontrolnych",
+                "schedulingNote": "Ostateczne terminy potwierdzane są po uzyskaniu zgody medycznej i sprawdzeniu dostępności lekarza."
+            },
+            "mobility-mapping": {
+                "title": "Mobilność i Transport",
+                "short": "Transport",
+                "subtitle": "Skonfiguruj premium transport, zakwaterowanie i potrzeby dostępności",
+                "flightClass": "Klasa Lotu",
+                "groundTransport": "Preferowany Transport Naziemny",
+                "accessibilityNeeds": "Wymagania Dotyczące Zakwaterowania i Dostępności",
+                "clearanceNote": "Zgoda medyczna na podróż lotniczą zostanie oceniona po zabiegu. Planowanie lotu powrotnego uwzględnia czas buforowy zgodnie z zaleceniami lekarza."
+            },
+            "recovery-timeline": {
+                "title": "Harmonogram Rekonwalescencji",
+                "short": "Rekonwalescencja",
+                "subtitle": "Przejrzyj plan rekonwalescencji pooperacyjnej i protokoły awaryjne",
+                "recoveryPhases": "Fazy Rekonwalescencji",
+                "emergencyContacts": "Kontakty Alarmowe",
+                "dossierReady": "Gotowe do wygenerowania planu podróży",
+                "dossierDescription": "Kompleksowy plan podróży medycznej obejmie trasy lotów, szczegóły zakwaterowania, harmonogram leczenia, protokoły rekonwalescencji, zestawienie kosztów i zalecenia dotyczące pakowania."
+            }
+        },
+        "fields": {
+            "procedureName": "Nazwa Zabiegu",
+            "procedureNamePlaceholder": "np. Plastyka nosa, Powiększanie piersi",
+            "category": "Kategoria",
+            "selectCategory": "Wybierz kategorię zabiegu",
+            "complexity": "Poziom Złożoności",
+            "selectComplexity": "Wybierz złożoność",
+            "urgencyLevel": "Poziom Pilności",
+            "medicalHistorySummary": "Podsumowanie Historii Medycznej",
+            "medicalHistoryPlaceholder": "Istotna historia medyczna, wcześniejsze schorzenia, alergie...",
+            "currentSymptoms": "Aktualne Objawy / Problemy",
+            "currentSymptomsPlaceholder": "Opisz aktualne objawy lub problemy estetyczne...",
+            "searchClinics": "Szukaj Klinik",
+            "searchClinicsPlaceholder": "Szukaj po nazwie, mieście, kraju lub specjalizacji...",
+            "arrivalDate": "Preferowany Przylot",
+            "departureDate": "Preferowany Odlot",
+            "preOpDays": "Dni Przed Zabiegiem",
+            "preOpDaysHelp": "Dni przed operacją na badania",
+            "postOpDays": "Dni Po Zabiegu",
+            "postOpDaysHelp": "Dni rekonwalescencji przed zgodą na podróż",
+            "totalDays": "Łącznie Dni",
+            "localEmergencyNumber": "Lokalny Numer Alarmowy",
+            "clinicEmergencyLine": "Telefon Alarmowy Kliniki",
+            "coordinatorPhone": "Koordynator Podróży",
+            "insuranceEmergencyLine": "Telefon Alarmowy Ubezpieczenia"
+        },
+        "labels": {
+            "elite": "Elitarny",
+            "partner": "Partner",
+            "verified": "Zweryfikowany",
+            "reviews": "opinii",
+            "min": "min",
+            "day": "Dzień",
+            "activities": "Aktywności",
+            "warningSignals": "Sygnały Ostrzegawcze"
+        },
+        "privacy": {
+            "encryptionNotice": "Wszystkie informacje medyczne są szyfrowane standardem AES-256 i przechowywane zgodnie z HIPAA i RODO. Twoje dane nigdy nie są udostępniane bez wyraźnej zgody."
+        },
+        "chat": {
+            "title": "Concierge Podróży Medycznej",
+            "encrypted": "Szyfrowanie end-to-end",
+            "openChat": "Otwórz czat concierge podróży medycznej",
+            "close": "Zamknij czat",
+            "placeholder": "Pytaj o zabiegi, podróże, rekonwalescencję...",
+            "inputLabel": "Wpisz wiadomość",
+            "send": "Wyślij wiadomość"
+        },
+        "dossier": {
+            "title": "Twój Plan Podróży",
+            "subtitle": "Kompleksowy plan podróży medycznej dostosowany do Twoich potrzeb",
+            "generated": "Plan Wygenerowany",
+            "procedurePending": "Oczekiwanie na wybór",
+            "clinicPending": "Oczekiwanie na wybór",
+            "downloadPdf": "Pobierz PDF",
+            "emailDossier": "Wyślij Emailem",
+            "shareableLink": "Link do Udostępnienia",
+            "sections": {
+                "medical": "Podsumowanie Medyczne",
+                "destination": "Placówka",
+                "schedule": "Harmonogram",
+                "flights": "Plan Lotów",
+                "accommodation": "Zakwaterowanie",
+                "transport": "Transport Naziemny",
+                "carbon": "Wpływ na Środowisko",
+                "budget": "Przegląd Budżetu",
+                "packing": "Zalecenia Pakowania"
+            },
+            "procedure": "Zabieg",
+            "complexity": "Złożoność",
+            "urgency": "Pilność",
+            "clinic": "Klinika",
+            "location": "Lokalizacja",
+            "accreditation": "Akredytacja",
+            "arrival": "Przylot",
+            "departure": "Odlot",
+            "preOpDays": "Dni Przed Zabiegiem",
+            "postOpDays": "Dni Po Zabiegu",
+            "cabinClass": "Klasa Kabiny",
+            "cost": "Szacowany Koszt",
+            "property": "Typ Obiektu",
+            "luxuryRecovery": "5-gwiazdkowy apartament rekonwalescencyjny (do 15 min od kliniki)",
+            "vehicleType": "Typ Pojazdu",
+            "totalEmissions": "Całkowite CO₂e",
+            "offsetCost": "Koszt Kompensacji",
+            "offsetProvider": "Dostawca Kompensacji",
+            "costLabels": {
+                "medical": "Medyczne i Chirurgiczne",
+                "flights": "Loty",
+                "accommodation": "Zakwaterowanie",
+                "transport": "Transport Naziemny",
+                "concierge": "Usługi Concierge",
+                "insurance": "Ubezpieczenie Podróżne",
+                "carbonOffset": "Kompensacja Emisji",
+                "subtotal": "Suma Częściowa",
+                "taxes": "Podatki i Opłaty",
+                "total": "Suma",
+                "localCurrency": "Równowartość (Lokalna)"
+            }
+        }
     },
-    "breachNotification": {
-      "title": "22. Powiadamianie o naruszeniu danych",
-      "content": "W przypadku naruszenia danych osobowych postępujemy zgodnie z udokumentowanymi procedurami powiadamiania o naruszeniach, zgodnie z wieloma ramami regulacyjnymi:",
-      "items": {
-        "gdpr72hours": "RODO (art. 33) — powiadomienie organu nadzorczego (UODO) w ciągu 72 godzin od powzięcia wiadomości o naruszeniu mogącym skutkować ryzykiem dla praw i wolności osób, których dane dotyczą",
-        "hipaa60days": "HIPAA Breach Notification Rule (45 CFR §§ 164.400–414) — powiadomienie osób poszkodowanych nie później niż 60 dni od wykrycia; powiadomienie HHS w przypadku naruszeń dotyczących 500+ osób",
-        "affectedParties": "Komunikacja z osobami, których dane dotyczą (art. 34 RODO), bez zbędnej zwłoki, gdy naruszenie może powodować wysokie ryzyko dla ich praw i wolności",
-        "supervisoryAuthority": "Dokumentacja wszystkich naruszeń, w tym faktów, skutków i podjętych działań naprawczych, utrzymywana w naszym rejestrze naruszeń zgodnie z art. 33 ust. 5 RODO"
-      }
+    "termsOfUse": {
+        "title": "Regulamin — Warunki Korzystania",
+        "lastUpdated": "Ostatnia aktualizacja: marzec 2026",
+        "intro": "Niniejszy Regulamin (\"Regulamin\") określa zasady dostępu i korzystania z platformy Art Medical Center (\"Platforma\"), obejmującej wszystkie strony internetowe, aplikacje i usługi obsługiwane przez Art Medical Center Sp. z o.o. (\"Operator\", \"my\", \"nas\"). Korzystając z Platformy, wyrażasz zgodę na przestrzeganie niniejszego Regulaminu. Regulamin został opracowany zgodnie z Ogólnym Rozporządzeniem o Ochronie Danych (UE 2016/679, \"RODO\"), ustawą HIPAA (Health Insurance Portability and Accountability Act), normami ISO/IEC 27001, ISO/IEC 27701, ISO 9001 oraz obowiązującym polskim prawem ochrony zdrowia.",
+        "definitions": {
+            "title": "1. Definicje",
+            "items": {
+                "platform": "\"Platforma\" — strona internetowa artmedicalcenter.eu, wszystkie powiązane subdomeny, aplikacje mobilne i usługi cyfrowe obsługiwane przez Art Medical Center.",
+                "operator": "\"Operator\" (Administrator Danych) — Art Medical Center Sp. z o.o., ul. Mariana Langiewicza 28/U1, 70-263 Szczecin, Polska, NIP: [zarejestrowany NIP], wpisana do KRS.",
+                "user": "\"Użytkownik\" — każda osoba fizyczna, która uzyskuje dostęp do Platformy lub korzysta z niej, niezależnie od tego, czy jest zarejestrowana.",
+                "patient": "\"Pacjent\" — Użytkownik, który skorzystał lub zamierza skorzystać z usług medycyny estetycznej, konsultacji lub zabiegów Art Medical Center.",
+                "services": "\"Usługi\" — wszystkie usługi informacyjne, rezerwacyjne, konsultacyjne i komunikacyjne świadczone za pośrednictwem Platformy, z wyłączeniem bezpośredniego leczenia.",
+                "content": "\"Treści\" — wszelkie teksty, obrazy, grafiki, wideo, dane, oprogramowanie i inne materiały publikowane na Platformie.",
+                "personalData": "\"Dane Osobowe\" — wszelkie informacje dotyczące zidentyfikowanej lub możliwej do zidentyfikowania osoby fizycznej, zgodnie z art. 4 ust. 1 RODO.",
+                "healthData": "\"Dane Dotyczące Zdrowia\" (Dane Szczególnej Kategorii) — dane osobowe dotyczące zdrowia fizycznego lub psychicznego, w tym świadczenia usług zdrowotnych, zgodnie z art. 4 ust. 15 RODO, stanowiące chronione informacje zdrowotne (PHI) w rozumieniu HIPAA."
+            }
+        },
+        "acceptance": {
+            "title": "2. Akceptacja Regulaminu",
+            "content": "Uzyskując dostęp do Platformy, przeglądając ją lub korzystając z niej w jakikolwiek sposób, potwierdzasz, że zapoznałeś/aś się z niniejszym Regulaminem, Polityką Prywatności i Polityką Cookies, rozumiesz je i wyrażasz zgodę na ich przestrzeganie. Jeśli nie zgadzasz się z jakąkolwiek częścią niniejszego Regulaminu, musisz natychmiast zaprzestać korzystania z Platformy. Dalsze korzystanie po aktualizacji niniejszego Regulaminu oznacza akceptację wprowadzonych zmian."
+        },
+        "eligibility": {
+            "title": "3. Uprawnienia do korzystania",
+            "content": "Platforma jest przeznaczona dla użytkowników, którzy ukończyli 18 lat. Osoby poniżej 18 roku życia mogą korzystać z Platformy wyłącznie pod nadzorem rodzica lub opiekuna prawnego, który wyraża zgodę na przestrzeganie niniejszego Regulaminu. Do konsultacji lub zabiegów medycyny estetycznej minimalny wiek wynosi 18 lat lub jak tego wymaga obowiązujące polskie prawo. Zastrzegamy sobie prawo do żądania dowodu wieku lub zdolności prawnej w każdym czasie."
+        },
+        "platformServices": {
+            "title": "4. Usługi Platformy",
+            "content": "Platforma świadczy następujące usługi cyfrowe, które nie stanowią bezpośredniego leczenia:",
+            "items": {
+                "information": "Ogólne informacje o zabiegach medycyny estetycznej, technologiach i zespole medycznym",
+                "booking": "Rezerwacja wizyt online i umawianie konsultacji",
+                "consultation": "Formularze przedkonsultacyjne i składanie ankiet",
+                "gallery": "Galerie zdjęć przed i po zabiegu (za zgodą pacjenta zgodnie z art. 6 i art. 9 RODO)",
+                "contact": "Bezpieczne kanały komunikacji i przesyłania wiadomości"
+            }
+        },
+        "medicalDisclaimer": {
+            "title": "5. Zastrzeżenie medyczne",
+            "content": "Informacje udostępniane na Platformie mają charakter wyłącznie ogólny, edukacyjny i informacyjny. Nie stanowią porady medycznej, diagnozy ani zaleceń leczniczych.",
+            "items": {
+                "noSubstitute": "Treści na Platformie nie zastępują profesjonalnej porady medycznej, diagnozy ani leczenia. Zawsze konsultuj się z wykwalifikowanym lekarzem w sprawie każdego stanu zdrowia.",
+                "informedConsent": "Wszystkie zabiegi medyczne wymagają odrębnej, udokumentowanej świadomej zgody uzyskanej osobiście, zgodnie z Ustawą o prawach pacjenta i Rzeczniku Praw Pacjenta.",
+                "individualResults": "Indywidualne wyniki leczenia mogą się różnić. Zdjęcia, opinie i opisy efektów mają charakter wyłącznie ilustracyjny i nie gwarantują konkretnych rezultatów."
+            }
+        },
+        "userObligations": {
+            "title": "6. Obowiązki Użytkownika",
+            "content": "Korzystając z Platformy, zobowiązujesz się do:",
+            "items": {
+                "accurateInfo": "Podawania dokładnych, kompletnych i prawdziwych informacji podczas wypełniania formularzy, zakładania kont lub komunikacji przez Platformę",
+                "lawfulUse": "Korzystania z Platformy wyłącznie w celach zgodnych z prawem oraz z obowiązującymi przepisami, w tym RODO, HIPAA (w stosownych przypadkach) i prawem polskim",
+                "noInterference": "Niepodejmowania prób ingerencji w bezpieczeństwo, integralność lub dostępność Platformy lub jej infrastruktury, ani ich zakłócania lub naruszania",
+                "confidentiality": "Zachowania poufności danych logowania i niezwłocznego powiadomienia nas o każdym nieautoryzowanym dostępie lub naruszeniu bezpieczeństwa",
+                "noScraping": "Niepodejmowania zautomatyzowanego zbierania danych, web scrapingu, inżynierii wstecznej ani żadnych działań mających na celu wyodrębnienie danych z Platformy bez uprzedniej pisemnej zgody"
+            }
+        },
+        "accountSecurity": {
+            "title": "7. Bezpieczeństwo konta i uwierzytelnianie",
+            "content": "Dla użytkowników tworzących konta na Platformie obowiązują następujące środki bezpieczeństwa i zobowiązania, zgodne z kontrolami ISO/IEC 27001 Annex A:",
+            "items": {
+                "credentials": "Ponosisz wyłączną odpowiedzialność za zachowanie poufności swoich danych logowania (nazwa użytkownika, hasło, kody odzyskiwania). Hasła muszą spełniać nasze minimalne wymagania dotyczące siły.",
+                "twoFactor": "Jeśli uwierzytelnianie dwuskładnikowe (2FA/TOTP) jest dostępne, zdecydowanie zalecamy jego używanie. Dla kont administracyjnych 2FA jest obowiązkowe.",
+                "sessionManagement": "Sesje podlegają automatycznemu wygasaniu, bezpiecznej rotacji tokenów i ograniczeniom jednoczesnych sesji w celu ochrony przed nieuprawnionym dostępem.",
+                "breachNotification": "Musisz natychmiast powiadomić nas pod adresem amc@artmedicalcenter.eu w przypadku podejrzenia nieautoryzowanego dostępu do Twojego konta. Przeprowadzimy dochodzenie i podejmiemy działania naprawcze zgodnie z naszym Planem Reagowania na Incydenty."
+            }
+        },
+        "dataProtection": {
+            "title": "8. Ochrona danych i zgodność z RODO",
+            "content": "Przetwarzamy dane osobowe ściśle zgodnie z Ogólnym Rozporządzeniem o Ochronie Danych (UE 2016/679), polską Ustawą o ochronie danych osobowych oraz wytycznymi Prezesa Urzędu Ochrony Danych Osobowych (UODO). Nasze działania przetwarzania przestrzegają następujących zasad RODO:",
+            "items": {
+                "lawfulness": "Zgodność z prawem, rzetelność i przejrzystość (art. 5 ust. 1 lit. a) — dane przetwarzane są zgodnie z prawem, rzetelnie i przejrzyście",
+                "purposeLimitation": "Ograniczenie celu (art. 5 ust. 1 lit. b) — dane zbierane są w konkretnych, wyraźnych i prawnie uzasadnionych celach",
+                "dataMinimization": "Minimalizacja danych (art. 5 ust. 1 lit. c) — zbierane są tylko dane adekwatne, istotne i niezbędne",
+                "accuracy": "Prawidłowość (art. 5 ust. 1 lit. d) — dane osobowe są utrzymywane w stanie prawidłowym i aktualnym",
+                "storageLimitation": "Ograniczenie przechowywania (art. 5 ust. 1 lit. e) — dane przechowywane są tylko tak długo, jak jest to konieczne do celów przetwarzania",
+                "integrity": "Integralność i poufność (art. 5 ust. 1 lit. f) — odpowiednie środki techniczne i organizacyjne zapewniają bezpieczeństwo danych",
+                "accountability": "Rozliczalność (art. 5 ust. 2) — wykazujemy zgodność poprzez dokumentację, audyty i oceny skutków"
+            },
+            "privacyPolicyLink": "Szczegółowe informacje o przetwarzaniu danych znajdują się w naszej",
+            "privacyPolicyLinkText": "Polityce Prywatności"
+        },
+        "hipaa": {
+            "title": "9. Zobowiązanie do zgodności z HIPAA",
+            "content": "Chociaż HIPAA jest przede wszystkim regulacją Stanów Zjednoczonych, Art Medical Center dobrowolnie przyjmuje zabezpieczenia zgodne z HIPAA jako międzynarodową najlepszą praktykę ochrony informacji zdrowotnych, szczególnie dla pacjentów ze Stanów Zjednoczonych i innych jurysdykcji o równoważnych standardach:",
+            "items": {
+                "phi": "Chronione Informacje Zdrowotne (PHI) — wszystkie indywidualnie identyfikowalne informacje zdrowotne są chronione zabezpieczeniami administracyjnymi, fizycznymi i technicznymi",
+                "minimumNecessary": "Zasada niezbędnego minimum — dostęp do PHI jest ograniczony do minimalnej ilości niezbędnej do zamierzonego celu",
+                "safeguards": "Zabezpieczenia administracyjne, fizyczne i techniczne — w tym szkolenia personelu, kontrola dostępu do obiektów, szyfrowanie i kontrole audytowe zgodnie z 45 CFR §§ 164.308–164.312",
+                "breachNotification": "Zasada powiadamiania o naruszeniach — utrzymujemy procedury wykrywania, zgłaszania i reagowania na naruszenia niezabezpieczonych PHI, w tym powiadamianie osób poszkodowanych i właściwych organów",
+                "businessAssociate": "Umowy z podmiotami przetwarzającymi (BAA) — dostawcy zewnętrzni przetwarzający PHI w naszym imieniu są zobowiązani zabezpieczeniami umownymi równoważnymi z wymaganiami HIPAA",
+                "patientRights": "Prawa pacjenta — prawo dostępu, poprawiania i otrzymywania zestawienia ujawnień PHI, zgodnie z HIPAA Privacy Rule (45 CFR § 164.524–528)"
+            }
+        },
+        "isoCompliance": {
+            "title": "10. Zgodność z normami ISO",
+            "content": "Nasz system zarządzania bezpieczeństwem informacji (ISMS) i system zarządzania informacjami o prywatności (PIMS) są zaprojektowane zgodnie z uznanymi międzynarodowo normami ISO:",
+            "items": {
+                "iso27001": "ISO/IEC 27001 — System Zarządzania Bezpieczeństwem Informacji (ISMS): podejście oparte na ryzyku do ochrony zasobów informacyjnych, z kontrolami mapowanymi do Załącznika A",
+                "iso27701": "ISO/IEC 27701 — System Zarządzania Informacjami o Prywatności (PIMS): rozszerzenie ISO 27001 zapewniające ramy zarządzania przetwarzaniem danych osobowych, zgodne z wymaganiami RODO",
+                "iso9001": "ISO 9001 — System Zarządzania Jakością (QMS): procesy ciągłego doskonalenia jakości usług, w tym przepływy pracy opieki nad pacjentem i świadczenia usług cyfrowych",
+                "iso27018": "ISO/IEC 27018 — Ochrona PII w chmurach publicznych: kontrole ochrony danych osobowych w środowiskach chmurowych, mające zastosowanie do naszej infrastruktury"
+            }
+        },
+        "polishLaw": {
+            "title": "11. Polskie prawo ochrony zdrowia",
+            "content": "Jako placówka medyczna działająca w Polsce, przestrzegamy wszystkich obowiązujących polskich przepisów dotyczących ochrony zdrowia, w tym:",
+            "items": {
+                "patientRights": "Ustawa o prawach pacjenta i Rzeczniku Praw Pacjenta — gwarantująca prawa pacjentów do informacji, zgody, prywatności i dostępu do dokumentacji medycznej",
+                "medicalRecords": "Przechowywanie dokumentacji medycznej przez minimum 20 lat od końca roku kalendarzowego, w którym dokonano ostatniego wpisu, zgodnie z wymogami polskiego prawa, z wyjątkami dla określonych rodzajów dokumentacji",
+                "informedConsent": "Wymogi świadomej zgody — wszystkie zabiegi medyczne wymagają udokumentowanej, dobrowolnej świadomej zgody uzyskanej osobiście przez wykwalifikowanego lekarza",
+                "healthcareActivity": "Ustawa o działalności leczniczej — zgodność z wymogami rejestracji, sprawozdawczości i prowadzenia działalności placówek medycznych"
+            }
+        },
+        "healthData": {
+            "title": "12. Dane szczególnej kategorii: przetwarzanie danych zdrowotnych",
+            "content": "Dane zdrowotne stanowią dane szczególnej kategorii na podstawie art. 9 RODO oraz Chronione Informacje Zdrowotne w rozumieniu HIPAA. Przetwarzamy dane zdrowotne wyłącznie na następujących podstawach prawnych:",
+            "items": {
+                "explicitConsent": "Wyraźna zgoda (art. 9 ust. 2 lit. a RODO) — dobrowolna, konkretna, świadoma i jednoznaczna zgoda na określone cele przetwarzania",
+                "medicalNecessity": "Świadczenie usług zdrowotnych (art. 9 ust. 2 lit. h RODO) — przetwarzanie niezbędne do diagnozy medycznej, leczenia lub zarządzania systemami opieki zdrowotnej",
+                "vitalInterests": "Żywotne interesy (art. 9 ust. 2 lit. c RODO) — gdy osoba, której dane dotyczą, jest fizycznie lub prawnie niezdolna do wyrażenia zgody, a przetwarzanie jest konieczne do ochrony żywotnych interesów",
+                "publicHealth": "Zdrowie publiczne (art. 9 ust. 2 lit. i RODO) — przetwarzanie niezbędne ze względu na interes publiczny w dziedzinie zdrowia publicznego"
+            }
+        },
+        "securityMeasures": {
+            "title": "13. Techniczne i organizacyjne środki bezpieczeństwa",
+            "content": "Zgodnie z art. 32 RODO, HIPAA Security Rule i ISO/IEC 27001, wdrażamy kompleksowe środki bezpieczeństwa w celu ochrony Platformy i wszystkich przetwarzanych za jej pośrednictwem danych:",
+            "items": {
+                "encryption": "Szyfrowanie — TLS 1.2+ dla danych w transmisji; szyfrowanie AES-256 dla danych w spoczynku. Wszystkie transmisje danych wrażliwych są zabezpieczone protokołami kryptograficznymi zgodnie ze standardami branżowymi.",
+                "accessControl": "Kontrola dostępu — kontrola dostępu oparta na rolach (RBAC) z zasadą najmniejszych uprawnień. Uwierzytelnianie wieloskładnikowe dla funkcji administracyjnych. Regularne przeglądy dostępu i audyty uprawnień.",
+                "auditLogging": "Logowanie audytowe — kompleksowe rejestrowanie zdarzeń bezpieczeństwa z redakcją PII, przechowywanie logów odpornych na manipulację oraz automatyczne wykrywanie anomalii. Logi przechowywane zgodnie z wymogami regulacyjnymi.",
+                "waf": "Zapora aplikacji webowej (WAF) — ochrona w czasie rzeczywistym przed SQL injection, cross-site scripting (XSS), local file inclusion (LFI) i innymi zagrożeniami OWASP Top 10 z oceną anomalii.",
+                "incidentResponse": "Reagowanie na incydenty — udokumentowany Plan Reagowania na Incydenty (IRP) z określonymi poziomami ważności, procedurami eskalacji, protokołami powstrzymywania i odzyskiwania oraz przeglądem po incydencie.",
+                "backups": "Ciągłość działania — szyfrowane kopie zapasowe z przetestowanymi procedurami odzyskiwania, zdefiniowane cele punktu odzyskiwania (RPO) i cele czasu odzyskiwania (RTO)."
+            }
+        },
+        "dataSubjectRights": {
+            "title": "14. Prawa osoby, której dane dotyczą",
+            "content": "Na podstawie RODO i uzupełniających regulacji przysługują Ci następujące prawa dotyczące Twoich danych osobowych. Żądania są realizowane w ciągu 30 dni (z możliwością przedłużenia o 60 dni w przypadku złożonych żądań) i wymagają weryfikacji tożsamości:",
+            "items": {
+                "access": "Prawo dostępu (art. 15) — uzyskanie potwierdzenia, czy Twoje dane są przetwarzane, oraz otrzymanie kopii tych danych",
+                "rectification": "Prawo do sprostowania (art. 16) — żądanie poprawienia niedokładnych danych osobowych lub uzupełnienia niekompletnych danych",
+                "erasure": "Prawo do usunięcia danych (art. 17) — żądanie usunięcia danych osobowych, z zastrzeżeniem prawnych obowiązków przechowywania (np. okresy przechowywania dokumentacji medycznej)",
+                "restriction": "Prawo do ograniczenia przetwarzania (art. 18) — żądanie ograniczenia przetwarzania w określonych okolicznościach, np. gdy kwestionowana jest dokładność danych",
+                "portability": "Prawo do przenoszenia danych (art. 20) — otrzymanie danych w ustrukturyzowanym, powszechnie używanym formacie nadającym się do odczytu maszynowego (JSON, CSV)",
+                "objection": "Prawo do sprzeciwu (art. 21) — sprzeciw wobec przetwarzania opartego na uzasadnionych interesach, w tym profilowania i marketingu bezpośredniego",
+                "withdrawConsent": "Prawo do wycofania zgody (art. 7 ust. 3) — wycofanie zgody w dowolnym momencie bez wpływu na zgodność z prawem przetwarzania dokonanego przed wycofaniem",
+                "complaint": "Prawo do złożenia skargi — złożenie skargi do Prezesa Urzędu Ochrony Danych Osobowych (UODO) lub właściwego organu nadzorczego"
+            }
+        },
+        "dataRetention": {
+            "title": "15. Polityka przechowywania danych",
+            "content": "Przechowujemy dane osobowe tylko tak długo, jak jest to niezbędne do realizacji celów, dla których zostały zebrane, lub jak wymaga tego prawo. Konkretne okresy przechowywania obejmują:",
+            "items": {
+                "medicalRecords": "Dokumentacja medyczna — minimum 20 lat od końca roku kalendarzowego, w którym dokonano ostatniego wpisu, zgodnie z polskim prawem ochrony zdrowia",
+                "contractual": "Dane umowne — przechowywane przez czas trwania stosunku umownego plus obowiązujący okres przedawnienia (zwykle 6 lat na podstawie polskiego prawa cywilnego)",
+                "consent": "Dane przetwarzane na podstawie zgody — przechowywane do momentu wycofania zgody, po czym dane są bezpiecznie usuwane lub anonimizowane w ciągu 30 dni",
+                "legal": "Dane wynikające z obowiązków prawnych — przechowywane przez okres wymagany przez obowiązujące prawo (np. dokumentacja podatkowa: 5 lat; dokumentacja pracownicza: 50 lat zgodnie z polskim prawem pracy)"
+            }
+        },
+        "internationalTransfers": {
+            "title": "16. Międzynarodowe przekazywanie danych",
+            "content": "W przypadku przekazywania danych osobowych poza Europejski Obszar Gospodarczy (EOG) zapewniamy odpowiedni poziom ochrony za pomocą zatwierdzonych mechanizmów transferu: Standardowych Klauzul Umownych UE (SCC) zgodnie z decyzją wykonawczą Komisji (UE) 2021/914, decyzji o adekwatności Komisji Europejskiej lub wiążących reguł korporacyjnych. Wszystkie międzynarodowe transfery są dokumentowane, oceniane pod kątem ryzyka i podlegają środkom uzupełniającym w razie potrzeby, zgodnie z wyrokiem Schrems II (C-311/18)."
+        },
+        "intellectualProperty": {
+            "title": "17. Własność intelektualna",
+            "content": "Wszystkie Treści na Platformie, w tym między innymi teksty, grafiki, logo, obrazy, oprogramowanie, znaki towarowe, nazwy handlowe i elementy projektowe, stanowią wyłączną własność Art Medical Center lub jego licencjodawców i są chronione polskim i międzynarodowym prawem własności intelektualnej. Nie wolno reprodukować, rozpowszechniać, modyfikować, tworzyć dzieł pochodnych, publicznie wyświetlać ani komercyjnie wykorzystywać jakichkolwiek Treści bez uprzedniej pisemnej zgody Operatora."
+        },
+        "cookies": {
+            "title": "18. Pliki cookies i technologie śledzenia",
+            "content": "Platforma wykorzystuje pliki cookies i podobne technologie zgodnie z Dyrektywą ePrivacy (2002/58/WE zmienioną dyrektywą 2009/136/WE), RODO i polskim Prawem telekomunikacyjnym. Przed umieszczeniem nieistotnych plików cookies uzyskujemy wyraźną, świadomą zgodę. Szczegółowe informacje znajdują się w naszej",
+            "linkText": "Polityce Cookies"
+        },
+        "thirdPartyLinks": {
+            "title": "19. Linki i usługi stron trzecich",
+            "content": "Platforma może zawierać linki do stron internetowych lub usług stron trzecich (np. media społecznościowe, dostawcy płatności). Strony trzecie działają na podstawie własnych regulaminów i polityk prywatności, nad którymi nie mamy kontroli. Nie ponosimy odpowiedzialności za treści, praktyki dotyczące prywatności ani bezpieczeństwo usług stron trzecich. Zalecamy zapoznanie się z odpowiednimi regulaminami i politykami prywatności przed udostępnieniem danych osobowych stronom trzecim."
+        },
+        "liability": {
+            "title": "20. Ograniczenie odpowiedzialności",
+            "content": "W najszerszym zakresie dozwolonym przez obowiązujące prawo Operator nie ponosi odpowiedzialności za jakiekolwiek pośrednie, przypadkowe, szczególne, następcze lub karne szkody wynikające z korzystania lub niemożności korzystania z Platformy, w tym między innymi utratę danych, utratę zysków lub przerwy w działalności. Platforma jest udostępniana \"taką, jaka jest\" i \"w miarę dostępności\" bez jakichkolwiek gwarancji, wyraźnych lub dorozumianych. Żadne postanowienie niniejszego Regulaminu nie ogranicza ani nie wyklucza odpowiedzialności za śmierć lub uszkodzenie ciała spowodowane zaniedbaniem, oszustwo ani jakiejkolwiek odpowiedzialności, która nie może być ograniczona lub wyłączona na mocy obowiązującego prawa polskiego lub unijnego."
+        },
+        "indemnification": {
+            "title": "21. Zwolnienie z odpowiedzialności",
+            "content": "Zobowiązujesz się zwolnić z odpowiedzialności, bronić i chronić Art Medical Center, jego dyrektorów, członków zarządu, pracowników, agentów i podmioty powiązane przed wszelkimi roszczeniami, zobowiązaniami, szkodami, stratami, kosztami i wydatkami (w tym uzasadnionymi kosztami obsługi prawnej) wynikającymi z lub związanymi z: (a) naruszeniem niniejszego Regulaminu; (b) naruszeniem jakiegokolwiek obowiązującego prawa lub regulacji; (c) korzystaniem z Platformy; lub (d) jakimikolwiek treściami przesłanymi przez Ciebie za pośrednictwem Platformy."
+        },
+        "breachNotification": {
+            "title": "22. Powiadamianie o naruszeniu danych",
+            "content": "W przypadku naruszenia danych osobowych postępujemy zgodnie z udokumentowanymi procedurami powiadamiania o naruszeniach, zgodnie z wieloma ramami regulacyjnymi:",
+            "items": {
+                "gdpr72hours": "RODO (art. 33) — powiadomienie organu nadzorczego (UODO) w ciągu 72 godzin od powzięcia wiadomości o naruszeniu mogącym skutkować ryzykiem dla praw i wolności osób, których dane dotyczą",
+                "hipaa60days": "HIPAA Breach Notification Rule (45 CFR §§ 164.400–414) — powiadomienie osób poszkodowanych nie później niż 60 dni od wykrycia; powiadomienie HHS w przypadku naruszeń dotyczących 500+ osób",
+                "affectedParties": "Komunikacja z osobami, których dane dotyczą (art. 34 RODO), bez zbędnej zwłoki, gdy naruszenie może powodować wysokie ryzyko dla ich praw i wolności",
+                "supervisoryAuthority": "Dokumentacja wszystkich naruszeń, w tym faktów, skutków i podjętych działań naprawczych, utrzymywana w naszym rejestrze naruszeń zgodnie z art. 33 ust. 5 RODO"
+            }
+        },
+        "termination": {
+            "title": "23. Rozwiązanie i zawieszenie",
+            "content": "Zastrzegamy sobie prawo do zawieszenia lub zakończenia dostępu do Platformy w dowolnym momencie, z powiadomieniem lub bez, jeśli zasadnie uznamy, że naruszyłeś/aś niniejszy Regulamin, prowadziłeś/aś działalność niezgodną z prawem lub stwarzałeś/aś zagrożenie bezpieczeństwa dla Platformy lub innych użytkowników. Po rozwiązaniu prawo do korzystania z Platformy wygasa natychmiast. Postanowienia dotyczące ochrony danych, własności intelektualnej, ograniczenia odpowiedzialności, zwolnienia z odpowiedzialności i prawa właściwego pozostają w mocy po rozwiązaniu. Możesz zażądać usunięcia konta i powiązanych danych zgodnie z przysługującymi Ci prawami."
+        },
+        "changes": {
+            "title": "24. Zmiany w Regulaminie",
+            "content": "Zastrzegamy sobie prawo do zmiany niniejszego Regulaminu w dowolnym momencie. Istotne zmiany będą komunikowane zarejestrowanym użytkownikom drogą mailową i/lub za pomocą widocznego powiadomienia na Platformie co najmniej 14 dni przed wejściem zmian w życie. W przypadku zmian wpływających na przetwarzanie danych zdrowotnych lub prawa osób, których dane dotyczą, uzyskamy odnowioną zgodę, jeśli wymaga tego RODO. Aktualna wersja Regulaminu, wraz z datą wejścia w życie, jest zawsze dostępna na tej stronie. Dalsze korzystanie z Platformy po dacie wejścia w życie oznacza akceptację zaktualizowanego Regulaminu."
+        },
+        "governingLaw": {
+            "title": "25. Prawo właściwe",
+            "content": "Niniejszy Regulamin podlega prawu Rzeczypospolitej Polskiej i jest zgodnie z nim interpretowany, bez uwzględnienia norm kolizyjnych, z zastrzeżeniem nadrzędnych przepisów prawa UE (w tym RODO). Dla konsumentów zamieszkałych w UE obowiązujące przepisy ochrony konsumentów ich kraju zamieszkania stosuje się dodatkowo obok prawa polskiego."
+        },
+        "disputeResolution": {
+            "title": "26. Rozstrzyganie sporów",
+            "content": "Wszelkie spory wynikające z niniejszego Regulaminu będą w pierwszej kolejności rozstrzygane w drodze negocjacji w dobrej wierze. Jeśli negocjacje nie przyniosą rezultatu w ciągu 30 dni, spory zostaną przekazane do właściwego sądu w Szczecinie, z zastrzeżeniem obowiązkowych przepisów UE dotyczących ochrony konsumentów. Konsumenci z UE mogą również skorzystać z platformy Rozstrzygania Sporów Online (ODR) Komisji Europejskiej pod adresem https://ec.europa.eu/consumers/odr. Żadne postanowienie tego punktu nie ogranicza Twojego prawa do złożenia skargi do organu nadzorczego (np. UODO w sprawach ochrony danych)."
+        },
+        "severability": {
+            "title": "27. Klauzula salwatoryjna",
+            "content": "Jeśli jakiekolwiek postanowienie niniejszego Regulaminu zostanie uznane przez właściwy sąd za nieważne, niezgodne z prawem lub niewykonalne, postanowienie to zostanie zmodyfikowane w minimalnym niezbędnym zakresie, aby stało się wykonalne, a jeśli modyfikacja nie jest możliwa — usunięte z niniejszego Regulaminu. Wszystkie pozostałe postanowienia zachowują pełną moc i skuteczność."
+        },
+        "accessibility": {
+            "title": "28. Dostępność",
+            "content": "Art Medical Center zobowiązuje się do zapewnienia dostępności cyfrowej dla wszystkich użytkowników, w tym osób z niepełnosprawnościami. Platforma jest projektowana zgodnie z Wytycznymi dotyczącymi dostępności treści internetowych (WCAG) 2.1 poziom AA oraz Europejskim Aktem o Dostępności (Dyrektywa (UE) 2019/882). Jeśli napotkasz jakiekolwiek bariery dostępności, prosimy o kontakt pod adresem amc@artmedicalcenter.eu, abyśmy mogli udostępnić potrzebne informacje w dostępnym formacie."
+        },
+        "contact": {
+            "title": "29. Dane kontaktowe",
+            "content": "W przypadku pytań dotyczących niniejszego Regulaminu, zapytań dotyczących ochrony danych lub w celu skorzystania z praw osoby, której dane dotyczą, prosimy o kontakt:"
+        },
+        "relatedDocuments": {
+            "title": "Powiązane dokumenty prawne",
+            "privacyPolicy": "Polityka Prywatności (RODO / GDPR)",
+            "cookiePolicy": "Polityka Cookies"
+        }
     },
-    "termination": {
-      "title": "23. Rozwiązanie i zawieszenie",
-      "content": "Zastrzegamy sobie prawo do zawieszenia lub zakończenia dostępu do Platformy w dowolnym momencie, z powiadomieniem lub bez, jeśli zasadnie uznamy, że naruszyłeś/aś niniejszy Regulamin, prowadziłeś/aś działalność niezgodną z prawem lub stwarzałeś/aś zagrożenie bezpieczeństwa dla Platformy lub innych użytkowników. Po rozwiązaniu prawo do korzystania z Platformy wygasa natychmiast. Postanowienia dotyczące ochrony danych, własności intelektualnej, ograniczenia odpowiedzialności, zwolnienia z odpowiedzialności i prawa właściwego pozostają w mocy po rozwiązaniu. Możesz zażądać usunięcia konta i powiązanych danych zgodnie z przysługującymi Ci prawami."
-    },
-    "changes": {
-      "title": "24. Zmiany w Regulaminie",
-      "content": "Zastrzegamy sobie prawo do zmiany niniejszego Regulaminu w dowolnym momencie. Istotne zmiany będą komunikowane zarejestrowanym użytkownikom drogą mailową i/lub za pomocą widocznego powiadomienia na Platformie co najmniej 14 dni przed wejściem zmian w życie. W przypadku zmian wpływających na przetwarzanie danych zdrowotnych lub prawa osób, których dane dotyczą, uzyskamy odnowioną zgodę, jeśli wymaga tego RODO. Aktualna wersja Regulaminu, wraz z datą wejścia w życie, jest zawsze dostępna na tej stronie. Dalsze korzystanie z Platformy po dacie wejścia w życie oznacza akceptację zaktualizowanego Regulaminu."
-    },
-    "governingLaw": {
-      "title": "25. Prawo właściwe",
-      "content": "Niniejszy Regulamin podlega prawu Rzeczypospolitej Polskiej i jest zgodnie z nim interpretowany, bez uwzględnienia norm kolizyjnych, z zastrzeżeniem nadrzędnych przepisów prawa UE (w tym RODO). Dla konsumentów zamieszkałych w UE obowiązujące przepisy ochrony konsumentów ich kraju zamieszkania stosuje się dodatkowo obok prawa polskiego."
-    },
-    "disputeResolution": {
-      "title": "26. Rozstrzyganie sporów",
-      "content": "Wszelkie spory wynikające z niniejszego Regulaminu będą w pierwszej kolejności rozstrzygane w drodze negocjacji w dobrej wierze. Jeśli negocjacje nie przyniosą rezultatu w ciągu 30 dni, spory zostaną przekazane do właściwego sądu w Szczecinie, z zastrzeżeniem obowiązkowych przepisów UE dotyczących ochrony konsumentów. Konsumenci z UE mogą również skorzystać z platformy Rozstrzygania Sporów Online (ODR) Komisji Europejskiej pod adresem https://ec.europa.eu/consumers/odr. Żadne postanowienie tego punktu nie ogranicza Twojego prawa do złożenia skargi do organu nadzorczego (np. UODO w sprawach ochrony danych)."
-    },
-    "severability": {
-      "title": "27. Klauzula salwatoryjna",
-      "content": "Jeśli jakiekolwiek postanowienie niniejszego Regulaminu zostanie uznane przez właściwy sąd za nieważne, niezgodne z prawem lub niewykonalne, postanowienie to zostanie zmodyfikowane w minimalnym niezbędnym zakresie, aby stało się wykonalne, a jeśli modyfikacja nie jest możliwa — usunięte z niniejszego Regulaminu. Wszystkie pozostałe postanowienia zachowują pełną moc i skuteczność."
-    },
-    "accessibility": {
-      "title": "28. Dostępność",
-      "content": "Art Medical Center zobowiązuje się do zapewnienia dostępności cyfrowej dla wszystkich użytkowników, w tym osób z niepełnosprawnościami. Platforma jest projektowana zgodnie z Wytycznymi dotyczącymi dostępności treści internetowych (WCAG) 2.1 poziom AA oraz Europejskim Aktem o Dostępności (Dyrektywa (UE) 2019/882). Jeśli napotkasz jakiekolwiek bariery dostępności, prosimy o kontakt pod adresem amc@artmedicalcenter.eu, abyśmy mogli udostępnić potrzebne informacje w dostępnym formacie."
-    },
-    "contact": {
-      "title": "29. Dane kontaktowe",
-      "content": "W przypadku pytań dotyczących niniejszego Regulaminu, zapytań dotyczących ochrony danych lub w celu skorzystania z praw osoby, której dane dotyczą, prosimy o kontakt:"
-    },
-    "relatedDocuments": {
-      "title": "Powiązane dokumenty prawne",
-      "privacyPolicy": "Polityka Prywatności (RODO / GDPR)",
-      "cookiePolicy": "Polityka Cookies"
+    "seo": {
+        "consultation": {
+            "title": "Konsultacja – Umów się dziś",
+            "description": "Umów się na konsultację z naszymi certyfikowanymi chirurgami plastycznymi w Art Medical Center AMC w Szczecinie. Wybierz specjalistę, datę i godzinę online."
+        }
     }
-  },
-  "seo": {
-    "consultation": {
-      "title": "Konsultacja – Umów się dziś",
-      "description": "Umów się na konsultację z naszymi certyfikowanymi chirurgami plastycznymi w Art Medical Center AMC w Szczecinie. Wybierz specjalistę, datę i godzinę online."
-    }
-  }
 }

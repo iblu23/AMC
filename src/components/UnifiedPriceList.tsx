@@ -10,7 +10,7 @@ import { apiService, type PricingDoctor } from '@/services/api';
 import { adminApi, type ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
 import { logger } from '@/lib/client-logger';
 import SectionIntroBackground from './SectionIntroBackground';
-import IntroGlassPanel from './IntroGlassPanel';
+import SectionIntroPanel from './SectionIntroPanel';
 import CurrencySelector from './CurrencySelector';
 import ProcedureSearchBar from './ProcedureSearchBar';
 import {
@@ -947,13 +947,9 @@ export default function UnifiedPriceList() {
                     className="relative pt-12 pb-16 overflow-visible bg-transparent"
                 >
                     <SectionIntroBackground pageKey="price-list" />
-                    <IntroGlassPanel
-                        title={
-                            <>
-                                {t('pricing.title')} {t('pricing.titleHighlight')}
-                            </>
-                        }
-                        subtitle={t('pricing.subtitle')}
+                    <SectionIntroPanel
+                        title={t('pricing.title')}
+                        highlight={t('pricing.titleHighlight')}
                     />
                 </section>
 

@@ -346,6 +346,15 @@ const nextConfig: NextConfig = {
             }
         }
 
+        // Fix for @react-three/drei module resolution
+        config.resolve = config.resolve || {};
+        config.resolve.alias = {
+            ...config.resolve.alias,
+            'react-i18next': require.resolve('./src/lib/i18n-compat.ts'),
+            // Ensure proper resolution for drei modules
+            '@react-three/drei/core/MeshTransmissionMaterial': require.resolve('@react-three/drei/core/MeshTransmissionMaterial'),
+        };
+
         if (!isServer) {
             config.optimization = config.optimization || {};
             config.optimization.splitChunks = {
@@ -388,12 +397,6 @@ const nextConfig: NextConfig = {
                 },
             };
         }
-
-        config.resolve = config.resolve || {};
-        config.resolve.alias = {
-            ...config.resolve.alias,
-            'react-i18next': require.resolve('./src/lib/i18n-compat.ts'),
-        };
 
         return config;
     },

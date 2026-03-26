@@ -1,1629 +1,1616 @@
 {
-  "nav": {
-    "home": "Home",
-    "about": "Our Center",
-    "team": "Team",
-    "procedures": "Procedures",
-    "patients": "For Patients",
-    "pricing": "Price List",
-    "gallery": "Gallery",
-    "testimonials": "Testimonials",
-    "questions": "FAQ",
-    "news": "News",
-    "international": "International",
-    "contact": "Contact",
-    "consultation": "Consultation"
-  },
-  "buttons": {
-    "bookAppointment": "Book Appointment",
-    "bookConsultation": "Book a Consultation",
-    "discoverClinic": "Explore the Clinic",
-    "readMore": "Read more",
-    "seeMore": "Learn more",
-    "close": "Close",
-    "retry": "Retry"
-  },
-  "errors": {
-    "loadFailed": "Failed to load data. Please try again."
-  },
-  "hero": {
-    "tagline": "Your Health & Beauty",
-    "headline": {
-      "line1Start": "Feel",
-      "highlight": "Exceptional",
-      "line2": ""
+    "nav": {
+        "home": "Home",
+        "about": "Our Center",
+        "team": "Team",
+        "procedures": "Procedures",
+        "patients": "For Patients",
+        "pricing": "Price List",
+        "gallery": "Gallery",
+        "testimonials": "Testimonials",
+        "questions": "FAQ",
+        "news": "News",
+        "international": "International",
+        "contact": "Contact",
+        "consultation": "Consultation"
     },
-    "description": "Art Medical Center is where luxury meets science. Discover the highest standard of care and modern plastic surgery treatments.",
-    "primaryCta": "Book a Consultation",
-    "secondaryCta": "Explore the Clinic"
-  },
-  "home": {
-    "team": {
-      "label": "Our Team",
-      "altText": "Art Medical Center Team"
+    "buttons": {
+        "bookAppointment": "Book Appointment",
+        "bookConsultation": "Book a Consultation",
+        "discoverClinic": "Explore the Clinic",
+        "readMore": "Read more",
+        "seeMore": "Learn more",
+        "close": "Close",
+        "retry": "Retry"
     },
-    "specialties": {
-      "aestheticMedicine": "Aesthetic Medicine",
-      "cosmeticSurgery": "Plastic Surgery",
-      "generalSurgery": "General Surgery",
-      "laryngology": "Laryngology",
-      "orthopedics": "Orthopedics",
-      "aestheticGynecology": "Aesthetic Gynecology"
-    },
-    "about": {
-      "tag": "Excellence in Care",
-      "title": "Art Medical Center",
-      "paragraph1": "Discover a sanctuary of medical excellence where world-class plastic surgery meets unparalleled personalized care. Our state-of-the-art facility embodies the pinnacle of luxury healthcare, setting new standards in aesthetic and reconstructive procedures.",
-      "paragraph2": "Led by Dr. Artur Śliwiński, a distinguished consultant in plastic and reconstructive surgery, our team combines decades of expertise with cutting-edge techniques. Every detail of your journey is meticulously crafted to deliver results that exceed expectations."
-    },
-    "recommended": {
-      "tag": "Recommended Procedures",
-      "title": {
-        "regular": "Especially",
-        "highlight": "Recommended"
-      },
-      "subtitle": "Discover our most popular procedures trusted by patients and known for spectacular results.",
-      "defaultDescription": "Learn about the procedure details and expected outcomes.",
-      "procedures": {
-        "augmentation": {
-          "title": "Breast Augmentation",
-          "description": "Body contouring with the latest implants for a natural effect."
-        },
-        "rhinoplasty": {
-          "title": "Rhinoplasty",
-          "description": "Precise plastic surgery of the nose for harmonious facial proportions."
-        },
-        "liposuction": {
-          "title": "HD Liposuction",
-          "description": "Advanced body contouring with precise fat removal."
-        },
-        "facelift": {
-          "title": "Facelift",
-          "description": "Comprehensive rejuvenation of the face and neck for a fresh, natural look."
-        }
-      }
-    }
-  },
-  "footer": {
-    "description": "We create beauty based on safety and trust. A modern clinic in the heart of Szczecin offering world-class medical standards.",
-    "navigationTitle": "Navigation",
-    "proceduresTitle": "Popular Procedures",
-    "contactTitle": "Contact",
-    "address": "ul. Mariana Langiewicza 28/U1\n70-263 Szczecin, Poland",
-    "phone": "+48 91 820 20 20",
-    "phone2": "+48 797 702 401",
-    "email": "amc@artmedicalcenter.eu",
-    "newsletterTitle": "Stay Informed",
-    "newsletterDescription": "Exclusive insights on aesthetic medicine & wellness delivered to your inbox.",
-    "newsletterPlaceholder": "Your email address",
-    "newsletterButton": "Subscribe",
-    "privacyPolicy": "Privacy Policy",
-    "cookiePolicy": "Cookie Policy",
-    "terms": "Terms of Use",
-    "copyright": "© {year} Art Medical Center. Crafted with Precision.",
-    "hoursTitle": "Opening Hours",
-    "hoursWeekdays": "Mon – Fri: 10:00 – 17:00",
-    "hoursSaturday": "Sat – Sun: closed",
-    "newsletterSuccess": "Thank you for subscribing!",
-    "legalLinksLabel": "Legal links"
-  },
-  "language": {
-    "switcherLabel": "Change language to {language}",
-    "en": "English",
-    "pl": "Polish",
-    "de": "German"
-  },
-  "a11y": {
-    "breadcrumb": "Breadcrumb navigation",
-    "loadingImage": "Loading image",
-    "imageLoadFailed": "Image failed to load",
-    "imageUnavailable": "Image unavailable",
-    "previous": "Previous",
-    "next": "Next",
-    "slide": "Slide {index}",
-    "previousImage": "Previous image",
-    "nextImage": "Next image",
-    "galleryViewer": "Gallery image viewer",
-    "galleryImage": "Gallery image",
-    "closeGallery": "Close gallery",
-    "testimonialsRegion": "Patient testimonials",
-    "skipToMain": "Skip to main content",
-    "openMenu": "Open menu",
-    "closeMenu": "Close menu"
-  },
-  "chatbot": {
-    "title": "AMC Assistant",
-    "welcome": "Hi! 👋 I'm the Art Medical Center assistant. How can I help you?",
-    "status": {
-      "online": "Online",
-      "thinking": "Thinking..."
-    },
-    "disclaimer": {
-      "ai": "AI assistant is for informational purposes only. Contact the clinic for personalized medical guidance.",
-      "contactFallback": "Please contact us by phone or visit the clinic."
-    },
-    "actions": {
-      "open": "Open chat",
-      "close": "Close chat",
-      "send": "Send message"
-    },
-    "placeholder": "Type your message...",
-    "fallbackMessage": "Thank you for your message! Our AI assistant is still being configured. In the meantime, please contact us:\n\n📞 +48 797 702 401\n📧 amc@artmedicalcenter.eu\n📍 ul. Langiewicza 28/U1, Szczecin\n\nWe will respond as soon as possible!",
     "errors": {
-      "sendFailed": "Sorry, an error occurred. Please try again.",
-      "unavailable": "Sorry, I can't respond right now. Please try again later or contact the clinic directly."
-    }
-  },
-  "ourCenter": {
-    "intro": {
-      "welcome": "Welcome to AMC",
-      "title": "Safety. Technology. Comfort.",
-      "mission": "Art Medical Center is a private medical center in Szczecin, designed from the ground up according to the strictest hospital standards. Our mission is to combine world-class plastic surgery with the absolute priority of patient safety."
+        "loadFailed": "Failed to load data. Please try again."
     },
-    "video": {
-      "title": "Art Medical Center Video"
-    },
-    "safety": {
-      "title": "5 Pillars of\nAMC Safety",
-      "subtitle": "Rigorous procedures that protect your health.",
-      "pillars": {
-        "sanitary": {
-          "title": "Strict Sanitary Rigor",
-          "desc": "Highest hygiene standards and disinfection procedures."
+    "hero": {
+        "tagline": "Your Health & Beauty",
+        "headline": {
+            "line1Start": "Feel",
+            "highlight": "Exceptional",
+            "line2": ""
         },
-        "verification": {
-          "title": "Patient Verification",
-          "desc": "Detailed qualification for procedures for everyone's safety."
+        "description": "Art Medical Center is where luxury meets science. Discover the highest standard of care and modern plastic surgery treatments.",
+        "primaryCta": "Book a Consultation",
+        "secondaryCta": "Explore the Clinic"
+    },
+    "home": {
+        "team": {
+            "label": "Our Team",
+            "altText": "Art Medical Center Team"
         },
-        "isolation": {
-          "title": "Isolation & Comfort",
-          "desc": "Single rooms ensuring privacy and safety."
+        "specialties": {
+            "aestheticMedicine": "Aesthetic Medicine",
+            "cosmeticSurgery": "Plastic Surgery",
+            "generalSurgery": "General Surgery",
+            "laryngology": "Laryngology",
+            "orthopedics": "Orthopedics",
+            "aestheticGynecology": "Aesthetic Gynecology"
         },
-        "staff": {
-          "title": "Dedicated Staff",
-          "desc": "Our team works exclusively at AMC, minimizing transmission risk."
+        "about": {
+            "tag": "Excellence in Care",
+            "title": "Art Medical Center",
+            "paragraph1": "Discover a sanctuary of medical excellence where world-class plastic surgery meets unparalleled personalized care. Our state-of-the-art facility embodies the pinnacle of luxury healthcare, setting new standards in aesthetic and reconstructive procedures.",
+            "paragraph2": "Led by Dr. Artur Śliwiński, a distinguished consultant in plastic and reconstructive surgery, our team combines decades of expertise with cutting-edge techniques. Every detail of your journey is meticulously crafted to deliver results that exceed expectations."
         },
-        "diagnostics": {
-          "title": "Extended Diagnostics",
-          "desc": "Requirement of additional laboratory tests for a full health picture."
-        }
-      }
-    },
-    "stats": {
-      "area": {
-        "label": "Medical Area"
-      },
-      "theaters": {
-        "label": "Operating Rooms"
-      },
-      "beds": {
-        "label": "Patient Beds"
-      },
-      "standards": {
-        "label": "Safety Standards"
-      }
-    },
-    "innovation": {
-      "tag": "Innovations",
-      "title": "Intelligent Clinic\nof the 21st Century",
-      "items": {
-        "integra": {
-          "title": "INTEGRA Smart Rooms",
-          "desc": "Digital operating room management system. Control lighting, image and devices from one panel without interrupting the surgeon."
-        },
-        "biocare": {
-          "title": "Biocare Coatings",
-          "desc": "Walls and ceilings covered with special silver-ion coatings, and copper handles for maximum antibacterial protection."
-        },
-        "hvac": {
-          "title": "AC & Ventilation",
-          "desc": "Advanced air filtration systems (laminar flow) ensuring sterility of the operating field."
-        },
-        "transmission": {
-          "title": "Image Transmission",
-          "desc": "High-resolution cameras enabling real-time consultations and educational purposes without third parties."
-        },
-        "apartment": {
-          "title": "Apartments",
-          "desc": "Private apartment with garage for patients and accompanying persons."
-        }
-      }
-    }
-  },
-  "services": {
-    "section": {
-      "tag": "Our Services",
-      "title": "Comprehensive Medical",
-      "titleHighlight": "Expertise",
-      "allButton": "All Procedures",
-      "galleryButton": "Gallery",
-      "priceListButton": "Price List"
-    },
-    "carousel": {
-      "label": "Services carousel"
-    },
-    "items": {
-      "plasticSurgery": {
-        "title": "Plastic Surgery",
-        "desc": "Transformative procedures with the highest safety standards, delivering natural and lasting results.",
-        "link": "/zabiegi#chirurgia-plastyczna"
-      },
-      "aestheticGynecology": {
-        "title": "Aesthetic Gynecology",
-        "desc": "Specialized treatments enhancing comfort and confidence with cutting-edge techniques.",
-        "link": "/zabiegi#ginekologia-estetyczna"
-      },
-      "aestheticMedicine": {
-        "title": "Aesthetic Medicine",
-        "desc": "Non-invasive solutions for rejuvenation and beauty, tailored to individual needs.",
-        "link": "/zabiegi#medycyna-estetyczna"
-      },
-      "cosmetology": {
-        "title": "Hi-Tech Cosmetology",
-        "desc": "Innovative laser therapies and firming treatments using the latest technologies."
-      },
-      "dermatology": {
-        "title": "Dermatology",
-        "desc": "Comprehensive skin diagnostics and effective treatment of dermatological conditions."
-      },
-      "orthopedics": {
-        "title": "Orthopedics",
-        "desc": "Advanced care for musculoskeletal conditions, ensuring mobility and pain relief.",
-        "link": "/zabiegi#ortopedia"
-      },
-      "generalSurgery": {
-        "title": "General Surgery",
-        "desc": "Precision surgical interventions with a focus on patient safety and recovery.",
-        "link": "/zabiegi#chirurgia-ogolna"
-      },
-      "urology": {
-        "title": "Urology",
-        "desc": "Comprehensive treatment for urological conditions with state-of-the-art technology.",
-        "link": "/zabiegi#urologia"
-      }
-    },
-    "learnMore": "Learn more"
-  },
-  "testimonials": {
-    "title": "Patient Recommendations",
-    "description": "Authentic ZnanyLekarz reviews highlighting professionalism, care quality, and patient satisfaction.",
-    "ratingLabel": "5.0 / 5.0",
-    "reviewCount": "{count} reviews",
-    "cta": "See all testimonials on ZnanyLekarz",
-    "slideLabel": "Testimonial {index} of {total}"
-  },
-  "pricing": {
-    "title": "Treatment",
-    "titleHighlight": "Price List",
-    "subtitle": "Review our procedure range and estimated treatment costs.",
-    "menuBadge": "Luxury menu",
-    "visibleItems": "{count} listed procedures",
-    "visibleCategories": "{count} categories",
-    "selectedDoctorSummary": "Displaying procedures assigned to {doctor} with doctor-specific overrides first and clinic defaults as fallback.",
-    "defaultDoctorSummary": "Explore the clinic-wide menu. Select a doctor to reveal their associated procedures and individual pricing overrides.",
-    "doctorLabel": "Doctor",
-    "doctorAllOption": "All doctors (default prices)",
-    "defaultPricesLabel": "default prices",
-    "currencyLabel": "Display currency",
-    "currencyFallbackNotice": "Exchange rates are currently unavailable. Showing prices in PLN.",
-    "rateSource": "Rate source: {source}",
-    "staleRateWarning": "Exchange rates may be stale. Display values are informational.",
-    "emptyDoctorState": "No price list entries are currently assigned to {doctor}.",
-    "emptyState": "The price menu is being curated. Please check back shortly.",
-    "priceSourceDoctor": "doctor menu",
-    "priceSourceDefault": "clinic default",
-    "rateSourceUnavailable": "n/a",
-    "currencyOptions": {
-      "PLN": "PLN (Polish Złoty)",
-      "EUR": "EUR (Euro)",
-      "USD": "USD (US Dollar)"
-    },
-    "badges": {
-      "additionalOptions": "additional options available",
-      "recurringCharges": "includes recurring stay charges",
-      "startingAt": "from {{price}}"
-    },
-    "disclaimer": "Prices are indicative and may change after consultation.",
-    "downloadButton": "Download Full Price List PDF",
-    "categories": {
-      "face": "Facial Surgery",
-      "breast": "Breast Surgery",
-      "body": "Body Contouring"
-    },
-    "items": {
-      "deepPlane": "Deep Plane Face Lift",
-      "eyelids": "Upper eyelid correction",
-      "ears": "Ear correction",
-      "implants": "Breast augmentation with implants",
-      "lift": "Breast lift",
-      "reduction": "Breast reduction",
-      "tummy": "Tummy tuck",
-      "lipo": "Liposuction (1 area)",
-      "arms": "Arm lift"
-    }
-  },
-  "unifiedPricing": {
-    "badge": "Unified Price List",
-    "summary": "All procedures are listed below with the lowest available price shown first. Expand any multi-physician procedure to compare individual pricing.",
-    "from": "from",
-    "doctorCount": "{count} physicians",
-    "comparePrices": "Compare prices",
-    "hidePrices": "Hide prices",
-    "priceComparison": "Price comparison by physician",
-    "lowestBadge": "Lowest",
-    "clinicDefault": "Clinic default",
-    "expand": "Expand",
-    "collapse": "Collapse"
-  },
-  "patients": {
-    "title": "Patient",
-    "titleHighlight": "Essentials",
-    "subtitle": "Essential tools and resources designed around patient care.",
-    "items": {
-      "prep": {
-        "title": "Preparation",
-        "desc": "Learn how to prepare for your first visit and planned procedure."
-      },
-      "recovery": {
-        "title": "Recovery",
-        "desc": "Tips for postoperative care for a quick and safe return to form."
-      },
-      "stay": {
-        "title": "Stay at Clinic",
-        "desc": "We ensure the highest standard of care and a comfortable stay in our apartments."
-      },
-      "finance": {
-        "title": "Financing",
-        "desc": "We offer convenient installment systems tailored to your needs."
-      }
-    }
-  },
-  "gallery": {
-    "title": "Our",
-    "titleHighlight": "Gallery",
-    "view": "View",
-    "emptySectionPhotos": "No photos in this section",
-    "emptySections": "No gallery sections.",
-    "showLess": "Show less",
-    "showAll": "Show all ({count})",
-    "counterLabel": "Gallery",
-    "imageAlt": "Gallery image {index}"
-  },
-  "procedureModal": {
-    "currency": "PLN",
-    "minutes": "min",
-    "aboutTitle": "About the procedure",
-    "stepsTitle": "Procedure steps",
-    "requirementsTitle": "Requirements and preparation",
-    "preparationsTitle": "Preparations for the procedure",
-    "contraindicationsTitle": "Contraindications",
-    "adverseEventsTitle": "Adverse events",
-    "specialistsTitle": "Specialists",
-    "stepFallback": "Step",
-    "pricingLoadError": "Failed to load the price calculator.",
-    "pricingCalcError": "Failed to calculate pricing.",
-    "priceManagerTitle": "Price calculator",
-    "priceManagerSubtitle": "Configure add-ons, anesthesia, stay and supplementary procedures.",
-    "doctorSelectLabel": "Select doctor",
-    "doctorSelectDefault": "All doctors (default price)",
-    "pricingDoctorApplied": "Pricing for doctor: {{doctor}}",
-    "priceLoading": "Updating calculation…",
-    "priceIncluded": "included",
-    "priceAdditional": "additional",
-    "perDay": "per day",
-    "perUnit": "per unit",
-    "quantity": "Quantity",
-    "includedTotal": "Included total",
-    "additionalTotal": "Additional charges",
-    "grandTotal": "Estimated total",
-    "validUntil": "Valid until {{date}}"
-  },
-  "contact": {
-    "title": "Let's be in",
-    "titleHighlight": "Touch",
-    "info": {
-      "title": "Contact Information",
-      "labels": {
-        "address": "Address",
-        "phone": "Phone",
-        "mobile": "Mobile",
-        "email": "Email",
-        "hours": "Opening Hours"
-      },
-      "hours": {
-        "weekdays": "Mon - Fri: 10:00 - 17:00",
-        "saturday": "Sat - Sun: closed"
-      }
-    },
-    "form": {
-      "name": "Name and Surname",
-      "email": "Email",
-      "subject": "Subject",
-      "message": "Message",
-      "submit": "Send Message",
-      "submitting": "Sending...",
-      "successMessage": "Thank you! Your message has been sent successfully. We will contact you soon.",
-      "errorMessage": "Sorry, there was an error sending your message. Please try again or contact us directly.",
-      "errors": {
-        "nameRequired": "Name is required",
-        "nameTooShort": "Name must be at least 2 characters",
-        "emailRequired": "Email is required",
-        "emailInvalid": "Please enter a valid email address",
-        "subjectRequired": "Subject is required",
-        "messageRequired": "Message is required",
-        "messageTooShort": "Message must be at least 10 characters",
-        "captchaRequired": "Please complete the CAPTCHA",
-        "rateLimitExceeded": "Message rate limit exceeded. Please try again shortly."
-      }
-    }
-  },
-  "news": {
-    "title": "News",
-    "seeAll": "See all",
-    "readMore": "Read more",
-    "noArticles": "No articles available",
-    "pageTitle": "Latest News",
-    "pageSubtitle": "Keep up to date with events, conferences, and innovations at Art Medical Center.",
-    "items": {
-      "item1": {
-        "title": "Aesthetics Course at Akademikliniken Stockholm",
-        "excerpt": "Dr. Artur Śliwiński attended the Aesthetics Course held at Akademikliniken Stockholm in Sweden, hosted by Dr. Per Heden."
-      },
-      "item2": {
-        "title": "Innovative Procedure at AMC",
-        "excerpt": "AMC was the first institution in Europe to conduct an innovative orthopaedic knee joint surgery. We are extremely proud of this achievement."
-      },
-      "item3": {
-        "title": "24th ISAPS Congress - Miami Beach",
-        "excerpt": "Dr. Artur Śliwiński spent 5 days at the 24th ISAPS Congress in Miami, Florida, covering an unprecedented range of aesthetic surgery topics."
-      },
-      "item4": {
-        "title": "VII Learning Conference at PMU",
-        "excerpt": "Conference entitled: 'Tumours – scientifically confirmed therapy supporting prevention and nutrition' held at Pomeranian Medical University."
-      },
-      "item5": {
-        "title": "7th International Breast Symposium",
-        "excerpt": "Sharing experiences and looking for answers to the question: what kind of surgery will satisfy the patient? Düsseldorf 2019."
-      },
-      "item6": {
-        "title": "Reconstructive and Aesthetic Surgery",
-        "excerpt": "Dr. Śliwiński consistently expands his knowledge and masters new skills in the scope of plastic surgery to offer the best care."
-      },
-      "item7": {
-        "title": "The First European BioBridge Generation Regeneration Conference",
-        "excerpt": "The First European BioBridge Generation Regeneration Conference was held on 20-21 of last September in beautiful Venice and attracted numerous special guests."
-      },
-      "item8": {
-        "title": "Current Controversies and Latest Techniques in Breast Surgery",
-        "excerpt": "Dr Artur Śliwiński had the honour of attending the 5th Breast Care Surgical Excellence Symposium in Hamburg, focusing on the latest techniques."
-      },
-      "item9": {
-        "title": "3rd International Congress Plastic & Aesthetic Gynecology",
-        "excerpt": "Dr Artur Śliwiński was a guest and speaker at the 3rd International Congress Plastic & Aesthetic Gynecology in Warsaw."
-      },
-      "item10": {
-        "title": "Sixth Bergamo Open Rhinoplasty Course",
-        "excerpt": "Another international event attended by Artur Śliwiński, MD, PhD. The Course was held in Bergamo, Italy, and is the biggest rhinoplasty event globally."
-      },
-      "item11": {
-        "title": "International Video Course in Breast Reconstruction",
-        "excerpt": "Held in Rome and conducted by Professor Stefano Pompei. Dr. Śliwiński was among the few physicians invited from Poland."
-      },
-      "item12": {
-        "title": "BioBridge Poland 2018",
-        "excerpt": "The biggest scientific conference in Poland dedicated to regenerative medicine. Speakers included Artur Śliwiński, MD, PhD."
-      },
-      "item13": {
-        "title": "PANI - beautiful breasts",
-        "excerpt": "October is Breast Cancer Awareness Month. On this occasion, we recommend reading about breast health and prevention."
-      },
-      "item14": {
-        "title": "II CONFERENCE ON BREAST CANCER – ONCOLOGY AND PLASTIC SURGERY",
-        "excerpt": "The 2nd conference on breast cancer – oncology and plastic surgery in Poznań, where Dr. Śliwiński gave a talk on advanced techniques."
-      }
-    }
-  },
-  "proceduresDetailed": {
-    "title": "Procedures",
-    "subtitle": "Detailed descriptions of medical procedures are presented to promote understanding, safety, and informed patient care.",
-    "categories": {
-      "plasticSurgery": {
-        "title": "Plastic Surgery",
-        "description": "Highest-precision surgical procedures for body contouring and facial refinement.",
-        "subcategories": {
-          "face": {
-            "title": "Face",
-            "items": {
-              "silhouette": {
-                "name": "Face lifting (Silhouette threads)",
-                "desc": "Minimally invasive facial rejuvenation using Silhouette threads."
-              },
-              "upperEyels": {
-                "name": "Upper eyelid surgery",
-                "desc": "Reduction of excess upper eyelid skin to restore a refreshed look."
-              },
-              "lowerEyels": {
-                "name": "Lower eyelid surgery",
-                "desc": "Removal of under-eye bags and smoothing of the lower eyelid."
-              },
-              "nose": {
-                "name": "Nose correction",
-                "desc": "Precise plastic surgery of the nose for better facial harmony."
-              },
-              "lips": {
-                "name": "Lip correction",
-                "desc": "Improvement of lip contour and volume."
-              },
-              "ears": {
-                "name": "Ear correction",
-                "desc": "Correction of protruding ears and cartilage reshaping."
-              },
-              "facelift": {
-                "name": "Facial surgery (facelift)",
-                "desc": "Surgical tightening of tissues and removal of excess facial skin.",
-                "longDescription": "A procedure based on lifting the facial skin layer and enabling removal of excess skin and fat tissue. It can be performed as a full facelift, covering both face and neck correction, or as a partial facelift focused on the jawline area. For the most satisfying results, this procedure is often combined with eyelid surgery. A facelift does not stop the aging process but offers significant rejuvenation, making patients of middle age the best candidates.\n\nClassic facelift includes:\n- Subcutaneous facelift (preparation of the adipocutaneous flap within the subcutaneous layer)\n- Rotation and elevation of the flap upward and backward until ptosis is reduced\n- Removal of excess skin\n\nThis technique does not affect the aging of deeper facial and neck structures in the SMAS layer. Incisions are planned to allow scars to be hidden. The procedure is performed in an operating theatre under general anesthesia with a full surgical and anesthesiology team. Surgery lasts between 2 and 4 hours. The patient typically remains in the clinic for 3 to 5 days."
-              }
+        "recommended": {
+            "tag": "Recommended Procedures",
+            "title": {
+                "regular": "Especially",
+                "highlight": "Recommended"
+            },
+            "subtitle": "Discover our most popular procedures trusted by patients and known for spectacular results.",
+            "defaultDescription": "Learn about the procedure details and expected outcomes.",
+            "procedures": {
+                "augmentation": {
+                    "title": "Breast Augmentation",
+                    "description": "Body contouring with the latest implants for a natural effect."
+                },
+                "rhinoplasty": {
+                    "title": "Rhinoplasty",
+                    "description": "Precise plastic surgery of the nose for harmonious facial proportions."
+                },
+                "liposuction": {
+                    "title": "HD Liposuction",
+                    "description": "Advanced body contouring with precise fat removal."
+                },
+                "facelift": {
+                    "title": "Facelift",
+                    "description": "Comprehensive rejuvenation of the face and neck for a fresh, natural look."
+                }
             }
-          },
-          "breasts": {
-            "title": "Breasts",
-            "items": {
-              "lift": {
-                "name": "Breast lift",
-                "desc": "Restoring firmness and shape to the breasts."
-              },
-              "augmentation": {
-                "name": "Breast augmentation",
-                "desc": "Breast enlargement using modern implants."
-              }
+        }
+    },
+    "footer": {
+        "description": "We create beauty based on safety and trust. A modern clinic in the heart of Szczecin offering world-class medical standards.",
+        "navigationTitle": "Navigation",
+        "proceduresTitle": "Popular Procedures",
+        "contactTitle": "Contact",
+        "address": "ul. Mariana Langiewicza 28/U1\n70-263 Szczecin, Poland",
+        "phone": "+48 91 820 20 20",
+        "phone2": "+48 797 702 401",
+        "email": "amc@artmedicalcenter.eu",
+        "newsletterTitle": "Stay Informed",
+        "newsletterDescription": "Exclusive insights on aesthetic medicine & wellness delivered to your inbox.",
+        "newsletterPlaceholder": "Your email address",
+        "newsletterButton": "Subscribe",
+        "privacyPolicy": "Privacy Policy",
+        "cookiePolicy": "Cookie Policy",
+        "terms": "Terms of Use",
+        "copyright": "© {year} Art Medical Center. Crafted with Precision.",
+        "hoursTitle": "Opening Hours",
+        "hoursWeekdays": "Mon – Fri: 10:00 – 17:00",
+        "hoursSaturday": "Sat – Sun: closed",
+        "newsletterSuccess": "Thank you for subscribing!",
+        "legalLinksLabel": "Legal links"
+    },
+    "language": {
+        "switcherLabel": "Change language to {language}",
+        "en": "English",
+        "pl": "Polish",
+        "de": "German"
+    },
+    "a11y": {
+        "breadcrumb": "Breadcrumb navigation",
+        "loadingImage": "Loading image",
+        "imageLoadFailed": "Image failed to load",
+        "imageUnavailable": "Image unavailable",
+        "previous": "Previous",
+        "next": "Next",
+        "slide": "Slide {index}",
+        "previousImage": "Previous image",
+        "nextImage": "Next image",
+        "galleryViewer": "Gallery image viewer",
+        "galleryImage": "Gallery image",
+        "closeGallery": "Close gallery",
+        "testimonialsRegion": "Patient testimonials",
+        "skipToMain": "Skip to main content",
+        "openMenu": "Open menu",
+        "closeMenu": "Close menu"
+    },
+    "chatbot": {
+        "title": "AMC Assistant",
+        "welcome": "Hi! 👋 I'm the Art Medical Center assistant. How can I help you?",
+        "status": {
+            "online": "Online",
+            "thinking": "Thinking..."
+        },
+        "disclaimer": {
+            "ai": "AI assistant is for informational purposes only. Contact the clinic for personalized medical guidance.",
+            "contactFallback": "Please contact us by phone or visit the clinic."
+        },
+        "actions": {
+            "open": "Open chat",
+            "close": "Close chat",
+            "send": "Send message"
+        },
+        "placeholder": "Type your message...",
+        "fallbackMessage": "Thank you for your message! Our AI assistant is still being configured. In the meantime, please contact us:\n\n📞 +48 797 702 401\n📧 amc@artmedicalcenter.eu\n📍 ul. Langiewicza 28/U1, Szczecin\n\nWe will respond as soon as possible!",
+        "errors": {
+            "sendFailed": "Sorry, an error occurred. Please try again.",
+            "unavailable": "Sorry, I can't respond right now. Please try again later or contact the clinic directly."
+        }
+    },
+    "ourCenter": {
+        "intro": {
+            "welcome": "Welcome to AMC",
+            "title": "Safety Technology Comfort"
+        },
+        "video": {
+            "title": "Art Medical Center Video"
+        },
+        "safety": {
+            "title": "5 Pillars of\nAMC Safety",
+            "subtitle": "Rigorous procedures that protect your health.",
+            "pillars": {
+                "sanitary": {
+                    "title": "Strict Sanitary Rigor",
+                    "desc": "Highest hygiene standards and disinfection procedures."
+                },
+                "verification": {
+                    "title": "Patient Verification",
+                    "desc": "Detailed qualification for procedures for everyone's safety."
+                },
+                "isolation": {
+                    "title": "Isolation & Comfort",
+                    "desc": "Single rooms ensuring privacy and safety."
+                },
+                "staff": {
+                    "title": "Dedicated Staff",
+                    "desc": "Our team works exclusively at AMC, minimizing transmission risk."
+                },
+                "diagnostics": {
+                    "title": "Extended Diagnostics",
+                    "desc": "Requirement of additional laboratory tests for a full health picture."
+                }
             }
-          },
-          "body": {
-            "title": "Body",
-            "items": {
-              "abdomen": {
-                "name": "Abdominoplasty",
-                "desc": "Abdominal contouring by removing excess skin and fat."
-              },
-              "thighs": {
-                "name": "Thigh lift",
-                "desc": "Firming and shaping the contour of the thighs."
-              },
-              "arms": {
-                "name": "Arm lift",
-                "desc": "Reduction of loose skin on the arms."
-              }
+        },
+        "stats": {
+            "area": {
+                "label": "Medical Area"
+            },
+            "theaters": {
+                "label": "Operating Rooms"
+            },
+            "beds": {
+                "label": "Patient Beds"
+            },
+            "standards": {
+                "label": "Safety Standards"
             }
-          }
+        },
+        "innovation": {
+            "tag": "Innovations",
+            "title": "Intelligent Clinic\nof the 21st Century",
+            "items": {
+                "integra": {
+                    "title": "INTEGRA Smart Rooms",
+                    "desc": "Digital operating room management system. Control lighting, image and devices from one panel without interrupting the surgeon."
+                },
+                "biocare": {
+                    "title": "Biocare Coatings",
+                    "desc": "Walls and ceilings covered with special silver-ion coatings, and copper handles for maximum antibacterial protection."
+                },
+                "hvac": {
+                    "title": "AC & Ventilation",
+                    "desc": "Advanced air filtration systems (laminar flow) ensuring sterility of the operating field."
+                },
+                "transmission": {
+                    "title": "Image Transmission",
+                    "desc": "High-resolution cameras enabling real-time consultations and educational purposes without third parties."
+                },
+                "apartment": {
+                    "title": "Apartments",
+                    "desc": "Private apartment with garage for patients and accompanying persons."
+                }
+            }
         }
-      },
-      "generalSurgery": {
-        "title": "General Surgery",
-        "description": "Professional surgical procedures performed to the highest safety standards.",
+    },
+    "services": {
+        "section": {
+            "tag": "Our Services",
+            "title": "Comprehensive Medical",
+            "titleHighlight": "Expertise",
+            "allButton": "All Procedures",
+            "galleryButton": "Gallery",
+            "priceListButton": "Price List"
+        },
+        "carousel": {
+            "label": "Services carousel"
+        },
         "items": {
-          "inguinal": {
-            "name": "Inguinal hernia",
-            "desc": "Surgical treatment of a hernia in the groin."
-          },
-          "umbilical": {
-            "name": "Umbilical hernia",
-            "desc": "Repair of an abdominal wall defect in the umbilical area."
-          }
-        }
-      },
-      "aestheticMedicine": {
-        "title": "Aesthetic Medicine",
-        "description": "Minimally invasive rejuvenating and skin-regenerating treatments.",
+            "plasticSurgery": {
+                "title": "Plastic Surgery",
+                "desc": "Transformative procedures with the highest safety standards, delivering natural and lasting results.",
+                "link": "/zabiegi#chirurgia-plastyczna"
+            },
+            "aestheticGynecology": {
+                "title": "Aesthetic Gynecology",
+                "desc": "Specialized treatments enhancing comfort and confidence with cutting-edge techniques.",
+                "link": "/zabiegi#ginekologia-estetyczna"
+            },
+            "aestheticMedicine": {
+                "title": "Aesthetic Medicine",
+                "desc": "Non-invasive solutions for rejuvenation and beauty, tailored to individual needs.",
+                "link": "/zabiegi#medycyna-estetyczna"
+            },
+            "cosmetology": {
+                "title": "Hi-Tech Cosmetology",
+                "desc": "Innovative laser therapies and firming treatments using the latest technologies."
+            },
+            "dermatology": {
+                "title": "Dermatology",
+                "desc": "Comprehensive skin diagnostics and effective treatment of dermatological conditions."
+            },
+            "orthopedics": {
+                "title": "Orthopedics",
+                "desc": "Advanced care for musculoskeletal conditions, ensuring mobility and pain relief.",
+                "link": "/zabiegi#ortopedia"
+            },
+            "generalSurgery": {
+                "title": "General Surgery",
+                "desc": "Precision surgical interventions with a focus on patient safety and recovery.",
+                "link": "/zabiegi#chirurgia-ogolna"
+            },
+            "urology": {
+                "title": "Urology",
+                "desc": "Comprehensive treatment for urological conditions with state-of-the-art technology.",
+                "link": "/zabiegi#urologia"
+            }
+        },
+        "learnMore": "Learn more"
+    },
+    "testimonials": {
+        "title": "Patient Recommendations",
+        "description": "Authentic ZnanyLekarz reviews highlighting professionalism, care quality, and patient satisfaction.",
+        "ratingLabel": "5.0 / 5.0",
+        "reviewCount": "{count} reviews",
+        "cta": "See all testimonials on ZnanyLekarz",
+        "slideLabel": "Testimonial {index} of {total}"
+    },
+    "pricing": {
+        "title": "Treatment",
+        "titleHighlight": "Price List",
+        "menuBadge": "Luxury menu",
+        "visibleItems": "{count} listed procedures",
+        "visibleCategories": "{count} categories",
+        "selectedDoctorSummary": "Displaying procedures assigned to {doctor} with doctor-specific overrides first and clinic defaults as fallback.",
+        "defaultDoctorSummary": "Explore the clinic-wide menu. Select a doctor to reveal their associated procedures and individual pricing overrides.",
+        "doctorLabel": "Doctor",
+        "doctorAllOption": "All doctors (default prices)",
+        "defaultPricesLabel": "default prices",
+        "currencyLabel": "Display currency",
+        "currencyFallbackNotice": "Exchange rates are currently unavailable. Showing prices in PLN.",
+        "rateSource": "Rate source: {source}",
+        "staleRateWarning": "Exchange rates may be stale. Display values are informational.",
+        "emptyDoctorState": "No price list entries are currently assigned to {doctor}.",
+        "emptyState": "The price menu is being curated. Please check back shortly.",
+        "priceSourceDoctor": "doctor menu",
+        "priceSourceDefault": "clinic default",
+        "rateSourceUnavailable": "n/a",
+        "currencyOptions": {
+            "PLN": "PLN (Polish Złoty)",
+            "EUR": "EUR (Euro)",
+            "USD": "USD (US Dollar)"
+        },
+        "badges": {
+            "additionalOptions": "additional options available",
+            "recurringCharges": "includes recurring stay charges",
+            "startingAt": "from {{price}}"
+        },
+        "disclaimer": "Prices are indicative and may change after consultation.",
+        "downloadButton": "Download Full Price List PDF",
+        "categories": {
+            "face": "Facial Surgery",
+            "breast": "Breast Surgery",
+            "body": "Body Contouring"
+        },
         "items": {
-          "hyaluronic": {
-            "name": "Hyaluronic acid",
-            "desc": "Natural filling of wrinkles and modeling of facial features."
-          },
-          "cellular": {
-            "name": "Cellular matrix",
-            "desc": "Innovative therapy combining platelet-rich plasma with hyaluronic acid."
-          }
+            "deepPlane": "Deep Plane Face Lift",
+            "eyelids": "Upper eyelid correction",
+            "ears": "Ear correction",
+            "implants": "Breast augmentation with implants",
+            "lift": "Breast lift",
+            "reduction": "Breast reduction",
+            "tummy": "Tummy tuck",
+            "lipo": "Liposuction (1 area)",
+            "arms": "Arm lift"
         }
-      },
-      "laryngology": {
-        "title": "Laryngology",
-        "description": "Specialized ENT procedures for throat, nose, and ear conditions with modern techniques.",
-        "items": {
-          "throatExam": {
-            "name": "Throat Examination",
-            "desc": "Comprehensive diagnostic examination of the throat and vocal cords."
-          },
-          "voiceTherapy": {
-            "name": "Voice Therapy",
-            "desc": "Professional treatment for voice disorders and vocal cord conditions."
-          }
-        }
-      },
-      "orthopedics": {
-        "title": "Orthopedics",
-        "description": "Advanced orthopedic treatments for musculoskeletal conditions and joint disorders.",
-        "items": {
-          "jointPain": {
-            "name": "Joint Pain Treatment",
-            "desc": "Diagnosis and treatment of joint pain and mobility issues."
-          },
-          "sportsInjury": {
-            "name": "Sports Injury Rehabilitation",
-            "desc": "Specialized care for sports-related injuries and recovery."
-          }
-        }
-      },
-      "aestheticGynecology": {
-        "title": "Aesthetic Gynecology",
-        "description": "Specialized aesthetic procedures for female intimate health and rejuvenation.",
-        "items": {
-          "rejuvenation": {
-            "name": "Laser Rejuvenation",
-            "desc": "Non-invasive laser treatment for intimate area rejuvenation."
-          },
-          "labiaplasty": {
-            "name": "Labiaplasty",
-            "desc": "Surgical correction of labial shape and size for aesthetic comfort."
-          }
-        }
-      }
-    }
-  },
-  "procedures": {
-    "chooseCategory": "Choose a category",
-    "chooseCategoryDesc": "Explore available procedures in the selected category.",
-    "details": "Details",
-    "procedure": "procedure",
-    "procedures": "procedures"
-  },
-  "staff": {
-    "title": "Our",
-    "titleHighlight": "Team",
-    "subtitle": "Meet our experts for whom work is a passion, and patient safety is the highest value.",
-    "viewCertifications": "View certifications",
-    "member": {
-      "name": "AMC Specialist",
-      "role": "AMC Expert",
-      "bio": "Member of the Art Medical Center team ensuring the highest standard of patient care."
     },
-    "arturSliwinski": {
-      "name": "Artur Śliwiński, MD, PhD",
-      "role": "Specialist in Plastic, Reconstructive and Aesthetic Surgery | Specialist in General Surgery",
-      "bio": "Dr Artur Śliwiński is a board-certified plastic and reconstructive surgeon with over 30 years of professional experience in aesthetic and reconstructive surgery, aesthetic medicine, and general surgery. He is known for combining advanced surgical techniques with a strong focus on patient safety, natural results, and individualized care.\n\nHe is the Founder and Medical Director of AMC Art Medical Center and a consultant plastic and reconstructive surgeon at the Western Pomeranian Oncology Centre in Szczecin, where he specializes in breast reconstruction surgery. From 2010 to 2012, he served as Head of the Plastic and Reconstructive Surgery Department at the 109th Military Hospital in Szczecin.\n\nDr Śliwiński is an active member of leading national and international professional societies, including ISAPS, IPRAS, EACS, and the Polish Society of Plastic, Reconstructive and Aesthetic Surgery, and regularly participates in international conferences and advanced training programs."
-    }
-  },
-  "consultation": {
-    "title": "Book a Consultation",
-    "subtitle": "Choose a convenient time for your consultation. Our specialists will help match the procedure to your needs.",
-    "steps": {
-      "date": "Date",
-      "data": "Details",
-      "confirmation": "Confirmation",
-      "specialist": "Specialist",
-      "time": "Time"
-    },
-    "calendar": {
-      "selectDate": "Select Date",
-      "time": "Time",
-      "loading": "Loading available times...",
-      "unavailable": "Unavailable",
-      "available": "Available",
-      "selectPrompt": "Select a time to continue",
-      "continue": "Continue",
-      "weekdays": [
-        "Mon",
-        "Tue",
-        "Wed",
-        "Thu",
-        "Fri"
-      ],
-      "changeSpecialist": "Change specialist",
-      "noAvailableDates": "No available dates for the selected day"
-    },
-    "form": {
-      "changeDate": "Change date",
-      "yourDetails": "Your Contact Details",
-      "name": "First and Last Name",
-      "namePlaceholder": "John Smith",
-      "email": "Email Address",
-      "emailPlaceholder": "john@example.com",
-      "phone": "Phone Number",
-      "phonePlaceholder": "+1 234 567 890",
-      "notes": "Additional Information (optional)",
-      "notesPlaceholder": "Describe what you're looking for or any questions you have...",
-      "confirmBooking": "Confirm Booking",
-      "at": "at",
-      "changeTime": "Change time",
-      "fillRequired": "Please fill in all required fields"
-    },
-    "confirmation": {
-      "title": "Booking Confirmed!",
-      "message": "Thank you for booking a consultation. You will receive a confirmation email shortly.",
-      "date": "Date",
-      "time": "Time",
-      "contact": "Contact",
-      "backHome": "Return to Homepage",
-      "specialist": "Specialist"
-    },
-    "specialist": {
-      "title": "Choose an AMC Specialist",
-      "subtitle": "Choose the doctor you want to consult with",
-      "loading": "Loading specialists...",
-      "noAvailable": "No specialists are currently available. Please try again later.",
-      "continue": "Next - Choose date",
-      "selectPrompt": "Choose a specialist to continue"
-    },
-    "time": {
-      "changeDate": "Change date",
-      "selectTime": "Select time",
-      "loading": "Loading available times...",
-      "noSlots": "No available times",
-      "continue": "Continue",
-      "selectPrompt": "Select a time to continue"
-    }
-  },
-  "admin": {
-    "common": {
-      "title": "AMC Admin",
-      "menu": "Menu",
-      "openMenu": "Open menu",
-      "closeMenu": "Close menu",
-      "logout": "Logout"
-    },
-    "dashboard": {
-      "loadFailed": "Failed to load dashboard data. Backend may be unavailable.",
-      "errorLabel": "Error:",
-      "title": "Dashboard",
-      "updatedAt": "Updated:",
-      "pendingCount": "{count} pending",
-      "registered": "registered",
-      "active": "active",
-      "revenue": "Revenue",
-      "last30DaysValue": "last {amount} days",
-      "quickActions": "Quick actions",
-      "pendingShortCount": "{count} pend.",
-      "patient": "Patient",
-      "addNew": "Add new",
-      "procedure": "Procedure",
-      "new": "New",
-      "prices": "Prices",
-      "update": "Update",
-      "websiteVisits": "Website visits",
-      "todayCount": "Today: {count}",
-      "todayVisits": "Today's visits",
-      "noVisitsToday": "No visits today",
-      "visitsWillAppear": "Visits will appear here after adding",
-      "consultation": "Consultation",
-      "recentBookings": "Recent bookings",
-      "noBookings": "No bookings",
-      "newBookingsWillAppear": "New bookings will appear here",
-      "popularCategories": "Popular categories",
-      "noData": "No data",
-      "statsWillAppear": "Stats will appear after bookings",
-      "visitsCount": "{count} visits",
-      "revenueOverview": "Revenue overview",
-      "last7Days": "Last 7 days",
-      "of30Days": "{percent}% of 30 days",
-      "last30Days": "Last 30 days",
-      "mainPeriod": "Main period",
-      "totalRevenue": "Total revenue",
-      "allTime": "All time",
-      "dailyRevenue": "Daily revenue",
-      "byCategory": "By category",
-      "byDoctor": "By doctor"
-    },
-    "status": {
-      "pending": "Pending",
-      "confirmed": "Confirmed",
-      "completed": "Completed",
-      "cancelled": "Cancelled",
-      "noShow": "No-show",
-      "pendingShort": "Pend.",
-      "confirmedShort": "Conf."
-    },
-    "payment": {
-      "paid": "Paid",
-      "refunded": "Refunded",
-      "unpaid": "Unpaid"
-    },
-    "bookings": {
-      "all": "All",
-      "selectAll": "Select all",
-      "deleteSelected": "Delete selected ({count})",
-      "noBookings": "No bookings",
-      "noBookingsForFilters": "No bookings for selected filters",
-      "bookingRef": "Booking ref",
-      "client": "Client",
-      "specialist": "Specialist",
-      "dateTime": "Date and time",
-      "status": "Status",
-      "payment": "Payment",
-      "amount": "Amount",
-      "unassigned": "Unassigned",
-      "confirmDeleteTitle": "Confirm deletion",
-      "confirmDeleteDesc": "This operation is irreversible.",
-      "confirmDeletePrefix": "Are you sure you want to delete {count} bookings?",
-      "adminPassword": "Admin password",
-      "adminPasswordPlaceholder": "Enter password",
-      "passwordRequired": "Password is required",
-      "deleting": "Deleting...",
-      "deleteForever": "Delete permanently",
-      "detailsTitle": "Booking details",
-      "service": "Service",
-      "freeConsultation": "Consultation",
-      "date": "Date",
-      "time": "Time",
-      "clientData": "Client data",
-      "notes": "Notes",
-      "changeStatus": "Change status",
-      "confirmAction": "Confirm",
-      "completeAction": "Complete",
-      "cancelAction": "Cancel"
+    "unifiedPricing": {
+        "badge": "Unified Price List",
+        "summary": "All procedures are listed below with the lowest available price shown first. Expand any multi-physician procedure to compare individual pricing.",
+        "from": "from",
+        "doctorCount": "{count} physicians",
+        "comparePrices": "Compare prices",
+        "hidePrices": "Hide prices",
+        "priceComparison": "Price comparison by physician",
+        "lowestBadge": "Lowest",
+        "clinicDefault": "Clinic default",
+        "expand": "Expand",
+        "collapse": "Collapse"
     },
     "patients": {
-      "title": "Patient management",
-      "addPatient": "Add patient",
-      "searchPlaceholder": "Search patient (name, surname, email, phone)...",
-      "active": "Active",
-      "inactive": "Inactive",
-      "details": "Details",
-      "edit": "Edit",
-      "delete": "Delete",
-      "noResults": "No results",
-      "noPatients": "No patients",
-      "noResultsForSearch": "No results for the provided search",
-      "noPatientsAddFirst": "No patients. Click \"Add patient\" to add the first one.",
-      "patient": "Patient",
-      "contact": "Contact",
-      "birthDate": "Date of birth",
-      "statusLabel": "Status",
-      "actions": "Actions",
-      "pesel": "National ID",
-      "confirmDelete": "Are you sure you want to delete this patient? This operation is irreversible.",
-      "tabs": {
-        "bookings": "Bookings ({count})",
-        "communications": "Communication ({count})"
-      },
-      "form": {
-        "editTitle": "Edit patient",
-        "newTitle": "New patient",
-        "firstNameRequired": "First name *",
-        "lastNameRequired": "Last name *",
-        "email": "Email",
-        "phone": "Phone",
-        "birthDate": "Date of birth",
-        "pesel": "National ID",
-        "address": "Address",
-        "notes": "Notes",
-        "notesPlaceholder": "Additional patient information..."
-      },
-      "detailsModal": {
-        "bookingHistory": "Booking history",
-        "communicationHistory": "Communication history"
-      },
-      "booking": {
-        "new": "New booking",
-        "selectProcedure": "Select procedure...",
-        "selectDoctor": "Select doctor...",
-        "create": "Create",
-        "doctorLabel": "Doctor"
-      },
-      "communication": {
-        "sms": "SMS",
-        "email": "Email",
-        "addEntry": "Add entry",
-        "noEntries": "No communication entries",
-        "sentBy": "by {name}",
-        "type": "Type",
-        "note": "Note",
-        "call": "Phone call",
-        "subject": "Subject",
-        "contentRequired": "Content *",
-        "add": "Add"
-      },
-      "prompts": {
-        "smsContent": "Enter SMS message content:",
-        "emailSubject": "Message subject:",
-        "emailContent": "Message content:"
-      },
-      "status": {
-        "patientUpdated": "Patient updated",
-        "patientCreated": "Patient created",
-        "patientSaveFailed": "Failed to save patient",
-        "patientDeleted": "Patient deleted",
-        "patientDeleteFailed": "Failed to delete patient",
-        "bookingCreateFailed": "Failed to create booking",
-        "communicationAddFailed": "Failed to add entry",
-        "noPhone": "Patient has no phone number",
-        "smsLogged": "SMS has been logged (integration in progress)",
-        "smsSendFailed": "Failed to send SMS",
-        "noEmail": "Patient has no email address",
-        "emailLogged": "Email has been logged (integration in progress)",
-        "emailSendFailed": "Failed to send email"
-      }
-    },
-    "nav": {
-      "dashboard": "Dashboard",
-      "analytics": "Analytics",
-      "bookings": "Bookings",
-      "patients": "Patients",
-      "staff": "Team",
-      "procedures": "Procedures",
-      "prices": "Price List",
-      "services": "Services",
-      "news": "News",
-      "gallery": "Gallery",
-      "gallerySections": "Gallery Sections",
-      "fonts": "Fonts",
-      "chatbot": "AI Chatbot",
-      "testimonials": "Testimonials",
-      "account": "Account"
-    },
-    "login": {
-      "createAccount": "Create administrator account",
-      "signIn": "Sign in to the panel",
-      "loginFailed": "Login failed",
-      "fullName": "Full name",
-      "fullNamePlaceholder": "John Smith",
-      "email": "Email",
-      "emailPlaceholder": "admin@amc.com",
-      "password": "Password",
-      "register": "Register",
-      "login": "Login",
-      "hasAccount": "Already have an account? Sign in",
-      "firstTime": "First time? Create an account"
-    },
-    "save": {
-      "unsaved": "You have unsaved changes",
-      "saved": "All changes saved",
-      "discard": "Discard",
-      "saving": "Saving...",
-      "saveChanges": "Save changes"
-    },
-    "analytics": {
-      "title": "Web Analytics Dashboard",
-      "errorTitle": "Unable to load analytics",
-      "retry": "Retry",
-      "totalVisitors": "Total Visitors",
-      "pageViews": "Page Views",
-      "avgSession": "Avg Session Duration",
-      "bounceRate": "Bounce Rate",
-      "trends": "Trend Over Time",
-      "realtime": "Real-time Activity",
-      "trafficSources": "Traffic Source & Conversion",
-      "geography": "Geographic Heat Map",
-      "browserBreakdown": "Browser Distribution",
-      "deviceBreakdown": "Device Distribution",
-      "retention": "Retention Analysis & Churn",
-      "platformBreakdown": "Operating Systems & Screen Resolutions"
-    }
-  },
-  "cookies": {
-    "banner": {
-      "title": "Cookie Preferences",
-      "description": "We use cookies to enhance your experience, analyse site traffic, and personalise content. You can choose which cookies to allow. Essential cookies are always active as they are necessary for the site to function.",
-      "acceptAll": "Accept All",
-      "rejectAll": "Reject All",
-      "customize": "Customize",
-      "policyLink": "Learn more in our",
-      "policyLinkText": "Cookie Policy"
-    },
-    "settings": {
-      "title": "Cookie Settings",
-      "description": "Choose which types of cookies you consent to. Essential cookies cannot be disabled as they are required for core site functionality.",
-      "savePreferences": "Save Preferences",
-      "alwaysOn": "Always on",
-      "close": "Close"
-    },
-    "categories": {
-      "essential": {
-        "title": "Essential",
-        "description": "Required for the website to function. These enable core features like security, session management, and accessibility."
-      },
-      "functional": {
-        "title": "Functional",
-        "description": "Enable enhanced functionality such as performance monitoring and personalised settings."
-      },
-      "analytics": {
-        "title": "Analytics",
-        "description": "Help us understand how visitors interact with the site by collecting anonymous usage data."
-      },
-      "marketing": {
-        "title": "Marketing",
-        "description": "Used to track visitors across websites and display relevant advertisements and engagement tools."
-      }
-    },
-    "trigger": {
-      "label": "Cookie Settings"
-    }
-  },
-  "cookiePolicy": {
-    "title": "Cookie Policy",
-    "lastUpdated": "Last updated: March 2026",
-    "whatAreCookies": {
-      "title": "What Are Cookies?",
-      "content": "Cookies are small text files placed on your device when you visit a website. They are widely used to make websites work efficiently and to provide information to site owners."
-    },
-    "howWeUse": {
-      "title": "How We Use Cookies",
-      "content": "Art Medical Center uses cookies and similar technologies to ensure our website functions correctly, to analyse traffic and usage, and to deliver personalised content. We respect your privacy and comply with the EU General Data Protection Regulation (GDPR) and the ePrivacy Directive."
-    },
-    "categories": {
-      "title": "Types of Cookies We Use",
-      "essential": {
-        "title": "Essential Cookies",
-        "description": "These cookies are strictly necessary for the website to function. They enable core features such as security, session management, and network management.",
-        "examples": "Examples: session cookies, CSRF tokens, locale preference"
-      },
-      "functional": {
-        "title": "Functional Cookies",
-        "description": "These cookies enable enhanced functionality and personalisation, such as remembering your theme preferences and providing performance insights.",
-        "examples": "Examples: Vercel Analytics, Speed Insights, theme settings"
-      },
-      "analytics": {
-        "title": "Analytics Cookies",
-        "description": "These cookies help us understand how visitors interact with our website by collecting and reporting information anonymously.",
-        "examples": "Examples: Google Analytics, PostHog"
-      },
-      "marketing": {
-        "title": "Marketing Cookies",
-        "description": "These cookies are used to track visitors across websites and display relevant advertisements and engagement tools.",
-        "examples": "Examples: Hotjar, Mixpanel, ContentSquare"
-      }
-    },
-    "manageConsent": {
-      "title": "Managing Your Consent",
-      "content": "You can change or withdraw your cookie consent at any time using the cookie settings button on this page or at the bottom-left of any page on our website.",
-      "currentStatus": "Your Current Consent",
-      "essential": "Essential",
-      "functional": "Functional",
-      "analytics": "Analytics",
-      "marketing": "Marketing",
-      "changePreferences": "Change Cookie Preferences"
-    },
-    "thirdParty": {
-      "title": "Third-Party Services",
-      "content": "We use the following third-party services that may set cookies:"
-    },
-    "rights": {
-      "title": "Your Rights",
-      "content": "Under the GDPR, you have the right to access, rectify, and erase your personal data. You may also object to the processing of your data or request data portability. For any requests, please contact us using the information below."
-    },
-    "contact": {
-      "title": "Contact",
-      "content": "If you have any questions about our use of cookies, please contact Art Medical Center at kontakt@artmedicalcenter.pl."
-    }
-  },
-  "privacyPolicy": {
-    "title": "Privacy Policy (GDPR / RODO)",
-    "lastUpdated": "Last updated: March 2026",
-    "intro": "Art Medical Center processes personal data in line with GDPR (EU 2016/679), including health data as a special category under Article 9. We apply organizational and technical safeguards to ensure confidentiality, integrity, and availability.",
-    "lawfulBasis": {
-      "title": "Lawful bases for processing",
-      "content": "For each processing activity we define a lawful basis and purpose. For health data, we apply additional Article 9 GDPR conditions.",
-      "items": {
-        "consent": "Explicit consent from the data subject",
-        "contract": "Performance of a contract or pre-contractual steps",
-        "legalObligation": "Compliance with a legal obligation",
-        "legitimateInterests": "Legitimate interests of the controller (where applicable)"
-      }
-    },
-    "specialCategory": {
-      "title": "Special category data (health)",
-      "content": "Medical data is processed only when Article 9 GDPR conditions are met, including explicit consent or necessity for healthcare provision."
-    },
-    "dpo": {
-      "title": "Data Protection Officer (DPO)",
-      "content": "We assess whether DPO appointment is mandatory based on the scope and nature of sensitive-data processing. DPO contact details are published once formally designated."
-    },
-    "dpia": {
-      "title": "Data Protection Impact Assessment (DPIA)",
-      "content": "For high-risk operations, especially those involving health data, we conduct and maintain DPIAs before launching new processes or systems."
-    },
-    "dpa": {
-      "title": "Data Processing Agreements (DPA) with processors",
-      "content": "Any vendor processing data on our behalf (for example cloud infrastructure providers) operates under a signed DPA defining scope, purpose, safeguards, and obligations."
-    },
-    "security": {
-      "title": "Technical and organizational measures",
-      "items": {
-        "encryption": "Encryption in transit and at rest according to security policy",
-        "accessControl": "Access control and least-privilege enforcement",
-        "logging": "Security logging and incident monitoring",
-        "backups": "Secure backups and recovery procedures"
-      }
-    },
-    "retention": {
-      "title": "Retention periods",
-      "content": "Data is retained only for as long as necessary for the processing purpose or as required by law."
-    },
-    "polishHealthcareLaw": {
-      "title": "Polish law: Patient Rights and Medical Records",
-      "content": "We comply with national requirements for creating, storing, and protecting medical records, including security and interoperability obligations.",
-      "items": {
-        "patientRightsAct": "Processing of medical records in line with the Polish Law on Patients’ Rights and the Patient Ombudsman",
-        "ehrSecurity": "Electronic medical records protected through organizational and technical safeguards",
-        "ehrInteroperability": "Support for interoperability standards including HL7 CDA/FHIR"
-      }
-    },
-    "medicalRetention": {
-      "title": "Medical records retention",
-      "content": "For medical documentation, we apply extended statutory retention windows.",
-      "items": {
-        "standardWindow": "Typical retention period for medical records is 20–30 years (depending on record type and legal trigger)",
-        "legalExceptions": "Special retention cases are handled under sector-specific legal requirements"
-      }
-    },
-    "leastPrivilege": {
-      "title": "Least-privilege access control",
-      "content": "Access to medical data is granted on a least-privilege basis and limited to personnel who need the data to perform authorized duties."
-    },
-    "healthcareInfoSystemLaw": {
-      "title": "Healthcare Information System Law (Poland)",
-      "content": "Where applicable, we align processing operations with Polish e-health standards and required security protocols for entities handling healthcare system data."
-    },
-    "codeOfConduct": {
-      "title": "Healthcare GDPR Code of Conduct",
-      "content": "We treat the national healthcare GDPR Code of Conduct as a voluntary benchmark that supports demonstrable accountability and compliance."
-    },
-    "standards": {
-      "title": "4. Applicable Standards & Certifications",
-      "content": "The following standards are not always explicitly required by law, but are often required by enterprise clients in Poland.",
-      "items": {
-        "iso27001": "ISO/IEC 27001 — Information Security Management (de facto standard for SaaS)",
-        "iso27701": "ISO/IEC 27701 — Privacy Information Management (GDPR alignment)",
-        "iso9001": "ISO 9001 — Quality Management",
-        "industryCodes": "Industry codes of conduct or certifications relevant to health data security"
-      },
-      "status": {
-        "label": "status",
-        "values": {
-          "certified": "certified",
-          "notCertified": "not certified",
-          "inProgress": "in progress",
-          "planned": "planned",
-          "underReview": "under review",
-          "unknown": "unknown"
+        "title": "Patient",
+        "titleHighlight": "Essentials",
+        "items": {
+            "prep": {
+                "title": "Preparation",
+                "desc": "Learn how to prepare for your first visit and planned procedure."
+            },
+            "recovery": {
+                "title": "Recovery",
+                "desc": "Tips for postoperative care for a quick and safe return to form."
+            },
+            "stay": {
+                "title": "Stay at Clinic",
+                "desc": "We ensure the highest standard of care and a comfortable stay in our apartments."
+            },
+            "finance": {
+                "title": "Financing",
+                "desc": "We offer convenient installment systems tailored to your needs."
+            }
         }
-      }
     },
-    "rights": {
-      "title": "Data subject rights",
-      "items": {
-        "access": "Right of access",
-        "rectification": "Right to rectification",
-        "erasure": "Right to erasure",
-        "restriction": "Right to restriction of processing",
-        "portability": "Right to data portability",
-        "objection": "Right to object"
-      }
+    "gallery": {
+        "title": "Our",
+        "titleHighlight": "Gallery",
+        "view": "View",
+        "emptySectionPhotos": "No photos in this section",
+        "emptySections": "No gallery sections.",
+        "showLess": "Show less",
+        "showAll": "Show all ({count})",
+        "counterLabel": "Gallery",
+        "imageAlt": "Gallery image {index}"
     },
-    "requestForm": {
-      "title": "Submit a data rights request",
-      "description": "Use this form to submit a request regarding your personal data. We respond without undue delay and generally within 30 days.",
-      "localeCode": "en",
-      "fields": {
-        "requestType": "Request type",
-        "fullName": "Full name",
-        "email": "Email address",
-        "phone": "Phone (optional)",
-        "country": "Country (optional)",
-        "details": "Request details (optional)",
-        "identityConsent": "I consent to identity verification for handling this request."
-      },
-      "requestTypes": {
-        "access": "Access",
-        "rectification": "Rectification",
-        "erasure": "Erasure",
-        "restriction": "Restriction",
-        "portability": "Portability",
-        "objection": "Objection",
-        "withdraw_consent": "Withdraw consent"
-      },
-      "submit": "Submit request",
-      "submitting": "Submitting...",
-      "success": "Your request was received. Reference number: {reference}",
-      "errors": {
-        "submitFailed": "Unable to submit your request. Please try again."
-      }
+    "procedureModal": {
+        "currency": "PLN",
+        "minutes": "min",
+        "aboutTitle": "About the procedure",
+        "stepsTitle": "Procedure steps",
+        "requirementsTitle": "Requirements and preparation",
+        "preparationsTitle": "Preparations for the procedure",
+        "contraindicationsTitle": "Contraindications",
+        "adverseEventsTitle": "Adverse events",
+        "specialistsTitle": "Specialists",
+        "stepFallback": "Step",
+        "pricingLoadError": "Failed to load the price calculator.",
+        "pricingCalcError": "Failed to calculate pricing.",
+        "priceManagerTitle": "Price calculator",
+        "priceManagerSubtitle": "Configure add-ons, anesthesia, stay and supplementary procedures.",
+        "doctorSelectLabel": "Select doctor",
+        "doctorSelectDefault": "All doctors (default price)",
+        "pricingDoctorApplied": "Pricing for doctor: {{doctor}}",
+        "priceLoading": "Updating calculation…",
+        "priceIncluded": "included",
+        "priceAdditional": "additional",
+        "perDay": "per day",
+        "perUnit": "per unit",
+        "quantity": "Quantity",
+        "includedTotal": "Included total",
+        "additionalTotal": "Additional charges",
+        "grandTotal": "Estimated total",
+        "validUntil": "Valid until {{date}}"
     },
     "contact": {
-      "title": "Privacy contact",
-      "content": "For privacy-related matters contact us at: kontakt@artmedicalcenter.pl",
-      "cookiePolicyLink": "See also our Cookie Policy"
-    }
-  },
-  "medicalTravel": {
-    "hero": {
-      "tag": "International Patient Services",
-      "title": "Medical Travel Orchestration",
-      "subtitle": "AI-powered white-glove healthcare coordination for discerning international patients. From medical assessment to recovery — every detail curated with precision."
+        "title": "Let's be in",
+        "titleHighlight": "Touch",
+        "info": {
+            "title": "Contact Information",
+            "labels": {
+                "address": "Address",
+                "phone": "Phone",
+                "mobile": "Mobile",
+                "email": "Email",
+                "hours": "Opening Hours"
+            },
+            "hours": {
+                "weekdays": "Mon - Fri: 10:00 - 17:00",
+                "saturday": "Sat - Sun: closed"
+            }
+        },
+        "form": {
+            "name": "Name and Surname",
+            "email": "Email",
+            "subject": "Subject",
+            "message": "Message",
+            "submit": "Send Message",
+            "submitting": "Sending...",
+            "successMessage": "Thank you! Your message has been sent successfully. We will contact you soon.",
+            "errorMessage": "Sorry, there was an error sending your message. Please try again or contact us directly.",
+            "errors": {
+                "nameRequired": "Name is required",
+                "nameTooShort": "Name must be at least 2 characters",
+                "emailRequired": "Email is required",
+                "emailInvalid": "Please enter a valid email address",
+                "subjectRequired": "Subject is required",
+                "messageRequired": "Message is required",
+                "messageTooShort": "Message must be at least 10 characters",
+                "captchaRequired": "Please complete the CAPTCHA",
+                "rateLimitExceeded": "Message rate limit exceeded. Please try again shortly."
+            }
+        }
     },
-    "wizard": {
-      "phaseNavigation": "Travel planning phases",
-      "completed": "completed",
-      "current": "current step",
-      "upcoming": "upcoming",
-      "processing": "Processing",
-      "back": "Back",
-      "continue": "Continue",
-      "generateDossier": "Generate Travel Dossier"
+    "news": {
+        "title": "News",
+        "seeAll": "See all",
+        "readMore": "Read more",
+        "noArticles": "No articles available",
+        "pageTitle": "Latest News",
+        "items": {
+            "item1": {
+                "title": "Aesthetics Course at Akademikliniken Stockholm",
+                "excerpt": "Dr. Artur Śliwiński attended the Aesthetics Course held at Akademikliniken Stockholm in Sweden, hosted by Dr. Per Heden."
+            },
+            "item2": {
+                "title": "Innovative Procedure at AMC",
+                "excerpt": "AMC was the first institution in Europe to conduct an innovative orthopaedic knee joint surgery. We are extremely proud of this achievement."
+            },
+            "item3": {
+                "title": "24th ISAPS Congress - Miami Beach",
+                "excerpt": "Dr. Artur Śliwiński spent 5 days at the 24th ISAPS Congress in Miami, Florida, covering an unprecedented range of aesthetic surgery topics."
+            },
+            "item4": {
+                "title": "VII Learning Conference at PMU",
+                "excerpt": "Conference entitled: 'Tumours – scientifically confirmed therapy supporting prevention and nutrition' held at Pomeranian Medical University."
+            },
+            "item5": {
+                "title": "7th International Breast Symposium",
+                "excerpt": "Sharing experiences and looking for answers to the question: what kind of surgery will satisfy the patient? Düsseldorf 2019."
+            },
+            "item6": {
+                "title": "Reconstructive and Aesthetic Surgery",
+                "excerpt": "Dr. Śliwiński consistently expands his knowledge and masters new skills in the scope of plastic surgery to offer the best care."
+            },
+            "item7": {
+                "title": "The First European BioBridge Generation Regeneration Conference",
+                "excerpt": "The First European BioBridge Generation Regeneration Conference was held on 20-21 of last September in beautiful Venice and attracted numerous special guests."
+            },
+            "item8": {
+                "title": "Current Controversies and Latest Techniques in Breast Surgery",
+                "excerpt": "Dr Artur Śliwiński had the honour of attending the 5th Breast Care Surgical Excellence Symposium in Hamburg, focusing on the latest techniques."
+            },
+            "item9": {
+                "title": "3rd International Congress Plastic & Aesthetic Gynecology",
+                "excerpt": "Dr Artur Śliwiński was a guest and speaker at the 3rd International Congress Plastic & Aesthetic Gynecology in Warsaw."
+            },
+            "item10": {
+                "title": "Sixth Bergamo Open Rhinoplasty Course",
+                "excerpt": "Another international event attended by Artur Śliwiński, MD, PhD. The Course was held in Bergamo, Italy, and is the biggest rhinoplasty event globally."
+            },
+            "item11": {
+                "title": "International Video Course in Breast Reconstruction",
+                "excerpt": "Held in Rome and conducted by Professor Stefano Pompei. Dr. Śliwiński was among the few physicians invited from Poland."
+            },
+            "item12": {
+                "title": "BioBridge Poland 2018",
+                "excerpt": "The biggest scientific conference in Poland dedicated to regenerative medicine. Speakers included Artur Śliwiński, MD, PhD."
+            },
+            "item13": {
+                "title": "PANI - beautiful breasts",
+                "excerpt": "October is Breast Cancer Awareness Month. On this occasion, we recommend reading about breast health and prevention."
+            },
+            "item14": {
+                "title": "II CONFERENCE ON BREAST CANCER – ONCOLOGY AND PLASTIC SURGERY",
+                "excerpt": "The 2nd conference on breast cancer – oncology and plastic surgery in Poznań, where Dr. Śliwiński gave a talk on advanced techniques."
+            }
+        }
     },
-    "phases": {
-      "medical-assessment": {
-        "title": "Medical Assessment",
-        "short": "Assessment",
-        "subtitle": "Define your procedure requirements and medical history",
-        "primaryProcedure": "Primary Procedure",
-        "medicalHistory": "Medical History"
-      },
-      "destination-selection": {
-        "title": "Destination Selection",
-        "short": "Destination",
-        "subtitle": "Choose your accredited medical facility and physician",
-        "noResults": "No clinics match your search criteria"
-      },
-      "temporal-planning": {
-        "title": "Temporal Planning",
-        "short": "Schedule",
-        "subtitle": "Plan your treatment timeline and follow-up schedule",
-        "preferredDates": "Preferred Travel Dates",
-        "stayDuration": "Pre & Post-Operative Stay",
-        "followUpSchedule": "Recommended Follow-Up Schedule",
-        "schedulingNote": "Final scheduling is confirmed after medical clearance and physician availability review. Dates are subject to surgical scheduling coordination."
-      },
-      "mobility-mapping": {
-        "title": "Mobility & Transport",
-        "short": "Transport",
-        "subtitle": "Configure premium travel, accommodation, and accessibility needs",
-        "flightClass": "Flight Class",
-        "groundTransport": "Ground Transport Preference",
-        "accessibilityNeeds": "Accommodation & Accessibility Requirements",
-        "clearanceNote": "Medical clearance for air travel will be assessed post-procedure. Return flight scheduling includes buffer time per physician guidance."
-      },
-      "recovery-timeline": {
-        "title": "Recovery Timeline",
-        "short": "Recovery",
-        "subtitle": "Review your post-operative recovery plan and emergency protocols",
-        "recoveryPhases": "Recovery Phases",
-        "emergencyContacts": "Emergency Contacts",
-        "dossierReady": "Ready to generate your travel dossier",
-        "dossierDescription": "Your comprehensive medical travel plan will include flight itineraries, accommodation details, treatment timeline, recovery protocols, cost breakdowns, and packing recommendations."
-      }
+    "proceduresDetailed": {
+        "title": "Procedures",
+        "categories": {
+            "plasticSurgery": {
+                "title": "Plastic Surgery",
+                "description": "Highest-precision surgical procedures for body contouring and facial refinement.",
+                "subcategories": {
+                    "face": {
+                        "title": "Face",
+                        "items": {
+                            "silhouette": {
+                                "name": "Face lifting (Silhouette threads)",
+                                "desc": "Minimally invasive facial rejuvenation using Silhouette threads."
+                            },
+                            "upperEyels": {
+                                "name": "Upper eyelid surgery",
+                                "desc": "Reduction of excess upper eyelid skin to restore a refreshed look."
+                            },
+                            "lowerEyels": {
+                                "name": "Lower eyelid surgery",
+                                "desc": "Removal of under-eye bags and smoothing of the lower eyelid."
+                            },
+                            "nose": {
+                                "name": "Nose correction",
+                                "desc": "Precise plastic surgery of the nose for better facial harmony."
+                            },
+                            "lips": {
+                                "name": "Lip correction",
+                                "desc": "Improvement of lip contour and volume."
+                            },
+                            "ears": {
+                                "name": "Ear correction",
+                                "desc": "Correction of protruding ears and cartilage reshaping."
+                            },
+                            "facelift": {
+                                "name": "Facial surgery (facelift)",
+                                "desc": "Surgical tightening of tissues and removal of excess facial skin.",
+                                "longDescription": "A procedure based on lifting the facial skin layer and enabling removal of excess skin and fat tissue. It can be performed as a full facelift, covering both face and neck correction, or as a partial facelift focused on the jawline area. For the most satisfying results, this procedure is often combined with eyelid surgery. A facelift does not stop the aging process but offers significant rejuvenation, making patients of middle age the best candidates.\n\nClassic facelift includes:\n- Subcutaneous facelift (preparation of the adipocutaneous flap within the subcutaneous layer)\n- Rotation and elevation of the flap upward and backward until ptosis is reduced\n- Removal of excess skin\n\nThis technique does not affect the aging of deeper facial and neck structures in the SMAS layer. Incisions are planned to allow scars to be hidden. The procedure is performed in an operating theatre under general anesthesia with a full surgical and anesthesiology team. Surgery lasts between 2 and 4 hours. The patient typically remains in the clinic for 3 to 5 days."
+                            }
+                        }
+                    },
+                    "breasts": {
+                        "title": "Breasts",
+                        "items": {
+                            "lift": {
+                                "name": "Breast lift",
+                                "desc": "Restoring firmness and shape to the breasts."
+                            },
+                            "augmentation": {
+                                "name": "Breast augmentation",
+                                "desc": "Breast enlargement using modern implants."
+                            }
+                        }
+                    },
+                    "body": {
+                        "title": "Body",
+                        "items": {
+                            "abdomen": {
+                                "name": "Abdominoplasty",
+                                "desc": "Abdominal contouring by removing excess skin and fat."
+                            },
+                            "thighs": {
+                                "name": "Thigh lift",
+                                "desc": "Firming and shaping the contour of the thighs."
+                            },
+                            "arms": {
+                                "name": "Arm lift",
+                                "desc": "Reduction of loose skin on the arms."
+                            }
+                        }
+                    }
+                }
+            },
+            "generalSurgery": {
+                "title": "General Surgery",
+                "description": "Professional surgical procedures performed to the highest safety standards.",
+                "items": {
+                    "inguinal": {
+                        "name": "Inguinal hernia",
+                        "desc": "Surgical treatment of a hernia in the groin."
+                    },
+                    "umbilical": {
+                        "name": "Umbilical hernia",
+                        "desc": "Repair of an abdominal wall defect in the umbilical area."
+                    }
+                }
+            },
+            "aestheticMedicine": {
+                "title": "Aesthetic Medicine",
+                "description": "Minimally invasive rejuvenating and skin-regenerating treatments.",
+                "items": {
+                    "hyaluronic": {
+                        "name": "Hyaluronic acid",
+                        "desc": "Natural filling of wrinkles and modeling of facial features."
+                    },
+                    "cellular": {
+                        "name": "Cellular matrix",
+                        "desc": "Innovative therapy combining platelet-rich plasma with hyaluronic acid."
+                    }
+                }
+            },
+            "laryngology": {
+                "title": "Laryngology",
+                "description": "Specialized ENT procedures for throat, nose, and ear conditions with modern techniques.",
+                "items": {
+                    "throatExam": {
+                        "name": "Throat Examination",
+                        "desc": "Comprehensive diagnostic examination of the throat and vocal cords."
+                    },
+                    "voiceTherapy": {
+                        "name": "Voice Therapy",
+                        "desc": "Professional treatment for voice disorders and vocal cord conditions."
+                    }
+                }
+            },
+            "orthopedics": {
+                "title": "Orthopedics",
+                "description": "Advanced orthopedic treatments for musculoskeletal conditions and joint disorders.",
+                "items": {
+                    "jointPain": {
+                        "name": "Joint Pain Treatment",
+                        "desc": "Diagnosis and treatment of joint pain and mobility issues."
+                    },
+                    "sportsInjury": {
+                        "name": "Sports Injury Rehabilitation",
+                        "desc": "Specialized care for sports-related injuries and recovery."
+                    }
+                }
+            },
+            "aestheticGynecology": {
+                "title": "Aesthetic Gynecology",
+                "description": "Specialized aesthetic procedures for female intimate health and rejuvenation.",
+                "items": {
+                    "rejuvenation": {
+                        "name": "Laser Rejuvenation",
+                        "desc": "Non-invasive laser treatment for intimate area rejuvenation."
+                    },
+                    "labiaplasty": {
+                        "name": "Labiaplasty",
+                        "desc": "Surgical correction of labial shape and size for aesthetic comfort."
+                    }
+                }
+            }
+        }
     },
-    "fields": {
-      "procedureName": "Procedure Name",
-      "procedureNamePlaceholder": "e.g., Rhinoplasty, Breast Augmentation",
-      "category": "Category",
-      "selectCategory": "Select procedure category",
-      "complexity": "Complexity Level",
-      "selectComplexity": "Select complexity",
-      "urgencyLevel": "Urgency Level",
-      "medicalHistorySummary": "Medical History Summary",
-      "medicalHistoryPlaceholder": "Relevant medical history, previous conditions, allergies...",
-      "currentSymptoms": "Current Symptoms / Concerns",
-      "currentSymptomsPlaceholder": "Describe your current symptoms or aesthetic concerns...",
-      "searchClinics": "Search Clinics",
-      "searchClinicsPlaceholder": "Search by name, city, country, or specialty...",
-      "arrivalDate": "Preferred Arrival",
-      "departureDate": "Preferred Departure",
-      "preOpDays": "Pre-Op Days",
-      "preOpDaysHelp": "Days before surgery for assessments",
-      "postOpDays": "Post-Op Days",
-      "postOpDaysHelp": "Recovery days before travel clearance",
-      "totalDays": "Total Days",
-      "localEmergencyNumber": "Local Emergency Number",
-      "clinicEmergencyLine": "Clinic Emergency Line",
-      "coordinatorPhone": "Travel Coordinator",
-      "insuranceEmergencyLine": "Insurance Emergency"
+    "procedures": {
+        "chooseCategory": "Choose a category",
+        "chooseCategoryDesc": "Explore available procedures in the selected category.",
+        "details": "Details",
+        "procedure": "procedure",
+        "procedures": "procedures"
     },
-    "labels": {
-      "elite": "Elite",
-      "partner": "Partner",
-      "verified": "Verified",
-      "reviews": "reviews",
-      "min": "min",
-      "day": "Day",
-      "activities": "Activities",
-      "warningSignals": "Warning Signals"
+    "staff": {
+        "title": "Our",
+        "titleHighlight": "Team",
+        "viewCertifications": "View certifications",
+        "member": {
+            "name": "AMC Specialist",
+            "role": "AMC Expert",
+            "bio": "Member of the Art Medical Center team ensuring the highest standard of patient care."
+        },
+        "arturSliwinski": {
+            "name": "Artur Śliwiński, MD, PhD",
+            "role": "Specialist in Plastic, Reconstructive and Aesthetic Surgery | Specialist in General Surgery",
+            "bio": "Dr Artur Śliwiński is a board-certified plastic and reconstructive surgeon with over 30 years of professional experience in aesthetic and reconstructive surgery, aesthetic medicine, and general surgery. He is known for combining advanced surgical techniques with a strong focus on patient safety, natural results, and individualized care.\n\nHe is the Founder and Medical Director of AMC Art Medical Center and a consultant plastic and reconstructive surgeon at the Western Pomeranian Oncology Centre in Szczecin, where he specializes in breast reconstruction surgery. From 2010 to 2012, he served as Head of the Plastic and Reconstructive Surgery Department at the 109th Military Hospital in Szczecin.\n\nDr Śliwiński is an active member of leading national and international professional societies, including ISAPS, IPRAS, EACS, and the Polish Society of Plastic, Reconstructive and Aesthetic Surgery, and regularly participates in international conferences and advanced training programs."
+        }
     },
-    "privacy": {
-      "encryptionNotice": "All medical information is encrypted with AES-256 standard and stored in compliance with HIPAA and GDPR regulations. Your data is never shared without explicit consent."
+    "consultation": {
+        "title": "Book a Consultation",
+        "steps": {
+            "date": "Date",
+            "data": "Details",
+            "confirmation": "Confirmation",
+            "specialist": "Specialist",
+            "time": "Time"
+        },
+        "calendar": {
+            "selectDate": "Select Date",
+            "time": "Time",
+            "loading": "Loading available times...",
+            "unavailable": "Unavailable",
+            "available": "Available",
+            "selectPrompt": "Select a time to continue",
+            "continue": "Continue",
+            "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+            "changeSpecialist": "Change specialist",
+            "noAvailableDates": "No available dates for the selected day"
+        },
+        "form": {
+            "changeDate": "Change date",
+            "yourDetails": "Your Contact Details",
+            "name": "First and Last Name",
+            "namePlaceholder": "John Smith",
+            "email": "Email Address",
+            "emailPlaceholder": "john@example.com",
+            "phone": "Phone Number",
+            "phonePlaceholder": "+1 234 567 890",
+            "notes": "Additional Information (optional)",
+            "notesPlaceholder": "Describe what you're looking for or any questions you have...",
+            "confirmBooking": "Confirm Booking",
+            "at": "at",
+            "changeTime": "Change time",
+            "fillRequired": "Please fill in all required fields"
+        },
+        "confirmation": {
+            "title": "Booking Confirmed!",
+            "message": "Thank you for booking a consultation. You will receive a confirmation email shortly.",
+            "date": "Date",
+            "time": "Time",
+            "contact": "Contact",
+            "backHome": "Return to Homepage",
+            "specialist": "Specialist"
+        },
+        "specialist": {
+            "title": "Choose an AMC Specialist",
+            "subtitle": "Choose the doctor you want to consult with",
+            "loading": "Loading specialists...",
+            "noAvailable": "No specialists are currently available. Please try again later.",
+            "continue": "Next - Choose date",
+            "selectPrompt": "Choose a specialist to continue"
+        },
+        "time": {
+            "changeDate": "Change date",
+            "selectTime": "Select time",
+            "loading": "Loading available times...",
+            "noSlots": "No available times",
+            "continue": "Continue",
+            "selectPrompt": "Select a time to continue"
+        }
     },
-    "chat": {
-      "title": "Medical Travel Concierge",
-      "encrypted": "End-to-end encrypted",
-      "openChat": "Open medical travel concierge chat",
-      "close": "Close chat",
-      "placeholder": "Ask about procedures, travel, recovery...",
-      "inputLabel": "Type your message",
-      "send": "Send message"
-    },
-    "dossier": {
-      "title": "Your Travel Dossier",
-      "subtitle": "Comprehensive medical travel plan tailored to your requirements",
-      "generated": "Dossier Generated",
-      "procedurePending": "Pending selection",
-      "clinicPending": "Pending selection",
-      "downloadPdf": "Download PDF",
-      "emailDossier": "Email Dossier",
-      "shareableLink": "Shareable Link",
-      "sections": {
-        "medical": "Medical Summary",
-        "destination": "Destination",
-        "schedule": "Schedule",
-        "flights": "Flight Plan",
-        "accommodation": "Accommodation",
-        "transport": "Ground Transport",
-        "carbon": "Environmental Impact",
-        "budget": "Budget Overview",
-        "packing": "Packing Recommendations"
-      },
-      "procedure": "Procedure",
-      "complexity": "Complexity",
-      "urgency": "Urgency",
-      "clinic": "Clinic",
-      "location": "Location",
-      "accreditation": "Accreditation",
-      "arrival": "Arrival",
-      "departure": "Departure",
-      "preOpDays": "Pre-Op Days",
-      "postOpDays": "Post-Op Days",
-      "cabinClass": "Cabin Class",
-      "cost": "Estimated Cost",
-      "property": "Property Type",
-      "luxuryRecovery": "5-Star Recovery Suite (within 15 min of clinic)",
-      "vehicleType": "Vehicle Type",
-      "totalEmissions": "Total CO₂e",
-      "offsetCost": "Offset Cost",
-      "offsetProvider": "Offset Provider",
-      "costLabels": {
-        "medical": "Medical & Surgical",
-        "flights": "Flights",
-        "accommodation": "Accommodation",
-        "transport": "Ground Transport",
-        "concierge": "Concierge Services",
-        "insurance": "Travel Insurance",
-        "carbonOffset": "Carbon Offset",
-        "subtotal": "Subtotal",
-        "taxes": "Taxes & Fees",
-        "total": "Total",
-        "localCurrency": "Equivalent (Local)"
-      }
-    }
-  },
-  "termsOfUse": {
-    "title": "Terms of Use",
-    "lastUpdated": "Last updated: March 2026",
-    "intro": "These Terms of Use (\"Terms\") govern your access to and use of the Art Medical Center platform (\"Platform\"), including all websites, applications, and services operated by Art Medical Center Sp. z o.o. (\"Operator\", \"we\", \"us\"). By accessing or using the Platform, you agree to be bound by these Terms. These Terms are designed to comply with the General Data Protection Regulation (EU 2016/679, \"GDPR\"), the Health Insurance Portability and Accountability Act (\"HIPAA\"), ISO/IEC 27001, ISO/IEC 27701, ISO 9001 standards, and applicable Polish healthcare legislation.",
-    "definitions": {
-      "title": "1. Definitions",
-      "items": {
-        "platform": "\"Platform\" — the website artmedicalcenter.eu, all associated subdomains, mobile applications, and digital services operated by Art Medical Center.",
-        "operator": "\"Operator\" (Data Controller) — Art Medical Center Sp. z o.o., ul. Mariana Langiewicza 28/U1, 70-263 Szczecin, Poland, NIP: [registered NIP], entered in the National Court Register (KRS).",
-        "user": "\"User\" — any natural person who accesses or uses the Platform, whether registered or unregistered.",
-        "patient": "\"Patient\" — a User who has engaged or intends to engage Art Medical Center for medical aesthetic services, consultations, or treatments.",
-        "services": "\"Services\" — all informational, booking, consultation, and communication services provided through the Platform, excluding direct medical treatment.",
-        "content": "\"Content\" — all text, images, graphics, video, data, software, and other materials published on the Platform.",
-        "personalData": "\"Personal Data\" — any information relating to an identified or identifiable natural person, as defined under Article 4(1) GDPR.",
-        "healthData": "\"Health Data\" (Special Category Data) — personal data relating to physical or mental health, including provision of healthcare services, as defined under Article 4(15) GDPR and constituting Protected Health Information (PHI) under HIPAA."
-      }
-    },
-    "acceptance": {
-      "title": "2. Acceptance of Terms",
-      "content": "By accessing, browsing, or using the Platform in any manner, you acknowledge that you have read, understood, and agree to be bound by these Terms, our Privacy Policy, and our Cookie Policy. If you do not agree with any part of these Terms, you must immediately cease using the Platform. Continued use after any updates to these Terms constitutes acceptance of those changes."
-    },
-    "eligibility": {
-      "title": "3. Eligibility",
-      "content": "The Platform is intended for users who are at least 18 years of age. If you are under 18, you may only use the Platform under the supervision of a parent or legal guardian who agrees to be bound by these Terms. For medical aesthetic consultations or treatments, the minimum age is 18, or as required by applicable Polish law. We reserve the right to request proof of age or legal capacity at any time."
-    },
-    "platformServices": {
-      "title": "4. Platform Services",
-      "content": "The Platform provides the following digital services, which do not constitute direct medical treatment:",
-      "items": {
-        "information": "General information about medical aesthetic procedures, technologies, and the medical team",
-        "booking": "Online appointment scheduling and consultation booking",
-        "consultation": "Pre-consultation forms and questionnaire submission",
-        "gallery": "Before-and-after galleries (with patient consent per GDPR Article 6 and Article 9)",
-        "contact": "Secure messaging and communication channels"
-      }
-    },
-    "medicalDisclaimer": {
-      "title": "5. Medical Disclaimer",
-      "content": "The information provided on the Platform is for general educational and informational purposes only. It does not constitute medical advice, diagnosis, or treatment recommendations.",
-      "items": {
-        "noSubstitute": "Platform content is not a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider regarding any medical condition.",
-        "informedConsent": "All medical procedures require a separate, documented informed consent process conducted in person, compliant with the Polish Law on Patients' Rights and the Patient Ombudsman (Ustawa o prawach pacjenta i Rzeczniku Praw Pacjenta).",
-        "individualResults": "Individual treatment results may vary. Images, testimonials, and outcome descriptions are for illustrative purposes only and do not guarantee specific results."
-      }
-    },
-    "userObligations": {
-      "title": "6. User Obligations",
-      "content": "By using the Platform, you agree to the following obligations:",
-      "items": {
-        "accurateInfo": "Provide accurate, complete, and truthful information when submitting forms, creating accounts, or communicating through the Platform",
-        "lawfulUse": "Use the Platform only for lawful purposes and in compliance with all applicable laws, including GDPR, HIPAA (where applicable), and Polish legislation",
-        "noInterference": "Not attempt to interfere with, disrupt, or compromise the security, integrity, or availability of the Platform or its infrastructure",
-        "confidentiality": "Maintain the confidentiality of your account credentials and promptly notify us of any unauthorized access or security breach",
-        "noScraping": "Not engage in automated data collection, web scraping, reverse engineering, or any activity that extracts data from the Platform without prior written consent"
-      }
-    },
-    "accountSecurity": {
-      "title": "7. Account Security and Authentication",
-      "content": "For users who create accounts on the Platform, the following security measures and obligations apply, aligned with ISO/IEC 27001 Annex A controls:",
-      "items": {
-        "credentials": "You are solely responsible for maintaining the confidentiality of your login credentials (username, password, recovery codes). Passwords must meet our minimum strength requirements.",
-        "twoFactor": "Where two-factor authentication (2FA/TOTP) is available, we strongly recommend its use. For administrative accounts, 2FA is mandatory.",
-        "sessionManagement": "Sessions are subject to automatic timeout, secure token rotation, and concurrent session limits to protect against unauthorized access.",
-        "breachNotification": "You must immediately notify us at amc@artmedicalcenter.eu if you suspect unauthorized access to your account. We will investigate and take remedial action in accordance with our Incident Response Plan."
-      }
-    },
-    "dataProtection": {
-      "title": "8. Data Protection and GDPR Compliance",
-      "content": "We process personal data in strict compliance with the General Data Protection Regulation (EU 2016/679), the Polish Act on the Protection of Personal Data (Ustawa o ochronie danych osobowych), and guidance from the Polish Data Protection Authority (UODO). Our processing activities adhere to the following GDPR principles:",
-      "items": {
-        "lawfulness": "Lawfulness, fairness, and transparency (Article 5(1)(a)) — data is processed lawfully, fairly, and in a transparent manner",
-        "purposeLimitation": "Purpose limitation (Article 5(1)(b)) — data is collected for specified, explicit, and legitimate purposes",
-        "dataMinimization": "Data minimization (Article 5(1)(c)) — only data that is adequate, relevant, and necessary is collected",
-        "accuracy": "Accuracy (Article 5(1)(d)) — personal data is kept accurate and up to date",
-        "storageLimitation": "Storage limitation (Article 5(1)(e)) — data is retained only as long as necessary for the processing purpose",
-        "integrity": "Integrity and confidentiality (Article 5(1)(f)) — appropriate technical and organizational measures ensure data security",
-        "accountability": "Accountability (Article 5(2)) — we demonstrate compliance through documentation, audits, and impact assessments"
-      },
-      "privacyPolicyLink": "For complete details on how we process your data, please refer to our",
-      "privacyPolicyLinkText": "Privacy Policy"
-    },
-    "hipaa": {
-      "title": "9. HIPAA Compliance Commitment",
-      "content": "While HIPAA is primarily a United States regulation, Art Medical Center voluntarily adopts HIPAA-aligned safeguards as an international best practice for protecting health information, particularly for patients from the United States and other jurisdictions with equivalent standards:",
-      "items": {
-        "phi": "Protected Health Information (PHI) — all individually identifiable health information is protected with administrative, physical, and technical safeguards",
-        "minimumNecessary": "Minimum Necessary Standard — access to PHI is limited to the minimum amount necessary for the intended purpose",
-        "safeguards": "Administrative, Physical, and Technical Safeguards — including workforce training, facility access controls, encryption, and audit controls as specified in 45 CFR §§ 164.308–164.312",
-        "breachNotification": "Breach Notification Rule — we maintain procedures for detecting, reporting, and responding to breaches of unsecured PHI, including notification to affected individuals and relevant authorities",
-        "businessAssociate": "Business Associate Agreements (BAAs) — third-party vendors who process PHI on our behalf are bound by contractual safeguards equivalent to HIPAA requirements",
-        "patientRights": "Patient Rights — right to access, amend, and receive an accounting of disclosures of PHI, consistent with HIPAA Privacy Rule (45 CFR § 164.524–528)"
-      }
-    },
-    "isoCompliance": {
-      "title": "10. ISO Standards Compliance",
-      "content": "Our information security management system (ISMS) and privacy information management system (PIMS) are designed in accordance with internationally recognized ISO standards:",
-      "items": {
-        "iso27001": "ISO/IEC 27001 — Information Security Management System (ISMS): risk-based approach to protecting information assets, with controls mapped to Annex A",
-        "iso27701": "ISO/IEC 27701 — Privacy Information Management System (PIMS): extension to ISO 27001 providing a framework for managing personal data processing, aligned with GDPR requirements",
-        "iso9001": "ISO 9001 — Quality Management System (QMS): continuous improvement processes for service quality, including patient care workflows and digital service delivery",
-        "iso27018": "ISO/IEC 27018 — Protection of PII in Public Clouds: controls for protecting personally identifiable information in cloud computing environments, applicable to our infrastructure"
-      }
-    },
-    "polishLaw": {
-      "title": "11. Polish Healthcare Legislation",
-      "content": "As a medical facility operating in Poland, we comply with all applicable Polish healthcare legislation, including:",
-      "items": {
-        "patientRights": "Ustawa o prawach pacjenta i Rzeczniku Praw Pacjenta (Law on Patients' Rights and the Patient Ombudsman) — guaranteeing patients' rights to information, consent, privacy, and access to medical records",
-        "medicalRecords": "Retention of medical records for a minimum of 20 years from the end of the calendar year of the last entry, as required by Polish law, with exceptions for specific record types",
-        "informedConsent": "Informed consent requirements — all medical procedures require documented, voluntary informed consent obtained in person by a qualified physician",
-        "healthcareActivity": "Ustawa o działalności leczniczej (Law on Healthcare Activity) — compliance with registration, reporting, and operational requirements for medical facilities"
-      }
-    },
-    "healthData": {
-      "title": "12. Special Category Data: Health Data Processing",
-      "content": "Health data constitutes special category data under GDPR Article 9 and Protected Health Information under HIPAA. We process health data exclusively under the following legal bases:",
-      "items": {
-        "explicitConsent": "Explicit consent (GDPR Article 9(2)(a)) — freely given, specific, informed, and unambiguous consent for defined processing purposes",
-        "medicalNecessity": "Provision of healthcare (GDPR Article 9(2)(h)) — processing necessary for medical diagnosis, treatment, or management of health systems",
-        "vitalInterests": "Vital interests (GDPR Article 9(2)(c)) — where the data subject is physically or legally incapable of giving consent and processing is necessary to protect vital interests",
-        "publicHealth": "Public health (GDPR Article 9(2)(i)) — processing necessary for reasons of public interest in the area of public health"
-      }
-    },
-    "securityMeasures": {
-      "title": "13. Technical and Organizational Security Measures",
-      "content": "In alignment with GDPR Article 32, HIPAA Security Rule, and ISO/IEC 27001, we implement comprehensive security measures to protect the Platform and all data processed through it:",
-      "items": {
-        "encryption": "Encryption — TLS 1.2+ for data in transit; AES-256 encryption for data at rest. All sensitive data transmissions are secured with industry-standard cryptographic protocols.",
-        "accessControl": "Access Control — Role-Based Access Control (RBAC) with principle of least privilege. Multi-factor authentication for administrative functions. Regular access reviews and privilege audits.",
-        "auditLogging": "Audit Logging — comprehensive security event logging with PII redaction, tamper-evident log storage, and automated anomaly detection. Logs retained per regulatory requirements.",
-        "waf": "Web Application Firewall (WAF) — real-time protection against SQL injection, cross-site scripting (XSS), local file inclusion (LFI), and other OWASP Top 10 threats with anomaly scoring.",
-        "incidentResponse": "Incident Response — documented Incident Response Plan (IRP) with defined severity levels, escalation procedures, containment and recovery protocols, and post-incident review.",
-        "backups": "Business Continuity — encrypted backups with tested recovery procedures, defined Recovery Point Objectives (RPO) and Recovery Time Objectives (RTO)."
-      }
-    },
-    "dataSubjectRights": {
-      "title": "14. Data Subject Rights",
-      "content": "Under GDPR and complementary frameworks, you have the following rights regarding your personal data. Requests are processed within 30 days (extendable by 60 days for complex requests) and require identity verification:",
-      "items": {
-        "access": "Right of Access (Article 15) — obtain confirmation of whether your data is being processed and receive a copy of that data",
-        "rectification": "Right to Rectification (Article 16) — request correction of inaccurate personal data or completion of incomplete data",
-        "erasure": "Right to Erasure (Article 17) — request deletion of your personal data, subject to legal retention obligations (e.g., medical records retention periods)",
-        "restriction": "Right to Restriction (Article 18) — request limitation of processing in certain circumstances, such as when accuracy is contested",
-        "portability": "Right to Data Portability (Article 20) — receive your data in a structured, commonly used, machine-readable format (JSON, CSV)",
-        "objection": "Right to Object (Article 21) — object to processing based on legitimate interests, including profiling and direct marketing",
-        "withdrawConsent": "Right to Withdraw Consent (Article 7(3)) — withdraw consent at any time without affecting the lawfulness of processing performed before withdrawal",
-        "complaint": "Right to Lodge a Complaint — file a complaint with the Polish Data Protection Authority (Urząd Ochrony Danych Osobowych, UODO) or your local supervisory authority"
-      }
-    },
-    "dataRetention": {
-      "title": "15. Data Retention Policy",
-      "content": "We retain personal data only for as long as necessary to fulfill the purposes for which it was collected, or as required by law. Specific retention periods include:",
-      "items": {
-        "medicalRecords": "Medical records — minimum 20 years from the end of the calendar year of the last entry, as mandated by Polish healthcare legislation",
-        "contractual": "Contractual data — retained for the duration of the contractual relationship plus the applicable statute of limitations (typically 6 years under Polish civil law)",
-        "consent": "Consent-based data — retained until consent is withdrawn, after which data is securely deleted or anonymized within 30 days",
-        "legal": "Legal obligation data — retained for the period required by applicable law (e.g., tax records: 5 years; employment records: 50 years per Polish labor law)"
-      }
-    },
-    "internationalTransfers": {
-      "title": "16. International Data Transfers",
-      "content": "Where personal data is transferred outside the European Economic Area (EEA), we ensure adequate protection through approved transfer mechanisms: EU Standard Contractual Clauses (SCCs) pursuant to Commission Implementing Decision (EU) 2021/914, adequacy decisions by the European Commission, or binding corporate rules. All international transfers are documented, risk-assessed, and subject to supplementary measures where necessary, in accordance with the Schrems II judgment (C-311/18)."
-    },
-    "intellectualProperty": {
-      "title": "17. Intellectual Property",
-      "content": "All Content on the Platform, including but not limited to text, graphics, logos, images, software, trademarks, trade names, and design elements, is the exclusive property of Art Medical Center or its licensors and is protected by Polish and international intellectual property law. You may not reproduce, distribute, modify, create derivative works, publicly display, or commercially exploit any Content without prior written authorization from the Operator."
+    "admin": {
+        "common": {
+            "title": "AMC Admin",
+            "menu": "Menu",
+            "openMenu": "Open menu",
+            "closeMenu": "Close menu",
+            "logout": "Logout"
+        },
+        "dashboard": {
+            "loadFailed": "Failed to load dashboard data. Backend may be unavailable.",
+            "errorLabel": "Error:",
+            "title": "Dashboard",
+            "updatedAt": "Updated:",
+            "pendingCount": "{count} pending",
+            "registered": "registered",
+            "active": "active",
+            "revenue": "Revenue",
+            "last30DaysValue": "last {amount} days",
+            "quickActions": "Quick actions",
+            "pendingShortCount": "{count} pend.",
+            "patient": "Patient",
+            "addNew": "Add new",
+            "procedure": "Procedure",
+            "new": "New",
+            "prices": "Prices",
+            "update": "Update",
+            "websiteVisits": "Website visits",
+            "todayCount": "Today: {count}",
+            "todayVisits": "Today's visits",
+            "noVisitsToday": "No visits today",
+            "visitsWillAppear": "Visits will appear here after adding",
+            "consultation": "Consultation",
+            "recentBookings": "Recent bookings",
+            "noBookings": "No bookings",
+            "newBookingsWillAppear": "New bookings will appear here",
+            "popularCategories": "Popular categories",
+            "noData": "No data",
+            "statsWillAppear": "Stats will appear after bookings",
+            "visitsCount": "{count} visits",
+            "revenueOverview": "Revenue overview",
+            "last7Days": "Last 7 days",
+            "of30Days": "{percent}% of 30 days",
+            "last30Days": "Last 30 days",
+            "mainPeriod": "Main period",
+            "totalRevenue": "Total revenue",
+            "allTime": "All time",
+            "dailyRevenue": "Daily revenue",
+            "byCategory": "By category",
+            "byDoctor": "By doctor"
+        },
+        "status": {
+            "pending": "Pending",
+            "confirmed": "Confirmed",
+            "completed": "Completed",
+            "cancelled": "Cancelled",
+            "noShow": "No-show",
+            "pendingShort": "Pend.",
+            "confirmedShort": "Conf."
+        },
+        "payment": {
+            "paid": "Paid",
+            "refunded": "Refunded",
+            "unpaid": "Unpaid"
+        },
+        "bookings": {
+            "all": "All",
+            "selectAll": "Select all",
+            "deleteSelected": "Delete selected ({count})",
+            "noBookings": "No bookings",
+            "noBookingsForFilters": "No bookings for selected filters",
+            "bookingRef": "Booking ref",
+            "client": "Client",
+            "specialist": "Specialist",
+            "dateTime": "Date and time",
+            "status": "Status",
+            "payment": "Payment",
+            "amount": "Amount",
+            "unassigned": "Unassigned",
+            "confirmDeleteTitle": "Confirm deletion",
+            "confirmDeleteDesc": "This operation is irreversible.",
+            "confirmDeletePrefix": "Are you sure you want to delete {count} bookings?",
+            "adminPassword": "Admin password",
+            "adminPasswordPlaceholder": "Enter password",
+            "passwordRequired": "Password is required",
+            "deleting": "Deleting...",
+            "deleteForever": "Delete permanently",
+            "detailsTitle": "Booking details",
+            "service": "Service",
+            "freeConsultation": "Consultation",
+            "date": "Date",
+            "time": "Time",
+            "clientData": "Client data",
+            "notes": "Notes",
+            "changeStatus": "Change status",
+            "confirmAction": "Confirm",
+            "completeAction": "Complete",
+            "cancelAction": "Cancel"
+        },
+        "patients": {
+            "title": "Patient management",
+            "addPatient": "Add patient",
+            "searchPlaceholder": "Search patient (name, surname, email, phone)...",
+            "active": "Active",
+            "inactive": "Inactive",
+            "details": "Details",
+            "edit": "Edit",
+            "delete": "Delete",
+            "noResults": "No results",
+            "noPatients": "No patients",
+            "noResultsForSearch": "No results for the provided search",
+            "noPatientsAddFirst": "No patients. Click \"Add patient\" to add the first one.",
+            "patient": "Patient",
+            "contact": "Contact",
+            "birthDate": "Date of birth",
+            "statusLabel": "Status",
+            "actions": "Actions",
+            "pesel": "National ID",
+            "confirmDelete": "Are you sure you want to delete this patient? This operation is irreversible.",
+            "tabs": {
+                "bookings": "Bookings ({count})",
+                "communications": "Communication ({count})"
+            },
+            "form": {
+                "editTitle": "Edit patient",
+                "newTitle": "New patient",
+                "firstNameRequired": "First name *",
+                "lastNameRequired": "Last name *",
+                "email": "Email",
+                "phone": "Phone",
+                "birthDate": "Date of birth",
+                "pesel": "National ID",
+                "address": "Address",
+                "notes": "Notes",
+                "notesPlaceholder": "Additional patient information..."
+            },
+            "detailsModal": {
+                "bookingHistory": "Booking history",
+                "communicationHistory": "Communication history"
+            },
+            "booking": {
+                "new": "New booking",
+                "selectProcedure": "Select procedure...",
+                "selectDoctor": "Select doctor...",
+                "create": "Create",
+                "doctorLabel": "Doctor"
+            },
+            "communication": {
+                "sms": "SMS",
+                "email": "Email",
+                "addEntry": "Add entry",
+                "noEntries": "No communication entries",
+                "sentBy": "by {name}",
+                "type": "Type",
+                "note": "Note",
+                "call": "Phone call",
+                "subject": "Subject",
+                "contentRequired": "Content *",
+                "add": "Add"
+            },
+            "prompts": {
+                "smsContent": "Enter SMS message content:",
+                "emailSubject": "Message subject:",
+                "emailContent": "Message content:"
+            },
+            "status": {
+                "patientUpdated": "Patient updated",
+                "patientCreated": "Patient created",
+                "patientSaveFailed": "Failed to save patient",
+                "patientDeleted": "Patient deleted",
+                "patientDeleteFailed": "Failed to delete patient",
+                "bookingCreateFailed": "Failed to create booking",
+                "communicationAddFailed": "Failed to add entry",
+                "noPhone": "Patient has no phone number",
+                "smsLogged": "SMS has been logged (integration in progress)",
+                "smsSendFailed": "Failed to send SMS",
+                "noEmail": "Patient has no email address",
+                "emailLogged": "Email has been logged (integration in progress)",
+                "emailSendFailed": "Failed to send email"
+            }
+        },
+        "nav": {
+            "dashboard": "Dashboard",
+            "analytics": "Analytics",
+            "bookings": "Bookings",
+            "patients": "Patients",
+            "staff": "Team",
+            "procedures": "Procedures",
+            "prices": "Price List",
+            "services": "Services",
+            "news": "News",
+            "gallery": "Gallery",
+            "gallerySections": "Gallery Sections",
+            "fonts": "Fonts",
+            "chatbot": "AI Chatbot",
+            "testimonials": "Testimonials",
+            "account": "Account"
+        },
+        "login": {
+            "createAccount": "Create administrator account",
+            "signIn": "Sign in to the panel",
+            "loginFailed": "Login failed",
+            "fullName": "Full name",
+            "fullNamePlaceholder": "John Smith",
+            "email": "Email",
+            "emailPlaceholder": "admin@amc.com",
+            "password": "Password",
+            "register": "Register",
+            "login": "Login",
+            "hasAccount": "Already have an account? Sign in",
+            "firstTime": "First time? Create an account"
+        },
+        "save": {
+            "unsaved": "You have unsaved changes",
+            "saved": "All changes saved",
+            "discard": "Discard",
+            "saving": "Saving...",
+            "saveChanges": "Save changes"
+        },
+        "analytics": {
+            "title": "Web Analytics Dashboard",
+            "errorTitle": "Unable to load analytics",
+            "retry": "Retry",
+            "totalVisitors": "Total Visitors",
+            "pageViews": "Page Views",
+            "avgSession": "Avg Session Duration",
+            "bounceRate": "Bounce Rate",
+            "trends": "Trend Over Time",
+            "realtime": "Real-time Activity",
+            "trafficSources": "Traffic Source & Conversion",
+            "geography": "Geographic Heat Map",
+            "browserBreakdown": "Browser Distribution",
+            "deviceBreakdown": "Device Distribution",
+            "retention": "Retention Analysis & Churn",
+            "platformBreakdown": "Operating Systems & Screen Resolutions"
+        }
     },
     "cookies": {
-      "title": "18. Cookies and Tracking Technologies",
-      "content": "The Platform uses cookies and similar technologies in compliance with the ePrivacy Directive (2002/58/EC as amended by 2009/136/EC), GDPR, and Polish Telecommunications Law. We obtain explicit, informed consent before placing non-essential cookies. For complete details, please refer to our",
-      "linkText": "Cookie Policy"
+        "banner": {
+            "title": "Cookie Preferences",
+            "description": "We use cookies to enhance your experience, analyse site traffic, and personalise content. You can choose which cookies to allow. Essential cookies are always active as they are necessary for the site to function.",
+            "acceptAll": "Accept All",
+            "rejectAll": "Reject All",
+            "customize": "Customize",
+            "policyLink": "Learn more in our",
+            "policyLinkText": "Cookie Policy"
+        },
+        "settings": {
+            "title": "Cookie Settings",
+            "description": "Choose which types of cookies you consent to. Essential cookies cannot be disabled as they are required for core site functionality.",
+            "savePreferences": "Save Preferences",
+            "alwaysOn": "Always on",
+            "close": "Close"
+        },
+        "categories": {
+            "essential": {
+                "title": "Essential",
+                "description": "Required for the website to function. These enable core features like security, session management, and accessibility."
+            },
+            "functional": {
+                "title": "Functional",
+                "description": "Enable enhanced functionality such as performance monitoring and personalised settings."
+            },
+            "analytics": {
+                "title": "Analytics",
+                "description": "Help us understand how visitors interact with the site by collecting anonymous usage data."
+            },
+            "marketing": {
+                "title": "Marketing",
+                "description": "Used to track visitors across websites and display relevant advertisements and engagement tools."
+            }
+        },
+        "trigger": {
+            "label": "Cookie Settings"
+        }
     },
-    "thirdPartyLinks": {
-      "title": "19. Third-Party Links and Services",
-      "content": "The Platform may contain links to third-party websites or services (e.g., social media, payment providers). These third parties operate under their own terms and privacy policies, over which we have no control. We are not responsible for the content, privacy practices, or security of any third-party services. We recommend reviewing the applicable terms and privacy policies before providing any personal data to third parties."
+    "cookiePolicy": {
+        "title": "Cookie Policy",
+        "lastUpdated": "Last updated: March 2026",
+        "whatAreCookies": {
+            "title": "What Are Cookies?",
+            "content": "Cookies are small text files placed on your device when you visit a website. They are widely used to make websites work efficiently and to provide information to site owners."
+        },
+        "howWeUse": {
+            "title": "How We Use Cookies",
+            "content": "Art Medical Center uses cookies and similar technologies to ensure our website functions correctly, to analyse traffic and usage, and to deliver personalised content. We respect your privacy and comply with the EU General Data Protection Regulation (GDPR) and the ePrivacy Directive."
+        },
+        "categories": {
+            "title": "Types of Cookies We Use",
+            "essential": {
+                "title": "Essential Cookies",
+                "description": "These cookies are strictly necessary for the website to function. They enable core features such as security, session management, and network management.",
+                "examples": "Examples: session cookies, CSRF tokens, locale preference"
+            },
+            "functional": {
+                "title": "Functional Cookies",
+                "description": "These cookies enable enhanced functionality and personalisation, such as remembering your theme preferences and providing performance insights.",
+                "examples": "Examples: Vercel Analytics, Speed Insights, theme settings"
+            },
+            "analytics": {
+                "title": "Analytics Cookies",
+                "description": "These cookies help us understand how visitors interact with our website by collecting and reporting information anonymously.",
+                "examples": "Examples: Google Analytics, PostHog"
+            },
+            "marketing": {
+                "title": "Marketing Cookies",
+                "description": "These cookies are used to track visitors across websites and display relevant advertisements and engagement tools.",
+                "examples": "Examples: Hotjar, Mixpanel, ContentSquare"
+            }
+        },
+        "manageConsent": {
+            "title": "Managing Your Consent",
+            "content": "You can change or withdraw your cookie consent at any time using the cookie settings button on this page or at the bottom-left of any page on our website.",
+            "currentStatus": "Your Current Consent",
+            "essential": "Essential",
+            "functional": "Functional",
+            "analytics": "Analytics",
+            "marketing": "Marketing",
+            "changePreferences": "Change Cookie Preferences"
+        },
+        "thirdParty": {
+            "title": "Third-Party Services",
+            "content": "We use the following third-party services that may set cookies:"
+        },
+        "rights": {
+            "title": "Your Rights",
+            "content": "Under the GDPR, you have the right to access, rectify, and erase your personal data. You may also object to the processing of your data or request data portability. For any requests, please contact us using the information below."
+        },
+        "contact": {
+            "title": "Contact",
+            "content": "If you have any questions about our use of cookies, please contact Art Medical Center at kontakt@artmedicalcenter.pl."
+        }
     },
-    "liability": {
-      "title": "20. Limitation of Liability",
-      "content": "To the maximum extent permitted by applicable law, the Operator shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of or inability to use the Platform, including but not limited to loss of data, loss of profits, or business interruption. The Platform is provided \"as is\" and \"as available\" without warranties of any kind, whether express or implied. Nothing in these Terms limits or excludes liability for death or personal injury caused by negligence, fraud, or any liability that cannot be limited or excluded under applicable Polish or EU law."
+    "privacyPolicy": {
+        "title": "Privacy Policy (GDPR / RODO)",
+        "lastUpdated": "Last updated: March 2026",
+        "intro": "Art Medical Center processes personal data in line with GDPR (EU 2016/679), including health data as a special category under Article 9. We apply organizational and technical safeguards to ensure confidentiality, integrity, and availability.",
+        "lawfulBasis": {
+            "title": "Lawful bases for processing",
+            "content": "For each processing activity we define a lawful basis and purpose. For health data, we apply additional Article 9 GDPR conditions.",
+            "items": {
+                "consent": "Explicit consent from the data subject",
+                "contract": "Performance of a contract or pre-contractual steps",
+                "legalObligation": "Compliance with a legal obligation",
+                "legitimateInterests": "Legitimate interests of the controller (where applicable)"
+            }
+        },
+        "specialCategory": {
+            "title": "Special category data (health)",
+            "content": "Medical data is processed only when Article 9 GDPR conditions are met, including explicit consent or necessity for healthcare provision."
+        },
+        "dpo": {
+            "title": "Data Protection Officer (DPO)",
+            "content": "We assess whether DPO appointment is mandatory based on the scope and nature of sensitive-data processing. DPO contact details are published once formally designated."
+        },
+        "dpia": {
+            "title": "Data Protection Impact Assessment (DPIA)",
+            "content": "For high-risk operations, especially those involving health data, we conduct and maintain DPIAs before launching new processes or systems."
+        },
+        "dpa": {
+            "title": "Data Processing Agreements (DPA) with processors",
+            "content": "Any vendor processing data on our behalf (for example cloud infrastructure providers) operates under a signed DPA defining scope, purpose, safeguards, and obligations."
+        },
+        "security": {
+            "title": "Technical and organizational measures",
+            "items": {
+                "encryption": "Encryption in transit and at rest according to security policy",
+                "accessControl": "Access control and least-privilege enforcement",
+                "logging": "Security logging and incident monitoring",
+                "backups": "Secure backups and recovery procedures"
+            }
+        },
+        "retention": {
+            "title": "Retention periods",
+            "content": "Data is retained only for as long as necessary for the processing purpose or as required by law."
+        },
+        "polishHealthcareLaw": {
+            "title": "Polish law: Patient Rights and Medical Records",
+            "content": "We comply with national requirements for creating, storing, and protecting medical records, including security and interoperability obligations.",
+            "items": {
+                "patientRightsAct": "Processing of medical records in line with the Polish Law on Patients’ Rights and the Patient Ombudsman",
+                "ehrSecurity": "Electronic medical records protected through organizational and technical safeguards",
+                "ehrInteroperability": "Support for interoperability standards including HL7 CDA/FHIR"
+            }
+        },
+        "medicalRetention": {
+            "title": "Medical records retention",
+            "content": "For medical documentation, we apply extended statutory retention windows.",
+            "items": {
+                "standardWindow": "Typical retention period for medical records is 20–30 years (depending on record type and legal trigger)",
+                "legalExceptions": "Special retention cases are handled under sector-specific legal requirements"
+            }
+        },
+        "leastPrivilege": {
+            "title": "Least-privilege access control",
+            "content": "Access to medical data is granted on a least-privilege basis and limited to personnel who need the data to perform authorized duties."
+        },
+        "healthcareInfoSystemLaw": {
+            "title": "Healthcare Information System Law (Poland)",
+            "content": "Where applicable, we align processing operations with Polish e-health standards and required security protocols for entities handling healthcare system data."
+        },
+        "codeOfConduct": {
+            "title": "Healthcare GDPR Code of Conduct",
+            "content": "We treat the national healthcare GDPR Code of Conduct as a voluntary benchmark that supports demonstrable accountability and compliance."
+        },
+        "standards": {
+            "title": "4. Applicable Standards & Certifications",
+            "content": "The following standards are not always explicitly required by law, but are often required by enterprise clients in Poland.",
+            "items": {
+                "iso27001": "ISO/IEC 27001 — Information Security Management (de facto standard for SaaS)",
+                "iso27701": "ISO/IEC 27701 — Privacy Information Management (GDPR alignment)",
+                "iso9001": "ISO 9001 — Quality Management",
+                "industryCodes": "Industry codes of conduct or certifications relevant to health data security"
+            },
+            "status": {
+                "label": "status",
+                "values": {
+                    "certified": "certified",
+                    "notCertified": "not certified",
+                    "inProgress": "in progress",
+                    "planned": "planned",
+                    "underReview": "under review",
+                    "unknown": "unknown"
+                }
+            }
+        },
+        "rights": {
+            "title": "Data subject rights",
+            "items": {
+                "access": "Right of access",
+                "rectification": "Right to rectification",
+                "erasure": "Right to erasure",
+                "restriction": "Right to restriction of processing",
+                "portability": "Right to data portability",
+                "objection": "Right to object"
+            }
+        },
+        "requestForm": {
+            "title": "Submit a data rights request",
+            "description": "Use this form to submit a request regarding your personal data. We respond without undue delay and generally within 30 days.",
+            "localeCode": "en",
+            "fields": {
+                "requestType": "Request type",
+                "fullName": "Full name",
+                "email": "Email address",
+                "phone": "Phone (optional)",
+                "country": "Country (optional)",
+                "details": "Request details (optional)",
+                "identityConsent": "I consent to identity verification for handling this request."
+            },
+            "requestTypes": {
+                "access": "Access",
+                "rectification": "Rectification",
+                "erasure": "Erasure",
+                "restriction": "Restriction",
+                "portability": "Portability",
+                "objection": "Objection",
+                "withdraw_consent": "Withdraw consent"
+            },
+            "submit": "Submit request",
+            "submitting": "Submitting...",
+            "success": "Your request was received. Reference number: {reference}",
+            "errors": {
+                "submitFailed": "Unable to submit your request. Please try again."
+            }
+        },
+        "contact": {
+            "title": "Privacy contact",
+            "content": "For privacy-related matters contact us at: kontakt@artmedicalcenter.pl",
+            "cookiePolicyLink": "See also our Cookie Policy"
+        }
     },
-    "indemnification": {
-      "title": "21. Indemnification",
-      "content": "You agree to indemnify, defend, and hold harmless Art Medical Center, its directors, officers, employees, agents, and affiliates from and against any claims, liabilities, damages, losses, costs, and expenses (including reasonable legal fees) arising from or relating to: (a) your breach of these Terms; (b) your violation of any applicable law or regulation; (c) your use of the Platform; or (d) any content you submit through the Platform."
+    "medicalTravel": {
+        "hero": {
+            "tag": "International Patient Services",
+            "title": "Medical Travel Orchestration",
+            "subtitle": "AI-powered white-glove healthcare coordination for discerning international patients. From medical assessment to recovery — every detail curated with precision."
+        },
+        "wizard": {
+            "phaseNavigation": "Travel planning phases",
+            "completed": "completed",
+            "current": "current step",
+            "upcoming": "upcoming",
+            "processing": "Processing",
+            "back": "Back",
+            "continue": "Continue",
+            "generateDossier": "Generate Travel Dossier"
+        },
+        "phases": {
+            "medical-assessment": {
+                "title": "Medical Assessment",
+                "short": "Assessment",
+                "subtitle": "Define your procedure requirements and medical history",
+                "primaryProcedure": "Primary Procedure",
+                "medicalHistory": "Medical History"
+            },
+            "destination-selection": {
+                "title": "Destination Selection",
+                "short": "Destination",
+                "subtitle": "Choose your accredited medical facility and physician",
+                "noResults": "No clinics match your search criteria"
+            },
+            "temporal-planning": {
+                "title": "Temporal Planning",
+                "short": "Schedule",
+                "subtitle": "Plan your treatment timeline and follow-up schedule",
+                "preferredDates": "Preferred Travel Dates",
+                "stayDuration": "Pre & Post-Operative Stay",
+                "followUpSchedule": "Recommended Follow-Up Schedule",
+                "schedulingNote": "Final scheduling is confirmed after medical clearance and physician availability review. Dates are subject to surgical scheduling coordination."
+            },
+            "mobility-mapping": {
+                "title": "Mobility & Transport",
+                "short": "Transport",
+                "subtitle": "Configure premium travel, accommodation, and accessibility needs",
+                "flightClass": "Flight Class",
+                "groundTransport": "Ground Transport Preference",
+                "accessibilityNeeds": "Accommodation & Accessibility Requirements",
+                "clearanceNote": "Medical clearance for air travel will be assessed post-procedure. Return flight scheduling includes buffer time per physician guidance."
+            },
+            "recovery-timeline": {
+                "title": "Recovery Timeline",
+                "short": "Recovery",
+                "subtitle": "Review your post-operative recovery plan and emergency protocols",
+                "recoveryPhases": "Recovery Phases",
+                "emergencyContacts": "Emergency Contacts",
+                "dossierReady": "Ready to generate your travel dossier",
+                "dossierDescription": "Your comprehensive medical travel plan will include flight itineraries, accommodation details, treatment timeline, recovery protocols, cost breakdowns, and packing recommendations."
+            }
+        },
+        "fields": {
+            "procedureName": "Procedure Name",
+            "procedureNamePlaceholder": "e.g., Rhinoplasty, Breast Augmentation",
+            "category": "Category",
+            "selectCategory": "Select procedure category",
+            "complexity": "Complexity Level",
+            "selectComplexity": "Select complexity",
+            "urgencyLevel": "Urgency Level",
+            "medicalHistorySummary": "Medical History Summary",
+            "medicalHistoryPlaceholder": "Relevant medical history, previous conditions, allergies...",
+            "currentSymptoms": "Current Symptoms / Concerns",
+            "currentSymptomsPlaceholder": "Describe your current symptoms or aesthetic concerns...",
+            "searchClinics": "Search Clinics",
+            "searchClinicsPlaceholder": "Search by name, city, country, or specialty...",
+            "arrivalDate": "Preferred Arrival",
+            "departureDate": "Preferred Departure",
+            "preOpDays": "Pre-Op Days",
+            "preOpDaysHelp": "Days before surgery for assessments",
+            "postOpDays": "Post-Op Days",
+            "postOpDaysHelp": "Recovery days before travel clearance",
+            "totalDays": "Total Days",
+            "localEmergencyNumber": "Local Emergency Number",
+            "clinicEmergencyLine": "Clinic Emergency Line",
+            "coordinatorPhone": "Travel Coordinator",
+            "insuranceEmergencyLine": "Insurance Emergency"
+        },
+        "labels": {
+            "elite": "Elite",
+            "partner": "Partner",
+            "verified": "Verified",
+            "reviews": "reviews",
+            "min": "min",
+            "day": "Day",
+            "activities": "Activities",
+            "warningSignals": "Warning Signals"
+        },
+        "privacy": {
+            "encryptionNotice": "All medical information is encrypted with AES-256 standard and stored in compliance with HIPAA and GDPR regulations. Your data is never shared without explicit consent."
+        },
+        "chat": {
+            "title": "Medical Travel Concierge",
+            "encrypted": "End-to-end encrypted",
+            "openChat": "Open medical travel concierge chat",
+            "close": "Close chat",
+            "placeholder": "Ask about procedures, travel, recovery...",
+            "inputLabel": "Type your message",
+            "send": "Send message"
+        },
+        "dossier": {
+            "title": "Your Travel Dossier",
+            "subtitle": "Comprehensive medical travel plan tailored to your requirements",
+            "generated": "Dossier Generated",
+            "procedurePending": "Pending selection",
+            "clinicPending": "Pending selection",
+            "downloadPdf": "Download PDF",
+            "emailDossier": "Email Dossier",
+            "shareableLink": "Shareable Link",
+            "sections": {
+                "medical": "Medical Summary",
+                "destination": "Destination",
+                "schedule": "Schedule",
+                "flights": "Flight Plan",
+                "accommodation": "Accommodation",
+                "transport": "Ground Transport",
+                "carbon": "Environmental Impact",
+                "budget": "Budget Overview",
+                "packing": "Packing Recommendations"
+            },
+            "procedure": "Procedure",
+            "complexity": "Complexity",
+            "urgency": "Urgency",
+            "clinic": "Clinic",
+            "location": "Location",
+            "accreditation": "Accreditation",
+            "arrival": "Arrival",
+            "departure": "Departure",
+            "preOpDays": "Pre-Op Days",
+            "postOpDays": "Post-Op Days",
+            "cabinClass": "Cabin Class",
+            "cost": "Estimated Cost",
+            "property": "Property Type",
+            "luxuryRecovery": "5-Star Recovery Suite (within 15 min of clinic)",
+            "vehicleType": "Vehicle Type",
+            "totalEmissions": "Total CO₂e",
+            "offsetCost": "Offset Cost",
+            "offsetProvider": "Offset Provider",
+            "costLabels": {
+                "medical": "Medical & Surgical",
+                "flights": "Flights",
+                "accommodation": "Accommodation",
+                "transport": "Ground Transport",
+                "concierge": "Concierge Services",
+                "insurance": "Travel Insurance",
+                "carbonOffset": "Carbon Offset",
+                "subtotal": "Subtotal",
+                "taxes": "Taxes & Fees",
+                "total": "Total",
+                "localCurrency": "Equivalent (Local)"
+            }
+        }
     },
-    "breachNotification": {
-      "title": "22. Data Breach Notification",
-      "content": "In the event of a personal data breach, we follow documented breach notification procedures in compliance with multiple regulatory frameworks:",
-      "items": {
-        "gdpr72hours": "GDPR (Article 33) — notification to the supervisory authority (UODO) within 72 hours of becoming aware of a breach likely to result in a risk to data subjects' rights and freedoms",
-        "hipaa60days": "HIPAA Breach Notification Rule (45 CFR §§ 164.400–414) — notification to affected individuals no later than 60 days after discovery; notification to HHS for breaches affecting 500+ individuals",
-        "affectedParties": "Communication to affected data subjects (GDPR Article 34) without undue delay when the breach is likely to result in a high risk to their rights and freedoms",
-        "supervisoryAuthority": "Documentation of all breaches, including facts, effects, and remedial actions taken, maintained in our breach register as required by GDPR Article 33(5)"
-      }
+    "termsOfUse": {
+        "title": "Terms of Use",
+        "lastUpdated": "Last updated: March 2026",
+        "intro": "These Terms of Use (\"Terms\") govern your access to and use of the Art Medical Center platform (\"Platform\"), including all websites, applications, and services operated by Art Medical Center Sp. z o.o. (\"Operator\", \"we\", \"us\"). By accessing or using the Platform, you agree to be bound by these Terms. These Terms are designed to comply with the General Data Protection Regulation (EU 2016/679, \"GDPR\"), the Health Insurance Portability and Accountability Act (\"HIPAA\"), ISO/IEC 27001, ISO/IEC 27701, ISO 9001 standards, and applicable Polish healthcare legislation.",
+        "definitions": {
+            "title": "1. Definitions",
+            "items": {
+                "platform": "\"Platform\" — the website artmedicalcenter.eu, all associated subdomains, mobile applications, and digital services operated by Art Medical Center.",
+                "operator": "\"Operator\" (Data Controller) — Art Medical Center Sp. z o.o., ul. Mariana Langiewicza 28/U1, 70-263 Szczecin, Poland, NIP: [registered NIP], entered in the National Court Register (KRS).",
+                "user": "\"User\" — any natural person who accesses or uses the Platform, whether registered or unregistered.",
+                "patient": "\"Patient\" — a User who has engaged or intends to engage Art Medical Center for medical aesthetic services, consultations, or treatments.",
+                "services": "\"Services\" — all informational, booking, consultation, and communication services provided through the Platform, excluding direct medical treatment.",
+                "content": "\"Content\" — all text, images, graphics, video, data, software, and other materials published on the Platform.",
+                "personalData": "\"Personal Data\" — any information relating to an identified or identifiable natural person, as defined under Article 4(1) GDPR.",
+                "healthData": "\"Health Data\" (Special Category Data) — personal data relating to physical or mental health, including provision of healthcare services, as defined under Article 4(15) GDPR and constituting Protected Health Information (PHI) under HIPAA."
+            }
+        },
+        "acceptance": {
+            "title": "2. Acceptance of Terms",
+            "content": "By accessing, browsing, or using the Platform in any manner, you acknowledge that you have read, understood, and agree to be bound by these Terms, our Privacy Policy, and our Cookie Policy. If you do not agree with any part of these Terms, you must immediately cease using the Platform. Continued use after any updates to these Terms constitutes acceptance of those changes."
+        },
+        "eligibility": {
+            "title": "3. Eligibility",
+            "content": "The Platform is intended for users who are at least 18 years of age. If you are under 18, you may only use the Platform under the supervision of a parent or legal guardian who agrees to be bound by these Terms. For medical aesthetic consultations or treatments, the minimum age is 18, or as required by applicable Polish law. We reserve the right to request proof of age or legal capacity at any time."
+        },
+        "platformServices": {
+            "title": "4. Platform Services",
+            "content": "The Platform provides the following digital services, which do not constitute direct medical treatment:",
+            "items": {
+                "information": "General information about medical aesthetic procedures, technologies, and the medical team",
+                "booking": "Online appointment scheduling and consultation booking",
+                "consultation": "Pre-consultation forms and questionnaire submission",
+                "gallery": "Before-and-after galleries (with patient consent per GDPR Article 6 and Article 9)",
+                "contact": "Secure messaging and communication channels"
+            }
+        },
+        "medicalDisclaimer": {
+            "title": "5. Medical Disclaimer",
+            "content": "The information provided on the Platform is for general educational and informational purposes only. It does not constitute medical advice, diagnosis, or treatment recommendations.",
+            "items": {
+                "noSubstitute": "Platform content is not a substitute for professional medical advice, diagnosis, or treatment. Always consult a qualified healthcare provider regarding any medical condition.",
+                "informedConsent": "All medical procedures require a separate, documented informed consent process conducted in person, compliant with the Polish Law on Patients' Rights and the Patient Ombudsman (Ustawa o prawach pacjenta i Rzeczniku Praw Pacjenta).",
+                "individualResults": "Individual treatment results may vary. Images, testimonials, and outcome descriptions are for illustrative purposes only and do not guarantee specific results."
+            }
+        },
+        "userObligations": {
+            "title": "6. User Obligations",
+            "content": "By using the Platform, you agree to the following obligations:",
+            "items": {
+                "accurateInfo": "Provide accurate, complete, and truthful information when submitting forms, creating accounts, or communicating through the Platform",
+                "lawfulUse": "Use the Platform only for lawful purposes and in compliance with all applicable laws, including GDPR, HIPAA (where applicable), and Polish legislation",
+                "noInterference": "Not attempt to interfere with, disrupt, or compromise the security, integrity, or availability of the Platform or its infrastructure",
+                "confidentiality": "Maintain the confidentiality of your account credentials and promptly notify us of any unauthorized access or security breach",
+                "noScraping": "Not engage in automated data collection, web scraping, reverse engineering, or any activity that extracts data from the Platform without prior written consent"
+            }
+        },
+        "accountSecurity": {
+            "title": "7. Account Security and Authentication",
+            "content": "For users who create accounts on the Platform, the following security measures and obligations apply, aligned with ISO/IEC 27001 Annex A controls:",
+            "items": {
+                "credentials": "You are solely responsible for maintaining the confidentiality of your login credentials (username, password, recovery codes). Passwords must meet our minimum strength requirements.",
+                "twoFactor": "Where two-factor authentication (2FA/TOTP) is available, we strongly recommend its use. For administrative accounts, 2FA is mandatory.",
+                "sessionManagement": "Sessions are subject to automatic timeout, secure token rotation, and concurrent session limits to protect against unauthorized access.",
+                "breachNotification": "You must immediately notify us at amc@artmedicalcenter.eu if you suspect unauthorized access to your account. We will investigate and take remedial action in accordance with our Incident Response Plan."
+            }
+        },
+        "dataProtection": {
+            "title": "8. Data Protection and GDPR Compliance",
+            "content": "We process personal data in strict compliance with the General Data Protection Regulation (EU 2016/679), the Polish Act on the Protection of Personal Data (Ustawa o ochronie danych osobowych), and guidance from the Polish Data Protection Authority (UODO). Our processing activities adhere to the following GDPR principles:",
+            "items": {
+                "lawfulness": "Lawfulness, fairness, and transparency (Article 5(1)(a)) — data is processed lawfully, fairly, and in a transparent manner",
+                "purposeLimitation": "Purpose limitation (Article 5(1)(b)) — data is collected for specified, explicit, and legitimate purposes",
+                "dataMinimization": "Data minimization (Article 5(1)(c)) — only data that is adequate, relevant, and necessary is collected",
+                "accuracy": "Accuracy (Article 5(1)(d)) — personal data is kept accurate and up to date",
+                "storageLimitation": "Storage limitation (Article 5(1)(e)) — data is retained only as long as necessary for the processing purpose",
+                "integrity": "Integrity and confidentiality (Article 5(1)(f)) — appropriate technical and organizational measures ensure data security",
+                "accountability": "Accountability (Article 5(2)) — we demonstrate compliance through documentation, audits, and impact assessments"
+            },
+            "privacyPolicyLink": "For complete details on how we process your data, please refer to our",
+            "privacyPolicyLinkText": "Privacy Policy"
+        },
+        "hipaa": {
+            "title": "9. HIPAA Compliance Commitment",
+            "content": "While HIPAA is primarily a United States regulation, Art Medical Center voluntarily adopts HIPAA-aligned safeguards as an international best practice for protecting health information, particularly for patients from the United States and other jurisdictions with equivalent standards:",
+            "items": {
+                "phi": "Protected Health Information (PHI) — all individually identifiable health information is protected with administrative, physical, and technical safeguards",
+                "minimumNecessary": "Minimum Necessary Standard — access to PHI is limited to the minimum amount necessary for the intended purpose",
+                "safeguards": "Administrative, Physical, and Technical Safeguards — including workforce training, facility access controls, encryption, and audit controls as specified in 45 CFR §§ 164.308–164.312",
+                "breachNotification": "Breach Notification Rule — we maintain procedures for detecting, reporting, and responding to breaches of unsecured PHI, including notification to affected individuals and relevant authorities",
+                "businessAssociate": "Business Associate Agreements (BAAs) — third-party vendors who process PHI on our behalf are bound by contractual safeguards equivalent to HIPAA requirements",
+                "patientRights": "Patient Rights — right to access, amend, and receive an accounting of disclosures of PHI, consistent with HIPAA Privacy Rule (45 CFR § 164.524–528)"
+            }
+        },
+        "isoCompliance": {
+            "title": "10. ISO Standards Compliance",
+            "content": "Our information security management system (ISMS) and privacy information management system (PIMS) are designed in accordance with internationally recognized ISO standards:",
+            "items": {
+                "iso27001": "ISO/IEC 27001 — Information Security Management System (ISMS): risk-based approach to protecting information assets, with controls mapped to Annex A",
+                "iso27701": "ISO/IEC 27701 — Privacy Information Management System (PIMS): extension to ISO 27001 providing a framework for managing personal data processing, aligned with GDPR requirements",
+                "iso9001": "ISO 9001 — Quality Management System (QMS): continuous improvement processes for service quality, including patient care workflows and digital service delivery",
+                "iso27018": "ISO/IEC 27018 — Protection of PII in Public Clouds: controls for protecting personally identifiable information in cloud computing environments, applicable to our infrastructure"
+            }
+        },
+        "polishLaw": {
+            "title": "11. Polish Healthcare Legislation",
+            "content": "As a medical facility operating in Poland, we comply with all applicable Polish healthcare legislation, including:",
+            "items": {
+                "patientRights": "Ustawa o prawach pacjenta i Rzeczniku Praw Pacjenta (Law on Patients' Rights and the Patient Ombudsman) — guaranteeing patients' rights to information, consent, privacy, and access to medical records",
+                "medicalRecords": "Retention of medical records for a minimum of 20 years from the end of the calendar year of the last entry, as required by Polish law, with exceptions for specific record types",
+                "informedConsent": "Informed consent requirements — all medical procedures require documented, voluntary informed consent obtained in person by a qualified physician",
+                "healthcareActivity": "Ustawa o działalności leczniczej (Law on Healthcare Activity) — compliance with registration, reporting, and operational requirements for medical facilities"
+            }
+        },
+        "healthData": {
+            "title": "12. Special Category Data: Health Data Processing",
+            "content": "Health data constitutes special category data under GDPR Article 9 and Protected Health Information under HIPAA. We process health data exclusively under the following legal bases:",
+            "items": {
+                "explicitConsent": "Explicit consent (GDPR Article 9(2)(a)) — freely given, specific, informed, and unambiguous consent for defined processing purposes",
+                "medicalNecessity": "Provision of healthcare (GDPR Article 9(2)(h)) — processing necessary for medical diagnosis, treatment, or management of health systems",
+                "vitalInterests": "Vital interests (GDPR Article 9(2)(c)) — where the data subject is physically or legally incapable of giving consent and processing is necessary to protect vital interests",
+                "publicHealth": "Public health (GDPR Article 9(2)(i)) — processing necessary for reasons of public interest in the area of public health"
+            }
+        },
+        "securityMeasures": {
+            "title": "13. Technical and Organizational Security Measures",
+            "content": "In alignment with GDPR Article 32, HIPAA Security Rule, and ISO/IEC 27001, we implement comprehensive security measures to protect the Platform and all data processed through it:",
+            "items": {
+                "encryption": "Encryption — TLS 1.2+ for data in transit; AES-256 encryption for data at rest. All sensitive data transmissions are secured with industry-standard cryptographic protocols.",
+                "accessControl": "Access Control — Role-Based Access Control (RBAC) with principle of least privilege. Multi-factor authentication for administrative functions. Regular access reviews and privilege audits.",
+                "auditLogging": "Audit Logging — comprehensive security event logging with PII redaction, tamper-evident log storage, and automated anomaly detection. Logs retained per regulatory requirements.",
+                "waf": "Web Application Firewall (WAF) — real-time protection against SQL injection, cross-site scripting (XSS), local file inclusion (LFI), and other OWASP Top 10 threats with anomaly scoring.",
+                "incidentResponse": "Incident Response — documented Incident Response Plan (IRP) with defined severity levels, escalation procedures, containment and recovery protocols, and post-incident review.",
+                "backups": "Business Continuity — encrypted backups with tested recovery procedures, defined Recovery Point Objectives (RPO) and Recovery Time Objectives (RTO)."
+            }
+        },
+        "dataSubjectRights": {
+            "title": "14. Data Subject Rights",
+            "content": "Under GDPR and complementary frameworks, you have the following rights regarding your personal data. Requests are processed within 30 days (extendable by 60 days for complex requests) and require identity verification:",
+            "items": {
+                "access": "Right of Access (Article 15) — obtain confirmation of whether your data is being processed and receive a copy of that data",
+                "rectification": "Right to Rectification (Article 16) — request correction of inaccurate personal data or completion of incomplete data",
+                "erasure": "Right to Erasure (Article 17) — request deletion of your personal data, subject to legal retention obligations (e.g., medical records retention periods)",
+                "restriction": "Right to Restriction (Article 18) — request limitation of processing in certain circumstances, such as when accuracy is contested",
+                "portability": "Right to Data Portability (Article 20) — receive your data in a structured, commonly used, machine-readable format (JSON, CSV)",
+                "objection": "Right to Object (Article 21) — object to processing based on legitimate interests, including profiling and direct marketing",
+                "withdrawConsent": "Right to Withdraw Consent (Article 7(3)) — withdraw consent at any time without affecting the lawfulness of processing performed before withdrawal",
+                "complaint": "Right to Lodge a Complaint — file a complaint with the Polish Data Protection Authority (Urząd Ochrony Danych Osobowych, UODO) or your local supervisory authority"
+            }
+        },
+        "dataRetention": {
+            "title": "15. Data Retention Policy",
+            "content": "We retain personal data only for as long as necessary to fulfill the purposes for which it was collected, or as required by law. Specific retention periods include:",
+            "items": {
+                "medicalRecords": "Medical records — minimum 20 years from the end of the calendar year of the last entry, as mandated by Polish healthcare legislation",
+                "contractual": "Contractual data — retained for the duration of the contractual relationship plus the applicable statute of limitations (typically 6 years under Polish civil law)",
+                "consent": "Consent-based data — retained until consent is withdrawn, after which data is securely deleted or anonymized within 30 days",
+                "legal": "Legal obligation data — retained for the period required by applicable law (e.g., tax records: 5 years; employment records: 50 years per Polish labor law)"
+            }
+        },
+        "internationalTransfers": {
+            "title": "16. International Data Transfers",
+            "content": "Where personal data is transferred outside the European Economic Area (EEA), we ensure adequate protection through approved transfer mechanisms: EU Standard Contractual Clauses (SCCs) pursuant to Commission Implementing Decision (EU) 2021/914, adequacy decisions by the European Commission, or binding corporate rules. All international transfers are documented, risk-assessed, and subject to supplementary measures where necessary, in accordance with the Schrems II judgment (C-311/18)."
+        },
+        "intellectualProperty": {
+            "title": "17. Intellectual Property",
+            "content": "All Content on the Platform, including but not limited to text, graphics, logos, images, software, trademarks, trade names, and design elements, is the exclusive property of Art Medical Center or its licensors and is protected by Polish and international intellectual property law. You may not reproduce, distribute, modify, create derivative works, publicly display, or commercially exploit any Content without prior written authorization from the Operator."
+        },
+        "cookies": {
+            "title": "18. Cookies and Tracking Technologies",
+            "content": "The Platform uses cookies and similar technologies in compliance with the ePrivacy Directive (2002/58/EC as amended by 2009/136/EC), GDPR, and Polish Telecommunications Law. We obtain explicit, informed consent before placing non-essential cookies. For complete details, please refer to our",
+            "linkText": "Cookie Policy"
+        },
+        "thirdPartyLinks": {
+            "title": "19. Third-Party Links and Services",
+            "content": "The Platform may contain links to third-party websites or services (e.g., social media, payment providers). These third parties operate under their own terms and privacy policies, over which we have no control. We are not responsible for the content, privacy practices, or security of any third-party services. We recommend reviewing the applicable terms and privacy policies before providing any personal data to third parties."
+        },
+        "liability": {
+            "title": "20. Limitation of Liability",
+            "content": "To the maximum extent permitted by applicable law, the Operator shall not be liable for any indirect, incidental, special, consequential, or punitive damages arising from your use of or inability to use the Platform, including but not limited to loss of data, loss of profits, or business interruption. The Platform is provided \"as is\" and \"as available\" without warranties of any kind, whether express or implied. Nothing in these Terms limits or excludes liability for death or personal injury caused by negligence, fraud, or any liability that cannot be limited or excluded under applicable Polish or EU law."
+        },
+        "indemnification": {
+            "title": "21. Indemnification",
+            "content": "You agree to indemnify, defend, and hold harmless Art Medical Center, its directors, officers, employees, agents, and affiliates from and against any claims, liabilities, damages, losses, costs, and expenses (including reasonable legal fees) arising from or relating to: (a) your breach of these Terms; (b) your violation of any applicable law or regulation; (c) your use of the Platform; or (d) any content you submit through the Platform."
+        },
+        "breachNotification": {
+            "title": "22. Data Breach Notification",
+            "content": "In the event of a personal data breach, we follow documented breach notification procedures in compliance with multiple regulatory frameworks:",
+            "items": {
+                "gdpr72hours": "GDPR (Article 33) — notification to the supervisory authority (UODO) within 72 hours of becoming aware of a breach likely to result in a risk to data subjects' rights and freedoms",
+                "hipaa60days": "HIPAA Breach Notification Rule (45 CFR §§ 164.400–414) — notification to affected individuals no later than 60 days after discovery; notification to HHS for breaches affecting 500+ individuals",
+                "affectedParties": "Communication to affected data subjects (GDPR Article 34) without undue delay when the breach is likely to result in a high risk to their rights and freedoms",
+                "supervisoryAuthority": "Documentation of all breaches, including facts, effects, and remedial actions taken, maintained in our breach register as required by GDPR Article 33(5)"
+            }
+        },
+        "termination": {
+            "title": "23. Termination and Suspension",
+            "content": "We reserve the right to suspend or terminate your access to the Platform at any time, with or without notice, if we reasonably believe you have violated these Terms, engaged in unlawful activity, or posed a security risk to the Platform or other users. Upon termination, your right to use the Platform ceases immediately. Provisions relating to data protection, intellectual property, limitation of liability, indemnification, and governing law survive termination. You may request deletion of your account and associated data in accordance with your data subject rights."
+        },
+        "changes": {
+            "title": "24. Amendments to These Terms",
+            "content": "We reserve the right to modify these Terms at any time. Material changes will be communicated to registered users via email and/or a prominent notice on the Platform at least 14 days before the changes take effect. For changes affecting health data processing or data subject rights, we will obtain renewed consent where required by GDPR. The current version of the Terms, including the effective date, is always available on this page. Continued use of the Platform after the effective date constitutes acceptance of the updated Terms."
+        },
+        "governingLaw": {
+            "title": "25. Governing Law",
+            "content": "These Terms are governed by and construed in accordance with the laws of the Republic of Poland, without regard to conflict of law principles, and subject to the overriding provisions of EU law (including GDPR). For consumers residing in the EU, mandatory consumer protection laws of their country of residence apply in addition to Polish law."
+        },
+        "disputeResolution": {
+            "title": "26. Dispute Resolution",
+            "content": "Any disputes arising from these Terms shall first be addressed through good-faith negotiation. If negotiation fails within 30 days, disputes shall be submitted to the competent court in Szczecin, Poland, subject to mandatory EU consumer protection rules. EU consumers may also use the European Commission's Online Dispute Resolution (ODR) platform at https://ec.europa.eu/consumers/odr. Nothing in this clause limits your right to lodge a complaint with a supervisory authority (e.g., UODO for data protection matters)."
+        },
+        "severability": {
+            "title": "27. Severability",
+            "content": "If any provision of these Terms is found to be invalid, unlawful, or unenforceable by a court of competent jurisdiction, that provision shall be modified to the minimum extent necessary to make it enforceable, or if modification is not possible, severed from these Terms. All remaining provisions shall continue in full force and effect."
+        },
+        "accessibility": {
+            "title": "28. Accessibility",
+            "content": "Art Medical Center is committed to ensuring digital accessibility for all users, including people with disabilities. The Platform is designed to conform to Web Content Accessibility Guidelines (WCAG) 2.1 Level AA and the European Accessibility Act (Directive (EU) 2019/882). If you encounter any accessibility barriers, please contact us at amc@artmedicalcenter.eu so we can provide the information you need in an accessible format."
+        },
+        "contact": {
+            "title": "29. Contact Information",
+            "content": "For questions about these Terms, data protection inquiries, or to exercise your data subject rights, please contact us:"
+        },
+        "relatedDocuments": {
+            "title": "Related Legal Documents",
+            "privacyPolicy": "Privacy Policy (GDPR / RODO)",
+            "cookiePolicy": "Cookie Policy"
+        }
     },
-    "termination": {
-      "title": "23. Termination and Suspension",
-      "content": "We reserve the right to suspend or terminate your access to the Platform at any time, with or without notice, if we reasonably believe you have violated these Terms, engaged in unlawful activity, or posed a security risk to the Platform or other users. Upon termination, your right to use the Platform ceases immediately. Provisions relating to data protection, intellectual property, limitation of liability, indemnification, and governing law survive termination. You may request deletion of your account and associated data in accordance with your data subject rights."
-    },
-    "changes": {
-      "title": "24. Amendments to These Terms",
-      "content": "We reserve the right to modify these Terms at any time. Material changes will be communicated to registered users via email and/or a prominent notice on the Platform at least 14 days before the changes take effect. For changes affecting health data processing or data subject rights, we will obtain renewed consent where required by GDPR. The current version of the Terms, including the effective date, is always available on this page. Continued use of the Platform after the effective date constitutes acceptance of the updated Terms."
-    },
-    "governingLaw": {
-      "title": "25. Governing Law",
-      "content": "These Terms are governed by and construed in accordance with the laws of the Republic of Poland, without regard to conflict of law principles, and subject to the overriding provisions of EU law (including GDPR). For consumers residing in the EU, mandatory consumer protection laws of their country of residence apply in addition to Polish law."
-    },
-    "disputeResolution": {
-      "title": "26. Dispute Resolution",
-      "content": "Any disputes arising from these Terms shall first be addressed through good-faith negotiation. If negotiation fails within 30 days, disputes shall be submitted to the competent court in Szczecin, Poland, subject to mandatory EU consumer protection rules. EU consumers may also use the European Commission's Online Dispute Resolution (ODR) platform at https://ec.europa.eu/consumers/odr. Nothing in this clause limits your right to lodge a complaint with a supervisory authority (e.g., UODO for data protection matters)."
-    },
-    "severability": {
-      "title": "27. Severability",
-      "content": "If any provision of these Terms is found to be invalid, unlawful, or unenforceable by a court of competent jurisdiction, that provision shall be modified to the minimum extent necessary to make it enforceable, or if modification is not possible, severed from these Terms. All remaining provisions shall continue in full force and effect."
-    },
-    "accessibility": {
-      "title": "28. Accessibility",
-      "content": "Art Medical Center is committed to ensuring digital accessibility for all users, including people with disabilities. The Platform is designed to conform to Web Content Accessibility Guidelines (WCAG) 2.1 Level AA and the European Accessibility Act (Directive (EU) 2019/882). If you encounter any accessibility barriers, please contact us at amc@artmedicalcenter.eu so we can provide the information you need in an accessible format."
-    },
-    "contact": {
-      "title": "29. Contact Information",
-      "content": "For questions about these Terms, data protection inquiries, or to exercise your data subject rights, please contact us:"
-    },
-    "relatedDocuments": {
-      "title": "Related Legal Documents",
-      "privacyPolicy": "Privacy Policy (GDPR / RODO)",
-      "cookiePolicy": "Cookie Policy"
+    "seo": {
+        "consultation": {
+            "title": "Consultation – Schedule Today",
+            "description": "Schedule your consultation with our board-certified plastic surgeons at Art Medical Center AMC in Szczecin. Choose your specialist, date, and time online."
+        }
     }
-  },
-  "seo": {
-    "consultation": {
-      "title": "Consultation – Schedule Today",
-      "description": "Schedule your consultation with our board-certified plastic surgeons at Art Medical Center AMC in Szczecin. Choose your specialist, date, and time online."
-    }
-  }
 }

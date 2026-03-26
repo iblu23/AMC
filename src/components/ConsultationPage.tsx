@@ -10,7 +10,7 @@ import Link from 'next/link';
 import { adminApi } from '../services/adminApi';
 import { trackVisitEvent } from '@/lib/visitTracking';
 import PageIntroBackground from '../components/PageIntroBackground';
-import IntroGlassPanel from './IntroGlassPanel';
+import SectionIntroPanel from './SectionIntroPanel';
 
 // Lazy load BookingCalendar - only needed when user reaches calendar step
 const BookingCalendar = dynamic(() => import('./booking/BookingCalendar'), {
@@ -244,10 +244,7 @@ export default function Consultation() {
             <div className="max-w-4xl mx-auto">
                 {/* Premium Glass Panel Intro */}
                 <section className="relative pt-12 pb-8 overflow-visible bg-transparent">
-                    <IntroGlassPanel
-                        title={t('consultation.title')}
-                        subtitle={t('consultation.subtitle')}
-                    />
+                    <SectionIntroPanel title={t('consultation.title')} />
                 </section>
 
                 {/* Outer glassmorphic shell */}

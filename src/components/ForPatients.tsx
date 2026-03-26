@@ -16,7 +16,7 @@ import {
     ArrowRight,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import IntroGlassPanel from './IntroGlassPanel';
+import SectionIntroPanel from './SectionIntroPanel';
 import { SharedElement } from './motion/SharedElement';
 
 interface PatientContentItem {
@@ -635,13 +635,9 @@ const ForPatients = memo(() => {
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 {/* Intro & Mission Section */}
                 <section className="relative pt-12 pb-16 overflow-visible bg-transparent">
-                    <IntroGlassPanel
-                        title={
-                            <>
-                                {t('patients.title')} {t('patients.titleHighlight')}
-                            </>
-                        }
-                        subtitle={t('patients.subtitle')}
+                    <SectionIntroPanel
+                        title={t('patients.title')}
+                        highlight={t('patients.titleHighlight')}
                     />
                 </section>
 

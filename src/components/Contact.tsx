@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import ContactInfo from './ContactInfo';
 import ContactForm from './ContactForm';
 import SectionIntroBackground from './SectionIntroBackground';
-import IntroGlassPanel from './IntroGlassPanel';
+import SectionIntroPanel from './SectionIntroPanel';
 
 const Contact = () => {
     const { t } = useTranslation();
@@ -15,12 +15,9 @@ const Contact = () => {
                 {/* Intro & Mission Section */}
                 <section className="relative pt-12 pb-16 overflow-visible bg-transparent">
                     <SectionIntroBackground pageKey="contact" />
-                    <IntroGlassPanel
-                        title={
-                            <>
-                                {t('contact.title')} {t('contact.titleHighlight')}
-                            </>
-                        }
+                    <SectionIntroPanel
+                        title={t('contact.title')}
+                        highlight={t('contact.titleHighlight')}
                     />
                 </section>
 

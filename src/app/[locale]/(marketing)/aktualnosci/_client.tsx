@@ -9,7 +9,7 @@ import { useNews, type NewsArticlePublic } from '@/hooks/useNews';
 import { NewsModal } from '@/components/NewsModal';
 import SectionIntroBackground from '@/components/SectionIntroBackground';
 import PageIntroBackground from '@/components/PageIntroBackground';
-import IntroGlassPanel from '@/components/IntroGlassPanel';
+import SectionIntroPanel from '@/components/SectionIntroPanel';
 import { SharedElement } from '@/components/motion/SharedElement';
 
 export default function NewsPageClient() {
@@ -33,11 +33,7 @@ export default function NewsPageClient() {
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 <section className="relative pt-12 pb-16 overflow-visible bg-transparent">
                     <SectionIntroBackground pageKey="news" />
-                    <IntroGlassPanel
-                        titleHtml={t('news.pageTitle')}
-                        title={null}
-                        subtitle={t('news.pageSubtitle')}
-                    />
+                    <SectionIntroPanel titleHtml={t('news.pageTitle')} title={null} />
                 </section>
 
                 {loading ? (
