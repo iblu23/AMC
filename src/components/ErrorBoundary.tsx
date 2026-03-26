@@ -1,6 +1,11 @@
 'use client';
 import { logger } from '@/lib/client-logger';
 import { initCrossBrowserCompat } from '@/lib/crossBrowserCompat';
+import {
+    shouldReportError,
+    getOccurrenceCount,
+    getClientSessionContext,
+} from '@/lib/errorDeduplication';
 
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { sanitizeSensitiveString } from '@/lib/sanitizeSensitiveData';
@@ -50,6 +55,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
         const isProduction = process.env.NODE_ENV === 'production';
 
+        // Deduplicate: only report each unique error once per session
+        const isFirstOccurrence = shouldReportError(error);
+        const occurrenceCount = getOccurrenceCount(error);
+        const sessionContext = getClientSessionContext();
+
         // Enhanced error logging with more context
         const errorData = {
             error: sanitizeSensitiveString(error.toString()),
@@ -74,15 +84,22 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                           height: window.innerHeight,
                       }
                     : null,
+            occurrenceCount,
+            isFirstOccurrence,
+            sessionContext,
         };
 
-        if (!isProduction) {
-            logger.error('Error caught by boundary:', { error: errorData });
-        } else {
-            logger.error('Error caught by boundary:', {
-                eventId: this.state.eventId,
-                timestamp: errorData.timestamp,
-            });
+        if (isFirstOccurrence) {
+            if (!isProduction) {
+                logger.error('Error caught by boundary:', { error: errorData });
+            } else {
+                logger.error('Error caught by boundary:', {
+                    eventId: this.state.eventId,
+                    timestamp: errorData.timestamp,
+                    occurrenceCount,
+                    sessionContext,
+                });
+            }
         }
 
         // Call custom error handler if provided
