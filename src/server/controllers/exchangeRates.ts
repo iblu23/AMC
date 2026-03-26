@@ -22,7 +22,12 @@ export async function getExchangeRates(request: NextRequest) {
             allowExternalRefresh: true,
         });
 
-        return NextResponse.json({ success: true, data });
+        const warning =
+            refresh && data.stale
+                ? 'Refresh was requested but rates remain stale — check server logs for DB errors'
+                : undefined;
+
+        return NextResponse.json({ success: true, data, warning });
     } catch (error) {
         return handleError(error, 'Failed to fetch exchange rates');
     }

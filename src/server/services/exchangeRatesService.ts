@@ -9,6 +9,7 @@ import {
     listExchangeRatesWithSettings,
     type ExchangeRateRoundingMode,
 } from '@/server/repositories/exchangeRateSettings.repository';
+import { log } from '@/lib/logger';
 
 const MEMORY_TTL_MS = 2 * 60 * 1000;
 const STALE_AFTER_MS = 4 * 60 * 60 * 1000;
@@ -293,7 +294,7 @@ export async function refreshExchangeRatesFromExternal(options?: { bypassCooldow
         refreshInFlight = (async () => {
             const rates = await fetchExternalRatesFromProvider();
 
-            await Promise.all(
+            const results = await Promise.allSettled(
                 Object.entries(rates).map(([currency, multiplier]) =>
                     upsertExchangeRate({
                         targetCurrency: currency,
@@ -304,7 +305,22 @@ export async function refreshExchangeRatesFromExternal(options?: { bypassCooldow
                 )
             );
 
-            clearCache();
+            const failures = results.filter((r) => r.status === 'rejected');
+            if (failures.length > 0) {
+                log.error('Exchange rate upsert failures', {
+                    failedCount: failures.length,
+                    totalCount: results.length,
+                    firstError: (failures[0] as PromiseRejectedResult).reason?.message ?? 'unknown',
+                });
+            }
+
+            if (failures.length < results.length) {
+                clearCache();
+            }
+
+            if (failures.length === results.length) {
+                throw new Error(`All ${failures.length} exchange rate upserts failed`);
+            }
         })().finally(() => {
             refreshInFlight = null;
         });
@@ -328,7 +344,9 @@ export async function getCurrentExchangeRates(options?: {
         try {
             await refreshExchangeRatesFromExternal({ bypassCooldown: true });
         } catch (error) {
-            void error;
+            log.error('Failed to refresh exchange rates from external provider', {
+                error: error instanceof Error ? error.message : String(error),
+            });
         }
     }
 
@@ -339,7 +357,9 @@ export async function getCurrentExchangeRates(options?: {
             await refreshExchangeRatesFromExternal();
             snapshot = await fetchRatesFromDb();
         } catch (error) {
-            void error;
+            log.error('Background exchange rate refresh failed', {
+                error: error instanceof Error ? error.message : String(error),
+            });
         }
     }
 
