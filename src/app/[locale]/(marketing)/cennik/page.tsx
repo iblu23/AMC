@@ -35,7 +35,7 @@ export default async function PriceListPage() {
     const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
 
     return (
-        <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
+        <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-x-hidden">
             <script
                 nonce={cspNonce}
                 suppressHydrationWarning

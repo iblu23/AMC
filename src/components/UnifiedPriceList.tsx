@@ -957,31 +957,33 @@ export default function UnifiedPriceList() {
                     />
                 </section>
 
-                {/* ─── Controls bar ─── */}
-                <div className="group/controls relative flex items-end gap-4 mb-8 mt-20 rounded-[1.25rem] border border-white/25 bg-white/30 backdrop-blur-2xl px-6 py-5 shadow-[0_12px_40px_-16px_rgba(45,32,44,0.12),inset_0_1px_0_rgba(255,255,255,0.35)] overflow-hidden">
-                    {/* Ambient inner glow */}
-                    <div
-                        className="pointer-events-none absolute inset-0 rounded-[1.25rem]"
-                        style={{
-                            background:
-                                'radial-gradient(ellipse at 15% 50%, rgba(139,92,246,0.03) 0%, transparent 60%), radial-gradient(ellipse at 85% 50%, rgba(206,162,119,0.02) 0%, transparent 60%)',
-                        }}
-                    />
-                    {/* Top highlight edge */}
-                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+                {/* ─── Controls row ─── */}
+                <div className="flex items-end gap-4 mb-8 mt-20">
+                    {/* Search panel */}
+                    <div className="group/controls relative flex-1 min-w-0 rounded-[1.25rem] border border-white/25 bg-white/30 backdrop-blur-2xl px-6 py-5 shadow-[0_12px_40px_-16px_rgba(45,32,44,0.12),inset_0_1px_0_rgba(255,255,255,0.35)] overflow-hidden">
+                        {/* Ambient inner glow */}
+                        <div
+                            className="pointer-events-none absolute inset-0 rounded-[1.25rem]"
+                            style={{
+                                background:
+                                    'radial-gradient(ellipse at 15% 50%, rgba(139,92,246,0.03) 0%, transparent 60%), radial-gradient(ellipse at 85% 50%, rgba(206,162,119,0.02) 0%, transparent 60%)',
+                            }}
+                        />
+                        {/* Top highlight edge */}
+                        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
 
-                    {/* Procedure search */}
-                    <ProcedureSearchBar
-                        value={searchQuery}
-                        onChange={setSearchQuery}
-                        className="flex-1"
-                    />
+                        <ProcedureSearchBar
+                            value={searchQuery}
+                            onChange={setSearchQuery}
+                            className="w-full"
+                        />
 
-                    {/* Divider */}
-                    <div className="hidden sm:block w-px self-stretch my-1 bg-gradient-to-b from-transparent via-foreground/10 to-transparent shrink-0" />
+                        {/* Bottom accent line */}
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/6 to-transparent" />
+                    </div>
 
-                    {/* Currency selector */}
-                    <div className="relative shrink-0 w-[160px]">
+                    {/* Currency selector – outside panel so dropdown is never clipped */}
+                    <div className="relative shrink-0 w-[180px]">
                         <CurrencySelector
                             value={selectedCurrency}
                             onChange={handleCurrencyChange}
@@ -990,9 +992,6 @@ export default function UnifiedPriceList() {
                             searchable={true}
                         />
                     </div>
-
-                    {/* Bottom accent line */}
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/6 to-transparent" />
                 </div>
 
                 {/* Rate source (when non-PLN currency selected) */}
