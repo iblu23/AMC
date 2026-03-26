@@ -89,6 +89,34 @@ export interface SectionBackground {
     updated_at: string;
 }
 
+export interface FounderPhoto {
+    id: number;
+    staff_id: number | null;
+    display_name: string | null;
+    display_title: string | null;
+    filename: string | null;
+    original_name: string | null;
+    url: string;
+    thumbnail_url: string | null;
+    original_url: string | null;
+    webp_url: string | null;
+    avif_url: string | null;
+    storage_folder: string | null;
+    alt_text: string | null;
+    caption: string | null;
+    order_index: number;
+    is_featured: number;
+    is_active: number;
+    size: number | null;
+    mime_type: string | null;
+    width: number | null;
+    height: number | null;
+    staff_name?: string | null;
+    staff_title?: string | null;
+    created_at: string;
+    updated_at: string;
+}
+
 export interface ChatbotStatus {
     enabled: boolean;
     welcomeMessage: string;
@@ -1277,6 +1305,68 @@ class AdminApiService {
         return this.request<GallerySection>(`/gallery-sections/${sectionKey}`, {
             method: 'PUT',
             body: JSON.stringify(data),
+        });
+    }
+
+    // Founder Photos
+    async getFounderPhotos() {
+        return this.request<FounderPhoto[]>('/founder-photos');
+    }
+
+    async uploadFounderPhoto(
+        file: File,
+        metadata: {
+            staff_id?: number | null;
+            display_name?: string;
+            display_title?: string;
+            alt_text?: string;
+            caption?: string;
+            is_featured?: '0' | '1';
+        },
+        onProgress?: UploadProgressCallback
+    ) {
+        const formData = new FormData();
+        formData.append('file', file);
+        if (metadata.staff_id != null) formData.append('staff_id', String(metadata.staff_id));
+        if (metadata.display_name) formData.append('display_name', metadata.display_name);
+        if (metadata.display_title) formData.append('display_title', metadata.display_title);
+        if (metadata.alt_text) formData.append('alt_text', metadata.alt_text);
+        if (metadata.caption) formData.append('caption', metadata.caption);
+        if (metadata.is_featured) formData.append('is_featured', metadata.is_featured);
+        return this.requestWithUploadProgress<FounderPhoto>(
+            '/founder-photos',
+            formData,
+            onProgress
+        );
+    }
+
+    async updateFounderPhoto(
+        id: number,
+        data: {
+            staff_id?: number | null;
+            display_name?: string | null;
+            display_title?: string | null;
+            alt_text?: string | null;
+            caption?: string | null;
+            is_featured?: number;
+            is_active?: number;
+            order_index?: number;
+        }
+    ) {
+        return this.request<FounderPhoto>(`/founder-photos/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async deleteFounderPhoto(id: number) {
+        return this.request<void>(`/founder-photos/${id}`, { method: 'DELETE' });
+    }
+
+    async reorderFounderPhotos(ids: number[]) {
+        return this.request<FounderPhoto[]>('/founder-photos/reorder', {
+            method: 'PATCH',
+            body: JSON.stringify({ ids }),
         });
     }
 

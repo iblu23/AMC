@@ -31,6 +31,7 @@ import AdminOperationProgressPanel from './AdminOperationProgressPanel';
 import AdminStatusPanel from './AdminStatusPanel';
 import BatchUploadProgressPanel from './BatchUploadProgressPanel';
 import { MAX_BATCH_UPLOAD_FILES, useBatchUpload } from './useBatchUpload';
+import FounderPhotosManager from './FounderPhotosManager';
 
 type DeleteOperationState = {
     status: 'idle' | 'running' | 'success' | 'error';
@@ -976,6 +977,9 @@ export default function GallerySectionsManager() {
 
             {/* Section Background Images */}
             <SectionBackgroundsManager />
+
+            {/* Founder Photos Section */}
+            <FounderPhotosManager />
 
             {/* Page-Specific Gallery Sections */}
             <div className="space-y-6">

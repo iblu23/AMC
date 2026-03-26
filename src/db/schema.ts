@@ -2242,6 +2242,7 @@ export const staffRelations = relations(staff, ({ many }) => ({
     priceCatalogDoctorOverrides: many(priceCatalogDoctorOverrides),
     priceCatalogEntryStaff: many(priceCatalogEntryStaff),
     staffLocations: many(staffLocations),
+    founderPhotos: many(founderPhotos),
 }));
 
 export const newsRelations = relations(news, ({ one }) => ({
@@ -2556,6 +2557,50 @@ export const priceCatalogEntryStaffRelations = relations(priceCatalogEntryStaff,
     }),
     staff: one(staff, {
         fields: [priceCatalogEntryStaff.staffId],
+        references: [staff.id],
+    }),
+}));
+
+// ─── Founder Photos ──────────────────────────────────────────────────────────
+
+export const founderPhotos = pgTable(
+    'founder_photos',
+    {
+        id: serial('id').primaryKey(),
+        staffId: integer('staff_id').references(() => staff.id, { onDelete: 'set null' }),
+        displayName: text('display_name'),
+        displayTitle: text('display_title'),
+        filename: text('filename'),
+        url: text('url').notNull(),
+        thumbnailUrl: text('thumbnail_url'),
+        originalName: text('original_name'),
+        originalUrl: text('original_url'),
+        webpUrl: text('webp_url'),
+        avifUrl: text('avif_url'),
+        storageFolder: text('storage_folder'),
+        altText: text('alt_text'),
+        caption: text('caption'),
+        orderIndex: integer('order_index').default(0).notNull(),
+        isFeatured: integer('is_featured').default(0).notNull(),
+        isActive: integer('is_active').default(1).notNull(),
+        size: integer('size'),
+        mimeType: text('mime_type'),
+        width: integer('width'),
+        height: integer('height'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        staffIdx: index('founder_photos_staff_idx').on(table.staffId),
+        orderIdx: index('founder_photos_order_idx').on(table.orderIndex),
+        activeIdx: index('founder_photos_active_idx').on(table.isActive),
+        featuredIdx: index('founder_photos_featured_idx').on(table.isFeatured),
+    })
+);
+
+export const founderPhotosRelations = relations(founderPhotos, ({ one }) => ({
+    staff: one(staff, {
+        fields: [founderPhotos.staffId],
         references: [staff.id],
     }),
 }));
