@@ -17,3 +17,9 @@ Guidelines:
 - Do not import directly from this area into `src/` without an explicit integration step.
 - Prefer the simplified `tokens/` and `components/` outputs when giving design context to an LLM.
 - Treat this as a staging boundary, not a runtime source of truth.
+
+Plugin workflow:
+
+- `npm run design:sync` exports the latest enriched manifest to `internal/design/figma-data/figma-ui.json` for a local Figma plugin workflow.
+- `npm run design:sync:serve` serves the latest export at `http://127.0.0.1:3333/figma-data`.
+- The plugin scaffold lives in `figma-plugin/` and consumes the same token-aware JSON contract.

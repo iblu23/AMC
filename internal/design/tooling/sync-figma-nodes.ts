@@ -20,6 +20,7 @@
 import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { DetectionResult, DetectedComponent, SyncPriority } from './detect-components.js';
+import type { TokenMappingResult } from '../tokenMapper.js';
 
 // ---------------------------------------------------------------------------
 // Config
@@ -106,6 +107,19 @@ interface SyncManifest {
     };
 }
 
+interface ComponentTokenBinding {
+    name: string;
+    filePath: string;
+    source: 'component' | 'page';
+    tokens: TokenMappingResult;
+}
+
+interface NormalizedTokensFile {
+    design_tokens?: {
+        componentBindings?: ComponentTokenBinding[];
+    };
+}
+
 // ---------------------------------------------------------------------------
 // AMC Color Helpers
 // ---------------------------------------------------------------------------
@@ -127,6 +141,31 @@ const AMC_COLORS = {
     white: hexToRgba('#ffffff'),
     transparent: { r: 0, g: 0, b: 0, a: 0 },
 };
+
+function appendBindingTokens(
+    designTokens: Record<string, string>,
+    binding: ComponentTokenBinding | undefined
+): Record<string, string> {
+    if (!binding) {
+        return designTokens;
+    }
+
+    const next = { ...designTokens };
+    if (binding.tokens.colors.length > 0) {
+        next['tokenBindings.colors'] = binding.tokens.colors.join('|');
+    }
+    if (binding.tokens.spacing.length > 0) {
+        next['tokenBindings.spacing'] = binding.tokens.spacing.join('|');
+    }
+    if (binding.tokens.radius.length > 0) {
+        next['tokenBindings.radius'] = binding.tokens.radius.join('|');
+    }
+    if (binding.tokens.typography.length > 0) {
+        next['tokenBindings.typography'] = binding.tokens.typography.join('|');
+    }
+
+    return next;
+}
 
 // ---------------------------------------------------------------------------
 // Node builders
@@ -192,7 +231,7 @@ function buildGlassPanelNode(comp: DetectedComponent): FigmaNodeSpec {
     };
 }
 
-function buildHeaderNode(comp: DetectedComponent): FigmaNodeSpec {
+function buildHeaderNode(comp: DetectedComponent, binding?: ComponentTokenBinding): FigmaNodeSpec {
     return {
         id: `node-${comp.name}`,
         name: comp.name,
@@ -211,19 +250,22 @@ function buildHeaderNode(comp: DetectedComponent): FigmaNodeSpec {
             paddingLeft: 32,
             itemSpacing: 24,
         },
-        designTokens: {
-            background: 'bg-transparent',
-            'text-primary': '--dark-plum',
-            'text-accent': '--beige-richest-hex',
-            'letter-spacing': 'tracking-widest',
-        },
+        designTokens: appendBindingTokens(
+            {
+                background: 'bg-transparent',
+                'text-primary': '--dark-plum',
+                'text-accent': '--beige-richest-hex',
+                'letter-spacing': 'tracking-widest',
+            },
+            binding
+        ),
         children: [],
         screenDescription: comp.screenDescription,
         sourceFilePath: comp.filePath,
     };
 }
 
-function buildSectionNode(comp: DetectedComponent): FigmaNodeSpec {
+function buildSectionNode(comp: DetectedComponent, binding?: ComponentTokenBinding): FigmaNodeSpec {
     return {
         id: `node-${comp.name}`,
         name: comp.name,
@@ -251,18 +293,21 @@ function buildSectionNode(comp: DetectedComponent): FigmaNodeSpec {
             paddingLeft: 64,
             itemSpacing: 32,
         },
-        designTokens: {
-            'bg-from': '--beige-cashmere-hex',
-            'bg-to': '--beige-iris-hex',
-            'text-primary': '--dark-plum',
-        },
+        designTokens: appendBindingTokens(
+            {
+                'bg-from': '--beige-cashmere-hex',
+                'bg-to': '--beige-iris-hex',
+                'text-primary': '--dark-plum',
+            },
+            binding
+        ),
         children: [],
         screenDescription: comp.screenDescription,
         sourceFilePath: comp.filePath,
     };
 }
 
-function buildCardNode(comp: DetectedComponent): FigmaNodeSpec {
+function buildCardNode(comp: DetectedComponent, binding?: ComponentTokenBinding): FigmaNodeSpec {
     return {
         id: `node-${comp.name}`,
         name: comp.name,
@@ -298,19 +343,22 @@ function buildCardNode(comp: DetectedComponent): FigmaNodeSpec {
             paddingLeft: 24,
             itemSpacing: 12,
         },
-        designTokens: {
-            fill: '--card',
-            border: 'border-primary/10',
-            radius: 'rounded-2xl',
-            shadow: 'shadow-xl',
-        },
+        designTokens: appendBindingTokens(
+            {
+                fill: '--card',
+                border: 'border-primary/10',
+                radius: 'rounded-2xl',
+                shadow: 'shadow-xl',
+            },
+            binding
+        ),
         children: [],
         screenDescription: comp.screenDescription,
         sourceFilePath: comp.filePath,
     };
 }
 
-function buildGenericNode(comp: DetectedComponent): FigmaNodeSpec {
+function buildGenericNode(comp: DetectedComponent, binding?: ComponentTokenBinding): FigmaNodeSpec {
     return {
         id: `node-${comp.name}`,
         name: comp.name,
@@ -329,28 +377,36 @@ function buildGenericNode(comp: DetectedComponent): FigmaNodeSpec {
             paddingLeft: 16,
             itemSpacing: 8,
         },
-        designTokens: {
-            'text-primary': '--dark-plum',
-        },
+        designTokens: appendBindingTokens(
+            {
+                'text-primary': '--dark-plum',
+            },
+            binding
+        ),
         children: [],
         screenDescription: comp.screenDescription,
         sourceFilePath: comp.filePath,
     };
 }
 
-function buildFigmaNode(comp: DetectedComponent): FigmaNodeSpec {
+function buildFigmaNode(
+    comp: DetectedComponent,
+    tokenBindingsByFile: Map<string, ComponentTokenBinding>
+): FigmaNodeSpec {
+    const binding = tokenBindingsByFile.get(comp.filePath);
+
     switch (comp.category) {
         case 'GlassPanel':
             return buildGlassPanelNode(comp);
         case 'Header':
         case 'Navigation':
-            return buildHeaderNode(comp);
+            return buildHeaderNode(comp, binding);
         case 'Section':
-            return buildSectionNode(comp);
+            return buildSectionNode(comp, binding);
         case 'Card':
-            return buildCardNode(comp);
+            return buildCardNode(comp, binding);
         default:
-            return buildGenericNode(comp);
+            return buildGenericNode(comp, binding);
     }
 }
 
@@ -358,7 +414,10 @@ function buildFigmaNode(comp: DetectedComponent): FigmaNodeSpec {
 // Page grouping
 // ---------------------------------------------------------------------------
 
-function groupIntoPages(components: DetectedComponent[]): FigmaPageSpec[] {
+function groupIntoPages(
+    components: DetectedComponent[],
+    tokenBindingsByFile: Map<string, ComponentTokenBinding>
+): FigmaPageSpec[] {
     const pageMap = new Map<string, FigmaNodeSpec[]>();
 
     // Group pages by sync priority and category
@@ -376,7 +435,7 @@ function groupIntoPages(components: DetectedComponent[]): FigmaPageSpec[] {
         const pageKey = comp.category === 'Page' ? 'pages' : comp.syncPriority;
         const pageName = pageNames[pageKey] ?? '99 — Other';
         const existing = pageMap.get(pageName) ?? [];
-        existing.push(buildFigmaNode(comp));
+        existing.push(buildFigmaNode(comp, tokenBindingsByFile));
         pageMap.set(pageName, existing);
     }
 
@@ -441,15 +500,20 @@ async function main(): Promise<SyncManifest> {
     const detectionRaw = await readFile(detectionFile, 'utf-8');
     const detection: DetectionResult = JSON.parse(detectionRaw);
 
-    // Load token data (optional — parsed for future enrichment)
+    const tokenBindingsByFile = new Map<string, ComponentTokenBinding>();
+
+    // Load token data (optional — parsed for component-level token enrichment)
     if (tokensFile) {
         const tokensRaw = await readFile(tokensFile, 'utf-8');
-        JSON.parse(tokensRaw); // validate JSON
+        const tokens = JSON.parse(tokensRaw) as NormalizedTokensFile;
+        for (const binding of tokens.design_tokens?.componentBindings ?? []) {
+            tokenBindingsByFile.set(binding.filePath, binding);
+        }
     }
 
     // Build Figma pages from detected components
     const filteredComponents = detection.components.filter((c) => c.syncPriority !== 'skip');
-    const pages = groupIntoPages(filteredComponents);
+    const pages = groupIntoPages(filteredComponents, tokenBindingsByFile);
 
     // Count stats
     const totalNodes = pages.reduce((sum, p) => sum + p.children.length, 0);

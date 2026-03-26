@@ -22,6 +22,8 @@
 import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { mapTailwindToTokens, type TokenMappingResult } from '../tokenMapper.js';
+
 // ---------------------------------------------------------------------------
 // Config
 // ---------------------------------------------------------------------------
@@ -243,6 +245,25 @@ interface GlassEffectToken {
     occurrences: number;
 }
 
+interface ComponentTokenBinding {
+    name: string;
+    filePath: string;
+    source: 'component' | 'page';
+    tokens: TokenMappingResult;
+}
+
+interface ExtractionComponentLike {
+    name: string;
+    filePath: string;
+    tailwindClasses: string[];
+}
+
+interface ExtractionPageLike {
+    route?: string;
+    filePath: string;
+    tailwindClasses: string[];
+}
+
 interface NormalizedOutput {
     timestamp: string;
     sourceExtraction: string;
@@ -257,6 +278,7 @@ interface NormalizedOutput {
         spacing: SpacingToken[];
         shape: ShapeToken[];
         glassEffects: GlassEffectToken[];
+        componentBindings: ComponentTokenBinding[];
     };
 }
 
@@ -473,6 +495,35 @@ function normalizeGlassEffects(classFreq: Record<string, number>): GlassEffectTo
     return tokens.sort((a, b) => b.occurrences - a.occurrences);
 }
 
+function buildComponentBindings(
+    components: ExtractionComponentLike[] = [],
+    pages: ExtractionPageLike[] = []
+): ComponentTokenBinding[] {
+    const bindings: ComponentTokenBinding[] = [];
+
+    for (const component of components) {
+        bindings.push({
+            name: component.name,
+            filePath: component.filePath,
+            source: 'component',
+            tokens: mapTailwindToTokens(component.tailwindClasses),
+        });
+    }
+
+    for (const page of pages) {
+        bindings.push({
+            name: page.route || path.basename(path.dirname(page.filePath)) || page.filePath,
+            filePath: page.filePath,
+            source: 'page',
+            tokens: mapTailwindToTokens(page.tailwindClasses),
+        });
+    }
+
+    return bindings.filter((binding) =>
+        Object.values(binding.tokens).some((categoryTokens) => categoryTokens.length > 0)
+    );
+}
+
 // ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
@@ -522,6 +573,10 @@ async function main(): Promise<NormalizedOutput> {
     const glassEffects = normalizeGlassEffects(
         extraction.design_tokens?.tailwindClassFrequency ?? {}
     );
+    const componentBindings = buildComponentBindings(
+        extraction.components ?? [],
+        extraction.pages ?? []
+    );
 
     const totalResolved =
         colorTokens.length +
@@ -544,6 +599,7 @@ async function main(): Promise<NormalizedOutput> {
             spacing: spacingTokens,
             shape: shapeTokens,
             glassEffects,
+            componentBindings,
         },
     };
 
@@ -566,6 +622,7 @@ async function main(): Promise<NormalizedOutput> {
     console.log(`[normalize_tokens] Spacing: ${spacingTokens.length}`);
     console.log(`[normalize_tokens] Shape: ${shapeTokens.length}`);
     console.log(`[normalize_tokens] Glass Effects: ${glassEffects.length}`);
+    console.log(`[normalize_tokens] Component Bindings: ${componentBindings.length}`);
     console.log(`[normalize_tokens] Resolved: ${totalResolved}, Unresolved: ${unresolved.length}`);
 
     if (unresolved.length > 0) {
@@ -587,4 +644,5 @@ export type {
     SpacingToken,
     ShapeToken,
     GlassEffectToken,
+    ComponentTokenBinding,
 };

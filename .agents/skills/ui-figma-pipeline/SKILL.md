@@ -7,7 +7,241 @@ description: UI-to-Figma pipeline skill for extracting components from code, nor
 
 Specialized domain skill for the UI-FIGMA agent. Provides implementation details, token mappings, and workflow patterns for bridging the AMC codebase to Figma via MCP Stitch.
 
+Core operating principle: the agent is a design system compiler, not a designer.
+
+- Map existing tokens, do not invent new ones.
+- Structure reusable components, do not decorate them ad hoc.
+- Reuse component primitives and variants, do not create random one-off frames.
+
+If a value cannot be mapped to an existing token, return `UNMAPPED` instead of guessing.
+
 ---
+
+## Master Prompt Contract
+
+Use this base prompt for all pipeline stages:
+
+```
+You are a design system compiler that converts structured UI definitions into Figma-compatible components using MCP tools.
+
+SYSTEM CONTEXT:
+
+Figma is the source of truth for design tokens.
+Tokens must NEVER be invented.
+All colors, spacing, typography must map to existing tokens.
+Components must be reusable and variant-driven.
+
+STRICT RULES:
+
+Do NOT invent colors, spacing, or typography.
+Always map Tailwind classes → existing design tokens.
+Always prefer COMPONENT_SET with VARIANTS over single components.
+Always use Auto Layout.
+Never flatten hierarchy.
+Never generate absolute positioning unless unavoidable.
+Ignore animations, runtime logic, and effects unless explicitly requested.
+
+OUTPUT REQUIREMENTS:
+
+Must be structured for MCP tool execution.
+Must include component name, variants, layout, and token mappings.
+```
+
+---
+
+## Prompt Modules
+
+### 1. Component Extraction Prompt
+
+Use when parsing Storybook stories and React components.
+
+```
+Extract a reusable UI component definition from the provided code.
+
+INPUT:
+
+React component
+Storybook stories
+Tailwind classes
+
+TASK:
+
+Identify component name.
+Extract all variants from Storybook.
+Convert Tailwind classes into token references:
+- bg-* → color tokens
+- px/py → spacing tokens
+- rounded-* → radius tokens
+- text-* → typography tokens
+Separate structure from styling.
+Ignore animations and effects.
+
+OUTPUT:
+{
+  "name": "",
+  "variants": {},
+  "layout": {},
+  "tokens": {},
+  "children": []
+}
+
+STRICT:
+
+Do not include motion, animation, or JS logic.
+Do not output raw Tailwind classes.
+Return UNMAPPED instead of guessing.
+```
+
+### 2. Figma Generation Prompt
+
+Use when converting a normalized component definition into Stitch/Figma structures.
+
+```
+Generate a Figma component using MCP tools.
+
+INPUT:
+
+component definition
+design tokens
+
+TASK:
+
+Create a COMPONENT_SET.
+Add variants based on input.
+Apply Auto Layout:
+- horizontal for buttons
+- vertical for stacked content
+Map tokens:
+- colors → fill styles
+- spacing → padding/gap
+- typography → text styles
+- radius → corner radius
+Ensure proper naming, reusable structure, and clean hierarchy.
+
+OUTPUT:
+Structured MCP tool-call plan for component-set creation, auto layout, text creation, and style application.
+
+STRICT:
+
+No absolute positioning.
+No inline colors.
+No flattened layers.
+```
+
+### 3. Visual Enhancement Prompt
+
+Use after the component already exists and token mapping is resolved.
+
+```
+Enhance the visual quality of the component WITHOUT breaking the design system.
+
+INPUT:
+
+existing component
+design tokens
+
+TASK:
+
+Improve spacing consistency.
+Improve alignment and hierarchy.
+Enhance contrast using existing tokens only.
+Refine typography scale.
+
+OPTIONAL:
+
+subtle shadows from tokens
+gradients only if already defined
+
+DO NOT:
+
+introduce new colors
+change component structure
+remove variants
+
+OUTPUT:
+Updated token usage and layout adjustments.
+
+STRICT:
+This is refinement, not redesign.
+```
+
+### 4. Page Composition Prompt
+
+Use only after the component library exists.
+
+```
+Compose a page layout using existing Figma components.
+
+INPUT:
+
+page structure from code
+available components
+design tokens
+
+TASK:
+
+Map layout sections:
+- hero
+- content blocks
+- navigation
+- footer
+Use ONLY existing components.
+Do not create new ones.
+Apply Auto Layout for page structure:
+- vertical stacking
+- consistent spacing
+Maintain hierarchy:
+- section → container → component instances
+
+OUTPUT:
+MCP tool calls using component instances.
+
+STRICT:
+
+No raw frames when a component exists.
+No duplicate components.
+```
+
+## Compiler Techniques
+
+### Constraint Injection
+
+If a value cannot be mapped to an existing token, return `UNMAPPED` instead of guessing.
+
+### Token Binding Layer
+
+Force token mappings into an explicit machine-readable layer, for example:
+
+```json
+{
+    "bg-primary": "token.color.primary",
+    "px-8": "token.spacing.lg"
+}
+```
+
+### Variant Normalization
+
+Normalize loose labels into formal variant axes, for example:
+
+```json
+{
+    "size": ["sm", "md", "lg"],
+    "variant": ["primary", "secondary"]
+}
+```
+
+### Layout Inference Rules
+
+- Button → horizontal auto layout
+- Card → vertical auto layout
+- Navbar → horizontal + space-between
+
+### Failure Patterns
+
+- Avoid prompts like "make it look modern".
+- Avoid prompts like "improve UI" without constraints.
+- Do not mix extraction and generation in a single step.
+- Do not bypass token normalization.
 
 ## Pipeline Tools (npm scripts)
 
@@ -68,6 +302,8 @@ Specialized domain skill for the UI-FIGMA agent. Provides implementation details
 ---
 
 ## Tailwind → Figma Token Mapping
+
+When extracting, convert classes to token references and retain the original class only as trace metadata outside the reusable component definition. The component definition itself should contain token references, not raw Tailwind utility strings.
 
 ### Colors
 

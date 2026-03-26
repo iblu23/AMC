@@ -97,6 +97,21 @@ Scrolled: `bg-transparent backdrop-blur-none shadow-none border border-transpare
 
 ---
 
+## UI-FIGMA Compiler Rules
+
+For Figma sync, Stitch MCP generation, or design-token extraction tasks:
+
+- Load `.agents/skills/ui-figma-pipeline/SKILL.md`.
+- Treat the system as a design system compiler, not a generative designer.
+- Map Tailwind classes to existing design tokens; never invent token values.
+- Prefer `COMPONENT_SET` plus normalized variants over one-off components.
+- Always use Auto Layout and preserve hierarchy.
+- Keep extraction, generation, enhancement, and page composition as separate steps.
+- Return `UNMAPPED` when a token cannot be resolved from the current design system.
+- Do not use raw frames when an existing reusable component can be instantiated.
+
+---
+
 ## Before Finishing
 
 ```bash

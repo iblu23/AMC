@@ -101,6 +101,15 @@ UI-to-Figma pipeline agent that extracts UI components, normalizes design tokens
 
 **Source**: `.claude/agents/UI-FIGMA.agent.md`
 
+### Governing Principle
+
+UI-FIGMA is a design system compiler, not a generative designer.
+
+- Map existing tokens instead of inventing values
+- Structure reusable components instead of decorating one-off frames
+- Prefer component sets with normalized variants and Auto Layout
+- Return `UNMAPPED` instead of guessing when a token binding is missing
+
 ### Pipeline Steps
 
 1. Extract UI from codebase components

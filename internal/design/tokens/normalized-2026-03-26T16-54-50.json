@@ -1,0 +1,5296 @@
+{
+  "timestamp": "2026-03-26T16:54:50.695Z",
+  "sourceExtraction": "internal/design/generated-ui/extraction-2026-03-26T16-47-45.json",
+  "normalized_ui": {
+    "totalTokensResolved": 368,
+    "totalTokensUnresolved": 54,
+    "unresolvedTokens": [
+      "--beige-rich-hex",
+      "--font-heading",
+      "--muted-foreground",
+      "--beige-ebony-hex",
+      "--beige-medium-hex",
+      "--beige-pearl-hex",
+      "--card-opacity",
+      "--beige-dark-hex",
+      "--beige-light-hex",
+      "--beige-lightest-hex",
+      "--beige-plum-rgb",
+      "--line-color-1-hex",
+      "--line-color-2-hex",
+      "--primary-foreground",
+      "--secondary",
+      "--beige-orchid-rgb",
+      "--tw-gradient-stops",
+      "--accent-rgb",
+      "--error",
+      "--beige-ebony",
+      "--beige-lightest",
+      "--beige-pearl",
+      "------------------------------------------------------------------",
+      "----------",
+      "--premium-bg-dark",
+      "--premium-bg-fallback-via",
+      "--premium-bg-light",
+      "--premium-bg-mid",
+      "--premium-bg-opacity",
+      "--premium-bg-warm",
+      "--a",
+      "--b",
+      "--beige-cashmere-rgb",
+      "--beige-iris-rgb",
+      "--beige-light-rgb",
+      "--beige-lightest-rgb",
+      "--beige-pearl-rgb",
+      "--c",
+      "--pb-hue",
+      "--pb-shift-x",
+      "--pb-shift-y",
+      "--pb-tilt",
+      "--accent",
+      "--muted",
+      "--muted-rgb",
+      "----",
+      "---",
+      "--muted-foreground-rgb",
+      "--motion-route-duration",
+      "--motion-route-ease",
+      "--accent-hex",
+      "--primary-hex",
+      "--warm-hex",
+      "--beige-deep-hex"
+    ]
+  },
+  "design_tokens": {
+    "colors": [
+      {
+        "name": "--beige-richest-hex",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent (hex ref)",
+        "source": "css-variable",
+        "occurrences": 31
+      },
+      {
+        "name": "text-foreground",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 25
+      },
+      {
+        "name": "text-foreground/60",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 19
+      },
+      {
+        "name": "text-foreground/70",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 17
+      },
+      {
+        "name": "text-foreground/50",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 16
+      },
+      {
+        "name": "text-foreground/40",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 13
+      },
+      {
+        "name": "text-primary",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 12
+      },
+      {
+        "name": "text-foreground/80",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 11
+      },
+      {
+        "name": "border-primary/10",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 10
+      },
+      {
+        "name": "bg-primary/40",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 10
+      },
+      {
+        "name": "border-primary/20",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 10
+      },
+      {
+        "name": "to-primary/30",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 9
+      },
+      {
+        "name": "--dark-plum",
+        "figmaName": "Text/Primary",
+        "hex": "#2d202c",
+        "purpose": "Base text, dark backgrounds",
+        "source": "css-variable",
+        "occurrences": 8
+      },
+      {
+        "name": "--primary",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "css-variable",
+        "occurrences": 7
+      },
+      {
+        "name": "--beige-cashmere-hex",
+        "figmaName": "Background/Light",
+        "hex": "#f0e8ef",
+        "purpose": "Light backgrounds (hex ref)",
+        "source": "css-variable",
+        "occurrences": 7
+      },
+      {
+        "name": "border-primary",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 7
+      },
+      {
+        "name": "--beige-richest-rgb",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent (rgb ref)",
+        "source": "css-variable",
+        "occurrences": 5
+      },
+      {
+        "name": "--glow-color-1-hex",
+        "figmaName": "Effect/Glow/Purple",
+        "hex": "#8b5cf6",
+        "purpose": "Purple glow",
+        "source": "css-variable",
+        "occurrences": 5
+      },
+      {
+        "name": "--glow-color-2-hex",
+        "figmaName": "Effect/Glow/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold glow",
+        "source": "css-variable",
+        "occurrences": 5
+      },
+      {
+        "name": "--border",
+        "figmaName": "Border/Default",
+        "hex": "#d4c5b5",
+        "purpose": "Border color",
+        "source": "css-variable",
+        "occurrences": 5
+      },
+      {
+        "name": "--foreground",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "css-variable",
+        "occurrences": 5
+      },
+      {
+        "name": "from-primary/5",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 5
+      },
+      {
+        "name": "from-primary/8",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 5
+      },
+      {
+        "name": "via-primary/4",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 5
+      },
+      {
+        "name": "bg-primary",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 5
+      },
+      {
+        "name": "bg-foreground/5",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 5
+      },
+      {
+        "name": "text-primary/70",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 5
+      },
+      {
+        "name": "via-primary/20",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 5
+      },
+      {
+        "name": "from-foreground",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 5
+      },
+      {
+        "name": "to-foreground",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 5
+      },
+      {
+        "name": "--glow-opacity",
+        "figmaName": "Effect/Glow/Opacity",
+        "hex": "N/A",
+        "purpose": "Glow layer opacity",
+        "source": "css-variable",
+        "occurrences": 4
+      },
+      {
+        "name": "--card",
+        "figmaName": "Surface/Card",
+        "hex": "#ffffff",
+        "purpose": "Card background",
+        "source": "css-variable",
+        "occurrences": 4
+      },
+      {
+        "name": "--primary-rgb",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary (rgb ref)",
+        "source": "css-variable",
+        "occurrences": 4
+      },
+      {
+        "name": "to-primary/25",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 4
+      },
+      {
+        "name": "border-foreground/10",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 4
+      },
+      {
+        "name": "border-foreground/5",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 4
+      },
+      {
+        "name": "from-primary/20",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 4
+      },
+      {
+        "name": "border-primary/25",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 4
+      },
+      {
+        "name": "border-primary/30",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 4
+      },
+      {
+        "name": "text-foreground/55",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 4
+      },
+      {
+        "name": "via-foreground/80",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 4
+      },
+      {
+        "name": "text-foreground/30",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 4
+      },
+      {
+        "name": "--beige-iris-hex",
+        "figmaName": "Background/Iris",
+        "hex": "#ede8f5",
+        "purpose": "Secondary backgrounds (hex ref)",
+        "source": "css-variable",
+        "occurrences": 3
+      },
+      {
+        "name": "border-primary/15",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 3
+      },
+      {
+        "name": "bg-card",
+        "figmaName": "Surface/Card",
+        "hex": "#ffffff",
+        "purpose": "Card background",
+        "source": "tailwind-class",
+        "occurrences": 3
+      },
+      {
+        "name": "text-primary/60",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 3
+      },
+      {
+        "name": "from-primary/10",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 3
+      },
+      {
+        "name": "text-foreground/85",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 3
+      },
+      {
+        "name": "via-warm/12",
+        "figmaName": "Accent/Warm",
+        "hex": "#b89870",
+        "purpose": "Warm accent",
+        "source": "tailwind-class",
+        "occurrences": 3
+      },
+      {
+        "name": "to-primary/20",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 3
+      },
+      {
+        "name": "text-foreground/35",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 3
+      },
+      {
+        "name": "bg-foreground/10",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 3
+      },
+      {
+        "name": "--warm",
+        "figmaName": "Accent/Warm",
+        "hex": "#b89870",
+        "purpose": "Warm accent",
+        "source": "css-variable",
+        "occurrences": 2
+      },
+      {
+        "name": "--beige-cashmere",
+        "figmaName": "Background/Light",
+        "hex": "#f0e8ef",
+        "purpose": "Light backgrounds",
+        "source": "css-variable",
+        "occurrences": 2
+      },
+      {
+        "name": "--border-rgb",
+        "figmaName": "Border/Default",
+        "hex": "#d4c5b5",
+        "purpose": "Border (rgb ref)",
+        "source": "css-variable",
+        "occurrences": 2
+      },
+      {
+        "name": "--card-rgb",
+        "figmaName": "Surface/Card",
+        "hex": "#ffffff",
+        "purpose": "Card background (rgb ref)",
+        "source": "css-variable",
+        "occurrences": 2
+      },
+      {
+        "name": "--foreground-rgb",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text (rgb ref)",
+        "source": "css-variable",
+        "occurrences": 2
+      },
+      {
+        "name": "from-primary",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "bg-background",
+        "figmaName": "Background/Page",
+        "hex": "#faf8f7",
+        "purpose": "Page background",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "border-beige-richest/35",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "via-primary/6",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "from-primary/30",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "bg-primary/5",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "bg-primary/30",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "text-foreground/45",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "from-primary/70",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "to-primary/70",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "via-primary/50",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "bg-primary/10",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "text-foreground/90",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "from-primary/80",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "via-primary/10",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "border-foreground/8",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "border-foreground/15",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 2
+      },
+      {
+        "name": "--background",
+        "figmaName": "Background/Page",
+        "hex": "#faf8f7",
+        "purpose": "Page background",
+        "source": "css-variable",
+        "occurrences": 1
+      },
+      {
+        "name": "--warm-rgb",
+        "figmaName": "Accent/Warm",
+        "hex": "#b89870",
+        "purpose": "Warm accent (rgb ref)",
+        "source": "css-variable",
+        "occurrences": 1
+      },
+      {
+        "name": "--background-rgb",
+        "figmaName": "Background/Page",
+        "hex": "#faf8f7",
+        "purpose": "Page background (rgb ref)",
+        "source": "css-variable",
+        "occurrences": 1
+      },
+      {
+        "name": "bg-primary/20",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "border-border",
+        "figmaName": "Border/Default",
+        "hex": "#d4c5b5",
+        "purpose": "Border color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "bg-beige-richest",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "bg-card/80",
+        "figmaName": "Surface/Card",
+        "hex": "#ffffff",
+        "purpose": "Card background",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "shadow-primary/20",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "bg-primary/8",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "to-primary",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "to-warm/30",
+        "figmaName": "Accent/Warm",
+        "hex": "#b89870",
+        "purpose": "Warm accent",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "via-primary/5",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "via-beige-richest/20",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "via-foreground/5",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "bg-primary/70",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "border-primary/40",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "border-primary/60",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "bg-primary/35",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "to-primary/40",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "via-primary/30",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "from-primary/15",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "via-foreground/85",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "via-warm/10",
+        "figmaName": "Accent/Warm",
+        "hex": "#b89870",
+        "purpose": "Warm accent",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "text-foreground/75",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "text-primary/50",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "text-foreground/20",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "text-primary/20",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "ring-primary/20",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "text-foreground/88",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "text-primary/80",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "ring-primary/10",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "ring-primary/5",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "bg-beige-richest/20",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "bg-beige-richest/50",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "bg-beige-richest/8",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "bg-border/30",
+        "figmaName": "Border/Default",
+        "hex": "#d4c5b5",
+        "purpose": "Border color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "border-beige-richest/20",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "border-beige-richest/30",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "border-border/40",
+        "figmaName": "Border/Default",
+        "hex": "#d4c5b5",
+        "purpose": "Border color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "border-border/50",
+        "figmaName": "Border/Default",
+        "hex": "#d4c5b5",
+        "purpose": "Border color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "from-beige-richest/25",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "ring-beige-richest/40",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "text-beige-richest",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "text-beige-richest/60",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "text-beige-richest/70",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "text-beige-richest/80",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "to-beige-richest/8",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "to-primary/15",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "via-beige-richest/40",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "via-beige-richest/60",
+        "figmaName": "Primary/Gold",
+        "hex": "#cea277",
+        "purpose": "Gold accent, highlights",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "bg-foreground/90",
+        "figmaName": "Text/Default",
+        "hex": "#000000",
+        "purpose": "Default text",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "text-background",
+        "figmaName": "Background/Page",
+        "hex": "#faf8f7",
+        "purpose": "Page background",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "to-primary/80",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      },
+      {
+        "name": "via-primary",
+        "figmaName": "Primary/Default",
+        "hex": "#2d202c",
+        "purpose": "Primary brand color",
+        "source": "tailwind-class",
+        "occurrences": 1
+      }
+    ],
+    "typography": [
+      {
+        "name": "text-sm",
+        "figmaName": "Typography/default/sm",
+        "fontSize": "0.875rem",
+        "lineHeight": "1.25rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "text-sm"
+      },
+      {
+        "name": "font-medium",
+        "figmaName": "Typography/Weight/medium",
+        "fontSize": "inherit",
+        "lineHeight": "inherit",
+        "fontWeight": "500",
+        "letterSpacing": "0",
+        "source": "font-medium"
+      },
+      {
+        "name": "text-xs",
+        "figmaName": "Typography/default/xs",
+        "fontSize": "0.75rem",
+        "lineHeight": "1rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "text-xs"
+      },
+      {
+        "name": "font-semibold",
+        "figmaName": "Typography/Weight/semibold",
+        "fontSize": "inherit",
+        "lineHeight": "inherit",
+        "fontWeight": "600",
+        "letterSpacing": "0",
+        "source": "font-semibold"
+      },
+      {
+        "name": "font-bold",
+        "figmaName": "Typography/Weight/bold",
+        "fontSize": "inherit",
+        "lineHeight": "inherit",
+        "fontWeight": "700",
+        "letterSpacing": "0",
+        "source": "font-bold"
+      },
+      {
+        "name": "text-lg",
+        "figmaName": "Typography/default/lg",
+        "fontSize": "1.125rem",
+        "lineHeight": "1.75rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "text-lg"
+      },
+      {
+        "name": "text-2xl",
+        "figmaName": "Typography/default/2xl",
+        "fontSize": "1.5rem",
+        "lineHeight": "2rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "text-2xl"
+      },
+      {
+        "name": "tracking-tight",
+        "figmaName": "Typography/LetterSpacing/tight",
+        "fontSize": "inherit",
+        "lineHeight": "inherit",
+        "fontWeight": "inherit",
+        "letterSpacing": "-0.025em",
+        "source": "tracking-tight"
+      },
+      {
+        "name": "tracking-wide",
+        "figmaName": "Typography/LetterSpacing/wide",
+        "fontSize": "inherit",
+        "lineHeight": "inherit",
+        "fontWeight": "inherit",
+        "letterSpacing": "0.025em",
+        "source": "tracking-wide"
+      },
+      {
+        "name": "text-xl",
+        "figmaName": "Typography/default/xl",
+        "fontSize": "1.25rem",
+        "lineHeight": "1.75rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "text-xl"
+      },
+      {
+        "name": "tracking-wider",
+        "figmaName": "Typography/LetterSpacing/wider",
+        "fontSize": "inherit",
+        "lineHeight": "inherit",
+        "fontWeight": "inherit",
+        "letterSpacing": "0.05em",
+        "source": "tracking-wider"
+      },
+      {
+        "name": "text-base",
+        "figmaName": "Typography/default/base",
+        "fontSize": "1rem",
+        "lineHeight": "1.5rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "text-base"
+      },
+      {
+        "name": "font-light",
+        "figmaName": "Typography/Weight/light",
+        "fontSize": "inherit",
+        "lineHeight": "inherit",
+        "fontWeight": "300",
+        "letterSpacing": "0",
+        "source": "font-light"
+      },
+      {
+        "name": "md:text-4xl",
+        "figmaName": "Typography/md/4xl",
+        "fontSize": "2.25rem",
+        "lineHeight": "2.5rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "md:text-4xl"
+      },
+      {
+        "name": "text-3xl",
+        "figmaName": "Typography/default/3xl",
+        "fontSize": "1.875rem",
+        "lineHeight": "2.25rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "text-3xl"
+      },
+      {
+        "name": "font-normal",
+        "figmaName": "Typography/Weight/normal",
+        "fontSize": "inherit",
+        "lineHeight": "inherit",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "font-normal"
+      },
+      {
+        "name": "tracking-widest",
+        "figmaName": "Typography/LetterSpacing/widest",
+        "fontSize": "inherit",
+        "lineHeight": "inherit",
+        "fontWeight": "inherit",
+        "letterSpacing": "0.1em",
+        "source": "tracking-widest"
+      },
+      {
+        "name": "md:text-xl",
+        "figmaName": "Typography/md/xl",
+        "fontSize": "1.25rem",
+        "lineHeight": "1.75rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "md:text-xl"
+      },
+      {
+        "name": "text-4xl",
+        "figmaName": "Typography/default/4xl",
+        "fontSize": "2.25rem",
+        "lineHeight": "2.5rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "text-4xl"
+      },
+      {
+        "name": "md:text-5xl",
+        "figmaName": "Typography/md/5xl",
+        "fontSize": "3rem",
+        "lineHeight": "1.1",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "md:text-5xl"
+      },
+      {
+        "name": "font-black",
+        "figmaName": "Typography/Weight/black",
+        "fontSize": "inherit",
+        "lineHeight": "inherit",
+        "fontWeight": "900",
+        "letterSpacing": "0",
+        "source": "font-black"
+      },
+      {
+        "name": "md:text-lg",
+        "figmaName": "Typography/md/lg",
+        "fontSize": "1.125rem",
+        "lineHeight": "1.75rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "md:text-lg"
+      },
+      {
+        "name": "text-5xl",
+        "figmaName": "Typography/default/5xl",
+        "fontSize": "3rem",
+        "lineHeight": "1.1",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "text-5xl"
+      },
+      {
+        "name": "lg:text-6xl",
+        "figmaName": "Typography/lg/6xl",
+        "fontSize": "3.75rem",
+        "lineHeight": "1.1",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "lg:text-6xl"
+      },
+      {
+        "name": "lg:text-4xl",
+        "figmaName": "Typography/lg/4xl",
+        "fontSize": "2.25rem",
+        "lineHeight": "2.5rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "lg:text-4xl"
+      },
+      {
+        "name": "md:text-base",
+        "figmaName": "Typography/md/base",
+        "fontSize": "1rem",
+        "lineHeight": "1.5rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "md:text-base"
+      },
+      {
+        "name": "lg:text-8xl",
+        "figmaName": "Typography/lg/8xl",
+        "fontSize": "6rem",
+        "lineHeight": "1.1",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "lg:text-8xl"
+      },
+      {
+        "name": "md:text-6xl",
+        "figmaName": "Typography/md/6xl",
+        "fontSize": "3.75rem",
+        "lineHeight": "1.1",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "md:text-6xl"
+      },
+      {
+        "name": "md:text-7xl",
+        "figmaName": "Typography/md/7xl",
+        "fontSize": "4.5rem",
+        "lineHeight": "1.1",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "md:text-7xl"
+      },
+      {
+        "name": "font-extrabold",
+        "figmaName": "Typography/Weight/extrabold",
+        "fontSize": "inherit",
+        "lineHeight": "inherit",
+        "fontWeight": "800",
+        "letterSpacing": "0",
+        "source": "font-extrabold"
+      },
+      {
+        "name": "md:text-2xl",
+        "figmaName": "Typography/md/2xl",
+        "fontSize": "1.5rem",
+        "lineHeight": "2rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "md:text-2xl"
+      },
+      {
+        "name": "md:text-3xl",
+        "figmaName": "Typography/md/3xl",
+        "fontSize": "1.875rem",
+        "lineHeight": "2.25rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "md:text-3xl"
+      },
+      {
+        "name": "xl:text-4xl",
+        "figmaName": "Typography/xl/4xl",
+        "fontSize": "2.25rem",
+        "lineHeight": "2.5rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "xl:text-4xl"
+      },
+      {
+        "name": "xl:text-xl",
+        "figmaName": "Typography/xl/xl",
+        "fontSize": "1.25rem",
+        "lineHeight": "1.75rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "xl:text-xl"
+      },
+      {
+        "name": "lg:text-3xl",
+        "figmaName": "Typography/lg/3xl",
+        "fontSize": "1.875rem",
+        "lineHeight": "2.25rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "lg:text-3xl"
+      },
+      {
+        "name": "lg:text-xl",
+        "figmaName": "Typography/lg/xl",
+        "fontSize": "1.25rem",
+        "lineHeight": "1.75rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "lg:text-xl"
+      },
+      {
+        "name": "md:text-xs",
+        "figmaName": "Typography/md/xs",
+        "fontSize": "0.75rem",
+        "lineHeight": "1rem",
+        "fontWeight": "400",
+        "letterSpacing": "0",
+        "source": "md:text-xs"
+      }
+    ],
+    "spacing": [
+      {
+        "name": "gap-2",
+        "figmaName": "Spacing/gap/2",
+        "value": "8px",
+        "twClass": "gap-2",
+        "occurrences": 93
+      },
+      {
+        "name": "gap-3",
+        "figmaName": "Spacing/gap/3",
+        "value": "12px",
+        "twClass": "gap-3",
+        "occurrences": 89
+      },
+      {
+        "name": "px-4",
+        "figmaName": "Spacing/px/4",
+        "value": "16px",
+        "twClass": "px-4",
+        "occurrences": 85
+      },
+      {
+        "name": "p-4",
+        "figmaName": "Spacing/p/4",
+        "value": "16px",
+        "twClass": "p-4",
+        "occurrences": 73
+      },
+      {
+        "name": "gap-4",
+        "figmaName": "Spacing/gap/4",
+        "value": "16px",
+        "twClass": "gap-4",
+        "occurrences": 63
+      },
+      {
+        "name": "py-2",
+        "figmaName": "Spacing/py/2",
+        "value": "8px",
+        "twClass": "py-2",
+        "occurrences": 62
+      },
+      {
+        "name": "px-3",
+        "figmaName": "Spacing/px/3",
+        "value": "12px",
+        "twClass": "px-3",
+        "occurrences": 59
+      },
+      {
+        "name": "space-y-4",
+        "figmaName": "Spacing/space-y/4",
+        "value": "16px",
+        "twClass": "space-y-4",
+        "occurrences": 56
+      },
+      {
+        "name": "mb-4",
+        "figmaName": "Spacing/mb/4",
+        "value": "16px",
+        "twClass": "mb-4",
+        "occurrences": 51
+      },
+      {
+        "name": "mb-2",
+        "figmaName": "Spacing/mb/2",
+        "value": "8px",
+        "twClass": "mb-2",
+        "occurrences": 49
+      },
+      {
+        "name": "p-2",
+        "figmaName": "Spacing/p/2",
+        "value": "8px",
+        "twClass": "p-2",
+        "occurrences": 48
+      },
+      {
+        "name": "p-6",
+        "figmaName": "Spacing/p/6",
+        "value": "24px",
+        "twClass": "p-6",
+        "occurrences": 48
+      },
+      {
+        "name": "mt-1",
+        "figmaName": "Spacing/mt/1",
+        "value": "4px",
+        "twClass": "mt-1",
+        "occurrences": 48
+      },
+      {
+        "name": "mb-1",
+        "figmaName": "Spacing/mb/1",
+        "value": "4px",
+        "twClass": "mb-1",
+        "occurrences": 46
+      },
+      {
+        "name": "mb-3",
+        "figmaName": "Spacing/mb/3",
+        "value": "12px",
+        "twClass": "mb-3",
+        "occurrences": 44
+      },
+      {
+        "name": "mb-6",
+        "figmaName": "Spacing/mb/6",
+        "value": "24px",
+        "twClass": "mb-6",
+        "occurrences": 43
+      },
+      {
+        "name": "space-y-3",
+        "figmaName": "Spacing/space-y/3",
+        "value": "12px",
+        "twClass": "space-y-3",
+        "occurrences": 41
+      },
+      {
+        "name": "gap-1",
+        "figmaName": "Spacing/gap/1",
+        "value": "4px",
+        "twClass": "gap-1",
+        "occurrences": 40
+      },
+      {
+        "name": "gap-1.5",
+        "figmaName": "Spacing/gap/1.5",
+        "value": "6px",
+        "twClass": "gap-1.5",
+        "occurrences": 39
+      },
+      {
+        "name": "py-3",
+        "figmaName": "Spacing/py/3",
+        "value": "12px",
+        "twClass": "py-3",
+        "occurrences": 37
+      },
+      {
+        "name": "p-3",
+        "figmaName": "Spacing/p/3",
+        "value": "12px",
+        "twClass": "p-3",
+        "occurrences": 35
+      },
+      {
+        "name": "space-y-2",
+        "figmaName": "Spacing/space-y/2",
+        "value": "8px",
+        "twClass": "space-y-2",
+        "occurrences": 34
+      },
+      {
+        "name": "px-6",
+        "figmaName": "Spacing/px/6",
+        "value": "24px",
+        "twClass": "px-6",
+        "occurrences": 33
+      },
+      {
+        "name": "py-12",
+        "figmaName": "Spacing/py/12",
+        "value": "48px",
+        "twClass": "py-12",
+        "occurrences": 33
+      },
+      {
+        "name": "py-2.5",
+        "figmaName": "Spacing/py/2.5",
+        "value": "10px",
+        "twClass": "py-2.5",
+        "occurrences": 32
+      },
+      {
+        "name": "py-1.5",
+        "figmaName": "Spacing/py/1.5",
+        "value": "6px",
+        "twClass": "py-1.5",
+        "occurrences": 32
+      },
+      {
+        "name": "py-1",
+        "figmaName": "Spacing/py/1",
+        "value": "4px",
+        "twClass": "py-1",
+        "occurrences": 31
+      },
+      {
+        "name": "mt-0.5",
+        "figmaName": "Spacing/mt/0.5",
+        "value": "2px",
+        "twClass": "mt-0.5",
+        "occurrences": 29
+      },
+      {
+        "name": "space-y-6",
+        "figmaName": "Spacing/space-y/6",
+        "value": "24px",
+        "twClass": "space-y-6",
+        "occurrences": 26
+      },
+      {
+        "name": "mt-3",
+        "figmaName": "Spacing/mt/3",
+        "value": "12px",
+        "twClass": "mt-3",
+        "occurrences": 26
+      },
+      {
+        "name": "px-2",
+        "figmaName": "Spacing/px/2",
+        "value": "8px",
+        "twClass": "px-2",
+        "occurrences": 26
+      },
+      {
+        "name": "p-5",
+        "figmaName": "Spacing/p/5",
+        "value": "20px",
+        "twClass": "p-5",
+        "occurrences": 26
+      },
+      {
+        "name": "mb-8",
+        "figmaName": "Spacing/mb/8",
+        "value": "32px",
+        "twClass": "mb-8",
+        "occurrences": 25
+      },
+      {
+        "name": "mt-2",
+        "figmaName": "Spacing/mt/2",
+        "value": "8px",
+        "twClass": "mt-2",
+        "occurrences": 25
+      },
+      {
+        "name": "mt-4",
+        "figmaName": "Spacing/mt/4",
+        "value": "16px",
+        "twClass": "mt-4",
+        "occurrences": 23
+      },
+      {
+        "name": "mb-5",
+        "figmaName": "Spacing/mb/5",
+        "value": "20px",
+        "twClass": "mb-5",
+        "occurrences": 22
+      },
+      {
+        "name": "py-8",
+        "figmaName": "Spacing/py/8",
+        "value": "32px",
+        "twClass": "py-8",
+        "occurrences": 22
+      },
+      {
+        "name": "py-0.5",
+        "figmaName": "Spacing/py/0.5",
+        "value": "2px",
+        "twClass": "py-0.5",
+        "occurrences": 20
+      },
+      {
+        "name": "pt-4",
+        "figmaName": "Spacing/pt/4",
+        "value": "16px",
+        "twClass": "pt-4",
+        "occurrences": 20
+      },
+      {
+        "name": "px-5",
+        "figmaName": "Spacing/px/5",
+        "value": "20px",
+        "twClass": "px-5",
+        "occurrences": 19
+      },
+      {
+        "name": "py-4",
+        "figmaName": "Spacing/py/4",
+        "value": "16px",
+        "twClass": "py-4",
+        "occurrences": 18
+      },
+      {
+        "name": "py-6",
+        "figmaName": "Spacing/py/6",
+        "value": "24px",
+        "twClass": "py-6",
+        "occurrences": 18
+      },
+      {
+        "name": "gap-6",
+        "figmaName": "Spacing/gap/6",
+        "value": "24px",
+        "twClass": "gap-6",
+        "occurrences": 18
+      },
+      {
+        "name": "p-1.5",
+        "figmaName": "Spacing/p/1.5",
+        "value": "6px",
+        "twClass": "p-1.5",
+        "occurrences": 18
+      },
+      {
+        "name": "space-y-8",
+        "figmaName": "Spacing/space-y/8",
+        "value": "32px",
+        "twClass": "space-y-8",
+        "occurrences": 16
+      },
+      {
+        "name": "space-y-5",
+        "figmaName": "Spacing/space-y/5",
+        "value": "20px",
+        "twClass": "space-y-5",
+        "occurrences": 16
+      },
+      {
+        "name": "py-16",
+        "figmaName": "Spacing/py/16",
+        "value": "64px",
+        "twClass": "py-16",
+        "occurrences": 13
+      },
+      {
+        "name": "p-8",
+        "figmaName": "Spacing/p/8",
+        "value": "32px",
+        "twClass": "p-8",
+        "occurrences": 13
+      },
+      {
+        "name": "mt-5",
+        "figmaName": "Spacing/mt/5",
+        "value": "20px",
+        "twClass": "mt-5",
+        "occurrences": 13
+      },
+      {
+        "name": "pt-2",
+        "figmaName": "Spacing/pt/2",
+        "value": "8px",
+        "twClass": "pt-2",
+        "occurrences": 12
+      },
+      {
+        "name": "p-1",
+        "figmaName": "Spacing/p/1",
+        "value": "4px",
+        "twClass": "p-1",
+        "occurrences": 12
+      },
+      {
+        "name": "px-2.5",
+        "figmaName": "Spacing/px/2.5",
+        "value": "10px",
+        "twClass": "px-2.5",
+        "occurrences": 12
+      },
+      {
+        "name": "px-8",
+        "figmaName": "Spacing/px/8",
+        "value": "32px",
+        "twClass": "px-8",
+        "occurrences": 11
+      },
+      {
+        "name": "mt-6",
+        "figmaName": "Spacing/mt/6",
+        "value": "24px",
+        "twClass": "mt-6",
+        "occurrences": 11
+      },
+      {
+        "name": "space-y-1",
+        "figmaName": "Spacing/space-y/1",
+        "value": "4px",
+        "twClass": "space-y-1",
+        "occurrences": 10
+      },
+      {
+        "name": "gap-5",
+        "figmaName": "Spacing/gap/5",
+        "value": "20px",
+        "twClass": "gap-5",
+        "occurrences": 10
+      },
+      {
+        "name": "ml-2",
+        "figmaName": "Spacing/ml/2",
+        "value": "8px",
+        "twClass": "ml-2",
+        "occurrences": 9
+      },
+      {
+        "name": "mb-1.5",
+        "figmaName": "Spacing/mb/1.5",
+        "value": "6px",
+        "twClass": "mb-1.5",
+        "occurrences": 9
+      },
+      {
+        "name": "mt-8",
+        "figmaName": "Spacing/mt/8",
+        "value": "32px",
+        "twClass": "mt-8",
+        "occurrences": 9
+      },
+      {
+        "name": "pt-12",
+        "figmaName": "Spacing/pt/12",
+        "value": "48px",
+        "twClass": "pt-12",
+        "occurrences": 9
+      },
+      {
+        "name": "ml-1",
+        "figmaName": "Spacing/ml/1",
+        "value": "4px",
+        "twClass": "ml-1",
+        "occurrences": 9
+      },
+      {
+        "name": "mt-1.5",
+        "figmaName": "Spacing/mt/1.5",
+        "value": "6px",
+        "twClass": "mt-1.5",
+        "occurrences": 9
+      },
+      {
+        "name": "gap-2.5",
+        "figmaName": "Spacing/gap/2.5",
+        "value": "10px",
+        "twClass": "gap-2.5",
+        "occurrences": 9
+      },
+      {
+        "name": "py-20",
+        "figmaName": "Spacing/py/20",
+        "value": "80px",
+        "twClass": "py-20",
+        "occurrences": 9
+      },
+      {
+        "name": "px-3.5",
+        "figmaName": "Spacing/px/3.5",
+        "value": "14px",
+        "twClass": "px-3.5",
+        "occurrences": 9
+      },
+      {
+        "name": "mb-16",
+        "figmaName": "Spacing/mb/16",
+        "value": "64px",
+        "twClass": "mb-16",
+        "occurrences": 9
+      },
+      {
+        "name": "pr-4",
+        "figmaName": "Spacing/pr/4",
+        "value": "16px",
+        "twClass": "pr-4",
+        "occurrences": 9
+      },
+      {
+        "name": "pt-6",
+        "figmaName": "Spacing/pt/6",
+        "value": "24px",
+        "twClass": "pt-6",
+        "occurrences": 8
+      },
+      {
+        "name": "pt-8",
+        "figmaName": "Spacing/pt/8",
+        "value": "32px",
+        "twClass": "pt-8",
+        "occurrences": 7
+      },
+      {
+        "name": "pb-8",
+        "figmaName": "Spacing/pb/8",
+        "value": "32px",
+        "twClass": "pb-8",
+        "occurrences": 7
+      },
+      {
+        "name": "gap-0.5",
+        "figmaName": "Spacing/gap/0.5",
+        "value": "2px",
+        "twClass": "gap-0.5",
+        "occurrences": 7
+      },
+      {
+        "name": "pl-5",
+        "figmaName": "Spacing/pl/5",
+        "value": "20px",
+        "twClass": "pl-5",
+        "occurrences": 7
+      },
+      {
+        "name": "px-1",
+        "figmaName": "Spacing/px/1",
+        "value": "4px",
+        "twClass": "px-1",
+        "occurrences": 7
+      },
+      {
+        "name": "pl-10",
+        "figmaName": "Spacing/pl/10",
+        "value": "40px",
+        "twClass": "pl-10",
+        "occurrences": 7
+      },
+      {
+        "name": "pt-3",
+        "figmaName": "Spacing/pt/3",
+        "value": "12px",
+        "twClass": "pt-3",
+        "occurrences": 7
+      },
+      {
+        "name": "pb-6",
+        "figmaName": "Spacing/pb/6",
+        "value": "24px",
+        "twClass": "pb-6",
+        "occurrences": 6
+      },
+      {
+        "name": "pb-2",
+        "figmaName": "Spacing/pb/2",
+        "value": "8px",
+        "twClass": "pb-2",
+        "occurrences": 6
+      },
+      {
+        "name": "pb-4",
+        "figmaName": "Spacing/pb/4",
+        "value": "16px",
+        "twClass": "pb-4",
+        "occurrences": 6
+      },
+      {
+        "name": "pb-16",
+        "figmaName": "Spacing/pb/16",
+        "value": "64px",
+        "twClass": "pb-16",
+        "occurrences": 6
+      },
+      {
+        "name": "pr-3",
+        "figmaName": "Spacing/pr/3",
+        "value": "12px",
+        "twClass": "pr-3",
+        "occurrences": 6
+      },
+      {
+        "name": "p-0.5",
+        "figmaName": "Spacing/p/0.5",
+        "value": "2px",
+        "twClass": "p-0.5",
+        "occurrences": 6
+      },
+      {
+        "name": "px-1.5",
+        "figmaName": "Spacing/px/1.5",
+        "value": "6px",
+        "twClass": "px-1.5",
+        "occurrences": 6
+      },
+      {
+        "name": "mx-6",
+        "figmaName": "Spacing/mx/6",
+        "value": "24px",
+        "twClass": "mx-6",
+        "occurrences": 5
+      },
+      {
+        "name": "py-5",
+        "figmaName": "Spacing/py/5",
+        "value": "20px",
+        "twClass": "py-5",
+        "occurrences": 5
+      },
+      {
+        "name": "pl-9",
+        "figmaName": "Spacing/pl/9",
+        "value": "36px",
+        "twClass": "pl-9",
+        "occurrences": 5
+      },
+      {
+        "name": "mb-7",
+        "figmaName": "Spacing/mb/7",
+        "value": "28px",
+        "twClass": "mb-7",
+        "occurrences": 5
+      },
+      {
+        "name": "p-2.5",
+        "figmaName": "Spacing/p/2.5",
+        "value": "10px",
+        "twClass": "p-2.5",
+        "occurrences": 5
+      },
+      {
+        "name": "py-10",
+        "figmaName": "Spacing/py/10",
+        "value": "40px",
+        "twClass": "py-10",
+        "occurrences": 5
+      },
+      {
+        "name": "mt-12",
+        "figmaName": "Spacing/mt/12",
+        "value": "48px",
+        "twClass": "mt-12",
+        "occurrences": 5
+      },
+      {
+        "name": "mr-2",
+        "figmaName": "Spacing/mr/2",
+        "value": "8px",
+        "twClass": "mr-2",
+        "occurrences": 5
+      },
+      {
+        "name": "space-y-0.5",
+        "figmaName": "Spacing/space-y/0.5",
+        "value": "2px",
+        "twClass": "space-y-0.5",
+        "occurrences": 5
+      },
+      {
+        "name": "ml-4",
+        "figmaName": "Spacing/ml/4",
+        "value": "16px",
+        "twClass": "ml-4",
+        "occurrences": 4
+      },
+      {
+        "name": "py-0",
+        "figmaName": "Spacing/py/0",
+        "value": "0px",
+        "twClass": "py-0",
+        "occurrences": 4
+      },
+      {
+        "name": "pt-5",
+        "figmaName": "Spacing/pt/5",
+        "value": "20px",
+        "twClass": "pt-5",
+        "occurrences": 4
+      },
+      {
+        "name": "mx-0.5",
+        "figmaName": "Spacing/mx/0.5",
+        "value": "2px",
+        "twClass": "mx-0.5",
+        "occurrences": 4
+      },
+      {
+        "name": "pr-8",
+        "figmaName": "Spacing/pr/8",
+        "value": "32px",
+        "twClass": "pr-8",
+        "occurrences": 4
+      },
+      {
+        "name": "space-y-1.5",
+        "figmaName": "Spacing/space-y/1.5",
+        "value": "6px",
+        "twClass": "space-y-1.5",
+        "occurrences": 4
+      },
+      {
+        "name": "mx-2",
+        "figmaName": "Spacing/mx/2",
+        "value": "8px",
+        "twClass": "mx-2",
+        "occurrences": 3
+      },
+      {
+        "name": "pb-20",
+        "figmaName": "Spacing/pb/20",
+        "value": "80px",
+        "twClass": "pb-20",
+        "occurrences": 3
+      },
+      {
+        "name": "py-3.5",
+        "figmaName": "Spacing/py/3.5",
+        "value": "14px",
+        "twClass": "py-3.5",
+        "occurrences": 3
+      },
+      {
+        "name": "gap-8",
+        "figmaName": "Spacing/gap/8",
+        "value": "32px",
+        "twClass": "gap-8",
+        "occurrences": 3
+      },
+      {
+        "name": "space-y-2.5",
+        "figmaName": "Spacing/space-y/2.5",
+        "value": "10px",
+        "twClass": "space-y-2.5",
+        "occurrences": 3
+      },
+      {
+        "name": "space-y-10",
+        "figmaName": "Spacing/space-y/10",
+        "value": "40px",
+        "twClass": "space-y-10",
+        "occurrences": 3
+      },
+      {
+        "name": "mx-1",
+        "figmaName": "Spacing/mx/1",
+        "value": "4px",
+        "twClass": "mx-1",
+        "occurrences": 3
+      },
+      {
+        "name": "mx-4",
+        "figmaName": "Spacing/mx/4",
+        "value": "16px",
+        "twClass": "mx-4",
+        "occurrences": 3
+      },
+      {
+        "name": "mb-10",
+        "figmaName": "Spacing/mb/10",
+        "value": "40px",
+        "twClass": "mb-10",
+        "occurrences": 3
+      },
+      {
+        "name": "pr-12",
+        "figmaName": "Spacing/pr/12",
+        "value": "48px",
+        "twClass": "pr-12",
+        "occurrences": 3
+      },
+      {
+        "name": "pt-1",
+        "figmaName": "Spacing/pt/1",
+        "value": "4px",
+        "twClass": "pt-1",
+        "occurrences": 3
+      },
+      {
+        "name": "mt-16",
+        "figmaName": "Spacing/mt/16",
+        "value": "64px",
+        "twClass": "mt-16",
+        "occurrences": 3
+      },
+      {
+        "name": "mr-1",
+        "figmaName": "Spacing/mr/1",
+        "value": "4px",
+        "twClass": "mr-1",
+        "occurrences": 3
+      },
+      {
+        "name": "pl-4",
+        "figmaName": "Spacing/pl/4",
+        "value": "16px",
+        "twClass": "pl-4",
+        "occurrences": 3
+      },
+      {
+        "name": "gap-12",
+        "figmaName": "Spacing/gap/12",
+        "value": "48px",
+        "twClass": "gap-12",
+        "occurrences": 2
+      },
+      {
+        "name": "pt-32",
+        "figmaName": "Spacing/pt/32",
+        "value": "128px",
+        "twClass": "pt-32",
+        "occurrences": 2
+      },
+      {
+        "name": "gap-16",
+        "figmaName": "Spacing/gap/16",
+        "value": "64px",
+        "twClass": "gap-16",
+        "occurrences": 2
+      },
+      {
+        "name": "pb-12",
+        "figmaName": "Spacing/pb/12",
+        "value": "48px",
+        "twClass": "pb-12",
+        "occurrences": 2
+      },
+      {
+        "name": "mb-12",
+        "figmaName": "Spacing/mb/12",
+        "value": "48px",
+        "twClass": "mb-12",
+        "occurrences": 2
+      },
+      {
+        "name": "pb-0",
+        "figmaName": "Spacing/pb/0",
+        "value": "0px",
+        "twClass": "pb-0",
+        "occurrences": 2
+      },
+      {
+        "name": "p-3.5",
+        "figmaName": "Spacing/p/3.5",
+        "value": "14px",
+        "twClass": "p-3.5",
+        "occurrences": 2
+      },
+      {
+        "name": "my-8",
+        "figmaName": "Spacing/my/8",
+        "value": "32px",
+        "twClass": "my-8",
+        "occurrences": 2
+      },
+      {
+        "name": "pt-7",
+        "figmaName": "Spacing/pt/7",
+        "value": "28px",
+        "twClass": "pt-7",
+        "occurrences": 2
+      },
+      {
+        "name": "ml-6",
+        "figmaName": "Spacing/ml/6",
+        "value": "24px",
+        "twClass": "ml-6",
+        "occurrences": 2
+      },
+      {
+        "name": "mb-0.5",
+        "figmaName": "Spacing/mb/0.5",
+        "value": "2px",
+        "twClass": "mb-0.5",
+        "occurrences": 2
+      },
+      {
+        "name": "ml-1.5",
+        "figmaName": "Spacing/ml/1.5",
+        "value": "6px",
+        "twClass": "ml-1.5",
+        "occurrences": 2
+      },
+      {
+        "name": "my-4",
+        "figmaName": "Spacing/my/4",
+        "value": "16px",
+        "twClass": "my-4",
+        "occurrences": 2
+      },
+      {
+        "name": "pl-1",
+        "figmaName": "Spacing/pl/1",
+        "value": "4px",
+        "twClass": "pl-1",
+        "occurrences": 1
+      },
+      {
+        "name": "pl-7",
+        "figmaName": "Spacing/pl/7",
+        "value": "28px",
+        "twClass": "pl-7",
+        "occurrences": 1
+      },
+      {
+        "name": "p-12",
+        "figmaName": "Spacing/p/12",
+        "value": "48px",
+        "twClass": "p-12",
+        "occurrences": 1
+      },
+      {
+        "name": "space-y-3.5",
+        "figmaName": "Spacing/space-y/3.5",
+        "value": "14px",
+        "twClass": "space-y-3.5",
+        "occurrences": 1
+      },
+      {
+        "name": "mx-7",
+        "figmaName": "Spacing/mx/7",
+        "value": "28px",
+        "twClass": "mx-7",
+        "occurrences": 1
+      },
+      {
+        "name": "p-7",
+        "figmaName": "Spacing/p/7",
+        "value": "28px",
+        "twClass": "p-7",
+        "occurrences": 1
+      },
+      {
+        "name": "pb-7",
+        "figmaName": "Spacing/pb/7",
+        "value": "28px",
+        "twClass": "pb-7",
+        "occurrences": 1
+      },
+      {
+        "name": "px-7",
+        "figmaName": "Spacing/px/7",
+        "value": "28px",
+        "twClass": "px-7",
+        "occurrences": 1
+      },
+      {
+        "name": "space-y-20",
+        "figmaName": "Spacing/space-y/20",
+        "value": "80px",
+        "twClass": "space-y-20",
+        "occurrences": 1
+      },
+      {
+        "name": "pb-10",
+        "figmaName": "Spacing/pb/10",
+        "value": "40px",
+        "twClass": "pb-10",
+        "occurrences": 1
+      },
+      {
+        "name": "px-10",
+        "figmaName": "Spacing/px/10",
+        "value": "40px",
+        "twClass": "px-10",
+        "occurrences": 1
+      },
+      {
+        "name": "my-6",
+        "figmaName": "Spacing/my/6",
+        "value": "24px",
+        "twClass": "my-6",
+        "occurrences": 1
+      },
+      {
+        "name": "gap-10",
+        "figmaName": "Spacing/gap/10",
+        "value": "40px",
+        "twClass": "gap-10",
+        "occurrences": 1
+      },
+      {
+        "name": "mb-2.5",
+        "figmaName": "Spacing/mb/2.5",
+        "value": "10px",
+        "twClass": "mb-2.5",
+        "occurrences": 1
+      },
+      {
+        "name": "pl-12",
+        "figmaName": "Spacing/pl/12",
+        "value": "48px",
+        "twClass": "pl-12",
+        "occurrences": 1
+      },
+      {
+        "name": "pr-9",
+        "figmaName": "Spacing/pr/9",
+        "value": "36px",
+        "twClass": "pr-9",
+        "occurrences": 1
+      },
+      {
+        "name": "space-x-2",
+        "figmaName": "Spacing/space-x/2",
+        "value": "8px",
+        "twClass": "space-x-2",
+        "occurrences": 1
+      },
+      {
+        "name": "pt-20",
+        "figmaName": "Spacing/pt/20",
+        "value": "80px",
+        "twClass": "pt-20",
+        "occurrences": 1
+      },
+      {
+        "name": "pt-24",
+        "figmaName": "Spacing/pt/24",
+        "value": "96px",
+        "twClass": "pt-24",
+        "occurrences": 1
+      },
+      {
+        "name": "m-0",
+        "figmaName": "Spacing/m/0",
+        "value": "0px",
+        "twClass": "m-0",
+        "occurrences": 1
+      },
+      {
+        "name": "pb-5",
+        "figmaName": "Spacing/pb/5",
+        "value": "20px",
+        "twClass": "pb-5",
+        "occurrences": 1
+      },
+      {
+        "name": "mt-10",
+        "figmaName": "Spacing/mt/10",
+        "value": "40px",
+        "twClass": "mt-10",
+        "occurrences": 1
+      },
+      {
+        "name": "gap-3.5",
+        "figmaName": "Spacing/gap/3.5",
+        "value": "14px",
+        "twClass": "gap-3.5",
+        "occurrences": 1
+      },
+      {
+        "name": "ml-7",
+        "figmaName": "Spacing/ml/7",
+        "value": "28px",
+        "twClass": "ml-7",
+        "occurrences": 1
+      },
+      {
+        "name": "mr-4",
+        "figmaName": "Spacing/mr/4",
+        "value": "16px",
+        "twClass": "mr-4",
+        "occurrences": 1
+      },
+      {
+        "name": "mt-20",
+        "figmaName": "Spacing/mt/20",
+        "value": "80px",
+        "twClass": "mt-20",
+        "occurrences": 1
+      },
+      {
+        "name": "my-3.5",
+        "figmaName": "Spacing/my/3.5",
+        "value": "14px",
+        "twClass": "my-3.5",
+        "occurrences": 1
+      },
+      {
+        "name": "p-10",
+        "figmaName": "Spacing/p/10",
+        "value": "40px",
+        "twClass": "p-10",
+        "occurrences": 1
+      },
+      {
+        "name": "pb-1",
+        "figmaName": "Spacing/pb/1",
+        "value": "4px",
+        "twClass": "pb-1",
+        "occurrences": 1
+      },
+      {
+        "name": "pr-10",
+        "figmaName": "Spacing/pr/10",
+        "value": "40px",
+        "twClass": "pr-10",
+        "occurrences": 1
+      },
+      {
+        "name": "ml-14",
+        "figmaName": "Spacing/ml/14",
+        "value": "56px",
+        "twClass": "ml-14",
+        "occurrences": 1
+      },
+      {
+        "name": "pl-3",
+        "figmaName": "Spacing/pl/3",
+        "value": "12px",
+        "twClass": "pl-3",
+        "occurrences": 1
+      },
+      {
+        "name": "px-0",
+        "figmaName": "Spacing/px/0",
+        "value": "0px",
+        "twClass": "px-0",
+        "occurrences": 1
+      },
+      {
+        "name": "mr-3",
+        "figmaName": "Spacing/mr/3",
+        "value": "12px",
+        "twClass": "mr-3",
+        "occurrences": 1
+      },
+      {
+        "name": "pt-0",
+        "figmaName": "Spacing/pt/0",
+        "value": "0px",
+        "twClass": "pt-0",
+        "occurrences": 1
+      },
+      {
+        "name": "pt-0.5",
+        "figmaName": "Spacing/pt/0.5",
+        "value": "2px",
+        "twClass": "pt-0.5",
+        "occurrences": 1
+      },
+      {
+        "name": "mr-1.5",
+        "figmaName": "Spacing/mr/1.5",
+        "value": "6px",
+        "twClass": "mr-1.5",
+        "occurrences": 1
+      },
+      {
+        "name": "pr-2",
+        "figmaName": "Spacing/pr/2",
+        "value": "8px",
+        "twClass": "pr-2",
+        "occurrences": 1
+      },
+      {
+        "name": "gap-0",
+        "figmaName": "Spacing/gap/0",
+        "value": "0px",
+        "twClass": "gap-0",
+        "occurrences": 1
+      },
+      {
+        "name": "px-12",
+        "figmaName": "Spacing/px/12",
+        "value": "48px",
+        "twClass": "px-12",
+        "occurrences": 1
+      },
+      {
+        "name": "my-0.5",
+        "figmaName": "Spacing/my/0.5",
+        "value": "2px",
+        "twClass": "my-0.5",
+        "occurrences": 1
+      },
+      {
+        "name": "gap-7",
+        "figmaName": "Spacing/gap/7",
+        "value": "28px",
+        "twClass": "gap-7",
+        "occurrences": 1
+      },
+      {
+        "name": "pl-2",
+        "figmaName": "Spacing/pl/2",
+        "value": "8px",
+        "twClass": "pl-2",
+        "occurrences": 1
+      },
+      {
+        "name": "space-x-4",
+        "figmaName": "Spacing/space-x/4",
+        "value": "16px",
+        "twClass": "space-x-4",
+        "occurrences": 1
+      },
+      {
+        "name": "my-2",
+        "figmaName": "Spacing/my/2",
+        "value": "8px",
+        "twClass": "my-2",
+        "occurrences": 1
+      },
+      {
+        "name": "pl-14",
+        "figmaName": "Spacing/pl/14",
+        "value": "56px",
+        "twClass": "pl-14",
+        "occurrences": 1
+      },
+      {
+        "name": "ml-0.5",
+        "figmaName": "Spacing/ml/0.5",
+        "value": "2px",
+        "twClass": "ml-0.5",
+        "occurrences": 1
+      }
+    ],
+    "shape": [
+      {
+        "name": "rounded-full",
+        "figmaName": "Shape/Radius/full",
+        "borderRadius": "9999px",
+        "twClass": "rounded-full",
+        "occurrences": 118
+      },
+      {
+        "name": "rounded-xl",
+        "figmaName": "Shape/Radius/xl",
+        "borderRadius": "0.75rem",
+        "twClass": "rounded-xl",
+        "occurrences": 82
+      },
+      {
+        "name": "rounded-lg",
+        "figmaName": "Shape/Radius/lg",
+        "borderRadius": "0.5rem",
+        "twClass": "rounded-lg",
+        "occurrences": 75
+      },
+      {
+        "name": "rounded-2xl",
+        "figmaName": "Shape/Radius/2xl",
+        "borderRadius": "1rem",
+        "twClass": "rounded-2xl",
+        "occurrences": 60
+      },
+      {
+        "name": "rounded",
+        "figmaName": "Shape/Radius/DEFAULT",
+        "borderRadius": "0.25rem",
+        "twClass": "rounded",
+        "occurrences": 35
+      },
+      {
+        "name": "rounded-[2.5rem]",
+        "figmaName": "Shape/Radius/Custom/2.5rem",
+        "borderRadius": "2.5rem",
+        "twClass": "rounded-[2.5rem]",
+        "occurrences": 22
+      },
+      {
+        "name": "rounded-[2rem]",
+        "figmaName": "Shape/Radius/Custom/2rem",
+        "borderRadius": "2rem",
+        "twClass": "rounded-[2rem]",
+        "occurrences": 17
+      },
+      {
+        "name": "rounded-[3rem]",
+        "figmaName": "Shape/Radius/Custom/3rem",
+        "borderRadius": "3rem",
+        "twClass": "rounded-[3rem]",
+        "occurrences": 14
+      },
+      {
+        "name": "rounded-md",
+        "figmaName": "Shape/Radius/md",
+        "borderRadius": "0.375rem",
+        "twClass": "rounded-md",
+        "occurrences": 14
+      },
+      {
+        "name": "rounded-3xl",
+        "figmaName": "Shape/Radius/3xl",
+        "borderRadius": "1.5rem",
+        "twClass": "rounded-3xl",
+        "occurrences": 13
+      },
+      {
+        "name": "rounded-[1.25rem]",
+        "figmaName": "Shape/Radius/Custom/1.25rem",
+        "borderRadius": "1.25rem",
+        "twClass": "rounded-[1.25rem]",
+        "occurrences": 7
+      },
+      {
+        "name": "rounded-[1.75rem]",
+        "figmaName": "Shape/Radius/Custom/1.75rem",
+        "borderRadius": "1.75rem",
+        "twClass": "rounded-[1.75rem]",
+        "occurrences": 6
+      },
+      {
+        "name": "rounded-[1.5rem]",
+        "figmaName": "Shape/Radius/Custom/1.5rem",
+        "borderRadius": "1.5rem",
+        "twClass": "rounded-[1.5rem]",
+        "occurrences": 6
+      },
+      {
+        "name": "rounded-[1.6rem]",
+        "figmaName": "Shape/Radius/Custom/1.6rem",
+        "borderRadius": "1.6rem",
+        "twClass": "rounded-[1.6rem]",
+        "occurrences": 2
+      },
+      {
+        "name": "rounded-sm",
+        "figmaName": "Shape/Radius/sm",
+        "borderRadius": "0.125rem",
+        "twClass": "rounded-sm",
+        "occurrences": 2
+      },
+      {
+        "name": "rounded-[1rem]",
+        "figmaName": "Shape/Radius/Custom/1rem",
+        "borderRadius": "1rem",
+        "twClass": "rounded-[1rem]",
+        "occurrences": 1
+      },
+      {
+        "name": "rounded-[2.1rem]",
+        "figmaName": "Shape/Radius/Custom/2.1rem",
+        "borderRadius": "2.1rem",
+        "twClass": "rounded-[2.1rem]",
+        "occurrences": 1
+      },
+      {
+        "name": "rounded-[2.25rem]",
+        "figmaName": "Shape/Radius/Custom/2.25rem",
+        "borderRadius": "2.25rem",
+        "twClass": "rounded-[2.25rem]",
+        "occurrences": 1
+      },
+      {
+        "name": "rounded-[4rem]",
+        "figmaName": "Shape/Radius/Custom/4rem",
+        "borderRadius": "4rem",
+        "twClass": "rounded-[4rem]",
+        "occurrences": 1
+      },
+      {
+        "name": "rounded-[1.35rem]",
+        "figmaName": "Shape/Radius/Custom/1.35rem",
+        "borderRadius": "1.35rem",
+        "twClass": "rounded-[1.35rem]",
+        "occurrences": 1
+      },
+      {
+        "name": "rounded-[1.65rem]",
+        "figmaName": "Shape/Radius/Custom/1.65rem",
+        "borderRadius": "1.65rem",
+        "twClass": "rounded-[1.65rem]",
+        "occurrences": 1
+      },
+      {
+        "name": "rounded-[1.7rem]",
+        "figmaName": "Shape/Radius/Custom/1.7rem",
+        "borderRadius": "1.7rem",
+        "twClass": "rounded-[1.7rem]",
+        "occurrences": 1
+      }
+    ],
+    "glassEffects": [
+      {
+        "name": "backdrop-blur-sm",
+        "figmaName": "Effect/BackdropBlur/sm",
+        "blur": "4px",
+        "twClass": "backdrop-blur-sm",
+        "occurrences": 25
+      },
+      {
+        "name": "blur-2xl",
+        "figmaName": "Effect/Blur/2xl",
+        "blur": "40px",
+        "twClass": "blur-2xl",
+        "occurrences": 19
+      },
+      {
+        "name": "backdrop-blur-md",
+        "figmaName": "Effect/BackdropBlur/md",
+        "blur": "12px",
+        "twClass": "backdrop-blur-md",
+        "occurrences": 17
+      },
+      {
+        "name": "backdrop-blur-xl",
+        "figmaName": "Effect/BackdropBlur/xl",
+        "blur": "24px",
+        "twClass": "backdrop-blur-xl",
+        "occurrences": 15
+      },
+      {
+        "name": "blur-3xl",
+        "figmaName": "Effect/Blur/3xl",
+        "blur": "64px",
+        "twClass": "blur-3xl",
+        "occurrences": 14
+      },
+      {
+        "name": "blur-lg",
+        "figmaName": "Effect/Blur/lg",
+        "blur": "16px",
+        "twClass": "blur-lg",
+        "occurrences": 9
+      },
+      {
+        "name": "backdrop-blur-2xl",
+        "figmaName": "Effect/BackdropBlur/2xl",
+        "blur": "40px",
+        "twClass": "backdrop-blur-2xl",
+        "occurrences": 9
+      },
+      {
+        "name": "blur-xl",
+        "figmaName": "Effect/Blur/xl",
+        "blur": "24px",
+        "twClass": "blur-xl",
+        "occurrences": 7
+      },
+      {
+        "name": "blur-md",
+        "figmaName": "Effect/Blur/md",
+        "blur": "12px",
+        "twClass": "blur-md",
+        "occurrences": 4
+      },
+      {
+        "name": "blur-sm",
+        "figmaName": "Effect/Blur/sm",
+        "blur": "4px",
+        "twClass": "blur-sm",
+        "occurrences": 2
+      }
+    ],
+    "componentBindings": [
+      {
+        "name": "About",
+        "filePath": "src/components/About.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md",
+            "spacing.lg"
+          ],
+          "radius": [],
+          "typography": []
+        }
+      },
+      {
+        "name": "AboutSection",
+        "filePath": "src/components/AboutSection.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.lg",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "AccommodationRecoverySection",
+        "filePath": "src/components/international/AccommodationRecoverySection.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "AccountSettings",
+        "filePath": "src/components/admin/AccountSettings.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "AdminCacheNotice",
+        "filePath": "src/components/admin/AdminCacheNotice.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [],
+          "typography": []
+        }
+      },
+      {
+        "name": "AdminDashboard",
+        "filePath": "src/components/admin/AdminDashboard.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "AdminLogin",
+        "filePath": "src/components/admin/AdminLogin.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "AdminOperationProgressPanel",
+        "filePath": "src/components/admin/AdminOperationProgressPanel.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "AdminSessionManager",
+        "filePath": "src/components/admin/AdminSessionManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "AdminStatusPanel",
+        "filePath": "src/components/admin/AdminStatusPanel.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "AdminUsersManager",
+        "filePath": "src/components/admin/AdminUsersManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "AIFormFillButton",
+        "filePath": "src/components/admin/AIFormFillButton.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ApiDemo",
+        "filePath": "src/components/ApiDemo.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "BatchUploadProgressPanel",
+        "filePath": "src/components/admin/BatchUploadProgressPanel.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "BlockEditor",
+        "filePath": "src/components/admin/news-editor/block-editor/BlockEditor.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.xl",
+            "spacing.sm",
+            "spacing.md",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "BlockRenderer",
+        "filePath": "src/components/admin/news-editor/block-editor/BlockRenderer.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "BlockWrapper",
+        "filePath": "src/components/admin/news-editor/block-editor/BlockWrapper.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "BookingCalendar",
+        "filePath": "src/components/booking/BookingCalendar.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.primary"
+          ],
+          "spacing": [
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "BookingManager",
+        "filePath": "src/components/admin/BookingManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "BookingWidget",
+        "filePath": "src/components/BookingWidget.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "CategoryEditor",
+        "filePath": "src/components/admin/CategoryEditor.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "CenterGallery",
+        "filePath": "src/components/OurCenter/CenterGallery.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "CertificationsModal",
+        "filePath": "src/components/CertificationsModal.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "ChatbotManager",
+        "filePath": "src/components/admin/ChatbotManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ChatWidget",
+        "filePath": "src/components/ChatWidget.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ClientMessagesManager",
+        "filePath": "src/components/admin/ClientMessagesManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "ConciergeChat",
+        "filePath": "src/components/medical-travel/ConciergeChat.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ConfirmationStep",
+        "filePath": "src/components/booking/ConfirmationStep.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "Consultation",
+        "filePath": "src/components/ConsultationPage.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "Contact",
+        "filePath": "src/components/Contact.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.lg"
+          ],
+          "radius": [],
+          "typography": []
+        }
+      },
+      {
+        "name": "ContactForm",
+        "filePath": "src/components/ContactForm.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.primary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [],
+          "typography": []
+        }
+      },
+      {
+        "name": "ContentQualityPanel",
+        "filePath": "src/components/admin/local-seo/ContentQualityPanel.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "CookieBanner",
+        "filePath": "src/components/cookies/CookieBanner.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "CookiePolicyContent",
+        "filePath": "src/components/cookies/CookiePolicyContent.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "CookieSettingsModal",
+        "filePath": "src/components/cookies/CookieSettingsModal.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "CookieSettingsTrigger",
+        "filePath": "src/components/cookies/CookieSettingsTrigger.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "CostComparisonWidget",
+        "filePath": "src/components/medical-travel/CostComparisonWidget.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "CurrencySelector",
+        "filePath": "src/components/CurrencySelector.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "Dashboard",
+        "filePath": "src/components/admin/Dashboard.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "DestinationSelectionPhase",
+        "filePath": "src/components/medical-travel/phases/DestinationSelectionPhase.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "DetailedProcedures",
+        "filePath": "src/components/DetailedProcedures.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.primary",
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "DetailsStep",
+        "filePath": "src/components/booking/DetailsStep.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "DoctorPriceOverridesManager",
+        "filePath": "src/components/admin/DoctorPriceOverridesManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "ErrorBoundary",
+        "filePath": "src/components/ErrorBoundary.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.primary",
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "FacilityStats",
+        "filePath": "src/components/OurCenter/FacilityStats.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "FeaturedGallery",
+        "filePath": "src/components/FeaturedGallery.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "FeaturedProcedures",
+        "filePath": "src/components/FeaturedProcedures.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.primary",
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "FontManager",
+        "filePath": "src/components/admin/FontManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "Footer",
+        "filePath": "src/components/Footer.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ForPatients",
+        "filePath": "src/components/ForPatients.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "FounderPhotosManager",
+        "filePath": "src/components/admin/FounderPhotosManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "FounderSection",
+        "filePath": "src/components/OurCenter/FounderSection.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "Gallery",
+        "filePath": "src/components/Gallery.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "Gallery3D",
+        "filePath": "src/components/Gallery3D.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.lg"
+          ],
+          "radius": [],
+          "typography": []
+        }
+      },
+      {
+        "name": "GalleryAboutSection",
+        "filePath": "src/components/landing/GalleryAboutSection.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [],
+          "typography": []
+        }
+      },
+      {
+        "name": "GalleryModal",
+        "filePath": "src/components/GalleryModal.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "GallerySectionsManager",
+        "filePath": "src/components/admin/GallerySectionsManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "GenerationQueuePanel",
+        "filePath": "src/components/admin/local-seo/GenerationQueuePanel.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "HeadingPlanner",
+        "filePath": "src/components/admin/news-editor/HeadingPlanner.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "Hero",
+        "filePath": "src/components/Hero.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "Hero3D",
+        "filePath": "src/components/3d/Hero3D.jsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [],
+          "radius": [],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "HeroSection",
+        "filePath": "src/components/shared/HeroSection.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ImageManager",
+        "filePath": "src/components/admin/ImageManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ImageOptimizer",
+        "filePath": "src/components/admin/news-editor/ImageOptimizer.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ImageUploadTest",
+        "filePath": "src/components/ImageUploadTest.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "InlineToolbar",
+        "filePath": "src/components/admin/news-editor/block-editor/InlineToolbar.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "InternationalFAQSection",
+        "filePath": "src/components/international/InternationalFAQSection.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "InternationalGalleryGridCarousel",
+        "filePath": "src/components/international/InternationalGalleryGridCarousel.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "InternationalHero",
+        "filePath": "src/components/international/InternationalHero.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.lg",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "IntroGlassPanel",
+        "filePath": "src/components/IntroGlassPanel.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "LandingHeader",
+        "filePath": "src/components/LandingHeader.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "LoadingOverlay",
+        "filePath": "src/components/LoadingOverlay.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "LocalSeoManagerContainer",
+        "filePath": "src/components/admin/local-seo/LocalSeoManagerContainer.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "LocationGrid",
+        "filePath": "src/components/admin/local-seo/LocationGrid.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "LuxuryRouteLoading",
+        "filePath": "src/components/loading/LuxuryRouteLoading.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "MagneticTilt3D",
+        "filePath": "src/components/effects/MagneticTilt3D.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "MedicalCursor",
+        "filePath": "src/components/MedicalCursor.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "MedicalHeader",
+        "filePath": "src/components/MedicalHeader.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "MedicalTravelWidget",
+        "filePath": "src/components/medical-travel/MedicalTravelWidget.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [],
+          "typography": []
+        }
+      },
+      {
+        "name": "MobilityMappingPhase",
+        "filePath": "src/components/medical-travel/phases/MobilityMappingPhase.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "News",
+        "filePath": "src/components/News.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "NewsArticleEditor",
+        "filePath": "src/components/admin/news-editor/NewsArticleEditor.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "NewsManager",
+        "filePath": "src/components/admin/NewsManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "NewsModal",
+        "filePath": "src/components/NewsModal.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "NewsTranslationPanel",
+        "filePath": "src/components/admin/news-editor/NewsTranslationPanel.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "OurCenterContent",
+        "filePath": "src/components/OurCenterContent.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [],
+          "typography": []
+        }
+      },
+      {
+        "name": "PageSkeleton",
+        "filePath": "src/components/SkeletonLoader.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "Partners",
+        "filePath": "src/components/Partners.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "PatientContentManager",
+        "filePath": "src/components/admin/PatientContentManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "PatientJourneySection",
+        "filePath": "src/components/international/PatientJourneySection.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "PatientsManager",
+        "filePath": "src/components/admin/PatientsManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "PDFViewer",
+        "filePath": "src/components/documents/PDFViewer.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "Phase6Integration",
+        "filePath": "src/components/Phase6Integration.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [],
+          "radius": [],
+          "typography": []
+        }
+      },
+      {
+        "name": "PhaseLayout",
+        "filePath": "src/components/medical-travel/shared/PhaseLayout.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "PollWidget",
+        "filePath": "src/components/NewsContentRenderer.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "PremiumLoadingOverlay",
+        "filePath": "src/components/loading/PremiumLoadingOverlay.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "PriceEntryForm",
+        "filePath": "src/components/admin/price-manager/PriceEntryForm.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "PriceEntryList",
+        "filePath": "src/components/admin/price-manager/PriceEntryList.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "PriceFilters",
+        "filePath": "src/components/admin/price-manager/PriceFilters.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "PriceManager",
+        "filePath": "src/components/admin/PriceManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "PriceManager",
+        "filePath": "src/components/admin/price-manager/PriceManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "PricingComparison",
+        "filePath": "src/components/international/PricingComparison.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "PrivacyPolicyContent",
+        "filePath": "src/components/privacy/PrivacyPolicyContent.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "ProcedureCard",
+        "filePath": "src/components/ProcedureCard.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ProcedureEditor",
+        "filePath": "src/components/admin/ProcedureEditor.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ProcedureFilters",
+        "filePath": "src/components/ProcedureFilters.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "ProcedureImagePicker",
+        "filePath": "src/components/admin/ProcedureImagePicker.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ProcedureModal",
+        "filePath": "src/components/ProcedureModal.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.lg",
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ProcedurePricingConfigEditor",
+        "filePath": "src/components/admin/ProcedurePricingConfigEditor.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ProcedureSearchBar",
+        "filePath": "src/components/ProcedureSearchBar.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ProcedureSeoFields",
+        "filePath": "src/components/admin/ProcedureSeoFields.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ProceduresManager",
+        "filePath": "src/components/admin/ProceduresManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "ProfilesMediaUploader",
+        "filePath": "src/components/admin/ProfilesMediaUploader.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "RecoveryTimelinePhase",
+        "filePath": "src/components/medical-travel/phases/RecoveryTimelinePhase.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ResponsiveImage",
+        "filePath": "src/components/images/ResponsiveImage.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "RichTextEditor",
+        "filePath": "src/components/admin/news-editor/RichTextEditor.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "SafePremiumBackground",
+        "filePath": "src/components/SafePremiumBackground.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "SafetyPillars",
+        "filePath": "src/components/OurCenter/SafetyPillars.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "SaveStatusBar",
+        "filePath": "src/components/admin/SaveStatusBar.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "Scene3D",
+        "filePath": "src/components/3d/Scene3D.jsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "SectionBackgroundsManager",
+        "filePath": "src/components/admin/SectionBackgroundsManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "SeoScorePanel",
+        "filePath": "src/components/admin/news-editor/SeoScorePanel.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "SeoSentinel",
+        "filePath": "src/components/admin/SeoSentinel.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "SerpPreview",
+        "filePath": "src/components/admin/news-editor/SerpPreview.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ServiceCard",
+        "filePath": "src/components/Services/ServiceCard.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ServiceManager",
+        "filePath": "src/components/admin/ServiceManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "Services",
+        "filePath": "src/components/Services.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.md",
+            "spacing.lg",
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "ServiceStep",
+        "filePath": "src/components/booking/ServiceStep.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.md"
+          ],
+          "radius": [],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "SimpleModal",
+        "filePath": "src/components/shared/Modal.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.md",
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "SocialPreview",
+        "filePath": "src/components/admin/news-editor/SocialPreview.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "Staff",
+        "filePath": "src/components/Staff.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "StaffCalendarModal",
+        "filePath": "src/components/admin/StaffCalendarModal.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "StaffCarousel",
+        "filePath": "src/components/StaffCarousel.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "StaffCertificationsManager",
+        "filePath": "src/components/admin/StaffCertificationsManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "StaffManager",
+        "filePath": "src/components/admin/StaffManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "StaffModal",
+        "filePath": "src/components/StaffModal.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "StaffSeoFields",
+        "filePath": "src/components/admin/StaffSeoFields.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "TechnologyFeatures",
+        "filePath": "src/components/OurCenter/TechnologyFeatures.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "TermsOfUseContent",
+        "filePath": "src/components/terms/TermsOfUseContent.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [],
+          "typography": [
+            "typography.lg"
+          ]
+        }
+      },
+      {
+        "name": "Testimonials",
+        "filePath": "src/components/Testimonials.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.lg",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "TestimonialsManager",
+        "filePath": "src/components/admin/TestimonialsManager.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "TextSkeleton",
+        "filePath": "src/components/loading/ContentSkeleton.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "TranslationTabs",
+        "filePath": "src/components/admin/TranslationTabs.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "TravelDossier",
+        "filePath": "src/components/medical-travel/TravelDossier.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "UnifiedPriceList",
+        "filePath": "src/components/UnifiedPriceList.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm",
+            "spacing.md",
+            "spacing.lg"
+          ],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "WebAnalyticsDashboard",
+        "filePath": "src/components/admin/WebAnalyticsDashboard.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [
+            "color.onPrimary"
+          ],
+          "spacing": [],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "WebGL3DSkeleton",
+        "filePath": "src/components/loading/WebGLSkeleton.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full",
+            "radius.lg"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "WhyPolandSection",
+        "filePath": "src/components/international/WhyPolandSection.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [
+            "spacing.sm"
+          ],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "WizardPhaseIndicator",
+        "filePath": "src/components/medical-travel/WizardPhaseIndicator.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      },
+      {
+        "name": "WizardShell",
+        "filePath": "src/components/medical-travel/WizardShell.tsx",
+        "source": "component",
+        "tokens": {
+          "colors": [],
+          "spacing": [],
+          "radius": [
+            "radius.full"
+          ],
+          "typography": []
+        }
+      }
+    ]
+  }
+}

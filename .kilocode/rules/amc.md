@@ -81,6 +81,7 @@ Specialized domain skills are available in `.agents/skills/`. Load the relevant 
 | amc-security             | `.agents/skills/amc-security/SKILL.md`             | WAF, auth, compliance, threat modeling          |
 | amc-performance          | `.claude/agents/PERFORMANCE.agent.md`              | LCP, INP, FPS, bundle size, caching             |
 | antigravity-orchestrator | `.agents/skills/antigravity-orchestrator/SKILL.md` | Multi-step tasks, visual validation, research   |
+| ui-figma-pipeline        | `.agents/skills/ui-figma-pipeline/SKILL.md`        | UI extraction, Figma sync, token normalization  |
 
 **Usage**: Read the SKILL.md file for the relevant domain before starting work. Skills contain implementation details, patterns, and constraints not covered in these instructions.
 
@@ -360,6 +361,18 @@ All 6 layers must be preserved:
 
 See `ai-docs/architecture.md` for full design system details.
 **For implementation details**: Read `.agents/skills/amc-design/SKILL.md` before any UI/design work.
+
+### UI-FIGMA Design Sync Rules
+
+When the task is design-sync, token normalization, Stitch/Figma generation, or component extraction for design assets, load `.agents/skills/ui-figma-pipeline/SKILL.md` and follow these rules:
+
+- Treat the model as a design system compiler, not a designer.
+- Map existing tokens; do not invent colors, spacing, or typography.
+- Prefer `COMPONENT_SET` with normalized variants over one-off components.
+- Always use Auto Layout and avoid absolute positioning unless unavoidable.
+- Keep extraction, generation, enhancement, and page composition as separate staged prompts.
+- If a value cannot be mapped to an existing token, return `UNMAPPED` instead of guessing.
+- Reuse existing components for page composition; do not create raw frames when a reusable component exists.
 
 ---
 

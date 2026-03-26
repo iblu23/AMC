@@ -21,6 +21,8 @@ For ANY task, follow this workflow:
 
 **ALWAYS read these files in order BEFORE exploring code:**
 
+**For UI, design, front-end generation, or Stitch/Figma conversion work, read `DESIGN.md` first and treat it as the canonical design source of truth before the documents below.**
+
 | Priority | File                      | Purpose                                         |
 | -------- | ------------------------- | ----------------------------------------------- |
 | 1        | `ai-docs/architecture.md` | System architecture overview                    |
@@ -325,6 +327,14 @@ src/domains/{domain}/
 ---
 
 ## Design System: Glassmorphism
+
+**Canonical design source**: `DESIGN.md`
+
+For any UI generation, visual refactor, Stitch HTML conversion, or design-token interpretation task:
+
+- Follow `DESIGN.md` before introducing or modifying visual elements.
+- Reuse the semantic palette, geometry, depth model, typography behavior, and spacing guidance defined there.
+- If there is a conflict between generic UI heuristics and `DESIGN.md`, follow `DESIGN.md`.
 
 ### Color Palette
 
