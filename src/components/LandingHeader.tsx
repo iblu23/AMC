@@ -12,77 +12,89 @@ import { TransitionLink } from './TransitionLink';
 import { SharedElement } from './motion/SharedElement';
 const logo = '/Napis.svg';
 
+/* ─── Underline reveal animation ─── */
 const underlineVariants = {
     rest: { scaleX: 0 },
     hover: { scaleX: 1 },
     active: { scaleX: 1 },
 };
 
-const navGlassGlowVariants = {
+/* ─── Nav pill glow animation ─── */
+const navGlowVariants = {
     rest: { opacity: 0 },
     hover: { opacity: 1 },
     active: { opacity: 1 },
 };
 
-const navPillGlowBorderVariants = {
-    rest: {
-        boxShadow: 'none',
-    },
-    hover: {
-        boxShadow: 'none',
-    },
-    active: {
-        boxShadow: 'none',
-    },
-};
-
-const createPurpleGlassPillStyle = (isActive = false): CSSProperties => ({
+/* ─── Glass nav pill — elevated glassmorphism with warm orchid/plum tones ─── */
+const createNavPillStyle = (isActive = false): CSSProperties => ({
     background: isActive
-        ? 'linear-gradient(135deg, rgba(255,255,255,0.24) 0%, rgba(var(--beige-orchid-rgb), 0.44) 48%, rgba(var(--beige-plum-rgb), 0.26) 100%)'
-        : 'linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(var(--beige-orchid-rgb), 0.26) 48%, rgba(var(--beige-plum-rgb), 0.16) 100%)',
-    backdropFilter: 'blur(16px) saturate(1.35)',
-    WebkitBackdropFilter: 'blur(16px) saturate(1.35)',
+        ? 'linear-gradient(135deg, rgba(255,255,255,0.38) 0%, rgba(var(--beige-orchid-rgb), 0.52) 45%, rgba(var(--beige-plum-rgb), 0.35) 100%)'
+        : 'linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(var(--beige-orchid-rgb), 0.32) 45%, rgba(var(--beige-plum-rgb), 0.20) 100%)',
+    backdropFilter: 'blur(20px) saturate(1.5)',
+    WebkitBackdropFilter: 'blur(20px) saturate(1.5)',
     border: isActive
-        ? '1px solid rgba(var(--beige-plum-rgb), 0.30)'
-        : '1px solid rgba(var(--beige-plum-rgb), 0.18)',
+        ? '1.5px solid rgba(var(--beige-plum-rgb), 0.55)'
+        : '1.5px solid rgba(var(--beige-plum-rgb), 0.38)',
     boxShadow: isActive
-        ? 'inset 0 1px 0 rgba(255,255,255,0.34)'
-        : 'inset 0 1px 0 rgba(255,255,255,0.26)',
+        ? '0 4px 20px rgba(var(--beige-plum-rgb), 0.22), 0 0 0 1px rgba(var(--beige-plum-rgb), 0.10), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(var(--beige-orchid-rgb), 0.12)'
+        : '0 2px 12px rgba(var(--beige-plum-rgb), 0.12), 0 0 0 1px rgba(var(--beige-plum-rgb), 0.06), inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(var(--beige-orchid-rgb), 0.08)',
 });
 
-const createPurpleGlassSubtleStyle = (isActive = false): CSSProperties => ({
+/* ─── Pill hover glow overlay ─── */
+const navPillGlowStyle: CSSProperties = {
+    background:
+        'linear-gradient(135deg, rgba(255,255,255,0.32) 0%, rgba(var(--beige-orchid-rgb), 0.45) 40%, rgba(var(--beige-plum-rgb), 0.32) 100%)',
+};
+
+/* ─── Glass shimmer — top edge light refraction ─── */
+const navEdgeShimmerStyle: CSSProperties = {
+    background:
+        'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.50) 25%, rgba(255,255,255,0.65) 50%, rgba(255,255,255,0.50) 75%, transparent 100%)',
+};
+
+/* ─── CTA button with champagne veil + gold accent ─── */
+const ctaStyle: CSSProperties = {
+    background:
+        'linear-gradient(135deg, rgba(var(--beige-richest-rgb), 0.20) 0%, rgba(var(--beige-orchid-rgb), 0.18) 50%, rgba(var(--beige-richest-rgb), 0.25) 100%)',
+    backdropFilter: 'blur(20px) saturate(1.5)',
+    WebkitBackdropFilter: 'blur(20px) saturate(1.5)',
+    border: '1px solid rgba(var(--beige-richest-rgb), 0.35)',
+    boxShadow:
+        '0 4px 24px rgba(var(--beige-richest-rgb), 0.15), 0 1px 4px rgba(var(--beige-richest-rgb), 0.10), inset 0 1px 0 rgba(255,255,255,0.45)',
+};
+
+/* ─── CTA hover glow ─── */
+const ctaGlowStyle: CSSProperties = {
+    background:
+        'linear-gradient(135deg, rgba(255,255,255,0.35) 0%, rgba(var(--beige-richest-rgb), 0.22) 40%, rgba(255,255,255,0.30) 100%)',
+};
+
+/* ─── Dropdown glassmorphism ─── */
+const dropdownGlassStyle: CSSProperties = {
+    background:
+        'linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(var(--beige-orchid-rgb), 0.90) 50%, rgba(var(--beige-plum-rgb), 0.22) 100%)',
+    border: '1px solid rgba(var(--beige-plum-rgb), 0.25)',
+    boxShadow:
+        '0 16px 48px rgba(45,32,44,0.14), 0 4px 12px rgba(var(--beige-plum-rgb), 0.12), inset 0 1px 0 rgba(255,255,255,0.45)',
+    backdropFilter: 'blur(24px) saturate(1.3)',
+    WebkitBackdropFilter: 'blur(24px) saturate(1.3)',
+};
+
+/* ─── Dropdown item subtle glass ─── */
+const createDropdownItemStyle = (isActive = false): CSSProperties => ({
     background: isActive
-        ? 'linear-gradient(135deg, rgba(255,255,255,0.24) 0%, rgba(var(--beige-orchid-rgb), 0.40) 55%, rgba(var(--beige-plum-rgb), 0.24) 100%)'
-        : 'linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(var(--beige-orchid-rgb), 0.24) 55%, rgba(var(--beige-plum-rgb), 0.14) 100%)',
+        ? 'linear-gradient(135deg, rgba(255,255,255,0.30) 0%, rgba(var(--beige-orchid-rgb), 0.45) 50%, rgba(var(--beige-plum-rgb), 0.28) 100%)'
+        : 'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(var(--beige-orchid-rgb), 0.25) 50%, rgba(var(--beige-plum-rgb), 0.15) 100%)',
     backdropFilter: 'blur(14px) saturate(1.25)',
     WebkitBackdropFilter: 'blur(14px) saturate(1.25)',
     border: isActive
-        ? '1px solid rgba(var(--beige-plum-rgb), 0.28)'
-        : '1px solid rgba(var(--beige-plum-rgb), 0.16)',
+        ? '1px solid rgba(var(--beige-plum-rgb), 0.30)'
+        : '1px solid rgba(var(--beige-plum-rgb), 0.15)',
     boxShadow: isActive
-        ? 'inset 0 1px 0 rgba(255,255,255,0.32)'
-        : 'inset 0 1px 0 rgba(255,255,255,0.24)',
+        ? 'inset 0 1px 0 rgba(255,255,255,0.35)'
+        : 'inset 0 1px 0 rgba(255,255,255,0.25)',
 });
-
-const purpleGlassGlowStyle: CSSProperties = {
-    background:
-        'linear-gradient(135deg, rgba(255,255,255,0.24) 0%, rgba(var(--beige-orchid-rgb), 0.36) 45%, rgba(var(--beige-plum-rgb), 0.26) 100%)',
-};
-
-const purpleGlassEdgeStyle: CSSProperties = {
-    background:
-        'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.38) 28%, rgba(255,255,255,0.48) 50%, rgba(255,255,255,0.38) 72%, transparent 100%)',
-};
-
-const purpleDropdownStyle: CSSProperties = {
-    background:
-        'linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(var(--beige-orchid-rgb), 0.92) 56%, rgba(var(--beige-plum-rgb), 0.18) 100%)',
-    border: '1px solid rgba(var(--beige-plum-rgb), 0.20)',
-    boxShadow:
-        '0 14px 40px rgba(45,32,44,0.10), 0 2px 8px rgba(var(--beige-plum-rgb), 0.10), inset 0 1px 0 rgba(255,255,255,0.36)',
-    backdropFilter: 'blur(16px) saturate(1.2)',
-    WebkitBackdropFilter: 'blur(16px) saturate(1.2)',
-};
 
 type NavItem = {
     labelKey: string;
@@ -215,61 +227,35 @@ const LandingHeader = memo(() => {
                 transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
                 suppressHydrationWarning
             >
+                {/* ── Scroll backdrop — warm frosted glass ─── */}
                 <motion.div
                     className="absolute inset-0 pointer-events-none"
                     initial={false}
                     animate={{ opacity: scrolled ? 1 : 0 }}
                     transition={{ duration: 0.6 }}
                 >
-                    <div className="absolute inset-0 bg-white/80 dark:bg-slate-950/80 backdrop-blur-2xl" />
-                    <div className="absolute bottom-0 left-[8%] right-[8%] h-px bg-gradient-to-r from-transparent via-beige-richest/20 to-transparent" />
+                    <div
+                        className="absolute inset-0 backdrop-blur-2xl"
+                        style={{
+                            background:
+                                'linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(var(--beige-cashmere-rgb), 0.75) 60%, rgba(var(--beige-iris-rgb), 0.65) 100%)',
+                        }}
+                    />
+                    {/* Bottom accent line — warm gradient */}
+                    <div
+                        className="absolute bottom-0 left-[6%] right-[6%] h-px"
+                        style={{
+                            background:
+                                'linear-gradient(90deg, transparent 0%, rgba(var(--beige-richest-rgb), 0.25) 25%, rgba(var(--beige-plum-rgb), 0.30) 50%, rgba(var(--beige-richest-rgb), 0.25) 75%, transparent 100%)',
+                        }}
+                    />
                 </motion.div>
 
                 <div className="relative w-full mx-auto px-3 sm:px-4 lg:px-5 xl:px-6">
-                    <div className="relative flex items-center justify-between xl:grid xl:grid-cols-[1fr_auto_1fr] xl:justify-normal">
-                        {/* ── Left: CTA + Logo ── */}
-                        <div className="flex items-center gap-2 xl:gap-3 flex-shrink-0 relative z-50 xl:justify-self-start">
-                            <div className="hidden xl:block">
-                                <TransitionLink to="/konsultacje">
-                                    <motion.span
-                                        className="relative inline-flex items-center justify-center px-5 xl:px-6 py-2 xl:py-2.5 rounded-full text-[0.6rem] xl:text-[0.64rem] font-medium tracking-[0.2em] uppercase cursor-pointer overflow-hidden group"
-                                        style={{
-                                            background:
-                                                'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(206,162,119,0.10) 50%, rgba(255,255,255,0.12) 100%)',
-                                            backdropFilter: 'blur(16px) saturate(1.4)',
-                                            WebkitBackdropFilter: 'blur(16px) saturate(1.4)',
-                                            border: '1px solid rgba(206,162,119,0.25)',
-                                            boxShadow:
-                                                '0 1px 3px rgba(206,162,119,0.08), 0 4px 14px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.35)',
-                                            color: 'var(--beige-ebony-hex, #3d2e2e)',
-                                        }}
-                                        whileHover={{ scale: 1.03 }}
-                                        whileTap={{ scale: 0.97 }}
-                                    >
-                                        <motion.span
-                                            className="absolute inset-0 rounded-full"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(206,162,119,0.14) 40%, rgba(255,255,255,0.22) 100%)',
-                                            }}
-                                            initial={{ opacity: 0 }}
-                                            whileHover={{ opacity: 1 }}
-                                            transition={{ duration: 0.4, ease: 'easeOut' }}
-                                        />
-                                        <span
-                                            className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.55) 30%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0.55) 70%, transparent 100%)',
-                                            }}
-                                        />
-                                        <span className="relative z-10 transition-colors duration-400 group-hover:text-beige-ebony whitespace-nowrap">
-                                            {t('buttons.bookAppointment')}
-                                        </span>
-                                    </motion.span>
-                                </TransitionLink>
-                            </div>
-
+                    {/* ── Layout: Logo absolute-left, Nav true-center, Lang absolute-right ─── */}
+                    <div className="relative flex items-center justify-between xl:justify-center min-h-[48px]">
+                        {/* ── Left: Logo (absolute on xl for true centering) ── */}
+                        <div className="flex items-center flex-shrink-0 relative z-50 xl:absolute xl:left-0">
                             <TransitionLink to="/" className="flex items-center group">
                                 <SharedElement layoutId="brand-mark-header">
                                     <motion.span
@@ -289,14 +275,14 @@ const LandingHeader = memo(() => {
                             </TransitionLink>
                         </div>
 
-                        {/* ── Center: Navigation ── */}
+                        {/* ── Center: Navigation (true viewport center) ── */}
                         <div
                             ref={navBarRef}
-                            className="hidden xl:flex min-w-0 items-center justify-center mx-1 xl:mx-2 z-40 overflow-visible"
+                            className="hidden xl:flex items-center justify-center z-40 overflow-visible"
                         >
                             <nav
                                 ref={desktopNavScroll.navRef}
-                                className="desktop-nav-scroll flex items-center gap-0.5 xl:gap-0.5 2xl:gap-1.5 overflow-visible"
+                                className="desktop-nav-scroll flex items-center gap-1 xl:gap-1 2xl:gap-2 overflow-visible"
                                 style={{ scrollbarWidth: 'none' }}
                             >
                                 {navItems.map((item) => {
@@ -308,7 +294,6 @@ const LandingHeader = memo(() => {
                                             whileHover="hover"
                                             animate={isActive ? 'active' : 'rest'}
                                             className="relative rounded-full"
-                                            variants={navPillGlowBorderVariants}
                                             transition={{
                                                 duration: 0.4,
                                                 ease: [0.22, 1, 0.36, 1],
@@ -323,34 +308,49 @@ const LandingHeader = memo(() => {
                                                         item.skipLocalePrefix === true
                                                     )
                                                 }
-                                                className="nav-glow-pill group relative block rounded-full px-3.5 xl:px-4 2xl:px-6 py-2.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
-                                                style={createPurpleGlassPillStyle(isActive)}
+                                                className="nav-glow-pill group relative block rounded-full px-5 xl:px-6 2xl:px-7 py-3 xl:py-3.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
+                                                style={createNavPillStyle(isActive)}
                                             >
+                                                {/* Hover glow overlay */}
                                                 <motion.span
                                                     className="absolute inset-0 rounded-full"
-                                                    style={purpleGlassGlowStyle}
-                                                    variants={navGlassGlowVariants}
+                                                    style={navPillGlowStyle}
+                                                    variants={navGlowVariants}
                                                     transition={{
                                                         duration: 0.35,
                                                         ease: [0.22, 1, 0.36, 1],
                                                     }}
                                                 />
+
+                                                {/* Top edge shimmer — light refraction */}
                                                 <span
                                                     className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
-                                                    style={purpleGlassEdgeStyle}
+                                                    style={navEdgeShimmerStyle}
                                                 />
+
+                                                {/* Nav label — black bold text for visibility */}
                                                 <span
-                                                    className={`relative z-10 text-[0.68rem] xl:text-[0.73rem] tracking-[0.22em] uppercase transition-colors duration-500 whitespace-nowrap ${
+                                                    className={`relative z-10 text-[0.84rem] xl:text-[0.89rem] tracking-[0.22em] uppercase transition-colors duration-500 whitespace-nowrap ${
                                                         isActive
-                                                            ? 'text-beige-ebony font-medium'
-                                                            : 'text-foreground/70 font-light group-hover:text-beige-ebony'
+                                                            ? 'font-black'
+                                                            : 'font-extrabold group-hover:font-black'
                                                     }`}
+                                                    style={{
+                                                        fontFamily: 'var(--font-raleway), var(--font-body), sans-serif',
+                                                        color: '#0a0a0a',
+                                                    }}
                                                 >
                                                     {t(item.labelKey)}
                                                 </span>
+
+                                                {/* Animated underline accent */}
                                                 <motion.span
-                                                    className="absolute bottom-1.5 left-[18%] right-[18%] h-px bg-gradient-to-r from-beige-plum/0 via-beige-plum/65 to-beige-plum/0"
-                                                    style={{ originX: 0.5 }}
+                                                    className="absolute bottom-1.5 left-[18%] right-[18%] h-px"
+                                                    style={{
+                                                        originX: 0.5,
+                                                        background:
+                                                            'linear-gradient(90deg, rgba(var(--beige-plum-rgb), 0) 0%, rgba(var(--beige-plum-rgb), 0.70) 50%, rgba(var(--beige-plum-rgb), 0) 100%)',
+                                                    }}
                                                     variants={underlineVariants}
                                                     transition={{
                                                         duration: 0.35,
@@ -361,19 +361,60 @@ const LandingHeader = memo(() => {
                                         </motion.div>
                                     );
                                 })}
+
+                                {/* ── CTA — Champagne gold glass pill ── */}
+                                <div className="ml-2 xl:ml-4 2xl:ml-5">
+                                    <TransitionLink to="/konsultacje">
+                                        <motion.span
+                                            className="relative inline-flex items-center justify-center px-6 xl:px-8 2xl:px-10 py-3 xl:py-3.5 rounded-full cursor-pointer overflow-hidden group"
+                                            style={ctaStyle}
+                                            whileHover={{
+                                                scale: 1.04,
+                                                boxShadow:
+                                                    '0 6px 30px rgba(var(--beige-richest-rgb), 0.22), 0 2px 8px rgba(var(--beige-richest-rgb), 0.14), inset 0 1px 0 rgba(255,255,255,0.5)',
+                                            }}
+                                            whileTap={{ scale: 0.97 }}
+                                        >
+                                            {/* Hover glow */}
+                                            <motion.span
+                                                className="absolute inset-0 rounded-full"
+                                                style={ctaGlowStyle}
+                                                initial={{ opacity: 0 }}
+                                                whileHover={{ opacity: 1 }}
+                                                transition={{ duration: 0.4, ease: 'easeOut' }}
+                                            />
+                                            {/* Top shimmer */}
+                                            <span
+                                                className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.60) 30%, rgba(255,255,255,0.70) 50%, rgba(255,255,255,0.60) 70%, transparent 100%)',
+                                                }}
+                                            />
+                                            <span
+                                                className="relative z-10 text-[0.84rem] xl:text-[0.89rem] font-black tracking-[0.22em] uppercase whitespace-nowrap transition-colors duration-400"
+                                                style={{
+                                                    fontFamily: 'var(--font-raleway), var(--font-body), sans-serif',
+                                                    color: '#0a0a0a',
+                                                }}
+                                            >
+                                                {t('buttons.bookAppointment')}
+                                            </span>
+                                        </motion.span>
+                                    </TransitionLink>
+                                </div>
                             </nav>
                         </div>
 
-                        {/* ── Right: Language + Mobile Menu ── */}
-                        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 relative z-50 xl:justify-self-end">
+                        {/* ── Right: Language + Mobile Menu (absolute on xl for true centering) ── */}
+                        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 relative z-50 xl:absolute xl:right-0">
                             <div className="relative">
                                 <motion.button
                                     onClick={() => setLangOpen(!langOpen)}
-                                    className="nav-glow-pill group relative flex items-center gap-1.5 rounded-full px-4 py-2.5 overflow-hidden text-foreground/70 transition-all duration-500 hover:-translate-y-px hover:text-beige-ebony"
-                                    style={createPurpleGlassPillStyle(langOpen)}
+                                    className="nav-glow-pill group relative flex items-center gap-1.5 rounded-full px-4 py-2.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
+                                    style={createNavPillStyle(langOpen)}
                                     whileHover={{
                                         scale: 1.03,
-                                        boxShadow: 'none',
                                     }}
                                     whileTap={{ scale: 0.97 }}
                                     aria-label={t('language.switcherLabel', {
@@ -382,7 +423,7 @@ const LandingHeader = memo(() => {
                                 >
                                     <motion.span
                                         className="absolute inset-0 rounded-full"
-                                        style={purpleGlassGlowStyle}
+                                        style={navPillGlowStyle}
                                         initial={{ opacity: 0 }}
                                         whileHover={{ opacity: 1 }}
                                         animate={{ opacity: langOpen ? 1 : 0 }}
@@ -393,9 +434,14 @@ const LandingHeader = memo(() => {
                                     />
                                     <span
                                         className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
-                                        style={purpleGlassEdgeStyle}
+                                        style={navEdgeShimmerStyle}
                                     />
-                                    <span className="relative z-10 text-[0.68rem] font-light tracking-[0.18em] uppercase">
+                                    <span
+                                        className="relative z-10 text-[0.7rem] font-light tracking-[0.18em] uppercase text-beige-ebony/75"
+                                        style={{
+                                            fontFamily: 'var(--font-raleway), var(--font-body), sans-serif',
+                                        }}
+                                    >
                                         {currentLangObj.code}
                                     </span>
                                     <ChevronDown
@@ -416,7 +462,7 @@ const LandingHeader = memo(() => {
                                                 ease: [0.22, 1, 0.36, 1],
                                             }}
                                             className="absolute top-full right-0 mt-3 w-40 rounded-xl overflow-hidden py-2"
-                                            style={purpleDropdownStyle}
+                                            style={dropdownGlassStyle}
                                         >
                                             {availableLanguages.map((lang) => (
                                                 <button
@@ -425,16 +471,21 @@ const LandingHeader = memo(() => {
                                                     className={`mx-2 flex w-[calc(100%-1rem)] items-center gap-3 rounded-full px-4 py-2.5 text-left transition-all duration-300 hover:-translate-y-px ${
                                                         currentLanguage === lang.code
                                                             ? 'text-beige-ebony font-medium'
-                                                            : 'text-foreground/70 hover:text-beige-ebony'
+                                                            : 'text-beige-ebony/70 hover:text-beige-ebony'
                                                     }`}
-                                                    style={createPurpleGlassSubtleStyle(
+                                                    style={createDropdownItemStyle(
                                                         currentLanguage === lang.code
                                                     )}
                                                 >
                                                     <span className="text-base leading-none">
                                                         {lang.flag}
                                                     </span>
-                                                    <span className="text-[0.7rem] tracking-[0.1em] font-light uppercase">
+                                                    <span
+                                                        className="text-[0.7rem] tracking-[0.1em] font-light uppercase"
+                                                        style={{
+                                                            fontFamily: 'var(--font-raleway), var(--font-body), sans-serif',
+                                                        }}
+                                                    >
                                                         {lang.label}
                                                     </span>
                                                 </button>
@@ -446,7 +497,7 @@ const LandingHeader = memo(() => {
 
                             <motion.button
                                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                                className="xl:hidden p-2.5 text-foreground/60 hover:text-foreground transition-colors duration-500"
+                                className="xl:hidden p-2.5 text-beige-ebony/60 hover:text-beige-ebony transition-colors duration-500"
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
                                 aria-label={isMenuOpen ? t('a11y.closeMenu') : t('a11y.openMenu')}
@@ -479,6 +530,7 @@ const LandingHeader = memo(() => {
                     </div>
                 </div>
 
+                {/* ── Mobile Menu ── */}
                 <AnimatePresence>
                     {isMenuOpen && (
                         <motion.div
@@ -491,12 +543,18 @@ const LandingHeader = memo(() => {
                             <div
                                 className="rounded-2xl overflow-hidden"
                                 style={{
-                                    ...purpleDropdownStyle,
+                                    ...dropdownGlassStyle,
                                     boxShadow:
-                                        '0 20px 48px rgba(45,32,44,0.14), 0 6px 18px rgba(var(--beige-plum-rgb), 0.14), inset 0 1px 0 rgba(255,255,255,0.34)',
+                                        '0 24px 56px rgba(45,32,44,0.16), 0 8px 20px rgba(var(--beige-plum-rgb), 0.14), inset 0 1px 0 rgba(255,255,255,0.40)',
                                 }}
                             >
-                                <div className="h-px bg-gradient-to-r from-transparent via-beige-plum/35 to-transparent" />
+                                <div
+                                    className="h-px"
+                                    style={{
+                                        background:
+                                            'linear-gradient(90deg, transparent 0%, rgba(var(--beige-plum-rgb), 0.40) 50%, transparent 100%)',
+                                    }}
+                                />
                                 <nav className="flex flex-col py-6 px-2">
                                     {navItems.map((item, i) => {
                                         const isActive = isNavItemActive(item);
@@ -516,12 +574,16 @@ const LandingHeader = memo(() => {
                                                     skipLocalePrefix={
                                                         item.skipLocalePrefix === true
                                                     }
-                                                    className={`group block rounded-full px-5 py-3.5 text-[0.7rem] tracking-[0.22em] uppercase transition-all duration-400 hover:-translate-y-px ${
+                                                    className={`group block rounded-full px-6 py-4 text-[0.84rem] tracking-[0.22em] uppercase transition-all duration-400 hover:-translate-y-px ${
                                                         isActive
-                                                            ? 'text-beige-ebony font-medium'
-                                                            : 'text-foreground/70 hover:text-beige-ebony font-light'
+                                                            ? 'font-black'
+                                                            : 'font-extrabold hover:font-black'
                                                     }`}
-                                                    style={createPurpleGlassPillStyle(isActive)}
+                                                    style={{
+                                                        ...createNavPillStyle(isActive),
+                                                        fontFamily: 'var(--font-raleway), var(--font-body), sans-serif',
+                                                        color: '#0a0a0a',
+                                                    }}
                                                 >
                                                     <span className="flex items-center gap-3">
                                                         {isActive && (
@@ -547,19 +609,19 @@ const LandingHeader = memo(() => {
                                         transition={{ delay: 0.45, duration: 0.35 }}
                                         className="mt-4 pt-4 mx-6"
                                     >
-                                        <div className="h-px bg-gradient-to-r from-transparent via-foreground/5 to-transparent mb-5" />
-                                        <TransitionLink
-                                            to="/konsultacje"
-                                            className="block w-full py-3.5 rounded-full text-center text-[0.68rem] tracking-[0.22em] uppercase font-medium transition-all duration-500 active:scale-[0.97]"
+                                        <div
+                                            className="h-px mb-5"
                                             style={{
                                                 background:
-                                                    'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(206,162,119,0.10) 50%, rgba(255,255,255,0.12) 100%)',
-                                                backdropFilter: 'blur(16px) saturate(1.4)',
-                                                WebkitBackdropFilter: 'blur(16px) saturate(1.4)',
-                                                border: '1px solid rgba(206,162,119,0.25)',
-                                                boxShadow:
-                                                    '0 1px 3px rgba(206,162,119,0.08), 0 4px 14px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.35)',
-                                                color: 'var(--beige-ebony-hex, #3d2e2e)',
+                                                    'linear-gradient(90deg, transparent 0%, rgba(var(--beige-richest-rgb), 0.20) 50%, transparent 100%)',
+                                            }}
+                                        />
+                                        <TransitionLink
+                                            to="/konsultacje"
+                                            className="block w-full py-4 rounded-full text-center text-[0.84rem] tracking-[0.22em] uppercase font-black transition-all duration-500 active:scale-[0.97]"
+                                            style={{
+                                                ...ctaStyle,
+                                                fontFamily: 'var(--font-raleway), var(--font-body), sans-serif',
                                             }}
                                         >
                                             {t('buttons.bookAppointment')}
