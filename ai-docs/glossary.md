@@ -36,8 +36,8 @@
 
 ## Color Palette
 
-- **Warm Beige Palette**: Current theme color scheme (#d4b896 champagne gold, #f3eff2 cashmere, #f0ecf7 iris).
-- **Dark Plum**: Base color (#3d2e3c) used throughout the luxury medical platform.
+- **Warm Beige Palette**: Current theme color scheme (#cea378 champagne gold, #e4dde2 cashmere, #eae4ec iris).
+- **Dark Plum**: Base color (#2e192b) used throughout the luxury medical platform.
 - **Glass Violet**: Purple glass border accent (#8b5cf6 at 20% opacity) for premium panel distinction.
 - **Radial Highlight**: Visual effect using radial gradients for depth and premium appearance.
 - **Ambient Glow**: Background blur effect behind glassmorphism cards for soft light effect.

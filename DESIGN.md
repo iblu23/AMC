@@ -34,10 +34,10 @@ Use evocative color names consistently. Do not reduce the palette to generic wor
 
 | Semantic Name        | Token                  | Hex       | Functional Role                                                                |
 | -------------------- | ---------------------- | --------- | ------------------------------------------------------------------------------ |
-| Champagne Veil       | `--beige-richest-hex`  | `#d4b896` | Signature accent, premium highlights, elevated call-to-action emphasis         |
-| Cashmere Mist        | `--beige-cashmere-hex` | `#f3eff2` | Main light background wash, soft section surfaces, calm canvas color           |
-| Iris Haze            | `--beige-iris-hex`     | `#f0ecf7` | Secondary background layer, subtle contrast zones, gentle tonal separation     |
-| Soft Plum Ink        | `--dark-plum`          | `#3d2e3c` | Primary text, premium contrast, grounding dark elements                        |
+| Champagne Veil       | `--beige-richest-hex`  | `#cea378` | Signature accent, premium highlights, elevated call-to-action emphasis         |
+| Cashmere Mist        | `--beige-cashmere-hex` | `#e4dde2` | Main light background wash, soft section surfaces, calm canvas color           |
+| Iris Haze            | `--beige-iris-hex`     | `#eae4ec` | Secondary background layer, subtle contrast zones, gentle tonal separation     |
+| Soft Plum Ink        | `--dark-plum`          | `#2e192b` | Primary text, premium contrast, grounding dark elements                        |
 | Violet Glass Edge    | `--glass-violet`       | `#8b5cf6` | Transparent glass border accent, plum-violet edge lighting, refined separation |
 | Ivory Light          | `UNMAPPED`             | `#ffffff` | Highlight source, glass gradient apex, luminous white overlay                  |
 | Warm Porcelain       | `UNMAPPED`             | `#f5ede4` | Stitch neutral override, editorial hero wash, premium beige substrate          |

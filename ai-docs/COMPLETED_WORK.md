@@ -153,10 +153,10 @@ This document captures work that has already been completed and moved out of [NE
 **Active design tokens delivered:**
 
 ```css
---beige-richest-hex: #d4b896; /* Champagne gold accent */
---beige-cashmere-hex: #f3eff2; /* Light backgrounds */
---beige-iris-hex: #f0ecf7; /* Secondary backgrounds */
---dark-plum: #3d2e3c; /* Soft plum text/dark backgrounds */
+--beige-richest-hex: #cea378; /* Champagne gold accent */
+--beige-cashmere-hex: #e4dde2; /* Light backgrounds */
+--beige-iris-hex: #eae4ec; /* Secondary backgrounds */
+--dark-plum: #2e192b; /* Soft plum text/dark backgrounds */
 --glass-violet: #8b5cf6; /* Purple glass border accent */
 ```
 

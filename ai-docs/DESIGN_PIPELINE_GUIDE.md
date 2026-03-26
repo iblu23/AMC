@@ -89,7 +89,7 @@ Params: {
   projectId: "<project-id-from-A1>",
   designSystem: {
     colorPalette: {
-      primary: "#d4b896",
+      primary: "#cea378",
       saturation: "MEDIUM"
     },
     typography: {
@@ -101,10 +101,10 @@ Params: {
       cornerRoundness: "LARGE"
     },
     appearance: {
-      lightModeBackground: "#f3eff2",
-      darkModeBackground: "#3d2e3c"
+      lightModeBackground: "#e4dde2",
+      darkModeBackground: "#2e192b"
     },
-    designMd: "Ultra-premium luxury medical glassmorphism aesthetic. Lighter, luminous palette — champagne gold (#d4b896) and soft plum (#3d2e3c). Multi-layer glass panels with ambient glow, purple glass-like borders (rgba(139,92,246,0.20)), and deep backdrop blur. Transparent headers with scroll-aware behavior. Maximize visual impact through elegant restraint — generous whitespace, editorial typography, spa-like serenity. WCAG 2.1 AA compliant."
+    designMd: "Ultra-premium luxury medical glassmorphism aesthetic. Lighter, luminous palette — champagne gold (#cea378) and soft plum (#2e192b). Multi-layer glass panels with ambient glow, purple glass-like borders (rgba(139,92,246,0.20)), and deep backdrop blur. Transparent headers with scroll-aware behavior. Maximize visual impact through elegant restraint — generous whitespace, editorial typography, spa-like serenity. WCAG 2.1 AA compliant."
   }
 }
 Result: Design System Asset ID (save this)
@@ -305,7 +305,7 @@ Edit prompt: "Ensure all headings use Inter semibold with responsive sizing (24p
 #### Step E3: Color Token Accuracy
 
 ```
-Edit prompt: "Verify and correct all colors to match the AMC design system exactly: Champagne gold #d4b896, light background #f3eff2 (cashmere), secondary background #f0ecf7 (iris), text/dark #3d2e3c (soft plum), glass border violet #8b5cf6 at 20% opacity. Glass fills should use white at 45%/30%/40% opacity. Panel borders should use purple glass edge (rgba(139, 92, 246, 0.20))."
+Edit prompt: "Verify and correct all colors to match the AMC design system exactly: Champagne gold #cea378, light background #e4dde2 (cashmere), secondary background #eae4ec (iris), text/dark #2e192b (soft plum), glass border violet #8b5cf6 at 20% opacity. Glass fills should use white at 45%/30%/40% opacity. Panel borders should use purple glass edge (rgba(139, 92, 246, 0.20))."
 ```
 
 #### Step E4: Save Enhanced Snapshot
@@ -370,7 +370,7 @@ Transforms raw Figma data into:
 
 Compare extracted Figma tokens against codebase tokens:
 
-- Check that `#d4b896`, `#f3eff2`, `#f0ecf7`, `#3d2e3c`, `#8b5cf6` appear in Figma token output
+- Check that `#cea378`, `#e4dde2`, `#eae4ec`, `#2e192b`, `#8b5cf6` appear in Figma token output
 - Verify GlassPanel 6-layer effects are preserved
 - Flag any hardcoded values that don't map to named tokens
 

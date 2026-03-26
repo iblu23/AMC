@@ -309,14 +309,14 @@ When extracting, convert classes to token references and retain the original cla
 
 | Tailwind / CSS Variable | Figma Token Name     | Hex                      |
 | ----------------------- | -------------------- | ------------------------ |
-| `--beige-richest-hex`   | `Primary/Gold`       | `#d4b896`                |
-| `--beige-cashmere-hex`  | `Background/Light`   | `#f3eff2`                |
-| `--beige-iris-hex`      | `Background/Iris`    | `#f0ecf7`                |
-| `--dark-plum`           | `Text/Primary`       | `#3d2e3c`                |
+| `--beige-richest-hex`   | `Primary/Gold`       | `#cea378`                |
+| `--beige-cashmere-hex`  | `Background/Light`   | `#e4dde2`                |
+| `--beige-iris-hex`      | `Background/Iris`    | `#eae4ec`                |
+| `--dark-plum`           | `Text/Primary`       | `#2e192b`                |
 | `--glass-violet`        | `Border/GlassAccent` | `#8b5cf6` at 20% opacity |
 | `bg-white/45`           | `Glass/Fill`         | `#ffffff` at 45% opacity |
 | `bg-white/30`           | `Glass/Mid`          | `#ffffff` at 30% opacity |
-| `border-primary/20`     | `Border/Subtle`      | `#d4b896` at 20% opacity |
+| `border-primary/20`     | `Border/Subtle`      | `#cea378` at 20% opacity |
 
 ### Typography Scale
 
@@ -365,9 +365,9 @@ Minimalist yet visually striking — maximum visual impact with restrained elega
 - Main translucent panel with heavy backdrop blur (frosted crystal effect)
 - Inner gradient fill (white at varying opacities, luminous depth)
 - Radial highlight accents (soft white apex, warm gold at base)
-Background: light lavender (#f0ecf7)
-Text: soft plum (#3d2e3c)
-Accent: champagne gold (#d4b896)
+Background: light lavender (#eae4ec)
+Text: soft plum (#2e192b)
+Accent: champagne gold (#cea378)
 Glass border: violet (#8b5cf6) at 20% opacity
 Corner radius: 16px
 Padding: 24px
@@ -385,7 +385,7 @@ Minimalist, weightless, premium — no visual clutter.
 - CTA button (pill-shaped, transparent with subtle violet glass border
   and champagne gold text on hover)
 - Scroll state: remains transparent, no background change
-Colors: text soft plum (#3d2e3c), accent champagne gold (#d4b896)
+Colors: text soft plum (#2e192b), accent champagne gold (#cea378)
 Glass border accent: violet (#8b5cf6) at 15% opacity
 Width: full viewport
 Height: 72px
@@ -397,14 +397,14 @@ Aesthetic: invisible luxury, floating navigation
 ```
 A premium luxury hero section for a high-end medical aesthetics clinic.
 Maximize visual impact through elegant restraint — vast open space, soft luminosity.
-- Full-width gradient background (soft lavender #f0ecf7 to warm cashmere #f3eff2)
-- Large heading text (soft plum #3d2e3c, semibold, responsive sizing)
+- Full-width gradient background (soft lavender #eae4ec to warm cashmere #e4dde2)
+- Large heading text (soft plum #2e192b, semibold, responsive sizing)
 - Subtle animated gradient overlay (champagne-to-violet, near-invisible)
-- Call-to-action button (pill shape, champagne gold #d4b896 accent,
+- Call-to-action button (pill shape, champagne gold #cea378 accent,
   subtle purple glass border on hover)
 - Generous vertical padding (120px top, 80px bottom)
 - Floating, spa-like atmosphere with maximum breathing room
-Colors: bg #f3eff2 to #f0ecf7, text #3d2e3c, accent #d4b896
+Colors: bg #e4dde2 to #eae4ec, text #2e192b, accent #cea378
 Glass accent: violet (#8b5cf6) at 15-20% opacity
 Aesthetic: serene, editorial, luxury spa
 ```
@@ -417,9 +417,9 @@ Clean, editorial layout — let the physician image and name dominate.
 - Glass panel background with all 6 layers
 - Purple glass-like border: 1px solid rgba(139, 92, 246, 0.18)
 - Doctor photo (square, rounded corners, soft shadow)
-- Name in semibold soft plum (#3d2e3c)
+- Name in semibold soft plum (#2e192b)
 - Specialty in regular weight (muted)
-- Champagne gold (#d4b896) accent divider line
+- Champagne gold (#cea378) accent divider line
 - Subtle hover lift effect with violet glow intensification
 Card size: 280px wide
 Corner radius: 16px
@@ -522,9 +522,9 @@ Never use deprecated model IDs.
 After syncing, verify these invariants:
 
 1. All 6 GlassPanel layers are represented
-2. Champagne gold (#d4b896) appears in highlights and CTAs
-3. Soft plum (#3d2e3c) used for primary text
-4. Cashmere (#f3eff2) and Iris (#f0ecf7) for backgrounds
+2. Champagne gold (#cea378) appears in highlights and CTAs
+3. Soft plum (#2e192b) used for primary text
+4. Cashmere (#e4dde2) and Iris (#eae4ec) for backgrounds
 5. Purple glass border (rgba(139, 92, 246, 0.20)) present on main panel frames
 6. Pill-shaped buttons with transparent+border style (violet glass or gold accent)
 7. Headers are fully transparent (no filled backgrounds)

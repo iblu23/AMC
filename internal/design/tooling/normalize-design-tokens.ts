@@ -39,51 +39,150 @@ const useLatest = process.argv.includes('--latest');
 // ---------------------------------------------------------------------------
 
 const AMC_COLOR_TOKENS: Record<string, { hex: string; purpose: string; figmaName: string }> = {
+    // ── Beige Scale (hex) ─────────────────────────────────────────
     '--beige-richest': {
-        hex: '#cea277',
+        hex: '#cea378',
         purpose: 'Gold accent, highlights',
         figmaName: 'Primary/Gold',
     },
     '--beige-richest-hex': {
-        hex: '#cea277',
+        hex: '#cea378',
         purpose: 'Gold accent (hex ref)',
         figmaName: 'Primary/Gold',
     },
-    '--beige-richest-rgb': {
-        hex: '#cea277',
-        purpose: 'Gold accent (rgb ref)',
-        figmaName: 'Primary/Gold',
+    '--beige-rich-hex': { hex: '#d3b392', purpose: 'Warm accent', figmaName: 'Primary/Gold/Rich' },
+    '--beige-medium-hex': {
+        hex: '#dbc7b3',
+        purpose: 'Medium beige borders',
+        figmaName: 'Border/Beige',
     },
+    '--beige-light-hex': {
+        hex: '#e5dbd1',
+        purpose: 'Subtle light background',
+        figmaName: 'Background/BeigeLight',
+    },
+    '--beige-lightest-hex': {
+        hex: '#f1ede9',
+        purpose: 'Card surfaces',
+        figmaName: 'Surface/BeigeLightest',
+    },
+    '--beige-pearl-hex': {
+        hex: '#f8f7f6',
+        purpose: 'Primary background',
+        figmaName: 'Background/Pearl',
+    },
+    '--beige-dark-hex': { hex: '#78573a', purpose: 'Dark beige text', figmaName: 'Text/BeigeDark' },
+    '--beige-ebony-hex': { hex: '#4a3526', purpose: 'Headline text', figmaName: 'Text/Ebony' },
+    '--beige-deep-hex': { hex: '#a97a4c', purpose: 'Strong gold accent', figmaName: 'Accent/Deep' },
+
+    // ── Beige Scale (HSL refs — same hex values) ──────────────────
     '--beige-cashmere': {
-        hex: '#f0e8ef',
+        hex: '#e4dde2',
         purpose: 'Light backgrounds',
         figmaName: 'Background/Light',
     },
     '--beige-cashmere-hex': {
-        hex: '#f0e8ef',
+        hex: '#e4dde2',
         purpose: 'Light backgrounds (hex ref)',
         figmaName: 'Background/Light',
     },
     '--beige-iris': {
-        hex: '#ede8f5',
+        hex: '#eae4ec',
         purpose: 'Secondary backgrounds',
         figmaName: 'Background/Iris',
     },
     '--beige-iris-hex': {
-        hex: '#ede8f5',
+        hex: '#eae4ec',
         purpose: 'Secondary backgrounds (hex ref)',
         figmaName: 'Background/Iris',
     },
+    '--beige-ebony': { hex: '#4a3526', purpose: 'Headline text', figmaName: 'Text/Ebony' },
+    '--beige-lightest': {
+        hex: '#f1ede9',
+        purpose: 'Card surfaces',
+        figmaName: 'Surface/BeigeLightest',
+    },
+    '--beige-pearl': {
+        hex: '#f8f7f6',
+        purpose: 'Primary background',
+        figmaName: 'Background/Pearl',
+    },
+
+    // ── Beige Scale (RGB refs — same hex values) ──────────────────
+    '--beige-richest-rgb': {
+        hex: '#cea378',
+        purpose: 'Gold accent (rgb ref)',
+        figmaName: 'Primary/Gold',
+    },
+    '--beige-cashmere-rgb': {
+        hex: '#e4dde2',
+        purpose: 'Light backgrounds (rgb ref)',
+        figmaName: 'Background/Light',
+    },
+    '--beige-iris-rgb': {
+        hex: '#eae4ec',
+        purpose: 'Secondary backgrounds (rgb ref)',
+        figmaName: 'Background/Iris',
+    },
+    '--beige-plum-rgb': {
+        hex: '#cfafca',
+        purpose: 'Purple bridge accent (rgb ref)',
+        figmaName: 'Accent/Plum',
+    },
+    '--beige-orchid-rgb': {
+        hex: '#dac8da',
+        purpose: 'Elegant orchid (rgb ref)',
+        figmaName: 'Accent/Orchid',
+    },
+    '--beige-light-rgb': {
+        hex: '#e5dbd1',
+        purpose: 'Subtle light bg (rgb ref)',
+        figmaName: 'Background/BeigeLight',
+    },
+    '--beige-lightest-rgb': {
+        hex: '#f1ede9',
+        purpose: 'Card surfaces (rgb ref)',
+        figmaName: 'Surface/BeigeLightest',
+    },
+    '--beige-pearl-rgb': {
+        hex: '#f8f7f6',
+        purpose: 'Primary bg (rgb ref)',
+        figmaName: 'Background/Pearl',
+    },
+
+    // ── Semantic Colors ───────────────────────────────────────────
     '--dark-plum': {
-        hex: '#2d202c',
+        hex: '#2e192b',
         purpose: 'Base text, dark backgrounds',
         figmaName: 'Text/Primary',
     },
-    '--primary': { hex: '#2d202c', purpose: 'Primary brand color', figmaName: 'Primary/Default' },
-    '--primary-rgb': { hex: '#2d202c', purpose: 'Primary (rgb ref)', figmaName: 'Primary/Default' },
-    '--background': { hex: '#faf8f7', purpose: 'Page background', figmaName: 'Background/Page' },
+    '--primary': { hex: '#2e192b', purpose: 'Primary brand color', figmaName: 'Primary/Default' },
+    '--primary-rgb': { hex: '#2e192b', purpose: 'Primary (rgb ref)', figmaName: 'Primary/Default' },
+    '--primary-hex': { hex: '#2e192b', purpose: 'Primary (hex ref)', figmaName: 'Primary/Default' },
+    '--primary-foreground': {
+        hex: '#ffffff',
+        purpose: 'Text on primary',
+        figmaName: 'Text/OnPrimary',
+    },
+    '--secondary': {
+        hex: '#e5e0dc',
+        purpose: 'Secondary background',
+        figmaName: 'Background/Secondary',
+    },
+    '--accent': { hex: '#a58da5', purpose: 'Accent color', figmaName: 'Accent/Default' },
+    '--accent-rgb': { hex: '#a58da5', purpose: 'Accent (rgb ref)', figmaName: 'Accent/Default' },
+    '--accent-hex': { hex: '#a58da5', purpose: 'Accent (hex ref)', figmaName: 'Accent/Default' },
+    '--muted': { hex: '#ddd9d5', purpose: 'Muted background', figmaName: 'Background/Muted' },
+    '--muted-rgb': { hex: '#ddd9d5', purpose: 'Muted bg (rgb ref)', figmaName: 'Background/Muted' },
+    '--muted-foreground': { hex: '#000000', purpose: 'Subdued text', figmaName: 'Text/Muted' },
+    '--muted-foreground-rgb': {
+        hex: '#000000',
+        purpose: 'Subdued text (rgb ref)',
+        figmaName: 'Text/Muted',
+    },
+    '--background': { hex: '#fbfaf9', purpose: 'Page background', figmaName: 'Background/Page' },
     '--background-rgb': {
-        hex: '#faf8f7',
+        hex: '#fbfaf9',
         purpose: 'Page background (rgb ref)',
         figmaName: 'Background/Page',
     },
@@ -93,28 +192,86 @@ const AMC_COLOR_TOKENS: Record<string, { hex: string; purpose: string; figmaName
         purpose: 'Default text (rgb ref)',
         figmaName: 'Text/Default',
     },
-    '--border': { hex: '#d4c5b5', purpose: 'Border color', figmaName: 'Border/Default' },
-    '--border-rgb': { hex: '#d4c5b5', purpose: 'Border (rgb ref)', figmaName: 'Border/Default' },
+    '--border': { hex: '#cbbfb4', purpose: 'Border color', figmaName: 'Border/Default' },
+    '--border-rgb': { hex: '#cbbfb4', purpose: 'Border (rgb ref)', figmaName: 'Border/Default' },
     '--card': { hex: '#ffffff', purpose: 'Card background', figmaName: 'Surface/Card' },
     '--card-rgb': {
         hex: '#ffffff',
         purpose: 'Card background (rgb ref)',
         figmaName: 'Surface/Card',
     },
-    '--warm': { hex: '#b89870', purpose: 'Warm accent', figmaName: 'Accent/Warm' },
-    '--warm-rgb': { hex: '#b89870', purpose: 'Warm accent (rgb ref)', figmaName: 'Accent/Warm' },
+    '--warm': { hex: '#b5a18c', purpose: 'Warm accent', figmaName: 'Accent/Warm' },
+    '--warm-rgb': { hex: '#b5a18c', purpose: 'Warm accent (rgb ref)', figmaName: 'Accent/Warm' },
+    '--warm-hex': { hex: '#b5a18c', purpose: 'Warm accent (hex ref)', figmaName: 'Accent/Warm' },
+    '--error': { hex: '#ef4343', purpose: 'Error / danger', figmaName: 'Semantic/Error' },
+
+    // ── Effect Colors ─────────────────────────────────────────────
     '--glow-color-1-hex': {
         hex: '#8b5cf6',
         purpose: 'Purple glow',
         figmaName: 'Effect/Glow/Purple',
     },
-    '--glow-color-2-hex': { hex: '#cea277', purpose: 'Gold glow', figmaName: 'Effect/Glow/Gold' },
+    '--glow-color-2-hex': { hex: '#cea378', purpose: 'Gold glow', figmaName: 'Effect/Glow/Gold' },
     '--glow-opacity': {
         hex: 'N/A',
         purpose: 'Glow layer opacity',
         figmaName: 'Effect/Glow/Opacity',
     },
+    '--line-color-1-hex': {
+        hex: '#2e192b',
+        purpose: 'Decorative line (primary)',
+        figmaName: 'Effect/Line/Primary',
+    },
+    '--line-color-2-hex': {
+        hex: '#a58da5',
+        purpose: 'Decorative line (accent)',
+        figmaName: 'Effect/Line/Accent',
+    },
+
+    // ── Premium Backgrounds ───────────────────────────────────────
+    '--premium-bg-light': {
+        hex: '#f7f6f3',
+        purpose: 'Premium bg light',
+        figmaName: 'Background/Premium/Light',
+    },
+    '--premium-bg-mid': {
+        hex: '#e9e2d8',
+        purpose: 'Premium bg mid',
+        figmaName: 'Background/Premium/Mid',
+    },
+    '--premium-bg-dark': {
+        hex: '#d5cbb9',
+        purpose: 'Premium bg dark',
+        figmaName: 'Background/Premium/Dark',
+    },
+    '--premium-bg-warm': {
+        hex: '#d4bc9b',
+        purpose: 'Premium bg warm',
+        figmaName: 'Background/Premium/Warm',
+    },
+    '--premium-bg-fallback-via': {
+        hex: '#efece6',
+        purpose: 'Premium fallback gradient via',
+        figmaName: 'Background/Premium/FallbackVia',
+    },
 };
+
+/** CSS variables that are NOT color tokens — skip during color normalization */
+const NON_COLOR_VARS = new Set([
+    '--font-heading',
+    '--card-opacity',
+    '--premium-bg-opacity',
+    '--tw-gradient-stops',
+    '--a',
+    '--b',
+    '--c',
+    '--pb-hue',
+    '--pb-shift-x',
+    '--pb-shift-y',
+    '--pb-tilt',
+    '--motion-route-duration',
+    '--motion-route-ease',
+]);
 
 // Tailwind spacing scale
 const TW_SPACING: Record<string, string> = {
@@ -295,6 +452,10 @@ function normalizeColors(
 
     // Resolve CSS variables
     for (const { variable, occurrences } of cssVariables) {
+        // Skip non-color variables and scanner artifacts (runs of dashes)
+        if (NON_COLOR_VARS.has(variable) || /^-{3,}$/.test(variable)) {
+            continue;
+        }
         const tokenInfo = AMC_COLOR_TOKENS[variable];
         if (tokenInfo) {
             tokens.push({

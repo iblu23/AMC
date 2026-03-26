@@ -429,10 +429,10 @@ Source of truth: `src/data/themePresets.ts`
 
 | Token                  | Hex       | Figma Usage                          |
 | ---------------------- | --------- | ------------------------------------ |
-| `--beige-richest-hex`  | `#d4b896` | Champagne gold accent, highlights    |
-| `--beige-cashmere-hex` | `#f3eff2` | Light backgrounds                    |
-| `--beige-iris-hex`     | `#f0ecf7` | Secondary backgrounds (lavender)     |
-| `--dark-plum`          | `#3d2e3c` | Base text, dark backgrounds          |
+| `--beige-richest-hex`  | `#cea378` | Champagne gold accent, highlights    |
+| `--beige-cashmere-hex` | `#e4dde2` | Light backgrounds                    |
+| `--beige-iris-hex`     | `#eae4ec` | Secondary backgrounds (lavender)     |
+| `--dark-plum`          | `#2e192b` | Base text, dark backgrounds          |
 | `--glass-violet`       | `#8b5cf6` | Purple glass border accent (20% op.) |
 
 ## Typography
@@ -497,10 +497,10 @@ When creating the AMC design system in Stitch, use these parameters:
 
 ```
 Color Palette:
-  Primary: #d4b896 (Champagne Gold / Beige Richest — lighter, luminous)
-  Background Light: #f3eff2 (Cashmere — soft warm white)
-  Background Secondary: #f0ecf7 (Iris — light lavender)
-  Text/Dark: #3d2e3c (Soft Plum — lighter, refined)
+  Primary: #cea378 (Champagne Gold / Beige Richest — lighter, luminous)
+  Background Light: #e4dde2 (Cashmere — soft warm white)
+  Background Secondary: #eae4ec (Iris — light lavender)
+  Text/Dark: #2e192b (Soft Plum — lighter, refined)
   Glass Border: #8b5cf6 at 20% opacity (Violet glass accent)
   Saturation: Medium (elegant, not saturated)
 
@@ -515,20 +515,20 @@ Shape:
   Glass Border: 1px solid rgba(139, 92, 246, 0.20) on main panel frames
 
 Appearance:
-  Light Mode Background: #f3eff2
-  Dark Mode Background: #3d2e3c
+  Light Mode Background: #e4dde2
+  Dark Mode Background: #2e192b
 
 Design MD:
   Ultra-premium luxury medical glassmorphism aesthetic.
-  Lighter, more luminous color palette — champagne gold (#d4b896) and soft plum (#3d2e3c).
+  Lighter, more luminous color palette — champagne gold (#cea378) and soft plum (#2e192b).
   Multi-layer glass panels with ambient glow, purple glass-like borders
   (rgba(139, 92, 246, 0.20)), and deep backdrop blur for a frosted crystal effect.
   Transparent headers with scroll-aware behavior.
   Maximize visual impact through elegant restraint — generous whitespace,
   open breathing room, editorial typography, spa-like serenity.
   Purple glass border frames on primary card panels create depth and premium distinction.
-  Champagne gold (#d4b896) accents on soft plum (#3d2e3c) backgrounds.
-  Soft lavender (#f0ecf7) and cashmere (#f3eff2) background washes.
+  Champagne gold (#cea378) accents on soft plum (#2e192b) backgrounds.
+  Soft lavender (#eae4ec) and cashmere (#e4dde2) background washes.
   WCAG 2.1 AA compliant. Minimalist luxury — less is more.
 ```
 
