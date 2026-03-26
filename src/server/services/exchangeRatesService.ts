@@ -50,18 +50,20 @@ function roundToSix(value: number): number {
     return Math.round(value * 1_000_000) / 1_000_000;
 }
 
-function parseFreshestTimestamp(rows: ExchangeRateRow[]): number | null {
+function getOldestRequiredCurrencyTimestamp(rows: ExchangeRateRow[]): number | null {
     if (rows.length === 0) return null;
 
-    let oldest = Number.POSITIVE_INFINITY;
+    const requiredCodes = new Set<string>(MIN_REQUIRED_CURRENCIES as unknown as string[]);
+    let oldest: number | null = null;
 
     for (const row of rows) {
+        if (!requiredCodes.has(row.target_currency.trim().toUpperCase())) continue;
         const timestamp = Date.parse(row.fetched_at);
         if (Number.isNaN(timestamp)) continue;
-        if (timestamp < oldest) oldest = timestamp;
+        if (oldest === null || timestamp < oldest) oldest = timestamp;
     }
 
-    return Number.isFinite(oldest) ? oldest : null;
+    return oldest;
 }
 
 function defaultSettings(): Record<TargetCurrency, RateSettings> {
@@ -153,9 +155,11 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
         }
     }
 
-    const oldestTimestamp = parseFreshestTimestamp(rows);
-    const fetchedAt = oldestTimestamp != null ? new Date(oldestTimestamp).toISOString() : null;
-    const staleByTime = oldestTimestamp == null || Date.now() - oldestTimestamp > STALE_AFTER_MS;
+    const oldestRequiredTimestamp = getOldestRequiredCurrencyTimestamp(rows);
+    const fetchedAt =
+        oldestRequiredTimestamp != null ? new Date(oldestRequiredTimestamp).toISOString() : null;
+    const staleByTime =
+        oldestRequiredTimestamp == null || Date.now() - oldestRequiredTimestamp > STALE_AFTER_MS;
     const missingRates = MIN_REQUIRED_CURRENCIES.some((currency) => rates[currency] == null);
 
     return {
@@ -227,56 +231,73 @@ async function fetchRatesFromDb(): Promise<ExchangeRatesSnapshot> {
 }
 
 async function fetchExternalRatesFromProvider(): Promise<Record<string, number>> {
-    // NBP returns an array with table objects; table A contains `rates` with `mid` values
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 7000);
+    const maxAttempts = 2;
+    let lastError: Error | null = null;
 
-    try {
-        const response = await fetch(EXTERNAL_EXCHANGE_RATE_URL, {
-            cache: 'no-store',
-            signal: controller.signal,
-            headers: { Accept: 'application/json' },
-        });
-
-        if (!response.ok) {
-            throw new Error(`NBP FX API error: ${response.status}`);
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        if (attempt > 1) {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
         }
 
-        const data = (await response.json()) as Array<{
-            table: string;
-            no: string;
-            effectiveDate: string;
-            rates: Array<{ currency: string; code: string; mid: number }>;
-        }>;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 7000);
 
-        if (!Array.isArray(data) || data.length === 0 || !Array.isArray(data[0].rates)) {
-            throw new Error('NBP FX API payload missing rates array');
-        }
+        try {
+            const response = await fetch(EXTERNAL_EXCHANGE_RATE_URL, {
+                cache: 'no-store',
+                signal: controller.signal,
+                headers: { Accept: 'application/json' },
+            });
 
-        const ratesList = data[0].rates;
-        const result: Record<string, number> = {};
-
-        for (const entry of ratesList) {
-            if (
-                entry.code &&
-                typeof entry.mid === 'number' &&
-                Number.isFinite(entry.mid) &&
-                entry.mid > 0 &&
-                /^[A-Z]{3}$/.test(entry.code) &&
-                entry.code !== 'PLN'
-            ) {
-                result[entry.code] = roundToSix(1 / entry.mid);
+            if (!response.ok) {
+                throw new Error(`NBP FX API error: ${response.status}`);
             }
-        }
 
-        if (Object.keys(result).length === 0) {
-            throw new Error('NBP FX API returned no valid rates');
-        }
+            const data = (await response.json()) as Array<{
+                table: string;
+                no: string;
+                effectiveDate: string;
+                rates: Array<{ currency: string; code: string; mid: number }>;
+            }>;
 
-        return result;
-    } finally {
-        clearTimeout(timeout);
+            if (!Array.isArray(data) || data.length === 0 || !Array.isArray(data[0].rates)) {
+                throw new Error('NBP FX API payload missing rates array');
+            }
+
+            const ratesList = data[0].rates;
+            const result: Record<string, number> = {};
+
+            for (const entry of ratesList) {
+                if (
+                    entry.code &&
+                    typeof entry.mid === 'number' &&
+                    Number.isFinite(entry.mid) &&
+                    entry.mid > 0 &&
+                    /^[A-Z]{3}$/.test(entry.code) &&
+                    entry.code !== 'PLN'
+                ) {
+                    result[entry.code] = roundToSix(1 / entry.mid);
+                }
+            }
+
+            if (Object.keys(result).length === 0) {
+                throw new Error('NBP FX API returned no valid rates');
+            }
+
+            return result;
+        } catch (error) {
+            lastError = error instanceof Error ? error : new Error(String(error));
+            if (attempt < maxAttempts) {
+                log.warn(`NBP FX API attempt ${attempt}/${maxAttempts} failed, retrying`, {
+                    error: lastError.message,
+                });
+            }
+        } finally {
+            clearTimeout(timeout);
+        }
     }
+
+    throw lastError ?? new Error('NBP FX API fetch failed after all attempts');
 }
 
 export async function refreshExchangeRatesFromExternal(options?: { bypassCooldown?: boolean }) {
@@ -288,11 +309,11 @@ export async function refreshExchangeRatesFromExternal(options?: { bypassCooldow
         return;
     }
 
-    lastExternalRefreshAttemptAt = now;
-
     if (!refreshInFlight) {
         refreshInFlight = (async () => {
             const rates = await fetchExternalRatesFromProvider();
+
+            lastExternalRefreshAttemptAt = Date.now();
 
             const results = await Promise.allSettled(
                 Object.entries(rates).map(([currency, multiplier]) =>

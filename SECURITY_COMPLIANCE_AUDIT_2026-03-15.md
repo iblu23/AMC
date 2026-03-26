@@ -1316,3 +1316,270 @@ Risk = Likelihood × Impact
 
 - `removePatient` now performs soft deletion with `is_deleted`, `deleted_at`, and `retention_until` fields.
 - Retention governance controls and automated purge policies remain in progress.
+
+---
+
+## Logical Next Steps Guide
+
+**Date:** 2026-03-26
+**Purpose:** Actionable, sequenced remediation plan based on current audit status.
+**Principle:** Each step unlocks the next. Do not skip sequence within a track.
+
+### Current Status Summary
+
+| Category               | Fixed | Partial | Open |    Total    |
+| ---------------------- | :---: | :-----: | :--: | :---------: |
+| Phase 0 (Emergency)    |  4/4  |    0    |  0   | ✅ COMPLETE |
+| Phase 1 (Critical)     |  6/6  |    0    |  0   | ✅ COMPLETE |
+| Cybersecurity (High)   |  6/8  |    1    |  1   |     75%     |
+| Cybersecurity (Medium) |  3/9  |    0    |  6   |     33%     |
+| Cybersecurity (Low)    |  0/5  |    0    |  5   |     0%      |
+| GDPR Compliance        | 3/14  |    5    |  6   |     21%     |
+| HIPAA Compliance       |  1/8  |    2    |  5   |     13%     |
+| ISO 27001/27799        | 3/12  |    4    |  5   |     25%     |
+| Polish Law             |  0/8  |    3    |  5   |     0%      |
+
+---
+
+### Track A — Legal & Organizational (Non-Code, Management-Driven)
+
+These are blocking dependencies for most compliance items. Start immediately in parallel with code work.
+
+#### A1. Appoint DPO (Week 1) — BLOCKING
+
+- **Why first:** GDPR Art. 37 — mandatory for health data processors. DPO is required to oversee DPIA, ROPA, DPAs, breach procedures, and training. Almost every subsequent compliance step requires DPO involvement.
+- **Action:** Select internal employee or external service (Art. 37(6)). Must have GDPR + Polish healthcare law expertise. Ideally trilingual (PL/EN/DE).
+- **Output:** DPO contract signed, UODO registration submitted (14-day legal deadline), `GDPR_DPO_EMAIL` env set.
+- **Unlocks:** A2, A3, A4, A5, A6, A7, A8
+
+#### A2. Execute DPAs with Sub-Processors (Week 1-2)
+
+- **Why now:** GDPR Art. 28 — zero DPAs currently exist. Every day of processing without DPAs is a compliance violation. Most providers (Neon, Vercel, Stripe, Cloudflare) have standard DPA templates ready.
+- **Action:** Download and execute DPAs with: Neon, Vercel, Cloudflare, Stripe, SMTP provider, HuggingFace. Verify Art. 28(3) clauses in each.
+- **Output:** 6 signed DPAs filed. Sub-processor register documented.
+- **Dependencies:** DPO oversight (A1)
+
+#### A3. Conduct DPIA (Week 2-4)
+
+- **Why now:** GDPR Art. 35 — mandatory, not optional. Three triggers met: (1) large-scale special category data, (2) systematic monitoring (30+ data points/visit), (3) cross-border processing.
+- **Action:** Use EDPB DPIA methodology. Cover: patient data processing, analytics/tracking, chatbot health disclosures, cross-border transfers, before/after photos.
+- **Output:** Completed DPIA document. Risk mitigations mapped to roadmap phases.
+- **Dependencies:** DPO appointed (A1)
+
+#### A4. Create Breach Notification Procedure (Week 2-3)
+
+- **Why now:** GDPR Art. 33 requires 72-hour notification to UODO. Without a procedure, any breach immediately becomes a double violation (breach + failure to notify).
+- **Action:** Document: breach detection triggers, assessment criteria, 72-hour UODO notification workflow, data subject notification templates, breach register template.
+- **Output:** Incident response plan. Breach register (empty). UODO notification template. Data subject notification template.
+- **Dependencies:** DPO appointed (A1)
+
+#### A5. Populate ROPA (Week 3-4)
+
+- **Why now:** GDPR Art. 30 — table exists but is empty. ~15+ processing activities undocumented. Required for any regulatory inspection.
+- **Action:** Map all processing activities: patient registration, booking, payment, analytics, chatbot, email communications, gallery (before/after photos), medical travel, newsletter, cookie tracking. Document lawful basis, data categories, retention periods, recipients for each.
+- **Output:** `gdpr_processing_activities` table populated with all processing activities.
+- **Dependencies:** DPO oversight (A1), DPIA informs scope (A3)
+
+#### A6. Define Data Retention Schedule (Week 3-4)
+
+- **Why now:** GDPR Art. 5(1)(e) + Polish Patient Rights Act Art. 29. No retention periods defined anywhere. Soft delete exists but no governance.
+- **Action:** Document retention periods: medical records (20 years), children's records (age 2 + 22 years), blood/tissue (30 years), death records (specific rules), analytics (define), contact messages (define), marketing consent (define).
+- **Output:** Data retention schedule document. Maps to automated purge implementation (B6).
+- **Dependencies:** DPO + legal review (A1)
+
+#### A7. Employee Security Training Program (Week 4-6)
+
+- **Why now:** GDPR Art. 39(1)(b), ISO 27001 A.6.3 — no training exists. Zero out of 8 training areas covered.
+- **Action:** Create training materials for: GDPR fundamentals, medical data confidentiality, phishing awareness, incident reporting, secure passwords, data subject rights handling, cross-border data awareness, physical security.
+- **Output:** Training materials. Training schedule (quarterly phishing, annual GDPR). Attendance records.
+- **Dependencies:** DPO oversight (A1), breach procedure (A4)
+
+#### A8. BCP/DRP Documentation (Month 2-3)
+
+- **Why now:** ISO 22301, HIPAA §164.308(a)(7). RTO/RPO not defined. No failover. No backup testing.
+- **Action:** Define RTO/RPO for patient data. Document Neon backup procedures. Create failover procedures. Define crisis communication plan. Schedule quarterly backup restoration tests.
+- **Output:** BCP document. DRP document. RTO/RPO definitions. Backup testing schedule.
+- **Dependencies:** DPO + IT collaboration (A1)
+
+---
+
+### Track B — Technical Remediation (Code & Infrastructure)
+
+Sequenced by: (1) security impact, (2) dependency chains, (3) regulatory exposure.
+
+#### B1. Distribute Rate Limiting — H3 (Week 1)
+
+- **Why first:** Current in-memory rate limits reset on every serverless cold start. Auth, payment, and registration paths are effectively unprotected against distributed attacks.
+- **Action:** Integrate Upstash Redis (or Vercel KV) as backing store for `src/server/utils/rateLimit.ts` and WAF rate limiting. Use existing `RATE_LIMIT_STORE` config infrastructure.
+- **Files:** `src/server/utils/rateLimit.ts`, `src/server/security/waf.ts`
+- **Verification:** Deploy, confirm rate limits persist across cold starts.
+- **Status:** PARTIAL → target FIXED
+
+#### B2. Strict Admin Role Type — H8 (Week 1)
+
+- **Why now:** `AdminJwtPayload` role type includes `| string`, allowing arbitrary role values through JWT. Direct authorization bypass risk.
+- **Action:** Remove `| string` from role union. Add Zod validation at JWT decode. Reject unknown role values.
+- **Files:** `src/app/api/_lib/adminAuth.ts`, JWT decode paths
+- **Verification:** `npm run typecheck && npm run build`
+- **Status:** OPEN → target FIXED
+
+#### B3. Encrypt Remaining PHI Columns — H7 (Week 1-2)
+
+- **Why now:** `patients` table encrypted, but `patientCommunications.content`, `travelerManifests.medicalNotes`, `chatbotConversations.userMessage` remain plaintext. Health data at rest without encryption.
+- **Action:** Apply same `encryptSensitiveValue()`/`decryptSensitiveValue()` pattern to remaining PHI-bearing columns. Create backfill scripts per table.
+- **Files:** Relevant service files for each domain, `src/db/schema.ts`
+- **Verification:** Backfill scripts run. Read/write round-trip verified.
+- **Status:** PARTIAL → target FIXED
+
+#### B4. WAF Body Inspection — M4 (Week 2)
+
+- **Why now:** WAF only inspects URL/query/headers. POST/PUT JSON body payloads bypass all SQLi/XSS detection. High impact for a medical platform accepting patient data.
+- **Action:** Add JSON body parsing and WAF signature scanning for POST/PUT/PATCH requests in `src/server/security/waf.ts`. Apply same OWASP signatures to body content. Add size limits to prevent DoS.
+- **Files:** `src/server/security/waf.ts`, `middleware.ts`
+- **Verification:** Test with known SQLi/XSS payloads in request body.
+
+#### B5. CSRF Token Implementation — M6 (Week 2)
+
+- **Why now:** No synchronizer token or double-submit cookie. WAF-based origin check is the only CSRF protection — if WAF is bypassed or misconfigured, zero CSRF protection.
+- **Action:** Implement double-submit cookie pattern for all state-changing API endpoints. Generate CSRF token on session init, validate on POST/PUT/DELETE.
+- **Files:** `middleware.ts`, API route handlers
+- **Verification:** Verify cross-origin POST requests are rejected without valid token.
+
+#### B6. Restrict Registration Endpoint — M3 (Week 2)
+
+- **Why now:** Registration accepts optional `role` field. If client input is honored, any user can self-elevate to superadmin.
+- **Action:** Remove `role` from client-accepted input. Default new registrations to lowest privilege. Admin/superadmin role assignment only via existing admin.
+- **Files:** Registration route handler, registration validator
+- **Verification:** Attempt self-elevation in test — must be rejected.
+
+#### B7. Data Subject Rights Automation — DSR (Week 3-4)
+
+- **Why now:** GDPR Art. 12-22. Only intake exists. No automated export (Art. 15/20), no restriction flag (Art. 18), no portability format.
+- **Action:**
+    - Art. 15 (Access): Automated patient data export endpoint (JSON).
+    - Art. 17 (Erasure): Selective erasure of non-medical data (marketing, analytics) while retaining medical records per Polish law.
+    - Art. 18 (Restriction): Add `is_restricted` flag to patient records with enforcement.
+    - Art. 20 (Portability): Generate machine-readable export (JSON/CSV).
+- **Files:** `src/app/api/privacy/requests/route.ts`, patient service
+- **Verification:** Full DSR lifecycle test: submit → process → fulfill → respond.
+
+#### B8. CORS Origin Validation — M1 (Week 3)
+
+- **Why now:** `resolveAllowedOrigins()` reflects request origin, exploitable via `X-Forwarded-Host` manipulation.
+- **Action:** Whitelist allowed origins explicitly. Do not reflect request origin. Use environment-configured origin list.
+- **Files:** `middleware.ts`, CORS utility
+- **Verification:** Cross-origin request from unlisted domain must be rejected.
+
+#### B9. Session Hijack Detection Outside WAF — M7 (Week 3)
+
+- **Why now:** Session fingerprint drift detection only exists in WAF. If WAF is bypassed, session hijacking is undetectable.
+- **Action:** Move session fingerprint validation into the auth layer (JWT verification). Compare device fingerprint on every authenticated request.
+- **Files:** Auth service, JWT verification flow
+- **Verification:** Simulate fingerprint change mid-session — must trigger re-auth.
+
+#### B10. Contact Form CAPTCHA — M2 (Week 4)
+
+- **Why now:** Only IP rate limiting protects the contact form. Distributed bots bypass easily.
+- **Action:** Integrate Turnstile (Cloudflare) or reCAPTCHA v3. Verify token server-side before processing form submission.
+- **Files:** Contact form component, `src/app/api/contact/route.ts`
+- **Verification:** Bot submissions without valid CAPTCHA token are rejected.
+
+#### B11. CSP Tightening — M9, L1 (Week 4)
+
+- **Why now:** `img-src` allows all HTTPS. `connect-src` allows all HTTPS + WSS. Data exfiltration possible via image/fetch URLs.
+- **Action:** Restrict `img-src` to known domains (self, Cloudflare R2, CDN). Restrict `connect-src` to API, Stripe, analytics domains only.
+- **Files:** `middleware.ts` (CSP definition)
+- **Verification:** Lighthouse still passes. Third-party integrations still work.
+
+#### B12. Low Severity Items — L2-L5 (Week 4)
+
+- **Action:**
+    - L2: Reduce server actions body size from 10MB to 2MB default
+    - L3: Reduce IP lockout threshold from 5 to 3 failed attempts
+    - L4: Align currency cookie to `sameSite: 'strict'`
+    - L5: Add `Retry-After` header to all 429 responses
+
+#### B13. PHI Access Audit Logging (Month 2)
+
+- **Why now:** HIPAA §164.312(b), ISO 27799 §7.4 — no access logging for patient record views. Required for compliance.
+- **Action:** Log every patient record read/update with: who, when, which record, which fields accessed, from which IP. Store in dedicated audit table.
+- **Files:** Patient service, new PHI audit middleware
+- **Verification:** Query audit log after patient record access — entry must exist.
+
+#### B14. Analytics Data Minimization (Month 2)
+
+- **Why now:** GDPR Art. 5(1)(c). `siteVisitEvents` collects 30+ fields including `hardwareConcurrency`, `deviceMemoryGb`, `colorDepth` — excessive and undocumented purpose.
+- **Action:** Remove hardware fingerprinting fields. Gate remaining analytics behind cookie consent. Document lawful basis for each remaining field.
+- **Files:** Analytics tracking code, `siteVisitEvents` schema
+- **Verification:** Visitor without consent generates zero analytics records.
+
+#### B15. Automated Data Retention Purge (Month 2)
+
+- **Why now:** Soft delete + `retention_until` fields exist, but no automation to purge after retention expires. Polish law variants (children, blood/tissue, death) not yet implemented.
+- **Action:** Create scheduled job to purge records past `retention_until`. Implement retention variants per Polish Patient Rights Act Art. 29 §3-4.
+- **Files:** New purge script/job, patient service, schema
+- **Verification:** Expired retention records are removed in test environment.
+
+---
+
+### Track C — Infrastructure & Long-Term (Month 3-6)
+
+| #   | Action                                                 | Effort | Dependencies        |
+| --- | ------------------------------------------------------ | ------ | ------------------- |
+| C1  | Patient self-service portal (view records, submit DSR) | 80 hrs | B7, B13             |
+| C2  | Informed consent workflow for procedures               | 40 hrs | A1, A3              |
+| C3  | SIEM integration                                       | 40 hrs | B13                 |
+| C4  | SCCs for non-EU transfers (if applicable)              | 20 hrs | A1, A3              |
+| C5  | HIPAA risk analysis (if serving US patients)           | 40 hrs | A1                  |
+| C6  | Penetration test by external vendor                    | 40 hrs | B1-B12 done         |
+| C7  | HSM for encryption key management                      | 20 hrs | B3                  |
+| C8  | ISO 27001 certification preparation                    | 80 hrs | All A-track, B1-B15 |
+
+---
+
+### Execution Priority Matrix
+
+```
+Week 1:    A1 (DPO) + A2 (DPAs) + B1 (Rate Limit) + B2 (Role Type)
+Week 2:    A3 (DPIA start) + A4 (Breach Proc) + B3 (PHI Encrypt) + B4 (WAF Body) + B5 (CSRF) + B6 (Registration)
+Week 3:    A3 (DPIA cont.) + A5 (ROPA) + B7 (DSR) + B8 (CORS) + B9 (Session)
+Week 4:    A5 (ROPA cont.) + A6 (Retention) + B10 (CAPTCHA) + B11 (CSP) + B12 (Low items)
+Month 2:   A7 (Training) + A8 (BCP/DRP) + B13 (PHI Audit) + B14 (Analytics) + B15 (Purge)
+Month 3-6: C1-C8 (Long-term)
+```
+
+### Key Dependencies Graph
+
+```
+A1 (DPO) ──┬── A2 (DPAs)
+            ├── A3 (DPIA) ──── A5 (ROPA)
+            ├── A4 (Breach Proc)
+            ├── A6 (Retention) ── B15 (Purge)
+            ├── A7 (Training)
+            └── A8 (BCP/DRP)
+
+B1 (Rate Limit) ── independent
+B2 (Role Type) ── independent
+B3 (PHI Encrypt) ── B13 (PHI Audit) ── C3 (SIEM)
+B4 (WAF Body) ── independent
+B5 (CSRF) ── independent
+B6 (Registration) ── independent
+B7 (DSR) ── C1 (Patient Portal)
+B8-B12 ── independent
+All B-track ── C6 (Pen Test)
+```
+
+### Success Criteria
+
+| Milestone              | Target Date | Pass Condition                                  |
+| ---------------------- | ----------- | ----------------------------------------------- |
+| DPO Appointed          | Week 1      | UODO registration submitted                     |
+| All DPAs Signed        | Week 2      | 6 DPAs executed and filed                       |
+| DPIA Complete          | Week 4      | Document approved by DPO                        |
+| All High Vulns Fixed   | Week 2      | H3, H7, H8 moved to FIXED                       |
+| All Medium Vulns Fixed | Week 4      | M1-M9 moved to FIXED                            |
+| ROPA Populated         | Week 4      | 15+ processing activities documented            |
+| Breach Procedure Ready | Week 3      | Documented, tested (tabletop), templates ready  |
+| 30-Day Audit Follow-Up | 2026-04-15  | All Phase 2 items complete, Phase 3 in progress |
+| External Pen Test      | Month 4     | All B-track items complete before engagement    |
+| ISO 27001 Readiness    | Month 6     | All tracks complete, documentation certified    |
