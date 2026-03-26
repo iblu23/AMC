@@ -50,18 +50,18 @@ Continuously keep the platform:
 
 Apply the appropriate rule when switching context:
 
-| Mode         | Rule File                      | When to Use                              |
-| ------------ | ----------------------------- | ---------------------------------------- |
-| Code         | `.kilocode/rules/code.md`      | Feature development, bug fixes           |
-| Architect    | `.kilocode/rules/architect.md` | Planning, design, architecture proposals |
-| Debug        | `.kilocode/rules/debug.md`     | Bug investigation and fixing             |
-| Review       | `.kilocode/rules/review.md`    | Code review, analysis                    |
-| Security     | `.kilocode/rules/security.md`  | Security hardening, vulnerability fixes  |
-| Design       | `.kilocode/rules/design.md`    | Glassmorphism, UI components, theme      |
+| Mode         | Rule File                        | When to Use                              |
+| ------------ | -------------------------------- | ---------------------------------------- |
+| Code         | `.kilocode/rules/code.md`        | Feature development, bug fixes           |
+| Architect    | `.kilocode/rules/architect.md`   | Planning, design, architecture proposals |
+| Debug        | `.kilocode/rules/debug.md`       | Bug investigation and fixing             |
+| Review       | `.kilocode/rules/review.md`      | Code review, analysis                    |
+| Security     | `.kilocode/rules/security.md`    | Security hardening, vulnerability fixes  |
+| Design       | `.kilocode/rules/design.md`      | Glassmorphism, UI components, theme      |
 | Performance  | `.kilocode/rules/performance.md` | LCP, INP, FPS, bundle size, caching      |
-| Ask          | —                              | Explanations, questions                  |
-| Orchestrator | —                              | Complex multi-step tasks                 |
-| DevOps       | —                              | Build/deploy, CI/CD                      |
+| Ask          | —                                | Explanations, questions                  |
+| Orchestrator | —                                | Complex multi-step tasks                 |
+| DevOps       | —                                | Build/deploy, CI/CD                      |
 
 ---
 
@@ -91,6 +91,36 @@ Load the relevant skill before working in its domain:
 | amc-security             | `.agents/skills/amc-security/SKILL.md`             | WAF, auth, compliance, threat modeling          |
 | amc-performance          | `.agents/skills/amc-performance/SKILL.md`          | LCP, INP, FPS, bundle size, caching             |
 | antigravity-orchestrator | `.agents/skills/antigravity-orchestrator/SKILL.md` | Multi-step tasks, visual validation, research   |
+| ui-figma-pipeline        | `.agents/skills/ui-figma-pipeline/SKILL.md`        | UI extraction, Figma sync, token normalization  |
+
+---
+
+## UI-FIGMA Agent
+
+UI-to-Figma pipeline agent that extracts UI components, normalizes design tokens, syncs to Figma via MCP Stitch, and manages versioned design snapshots.
+
+**Source**: `.claude/agents/UI-FIGMA.agent.md`
+
+### Pipeline Steps
+
+1. Extract UI from codebase components
+2. Normalize Tailwind tokens to design system primitives
+3. Detect reusable component boundaries
+4. Save raw snapshot (pre-enhancement)
+5. Sync to Figma via Stitch MCP tools
+6. Apply AMC design system (colors, typography, shape)
+7. Enhance visuals (glassmorphism fidelity)
+8. Save enhanced snapshot (post-enhancement)
+9. Validate completeness
+
+### Hard Rules
+
+- Always call tools in sequential order
+- Never skip token normalization
+- Always save snapshots before and after enhancement
+- Always preserve Tailwind design tokens
+- Never overwrite Figma without version labels
+- Retry failed steps with corrected input — never proceed with incomplete data
 
 ---
 
