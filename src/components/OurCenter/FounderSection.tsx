@@ -1,12 +1,42 @@
 'use client';
 
-import { useRef } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { useRef, useState, useEffect, useCallback, useMemo } from 'react';
+import { motion, useInView, AnimatePresence, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
+import { useFounderPhotos } from '../../hooks/useFounderPhotos';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
+
+const AUTOPLAY_MS = 5000;
 
 const FounderSection = () => {
     const sectionRef = useRef<HTMLElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
+    const prefersReducedMotion = useReducedMotion();
+    const { photos, loading } = useFounderPhotos();
+
+    const images = useMemo(
+        () =>
+            photos.map((p) => ({
+                url: resolveMediaUrl(p.url),
+                alt: p.alt_text || p.display_name || 'Art Medical Center',
+                width: p.width ?? 1080,
+                height: p.height ?? 810,
+            })),
+        [photos]
+    );
+
+    const [current, setCurrent] = useState(0);
+    const [isHovering, setIsHovering] = useState(false);
+    const count = images.length;
+
+    const next = useCallback(() => setCurrent((i) => (i + 1) % count), [count]);
+    const prev = useCallback(() => setCurrent((i) => (i - 1 + count) % count), [count]);
+
+    useEffect(() => {
+        if (count <= 1 || isHovering || prefersReducedMotion) return;
+        const id = setInterval(next, AUTOPLAY_MS);
+        return () => clearInterval(id);
+    }, [count, next, isHovering, prefersReducedMotion]);
 
     return (
         <section
@@ -45,41 +75,140 @@ const FounderSection = () => {
                             </div>
 
                             {/* Main glass panel */}
-                            <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-white/35 via-white/20 to-white/30 dark:from-white/06 dark:via-white/03 dark:to-white/05 backdrop-blur-[20px] shadow-xl border border-white/15 dark:border-white/04 transition-all duration-500 h-full min-h-[480px] lg:min-h-[540px] flex items-center justify-center">
+                            <div
+                                className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-white/35 via-white/20 to-white/30 dark:from-white/06 dark:via-white/03 dark:to-white/05 backdrop-blur-[20px] shadow-xl border border-white/15 dark:border-white/04 transition-all duration-500 h-full min-h-[480px] lg:min-h-[540px]"
+                                onMouseEnter={() => setIsHovering(true)}
+                                onMouseLeave={() => setIsHovering(false)}
+                            >
                                 {/* Inner shimmer */}
-                                <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-15 pointer-events-none" />
+                                <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-15 pointer-events-none z-10" />
 
-                                <div className="relative z-10 text-center px-8 py-12">
-                                    {/* Gallery placeholder */}
-                                    <div className="w-24 h-24 mx-auto mb-4 rounded-full border-2 border-dashed border-primary/20 flex items-center justify-center">
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            width="32"
-                                            height="32"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="1.5"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            className="text-primary/30"
-                                        >
-                                            <rect
-                                                width="18"
-                                                height="18"
-                                                x="3"
-                                                y="3"
-                                                rx="2"
-                                                ry="2"
-                                            />
-                                            <circle cx="9" cy="9" r="2" />
-                                            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-                                        </svg>
+                                {loading && (
+                                    <div className="absolute inset-0 flex items-center justify-center">
+                                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
                                     </div>
-                                    <p className="text-xs uppercase tracking-[0.2em] text-foreground/30 font-medium">
-                                        Galeria zdjęć
-                                    </p>
-                                </div>
+                                )}
+
+                                {!loading && count === 0 && (
+                                    <div className="absolute inset-0 flex items-center justify-center">
+                                        <p className="text-sm text-foreground/50 font-light">
+                                            Galeria zdjęć
+                                        </p>
+                                    </div>
+                                )}
+
+                                {!loading && count > 0 && (
+                                    <>
+                                        {prefersReducedMotion ? (
+                                            <div className="absolute inset-0 w-full h-full">
+                                                <Image
+                                                    src={images[current].url}
+                                                    alt={images[current].alt}
+                                                    fill
+                                                    className="object-cover"
+                                                    sizes="(max-width: 1024px) 100vw, 58vw"
+                                                    priority={current === 0}
+                                                    unoptimized
+                                                />
+                                            </div>
+                                        ) : (
+                                            <AnimatePresence mode="wait">
+                                                <motion.div
+                                                    key={current}
+                                                    className="absolute inset-0 w-full h-full"
+                                                    initial={{ opacity: 0, scale: 1.04 }}
+                                                    animate={{ opacity: 1, scale: 1 }}
+                                                    exit={{ opacity: 0, scale: 0.97 }}
+                                                    transition={{
+                                                        duration: 0.6,
+                                                        ease: [0.22, 1, 0.36, 1],
+                                                    }}
+                                                >
+                                                    <Image
+                                                        src={images[current].url}
+                                                        alt={images[current].alt}
+                                                        fill
+                                                        className="object-cover"
+                                                        sizes="(max-width: 1024px) 100vw, 58vw"
+                                                        priority={current === 0}
+                                                        unoptimized
+                                                    />
+                                                </motion.div>
+                                            </AnimatePresence>
+                                        )}
+
+                                        {/* Warm cinematic vignette */}
+                                        <div
+                                            className="absolute inset-0 pointer-events-none z-10"
+                                            style={{
+                                                background:
+                                                    'radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.2) 100%), linear-gradient(to top, rgba(0,0,0,0.25) 0%, transparent 30%)',
+                                            }}
+                                        />
+
+                                        {/* Navigation arrows */}
+                                        {count > 1 && (
+                                            <>
+                                                <button
+                                                    onClick={prev}
+                                                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white/90 hover:bg-white/35 hover:scale-110 active:scale-95 transition-all duration-300"
+                                                    aria-label="Previous photo"
+                                                >
+                                                    <svg
+                                                        className="w-4 h-4"
+                                                        fill="none"
+                                                        viewBox="0 0 24 24"
+                                                        stroke="currentColor"
+                                                        strokeWidth={2}
+                                                    >
+                                                        <path
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                            d="M15 19l-7-7 7-7"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                                <button
+                                                    onClick={next}
+                                                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white/90 hover:bg-white/35 hover:scale-110 active:scale-95 transition-all duration-300"
+                                                    aria-label="Next photo"
+                                                >
+                                                    <svg
+                                                        className="w-4 h-4"
+                                                        fill="none"
+                                                        viewBox="0 0 24 24"
+                                                        stroke="currentColor"
+                                                        strokeWidth={2}
+                                                    >
+                                                        <path
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                            d="M9 5l7 7-7 7"
+                                                        />
+                                                    </svg>
+                                                </button>
+                                            </>
+                                        )}
+
+                                        {/* Dot indicators */}
+                                        {count > 1 && (
+                                            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex gap-1.5">
+                                                {images.map((_, idx) => (
+                                                    <button
+                                                        key={idx}
+                                                        onClick={() => setCurrent(idx)}
+                                                        className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                                                            idx === current
+                                                                ? 'bg-white/90 w-5'
+                                                                : 'bg-white/40 hover:bg-white/60'
+                                                        }`}
+                                                        aria-label={`Photo ${idx + 1}`}
+                                                    />
+                                                ))}
+                                            </div>
+                                        )}
+                                    </>
+                                )}
                             </div>
                         </motion.div>
                     </div>
