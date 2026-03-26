@@ -220,11 +220,13 @@ export const metadata: Metadata = {
     metadataBase: new URL(SEO_CONFIG.siteUrl),
     icons: {
         icon: [
+            { url: '/favicon.ico', sizes: 'any' },
+            { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+            { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
             { url: '/Kwiatek.png', type: 'image/png' },
-            { url: '/favicon.ico', type: 'image/x-icon' },
         ],
-        shortcut: ['/Kwiatek.png'],
-        apple: [{ url: '/Kwiatek.png', type: 'image/png' }],
+        shortcut: '/Kwiatek.png',
+        apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     },
     title: {
         default: 'Art Medical Center – Plastic Surgery & Aesthetic Medicine Szczecin',
@@ -232,6 +234,8 @@ export const metadata: Metadata = {
     },
     description:
         'Board-certified plastic surgery and aesthetic medicine at Art Medical Center AMC in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more.',
+    manifest: '/manifest.json',
+    themeColor: '#6f4d7c',
     robots: {
         index: true,
         follow: true,
