@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nextjs';
 import { validateEnv } from '@/server/config/env';
 import { validateSecurityStartupConfiguration } from '@/server/security/startupConfigValidation';
 
@@ -14,11 +15,4 @@ export async function register() {
     }
 }
 
-export const onRequestError = async (
-    ...args: Parameters<typeof import('@sentry/nextjs').captureRequestError>
-) => {
-    const Sentry = await import('@sentry/nextjs');
-    if (typeof Sentry.captureRequestError === 'function') {
-        Sentry.captureRequestError(...args);
-    }
-};
+export const onRequestError = Sentry.captureRequestError;
