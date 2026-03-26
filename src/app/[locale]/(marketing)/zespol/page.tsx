@@ -111,6 +111,7 @@ export default async function StaffPage() {
                 <script
                     key={i}
                     nonce={cspNonce}
+                    suppressHydrationWarning
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
                 />

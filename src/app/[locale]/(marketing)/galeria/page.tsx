@@ -39,6 +39,7 @@ export default async function GalleryPage() {
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
             <script
                 nonce={cspNonce}
+                suppressHydrationWarning
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(gallerySchema) }}
             />

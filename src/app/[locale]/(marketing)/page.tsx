@@ -137,6 +137,7 @@ export default async function HomePage() {
                 <script
                     key={i}
                     nonce={cspNonce}
+                    suppressHydrationWarning
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
                 />

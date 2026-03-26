@@ -31,6 +31,7 @@ export function LandingPreloadHints({ nonce }: { nonce?: string }) {
             */}
             <script
                 nonce={nonce}
+                suppressHydrationWarning
                 dangerouslySetInnerHTML={{
                     __html: `
 if('requestIdleCallback' in window){

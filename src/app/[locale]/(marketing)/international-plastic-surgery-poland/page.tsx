@@ -47,11 +47,13 @@ export default async function InternationalPlasticSurgeryPolandPage() {
         <div className="pt-0">
             <script
                 nonce={cspNonce}
+                suppressHydrationWarning
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(clinicSchema) }}
             />
             <script
                 nonce={cspNonce}
+                suppressHydrationWarning
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
             />

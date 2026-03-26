@@ -26,6 +26,7 @@ export default async function AdminLayout({
         <div className={`min-h-screen bg-gray-100 ${adminFontClasses}`} style={adminFontVars}>
             <script
                 nonce={cspNonce}
+                suppressHydrationWarning
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
             />

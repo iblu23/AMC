@@ -28,8 +28,9 @@ export const StructuredData = ({ data, testId, nonce }: StructuredDataProps) => 
         <>
             {schemas.map((schema, index) => (
                 <script
-                    key={`structured-data-${testId || index}`}
+                    key={`structured-data-${testId ?? 'schema'}-${index}`}
                     nonce={nonce}
+                    suppressHydrationWarning
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
                 />

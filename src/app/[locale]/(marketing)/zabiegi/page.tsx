@@ -49,6 +49,7 @@ export default async function ProceduresPage() {
                 <script
                     key={i}
                     nonce={cspNonce}
+                    suppressHydrationWarning
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
                 />

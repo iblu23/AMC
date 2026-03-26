@@ -216,6 +216,7 @@ export default async function StaffLocationPage({
             {injectedSchemaMarkup ? (
                 <script
                     nonce={cspNonce}
+                    suppressHydrationWarning
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(injectedSchemaMarkup) }}
                 />
@@ -223,6 +224,7 @@ export default async function StaffLocationPage({
             {injectedStaffSchemaMarkup ? (
                 <script
                     nonce={cspNonce}
+                    suppressHydrationWarning
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(injectedStaffSchemaMarkup) }}
                 />

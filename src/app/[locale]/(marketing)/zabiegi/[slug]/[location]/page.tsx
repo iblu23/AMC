@@ -726,6 +726,7 @@ export default async function ProcedureLocationPage({
             {injectedSchemaMarkup ? (
                 <script
                     nonce={cspNonce}
+                    suppressHydrationWarning
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(injectedSchemaMarkup) }}
                 />

@@ -23,15 +23,16 @@ function setCache(data: FounderPhoto[]): void {
 }
 
 export function useFounderPhotos() {
-    const [photos, setPhotos] = useState<FounderPhoto[]>(() => getCached() ?? []);
-    const [loading, setLoading] = useState(() => getCached() === null);
+    const [photos, setPhotos] = useState<FounderPhoto[]>([]);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         let cancelled = false;
 
         const load = async () => {
             const cached = getCached();
-            if (cached && cached.length > 0) {
+            if (cached) {
+                setPhotos(cached);
                 setLoading(false);
             } else {
                 setLoading(true);

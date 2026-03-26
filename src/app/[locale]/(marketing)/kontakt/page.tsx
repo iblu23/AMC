@@ -40,6 +40,7 @@ export default async function ContactPage() {
                 <script
                     key={i}
                     nonce={cspNonce}
+                    suppressHydrationWarning
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
                 />

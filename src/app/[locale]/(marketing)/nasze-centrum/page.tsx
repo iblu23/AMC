@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { headers } from 'next/headers';
 import OurCenterContent from '@/components/OurCenterContent';
 import PageIntroBackground from '@/components/PageIntroBackground';
+import StructuredData from '@/components/StructuredData';
 import { buildMedicalClinicSchema, buildOrganizationSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 
@@ -42,14 +43,7 @@ export default async function OurCenterPage() {
 
     return (
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
-            {schemas.map((schema, i) => (
-                <script
-                    key={i}
-                    nonce={cspNonce}
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-                />
-            ))}
+            <StructuredData data={schemas} nonce={cspNonce} testId="our-center" />
             <PageIntroBackground />
             <div className="mb-10">
                 <OurCenterContent cspNonce={cspNonce} />

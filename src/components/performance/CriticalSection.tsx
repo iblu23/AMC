@@ -38,6 +38,7 @@ export function CriticalSectionStyles({ nonce }: { nonce?: string }) {
     return (
         <style
             nonce={nonce}
+            suppressHydrationWarning
             dangerouslySetInnerHTML={{
                 __html: `
 @keyframes criticalReveal {
