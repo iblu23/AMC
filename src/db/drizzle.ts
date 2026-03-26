@@ -4,6 +4,7 @@ import { Pool, type PoolClient } from 'pg';
 import * as schema from './schema';
 import { log } from '@/lib/logger';
 import { normalizeDatabaseConnectionString, resolveDatabaseSslConfig } from './connectionConfig';
+import { instrumentPool } from './queryMonitor';
 
 const DATABASE_URL =
     process.env.DATABASE_URL ||
@@ -177,14 +178,18 @@ export function getCircuitBreakerStatus(): {
 }
 
 // Singleton pool for serverless — reused across invocations in the same container
+export const POOL_MAX_CONNECTIONS = isVercel ? 15 : 10;
+
 const globalForDb = globalThis as unknown as { _drizzlePool?: Pool };
 
 function createPool(): Pool {
     const nextPool = new Pool({
         ...connectionConfig,
-        max: isVercel ? 15 : 10,
+        max: POOL_MAX_CONNECTIONS,
         idleTimeoutMillis: isVercel ? 10000 : 30000,
         connectionTimeoutMillis: isVercel ? 20000 : 5000,
+        keepAlive: true,
+        keepAliveInitialDelayMillis: isVercel ? 10000 : 30000,
     });
 
     nextPool.on('error', (err: Error & { code?: string; severity?: string }) => {
@@ -277,6 +282,9 @@ function createPool(): Pool {
 
 const pool = globalForDb._drizzlePool ?? createPool();
 globalForDb._drizzlePool = pool;
+
+// Query performance monitoring — Step 2A from STABILITY_QUALITY_GUIDE
+instrumentPool(pool, POOL_MAX_CONNECTIONS);
 
 // Create Drizzle instance with schema for relations and type safety
 // Cast needed: pnpm may hoist different @types/pg versions causing Pool type conflicts

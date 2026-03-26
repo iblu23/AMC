@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withErrorHandling } from '../../../../../lib/withErrorHandling';
-import { pool, query, getCircuitBreakerStatus } from '@/db/drizzle';
+import { pool, query, getCircuitBreakerStatus, POOL_MAX_CONNECTIONS } from '@/db/drizzle';
+import { getQueryPerformanceMetrics, getPoolUtilization } from '@/db/queryMonitor';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -12,12 +13,19 @@ interface ReadinessCheck {
     details?: Record<string, unknown>;
 }
 
+const instanceStartedAt = Date.now();
+let requestCount = 0;
+
 /**
  * GET /api/health/ready — Readiness probe.
  * Verifies Neon pool health, critical env config, and optionally Redis.
+ * Pinged every 5 min by Vercel cron to keep at least 1 Lambda warm.
  */
 export const GET = withErrorHandling(
     async (_request: NextRequest) => {
+        const isColdStart = requestCount === 0;
+        requestCount++;
+
         const checks: Record<string, ReadinessCheck> = {};
 
         // --- Neon pool ---
@@ -134,12 +142,59 @@ export const GET = withErrorHandling(
                 : {}),
         };
 
+        // --- Pool utilization ---
+        const poolUtil = getPoolUtilization(pool, POOL_MAX_CONNECTIONS);
+        checks.poolUtilization = {
+            status:
+                poolUtil.utilizationPct > 90
+                    ? 'error'
+                    : poolUtil.utilizationPct > 75
+                      ? 'error'
+                      : 'ok',
+            details: {
+                total: poolUtil.total,
+                idle: poolUtil.idle,
+                waiting: poolUtil.waiting,
+                max: poolUtil.max,
+                utilizationPct: poolUtil.utilizationPct,
+            },
+            ...(poolUtil.utilizationPct > 90
+                ? { error: `Pool utilization critical: ${poolUtil.utilizationPct}%` }
+                : poolUtil.waiting > 5
+                  ? { error: `High waiting connections: ${poolUtil.waiting}` }
+                  : {}),
+        };
+
+        // --- Query performance ---
+        const queryPerf = getQueryPerformanceMetrics();
+        checks.queryPerformance = {
+            status: queryPerf.p95Ms > 1000 ? 'error' : queryPerf.p95Ms > 500 ? 'error' : 'ok',
+            details: {
+                totalQueries: queryPerf.totalQueries,
+                p50Ms: queryPerf.p50Ms,
+                p95Ms: queryPerf.p95Ms,
+                p99Ms: queryPerf.p99Ms,
+                windowStartedAt: queryPerf.windowStartedAt,
+                topSlowCount: queryPerf.topSlow.length,
+            },
+            ...(queryPerf.p95Ms > 1000
+                ? { error: `p95 query latency critical: ${queryPerf.p95Ms}ms` }
+                : queryPerf.p95Ms > 500
+                  ? { error: `p95 query latency warning: ${queryPerf.p95Ms}ms` }
+                  : {}),
+        };
+
         const allOk = Object.values(checks).every((c) => c.status === 'ok');
 
         return NextResponse.json(
             {
                 ready: allOk,
                 checks,
+                instance: {
+                    coldStart: isColdStart,
+                    uptimeMs: Date.now() - instanceStartedAt,
+                    requestCount,
+                },
                 timestamp: new Date().toISOString(),
             },
             { status: allOk ? 200 : 503 }

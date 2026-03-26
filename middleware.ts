@@ -4,6 +4,11 @@ import { log } from './lib/logger';
 import { applyCacheControl, CACHE_CONTROL } from './src/lib/cache/policies';
 import { routing } from './src/app/i18n/routing';
 import { evaluateWafRequest } from './src/server/security/waf';
+import {
+    emitWafBlockSecurityEvent,
+    recordApiRequest,
+    hashClientIp,
+} from './src/server/security/securityEventAggregator';
 import { getJwtSecret as resolveJwtSecret } from './src/server/security/jwtSecret';
 import { getMarketFromGeoCountry, isCountryMarketPath } from './src/lib/internationalMarkets';
 import {
@@ -12,6 +17,7 @@ import {
     EDGE_HEADER_NETWORK_SPEED,
 } from './src/lib/performance/edgeDetection';
 import { rateLimitMiddlewareAsync } from './src/middleware/rateLimiting';
+import { getClientIp } from './src/server/utils/rateLimit';
 
 type Locale = 'pl' | 'en' | 'de';
 type LegacyInternationalLanding = {
@@ -484,6 +490,12 @@ export default async function middleware(request: NextRequest): Promise<NextResp
     }
 
     const wafDecision = evaluateWafRequest(request, { requestId, geoCountry });
+
+    // Track total API requests for 429-rate % calculation
+    if (pathname.startsWith('/api')) {
+        recordApiRequest();
+    }
+
     requestHeaders.set('x-waf-mode', wafDecision.mode);
     requestHeaders.set('x-waf-action', wafDecision.action);
     requestHeaders.set('x-waf-score', String(wafDecision.anomalyScore));
@@ -503,6 +515,21 @@ export default async function middleware(request: NextRequest): Promise<NextResp
             wafReason: wafDecision.reason,
             wafRateLimitSource: wafDecision.rateLimitSource,
             wafMatches: wafDecision.matches,
+            geoCountry,
+        });
+    }
+
+    // Emit structured WAF block event for aggregation & dashboarding
+    if (wafDecision.wouldBlock && wafDecision.matches.length > 0) {
+        const clientIp = getClientIp(request);
+        emitWafBlockSecurityEvent({
+            ipHashed: hashClientIp(clientIp),
+            anomalyScore: wafDecision.anomalyScore,
+            triggeredRules: wafDecision.matches.map((m) => m.ruleId),
+            action: wafDecision.action,
+            reason: wafDecision.reason,
+            endpoint: pathname,
+            method: request.method,
             geoCountry,
         });
     }

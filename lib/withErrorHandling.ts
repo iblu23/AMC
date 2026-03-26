@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { log } from './logger';
 import { getSafeErrorLogDetails } from '../src/lib/safeErrorLog';
+import { classifyEndpoint, getLatencyBudget, type EndpointTier } from './endpointTiers';
 
 interface ErrorHandlingOptions {
     route: string;
@@ -44,12 +45,27 @@ export function withErrorHandling<TRequest extends Request = NextRequest, TConte
     handler: RouteHandler<TRequest, TContext>,
     options: ErrorHandlingOptions
 ): WrappedRouteHandler<TRequest, TContext> {
+    const tier: EndpointTier = classifyEndpoint(options.route);
+    const budget = getLatencyBudget(tier);
+
     return async function wrappedHandler(request: TRequest, context?: TContext): Promise<Response> {
         const requestId = normalizeRequestId(request.headers.get('x-request-id'));
+        const startTime = performance.now();
 
         try {
             const response = await handler(request, context as TContext);
             response.headers.set('x-request-id', requestId);
+
+            emitLatencyLog(
+                request,
+                response.status,
+                requestId,
+                startTime,
+                options.route,
+                tier,
+                budget
+            );
+
             return response;
         } catch (caught) {
             const error = normalizeError(caught);
@@ -63,6 +79,8 @@ export function withErrorHandling<TRequest extends Request = NextRequest, TConte
                 method: request.method,
             });
 
+            emitLatencyLog(request, 500, requestId, startTime, options.route, tier, budget);
+
             return NextResponse.json(
                 { success: false, error: 'Internal error', requestId },
                 {
@@ -74,6 +92,51 @@ export function withErrorHandling<TRequest extends Request = NextRequest, TConte
             );
         }
     };
+}
+
+function extractLocale(request: Request): string {
+    const url = new URL(request.url, 'http://localhost');
+    const acceptLang = request.headers.get('accept-language');
+    const pathLocale = url.searchParams.get('locale');
+    if (pathLocale) return pathLocale;
+    if (acceptLang) return acceptLang.split(',')[0].trim().substring(0, 5);
+    return 'unknown';
+}
+
+function emitLatencyLog(
+    request: Request,
+    statusCode: number,
+    requestId: string,
+    startTime: number,
+    route: string,
+    tier: EndpointTier,
+    budget: { p95WarnMs: number; p99ErrorMs: number }
+): void {
+    const durationMs = Math.round(performance.now() - startTime);
+    const locale = extractLocale(request);
+    const isAuthenticated =
+        request.headers.has('authorization') ||
+        request.headers.get('cookie')?.includes('token') === true;
+
+    const ctx = {
+        route,
+        requestId,
+        endpoint: route,
+        method: request.method,
+        statusCode,
+        durationMs,
+        locale,
+        isAuthenticated,
+        tier,
+    };
+
+    if (durationMs >= budget.p99ErrorMs) {
+        log.error('Endpoint latency exceeded p99 budget', ctx);
+    } else if (durationMs >= budget.p95WarnMs) {
+        log.warn('Endpoint latency exceeded p95 budget', ctx);
+    } else {
+        log.info('API request completed', ctx);
+    }
 }
 
 export async function withSsrErrorHandling<T>(

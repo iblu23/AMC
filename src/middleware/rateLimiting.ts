@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkTokenBucketRateLimit, getClientIp } from '@/server/utils/rateLimit';
 import { checkDistributedRateLimit } from '@/server/utils/distributedRateLimit';
 import { log } from '@/lib/logger';
+import { emitRateLimitSecurityEvent } from '@/server/security/securityEventAggregator';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -385,16 +386,29 @@ function hashIp(identifier: string): string {
 }
 
 function emitRateLimitTelemetry(event: RateLimitTelemetryEvent): void {
+    const hashedClient = hashIp(event.clientIdentifier);
+
     log.warn('rate_limit_exceeded', {
         route: 'rateLimit/telemetry',
         endpoint: event.pathname,
         method: event.method,
         tier: event.tier,
-        client: hashIp(event.clientIdentifier),
+        client: hashedClient,
         limit: event.limit,
         remaining: event.remaining,
         source: event.source,
         retryAfterSeconds: event.retryAfterSeconds,
+        geoCountry: event.geoCountry ?? 'unknown',
+    });
+
+    emitRateLimitSecurityEvent({
+        ipHashed: hashedClient,
+        endpoint: event.pathname,
+        method: event.method,
+        tier: event.tier,
+        remainingTokens: event.remaining,
+        retryAfterSeconds: event.retryAfterSeconds,
+        source: event.source,
         geoCountry: event.geoCountry ?? 'unknown',
     });
 }

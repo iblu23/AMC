@@ -79,5 +79,11 @@
             "destination": "/pl/zabiegi/:path*"
         }
     ],
-    "redirects": []
+    "redirects": [],
+    "crons": [
+        {
+            "path": "/api/health/ready",
+            "schedule": "*/5 * * * *"
+        }
+    ]
 }
