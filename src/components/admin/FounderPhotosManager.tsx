@@ -31,7 +31,7 @@ import { resolveMediaUrl } from '../../utils/mediaUrl';
 import BatchUploadProgressPanel from './BatchUploadProgressPanel';
 import AdminOperationProgressPanel from './AdminOperationProgressPanel';
 import AdminStatusPanel from './AdminStatusPanel';
-import { useBatchUpload } from './useBatchUpload';
+import { MAX_BATCH_UPLOAD_FILES, useBatchUpload } from './useBatchUpload';
 
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const MAX_UPLOAD_MB = 25;
@@ -415,7 +415,7 @@ export default function FounderPhotosManager() {
     };
 
     const batchUpload = useBatchUpload<FounderPhoto>({
-        maxFiles: 20,
+        maxFiles: MAX_BATCH_UPLOAD_FILES,
         validateFile: (file) =>
             file.size > MAX_UPLOAD_BYTES
                 ? `Plik ${file.name} przekracza limit ${MAX_UPLOAD_MB}MB`
