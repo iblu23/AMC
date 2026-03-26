@@ -12,6 +12,7 @@ import { logger } from '@/lib/client-logger';
 import SectionIntroBackground from './SectionIntroBackground';
 import IntroGlassPanel from './IntroGlassPanel';
 import CurrencySelector from './CurrencySelector';
+import ProcedureSearchBar from './ProcedureSearchBar';
 import {
     detectPreferredCurrencyFromBrowser,
     normalizeDisplayCurrency,
@@ -19,7 +20,7 @@ import {
     type DisplayCurrency,
 } from '@/lib/currency';
 import { resolvePrimaryDisplayPrice } from '@/lib/pricing/displayPrice';
-import { User, ChevronDown, ChevronRight, Clock, Info } from 'lucide-react';
+import { User, ChevronDown, ChevronRight, Clock, Info, Search } from 'lucide-react';
 import {
     groupDuplicateProcedures,
     type DoctorPrice,
@@ -796,6 +797,7 @@ export default function UnifiedPriceList() {
     const { t, i18n } = useTranslation();
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
     const [procedureCategories, setProcedureCategories] = useState<DbProcedureCategory[]>([]);
+    const [searchQuery, setSearchQuery] = useState('');
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
     // Adaptive performance system — GPU detection + FPS monitoring
@@ -878,9 +880,27 @@ export default function UnifiedPriceList() {
         }));
     }, [prices, pricingDoctors, procedureCategories]);
 
+    const filteredCategories = useMemo<UnifiedCategory[]>(() => {
+        const query = searchQuery.trim().toLowerCase();
+        if (query.length === 0) return unifiedCategories;
+        return unifiedCategories
+            .map((cat) => ({
+                ...cat,
+                procedures: cat.procedures.filter((proc) =>
+                    proc.name.toLowerCase().startsWith(query)
+                ),
+            }))
+            .filter((cat) => cat.procedures.length > 0);
+    }, [unifiedCategories, searchQuery]);
+
     const totalProcedures = useMemo(
         () => unifiedCategories.reduce((sum, c) => sum + c.procedures.length, 0),
         [unifiedCategories]
+    );
+
+    const filteredTotal = useMemo(
+        () => filteredCategories.reduce((sum, c) => sum + c.procedures.length, 0),
+        [filteredCategories]
     );
 
     const usingFallbackCurrency =
@@ -938,9 +958,30 @@ export default function UnifiedPriceList() {
                 </section>
 
                 {/* ─── Controls bar ─── */}
-                <div className="flex flex-wrap items-end justify-end gap-4 mb-8 mt-20">
+                <div className="group/controls relative flex items-end gap-4 mb-8 mt-20 rounded-[1.25rem] border border-white/25 bg-white/30 backdrop-blur-2xl px-6 py-5 shadow-[0_12px_40px_-16px_rgba(45,32,44,0.12),inset_0_1px_0_rgba(255,255,255,0.35)] overflow-hidden">
+                    {/* Ambient inner glow */}
+                    <div
+                        className="pointer-events-none absolute inset-0 rounded-[1.25rem]"
+                        style={{
+                            background:
+                                'radial-gradient(ellipse at 15% 50%, rgba(139,92,246,0.03) 0%, transparent 60%), radial-gradient(ellipse at 85% 50%, rgba(206,162,119,0.02) 0%, transparent 60%)',
+                        }}
+                    />
+                    {/* Top highlight edge */}
+                    <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+
+                    {/* Procedure search */}
+                    <ProcedureSearchBar
+                        value={searchQuery}
+                        onChange={setSearchQuery}
+                        className="flex-1"
+                    />
+
+                    {/* Divider */}
+                    <div className="hidden sm:block w-px self-stretch my-1 bg-gradient-to-b from-transparent via-foreground/10 to-transparent shrink-0" />
+
                     {/* Currency selector */}
-                    <div className="w-full sm:w-auto">
+                    <div className="relative shrink-0 w-[160px]">
                         <CurrencySelector
                             value={selectedCurrency}
                             onChange={handleCurrencyChange}
@@ -949,11 +990,14 @@ export default function UnifiedPriceList() {
                             searchable={true}
                         />
                     </div>
+
+                    {/* Bottom accent line */}
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/6 to-transparent" />
                 </div>
 
                 {/* Rate source (when non-PLN currency selected) */}
                 {selectedCurrency !== 'PLN' && (
-                    <div className="text-right text-xs text-foreground/60 mb-6">
+                    <div className="text-left text-xs text-foreground/60 mb-6">
                         {t('pricing.rateSource', {
                             source: rateSourceLabel ?? t('pricing.rateSourceUnavailable'),
                         })}
@@ -961,7 +1005,7 @@ export default function UnifiedPriceList() {
                 )}
 
                 {usingFallbackCurrency && (
-                    <div className="text-right text-xs text-foreground/60 mb-6">
+                    <div className="text-left text-xs text-foreground/60 mb-6">
                         {t('pricing.currencyFallbackNotice')}
                     </div>
                 )}
@@ -1001,9 +1045,30 @@ export default function UnifiedPriceList() {
                     </div>
                 )}
 
+                {/* No search results */}
+                {!isLoading &&
+                    !error &&
+                    totalProcedures > 0 &&
+                    filteredTotal === 0 &&
+                    searchQuery.trim().length > 0 && (
+                        <div className="rounded-[1.75rem] border border-white/20 bg-white/15 px-8 py-12 text-center backdrop-blur-2xl shadow-[0_20px_48px_-30px_rgba(45,32,44,0.45)]">
+                            <Search className="mx-auto mb-3 w-8 h-8 text-foreground/30" />
+                            <p className="text-lg font-light text-foreground/85">
+                                {t('pricing.noSearchResults', 'No procedures match your search.')}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => setSearchQuery('')}
+                                className="mt-4 text-sm text-primary/80 hover:text-primary transition-colors duration-150 underline underline-offset-2"
+                            >
+                                {t('pricing.clearSearch', 'Clear search')}
+                            </button>
+                        </div>
+                    )}
+
                 {/* ─── Category cards ─── */}
                 <div className="space-y-10">
-                    {unifiedCategories.map((cat, catIdx) => (
+                    {filteredCategories.map((cat, catIdx) => (
                         <LazyCategoryCard
                             key={cat.category}
                             cat={cat}
@@ -1017,7 +1082,7 @@ export default function UnifiedPriceList() {
                 </div>
 
                 {/* Disclaimer */}
-                {!isLoading && totalProcedures > 0 && (
+                {!isLoading && filteredTotal > 0 && (
                     <motion.p
                         className="mt-12 text-center text-sm text-foreground/50"
                         initial={

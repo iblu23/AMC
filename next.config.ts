@@ -33,6 +33,11 @@ const nextConfig: NextConfig = {
     poweredByHeader: false,
     reactStrictMode: true,
     productionBrowserSourceMaps: false,
+    turbopack: {
+        resolveAlias: {
+            'react-i18next': './src/lib/i18n-compat.ts',
+        },
+    },
     typescript: {
         ignoreBuildErrors: false,
     },

@@ -14,6 +14,7 @@ import {
     type ProcedureCategory as DbProcedureCategory,
 } from '../services/adminApi';
 import IntroGlassPanel from './IntroGlassPanel';
+import ProcedureSearchBar from './ProcedureSearchBar';
 import {
     buildProcedureCategoryVisualMap,
     getProcedureCategoryMatchKey,
@@ -103,6 +104,7 @@ const DetailedProcedures = memo(
         const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
         const pathname = usePathname();
         const [categories, setCategories] = useState<ProcedureCategoryView[]>([]);
+        const [searchQuery, setSearchQuery] = useState('');
         const [loading, setLoading] = useState(true);
         const [error, setError] = useState<string | null>(null);
         const openingSlugRef = useRef<string | null>(null);
@@ -337,6 +339,34 @@ const DetailedProcedures = memo(
             [pathname, selectedProcedure]
         );
 
+        const filteredCategories = useMemo<ProcedureCategoryView[]>(() => {
+            const query = searchQuery.trim().toLowerCase();
+            if (query.length === 0) return categories;
+
+            const filterItems = (items: ProcedureItemView[]) =>
+                items.filter((item) => item.name?.toLowerCase().startsWith(query));
+
+            return categories
+                .map((cat) => {
+                    const matchedItems = filterItems(cat.items ?? []);
+                    const matchedSubs = (cat.subcategories ?? [])
+                        .map((sub) => ({
+                            ...sub,
+                            items: filterItems(sub.items),
+                        }))
+                        .filter((sub) => sub.items.length > 0);
+
+                    return {
+                        ...cat,
+                        items: matchedItems,
+                        subcategories: matchedSubs,
+                    };
+                })
+                .filter(
+                    (cat) => (cat.items?.length ?? 0) > 0 || (cat.subcategories?.length ?? 0) > 0
+                );
+        }, [categories, searchQuery]);
+
         useEffect(() => {
             if (!routeProcedureSlug) {
                 if (selectedProcedure) {
@@ -447,10 +477,21 @@ const DetailedProcedures = memo(
                     </section>
 
                     <LayoutGroup id="procedures-shared-elements">
+                        {/* Search bar */}
+                        <div className="relative mb-8 rounded-[1.25rem] border border-white/25 bg-white/30 backdrop-blur-2xl px-6 py-5 shadow-[0_12px_40px_-16px_rgba(45,32,44,0.12),inset_0_1px_0_rgba(255,255,255,0.35)] overflow-hidden">
+                            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+                            <ProcedureSearchBar
+                                value={searchQuery}
+                                onChange={setSearchQuery}
+                                id="procedures-search"
+                            />
+                            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/6 to-transparent" />
+                        </div>
+
                         {/* Procedure Listings */}
                         <div data-bp="procedure-filters">
                             <ProcedureFilters
-                                categories={categories}
+                                categories={filteredCategories}
                                 expandedCategory={expandedCategory}
                                 expandedSubcategory={expandedSubcategory}
                                 onCategoryToggle={handleCategoryToggle}

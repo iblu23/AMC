@@ -88,6 +88,7 @@
         "@xterm/addon-web-links": "^0.12.0",
         "@xterm/xterm": "^6.0.0",
         "ajv": "^8.18.0",
+        "axios": "^1.13.6",
         "bcryptjs": "^3.0.3",
         "botid": "^1.5.11",
         "colord": "^2.9.3",
