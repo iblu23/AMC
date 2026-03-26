@@ -3,14 +3,13 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { memo, useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { useSectionPhotos } from '../hooks/useGallerySections';
 import FacialSilhouette from './FacialSilhouette';
+import FuturisticHeroPanel from './FuturisticHeroPanel';
 import {
     buildOptimizedImageUrl,
     buildOptimizedSrcSet,
@@ -265,174 +264,21 @@ const Hero = memo(() => {
             {/* Content Layer - Z-20 */}
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-20 pointer-events-auto">
                 <div className="text-center">
-                    {/* Glass panel container — uses regular HTML with CSS
-                        hover transitions instead of motion.div. This prevents
-                        Framer Motion hydration from causing a repaint that
-                        would reset the LCP timestamp from ~2s to ~5s.
-                        The hover effect uses Tailwind transitions instead. */}
-                    <div
-                        className="relative group w-full pointer-events-auto transition-transform duration-[400ms] ease-out fine-pointer:hover:scale-[1.005] fine-pointer:hover:-translate-y-1"
-                        style={{ willChange: 'transform' }}
-                    >
-                        {/* Layer 1: Glow effect */}
-                        <div
-                            className="absolute -inset-6 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500 pointer-events-none"
-                            style={{
-                                background:
-                                    'linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(206, 162, 119, 0.12) 50%, rgba(255, 255, 255, 0.08) 100%)',
-                                opacity: '0.25',
-                            }}
-                        />
-
-                        {/* Layer 2: Glass Panel Container with purple gradient border */}
-                        <div className="relative rounded-[2.5rem]">
-                            {/* Purple gradient border frame */}
-                            <div className="absolute -inset-[20px] rounded-[2.5rem] bg-gradient-to-r from-primary/70 via-primary/50 to-primary/70 opacity-[0.35] group-hover:opacity-[0.45] transition-opacity duration-300 pointer-events-none" />
-                            {/* Inner glow border */}
-                            <div
-                                className="absolute -inset-[16px] rounded-[2.5rem] blur-sm pointer-events-none"
-                                style={{
-                                    background:
-                                        'linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(206, 162, 119, 0.15) 50%, rgba(139, 92, 246, 0.2) 100%)',
-                                }}
-                            />
-                            {/* Main glass panel */}
-                            <div className="relative rounded-[2.5rem] bg-white dark:bg-gray-900 backdrop-blur-[24px] shadow-2xl border border-white/30 dark:border-white/8 transition-all duration-500 overflow-hidden">
-                                {/* Inner Shimmer */}
-                                <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50 pointer-events-none" />
-                                {/* Multi-layer glass effect */}
-                                <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-br from-white/20 via-white/10 to-white/15 dark:from-white/8 dark:via-white/4 dark:to-white/6 backdrop-blur-[16px] opacity-60 pointer-events-none" />
-                                <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-tl from-white/15 via-transparent to-transparent opacity-30 pointer-events-none" />
-
-                                <div className="relative z-10 flex flex-col items-center justify-center px-6 py-10 sm:px-10 sm:py-12 md:py-16">
-                                    {/* Decorative lines use CSS animations instead of Framer Motion
-                                        to avoid hydration overhead that delays LCP paint. */}
-                                    <div
-                                        className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent pointer-events-none"
-                                        style={{
-                                            animation: 'heroLineScale 1.5s ease-out 0.2s both',
-                                        }}
-                                    />
-                                    <div
-                                        className="absolute top-1 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-[#cea277]/20 to-transparent pointer-events-none"
-                                        style={{
-                                            animation: 'heroLineScale 1.8s ease-out 0.3s both',
-                                        }}
-                                    />
-                                    <div
-                                        className="absolute bottom-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-[#cea277]/20 to-transparent pointer-events-none"
-                                        style={{
-                                            animation: 'heroLineScale 1.8s ease-out 0.4s both',
-                                        }}
-                                    />
-
-                                    {/* Premium Logo Section — CSS fade-in instead of motion.div */}
-                                    <div
-                                        className="flex justify-center mb-8"
-                                        style={{
-                                            animation: 'heroFadeScale 0.6s ease-out 0.15s both',
-                                        }}
-                                    >
-                                        <div className="relative">
-                                            <div
-                                                className="absolute inset-0 -z-10 w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-full blur-xl pointer-events-none"
-                                                style={{
-                                                    background:
-                                                        'radial-gradient(circle, rgba(206, 162, 119, 0.2) 0%, rgba(206, 162, 119, 0.1) 40%, transparent 70%)',
-                                                }}
-                                            />
-                                            <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/60 dark:bg-white/10 backdrop-blur-md border border-white/30 dark:border-white/20 shadow-lg flex items-center justify-center overflow-hidden">
-                                                <Image
-                                                    src="/Kwiatek.png"
-                                                    alt="Art Medical Center"
-                                                    width={56}
-                                                    height={56}
-                                                    className="object-contain p-1"
-                                                    priority
-                                                />
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Subtle logo tagline — CSS fade-in */}
-                                    <div
-                                        className="flex items-center gap-3 mb-8"
-                                        style={{ animation: 'heroFadeIn 0.6s ease-out 0.25s both' }}
-                                    >
-                                        <div className="h-px w-8 bg-gradient-to-r from-transparent to-[#cea277]/30" />
-                                        <span className="text-xs uppercase tracking-[0.25em] text-foreground/50 font-medium">
-                                            Art Medical Center
-                                        </span>
-                                        <div className="h-px w-8 bg-gradient-to-l from-transparent to-[#cea277]/30" />
-                                    </div>
-
-                                    <div className="space-y-8 relative">
-                                        {/* Elegant decorative separator — CSS slide-up */}
-                                        <div
-                                            className="flex items-center justify-center gap-2 mb-6"
-                                            style={{
-                                                animation:
-                                                    'heroSlideUp 0.6s cubic-bezier(0.22,1,0.36,1) 0.3s both',
-                                            }}
-                                        >
-                                            <div className="h-px w-12 bg-gradient-to-r from-transparent to-[#cea277]/40" />
-                                            <div className="w-1.5 h-1.5 rounded-full bg-[#cea277]/50 rotate-45" />
-                                            <div className="h-px w-12 bg-gradient-to-l from-transparent to-[#cea277]/40" />
-                                        </div>
-
-                                        <h1 className="font-script relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[0.9] tracking-tight">
-                                            <span className="block text-foreground drop-shadow-sm mb-2">
-                                                {t('hero.headline.line1Start')}
-                                            </span>
-                                            <span className="block bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent transform origin-center hover:scale-105 transition-transform duration-500 cursor-default bg-[length:200%_auto] animate-gradient">
-                                                {t('hero.headline.highlight')}
-                                            </span>
-                                            {headlineLine2 ? (
-                                                <span className="block text-4xl sm:text-5xl md:text-6xl mt-4 font-light text-foreground/80 font-serif tracking-wide">
-                                                    {headlineLine2}
-                                                </span>
-                                            ) : null}
-                                        </h1>
-
-                                        <p className="relative text-base sm:text-lg md:text-xl max-w-2xl mx-auto px-4 leading-relaxed font-light text-foreground/70 tracking-wide">
-                                            {t('hero.description')}
-                                        </p>
-
-                                        <div className="pt-6 relative z-30 flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center pointer-events-auto">
-                                            <Link
-                                                href={localizeHref('/konsultacja')}
-                                                className="group relative z-30 px-10 py-4 rounded-full bg-gradient-to-r from-primary/10 via-primary/5 to-transparent text-foreground font-medium tracking-[0.15em] text-sm uppercase border border-primary/30 hover:border-primary/50 backdrop-blur-sm transition-all duration-300 hover:shadow-[0_0_20px_rgba(139,92,246,0.15)] pointer-events-auto"
-                                            >
-                                                <span className="relative z-10 flex items-center gap-2">
-                                                    {t('hero.primaryCta')}
-                                                    <ChevronRight
-                                                        size={16}
-                                                        className="group-hover:translate-x-1 transition-transform"
-                                                    />
-                                                </span>
-                                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                                            </Link>
-
-                                            <Link
-                                                href={localizeHref('/nasze-centrum')}
-                                                className="group relative z-30 px-10 py-4 rounded-full bg-transparent text-foreground font-medium tracking-[0.15em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300 pointer-events-auto"
-                                            >
-                                                <span className="relative z-10">
-                                                    {t('hero.secondaryCta')}
-                                                </span>
-                                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                                            </Link>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    {/* Futuristic 3D Glass Hero Panel */}
+                    <FuturisticHeroPanel
+                        headlineLine1Start={t('hero.headline.line1Start')}
+                        headlineHighlight={t('hero.headline.highlight')}
+                        headlineLine2={headlineLine2}
+                        description={t('hero.description')}
+                        primaryCta={t('hero.primaryCta')}
+                        secondaryCta={t('hero.secondaryCta')}
+                        localizeHref={localizeHref}
+                    />
 
                     {/* Team Photos Carousel */}
                     <div
                         data-bp="hero-team-carousel"
-                        className="relative z-30 w-full pointer-events-auto"
+                        className="relative z-30 w-full pointer-events-auto mt-12"
                     >
                         {!isMobile && showTeamCarousel ? <TeamPhotosCarousel /> : null}
                     </div>

@@ -47,7 +47,10 @@
     backface-visibility: hidden;
 }
 
-/* Reduce layout shift */
+/* Canvas touch interactions */
+canvas {
+    touch-action: none;
+}
 img[width][height] {
     height: auto;
 }
