@@ -10,9 +10,9 @@ import {
     type ExchangeRateRoundingMode,
 } from '@/server/repositories/exchangeRateSettings.repository';
 
-const MEMORY_TTL_MS = 5 * 60 * 1000;
-const STALE_AFTER_MS = 12 * 60 * 60 * 1000;
-const EXTERNAL_REFRESH_COOLDOWN_MS = 60 * 60 * 1000;
+const MEMORY_TTL_MS = 2 * 60 * 1000;
+const STALE_AFTER_MS = 4 * 60 * 60 * 1000;
+const EXTERNAL_REFRESH_COOLDOWN_MS = 15 * 60 * 1000;
 // Use NBP Table A as the external authoritative source for exchange rates
 const EXTERNAL_EXCHANGE_RATE_URL = 'https://api.nbp.pl/api/exchangerates/tables/A?format=json';
 const MIN_REQUIRED_CURRENCIES = ['EUR', 'USD'] as const;
@@ -278,9 +278,12 @@ async function fetchExternalRatesFromProvider(): Promise<Record<string, number>>
     }
 }
 
-export async function refreshExchangeRatesFromExternal() {
+export async function refreshExchangeRatesFromExternal(options?: { bypassCooldown?: boolean }) {
     const now = Date.now();
-    if (now - lastExternalRefreshAttemptAt < EXTERNAL_REFRESH_COOLDOWN_MS) {
+    if (
+        !options?.bypassCooldown &&
+        now - lastExternalRefreshAttemptAt < EXTERNAL_REFRESH_COOLDOWN_MS
+    ) {
         return;
     }
 
@@ -321,8 +324,9 @@ export async function getCurrentExchangeRates(options?: {
     }
 
     if (options?.forceExternalRefresh) {
+        clearCache();
         try {
-            await refreshExchangeRatesFromExternal();
+            await refreshExchangeRatesFromExternal({ bypassCooldown: true });
         } catch (error) {
             void error;
         }

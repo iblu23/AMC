@@ -7,32 +7,37 @@ vi.mock('@/server/utils/rateLimit', async (importOriginal) => {
     const original = (await importOriginal()) as Record<string, unknown>;
     return {
         ...original,
-        // We might need to mock the store if it's not exported,
-        // but since it's globalThis it should work if we clear it
     };
 });
+
+// Mock the distributed rate limit to avoid Redis dependency in unit tests
+vi.mock('@/server/utils/distributedRateLimit', () => ({
+    checkDistributedRateLimit: vi.fn(),
+    checkDistributedAuthLockout: vi.fn(),
+    _resetForTesting: vi.fn(),
+}));
 
 describe('rateLimitMiddleware', () => {
     beforeEach(() => {
         // Clear the global store
         (globalThis as any).__amcRateLimitStore = new Map();
         (globalThis as any).__amcSlidingWindowRateLimitStore = new Map();
+        (globalThis as any).__amcTokenBucketRateLimitStore = new Map();
     });
 
     it('should allow requests within the limit', () => {
         const req = new NextRequest(new URL('http://localhost/api/testimonials'));
-        // Set a dummy IP in headers if the helper expects it
         req.headers.set('x-forwarded-for', '1.1.1.1');
 
         const response = rateLimitMiddleware(req);
-        expect(response).toBeNull(); // null means allowed (continue to next middleware/route)
+        expect(response).toBeNull();
     });
 
     it('should block requests exceeding the limit', () => {
         const req = new NextRequest(new URL('http://localhost/api/contact'), { method: 'POST' });
         req.headers.set('x-forwarded-for', '2.2.2.2');
 
-        // Contact limit is 5 per 10 mins
+        // Contact write limit is 5 per minute
         for (let i = 0; i < 5; i++) {
             rateLimitMiddleware(req);
         }
@@ -48,14 +53,14 @@ describe('rateLimitMiddleware', () => {
         });
         req.headers.set('x-forwarded-for', '3.3.3.3');
 
-        // Login limit is 5 per minute
-        for (let i = 0; i < 5; i++) {
+        // Login write limit is 10 per minute
+        for (let i = 0; i < 10; i++) {
             rateLimitMiddleware(req);
         }
 
         const blockedResponse = rateLimitMiddleware(req);
         expect(blockedResponse?.headers.get('Retry-After')).toBeDefined();
-        expect(blockedResponse?.headers.get('X-RateLimit-Limit')).toBe('5');
+        expect(blockedResponse?.headers.get('X-RateLimit-Limit')).toBe('10');
         expect(blockedResponse?.headers.get('X-RateLimit-Tier')).toBe('public');
         expect(blockedResponse?.headers.get('X-RateLimit-Policy')).toBe('public-write');
 
@@ -76,13 +81,14 @@ describe('rateLimitMiddleware', () => {
         req.headers.set('authorization', 'Bearer test-token');
 
         let blocked: ReturnType<typeof rateLimitMiddleware> = null;
-        for (let i = 0; i < 81; i++) {
+        // Authenticated read limit for testimonials is now 120
+        for (let i = 0; i < 121; i++) {
             blocked = rateLimitMiddleware(req);
             if (blocked) break;
         }
 
         expect(blocked).not.toBeNull();
-        expect(blocked?.headers.get('X-RateLimit-Limit')).toBe('80');
+        expect(blocked?.headers.get('X-RateLimit-Limit')).toBe('120');
         expect(blocked?.headers.get('X-RateLimit-Tier')).toBe('authenticated');
         expect(blocked?.headers.get('X-RateLimit-Policy')).toBe('public-read');
     });

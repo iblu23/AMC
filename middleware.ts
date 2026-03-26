@@ -11,6 +11,7 @@ import {
     EDGE_HEADER_DEVICE_TIER,
     EDGE_HEADER_NETWORK_SPEED,
 } from './src/lib/performance/edgeDetection';
+import { rateLimitMiddlewareAsync } from './src/middleware/rateLimiting';
 
 type Locale = 'pl' | 'en' | 'de';
 type LegacyInternationalLanding = {
@@ -587,6 +588,14 @@ export default async function middleware(request: NextRequest): Promise<NextResp
             const redirectResponse = NextResponse.redirect(loginUrl);
             appendRequestOverrideHeaders(redirectResponse, requestId, cspNonce);
             return finalizeResponse(redirectResponse, request, requestId, startedAt, cspNonce);
+        }
+    }
+
+    // ── Distributed rate limiting (after WAF + auth, before API passthrough) ──
+    if (pathname.startsWith('/api')) {
+        const rateLimitResponse = await rateLimitMiddlewareAsync(request);
+        if (rateLimitResponse) {
+            return finalizeResponse(rateLimitResponse, request, requestId, startedAt, cspNonce);
         }
     }
 

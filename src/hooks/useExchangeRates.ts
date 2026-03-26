@@ -49,7 +49,7 @@ const FALLBACK_RATES: ExchangeRate[] = [
 
 // Cache key for localStorage
 const RATES_CACHE_KEY = 'amc-exchange-rates-cache';
-const CACHE_DURATION_MS = 60 * 60 * 1000; // 1 hour
+const CACHE_DURATION_MS = 30 * 60 * 1000; // 30 minutes
 
 interface CachedRates {
     data: ExchangeRatesData;
@@ -230,18 +230,10 @@ export function useExchangeRates(options?: { refreshInterval?: number }) {
 
     const query = useQuery({
         queryKey: ['exchange-rates', 'nbp'],
-        queryFn: async () => {
-            // First check localStorage cache
-            const cached = getCachedRates();
-            if (cached) {
-                return cached;
-            }
-
-            // Fetch from backend API (NBP-backed)
-            return fetchExchangeRatesFromBackend();
-        },
+        queryFn: fetchExchangeRatesFromBackend,
         staleTime: CACHE_DURATION_MS,
         gcTime: CACHE_DURATION_MS * 2,
+        placeholderData: () => getCachedRates() ?? undefined,
         refetchOnWindowFocus: false,
         retry: 2,
         retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 10000),

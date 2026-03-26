@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkTokenBucketRateLimit, getClientIp } from '@/server/utils/rateLimit';
+import { checkDistributedRateLimit } from '@/server/utils/distributedRateLimit';
 import { log } from '@/lib/logger';
+
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
 
 type RateLimitConfig = {
     readLimit: number;
@@ -18,48 +23,26 @@ type RequestTier = 'public' | 'authenticated';
 
 const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+// ---------------------------------------------------------------------------
+// Tiered rate limit configurations
+// ---------------------------------------------------------------------------
+
+/** Default: public read APIs (procedures, news, staff, etc.) — 60 req/min */
 const DEFAULT_LIMIT: RateLimitConfig = {
-    readLimit: 45,
+    readLimit: 60,
     writeLimit: 12,
-    authenticatedReadLimit: 90,
+    authenticatedReadLimit: 120,
     authenticatedWriteLimit: 24,
-    windowMs: 60_000, // 1 minute
+    windowMs: 60_000,
 };
 
 const ENDPOINT_CONFIGS: Record<string, RateLimitConfig> = {
+    // ── Public read APIs — 60 req/min per IP ──────────────────────────
     '/api/testimonials': {
-        readLimit: 40,
+        readLimit: 60,
         writeLimit: 8,
-        authenticatedReadLimit: 80,
+        authenticatedReadLimit: 120,
         authenticatedWriteLimit: 20,
-        windowMs: 60_000,
-    },
-    '/api/contact': {
-        readLimit: 12,
-        writeLimit: 3,
-        authenticatedReadLimit: 20,
-        authenticatedWriteLimit: 6,
-        windowMs: 600_000,
-    }, // 10 minutes
-    '/api/chatbot/message': {
-        readLimit: 30,
-        writeLimit: 12,
-        authenticatedReadLimit: 60,
-        authenticatedWriteLimit: 24,
-        windowMs: 60_000,
-    },
-    '/api/auth/login': {
-        readLimit: 10,
-        writeLimit: 5,
-        authenticatedReadLimit: 15,
-        authenticatedWriteLimit: 7,
-        windowMs: 60_000,
-    },
-    '/api/auth/register': {
-        readLimit: 8,
-        writeLimit: 4,
-        authenticatedReadLimit: 12,
-        authenticatedWriteLimit: 6,
         windowMs: 60_000,
     },
     '/api/optimize-image': {
@@ -69,25 +52,68 @@ const ENDPOINT_CONFIGS: Record<string, RateLimitConfig> = {
         authenticatedWriteLimit: 40,
         windowMs: 60_000,
     },
+
+    // ── Contact/booking forms — 5 req/min per IP ──────────────────────
+    '/api/contact': {
+        readLimit: 5,
+        writeLimit: 5,
+        authenticatedReadLimit: 10,
+        authenticatedWriteLimit: 10,
+        windowMs: 60_000,
+    },
+    '/api/chatbot/message': {
+        readLimit: 30,
+        writeLimit: 12,
+        authenticatedReadLimit: 60,
+        authenticatedWriteLimit: 24,
+        windowMs: 60_000,
+    },
+    '/api/bookings/consultation': {
+        readLimit: 5,
+        writeLimit: 5,
+        authenticatedReadLimit: 20,
+        authenticatedWriteLimit: 12,
+        windowMs: 60_000,
+    },
+    '/api/medical-travel/dossier/email': {
+        readLimit: 5,
+        writeLimit: 5,
+        authenticatedReadLimit: 16,
+        authenticatedWriteLimit: 8,
+        windowMs: 60_000,
+    },
+
+    // ── Authentication — 10 req/min per IP ────────────────────────────
+    '/api/auth/login': {
+        readLimit: 10,
+        writeLimit: 10,
+        authenticatedReadLimit: 15,
+        authenticatedWriteLimit: 15,
+        windowMs: 60_000,
+    },
+    '/api/auth/register': {
+        readLimit: 8,
+        writeLimit: 4,
+        authenticatedReadLimit: 12,
+        authenticatedWriteLimit: 6,
+        windowMs: 60_000,
+    },
+
+    // ── Health/status — 30 req/min per IP ─────────────────────────────
+    '/api/health': {
+        readLimit: 30,
+        writeLimit: 5,
+        authenticatedReadLimit: 60,
+        authenticatedWriteLimit: 10,
+        windowMs: 60_000,
+    },
+
+    // ── Travel / maps ─────────────────────────────────────────────────
     '/api/medical-travel/maps/route-estimate': {
         readLimit: 15,
         writeLimit: 5,
         authenticatedReadLimit: 30,
         authenticatedWriteLimit: 10,
-        windowMs: 60_000,
-    },
-    '/api/medical-travel/dossier/email': {
-        readLimit: 8,
-        writeLimit: 4,
-        authenticatedReadLimit: 16,
-        authenticatedWriteLimit: 8,
-        windowMs: 60_000,
-    },
-    '/api/bookings/consultation': {
-        readLimit: 10,
-        writeLimit: 6,
-        authenticatedReadLimit: 20,
-        authenticatedWriteLimit: 12,
         windowMs: 60_000,
     },
     '/api/visits': {
@@ -99,83 +125,201 @@ const ENDPOINT_CONFIGS: Record<string, RateLimitConfig> = {
     },
 };
 
-export function rateLimitMiddleware(request: NextRequest): NextResponse | null {
+// ---------------------------------------------------------------------------
+// Async distributed middleware (primary entry point)
+// ---------------------------------------------------------------------------
+
+/**
+ * Distributed rate limit middleware.
+ *
+ * Uses Redis sliding window (L2) as the authoritative store across all
+ * Lambda instances, with an in-memory token bucket (L1) as a fast-path
+ * to avoid Redis round-trips on obvious abuse.
+ *
+ * Falls back to in-memory-only if Redis is unreachable.
+ */
+export async function rateLimitMiddlewareAsync(request: NextRequest): Promise<NextResponse | null> {
     const pathname = request.nextUrl.pathname;
 
-    // Only rate limit API routes
-    if (!pathname.startsWith('/api')) {
-        return null;
-    }
-
-    // Skip internal Next.js APIs if any
-    if (pathname.startsWith('/api/_')) {
+    if (!pathname.startsWith('/api') || pathname.startsWith('/api/_')) {
         return null;
     }
 
     const clientIdentifier = getClientIdentifier(request);
     const requestTier = getRequestTier(request);
 
-    const config =
-        Object.entries(ENDPOINT_CONFIGS).find(
-            ([path]) => pathname === path || pathname.startsWith(`${path}/`)
-        )?.[1] || (isPublicRoute(pathname) ? DEFAULT_LIMIT : null);
+    const config = resolveConfig(pathname, requestTier);
+    if (!config) return null;
 
-    if (config) {
-        const requestMethod = (request.method || 'GET').toUpperCase();
-        const isReadRequest = READ_METHODS.has(requestMethod);
-        const limit = isReadRequest
-            ? requestTier === 'authenticated'
-                ? config.authenticatedReadLimit
-                : config.readLimit
-            : requestTier === 'authenticated'
-              ? config.authenticatedWriteLimit
-              : config.writeLimit;
+    const requestMethod = (request.method || 'GET').toUpperCase();
+    const isReadRequest = READ_METHODS.has(requestMethod);
+    const limit = resolveLimit(config, isReadRequest, requestTier);
+    const windowSeconds = Math.max(1, Math.floor(config.windowMs / 1000));
 
-        const burstAllowance = isReadRequest
-            ? requestTier === 'authenticated'
-                ? (config.authenticatedReadBurstAllowance ?? 0)
-                : (config.readBurstAllowance ?? 0)
-            : requestTier === 'authenticated'
-              ? (config.authenticatedWriteBurstAllowance ?? 0)
-              : (config.writeBurstAllowance ?? 0);
+    const distributedKey = `${pathname}:${requestMethod}:${requestTier}:${clientIdentifier}`;
 
-        const result = safeCheckRateLimit({
-            key: `rl:${pathname}:${requestMethod}:${requestTier}:${clientIdentifier}`,
-            limit,
-            windowMs: config.windowMs,
-            burstAllowance,
+    try {
+        const result = await checkDistributedRateLimit(distributedKey, {
+            maxRequests: limit,
+            windowSeconds,
         });
 
-        if (!result) {
-            return null;
-        }
-
         if (!result.allowed) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: 'Too many requests. Please try again later.',
-                    retryAfter: result.retryAfterSeconds,
-                },
-                {
-                    status: 429,
-                    headers: {
-                        'Retry-After': result.retryAfterSeconds.toString(),
-                        'X-RateLimit-Limit': limit.toString(),
-                        'X-RateLimit-Remaining': '0',
-                        'X-RateLimit-Reset': (
-                            Math.ceil(Date.now() / 1000) + result.retryAfterSeconds
-                        ).toString(),
-                        'X-RateLimit-Tier': requestTier,
-                        'X-RateLimit-Policy': isReadRequest ? 'public-read' : 'public-write',
-                        'X-RateLimit-Algorithm': 'token-bucket',
-                    },
-                }
-            );
+            emitRateLimitTelemetry({
+                pathname,
+                method: requestMethod,
+                tier: requestTier,
+                clientIdentifier,
+                limit,
+                remaining: result.remaining,
+                source: result.source,
+                retryAfterSeconds: result.retryAfterSeconds,
+                geoCountry: request.headers.get('x-vercel-ip-country') ?? undefined,
+            });
+
+            return buildRateLimitResponse({
+                retryAfterSeconds: result.retryAfterSeconds,
+                limit,
+                remaining: result.remaining,
+                tier: requestTier,
+                isRead: isReadRequest,
+                source: result.source,
+            });
         }
+    } catch {
+        // Total failure — allow request (fail-open)
     }
 
     return null;
+}
+
+// ---------------------------------------------------------------------------
+// Synchronous fallback (backward-compatible, in-memory only)
+// ---------------------------------------------------------------------------
+
+export function rateLimitMiddleware(request: NextRequest): NextResponse | null {
+    const pathname = request.nextUrl.pathname;
+
+    if (!pathname.startsWith('/api') || pathname.startsWith('/api/_')) {
+        return null;
+    }
+
+    const clientIdentifier = getClientIdentifier(request);
+    const requestTier = getRequestTier(request);
+
+    const config = resolveConfig(pathname, requestTier);
+    if (!config) return null;
+
+    const requestMethod = (request.method || 'GET').toUpperCase();
+    const isReadRequest = READ_METHODS.has(requestMethod);
+    const limit = resolveLimit(config, isReadRequest, requestTier);
+
+    const burstAllowance = isReadRequest
+        ? requestTier === 'authenticated'
+            ? (config.authenticatedReadBurstAllowance ?? 0)
+            : (config.readBurstAllowance ?? 0)
+        : requestTier === 'authenticated'
+          ? (config.authenticatedWriteBurstAllowance ?? 0)
+          : (config.writeBurstAllowance ?? 0);
+
+    const result = safeCheckRateLimit({
+        key: `rl:${pathname}:${requestMethod}:${requestTier}:${clientIdentifier}`,
+        limit,
+        windowMs: config.windowMs,
+        burstAllowance,
+    });
+
+    if (!result) return null;
+
+    if (!result.allowed) {
+        emitRateLimitTelemetry({
+            pathname,
+            method: requestMethod,
+            tier: requestTier,
+            clientIdentifier,
+            limit,
+            remaining: 0,
+            source: 'memory',
+            retryAfterSeconds: result.retryAfterSeconds,
+            geoCountry: request.headers.get('x-vercel-ip-country') ?? undefined,
+        });
+
+        return buildRateLimitResponse({
+            retryAfterSeconds: result.retryAfterSeconds,
+            limit,
+            remaining: 0,
+            tier: requestTier,
+            isRead: isReadRequest,
+            source: 'memory',
+        });
+    }
+
+    return null;
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+function resolveConfig(pathname: string, _requestTier: RequestTier): RateLimitConfig | null {
+    const matched = Object.entries(ENDPOINT_CONFIGS).find(
+        ([path]) => pathname === path || pathname.startsWith(`${path}/`)
+    );
+    if (matched) return matched[1];
+
+    if (isPublicRoute(pathname)) return DEFAULT_LIMIT;
+
+    // Admin APIs — 120 req/min per authenticated user
+    if (pathname.startsWith('/api/admin')) {
+        return {
+            readLimit: 120,
+            writeLimit: 60,
+            authenticatedReadLimit: 120,
+            authenticatedWriteLimit: 60,
+            windowMs: 60_000,
+        };
+    }
+
+    return DEFAULT_LIMIT;
+}
+
+function resolveLimit(config: RateLimitConfig, isRead: boolean, tier: RequestTier): number {
+    if (isRead) {
+        return tier === 'authenticated' ? config.authenticatedReadLimit : config.readLimit;
+    }
+    return tier === 'authenticated' ? config.authenticatedWriteLimit : config.writeLimit;
+}
+
+function buildRateLimitResponse(opts: {
+    retryAfterSeconds: number;
+    limit: number;
+    remaining: number;
+    tier: RequestTier;
+    isRead: boolean;
+    source: string;
+}): NextResponse {
+    return NextResponse.json(
+        {
+            success: false,
+            error: 'Too many requests. Please try again later.',
+            retryAfter: opts.retryAfterSeconds,
+        },
+        {
+            status: 429,
+            headers: {
+                'Retry-After': opts.retryAfterSeconds.toString(),
+                'X-RateLimit-Limit': opts.limit.toString(),
+                'X-RateLimit-Remaining': opts.remaining.toString(),
+                'X-RateLimit-Reset': (
+                    Math.ceil(Date.now() / 1000) + opts.retryAfterSeconds
+                ).toString(),
+                'X-RateLimit-Tier': opts.tier,
+                'X-RateLimit-Policy': opts.isRead ? 'public-read' : 'public-write',
+                'X-RateLimit-Algorithm':
+                    opts.source === 'redis' ? 'sliding-window' : 'token-bucket',
+            },
+        }
+    );
 }
 
 function getClientIdentifier(request: NextRequest): string {
@@ -209,6 +353,50 @@ function safeCheckRateLimit(options: {
         });
         return null;
     }
+}
+
+// ---------------------------------------------------------------------------
+// Telemetry
+// ---------------------------------------------------------------------------
+
+type RateLimitTelemetryEvent = {
+    pathname: string;
+    method: string;
+    tier: string;
+    clientIdentifier: string;
+    limit: number;
+    remaining: number;
+    source: string;
+    retryAfterSeconds: number;
+    geoCountry?: string;
+};
+
+function hashIp(identifier: string): string {
+    // Replace raw IPs with a truncated hash for structured logs
+    if (identifier.startsWith('ip:')) {
+        const ip = identifier.slice(3);
+        let hash = 0;
+        for (let i = 0; i < ip.length; i++) {
+            hash = ((hash << 5) - hash + ip.charCodeAt(i)) | 0;
+        }
+        return `ip:${(hash >>> 0).toString(36)}`;
+    }
+    return identifier;
+}
+
+function emitRateLimitTelemetry(event: RateLimitTelemetryEvent): void {
+    log.warn('rate_limit_exceeded', {
+        route: 'rateLimit/telemetry',
+        endpoint: event.pathname,
+        method: event.method,
+        tier: event.tier,
+        client: hashIp(event.clientIdentifier),
+        limit: event.limit,
+        remaining: event.remaining,
+        source: event.source,
+        retryAfterSeconds: event.retryAfterSeconds,
+        geoCountry: event.geoCountry ?? 'unknown',
+    });
 }
 
 function isPublicRoute(pathname: string): boolean {

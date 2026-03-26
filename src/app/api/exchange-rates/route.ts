@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 async function GETHandler(request: NextRequest) {
     const response = await getExchangeRates(request);
-    applyCacheControl(response.headers, CACHE_CONTROL.SEMI_DYNAMIC_SWR);
+    applyCacheControl(response.headers, CACHE_CONTROL.PRIVATE_SHORT_LIVED);
     return response;
 }
 

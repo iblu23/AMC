@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withErrorHandling } from '../../../../../lib/withErrorHandling';
-import { pool, query } from '@/db/drizzle';
+import { pool, query, getCircuitBreakerStatus } from '@/db/drizzle';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -118,6 +118,21 @@ export const GET = withErrorHandling(
         } else {
             checks.redis = { status: 'ok', details: { configured: false, note: 'not required' } };
         }
+
+        // --- Circuit breaker ---
+        const cbStatus = getCircuitBreakerStatus();
+        checks.circuitBreaker = {
+            status: cbStatus.state === 'open' ? 'error' : 'ok',
+            details: {
+                state: cbStatus.state,
+                recentErrors: cbStatus.recentErrors,
+                openedAt: cbStatus.openedAt,
+                pool: cbStatus.poolStats,
+            },
+            ...(cbStatus.state === 'open'
+                ? { error: 'Circuit breaker is open — DB connections failing' }
+                : {}),
+        };
 
         const allOk = Object.values(checks).every((c) => c.status === 'ok');
 
