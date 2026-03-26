@@ -21,6 +21,8 @@ For ANY task, follow this workflow:
 
 **ALWAYS read these files in order BEFORE exploring code:**
 
+**For UI, design, front-end generation, or Stitch/Figma conversion work, read `DESIGN.md` first and treat it as the canonical design source of truth before the documents below.**
+
 | Priority | File                      | Purpose                                         |
 | -------- | ------------------------- | ----------------------------------------------- |
 | 1        | `ai-docs/architecture.md` | System architecture overview                    |
@@ -79,7 +81,7 @@ Specialized domain skills are available in `.agents/skills/`. Load the relevant 
 | amc-design               | `.agents/skills/amc-design/SKILL.md`               | Glassmorphism, UI components, theme, animations |
 | amc-medical              | `.agents/skills/amc-medical/SKILL.md`              | Luxury medical UX, branding, accessibility      |
 | amc-security             | `.agents/skills/amc-security/SKILL.md`             | WAF, auth, compliance, threat modeling          |
-| amc-performance          | `.claude/agents/PERFORMANCE.agent.md`              | LCP, INP, FPS, bundle size, caching             |
+| amc-performance          | `.agents/skills/amc-performance/SKILL.md`          | LCP, INP, FPS, bundle size, caching             |
 | antigravity-orchestrator | `.agents/skills/antigravity-orchestrator/SKILL.md` | Multi-step tasks, visual validation, research   |
 
 **Usage**: Read the SKILL.md file for the relevant domain before starting work. Skills contain implementation details, patterns, and constraints not covered in these instructions.
@@ -326,6 +328,14 @@ src/domains/{domain}/
 
 ## Design System: Glassmorphism
 
+**Canonical design source**: `DESIGN.md`
+
+For any UI generation, visual refactor, Stitch HTML conversion, or design-token interpretation task:
+
+- Follow `DESIGN.md` before introducing or modifying visual elements.
+- Reuse the semantic palette, geometry, depth model, typography behavior, and spacing guidance defined there.
+- If there is a conflict between generic UI heuristics and `DESIGN.md`, follow `DESIGN.md`.
+
 ### Color Palette
 
 | Token                  | Hex     | Usage                                    |
@@ -345,7 +355,7 @@ All 6 layers must be preserved:
 - Layer 2: Purple glass-like border frame (`1px solid rgba(139,92,246,0.20)` + gradient overlay)
 - Layer 3: Main glass panel with backdrop blur (frosted crystal)
 - Layer 4: Inner glass with gradient
-- Layer 5: Radial highlights
+- Layer 5: Radial highlights (white apex, gold base)
 
 ### Transparent Headers
 

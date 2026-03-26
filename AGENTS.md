@@ -63,6 +63,14 @@ Apply the appropriate rule when switching context:
 | Orchestrator | —                                | Complex multi-step tasks                 |
 | DevOps       | —                                | Build/deploy, CI/CD                      |
 
+### Design Source Of Truth
+
+For UI, design, front-end generation, or Stitch/Figma conversion work:
+
+- Read `DESIGN.md` first and treat it as the canonical design source of truth.
+- Use `.kilocode/rules/design.md` and `.agents/skills/amc-design/SKILL.md` as implementation constraints that support `DESIGN.md`.
+- If there is a conflict between generic UI heuristics and `DESIGN.md`, follow `DESIGN.md`.
+
 ---
 
 ## Stack (DO NOT CHANGE)
@@ -101,6 +109,8 @@ UI-to-Figma pipeline agent that extracts UI components, normalizes design tokens
 
 **Source**: `.claude/agents/UI-FIGMA.agent.md`
 
+**Canonical design source**: `DESIGN.md`
+
 ### Governing Principle
 
 UI-FIGMA is a design system compiler, not a generative designer.
@@ -109,6 +119,7 @@ UI-FIGMA is a design system compiler, not a generative designer.
 - Structure reusable components instead of decorating one-off frames
 - Prefer component sets with normalized variants and Auto Layout
 - Return `UNMAPPED` instead of guessing when a token binding is missing
+- Follow `DESIGN.md` for semantic palette, geometry, depth, typography, and spacing decisions
 
 ### Pipeline Steps
 

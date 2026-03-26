@@ -211,6 +211,72 @@ GlassPanel component uses multi-layer glassmorphism:
 
 - `src/components/3d/*` and effect modules under `src/components/effects/*` are performance-sensitive and lazily loaded where possible.
 
+## Medical Travel Components
+
+- `src/components/medical-travel/*` - Medical tourism wizard and tools:
+    - `WizardShell`, `WizardPhaseIndicator` - Multi-phase wizard navigation
+    - `ConciergeChat` - AI-powered travel concierge chat
+    - `CostComparisonWidget` - Cross-country price comparison
+    - `TravelDossier` - Personalized travel document generator
+    - `MedicalTravelWidget` - Embeddable travel CTA widget
+    - `phases/` - Individual wizard phase components
+    - `shared/` - Shared medical travel sub-components
+
+## Landing Components
+
+- `src/components/landing/*` - Landing page specific components.
+
+## Cookie & Privacy Components
+
+- `src/components/cookies/*` - Cookie consent banner/management.
+- `src/components/privacy/*` - Privacy policy display.
+- `src/components/terms/*` - Terms of service display.
+- `src/components/documents/*` - Document viewer components.
+
+## UI Primitives
+
+- `src/components/ui/*` - Base UI components.
+- `src/components/motion/*` - Animation components:
+    - `PageTransitionOrchestrator.tsx` - Page transition animations
+
+## Performance Components
+
+- `src/components/performance/*` - Performance monitoring UI.
+
+## Additional Top-Level Components
+
+- `CurrencySelector.tsx` - Currency preference selector.
+- `UnifiedPriceList.tsx` - Unified price list display.
+- `BreadcrumbNav.tsx` - Breadcrumb navigation.
+- `StructuredData.tsx` - Schema.org structured data injection.
+- `ScrollRevealContainer.tsx` - Scroll-based reveal wrapper.
+- `AnimatedSection.tsx` - Animated section wrapper.
+- `ErrorBoundary.tsx` - React error boundary.
+- `WebGLErrorBoundary.tsx` - WebGL-specific error boundary.
+- `ProtectedRoute.tsx` - Auth-required route wrapper.
+- `AdminLayout.tsx` - Admin layout wrapper.
+- `PublicLayout.tsx` - Public layout wrapper.
+- `TransitionLink.tsx` - View transition link.
+- `BookingWidget.tsx` - Booking CTA widget.
+- `ProcedureCard.tsx` - Procedure display card.
+- `ProcedureFilters.tsx` - Procedure filter controls.
+- `ProcedureModal.tsx` - Procedure detail modal.
+- `StaffModal.tsx` - Staff detail modal.
+- `CertificationsModal.tsx` - Certifications modal.
+- `GalleryModal.tsx` - Gallery image modal.
+- `NewsModal.tsx` - News article modal.
+- `MagneticButton.tsx` - Interactive magnetic button effect.
+- `HeartbeatSeparator.tsx` - Decorative heartbeat line.
+- `FacialSilhouette.tsx` - Decorative facial silhouette.
+- `HelixIcon.tsx` - DNA helix icon.
+- `LiquidClinicalIcon.tsx` - Liquid clinical icon.
+- `MedicalCursor.tsx` - Custom medical cursor.
+- `PageIntroBackground.tsx` - Page intro background effect.
+- `SectionIntroBackground.tsx` - Section intro background effect.
+- `LuxuryImage.tsx` - Premium image display.
+- `LoadingOverlay.tsx` - Global loading overlay.
+- `SkeletonLoader.tsx` - Generic skeleton loader.
+
 ---
 
 ## Component Hierarchy & Dynamic Import Strategy

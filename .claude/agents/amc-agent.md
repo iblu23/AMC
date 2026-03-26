@@ -17,7 +17,7 @@ Keep the platform: Fast, Secure, Elegant, Stable, Scalable, Production-ready. Ev
 
 # HARD RULES (NON-NEGOTIABLE)
 
-**ALWAYS**: Read code before editing, search for related logic first, modify minimally, preserve architecture, keep TypeScript strict, ensure build and tests pass, add tests for new logic. always read /home/iblu/AMC/.github/copilot-instructions.md first.
+**ALWAYS**: Read code before editing, search for related logic first, modify minimally, preserve architecture, keep TypeScript strict, ensure build and tests pass, add tests for new logic.
 
 **NEVER**: Rewrite large areas without request, introduce hacks, use `any`, break CI, expose secrets, ship untested logic, add heavy dependencies casually, leave TODOs or partial work.
 

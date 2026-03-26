@@ -1,662 +1,574 @@
-# AMC Platform - Next Steps Documentation
+# AMC Platform - Next Steps
 
-**Generated:** 2026-03-15  
-**Version:** 2026.03.15-v4  
-**Status:** Active Development Roadmap
+**Updated:** 2026-03-22 | **Version:** 2026.03.22-v6 | **Status:** Active Roadmap
+
+Completed work → [COMPLETED_WORK.md](./COMPLETED_WORK.md)
+
+---
+
+## Symbols
+
+| Symbol | Meaning                  |
+| ------ | ------------------------ |
+| 🔴     | High risk / Blocker      |
+| 🟡     | Medium / Needs attention |
+| 🟢     | Low risk / On track      |
+| ✅     | Complete                 |
+| 📋     | In progress / Planned    |
+
+---
+
+## Quick Status Board
+
+| Priority | Area                       | Risk | Target     | Progress     |
+| -------- | -------------------------- | ---- | ---------- | ------------ |
+| P0       | Platform reliability       | 🟢   | 2026-03-29 | ✅ Complete  |
+| P1       | Security monitoring        | 🟢   | 2026-04-05 | 📋           |
+| P2       | Architecture stabilization | 🟡   | 2026-04-19 | 📋 ~75% done |
+| P3       | Feature completion         | 🟢   | 2026-04-15 | 📋 ~45% done |
+| P4       | Performance & quality      | 🟡   | 2026-04-30 | 📋 ~35% done |
+| P5       | Accessibility & compliance | 🔴   | 2026-05-15 | 📋           |
 
 ---
 
 ## Executive Summary
 
-This document synthesizes recent changes (as of March 2026), updated agent rules, security audit findings, and architectural decisions to provide clear next steps for the AMC luxury medical platform.
+The platform has completed the March 2026 security remediation, P0 reliability milestone, P2 architecture tasks (SEO/content domain modules, 100% API route standardization, server validators), and several feature deliveries. Auth hardening: MFA, Argon2 hashing, snake_case schema normalization, migration governance. Remaining work:
 
-### Recent Major Changes (Last 30 Days)
+1. ~~**Platform reliability**~~ — ✅ **COMPLETE**
+2. Security monitoring operationalization + CI security gates
+3. Architecture: Drizzle raw SQL cleanup (18 files remain), optional controller refinements
+4. Feature completion: SEO indexation, patient content UX, news media blocks, chatbot safety
+5. Performance/quality: WebGL monitoring, bundle analysis, test coverage expansion, observability
+6. Accessibility/compliance: WCAG AA enforcement, GDPR endpoints, i18n parity
 
-| Feature                      | Status      | Date       | Priority |
-| ---------------------------- | ----------- | ---------- | -------- |
-| **Security Vulnerabilities** | ✅ COMPLETE | 2026-03-15 | Critical |
-| Translation RBAC/Auth Audit  | ✅ Complete | 2026-03-15 | High     |
-| Public API Sliding Window RL | ✅ Complete | 2026-03-15 | High     |
-| Advanced Pricing System      | ✅ Complete | 2026-03-15 | High     |
-| Session Management           | ✅ Complete | 2026-03-14 | High     |
-| Authentication Enhancements  | ✅ Complete | 2026-03-14 | High     |
-| International SEO            | ✅ Complete | 2026-03-12 | Medium   |
-| SEO Management System        | ✅ Complete | 2026-03-04 | High     |
-| Patient Content Management   | ✅ Complete | 2026-03-03 | High     |
-| News Block Editor            | ✅ Complete | 2026-03-02 | Medium   |
-| Security Audit Findings      | ✅ Complete | 2026-03-11 | High     |
-| Glassmorphism Design System  | ✅ Complete | 2026-02-28 | Medium   |
+### Platform Scale
 
----
-
-## ✅ Phase 1: Security Remediation - COMPLETED (2026-03-15)
-
-### All Critical Vulnerabilities Fixed
-
-| ID  | Vulnerability                                    | Status   | Date Fixed |
-| --- | ------------------------------------------------ | -------- | ---------- |
-| C1  | Missing Authentication on News Endpoints         | ✅ FIXED | 2026-03-14 |
-| C2  | Missing Authentication on Services Endpoints     | ✅ FIXED | 2026-03-14 |
-| C3  | Missing Authentication on Services Update/Delete | ✅ FIXED | 2026-03-14 |
-| C4  | Missing Authentication on Procedure Update       | ✅ FIXED | 2026-03-14 |
-| C5  | Missing Authentication on News Update/Delete     | ✅ FIXED | 2026-03-14 |
-| C6  | Weak JWT Secret Fallback in Production           | ✅ FIXED | 2026-03-14 |
-| C7  | Rate Limiting on Testimonials Endpoint           | ✅ FIXED | 2026-03-15 |
-
-### High Severity Issues
-
-| ID  | Vulnerability                                | Status   | Date Fixed |
-| --- | -------------------------------------------- | -------- | ---------- |
-| H1  | Error Message Stack Trace Exposure           | ✅ FIXED | 2026-03-14 |
-| H2  | Privacy Requests Endpoint Exposes Config     | ✅ FIXED | 2026-03-14 |
-| H3  | Dashboard Endpoints Inconsistent Auth        | ✅ FIXED | 2026-03-14 |
-| H4  | Content-Locations Search Parameter Injection | ✅ FIXED | 2026-03-14 |
-| H5  | Input Length Validation                      | ✅ FIXED | 2026-03-14 |
-
-### Authentication & Session Features Implemented
-
-1. **Superadmin Bootstrap** - `SUPERADMIN_PASSWORD` required in production
-2. **Email Verification** - Admin user email verification system
-3. **Session Management** - `AdminSessionManager` with session overview and termination
-4. **Case-Insensitive Email Lookup** - Normalized email handling
-5. **Legacy Superadmin Support** - Email alias support for backward compatibility
-6. **Audit Logging** - Superadmin user management with audit trail
+| Metric               | Count |
+| -------------------- | ----- |
+| API Route Files      | 186   |
+| Runtime Dependencies | 59    |
+| Dev Dependencies     | 64    |
+| Domain Modules       | 10    |
+| Server Services      | 25+   |
+| Server Repositories  | 17+   |
+| Security Modules     | 11    |
+| Performance Modules  | 22    |
 
 ---
 
-## 🔒 Phase 2: Security Hardening (Next 30 Days)
+## Active Priorities
 
-### Remaining Security Items
+| Priority | Area                     | Status      | Risk | Dependencies |
+| -------- | ------------------------ | ----------- | ---- | ------------ |
+| P0       | Platform reliability     | ✅ Complete | 🟢   | None         |
+| P1       | Security monitoring      | In progress | 🟢   | P0           |
+| P2       | Architecture             | In progress | 🟡   | —            |
+| P3       | Feature completion       | In progress | 🟢   | P1           |
+| P4       | Performance & quality    | In progress | 🟡   | P2           |
+| P5       | Accessibility/compliance | Planned     | 🔴   | P1           |
 
-#### PII & Logging
-
-- [x] Audit all logs for PII exposure (review `lib/logger.ts`) ✅ 2026-03-15
-- [x] Ensure GDPR data request logs don't contain PII ✅ 2026-03-15
-- [x] Verify medical-travel dossier email doesn't log SMTP credentials ✅ 2026-03-15
-
-**Completed hardening (2026-03-15):**
-
-- Expanded `src/lib/sanitizeSensitiveData.ts` with direct PII pattern redaction (email, phone, IP, SSN/PESEL, passport-like IDs, IBAN, payment card)
-- Replaced full error-object logging in `lib/withErrorHandling.ts` with allowlisted safe error details (`errorName`, `errorMessage`, `errorCode`, `statusCode`)
-- Added safe metadata allowlisting via `src/lib/safeLogContext.ts` for GDPR and medical-travel dossier logging paths
-- Added regression tests for sanitizer and safe error logging behavior
-
-#### Input Validation
-
-- [x] Add prompt injection sanitization to AI endpoints ✅ 2026-03-15
-- [x] Implement more robust validation on booking endpoints ✅ 2026-03-15
-- [x] Add XSS protection to chatbot message endpoint ✅ 2026-03-15
-
-**Completed hardening (2026-03-15):**
-
-- Added centralized security validators in `src/server/validators/security.ts` with recursive prompt-injection detection, strict date/time schemas, HTML sanitization, and context-aware output encoding helpers
-- Added consistent API validation and rate-limit responses in `src/server/utils/validationResponses.ts` with structured validation issue payloads and security logging
-- Applied AI endpoint request schema hardening and prompt-injection defenses on `src/app/api/ai/*` write routes (`fill-form`, `fill-form-multilingual`, `analytics-report`, `local-seo-assist`, `generate-location-content`)
-- Applied booking multi-layer validation and per-endpoint rate limiting across `src/app/api/bookings/*` routes and `src/server/controllers/booking.ts`
-- Added chatbot message endpoint hardening in `src/app/api/chatbot/message/route.ts`: payload limits, sanitization before storage/response, dangerous protocol neutralization, CSP/security headers, and abuse rate limiting
-- Added regression tests for attack vectors and edge cases in `src/server/validators/security.test.ts`, `src/server/validators/booking.test.ts`, and route-level coverage in `src/app/api/chatbot/message/route.test.ts`
-
-#### API Security
-
-- [x] Add RBAC granularity to content-translations endpoints ✅ 2026-03-15
-- [x] Review all protected endpoints for consistent authorization ✅ 2026-03-15
-- [x] Implement additional rate limiting on public endpoints ✅ 2026-03-15
-
-**Completed hardening (2026-03-15):**
-
-- Added fine-grained translation permissions in `src/app/api/translations/rbac.ts`:
-- `translation:read`
-- `translation:write`
-- `translation:review`
-- `translation:publish`
-- Implemented role capability mapping and inheritance from content-level permissions (e.g. `content:*:manage` → translation read/write/review for matching entity types).
-- Applied granular authorization checks across content-translations endpoints:
-- `src/app/api/translations/config/route.ts` (`GET` requires `translation:read`)
-- `src/app/api/translations/batch/route.ts` (`POST` requires `translation:read`)
-- `src/app/api/translations/auto-translate/route.ts` (`POST` requires `translation:write`)
-- `src/app/api/translations/[entityType]/[entityId]/route.ts`: `GET` → `translation:read`, `PUT` → `translation:write`, `PATCH` → `translation:review` (or `translation:publish` when `verifyAllAutoTranslated=true`), `DELETE` → `translation:publish`
-- Added strict dynamic target validation (`entityType` allowlist and positive numeric `entityId`) on translations routes to reduce IDOR-style misuse.
-- Performed protected-endpoint authorization audit using `scripts/security/audit-protected-endpoints.mjs`; latest report: `summaries/protected-endpoints-audit-2026-03-15.md` (0 sensitive-route auth gaps).
-- Fixed inconsistent protection on `src/app/api/data/route.ts` by requiring superadmin auth for both `GET` and `POST`.
-
-**Rate limiting improvements (2026-03-15):**
-
-- Upgraded middleware throttling to sliding-window strategy:
-- Added `checkSlidingWindowRateLimit` in `src/server/utils/rateLimit.ts` and applied method-aware/tier-aware limits in `src/middleware/rateLimiting.ts`.
-- Added stricter limits for public write operations and more permissive limits for read operations, with authenticated-tier allowances.
-- Expanded public endpoint coverage in middleware route classification (including booking availability/consultation, locations/content-locations, exchange rates, optimize-image, and visits).
-- Added consistent response headers for throttled responses:
-- `Retry-After`
-- `X-RateLimit-Limit`
-- `X-RateLimit-Remaining`
-- `X-RateLimit-Reset`
-- `X-RateLimit-Tier`
-- `X-RateLimit-Policy`
-
-**Configuration / environment changes:**
-
-- No new environment variables introduced.
-- Rate-limit tuning is currently code-configured in `src/middleware/rateLimiting.ts` (`DEFAULT_LIMIT`, `ENDPOINT_CONFIGS`).
-
-**Breaking changes / integration notes:**
-
-- Translation management integrations now require authenticated admin context for:
-- `/api/translations/config` (`GET`)
-- `/api/translations/batch` (`POST`)
-- `/api/translations/[entityType]/[entityId]` (`GET`, `PUT`, `PATCH`, `DELETE`)
-- Translation verification/publish workflows now enforce stricter privilege boundaries:
-- `PATCH` with `verifyAllAutoTranslated=true` requires publish-level permission.
-- `DELETE` requires publish-level permission.
-- Clients using invalid translation targets now receive `400` (`unknown entity type` / `invalid entityId`) instead of broad query behavior.
-
-#### Security Headers
-
-- [x] Strengthen security headers in `middleware.ts` ✅ 2026-03-15
-- [x] Add CORS policy to API routes ✅ 2026-03-15
-
-**Implemented hardening (2026-03-15):**
-
-- Added centralized security response headers in `src/middleware.ts` for app and API traffic:
-- `Content-Security-Policy` with strict `default-src 'self'` and explicit `script-src`/`script-src-elem` allowlists
-- `X-Content-Type-Options: nosniff`
-- `X-Frame-Options: DENY`
-- `X-XSS-Protection: 1; mode=block`
-- `Referrer-Policy: strict-origin-when-cross-origin`
-- `Permissions-Policy` restrictions (`camera`, `microphone`, `geolocation`, and other high-risk browser capabilities disabled by default; `payment` limited to same-origin)
-
-**CORS policy configuration (all `src/app/api/**` routes):\*\*
-
-- Added middleware-level CORS enforcement in `src/middleware.ts` for every `/api/*` endpoint.
-- Preflight handling implemented for `OPTIONS` requests with `Origin` + `Access-Control-Request-Method`:
-- Allowed methods: `GET, POST, PUT, DELETE, OPTIONS`
-- Allowed headers: `Content-Type, Authorization, X-Requested-With, x-request-id, Accept, Origin`
-- Credentials support enabled: `Access-Control-Allow-Credentials: true`
-- `Access-Control-Max-Age: 86400` for successful preflight caching
-- Dynamic origin allowlist support with strict origin reflection only when origin is trusted.
-
-**Permitted origins:**
-
-- Comma-separated list from `CORS_ALLOWED_ORIGINS` environment variable (required for cross-origin frontend integrations).
-- Current application origin (`request.nextUrl.origin`) is always permitted.
-- Development-only fallback origins when `NODE_ENV !== 'production'`:
-- `http://localhost:3000`
-- `http://127.0.0.1:3000`
-
-**Configuration / environment changes:**
-
-- New optional environment variable: `CORS_ALLOWED_ORIGINS`
-- Format: `https://app.example.com,https://admin.example.com`
-- Recommendation: explicitly set all trusted frontend origins in production; avoid wildcard origins when credentials are enabled.
-
-**Breaking changes / integration notes:**
-
-- Cross-origin requests to `/api/*` from non-allowlisted origins are now denied at middleware level (preflight returns `403`).
-- Frontend clients must send requests from an allowlisted origin and include only allowed request headers for successful preflight.
-- Route-local wildcard CORS headers were removed from `src/app/api/optimize-image/route.ts`; this endpoint now follows the shared API CORS policy.
+**Dependency chain:** P0→P1→P2→P3→P4 | P5 runs in parallel with P1-P4
 
 ---
 
-## Phase 2: Architecture Stabilization (Next 2 Weeks)
+## Priority 0: Platform Reliability — ✅ COMPLETE
 
-### Domain Module Consolidation
+All 8 tasks delivered in commit e53ed53 (2026-03-22):
 
-Recent additions (Patient Content, SEO Management, News Block Editor) need to follow the domain-driven structure:
+| #   | Task                                          | Status |
+| --- | --------------------------------------------- | ------ |
+| 0.1 | `/api/health` liveness endpoint               | ✅     |
+| 0.2 | `/api/health/ready` readiness check           | ✅     |
+| 0.3 | `src/server/config/env.ts` Zod env validation | ✅     |
+| 0.4 | Minimum secret length enforcement (≥32 chars) | ✅     |
+| 0.5 | GDPR DPO email required in production         | ✅     |
+| 0.6 | `.env.production.example` documentation       | ✅     |
+| 0.7 | Sentry SDK initialized                        | ✅     |
+| 0.8 | Source map upload in build pipeline           | ✅     |
 
-```
-src/domains/{domain}/
-├── types/           # Domain types and interfaces
-├── validation/      # Input validation logic
-├── services/        # Business logic and API clients
-│   └── __tests__/   # Vitest test files
-└── index.ts         # Public exports
-```
-
-**Action Items:**
-
-1. **SEO Domain Module**
-    - Create `src/domains/seo/` for SEO utilities
-    - Move `procedureSeo.ts`, `staffSeo.ts`, `seoSentinel.ts`, `seoQuality.ts`
-    - Consolidate types in `src/domains/seo/types/`
-
-2. **Content Domain Module**
-    - Create `src/domains/content/` for content management
-    - Include Patient Content, News, Testimonials
-    - Unify content validation schemas
-
-3. **API Route Standardization**
-    - Ensure all routes use `lib/withErrorHandling.ts`
-    - Ensure all routes use `lib/logger.ts`
-    - Ensure all routes propagate `x-request-id`
-    - Return `{ success, data?, error? }` envelope
-
-### Server Layer Pattern Enforcement
-
-Current structure under `src/server/`:
-
-```
-controllers/     # Request handlers (auth, booking, news, patient, procedures, services, staff)
-services/        # Business logic (authService, bookingService, newsService, patientService,
-                 #   proceduresService, servicesService, staffService, staffPublicService)
-repositories/    # Data access (booking, news, patient, procedures, services, staff, user)
-validators/      # Input validation (auth, booking, news, patient, procedures, services, staff)
-utils/           # Utilities (rateLimit, withLogging)
-```
-
-**Required Actions:**
-
-- Move inline validation from controllers to `validators/`
-- Ensure all controllers delegate to services
-- Ensure all services delegate to repositories
-- No direct DB access from controllers
+**Key Files:** `src/server/config/env.ts`, `src/app/api/health/route.ts`, `src/app/api/health/ready/route.ts`, `.env.production.example`, `sentry.*.config.ts`, `src/app/global-error.tsx`
 
 ---
 
-## 📋 Recommended Next Steps (Prioritized)
+## Priority 1: Security Follow-Through
 
-Based on the current state of the platform, here are the recommended next steps in order of priority:
+**Target:** 2026-04-05 | **Effort:** M | **Risk:** 🟢
 
-### 🚨 Priority 1: Complete Security Hardening (Week 1-2)
+### Tasks
 
-1. **Audit PII in Logs**
-    - ✅ Review `lib/logger.ts` for any PII exposure (completed 2026-03-15)
-    - ✅ Verify GDPR data request logs don't contain personal data (completed 2026-03-15)
-    - ✅ Check medical-travel dossier email handling (completed 2026-03-15)
+| #    | Task                                                              | Effort | Status |
+| ---- | ----------------------------------------------------------------- | ------ | ------ |
+| 1.1  | Metrics dashboard for 429 rates and per-endpoint tuning           | M      | 📋     |
+| 1.2  | Observability for rate-limit events (top IPs, constrained routes) | S      | 📋     |
+| 1.3  | CI execution for `scripts/security/audit-protected-endpoints.mjs` | S      | 📋     |
+| 1.4  | Fail CI on new sensitive-route authorization gaps                 | S      | 📋     |
+| 1.5  | Periodic review of translation role assignments                   | M      | 📋     |
+| 1.6  | `npm audit --audit-level=high` step in CI                         | S      | 📋     |
+| 1.7  | CodeQL or SAST scanning workflow                                  | M      | 📋     |
+| 1.8  | Secrets scanning (git-secrets/trufflehog/GitHub)                  | S      | 📋     |
+| 1.9  | `.github/dependabot.yml` for automated dependency PRs             | S      | 📋     |
+| 1.10 | `.github/SECURITY.md` vulnerability disclosure policy             | S      | 📋     |
 
-2. **Input Validation Enhancement**
-    - ✅ Prompt injection sanitization on AI endpoints (completed 2026-03-15)
-    - ✅ Robust booking endpoint validation and rate limiting (completed 2026-03-15)
-    - ✅ Chatbot XSS protection, output encoding, and CSP headers (completed 2026-03-15)
+### Risks
 
-3. **Complete Rate Limiting Rollout**
-    - ✅ Sliding-window middleware limits implemented for public API surface (completed 2026-03-15)
-    - ✅ Consistent rate-limit headers added (completed 2026-03-15)
-    - Follow-up: add metrics dashboard for 429 rates and per-endpoint tuning by traffic profile
+| Risk                              | Mitigation                           |
+| --------------------------------- | ------------------------------------ |
+| Dashboard false positives         | Tune thresholds after 1 week of data |
+| CI false positives causing delays | Allowlist for known safe routes      |
+| SAST noise on legacy code         | Baseline current state, alert on new |
+| Dependabot PR overload            | Group minor updates, schedule weekly |
 
-### 🎯 Priority 2: Feature Polish (Week 2-4)
+### Completion Criteria
 
-1. **SEO Sentinel Integration**
-    - Integrate `seoSentinel.ts` validation into publish workflows
-    - Add gating logic to prevent low-SEO-score content publication
-    - Implement indexation monitoring
+- [ ] Auth audit runs automatically in CI
+- [ ] Rate-limit telemetry visible in ops reporting
+- [ ] Translation publish/review permissions reviewed
+- [ ] `npm audit` gate, SAST scanning, secrets scanning active in CI
+- [ ] Dependabot configured; vulnerability disclosure policy published
 
-2. **Patient Content Frontend**
-    - Create `PatientContentList` component for `/dla-pacjentow`
-    - Implement category grouping and filtering
-    - Add download tracking UI
-
-3. **News Block Editor Expansion**
-    - Add Video block type
-    - Add Embed block type (YouTube, Vimeo)
-    - Add Gallery/Carousel block type
-
-4. **Chatbot Safety**
-    - Add medical disclaimer to all responses
-    - Implement emergency detection and escalation
-    - Add conversation audit logging
-
-### ⚡ Priority 3: Performance & Quality (Ongoing)
-
-1. **Lighthouse Optimization**
-    - Target ≥ 90 on all metrics
-    - Monitor WebGL context usage
-    - Implement fallback for low-power devices
-
-2. **Bundle Size Reduction**
-    - Monitor with `@next/bundle-analyzer`
-    - Code-split heavy components (3D, charts)
-    - Tree-shake unused Lucide icons
-
-3. **Testing Coverage**
-    - Add regression tests for authentication
-    - Add tests for rate limiting
-    - Add tests for input validation
-
-4. **Security Monitoring Follow-up**
-    - Add CI execution for `scripts/security/audit-protected-endpoints.mjs` and fail on new sensitive-route auth gaps
-    - Add periodic review of translation role assignments and publish privileges
-    - Add observability for rate-limit events (429 counts, top IP buckets, top constrained endpoints)
-
-### 🏗️ Priority 4: Architecture Improvements (Month 2-3)
-
-1. **Domain Module Consolidation**
-    - Create `src/domains/seo/` for SEO utilities
-    - Create `src/domains/content/` for content management
-    - Ensure all modules follow domain-driven structure
-
-2. **Server Layer Pattern Enforcement**
-    - Move inline validation from controllers to `validators/`
-    - Ensure all controllers delegate to services
-    - No direct DB access from controllers
-
-3. **API Route Standardization**
-    - Ensure all routes use `lib/withErrorHandling.ts`
-    - Ensure all routes use `lib/logger.ts`
-    - Ensure all routes propagate `x-request-id`
-    - Return `{ success, data?, error? }` envelope
+**Key Files:** `scripts/security/audit-protected-endpoints.mjs`, `src/server/utils/rateLimit.ts`, `.github/workflows/ci.yml`
 
 ---
 
-## Phase 3: Feature Completion (Next 4 Weeks)
+## Priority 2: Architecture Stabilization
 
-### SEO Management System (95% Complete)
+**Target:** 2026-04-19 | **Effort:** L | **Risk:** 🟡
 
-**Remaining Tasks:**
+### Tasks
 
-1. **SEO Sentinel Integration**
-    - Integrate `seoSentinel.ts` validation into publish workflows
-    - Add gating logic to prevent low-SEO-score content publication
-    - Implement indexation monitoring
+| #   | Task                                                                    | Effort | Status                                                   |
+| --- | ----------------------------------------------------------------------- | ------ | -------------------------------------------------------- |
+| 2.1 | **SEO Domain Module** (`src/domains/seo/`)                              | L      | ✅ Done — all SEO utilities consolidated                 |
+| 2.2 | **Content Domain Module** (`src/domains/content/`)                      | L      | ✅ Done — unified types, validation, slug utility        |
+| 2.3 | **API Route Standardization** — withErrorHandling, logger, x-request-id | M      | ✅ Done — 186/186 routes (100%)                          |
+| 2.4 | **Server Layer Enforcement** — validators in all controllers            | M      | ✅ Done — 11/11 controllers use validators (90%+)        |
+| 2.5 | **Drizzle Raw SQL Cleanup** — convert raw `query()` to Drizzle ORM      | L      | ✅ Complete — no `query()` calls remain in `src/server/` |
 
-2. **Sitemap Regeneration**
-    - Auto-regenerate sitemap on content publish
-    - Add `lastmod` timestamps for all entities
-    - Implement sitemap index for large datasets
+### 2.4 Server Layer — Remaining Optional Enhancement
 
-3. **Schema.org Enhancement**
-    - Expand `medicalSchema.ts` builders
-    - Add Location-based structured data
-    - Implement BreadcrumbList schemas
+All controllers delegate to validators and services. One optional gap:
 
-### Patient Content Management (90% Complete)
+| Issue                           | Location      | Severity |
+| ------------------------------- | ------------- | -------- |
+| Inline helpers in procedures.ts | Lines 59-478  | Low      |
+| Complex response building       | Lines 239-424 | Low      |
 
-**Remaining Tasks:**
+Effort: 2-4 hours optional.
 
-1. **Frontend Display Components**
-    - Create `PatientContentList` component for `/dla-pacjentow`
-    - Implement category grouping and filtering
-    - Add download tracking UI for resources
+### 2.5 Drizzle Raw SQL Cleanup — Details
 
-2. **Content Scheduling**
-    - Implement scheduled publish via cron job
-    - Add `scheduled_publish_at` field validation
-    - Create notification system for scheduled content
+**No files use raw `query()` function in `src/server/`:**
 
-3. **Translation Workflow**
-    - Integrate with existing TranslationTabs
-    - Add translation completeness validation
-    - Implement fallback to default locale
+| Category         | Files | Count |
+| ---------------- | ----- | ----- |
+| **Services**     | —     | 0     |
+| **Repositories** | —     | 0     |
+| **Controllers**  | —     | 0     |
 
-### News Block Editor (85% Complete)
+**Compatibility note outside `src/server/`:**
 
-**Remaining Tasks:**
+- `src/db/drizzle.ts` no longer defines the `query()` wrapper.
+- Raw SQL helper implementation has been moved to `src/db/query.ts` for compatibility with non-server modules.
 
-1. **Block Type Expansion**
-    - Add Video block type
-    - Add Embed block type (YouTube, Vimeo)
-    - Add Gallery/Carousel block type
+**Migration Phases:**
 
-2. **Paste Handling Enhancement**
-    - Improve Word/Google Docs paste conversion
-    - Add Markdown paste support
-    - Implement URL auto-embed (link preview)
+| Phase | Scope                                               | Files | Effort | Status      |
+| ----- | --------------------------------------------------- | ----- | ------ | ----------- |
+| 1     | Simple repos (user, auth, FX)                       | 5     | 8-12h  | ✅ Complete |
+| 2     | Core business (booking, patient, authSecurity)      | 3     | 8-12h  | ✅ Complete |
+| 3     | Content repos (services, news, contactMessages)     | 3     | 8-12h  | ✅ Complete |
+| 4     | Complex repos (priceCatalog, procedureDoctorPrices) | 2     | 8-12h  | ✅ Complete |
+| 5     | Services + controller                               | 5     | 8-12h  | ✅ Complete |
 
-3. **SEO Integration**
-    - Auto-generate SEO fields from news content
-    - Add readability analysis for news articles
-    - Implement keyword suggestions
+**Completion Criteria:**
 
-### Chatbot Enhancements (80% Complete)
+- [x] All 5 phases complete
+- [x] No `query()` calls remain in `src/server/`
+- [x] Remove `query()` wrapper from `src/db/drizzle.ts`
 
-**Remaining Tasks:**
+### Domain Structure Notes
 
-1. **Admin Language Rule**
-    - Implement automatic language detection from dashboard context
-    - Add persistent language selection
-    - Test multi-language conversation flows
+**SEO Domain** (`src/domains/seo/`): Old `src/lib/` files are `@deprecated` re-export stubs. All 66 importers still work. Not re-exported from `src/domains/index.ts` due to `GeoCoordinates` collision — import directly from `@/domains/seo`.
 
-2. **Safety Guardrails**
-    - Add medical disclaimer to all responses
-    - Implement emergency detection and escalation
-    - Add conversation audit logging
+**Content Domain** (`src/domains/content/`): Created 2026-03-22. Unified types, validation, slug utility. Not re-exported from `src/domains/index.ts` to avoid naming collisions with news SEO types.
 
----
+Content domain structure: `types/` (common, news, patient-content, testimonials, gallery, staff), `validation/` (news, staff, patient-content, testimonials, gallery), `services/` (slug.ts), `index.ts`
 
-## Phase 4: Performance & Quality (Ongoing)
+**Server-side files (incrementally migrate):** Patient Content, News, Testimonials, Gallery Sections route handlers contain inline logic. Staff, Procedures, Price Catalog already in proper domain modules.
 
-### Lighthouse Optimization
+### Risks
 
-**Target:** ≥ 90 on all metrics
+| Risk                                 | Mitigation                                 |
+| ------------------------------------ | ------------------------------------------ |
+| Breaking imports during refactor     | Alias exports at old paths, deprecation    |
+| Query behavior difference in Drizzle | Test each function, compare results        |
+| Transaction handling changes         | Use `db.transaction()` for multi-statement |
 
-**Current Focus Areas:**
+### Architecture Completion Criteria
 
-1. 3D Background (`PremiumBackground.tsx`)
-    - Already lazy-loaded ✓
-    - Monitor WebGL context usage
-    - Implement fallback for low-power devices
+- [x] 2.1 SEO domain module exists
+- [x] 2.2 Content domain module exists
+- [x] 2.3 100% API route standardization (186/186)
+- [x] 2.4 All controllers use validators (11/11)
+- [x] 2.5 All raw SQL converted to Drizzle ORM in `src/server/`
 
-2. Image Optimization
-    - Use `Sharp` for all image processing
-    - Implement AVIF format where supported
-    - Add blur placeholders
-
-3. Bundle Size
-    - Monitor with `@next/bundle-analyzer`
-    - Code-split heavy components (3D, charts)
-    - Tree-shake unused Lucide icons
-
-### Glassmorphism Design System
-
-**Components Updated (Complete):**
-
-- ✅ `StaffCarousel` - Premium glass cards with wave animations
-- ✅ `GlassPanel` - Multi-layer glassmorphism with scroll animations
-- ✅ `HeroSection` - Premium logo section with animated gradient
-- ✅ `Partners` - Glassmorphism section design
-- ✅ `Testimonials` - Navigation and enhanced card styling
-- ✅ `News` - Premium glassmorphism design
-- ✅ `ConsultationPage` - Premium effects
-
-**Design Tokens:**
-
-```css
---beige-richest-hex: #d4b896; /* Champagne gold accent */
---beige-cashmere-hex: #f3eff2; /* Light backgrounds (soft warm white) */
---beige-iris-hex: #f0ecf7; /* Secondary backgrounds (light lavender) */
---dark-plum: #3d2e3c; /* Base text/dark backgrounds (soft plum) */
---glass-violet: #8b5cf6; /* Purple glass border accent (20% opacity) */
-```
+**Key References:** Domain pattern: `src/domains/medical-travel/` | Validation: `src/server/validators/` | API pattern: `src/app/api/price-management/`
 
 ---
 
-## Agent Rules Summary
+## Priority 3: Feature Completion
 
-### Mandatory Reading Order (For ALL Tasks)
+**Target:** 2026-04-15 | **Effort:** L | **Risk:** 🟢
 
-| Priority | File                      | Purpose                         |
-| -------- | ------------------------- | ------------------------------- |
-| 1        | `ai-docs/architecture.md` | System architecture overview    |
-| 2        | `ai-docs/file-map.md`     | File locations and purposes     |
-| 3        | `ai-docs/dependencies.md` | Key dependencies and why chosen |
-| 4        | `ai-docs/api-map.md`      | API endpoints and data flow     |
-| 5        | `ai-docs/components.md`   | Component hierarchy             |
-| 6        | `ai-docs/flows.md`        | Critical workflows              |
-| 7        | `ai-docs/roadmap.md`      | Comprehensive context           |
+### SEO Management
 
-### Mode-Specific Rules
+| #   | Task                                          | Effort | Status                                                                                    |
+| --- | --------------------------------------------- | ------ | ----------------------------------------------------------------------------------------- |
+| 3.1 | SEO sentinel validation in publish workflows  | M      | ✅ Done — PatientContentManager + NewsArticleEditor                                       |
+| 3.2 | Gating logic to prevent low-SEO-score publish | S      | ✅ Done — `canPublish` gates in both editors                                              |
+| 3.3 | Indexation monitoring dashboard               | M      | 📋                                                                                        |
+| 3.4 | Auto-regenerate sitemap on content publish    | S      | ⚠️ Partial — dynamic from DB, no ISR revalidate                                           |
+| 3.5 | `lastmod` timestamps for all entities         | S      | ✅ Done — `sitemap-shared.ts` uses DB `updated_at`                                        |
+| 3.6 | Sitemap index for large datasets              | M      | 📋                                                                                        |
+| 3.7 | Expand `medicalSchema.ts` Schema.org builders | M      | 📋                                                                                        |
+| 3.8 | Location-based structured data                | M      | 📋                                                                                        |
+| 3.9 | `BreadcrumbList` schemas                      | S      | ✅ Done — 5+ files (structuredData, BreadcrumbNav, medicalSchema, procedureSeo, staffSeo) |
 
-| Mode      | Rules File                     | When to Use                    |
-| --------- | ------------------------------ | ------------------------------ |
-| Code      | `.kilocode/rules/code.md`      | Feature development, bug fixes |
-| Architect | `.kilocode/rules/architect.md` | Planning, design, architecture |
-| Debug     | `.kilocode/rules/debug.md`     | Bug investigation              |
-| Review    | `.kilocode/rules/review.md`    | Code review, analysis          |
+### Patient Content
 
-### Development Workflow (MANDATORY)
+| #    | Task                                      | Effort | Status                              |
+| ---- | ----------------------------------------- | ------ | ----------------------------------- |
+| 3.10 | `PatientContentList` for `/dla-pacjentow` | M      | ✅ Done — list + detail pages exist |
+| 3.11 | Category grouping and filtering           | S      | 📋                                  |
+| 3.12 | Download tracking UI                      | M      | 📋                                  |
+| 3.13 | Scheduled publish via cron job            | L      | 📋                                  |
+| 3.14 | `scheduled_publish_at` validation         | S      | 📋                                  |
+| 3.15 | Translation completeness validation       | S      | 📋                                  |
 
-```bash
-# Before finishing ANY task:
-npm run typecheck && npm run lint && npm run build
-```
+### News Block Editor
 
-**If any fail → fix before returning.**
+| #    | Task                                 | Effort | Status / Notes                                                              |
+| ---- | ------------------------------------ | ------ | --------------------------------------------------------------------------- |
+| 3.34 | AI-assisted headline suggestions     | S      | Generate catchy, SEO-friendly headlines based on article content            |
+| 3.35 | Smart image recommendations          | M      | Suggest images from internal library or stock based on content context      |
+| 3.36 | Auto-captioning for video blocks     | M      | Generate captions for accessibility & SEO                                   |
+| 3.37 | Related articles / internal linking  | S      | Suggest links to existing content to boost engagement                       |
+| 3.38 | Sentiment analysis of content        | S      | Show tone/reader perception metrics                                         |
+| 3.39 | Multi-language / translation support | M      | AI-assisted translation or language switching                               |
+| 3.40 | Schema.org / structured data export  | S      | Improve rich snippet compatibility for SEO                                  |
+| 3.41 | Content performance prediction       | M      | Predict engagement based on headline, length, readability, SEO              |
+| 3.42 | AI-assisted content enrichment       | M      | Suggest statistics, quotes, or supporting info automatically                |
+| 3.43 | Adaptive content blocks              | M      | Blocks that can change layout dynamically based on device or content length |
+| 3.44 | SEO heatmap & keyword optimization   | S      | Highlight keywords and meta optimizations in real-time                      |
+| 3.45 | Social snippet preview               | S      | Preview how the article appears on Twitter, Facebook, LinkedIn              |
 
----
+### Chatbot
 
-## Database Migrations Reference
+| #    | Task                                 | Effort | Status                                                    |
+| ---- | ------------------------------------ | ------ | --------------------------------------------------------- |
+| 3.23 | Auto language detection from context | S      | ✅ Done — `targetLanguage` in promptBuilder.ts            |
+| 3.24 | Persistent language selection        | S      | ✅ Done — admin locale passed via chatbotService.ts       |
+| 3.25 | Medical disclaimer on all responses  | S      | ⚠️ Partial — in prompt engineering, no visible UI element |
+| 3.26 | Emergency detection and escalation   | M      | 📋                                                        |
+| 3.27 | Conversation audit logging           | M      | 📋                                                        |
 
-### Recent Migrations (March 2026)
+### Risks
 
-| Script                                  | Purpose                          | Status     |
-| --------------------------------------- | -------------------------------- | ---------- |
-| `scripts/add-procedure-seo-columns.sql` | 11 SEO columns for procedures    | ✅ Applied |
-| `scripts/add-staff-seo-columns.sql`     | 12 SEO columns for staff         | ✅ Applied |
-| `scripts/add-patient-content-table.sql` | Patient content tables           | ✅ Applied |
-| `scripts/add-location-tables.sql`       | Location-based SEO tables        | ✅ Applied |
-| `scripts/add-ai-content-queue.sql`      | AI generation queue              | ✅ Applied |
-| `scripts/add-price-catalog-tables.sql`  | Price catalog & doctor overrides | ✅ Applied |
-| `scripts/add-exchange-rates-tables.sql` | Exchange rate system tables      | ✅ Applied |
+| Risk                             | Mitigation                             |
+| -------------------------------- | -------------------------------------- |
+| SEO changes affecting indexation | Staged rollout, monitor Search Console |
+| Frontend integration complexity  | Use existing component patterns        |
 
-### Migration Rules
+### Feature Completion Criteria
 
-- **ALWAYS:** Write idempotent SQL
-- **ALWAYS:** Use guarded ALTERs
-- **ALWAYS:** Backward compatible migrations
-- **NEVER:** Breaking schema changes without guards
-- **NEVER:** Use Prisma or additional ORMs
+- [x] 3.1-3.2 SEO publish workflows enforce quality thresholds
+- [ ] 3.3-3.8 Remaining SEO features (indexation, sitemap index, structured data)
+- [x] 3.5 Sitemap lastmod, 3.9 BreadcrumbList, 3.10 Patient content pages
+- [x] 3.21-3.22 News SEO auto-generation + readability, 3.23-3.24 Chatbot language
+- [ ] 3.11-3.15 Patient content UX (filtering, scheduling, translations)
+- [ ] 3.16-3.20 News media blocks (video, embed, gallery, paste)
+- [ ] 3.25-3.27 Chatbot safety (disclaimer UI, emergency detection, audit logging)
 
----
-
-## Component Type Guidelines
-
-### Server Components (Default)
-
-```tsx
-// No 'use client' directive
-import { db } from '@/db/drizzle';
-
-export default async function ProcedureList() {
-    const data = await db.query.procedures.findMany();
-    return (
-        <ul>
-            {data.map((p) => (
-                <li key={p.id}>{p.name}</li>
-            ))}
-        </ul>
-    );
-}
-```
-
-**Use for:** Database queries, SEO-critical content, static rendering
-
-### Client Components
-
-```tsx
-'use client';
-
-import { useState } from 'react';
-
-export default function InteractiveWidget() {
-    const [state, setState] = useState();
-    // ... interactive logic
-}
-```
-
-**Use for:** React hooks, browser APIs, animations, user interactions
+**Key Files:** `src/domains/seo/services/seoSentinel.ts`, `src/app/[locale]/(marketing)/dla-pacjentow/`, `src/components/admin/NewsBlockEditor.tsx`, `src/app/api/chatbot/`
 
 ---
 
-## Testing Strategy
+## Priority 4: Performance & Quality
 
-### Unit Tests (Vitest)
+**Target:** 2026-04-30 | **Effort:** M | **Risk:** 🟡
 
-```bash
-# Run all tests
-npm run test
+### Lighthouse / WebGL Optimization
 
-# Run with coverage
-npm run test:coverage
+| #   | Task                                                   | Effort | Status                                                                                                                                  |
+| --- | ------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 4.1 | WebGL context monitoring (loss/recovery, perf metrics) | S      | 📋 — quality profiles (low/med/high), frame budget, disposal exist; missing context loss handling, GPU memory tracking                  |
+| 4.2 | Low-power-device fallback for 3D background            | M      | ⚠️ Partial — `useLowPowerMode()`, `shouldDisable3D`, `PremiumBackgroundFallback` exist; missing GPU tier detection, user quality toggle |
+| 4.3 | Sharp image processing consistently                    | S      | ✅ Done — in `serverExternalPackages`, auto-detected by Next.js                                                                         |
+| 4.4 | AVIF where supported                                   | M      | ✅ Done — `formats: ['image/avif', 'image/webp']` in next.config                                                                        |
+| 4.5 | Blur placeholders                                      | S      | ✅ Done — ProgressiveImage, ResponsiveImage, OptimizedImage, SilkReveal all have blur                                                   |
 
-# Run specific file
-npx vitest run src/domains/medical-travel/services/__tests__/validation.test.ts
-```
+**4.1-4.2 Remaining Gaps:**
 
-### E2E Tests (Playwright)
+- WebGL context loss/recovery event handling
+- GPU tier detection (integrated vs discrete)
+- Dynamic quality adjustment based on FPS feedback loop
+- User-initiated quality toggle
+- Estimated effort: 10-14h total
 
-```bash
-# Run all E2E tests
-npx playwright test
+### Bundle Size
 
-# Run specific test
-npx playwright test tests/booking-flow.spec.ts
+| #   | Task                                     | Effort | Status                                                    |
+| --- | ---------------------------------------- | ------ | --------------------------------------------------------- |
+| 4.6 | Configure `@next/bundle-analyzer`        | S      | 📋 — installed in devDeps, needs wiring                   |
+| 4.7 | Code-split heavy components (3D, charts) | M      | ⚠️ Partial — 56 dynamic imports exist, need post-analysis |
+| 4.8 | Tree-shake unused Lucide icons           | S      | ✅ Done — all named imports, 0 barrel imports             |
 
-# Generate report
-npx playwright show-report
-```
+### Testing Coverage
 
-### Security Tests
+| #    | Task                                                                | Effort | Status                                                                                                      |
+| ---- | ------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- |
+| 4.9  | Auth regression tests                                               | M      | ✅ Done — 8 test files (login, me, listAdminUsers, session, passwords, tokens, webauthn, emailVerification) |
+| 4.10 | Rate limiting tests                                                 | S      | 📋                                                                                                          |
+| 4.11 | Input validation tests                                              | M      | 📋                                                                                                          |
+| 4.12 | Authorization check tests                                           | M      | 📋                                                                                                          |
+| 4.13 | Payment/booking integration E2E (Stripe→booking→confirmation)       | L      | 📋                                                                                                          |
+| 4.14 | Critical public API route tests (10 routes, ≥80% coverage)          | M      | 📋                                                                                                          |
+| 4.15 | Admin dashboard component tests (45+ components, ~15% covered)      | L      | 📋                                                                                                          |
+| 4.16 | Test coverage gates in CI                                           | S      | 📋                                                                                                          |
+| 4.17 | Error response envelope tests (`{ success, data?, error? }` schema) | S      | 📋                                                                                                          |
 
-- Add regression tests for authentication bypass
-- Add tests for rate limiting
-- Add tests for input validation
-- Add tests for authorization checks
+> Current state: 79 test files, ~30% API route coverage, ~15% component coverage, 0% accessibility testing.
+
+### Observability
+
+| #    | Task                                                          | Effort | Status |
+| ---- | ------------------------------------------------------------- | ------ | ------ |
+| 4.18 | DB query performance monitoring (slow query logs, pool stats) | M      | 📋     |
+| 4.19 | Per-endpoint API latency (p50/p95/p99 via Vercel Analytics)   | M      | 📋     |
+| 4.20 | WAF event aggregation dashboard                               | M      | 📋     |
+| 4.21 | Auth failure metrics (login, 2FA, WebAuthn)                   | S      | 📋     |
+| 4.22 | Background job monitoring for AI content queue                | M      | 📋     |
+
+### Risks
+
+| Risk                                  | Mitigation                           |
+| ------------------------------------- | ------------------------------------ |
+| WebGL fallback breaks animations      | Feature flag, gradual rollout        |
+| Bundle splitting causes layout shifts | Stable layout components             |
+| Coverage gates block velocity         | Start low threshold, raise gradually |
+| Monitoring adds runtime overhead      | Sampling and async event dispatch    |
+
+### Performance Completion Criteria
+
+- [ ] 4.1-4.2 WebGL monitoring and low-power fallback
+- [x] 4.3-4.5 Sharp, AVIF, blur placeholders configured
+- [x] 4.8 Lucide tree-shaking verified, 4.9 Auth tests (8 files)
+- [ ] 4.6-4.7 Bundle analyzer configured, heavy chunks identified
+- [ ] 4.10-4.17 Testing expansion (rate limiting, validation, E2E, coverage gates)
+- [ ] 4.18-4.22 Observability (DB, API latency, WAF, auth, jobs)
+
+**Key Files:** `src/lib/performance/`, `lighthouserc.json`, `src/components/3d/PremiumBackground.tsx`
 
 ---
 
-## Key Contacts & Resources
+## Priority 5: Accessibility & Compliance
 
-### Documentation
+**Target:** 2026-05-15 | **Effort:** L | **Risk:** 🔴 (legal/compliance)
 
-- [Architecture Reference](ai-docs/ARCHITECTURE_REFERENCE.md) - Comprehensive technical reference
-- [API Map](ai-docs/api-map.md) - All API endpoints
-- [Component Guide](ai-docs/components.md) - Component patterns
-- [Flows](ai-docs/flows.md) - Critical workflows
-- [Glossary](ai-docs/glossary.md) - Terminology
+### WCAG AA Enforcement
 
-### Security
+| #   | Task                                                     | Effort | Status                                                                                      |
+| --- | -------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------- |
+| 5.1 | "Skip to content" link in root layout                    | S      | ⚠️ Partial — `id="main-content"` + `createSkipLink` exist, skip link NOT rendered in layout |
+| 5.2 | Form input `aria-describedby` linking errors to fields   | M      | 📋                                                                                          |
+| 5.3 | Modal `aria-modal="true"` and focus trapping             | M      | 📋                                                                                          |
+| 5.4 | Admin data tables: `<thead>`, `<th scope>`, table roles  | M      | 📋                                                                                          |
+| 5.5 | Icon buttons: ensure all have `aria-label`               | S      | 📋                                                                                          |
+| 5.6 | Automated accessibility tests (axe-core/jest-axe)        | M      | 📋                                                                                          |
+| 5.7 | `accessibility-audit.yml` CI workflow (5 critical pages) | M      | 📋                                                                                          |
+| 5.8 | Color contrast ratio verification across glassmorphism   | M      | 📋                                                                                          |
 
-- [Security Audit Report](../SECURITY_AUDIT_REPORT_2026-03-05.md) - Current vulnerabilities
-- [Middleware Security](../middleware.ts) - Security headers and auth
-- [Error Handling](../lib/withErrorHandling.ts) - Safe error responses
+### GDPR Compliance
 
-### Configuration
+| #    | Task                                                 | Effort | Status                                                                                                                                |
+| ---- | ---------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 5.9  | GDPR DPO email displayed on privacy page UI          | S      | ⚠️ Partial — env.ts enforces var, not displayed on privacy page. Note: `/api/privacy/requests` route exists for GDPR subject requests |
+| 5.10 | Audit log trigger coverage on sensitive data updates | M      | 📋                                                                                                                                    |
+| 5.11 | Data export endpoint for subject access requests     | M      | 📋                                                                                                                                    |
+| 5.12 | Data deletion endpoint for right to erasure          | M      | 📋                                                                                                                                    |
 
-- [Next.js Config](../next.config.ts) - Build and security config
-- [Database Schema](../src/db/schema.ts) - Drizzle ORM schema
-- [Theme Presets](../src/data/themePresets.ts) - Design system tokens
+### i18n Quality
+
+| #    | Task                                                      | Effort | Status |
+| ---- | --------------------------------------------------------- | ------ | ------ |
+| 5.13 | Translation completeness audit script (pl, en, de parity) | S      | 📋     |
+| 5.14 | i18n key parity check in CI (`npm run i18n:check`)        | S      | 📋     |
+| 5.15 | Document translation fallback behavior                    | S      | 📋     |
+
+### Risks
+
+| Risk                                 | Mitigation                             |
+| ------------------------------------ | -------------------------------------- |
+| Accessibility retrofitting breaks UI | One component at a time, visual check  |
+| GDPR endpoints expose attack surface | Require authentication + rate limiting |
+| Translation audit reveals large gap  | Prioritize user-facing pages first     |
+| Color contrast failures in glass     | Test dark/light variants independently |
+
+### Completion Criteria
+
+- [ ] 5.1 Skip link rendered in layout (utility exists, needs wiring)
+- [ ] 5.3 All modals trap focus
+- [ ] 5.6-5.7 Automated accessibility tests in CI
+- [ ] 5.8 Color contrast passes WCAG AA
+- [ ] 5.9 GDPR DPO contact visible on privacy page
+- [ ] 5.10 Audit log covers all sensitive mutations
+- [ ] 5.13-5.14 Translation parity enforced in CI
+
+**Key Files:** `src/app/layout.tsx`, `src/i18n/locales/{pl,en,de}.json`, `SECURITY_COMPLIANCE_AUDIT_2026-03-15.md`
+
+---
+
+## Gap Analysis Summary (2026-03-22)
+
+59 gaps identified during full codebase audit. All integrated into P0–P5.
+
+| Category             | Total  | Critical | High   | Medium | Priority |
+| -------------------- | ------ | -------- | ------ | ------ | -------- |
+| Platform Reliability | 8      | 1        | 3      | 4      | P0 ✅    |
+| CI/CD Security       | 8      | 1        | 3      | 4      | P1       |
+| Testing              | 6      | 1        | 2      | 3      | P4       |
+| Monitoring           | 8      | 1        | 3      | 4      | P1, P4   |
+| Accessibility        | 7      | 0        | 2      | 5      | P5       |
+| GDPR/Compliance      | 4      | 1        | 1      | 2      | P0, P5   |
+| i18n                 | 4      | 0        | 0      | 4      | P5       |
+| Database             | 5      | 1        | 2      | 2      | P2       |
+| Documentation        | 5      | 1        | 1      | 3      | Ongoing  |
+| Dependencies         | 4      | 0        | 1      | 3      | P1       |
+| **Total**            | **59** | **7**    | **18** | **34** |          |
+
+### Unadopted Best Practices
+
+| Practice                          | Status          | Priority |
+| --------------------------------- | --------------- | -------- |
+| Centralized env validation (Zod)  | ✅ Delivered    | P0       |
+| Health/readiness endpoints        | ✅ Delivered    | P0       |
+| Structured logging (Sentry)       | ✅ Delivered    | P0       |
+| Dependabot                        | Not configured  | P1       |
+| SAST/DAST in CI                   | Not configured  | P1       |
+| Secrets scanning pre-commit       | Not configured  | P1       |
+| Vulnerability disclosure policy   | Missing         | P1       |
+| Test coverage enforcement         | No CI gates     | P4       |
+| Automated accessibility testing   | None            | P5       |
+| Translation parity checks         | Manual          | P5       |
+| OpenAPI/API schema documentation  | None            | P4       |
+| Database ERD/schema visualization | None            | P2       |
+| Performance budgets per route     | Global only     | P4       |
+| Error response schema enforcement | ~70% consistent | P2       |
 
 ---
 
 ## Success Metrics
 
-### Security
+### P0 Reliability — ✅ COMPLETE
 
-- [ ] Zero Critical vulnerabilities
-- [ ] Zero High severity vulnerabilities
-- [ ] All API endpoints authenticated appropriately
-- [ ] Rate limiting on all public endpoints
+All 7 criteria met (health, readiness, env validation, Sentry, source maps, .env.production.example, GDPR DPO).
 
-### Performance
+### P1 Security
 
-- [ ] Lighthouse ≥ 90 on all metrics
-- [ ] Load time < 2s
-- [ ] First Contentful Paint < 1s
-- [ ] Time to Interactive < 3s
+- [ ] Zero new Critical/High vulnerabilities
+- [ ] Sensitive endpoints authenticated; public endpoints rate-limited
+- [ ] SAST scanning, dependency audit, secrets scanning active in CI
+- [ ] Vulnerability disclosure policy published
 
-### Quality
+### P2 Architecture
 
-- [ ] TypeScript strict mode - zero errors
-- [ ] ESLint - zero errors
-- [ ] Build succeeds without warnings
-- [ ] All tests pass
+- [x] SEO and Content domain modules created and integrated
+- [x] 100% API route standardization (186/186)
+- [x] All controllers use validators (11/11)
+- [ ] All raw SQL converted to Drizzle ORM
 
-### Features
+### P3 Features
 
-- [ ] SEO Management fully operational
-- [ ] Patient Content Management deployed
-- [ ] News Block Editor stable
-- [ ] Chatbot enhanced and tested
+- [x] SEO publish workflows enforce quality thresholds
+- [x] Patient content visible on frontend
+- [ ] News editor supports richer media and stronger paste
+- [ ] Chatbot includes medical safety and multilingual controls
+
+### P4 Performance & Quality
+
+- [ ] Lighthouse ≥ 90, LCP < 2s, FCP < 1s, TTI < 3s
+- [ ] TypeScript strict zero errors, ESLint zero errors, builds clean
+- [x] Auth regression tests in place (8 files)
+- [ ] Critical API routes ≥ 80% coverage; coverage threshold in CI
+- [ ] E2E payment/booking flow tested
+- [ ] Observability: DB, API latency, WAF, auth metrics
+
+### P5 Accessibility & Compliance
+
+- [ ] WCAG AA: skip link, focus management, aria attrs, contrast
+- [ ] GDPR: DPO visible, data export/deletion, audit log coverage
+- [ ] i18n: translation parity enforced across pl/en/de
+
+---
+
+## Cross-References
+
+| Document                                                             | Purpose                           |
+| -------------------------------------------------------------------- | --------------------------------- |
+| [COMPLETED_WORK.md](./COMPLETED_WORK.md)                             | Archive of completed deliverables |
+| [ARCHITECTURE_REFERENCE.md](./ARCHITECTURE_REFERENCE.md)             | System architecture               |
+| [api-map.md](./api-map.md)                                           | API inventory                     |
+| [components.md](./components.md)                                     | Component hierarchy               |
+| [flows.md](./flows.md)                                               | Critical workflows                |
+| [SECURITY_REMEDIATION_GUIDE.md](./SECURITY_REMEDIATION_GUIDE.md)     | Security fixes                    |
+| [BROWSER_PERFORMANCE_STRATEGY.md](./BROWSER_PERFORMANCE_STRATEGY.md) | Performance                       |
+
+### Key Source Files
+
+| Area           | Files                                                                                          |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| Auth/Security  | `middleware.ts`, `src/server/security/`, `src/server/services/auth/core/`                      |
+| Env/Health     | `src/server/config/env.ts`, `src/app/api/health/route.ts`, `src/app/api/health/ready/route.ts` |
+| Error Tracking | `sentry.*.config.ts`, `src/app/global-error.tsx`                                               |
+| SEO            | `src/domains/seo/services/`, `src/lib/medicalSchema.ts`                                        |
+| Performance    | `src/lib/performance/`, `src/hooks/usePageLoad.ts`                                             |
+| Testing        | `src/**/*.test.ts`, `playwright.config.ts`                                                     |
+| Accessibility  | `src/app/layout.tsx`, `src/components/shared/GlassPanel.tsx`                                   |
+| CI/CD          | `.github/workflows/ci.yml`, `.github/workflows/lighthouse.yml`                                 |
+| Prod Config    | `.env.production.example`                                                                      |
+
+---
+
+## Glossary
+
+| Term     | Definition                                                   |
+| -------- | ------------------------------------------------------------ |
+| P0-P5    | Priority levels (P0 = highest)                               |
+| S/M/L    | Effort: Small/Medium/Large                                   |
+| SEO      | Search Engine Optimization                                   |
+| LCP/INP  | Largest Contentful Paint / Interaction to Next Paint         |
+| WebGL    | Web Graphics Library (3D rendering)                          |
+| RBAC     | Role-Based Access Control                                    |
+| WAF      | Web Application Firewall                                     |
+| SAST     | Static Application Security Testing                          |
+| WCAG     | Web Content Accessibility Guidelines                         |
+| GDPR/DPO | General Data Protection Regulation / Data Protection Officer |
 
 ---
 
 ## Change Log
 
-- 2026-03-15 · 2026.03.15-v4 · Translation RBAC granularity, protected-route auth audit, and sliding-window public API rate limiting
-- 2026-03-15 · 2026.03.15-v3 · Input validation hardening complete: AI injection defense, bookings validation, chatbot XSS/CSP/tests
-- 2026-03-15 · 2026.03.15-v2 · Security vulnerabilities fixed, session management, pricing system completed
-- 2026-03-05 · 2026.03.05-v1 · Initial next steps documentation
+- 2026-03-22 · v6 · Condensed document ~20%. Updated P2 progress (2.1-2.4 ✅, 75% done). Updated P3/P4 completed items. Added GDPR `/api/privacy/requests` note. Refreshed platform scale (186 routes). Collapsed verbose completed-task analyses.
+- 2026-03-22 · v5 · Marked P0 ✅ COMPLETE (8 tasks, e53ed53). Updated P2 Drizzle progress (4 APIs). Updated P4 auth tests. Added auth hardening notes.
+- 2026-03-22 · v4 · Gap analysis: P0 (Reliability), P5 (Accessibility), CI security, 59 gaps, best practices
+- 2026-03-22 · v3 · Added owners, dates, effort, risks, dependencies, key files, cross-refs, glossary
+- 2026-03-22 · v2 · Split completed work into COMPLETED_WORK.md
+- 2026-03-22 · v1 · Full ai-docs audit
 
 ---
 
-**Document Status:** Active  
-**Next Review:** 2026-03-12  
+**Document Status:** Active
+**Next Review:** 2026-04-05
 **Owner:** AMC AGENT
+**Assigned Owners:** P1: Security/DevOps | P2: Backend Team | P3: Frontend/DevOps | P4: Frontend/DevOps
