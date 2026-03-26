@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import * as Sentry from '@sentry/nextjs';
 
 interface WebVitalsMetric {
     name: 'LCP' | 'FID' | 'CLS' | 'FCP' | 'TTFB' | 'INP';
@@ -206,6 +207,27 @@ function observeWebVitals(onMetric: VitalsCallback): () => void {
         cleanups.push(() => inpObserver.disconnect());
     }
 
+    // TTFB (Time to First Byte)
+    if (supported.includes('navigation')) {
+        const ttfbObserver = new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) {
+                const navEntry = entry as PerformanceNavigationTiming;
+                const ttfb = navEntry.responseStart - navEntry.startTime;
+                if (ttfb >= 0) {
+                    onMetric({
+                        name: 'TTFB',
+                        value: ttfb,
+                        rating: getRating('TTFB', ttfb),
+                        delta: ttfb,
+                    });
+                }
+                ttfbObserver.disconnect();
+            }
+        });
+        ttfbObserver.observe({ type: 'navigation', buffered: true });
+        cleanups.push(() => ttfbObserver.disconnect());
+    }
+
     return () => {
         for (const cleanup of cleanups) cleanup();
     };
@@ -218,28 +240,82 @@ interface WebVitalsMonitorProps {
     reportEndpoint?: string;
 }
 
+/** Derive geo region from locale for RUM segmentation */
+function deriveGeoRegion(): string {
+    const lang = document.documentElement.lang?.toLowerCase() || navigator.language.toLowerCase();
+    const base = lang.split('-')[0];
+    if (base === 'pl') return 'EU';
+    if (base === 'de') return 'EU';
+    const region = lang.split('-')[1]?.toUpperCase();
+    if (region === 'US') return 'US';
+    if (region === 'GB') return 'UK';
+    return 'EU';
+}
+
+/** Derive device tier from viewport width */
+function deriveDeviceType(): 'mobile' | 'tablet' | 'desktop' {
+    const w = window.innerWidth;
+    if (w < 768) return 'mobile';
+    if (w < 1024) return 'tablet';
+    return 'desktop';
+}
+
+/** Get effective connection type */
+function getConnectionSpeed(): string {
+    if ('connection' in navigator) {
+        const conn = navigator.connection as { effectiveType?: string } | undefined;
+        return conn?.effectiveType ?? 'unknown';
+    }
+    return 'unknown';
+}
+
 /**
- * Client component that observes Core Web Vitals (LCP, FCP, CLS, INP)
- * using raw PerformanceObserver API. Zero external dependencies.
+ * Client component that observes Core Web Vitals (LCP, FCP, CLS, INP, TTFB)
+ * using raw PerformanceObserver API. Zero external dependencies beyond Sentry.
  *
- * Will send metrics to the provided endpoint or log in development.
+ * Sends geo-segmented metrics to Sentry for RUM dashboarding.
  */
 export function WebVitalsMonitor({ onMetric, reportEndpoint }: WebVitalsMonitorProps) {
     const cleanupRef = useRef<(() => void) | null>(null);
 
     useEffect(() => {
+        const geoRegion = deriveGeoRegion();
+        const deviceType = deriveDeviceType();
+        const connectionSpeed = getConnectionSpeed();
+        const locale = document.documentElement.lang || navigator.language || 'unknown';
+        const page = window.location.pathname;
+
         const handler: VitalsCallback = (metric) => {
             if (onMetric) {
                 onMetric(metric);
             }
 
+            // Send to Sentry as custom measurement with geo/device segmentation
+            Sentry.setMeasurement(
+                `web_vital.${metric.name}`,
+                metric.value,
+                metric.name === 'CLS' ? '' : 'millisecond'
+            );
+            Sentry.getCurrentScope().setContext('webVitals', {
+                geoRegion,
+                deviceType,
+                connectionSpeed,
+                locale,
+                page,
+                [`${metric.name}_rating`]: metric.rating,
+                [`${metric.name}_value`]: metric.value,
+            });
+
             if (reportEndpoint) {
-                // Use sendBeacon for reliable delivery
                 const payload = JSON.stringify({
                     name: metric.name,
                     value: metric.value,
                     rating: metric.rating,
-                    page: window.location.pathname,
+                    page,
+                    geoRegion,
+                    deviceType,
+                    connectionSpeed,
+                    locale,
                     timestamp: Date.now(),
                 });
 

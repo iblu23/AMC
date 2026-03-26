@@ -70,12 +70,6 @@ const Partners = dynamic(() => import('@/components/Partners'), {
     loading: () => <div className="min-h-[260px]" aria-hidden="true" />,
 });
 
-const WebVitalsMonitor = dynamic(() =>
-    import('@/components/performance/WebVitalsMonitor').then((m) => ({
-        default: m.WebVitalsMonitor,
-    }))
-);
-
 export async function generateMetadata({
     params,
 }: {
@@ -152,9 +146,6 @@ export default async function HomePage() {
             <GalleryAboutSection />
             <DeferredHomeSections />
             <Partners />
-
-            {/* Performance monitoring — zero-cost, no visual output */}
-            <WebVitalsMonitor />
         </div>
     );
 }

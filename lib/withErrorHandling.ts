@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import * as Sentry from '@sentry/nextjs';
 import { log } from './logger';
 import { getSafeErrorLogDetails } from '../src/lib/safeErrorLog';
 import { classifyEndpoint, getLatencyBudget, type EndpointTier } from './endpointTiers';
@@ -52,6 +53,9 @@ export function withErrorHandling<TRequest extends Request = NextRequest, TConte
         const requestId = normalizeRequestId(request.headers.get('x-request-id'));
         const startTime = performance.now();
 
+        // Set Sentry context tags for this request scope
+        setSentryRequestTags(request, options.route, tier);
+
         try {
             const response = await handler(request, context as TContext);
             response.headers.set('x-request-id', requestId);
@@ -92,6 +96,60 @@ export function withErrorHandling<TRequest extends Request = NextRequest, TConte
             );
         }
     };
+}
+
+function setSentryRequestTags(request: Request, route: string, tier: EndpointTier): void {
+    const scope = Sentry.getCurrentScope();
+    const locale = extractLocale(request);
+    const isAuthenticated =
+        request.headers.has('authorization') ||
+        request.headers.get('cookie')?.includes('token') === true;
+    const geoCountry = request.headers.get('x-geo-country') ?? 'unknown';
+
+    scope.setTag('locale', locale);
+    scope.setTag('userTier', isAuthenticated ? 'authenticated' : 'public');
+    scope.setTag('geoRegion', mapCountryToRegion(geoCountry));
+    scope.setTag('endpointTier', tier);
+    scope.setTag('route', route);
+}
+
+function mapCountryToRegion(country: string): string {
+    const upper = country.toUpperCase();
+    if (upper === 'US') return 'US';
+    if (upper === 'GB') return 'UK';
+    const euCountries = new Set([
+        'PL',
+        'DE',
+        'FR',
+        'IT',
+        'ES',
+        'NL',
+        'BE',
+        'AT',
+        'SE',
+        'DK',
+        'FI',
+        'IE',
+        'PT',
+        'CZ',
+        'SK',
+        'HU',
+        'RO',
+        'BG',
+        'HR',
+        'SI',
+        'LT',
+        'LV',
+        'EE',
+        'LU',
+        'MT',
+        'CY',
+        'GR',
+        'NO',
+        'CH',
+    ]);
+    if (euCountries.has(upper)) return 'EU';
+    return 'other';
 }
 
 function extractLocale(request: Request): string {

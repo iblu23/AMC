@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { routing } from '../i18n/routing';
 import { Providers } from '../providers';
 import { CookieConsentWrapper } from '../components/CookieConsentWrapper';
+import { WebVitalsMonitorLoader } from '@/components/performance/WebVitalsMonitorLoader';
 
 export default async function LocaleLayout({
     children,
@@ -63,6 +64,7 @@ export default async function LocaleLayout({
                     contentsquareScriptSrc={contentSquareScriptSrc}
                 >
                     {children}
+                    <WebVitalsMonitorLoader />
                 </CookieConsentWrapper>
             </Providers>
         </NextIntlClientProvider>

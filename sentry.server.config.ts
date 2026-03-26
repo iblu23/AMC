@@ -7,13 +7,11 @@ import * as Sentry from '@sentry/nextjs';
 Sentry.init({
     dsn: 'https://1d7e7d92f40aa8a7dde926b6a8bd689f@o4511085482475520.ingest.de.sentry.io/4511085490012240',
 
-    // Define how likely traces are sampled. Adjust this value in production, or use tracesSampler for greater control.
-    tracesSampleRate: 1,
+    // 0.25 in production for statistical significance at 1k+ daily users (~250+ traced requests/day)
+    tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.25 : 1.0,
 
-    // Enable logs to be sent to Sentry
     enableLogs: true,
 
-    // Enable sending user PII (Personally Identifiable Information)
-    // https://docs.sentry.io/platforms/javascript/guides/nextjs/configuration/options/#sendDefaultPii
-    sendDefaultPii: true,
+    // PII is redacted via lib/logger.ts — do not send raw PII to Sentry
+    sendDefaultPii: false,
 });

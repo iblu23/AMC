@@ -17,9 +17,9 @@ if (dsn) {
         dsn,
         environment: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT || process.env.NODE_ENV,
         integrations: [Sentry.replayIntegration()],
-        tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1.0,
+        tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.25 : 1.0,
         enableLogs: true,
-        replaysSessionSampleRate: 0,
+        replaysSessionSampleRate: process.env.NODE_ENV === 'production' ? 0.02 : 0,
         replaysOnErrorSampleRate: process.env.NODE_ENV === 'production' ? 1.0 : 0,
         debug: false,
 
@@ -56,6 +56,39 @@ if (dsn) {
             return event;
         },
     });
+
+    // Set global scope tags for all events and transactions
+    const scope = Sentry.getCurrentScope();
+    const lang =
+        typeof document !== 'undefined'
+            ? document.documentElement.lang || navigator.language
+            : 'unknown';
+    const isAuthenticated = typeof document !== 'undefined' && document.cookie.includes('token');
+
+    scope.setTag('locale', lang);
+    scope.setTag('userTier', isAuthenticated ? 'authenticated' : 'public');
+    scope.setTag('geoRegion', deriveGeoRegion(lang));
+    scope.setTag('currency', deriveCurrency(lang));
+}
+
+function deriveGeoRegion(locale: string): string {
+    const lang = locale.toLowerCase().split('-')[0];
+    if (lang === 'pl') return 'EU';
+    if (lang === 'de') return 'EU';
+    const region = locale.split('-')[1]?.toUpperCase();
+    if (region === 'US') return 'US';
+    if (region === 'GB') return 'UK';
+    return 'EU';
+}
+
+function deriveCurrency(locale: string): string {
+    const lang = locale.toLowerCase().split('-')[0];
+    if (lang === 'pl') return 'PLN';
+    if (lang === 'de') return 'EUR';
+    const region = locale.split('-')[1]?.toUpperCase();
+    if (region === 'US') return 'USD';
+    if (region === 'GB') return 'GBP';
+    return 'EUR';
 }
 
 export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
