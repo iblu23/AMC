@@ -55,14 +55,13 @@ This is a production luxury medical platform. Every change must be: secure, fast
 
 ### Color Palette
 
-| Token                  | Hex     | Usage                       |
-| ---------------------- | ------- | --------------------------- |
-| `--beige-richest-hex`  | #cea277 | Gold accent, highlights     |
-| `--beige-cashmere-hex` | #f0e8ef | Light backgrounds           |
-| `--beige-iris-hex`     | #ede8f5 | Secondary backgrounds       |
-| `--dark-plum`          | #2d202c | Base text, dark backgrounds |
-
-### Transparent Header Design
+| Token                  | Hex     | Usage                                    |
+| ---------------------- | ------- | ---------------------------------------- |
+| `--beige-richest-hex`  | #d4b896 | Champagne gold accent, highlights        |
+| `--beige-cashmere-hex` | #f3eff2 | Light backgrounds (soft warm white)      |
+| `--beige-iris-hex`     | #f0ecf7 | Secondary backgrounds (light lavender)   |
+| `--dark-plum`          | #3d2e3c | Base text, dark backgrounds (soft plum)  |
+| `--glass-violet`       | #8b5cf6 | Purple glass border accent (20% opacity) |
 
 - **Scrolled state**: `bg-transparent backdrop-blur-none shadow-none border border-transparent`
 - **Default state**: `bg-transparent backdrop-blur-none border border-transparent`

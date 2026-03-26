@@ -328,23 +328,24 @@ src/domains/{domain}/
 
 ### Color Palette
 
-| Token                  | Hex     | Usage                       |
-| ---------------------- | ------- | --------------------------- |
-| `--beige-richest-hex`  | #cea277 | Gold accent, highlights     |
-| `--beige-cashmere-hex` | #f0e8ef | Light backgrounds           |
-| `--beige-iris-hex`     | #ede8f5 | Secondary backgrounds       |
-| `--dark-plum`          | #2d202c | Base text, dark backgrounds |
+| Token                  | Hex     | Usage                                    |
+| ---------------------- | ------- | ---------------------------------------- |
+| `--beige-richest-hex`  | #d4b896 | Champagne gold accent, highlights        |
+| `--beige-cashmere-hex` | #f3eff2 | Light backgrounds (soft warm white)      |
+| `--beige-iris-hex`     | #f0ecf7 | Secondary backgrounds (light lavender)   |
+| `--dark-plum`          | #3d2e3c | Base text, dark backgrounds (soft plum)  |
+| `--glass-violet`       | #8b5cf6 | Purple glass border accent (20% opacity) |
 
 ### GlassPanel Layers (Never Flatten)
 
 All 6 layers must be preserved:
 
-- Layer 0: Ambient glow behind card (`blur-2xl`)
-- Layer 1: Purple/gold glow effect
-- Layer 2: Gradient border frame
-- Layer 3: Main glass panel with backdrop blur
+- Layer 0: Ambient glow behind card (`blur-2xl`, champagne gradient)
+- Layer 1: Purple/gold glow effect (violet luminescence)
+- Layer 2: Purple glass-like border frame (`1px solid rgba(139,92,246,0.20)` + gradient overlay)
+- Layer 3: Main glass panel with backdrop blur (frosted crystal)
 - Layer 4: Inner glass with gradient
-- Layer 5: Radial highlights
+- Layer 5: Radial highlights (white apex, gold base)
 
 ### Transparent Headers
 

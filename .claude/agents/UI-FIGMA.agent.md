@@ -203,12 +203,13 @@ Source of truth: `src/data/themePresets.ts`
 
 ## Color Palette
 
-| Token                  | Hex       | Figma Usage                 |
-| ---------------------- | --------- | --------------------------- |
-| `--beige-richest-hex`  | `#cea277` | Gold accent, highlights     |
-| `--beige-cashmere-hex` | `#f0e8ef` | Light backgrounds           |
-| `--beige-iris-hex`     | `#ede8f5` | Secondary backgrounds       |
-| `--dark-plum`          | `#2d202c` | Base text, dark backgrounds |
+| Token                  | Hex       | Figma Usage                          |
+| ---------------------- | --------- | ------------------------------------ |
+| `--beige-richest-hex`  | `#d4b896` | Champagne gold accent, highlights    |
+| `--beige-cashmere-hex` | `#f3eff2` | Light backgrounds                    |
+| `--beige-iris-hex`     | `#f0ecf7` | Secondary backgrounds (lavender)     |
+| `--dark-plum`          | `#3d2e3c` | Base text, dark backgrounds          |
+| `--glass-violet`       | `#8b5cf6` | Purple glass border accent (20% op.) |
 
 ## Typography
 
@@ -224,14 +225,14 @@ Source of truth: `src/data/themePresets.ts`
 
 ## GlassPanel 6-Layer System (Never Flatten)
 
-| Layer | Purpose          | Key Properties                              |
-| ----- | ---------------- | ------------------------------------------- |
-| 0     | Ambient glow     | `blur-3xl`, beige gradient, `opacity: 0.18` |
-| 1     | Purple/gold glow | `blur-lg`, glow colors                      |
-| 2     | Gradient border  | `linear-gradient(135deg, ...)`              |
-| 3     | Main glass       | `backdrop-blur-xl`, background opacity      |
-| 4     | Inner gradient   | `from-white/45 via-white/30 to-white/40`    |
-| 5     | Radial highlight | Two `radial-gradient` ellipses              |
+| Layer | Purpose             | Key Properties                                          |
+| ----- | ------------------- | ------------------------------------------------------- |
+| 0     | Ambient glow        | `blur-3xl`, champagne gradient, `opacity: 0.18`         |
+| 1     | Purple/gold glow    | `blur-lg`, violet + gold glow colors                    |
+| 2     | Purple glass border | `1px solid rgba(139,92,246,0.20)`, gradient overlay     |
+| 3     | Main glass          | `backdrop-blur-xl`, background opacity, frosted crystal |
+| 4     | Inner gradient      | `from-white/45 via-white/30 to-white/40`                |
+| 5     | Radial highlight    | Two `radial-gradient` ellipses (white apex, gold base)  |
 
 ---
 
@@ -272,11 +273,12 @@ When creating the AMC design system in Stitch, use these parameters:
 
 ```
 Color Palette:
-  Primary: #cea277 (Gold/Beige Richest)
-  Background Light: #f0e8ef (Cashmere)
-  Background Secondary: #ede8f5 (Iris)
-  Text/Dark: #2d202c (Dark Plum)
-  Saturation: Medium-High
+  Primary: #d4b896 (Champagne Gold / Beige Richest — lighter, luminous)
+  Background Light: #f3eff2 (Cashmere — soft warm white)
+  Background Secondary: #f0ecf7 (Iris — light lavender)
+  Text/Dark: #3d2e3c (Soft Plum — lighter, refined)
+  Glass Border: #8b5cf6 at 20% opacity (Violet glass accent)
+  Saturation: Medium (elegant, not saturated)
 
 Typography:
   Font Family: Inter
@@ -286,18 +288,24 @@ Typography:
 Shape:
   Corner Roundness: Large (rounded-2xl equivalent)
   Button Roundness: Full (pill shape)
+  Glass Border: 1px solid rgba(139, 92, 246, 0.20) on main panel frames
 
 Appearance:
-  Light Mode Background: #f0e8ef
-  Dark Mode Background: #2d202c
+  Light Mode Background: #f3eff2
+  Dark Mode Background: #3d2e3c
 
 Design MD:
-  Luxury medical glassmorphism aesthetic.
-  Multi-layer glass panels with ambient glow, gradient borders, backdrop blur.
+  Ultra-premium luxury medical glassmorphism aesthetic.
+  Lighter, more luminous color palette — champagne gold (#d4b896) and soft plum (#3d2e3c).
+  Multi-layer glass panels with ambient glow, purple glass-like borders
+  (rgba(139, 92, 246, 0.20)), and deep backdrop blur for a frosted crystal effect.
   Transparent headers with scroll-aware behavior.
-  Gold (#cea277) accents on dark plum (#2d202c) backgrounds.
-  Generous spacing, elegant typography, soft contrast.
-  WCAG 2.1 AA compliant.
+  Maximize visual impact through elegant restraint — generous whitespace,
+  open breathing room, editorial typography, spa-like serenity.
+  Purple glass border frames on primary card panels create depth and premium distinction.
+  Champagne gold (#d4b896) accents on soft plum (#3d2e3c) backgrounds.
+  Soft lavender (#f0ecf7) and cashmere (#f3eff2) background washes.
+  WCAG 2.1 AA compliant. Minimalist luxury — less is more.
 ```
 
 ---

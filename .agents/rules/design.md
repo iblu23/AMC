@@ -30,16 +30,17 @@ Before any design work, read:
 
 ### Color Palette
 
-| Token                  | Hex       | Usage                       |
-| ---------------------- | --------- | --------------------------- |
-| `--beige-richest-hex`  | `#cea277` | Gold accent, highlights     |
-| `--beige-cashmere-hex` | `#f0e8ef` | Light backgrounds           |
-| `--beige-iris-hex`     | `#ede8f5` | Secondary backgrounds       |
-| `--dark-plum`          | `#2d202c` | Base text, dark backgrounds |
+| Token                  | Hex       | Usage                                    |
+| ---------------------- | --------- | ---------------------------------------- |
+| `--beige-richest-hex`  | `#d4b896` | Champagne gold accent, highlights        |
+| `--beige-cashmere-hex` | `#f3eff2` | Light backgrounds (soft warm white)      |
+| `--beige-iris-hex`     | `#f0ecf7` | Secondary backgrounds (light lavender)   |
+| `--dark-plum`          | `#3d2e3c` | Base text, dark backgrounds (soft plum)  |
+| `--glass-violet`       | `#8b5cf6` | Purple glass border accent (20% opacity) |
 
 ### GlassPanel Layers (Never Flatten)
 
-All 6 layers must be preserved: ambient glow → purple/gold glow → gradient border → main glass → inner glass → radial highlights.
+All 6 layers must be preserved: ambient glow → violet luminescence → purple glass border → main glass → inner glass → radial highlights.
 
 ### Transparent Headers
 

@@ -42,7 +42,7 @@ AMC-VISION is a production-grade luxury medical platform serving Art Medical Cen
 
 The platform features a comprehensive glassmorphism design system with multi-layer visual effects:
 
-- **Color Palette**: Warm beige tones (#cea277 gold, #f0e8ef cashmere, #ede8f5 iris) on dark plum (#2d202c) base
+- **Color Palette**: Lighter champagne gold (#d4b896), cashmere (#f3eff2), iris (#f0ecf7) on soft plum (#3d2e3c) base with purple glass borders (#8b5cf6 at 20%)
 - **Transparent Headers**: Scroll-aware navigation with backdrop blur
 - **Glass Panels**: 5-layer glassmorphism with gradient borders and radial highlights
 - **Animations**: Scroll-triggered entrances, wave patterns, reduced motion support

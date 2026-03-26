@@ -18,12 +18,13 @@ Enforce the glassmorphism design system across all UI work.
 
 ## Color Palette (Source of Truth)
 
-| Token                  | Hex       | Usage                       |
-| ---------------------- | --------- | --------------------------- |
-| `--beige-richest-hex`  | `#cea277` | Gold accent, highlights     |
-| `--beige-cashmere-hex` | `#f0e8ef` | Light backgrounds           |
-| `--beige-iris-hex`     | `#ede8f5` | Secondary backgrounds       |
-| `--dark-plum`          | `#2d202c` | Base text, dark backgrounds |
+| Token                  | Hex       | Usage                                    |
+| ---------------------- | --------- | ---------------------------------------- |
+| `--beige-richest-hex`  | `#d4b896` | Champagne gold accent, highlights        |
+| `--beige-cashmere-hex` | `#f3eff2` | Light backgrounds (soft warm white)      |
+| `--beige-iris-hex`     | `#f0ecf7` | Secondary backgrounds (light lavender)   |
+| `--dark-plum`          | `#3d2e3c` | Base text, dark backgrounds (soft plum)  |
+| `--glass-violet`       | `#8b5cf6` | Purple glass border accent (20% opacity) |
 
 **Theme tokens**: `src/data/themePresets.ts` — HSL-based with Safari-safe `rgba(var(--token-rgb), alpha)` format.
 **Version bumps**: Increment `THEME_STORAGE_VERSION` on any schema change.
@@ -32,26 +33,26 @@ Enforce the glassmorphism design system across all UI work.
 
 Reference: `src/components/shared/GlassPanel.tsx`
 
-| Layer | Purpose              | Implementation                                                                                     |
-| ----- | -------------------- | -------------------------------------------------------------------------------------------------- |
-| 0     | Ambient glow         | `absolute -inset-6 rounded-[2.5rem] blur-3xl` with beige gradient, `opacity: 0.18`                |
-| 1     | Purple/gold glow     | `absolute -inset-1 rounded-[1.25rem] blur-lg` with glow colors, `opacity: var(--glow-opacity)`    |
-| 2     | Gradient border      | `linear-gradient(135deg, rgba(255,255,255,0.5), rgba(255,255,255,0.15), rgba(206,162,119,0.35))`   |
-| 3     | Main glass panel     | `backdrop-blur-xl` with background opacity                                                         |
-| 4     | Inner glass gradient | `bg-gradient-to-br from-white/45 via-white/30 to-white/40`                                        |
-| 5     | Radial highlights    | Two `radial-gradient` ellipses at `30% 0%` and `70% 100%`                                         |
-| opt   | Texture overlay      | SVG noise filter at low opacity                                                                     |
+| Layer | Purpose              | Implementation                                                                                 |
+| ----- | -------------------- | ---------------------------------------------------------------------------------------------- |
+| 0     | Ambient glow         | `absolute -inset-6 rounded-[2.5rem] blur-3xl` with champagne gradient, `opacity: 0.18`         |
+| 1     | Violet luminescence  | `absolute -inset-1 rounded-[1.25rem] blur-lg` with glow colors, `opacity: var(--glow-opacity)` |
+| 2     | Purple glass border  | `1px solid rgba(139,92,246,0.20)` + gradient overlay                                           |
+| 3     | Main glass panel     | `backdrop-blur-xl` with background opacity (frosted crystal)                                   |
+| 4     | Inner glass gradient | `bg-gradient-to-br from-white/45 via-white/30 to-white/40`                                     |
+| 5     | Radial highlights    | Two `radial-gradient` ellipses (white apex at `30% 0%`, gold base at `70% 100%`)               |
+| opt   | Texture overlay      | SVG noise filter at low opacity                                                                |
 
 **Always preserve all 6 layers** when modifying GlassPanel. Never flatten or simplify.
 
 ## Transparent Header Design
 
-| State    | Classes                                                                            |
-| -------- | ---------------------------------------------------------------------------------- |
-| Default  | `bg-transparent backdrop-blur-none border border-transparent`                       |
-| Scrolled | `bg-transparent backdrop-blur-none shadow-none border border-transparent`           |
+| State    | Classes                                                                               |
+| -------- | ------------------------------------------------------------------------------------- |
+| Default  | `bg-transparent backdrop-blur-none border border-transparent`                         |
+| Scrolled | `bg-transparent backdrop-blur-none shadow-none border border-transparent`             |
 | Nav item | `rounded-full bg-transparent px-6 py-3 text-sm font-medium tracking-widest uppercase` |
-| Button   | `rounded-full bg-transparent px-8 py-4 border border-primary/20`                   |
+| Button   | `rounded-full bg-transparent px-8 py-4 border border-primary/20`                      |
 
 Components: `LandingHeader` (transparent, scroll-aware), `MedicalHeader` (silk layer effects).
 
@@ -71,29 +72,31 @@ whileHover={{ scale: 1.005, y: -4, transition: { duration: 0.3, ease: 'easeOut' 
 ```
 
 ### Wave Pattern Animation
+
 - Staggered entrance based on row/column position.
 - Use `staggerChildren` with incremental delays.
 
 ### Reduced Motion (Mandatory)
+
 - Use Framer Motion's `useReducedMotion` hook.
 - Always provide CSS `prefers-reduced-motion` fallback.
 - Remove all motion when user prefers reduced motion — never just slow it down.
 
 ## Components Following Design System
 
-| Component        | File                                     | Key Features                                    |
-| ---------------- | ---------------------------------------- | ----------------------------------------------- |
-| GlassPanel       | `src/components/shared/GlassPanel.tsx`   | Multi-layer glassmorphism, gradient borders      |
-| StaffCarousel    | `src/components/StaffCarousel.tsx`       | Premium glass cards, wave animations             |
-| HeroSection      | `src/components/Hero.tsx`                | Logo section, animated gradient                  |
-| Partners         | `src/components/Partners.tsx`            | Glassmorphism section                            |
-| Testimonials     | `src/components/Testimonials.tsx`        | Navigation, enhanced card styling                |
-| News             | `src/components/News.tsx`                | Premium glassmorphism                            |
-| FeaturedGallery  | `src/components/FeaturedGallery.tsx`     | Glassmorphism visual effects                     |
-| Services         | `src/components/Services.tsx`            | Glassmorphism with scroll animations             |
-| ConsultationPage | `src/components/ConsultationPage.tsx`    | Premium glassmorphism effects                    |
-| LandingHeader    | `src/components/LandingHeader.tsx`       | Transparent, scroll-aware                        |
-| MedicalHeader    | `src/components/MedicalHeader.tsx`       | Silk layer effects                               |
+| Component        | File                                   | Key Features                                |
+| ---------------- | -------------------------------------- | ------------------------------------------- |
+| GlassPanel       | `src/components/shared/GlassPanel.tsx` | Multi-layer glassmorphism, gradient borders |
+| StaffCarousel    | `src/components/StaffCarousel.tsx`     | Premium glass cards, wave animations        |
+| HeroSection      | `src/components/Hero.tsx`              | Logo section, animated gradient             |
+| Partners         | `src/components/Partners.tsx`          | Glassmorphism section                       |
+| Testimonials     | `src/components/Testimonials.tsx`      | Navigation, enhanced card styling           |
+| News             | `src/components/News.tsx`              | Premium glassmorphism                       |
+| FeaturedGallery  | `src/components/FeaturedGallery.tsx`   | Glassmorphism visual effects                |
+| Services         | `src/components/Services.tsx`          | Glassmorphism with scroll animations        |
+| ConsultationPage | `src/components/ConsultationPage.tsx`  | Premium glassmorphism effects               |
+| LandingHeader    | `src/components/LandingHeader.tsx`     | Transparent, scroll-aware                   |
+| MedicalHeader    | `src/components/MedicalHeader.tsx`     | Silk layer effects                          |
 
 ## Responsive Design Rules
 

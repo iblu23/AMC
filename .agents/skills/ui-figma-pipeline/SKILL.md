@@ -71,15 +71,16 @@ Specialized domain skill for the UI-FIGMA agent. Provides implementation details
 
 ### Colors
 
-| Tailwind / CSS Variable | Figma Token Name   | Hex                      |
-| ----------------------- | ------------------ | ------------------------ |
-| `--beige-richest-hex`   | `Primary/Gold`     | `#cea277`                |
-| `--beige-cashmere-hex`  | `Background/Light` | `#f0e8ef`                |
-| `--beige-iris-hex`      | `Background/Iris`  | `#ede8f5`                |
-| `--dark-plum`           | `Text/Primary`     | `#2d202c`                |
-| `bg-white/45`           | `Glass/Fill`       | `#ffffff` at 45% opacity |
-| `bg-white/30`           | `Glass/Mid`        | `#ffffff` at 30% opacity |
-| `border-primary/20`     | `Border/Subtle`    | `#cea277` at 20% opacity |
+| Tailwind / CSS Variable | Figma Token Name     | Hex                      |
+| ----------------------- | -------------------- | ------------------------ |
+| `--beige-richest-hex`   | `Primary/Gold`       | `#d4b896`                |
+| `--beige-cashmere-hex`  | `Background/Light`   | `#f3eff2`                |
+| `--beige-iris-hex`      | `Background/Iris`    | `#f0ecf7`                |
+| `--dark-plum`           | `Text/Primary`       | `#3d2e3c`                |
+| `--glass-violet`        | `Border/GlassAccent` | `#8b5cf6` at 20% opacity |
+| `bg-white/45`           | `Glass/Fill`         | `#ffffff` at 45% opacity |
+| `bg-white/30`           | `Glass/Mid`          | `#ffffff` at 30% opacity |
+| `border-primary/20`     | `Border/Subtle`      | `#d4b896` at 20% opacity |
 
 ### Typography Scale
 
@@ -119,58 +120,74 @@ Use these text prompts with `mcp_stitch_generate_screen_from_text`:
 ### GlassPanel Card
 
 ```
-A luxury glassmorphism card component with:
-- Outer ambient glow (soft beige, large blur radius)
-- Purple/gold accent glow layer
-- Gradient border (white to gold, diagonal)
-- Main translucent panel with heavy backdrop blur
-- Inner gradient fill (white at varying opacities)
-- Radial highlight accents
-Background: light lavender (#ede8f5)
-Text: dark plum (#2d202c)
-Accent: warm gold (#cea277)
+A premium luxury glassmorphism card for a high-end medical aesthetics clinic.
+Minimalist yet visually striking — maximum visual impact with restrained elegance.
+- Outer ambient glow (soft champagne, large blur radius, ethereal)
+- Purple/gold accent glow layer (subtle violet luminescence)
+- Purple glass-like border frame: 1px solid rgba(139, 92, 246, 0.20) with
+  inner gradient overlay (white to light gold, diagonal)
+- Main translucent panel with heavy backdrop blur (frosted crystal effect)
+- Inner gradient fill (white at varying opacities, luminous depth)
+- Radial highlight accents (soft white apex, warm gold at base)
+Background: light lavender (#f0ecf7)
+Text: soft plum (#3d2e3c)
+Accent: champagne gold (#d4b896)
+Glass border: violet (#8b5cf6) at 20% opacity
 Corner radius: 16px
 Padding: 24px
+Aesthetic: ultra-premium, spa-like serenity, clean open space
 ```
 
 ### Transparent Header
 
 ```
-A transparent navigation header for a medical website:
+A transparent navigation header for a luxury medical aesthetics clinic.
+Minimalist, weightless, premium — no visual clutter.
 - Fully transparent background, no blur
-- Logo on the left
+- Logo on the left (refined, thin weight)
 - Navigation links (uppercase, wide letter spacing, small text)
-- CTA button (pill-shaped, transparent with subtle gold border)
+- CTA button (pill-shaped, transparent with subtle violet glass border
+  and champagne gold text on hover)
 - Scroll state: remains transparent, no background change
-Colors: text dark plum (#2d202c), accent gold (#cea277)
+Colors: text soft plum (#3d2e3c), accent champagne gold (#d4b896)
+Glass border accent: violet (#8b5cf6) at 15% opacity
 Width: full viewport
 Height: 72px
+Aesthetic: invisible luxury, floating navigation
 ```
 
 ### Hero Section
 
 ```
-A premium medical hero section with:
-- Full-width gradient background (light lavender to cashmere)
-- Large heading text (dark plum, semibold, responsive sizing)
-- Subtle animated gradient overlay
-- Call-to-action button (pill shape, gold accent)
+A premium luxury hero section for a high-end medical aesthetics clinic.
+Maximize visual impact through elegant restraint — vast open space, soft luminosity.
+- Full-width gradient background (soft lavender #f0ecf7 to warm cashmere #f3eff2)
+- Large heading text (soft plum #3d2e3c, semibold, responsive sizing)
+- Subtle animated gradient overlay (champagne-to-violet, near-invisible)
+- Call-to-action button (pill shape, champagne gold #d4b896 accent,
+  subtle purple glass border on hover)
 - Generous vertical padding (120px top, 80px bottom)
-Colors: bg #f0e8ef to #ede8f5, text #2d202c, accent #cea277
+- Floating, spa-like atmosphere with maximum breathing room
+Colors: bg #f3eff2 to #f0ecf7, text #3d2e3c, accent #d4b896
+Glass accent: violet (#8b5cf6) at 15-20% opacity
+Aesthetic: serene, editorial, luxury spa
 ```
 
 ### Staff Carousel Card
 
 ```
-A premium doctor profile card with glassmorphism:
+A luxury physician profile card with glassmorphism for a premium medical clinic.
+Clean, editorial layout — let the physician image and name dominate.
 - Glass panel background with all 6 layers
-- Doctor photo (square, rounded corners)
-- Name in semibold dark plum
-- Specialty in regular weight
-- Gold accent divider line
-- Subtle hover lift effect
+- Purple glass-like border: 1px solid rgba(139, 92, 246, 0.18)
+- Doctor photo (square, rounded corners, soft shadow)
+- Name in semibold soft plum (#3d2e3c)
+- Specialty in regular weight (muted)
+- Champagne gold (#d4b896) accent divider line
+- Subtle hover lift effect with violet glow intensification
 Card size: 280px wide
 Corner radius: 16px
+Aesthetic: refined, trustworthy, minimalist luxury
 ```
 
 ---
@@ -269,11 +286,13 @@ Never use deprecated model IDs.
 After syncing, verify these invariants:
 
 1. All 6 GlassPanel layers are represented
-2. Gold accent (#cea277) appears in highlights and CTAs
-3. Dark plum (#2d202c) used for primary text
-4. Cashmere (#f0e8ef) and Iris (#ede8f5) for backgrounds
-5. Pill-shaped buttons with transparent+border style
-6. Headers are fully transparent (no filled backgrounds)
+2. Champagne gold (#d4b896) appears in highlights and CTAs
+3. Soft plum (#3d2e3c) used for primary text
+4. Cashmere (#f3eff2) and Iris (#f0ecf7) for backgrounds
+5. Purple glass border (rgba(139, 92, 246, 0.20)) present on main panel frames
+6. Pill-shaped buttons with transparent+border style (violet glass or gold accent)
+7. Headers are fully transparent (no filled backgrounds)
+8. Premium minimalist aesthetic — generous whitespace, no visual clutter
 
 ---
 

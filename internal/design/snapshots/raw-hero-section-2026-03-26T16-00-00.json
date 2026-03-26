@@ -1,0 +1,96 @@
+{
+    "snapshotType": "raw-ui",
+    "label": "[2026-03-26] Raw extraction — HeroSection with Transparent Header",
+    "timestamp": "2026-03-26T16:00:00.000Z",
+    "pipelineStep": 4,
+    "projectId": "182311938128980995",
+    "projectName": "AMC Vision v2 — Luxury Medical Aesthetics",
+    "screens": [
+        {
+            "id": "5b89a1b4a7ae4c20a2a3b31ae3fafdbd",
+            "name": "AMC HeroSection + Transparent Header",
+            "status": "COMPLETE",
+            "dimensions": { "width": 1440, "height": 2048 },
+            "deviceType": "DESKTOP"
+        }
+    ],
+    "designSystemApplied": "auto-generated: Silk & Stone Luxury",
+    "designSystemId": "assets/4561891cb0694ccc9b92a7ce67b70808",
+    "tokensResolved": {
+        "total": 14,
+        "resolved": 14,
+        "unresolved": []
+    },
+    "sourceComponents": [
+        {
+            "name": "HeroSection",
+            "filePath": "src/components/shared/HeroSection.tsx",
+            "category": "GlassPanel",
+            "props": [
+                "title",
+                "subtitle",
+                "description",
+                "children",
+                "welcomeText",
+                "className",
+                "showBottomDecor",
+                "showDivider",
+                "logoSize"
+            ],
+            "tailwindClassCount": 85,
+            "hasMotion": true,
+            "hasGlassPanel": true
+        },
+        {
+            "name": "LandingHeader",
+            "filePath": "src/components/LandingHeader.tsx",
+            "category": "Header",
+            "props": [],
+            "tailwindClassCount": 120,
+            "hasMotion": true,
+            "hasGlassPanel": false
+        },
+        {
+            "name": "Hero",
+            "filePath": "src/components/Hero.tsx",
+            "category": "GlassPanel",
+            "props": [],
+            "tailwindClassCount": 200,
+            "hasMotion": true,
+            "hasGlassPanel": true
+        }
+    ],
+    "tokenMapping": {
+        "colors": {
+            "--beige-richest-hex": { "figmaToken": "Primary/Gold", "hex": "#cea277" },
+            "--beige-cashmere-hex": { "figmaToken": "Background/Light", "hex": "#f0e8ef" },
+            "--beige-iris-hex": { "figmaToken": "Background/Iris", "hex": "#ede8f5" },
+            "--dark-plum": { "figmaToken": "Text/Primary", "hex": "#2d202c" }
+        },
+        "typography": {
+            "nav": {
+                "size": "11.7px",
+                "weight": 500,
+                "tracking": "0.22em",
+                "transform": "uppercase"
+            },
+            "heading": { "size": "48px", "weight": 600, "font": "Inter" },
+            "body": { "size": "16px", "weight": 400, "font": "Inter" },
+            "tagline": {
+                "size": "12px",
+                "weight": 500,
+                "tracking": "0.25em",
+                "transform": "uppercase"
+            }
+        },
+        "glassLayers": {
+            "layer0": "ambient beige glow, blur-3xl, 18% opacity",
+            "layer1": "purple/gold glow blend, blur-lg",
+            "layer2": "gradient border white-to-gold 135deg, 20% opacity",
+            "layer3": "main glass backdrop-blur-2xl with subtle underlay",
+            "layer4": "inner gradient white/45 via white/30 to white/40",
+            "layer5": "two radial highlight ellipses top-left/bottom-right"
+        }
+    },
+    "issues": []
+}

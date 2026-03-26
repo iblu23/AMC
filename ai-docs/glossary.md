@@ -36,11 +36,12 @@
 
 ## Color Palette
 
-- **Warm Beige Palette**: Current theme color scheme (#cea277 gold, #f0e8ef cashmere, #ede8f5 iris).
-- **Dark Plum**: Base color (#2d202c) used throughout the luxury medical platform.
+- **Warm Beige Palette**: Current theme color scheme (#d4b896 champagne gold, #f3eff2 cashmere, #f0ecf7 iris).
+- **Dark Plum**: Base color (#3d2e3c) used throughout the luxury medical platform.
+- **Glass Violet**: Purple glass border accent (#8b5cf6 at 20% opacity) for premium panel distinction.
 - **Radial Highlight**: Visual effect using radial gradients for depth and premium appearance.
 - **Ambient Glow**: Background blur effect behind glassmorphism cards for soft light effect.
-- **Gradient Border Frame**: GlassPanel border using `linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.15) 50%, rgba(206, 162, 119, 0.35) 100%)`.
+- **Gradient Border Frame**: GlassPanel border using purple glass-like edge with inner gradient overlay.
 - **Silk Layer Effect**: MedicalHeader visual effect using silk-like gradients and subtle animations.
 - **OKLCH Colors**: Modern color space used for theme palette in `src/data/themePresets.ts`.
 - **Safari-safe Colors**: RGBA format `rgba(var(--token-rgb), alpha)` for cross-browser compatibility.

@@ -1,0 +1,79 @@
+{
+    "snapshotType": "enhanced-ui",
+    "label": "[2026-03-26] Enhanced — HeroSection with Silk Glassmorphism",
+    "timestamp": "2026-03-26T16:15:00.000Z",
+    "pipelineStep": 8,
+    "projectId": "182311938128980995",
+    "projectName": "AMC Vision v2 — Luxury Medical Aesthetics",
+    "screens": [
+        {
+            "id": "5b89a1b4a7ae4c20a2a3b31ae3fafdbd",
+            "name": "AMC HeroSection — Initial Generation",
+            "status": "COMPLETE",
+            "stage": "raw",
+            "generatedBy": "HATTER_AGENT"
+        },
+        {
+            "id": "f0d52267e8044d2092c538ab1e57ec36",
+            "name": "AMC HeroSection — Design System Applied",
+            "status": "COMPLETE",
+            "stage": "design-system-applied",
+            "generatedBy": "polish_edit_theme_agent"
+        },
+        {
+            "id": "3ce3904cf80e4e4a813e4d0e0168dc08",
+            "name": "AMC HeroSection — Enhanced Silk Glassmorphism",
+            "status": "COMPLETE",
+            "stage": "enhanced",
+            "generatedBy": "HatterAgent"
+        }
+    ],
+    "designSystem": {
+        "name": "Silk & Stone Luxury",
+        "assetId": "assets/4561891cb0694ccc9b92a7ce67b70808",
+        "primaryColor": "#cea277",
+        "secondaryColor": "#2d202c",
+        "tertiaryColor": "#ede8f5",
+        "neutralColor": "#f0e8ef",
+        "font": "Inter",
+        "colorMode": "LIGHT"
+    },
+    "enhancementDetails": {
+        "glassLayers": {
+            "layer0": "Ambient beige glow rgba(206,162,119,0.18) blur-3xl, 32px outward",
+            "layer1": "Lavender-gold glow blend (Ain Petal + gold #cea277) blur-lg",
+            "layer2": "Gradient border linear-gradient(135deg, white/40 to gold/30) at 20% opacity",
+            "layer3": "Main glass backdrop-blur-48px with lavender underlay tint",
+            "layer4": "Inner gradient white/45 via white/30 to white/40 diagonal",
+            "layer5": "Two radial-gradient highlight ellipses — warm top-left, cool bottom-right"
+        },
+        "typography": {
+            "h1": "Inter semibold 48px, 'piękna' in gold gradient #cea277 via #e8c9a0",
+            "nav": "Inter medium 500, uppercase, tracking 0.22em, 11.7px",
+            "cta": "Inter medium 500, uppercase, tracking 0.2em",
+            "tagline": "12px uppercase tracking 0.25em foreground/50"
+        },
+        "header": "Fully transparent, no blur default state. Gold CTA pill. 8 glassmorphism nav pills.",
+        "buttons": {
+            "primary": "Gold gradient pill (#cea277 via #d4b08a), white text, rounded-full",
+            "secondary": "Transparent, 1px gold/40 border, dark plum text, rounded-full"
+        },
+        "decorative": "Gold diamond separator, gold/20 gradient lines, 80px glass logo square",
+        "background": "Radial purple top-right, amber bottom-left, white vignette white/42 to white/48"
+    },
+    "tokensPreserved": true,
+    "glassPanelLayersPreserved": true,
+    "versionLabel": "[2026-03-26] Enhanced — HeroSection with Silk Glassmorphism",
+    "issues": [],
+    "comparisonWithRaw": {
+        "rawSnapshotPath": "internal/design/snapshots/raw-hero-section-2026-03-26T16-00-00.json",
+        "changesApplied": [
+            "Design system applied (Silk & Stone Luxury)",
+            "6-layer glassmorphism enhancement",
+            "Gold gradient text on 'piękna'",
+            "Transparent header treatment",
+            "Gold CTA pill refinement",
+            "Background atmospheric gradients"
+        ]
+    }
+}

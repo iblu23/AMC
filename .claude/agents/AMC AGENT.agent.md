@@ -161,12 +161,13 @@ The platform uses a comprehensive glassmorphism design system:
 
 ### Color Palette
 
-| Token                  | Hex     | Usage                       |
-| ---------------------- | ------- | --------------------------- |
-| `--beige-richest-hex`  | #cea277 | Gold accent, highlights     |
-| `--beige-cashmere-hex` | #f0e8ef | Light backgrounds           |
-| `--beige-iris-hex`     | #ede8f5 | Secondary backgrounds       |
-| `--dark-plum`          | #2d202c | Base text, dark backgrounds |
+| Token                  | Hex     | Usage                                    |
+| ---------------------- | ------- | ---------------------------------------- |
+| `--beige-richest-hex`  | #d4b896 | Champagne gold accent, highlights        |
+| `--beige-cashmere-hex` | #f3eff2 | Light backgrounds (soft warm white)      |
+| `--beige-iris-hex`     | #f0ecf7 | Secondary backgrounds (light lavender)   |
+| `--dark-plum`          | #3d2e3c | Base text, dark backgrounds (soft plum)  |
+| `--glass-violet`       | #8b5cf6 | Purple glass border accent (20% opacity) |
 
 ### Transparent Header Design
 
