@@ -6,6 +6,7 @@ import Script from 'next/script';
 
 // Import split components
 import FacilityStats from './OurCenter/FacilityStats';
+import FounderSection from './OurCenter/FounderSection';
 import SafetyPillars from './OurCenter/SafetyPillars';
 import TechnologyFeatures from './OurCenter/TechnologyFeatures';
 import CenterGallery from './OurCenter/CenterGallery';
@@ -46,6 +47,9 @@ const OurCenterContent = ({ cspNonce }: OurCenterContentProps) => {
             >
                 <IntroGlassPanel title={formattedTitle} subtitle={t('ourCenter.intro.mission')} />
             </section>
+
+            {/* 1b. Founder & Owner Section */}
+            <FounderSection />
 
             {/* 2 & 3. Combined Video & Safety Section */}
             <section data-bp="video-safety" className="py-12 overflow-hidden bg-transparent">
