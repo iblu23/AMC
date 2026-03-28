@@ -396,7 +396,7 @@ const LandingHeader = memo(() => {
                                                 className="relative z-10 text-[0.84rem] xl:text-[0.89rem] font-black tracking-[0.22em] uppercase whitespace-nowrap transition-colors duration-400"
                                                 style={{
                                                     fontFamily:
-                                                        'var(--font-raleway), var(--font-body), sans-serif',
+                                                        'var(--font-poltawski-nowy), var(--font-heading), serif',
                                                     color: '#0a0a0a',
                                                 }}
                                             >
@@ -442,7 +442,7 @@ const LandingHeader = memo(() => {
                                         className="relative z-10 text-[0.7rem] font-light tracking-[0.18em] uppercase text-beige-ebony/75"
                                         style={{
                                             fontFamily:
-                                                'var(--font-raleway), var(--font-body), sans-serif',
+                                                'var(--font-poltawski-nowy), var(--font-heading), serif',
                                         }}
                                     >
                                         {currentLangObj.code}
@@ -487,7 +487,7 @@ const LandingHeader = memo(() => {
                                                         className="text-[0.7rem] tracking-[0.1em] font-light uppercase"
                                                         style={{
                                                             fontFamily:
-                                                                'var(--font-raleway), var(--font-body), sans-serif',
+                                                                'var(--font-poltawski-nowy), var(--font-heading), serif',
                                                         }}
                                                     >
                                                         {lang.label}
@@ -627,7 +627,7 @@ const LandingHeader = memo(() => {
                                             style={{
                                                 ...ctaStyle,
                                                 fontFamily:
-                                                    'var(--font-raleway), var(--font-body), sans-serif',
+                                                    'var(--font-poltawski-nowy), var(--font-heading), serif',
                                             }}
                                         >
                                             {t('buttons.bookAppointment')}
