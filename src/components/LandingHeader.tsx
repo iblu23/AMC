@@ -336,7 +336,8 @@ const LandingHeader = memo(() => {
                                                             : 'font-extrabold group-hover:font-black'
                                                     }`}
                                                     style={{
-                                                        fontFamily: 'var(--font-raleway), var(--font-body), sans-serif',
+                                                        fontFamily:
+                                                            'var(--font-poltawski-nowy), var(--font-heading), serif',
                                                         color: '#0a0a0a',
                                                     }}
                                                 >
@@ -394,7 +395,8 @@ const LandingHeader = memo(() => {
                                             <span
                                                 className="relative z-10 text-[0.84rem] xl:text-[0.89rem] font-black tracking-[0.22em] uppercase whitespace-nowrap transition-colors duration-400"
                                                 style={{
-                                                    fontFamily: 'var(--font-raleway), var(--font-body), sans-serif',
+                                                    fontFamily:
+                                                        'var(--font-raleway), var(--font-body), sans-serif',
                                                     color: '#0a0a0a',
                                                 }}
                                             >
@@ -439,7 +441,8 @@ const LandingHeader = memo(() => {
                                     <span
                                         className="relative z-10 text-[0.7rem] font-light tracking-[0.18em] uppercase text-beige-ebony/75"
                                         style={{
-                                            fontFamily: 'var(--font-raleway), var(--font-body), sans-serif',
+                                            fontFamily:
+                                                'var(--font-raleway), var(--font-body), sans-serif',
                                         }}
                                     >
                                         {currentLangObj.code}
@@ -483,7 +486,8 @@ const LandingHeader = memo(() => {
                                                     <span
                                                         className="text-[0.7rem] tracking-[0.1em] font-light uppercase"
                                                         style={{
-                                                            fontFamily: 'var(--font-raleway), var(--font-body), sans-serif',
+                                                            fontFamily:
+                                                                'var(--font-raleway), var(--font-body), sans-serif',
                                                         }}
                                                     >
                                                         {lang.label}
@@ -581,7 +585,8 @@ const LandingHeader = memo(() => {
                                                     }`}
                                                     style={{
                                                         ...createNavPillStyle(isActive),
-                                                        fontFamily: 'var(--font-raleway), var(--font-body), sans-serif',
+                                                        fontFamily:
+                                                            'var(--font-poltawski-nowy), var(--font-heading), serif',
                                                         color: '#0a0a0a',
                                                     }}
                                                 >
@@ -621,7 +626,8 @@ const LandingHeader = memo(() => {
                                             className="block w-full py-4 rounded-full text-center text-[0.84rem] tracking-[0.22em] uppercase font-black transition-all duration-500 active:scale-[0.97]"
                                             style={{
                                                 ...ctaStyle,
-                                                fontFamily: 'var(--font-raleway), var(--font-body), sans-serif',
+                                                fontFamily:
+                                                    'var(--font-raleway), var(--font-body), sans-serif',
                                             }}
                                         >
                                             {t('buttons.bookAppointment')}
