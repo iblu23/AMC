@@ -73,6 +73,7 @@ function detectHardware(): HwCaps {
 const HeartbeatSeparator = memo(() => {
     const uid = useId();
     const ref = useRef<HTMLDivElement>(null);
+    const innerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const isInView = useInView(ref, { once: true, amount: 0.3 });
     const prefersReducedMotion = useReducedMotion();
@@ -153,7 +154,7 @@ const HeartbeatSeparator = memo(() => {
         let pathStale = true;
 
         const resize = () => {
-            const rect = container.getBoundingClientRect();
+            const rect = canvas.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, hw.maxDpr);
             cw = Math.round(rect.width * dpr);
             ch = Math.round(rect.height * dpr);
@@ -179,12 +180,12 @@ const HeartbeatSeparator = memo(() => {
         };
 
         const generateBeatParams = (): BeatParams => ({
-            pAmp: 9 + (Math.random() - 0.5) * 3,
-            rAmp: 30 + (Math.random() - 0.5) * 5,
-            sDepth: 13 + (Math.random() - 0.5) * 3,
-            tAmp: 16 + (Math.random() - 0.5) * 3,
-            qDepth: 4 + (Math.random() - 0.5) * 1.5,
-            uAmp: 2.5 + (Math.random() - 0.5) * 1,
+            pAmp: 9 + (Math.random() - 0.5) * 8,
+            rAmp: 30 + (Math.random() - 0.5) * 4,
+            sDepth: 13 + (Math.random() - 0.5) * 8,
+            tAmp: 16 + (Math.random() - 0.5) * 10,
+            qDepth: 4 + (Math.random() - 0.5) * 2.5,
+            uAmp: 2.5 + (Math.random() - 0.5) * 2,
         });
 
         /* Returns Y displacement from baseline (negative = above, positive = below) */
@@ -447,45 +448,8 @@ const HeartbeatSeparator = memo(() => {
             ref={ref}
             className="relative w-full select-none pointer-events-none"
             aria-hidden="true"
-            style={{ height: '7rem' }}
+            style={{ height: '7rem', overflow: 'visible' }}
         >
-            {/* ① EKG paper grid + dashed baseline */}
-            <svg
-                className="absolute inset-0 w-full h-full"
-                viewBox={`0 0 ${VW} ${VH}`}
-                preserveAspectRatio="none"
-            >
-                <defs>
-                    <pattern id={id('gsm')} patternUnits="userSpaceOnUse" width="10" height="10">
-                        <path
-                            d="M10,0 L0,0 0,10"
-                            fill="none"
-                            stroke="rgba(80,50,70,0.10)"
-                            strokeWidth="0.5"
-                        />
-                    </pattern>
-                    <pattern id={id('glg')} patternUnits="userSpaceOnUse" width="50" height="50">
-                        <rect width="50" height="50" fill={`url(#${id('gsm')})`} />
-                        <path
-                            d="M50,0 L0,0 0,50"
-                            fill="none"
-                            stroke="rgba(80,50,70,0.18)"
-                            strokeWidth="0.8"
-                        />
-                    </pattern>
-                </defs>
-                <rect width={VW} height={VH} fill={`url(#${id('glg')})`} />
-                <line
-                    x1="0"
-                    y1={BL}
-                    x2={VW}
-                    y2={BL}
-                    stroke="rgba(80,60,50,0.10)"
-                    strokeWidth="0.6"
-                    strokeDasharray="3 6"
-                />
-            </svg>
-
             {/* ② BPM readout — left */}
             <motion.div
                 className="absolute left-5 top-1/2 -translate-y-1/2"
@@ -565,45 +529,111 @@ const HeartbeatSeparator = memo(() => {
                 </div>
             </motion.div>
 
-            {/* ④ Animated canvas waveform */}
-            {!isStatic && (
-                <motion.canvas
-                    ref={canvasRef}
-                    className="absolute inset-0 w-full h-full"
-                    style={{ willChange: 'transform', transform: 'translateZ(0)' }}
-                    initial={{ opacity: 0 }}
-                    animate={isInView ? { opacity: 1 } : { opacity: 0 }}
-                    transition={{ duration: 1.3, ease: 'easeOut' }}
-                />
-            )}
-
-            {/* ⑤ Static SVG fallback (frozen waveform) */}
-            {isStatic && (
+            {/* EKG strip — narrowed within container */}
+            <div
+                ref={innerRef}
+                className="absolute left-0 right-0"
+                style={{
+                    height: '6rem',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    overflow: 'visible',
+                }}
+            >
+                {/* ① EKG paper grid + dashed baseline */}
                 <svg
-                    className="absolute inset-0 w-full h-full overflow-visible"
+                    className="absolute inset-0 w-full h-full"
                     viewBox={`0 0 ${VW} ${VH}`}
                     preserveAspectRatio="none"
                 >
                     <defs>
                         <pattern
-                            id={id('core')}
+                            id={id('gsm')}
                             patternUnits="userSpaceOnUse"
-                            width={TILE}
-                            height={VH}
+                            width="10"
+                            height="10"
                         >
                             <path
-                                d={staticEkgPath}
+                                d="M10,0 L0,0 0,10"
                                 fill="none"
-                                stroke="rgba(134,104,119,0.95)"
-                                strokeWidth="1.4"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
+                                stroke="rgba(80,50,70,0.10)"
+                                strokeWidth="0.5"
+                            />
+                        </pattern>
+                        <pattern
+                            id={id('glg')}
+                            patternUnits="userSpaceOnUse"
+                            width="50"
+                            height="50"
+                        >
+                            <rect width="50" height="50" fill={`url(#${id('gsm')})`} />
+                            <path
+                                d="M50,0 L0,0 0,50"
+                                fill="none"
+                                stroke="rgba(80,50,70,0.18)"
+                                strokeWidth="0.8"
                             />
                         </pattern>
                     </defs>
-                    <rect x="0" y="0" width={VW} height={VH} fill={`url(#${id('core')})`} />
+                    <rect width={VW} height={VH} fill={`url(#${id('glg')})`} />
+                    <line
+                        x1="0"
+                        y1={BL}
+                        x2={VW}
+                        y2={BL}
+                        stroke="rgba(80,60,50,0.10)"
+                        strokeWidth="0.6"
+                        strokeDasharray="3 6"
+                    />
                 </svg>
-            )}
+
+                {/* ④ Animated canvas waveform */}
+                {!isStatic && (
+                    <motion.canvas
+                        ref={canvasRef}
+                        className="absolute w-full"
+                        style={{
+                            willChange: 'transform',
+                            transform: 'translateZ(0)',
+                            top: '-1rem',
+                            bottom: '-1rem',
+                            height: 'calc(100% + 2rem)',
+                        }}
+                        initial={{ opacity: 0 }}
+                        animate={isInView ? { opacity: 1 } : { opacity: 0 }}
+                        transition={{ duration: 1.3, ease: 'easeOut' }}
+                    />
+                )}
+
+                {/* ⑤ Static SVG fallback (frozen waveform) */}
+                {isStatic && (
+                    <svg
+                        className="absolute w-full overflow-visible"
+                        style={{ top: '-1rem', bottom: '-1rem', height: `calc(100% + 2rem)` }}
+                        viewBox={`0 0 ${VW} ${VH}`}
+                        preserveAspectRatio="none"
+                    >
+                        <defs>
+                            <pattern
+                                id={id('core')}
+                                patternUnits="userSpaceOnUse"
+                                width={TILE}
+                                height={VH}
+                            >
+                                <path
+                                    d={staticEkgPath}
+                                    fill="none"
+                                    stroke="rgba(134,104,119,0.95)"
+                                    strokeWidth="1.4"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
+                            </pattern>
+                        </defs>
+                        <rect x="0" y="0" width={VW} height={VH} fill={`url(#${id('core')})`} />
+                    </svg>
+                )}
+            </div>
         </div>
     );
 });
