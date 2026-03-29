@@ -108,8 +108,8 @@ const SectionIntroPanel = memo(
                                 inset: '-100px',
                                 borderRadius: '4.5rem',
                                 background: `radial-gradient(ellipse at 50% 50%,
-                                rgba(168, 120, 168, 0.12) 0%,
-                                rgba(140, 100, 140, 0.06) 48%,
+                                rgba(180, 162, 192, 0.12) 0%,
+                                rgba(134, 107, 150, 0.06) 48%,
                                 transparent 70%)`,
                                 filter: 'blur(80px)',
                                 zIndex: 0,
@@ -124,8 +124,8 @@ const SectionIntroPanel = memo(
                                 inset: '-40px',
                                 borderRadius: '3rem',
                                 background: `radial-gradient(ellipse at 50% 50%,
-                                rgba(180, 140, 180, 0.083) 0%,
-                                rgba(155, 115, 155, 0.053) 55%,
+                                rgba(158, 135, 172, 0.083) 0%,
+                                rgba(134, 107, 150, 0.053) 55%,
                                 transparent 72%)`,
                                 filter: 'blur(32px)',
                                 zIndex: 0,
@@ -141,13 +141,13 @@ const SectionIntroPanel = memo(
                                 padding: '24px',
                                 background: `linear-gradient(
                                 148deg,
-                                rgba(122, 90, 122, 0.75)   0%,
-                                rgba(155, 122, 155, 0.75)  18%,
-                                rgba(184, 152, 184, 0.75)  38%,
-                                rgba(212, 176, 212, 0.75)  50%,
-                                rgba(184, 152, 184, 0.75)  62%,
-                                rgba(155, 122, 155, 0.75)  82%,
-                                rgba(122, 90, 122, 0.75)  100%
+                                rgba(134, 107, 150, 0.75)   0%,
+                                rgba(158, 135, 172, 0.75)  18%,
+                                rgba(180, 162, 192, 0.75)  38%,
+                                rgba(198, 184, 210, 0.75)  50%,
+                                rgba(180, 162, 192, 0.75)  62%,
+                                rgba(158, 135, 172, 0.75)  82%,
+                                rgba(134, 107, 150, 0.75)  100%
                             )`,
                                 WebkitMask:
                                     'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
@@ -163,9 +163,9 @@ const SectionIntroPanel = memo(
                             className="pointer-events-none absolute inset-0 rounded-[2rem]"
                             style={{
                                 boxShadow: `
-                                0 0 24px 3px rgba(212, 176, 212, 0.165),
-                                0 0 64px 12px rgba(155, 115, 155, 0.113),
-                                0 0 140px 24px rgba(140, 100, 140, 0.060)
+                                0 0 24px 3px rgba(198, 184, 210, 0.165),
+                                0 0 64px 12px rgba(158, 135, 172, 0.113),
+                                0 0 140px 24px rgba(134, 107, 150, 0.060)
                             `,
                                 zIndex: 0,
                             }}

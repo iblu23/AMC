@@ -93,8 +93,8 @@ export const FuturisticHeroPanel = memo(
                                 inset: '-160px',
                                 borderRadius: '5.5rem',
                                 background: `radial-gradient(ellipse at 50% 50%,
-                                rgba(168, 120, 168, 0.15) 0%,
-                                rgba(140, 100, 140, 0.075) 48%,
+                                rgba(180, 162, 192, 0.15) 0%,
+                                rgba(134, 107, 150, 0.075) 48%,
                                 transparent 70%)`,
                                 filter: 'blur(104px)',
                                 zIndex: 0,
@@ -111,8 +111,8 @@ export const FuturisticHeroPanel = memo(
                                 inset: '-56px',
                                 borderRadius: '3.4rem',
                                 background: `radial-gradient(ellipse at 50% 50%,
-                                rgba(180, 140, 180, 0.105) 0%,
-                                rgba(155, 115, 155, 0.068) 55%,
+                                rgba(158, 135, 172, 0.105) 0%,
+                                rgba(134, 107, 150, 0.068) 55%,
                                 transparent 72%)`,
                                 filter: 'blur(40px)',
                                 zIndex: 0,
@@ -131,13 +131,13 @@ export const FuturisticHeroPanel = memo(
                                 padding: '16px',
                                 background: `linear-gradient(
                                 148deg,
-                                rgba(122, 90, 122, 0.75)   0%,
-                                rgba(155, 122, 155, 0.75)  18%,
-                                rgba(184, 152, 184, 0.75)  38%,
-                                rgba(212, 176, 212, 0.75)  50%,
-                                rgba(184, 152, 184, 0.75)  62%,
-                                rgba(155, 122, 155, 0.75)  82%,
-                                rgba(122, 90, 122, 0.75)  100%
+                                rgba(134, 107, 150, 0.75)   0%,
+                                rgba(158, 135, 172, 0.75)  18%,
+                                rgba(180, 162, 192, 0.75)  38%,
+                                rgba(198, 184, 210, 0.75)  50%,
+                                rgba(180, 162, 192, 0.75)  62%,
+                                rgba(158, 135, 172, 0.75)  82%,
+                                rgba(134, 107, 150, 0.75)  100%
                             )`,
 
                                 WebkitMask:
@@ -156,9 +156,9 @@ export const FuturisticHeroPanel = memo(
                             className="pointer-events-none absolute inset-0 rounded-[2rem]"
                             style={{
                                 boxShadow: `
-                                0 0 32px 4px rgba(212, 176, 212, 0.21),
-                                0 0 88px 16px rgba(155, 115, 155, 0.15),
-                                0 0 192px 32px rgba(140, 100, 140, 0.075)
+                                0 0 32px 4px rgba(198, 184, 210, 0.21),
+                                0 0 88px 16px rgba(158, 135, 172, 0.15),
+                                0 0 192px 32px rgba(134, 107, 150, 0.075)
                             `,
                                 zIndex: 0,
                             }}
@@ -334,8 +334,8 @@ export const FuturisticHeroPanel = memo(
                             initial={{ opacity: 0, y: 14 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.55, delay: 0.42 }}
-                            className="relative text-base sm:text-lg md:text-xl max-w-2xl mx-auto px-4 leading-relaxed font-light tracking-wide mt-8 text-center"
-                            style={{ color: 'rgba(46,25,43,0.82)' }}
+                            className="relative text-base sm:text-lg md:text-xl max-w-2xl mx-auto px-4 leading-relaxed font-medium tracking-wide mt-8 text-center"
+                            style={{ color: 'rgba(46,25,43,0.96)' }}
                         >
                             {description}
                         </motion.p>
