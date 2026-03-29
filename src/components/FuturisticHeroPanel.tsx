@@ -20,6 +20,8 @@ const premiumUiSansTypographyStyle: CSSProperties = {
     fontSynthesis: 'none',
 };
 const HERO_EASE: [number, number, number, number] = [0.22, 0.61, 0.36, 1];
+const HERO_DECORATIVE_LINE_GRADIENT =
+    'linear-gradient(90deg, transparent 0%, rgba(174, 145, 157, 0.5) 12%, rgba(174, 145, 159, 0.5) 24%, rgba(151, 124, 137, 0.5) 36%, rgba(143, 116, 129, 0.5) 48%, rgba(134, 104, 119, 0.5) 60%, rgba(119, 82, 98, 0.5) 72%, rgba(91, 59, 74, 0.5) 84%, rgba(63, 33, 46, 0.5) 92%, transparent 100%)';
 
 // ─── CSS Glass Shimmer (replaces 3-D canvas) ────────────────────────────────
 const GlassShimmer = memo(() => (
@@ -224,8 +226,7 @@ export const FuturisticHeroPanel = memo(
                         aria-hidden
                         className="absolute top-0 inset-x-0 h-px pointer-events-none"
                         style={{
-                            background:
-                                'linear-gradient(90deg, transparent, rgba(255,255,255,0.88) 40%, rgba(255,255,255,0.88) 60%, transparent)',
+                            background: HERO_DECORATIVE_LINE_GRADIENT,
                         }}
                     />
                     {/* Bottom champagne rule */}
@@ -233,8 +234,7 @@ export const FuturisticHeroPanel = memo(
                         aria-hidden
                         className="absolute bottom-0 inset-x-0 h-px pointer-events-none"
                         style={{
-                            background:
-                                'linear-gradient(90deg, transparent, rgba(206,163,120,0.28) 30%, rgba(206,163,120,0.28) 70%, transparent)',
+                            background: HERO_DECORATIVE_LINE_GRADIENT,
                         }}
                     />
 
@@ -287,8 +287,7 @@ export const FuturisticHeroPanel = memo(
                             <div
                                 className="h-px w-8"
                                 style={{
-                                    background:
-                                        'linear-gradient(90deg, transparent, rgba(206,163,120,0.38))',
+                                    background: HERO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
                             <span
@@ -300,8 +299,7 @@ export const FuturisticHeroPanel = memo(
                             <div
                                 className="h-px w-8"
                                 style={{
-                                    background:
-                                        'linear-gradient(270deg, transparent, rgba(206,163,120,0.38))',
+                                    background: HERO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
                         </motion.div>
@@ -321,8 +319,7 @@ export const FuturisticHeroPanel = memo(
                             <div
                                 className="h-px w-10"
                                 style={{
-                                    background:
-                                        'linear-gradient(90deg, transparent, rgba(206,163,120,0.32))',
+                                    background: HERO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
                             <div
@@ -332,8 +329,7 @@ export const FuturisticHeroPanel = memo(
                             <div
                                 className="h-px w-10"
                                 style={{
-                                    background:
-                                        'linear-gradient(270deg, transparent, rgba(206,163,120,0.32))',
+                                    background: HERO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
                         </motion.div>
@@ -347,17 +343,26 @@ export const FuturisticHeroPanel = memo(
                                 delay: revealStagger * 4,
                                 ease: HERO_EASE,
                             }}
-                            className="font-script relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[1.15] tracking-tight text-center"
+                            className="font-script relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[1.24] tracking-tight text-center"
                             style={compositingStyle}
                         >
-                            <span className="block mb-2" style={{ color: 'rgba(46,25,43,0.85)' }}>
+                            <span
+                                className="block mb-2 pb-2"
+                                style={{
+                                    background:
+                                        'linear-gradient(140deg, rgb(174, 145, 157) 0%, rgb(174, 145, 159) 14%, rgb(151, 124, 137) 28%, rgb(143, 116, 129) 42%, rgb(134, 104, 119) 58%, rgb(119, 82, 98) 74%, rgb(91, 59, 74) 88%, rgb(63, 33, 46) 100%)',
+                                    WebkitBackgroundClip: 'text',
+                                    WebkitTextFillColor: 'transparent',
+                                    backgroundClip: 'text',
+                                }}
+                            >
                                 {headlineLine1Start}
                             </span>
                             <span
                                 className="block pb-2"
                                 style={{
                                     background:
-                                        'linear-gradient(135deg, #c9935a 0%, #cea378 45%, #b8845a 100%)',
+                                        'linear-gradient(140deg, rgb(174, 145, 157) 0%, rgb(174, 145, 159) 14%, rgb(151, 124, 137) 28%, rgb(143, 116, 129) 42%, rgb(134, 104, 119) 58%, rgb(119, 82, 98) 74%, rgb(91, 59, 74) 88%, rgb(63, 33, 46) 100%)',
                                     WebkitBackgroundClip: 'text',
                                     WebkitTextFillColor: 'transparent',
                                     backgroundClip: 'text',

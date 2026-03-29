@@ -4,6 +4,9 @@ import { type ReactNode, useState, useEffect, memo } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 
+const INTRO_DECORATIVE_LINE_GRADIENT =
+    'linear-gradient(90deg, transparent 0%, rgba(174, 145, 157, 0.5) 12%, rgba(174, 145, 159, 0.5) 24%, rgba(151, 124, 137, 0.5) 36%, rgba(143, 116, 129, 0.5) 48%, rgba(134, 104, 119, 0.5) 60%, rgba(119, 82, 98, 0.5) 72%, rgba(91, 59, 74, 0.5) 84%, rgba(63, 33, 46, 0.5) 92%, transparent 100%)';
+
 /* ------------------------------------------------------------------ */
 /*  Glass Shimmer — warm beige sweep (same as FuturisticHeroPanel)     */
 /* ------------------------------------------------------------------ */
@@ -152,8 +155,7 @@ const SectionIntroPanel = memo(
                         aria-hidden
                         className="absolute top-0 inset-x-0 h-px pointer-events-none"
                         style={{
-                            background:
-                                'linear-gradient(90deg, transparent, rgba(255,255,255,0.88) 40%, rgba(255,255,255,0.88) 60%, transparent)',
+                            background: INTRO_DECORATIVE_LINE_GRADIENT,
                         }}
                     />
                     {/* Bottom champagne rule */}
@@ -161,8 +163,7 @@ const SectionIntroPanel = memo(
                         aria-hidden
                         className="absolute bottom-0 inset-x-0 h-px pointer-events-none"
                         style={{
-                            background:
-                                'linear-gradient(90deg, transparent, rgba(206,163,120,0.28) 30%, rgba(206,163,120,0.28) 70%, transparent)',
+                            background: INTRO_DECORATIVE_LINE_GRADIENT,
                         }}
                     />
 
@@ -204,8 +205,7 @@ const SectionIntroPanel = memo(
                             <div
                                 className="h-px w-6 sm:w-8"
                                 style={{
-                                    background:
-                                        'linear-gradient(90deg, transparent, rgba(206,163,120,0.38))',
+                                    background: INTRO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
                             <span
@@ -217,8 +217,7 @@ const SectionIntroPanel = memo(
                             <div
                                 className="h-px w-6 sm:w-8"
                                 style={{
-                                    background:
-                                        'linear-gradient(270deg, transparent, rgba(206,163,120,0.38))',
+                                    background: INTRO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
                         </motion.div>
@@ -234,8 +233,7 @@ const SectionIntroPanel = memo(
                             <div
                                 className="h-px w-8 sm:w-10"
                                 style={{
-                                    background:
-                                        'linear-gradient(90deg, transparent, rgba(206,163,120,0.32))',
+                                    background: INTRO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
                             <div
@@ -245,8 +243,7 @@ const SectionIntroPanel = memo(
                             <div
                                 className="h-px w-8 sm:w-10"
                                 style={{
-                                    background:
-                                        'linear-gradient(270deg, transparent, rgba(206,163,120,0.32))',
+                                    background: INTRO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
                         </motion.div>
@@ -308,8 +305,7 @@ const SectionIntroPanel = memo(
                             <div
                                 className="h-px w-6"
                                 style={{
-                                    background:
-                                        'linear-gradient(90deg, transparent, rgba(206,163,120,0.30))',
+                                    background: INTRO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
                             <div
@@ -319,8 +315,7 @@ const SectionIntroPanel = memo(
                             <div
                                 className="h-px w-6"
                                 style={{
-                                    background:
-                                        'linear-gradient(270deg, transparent, rgba(206,163,120,0.30))',
+                                    background: INTRO_DECORATIVE_LINE_GRADIENT,
                                 }}
                             />
                         </motion.div>

@@ -18,6 +18,8 @@ export default function NewsPageClient() {
     const [currentPage, setCurrentPage] = useState(1);
     const articlesPerPage = 6;
 
+    const pageTitle = t('news.pageTitle');
+
     const { articles, loading, totalPages } = useNews(currentPage, articlesPerPage);
     const getNewsLayoutKey = (article: NewsArticlePublic) =>
         `news-${article.slug || String(article.id)}`;
@@ -33,7 +35,21 @@ export default function NewsPageClient() {
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 <section className="relative pt-12 pb-16 overflow-visible bg-transparent">
                     <SectionIntroBackground pageKey="news" />
-                    <SectionIntroPanel titleHtml={t('news.pageTitle')} title={null} />
+                    <SectionIntroPanel
+                        title={
+                            <span
+                                style={{
+                                    background:
+                                        'linear-gradient(140deg, rgb(174, 145, 157) 0%, rgb(174, 145, 159) 14%, rgb(151, 124, 137) 28%, rgb(143, 116, 129) 42%, rgb(134, 104, 119) 58%, rgb(119, 82, 98) 74%, rgb(91, 59, 74) 88%, rgb(63, 33, 46) 100%)',
+                                    WebkitBackgroundClip: 'text',
+                                    WebkitTextFillColor: 'transparent',
+                                    backgroundClip: 'text',
+                                }}
+                            >
+                                {pageTitle}
+                            </span>
+                        }
+                    />
                 </section>
 
                 {loading ? (

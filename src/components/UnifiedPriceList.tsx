@@ -857,8 +857,19 @@ export default function UnifiedPriceList() {
                 >
                     <SectionIntroBackground pageKey="price-list" />
                     <SectionIntroPanel
-                        title={t('pricing.title')}
-                        highlight={t('pricing.titleHighlight')}
+                        title={
+                            <span
+                                style={{
+                                    background:
+                                        'linear-gradient(140deg, rgb(174, 145, 157) 0%, rgb(174, 145, 159) 14%, rgb(151, 124, 137) 28%, rgb(143, 116, 129) 42%, rgb(134, 104, 119) 58%, rgb(119, 82, 98) 74%, rgb(91, 59, 74) 88%, rgb(63, 33, 46) 100%)',
+                                    WebkitBackgroundClip: 'text',
+                                    WebkitTextFillColor: 'transparent',
+                                    backgroundClip: 'text',
+                                }}
+                            >
+                                {`${t('pricing.title')} ${t('pricing.titleHighlight')}`}
+                            </span>
+                        }
                     />
                 </section>
 
