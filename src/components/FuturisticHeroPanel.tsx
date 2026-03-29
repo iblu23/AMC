@@ -155,46 +155,6 @@ export const FuturisticHeroPanel = memo(
                       ║  The warm beige surface never sees any purple.              ║
                       ╚══════════════════════════════════════════════════════════════╝
 {/*
-                      Layer A — outermost soft halo (large, blurred radial gradient)
-                    */}
-                        {allowPostIdleEffects ? (
-                            <div
-                                aria-hidden
-                                className="pointer-events-none absolute"
-                                style={{
-                                    inset: '-160px',
-                                    borderRadius: '5.5rem',
-                                    background: `radial-gradient(ellipse at 50% 50%,
-                                rgba(180, 162, 192, 0.15) 0%,
-                                rgba(134, 107, 150, 0.075) 48%,
-                                transparent 70%)`,
-                                    filter: 'blur(104px)',
-                                    zIndex: 0,
-                                }}
-                            />
-                        ) : null}
-
-                        {/*
-                      Layer B — crisper mid glow ring (tighter spread, less blur)
-                    */}
-                        {allowPostIdleEffects ? (
-                            <div
-                                aria-hidden
-                                className="pointer-events-none absolute"
-                                style={{
-                                    inset: '-56px',
-                                    borderRadius: '3.4rem',
-                                    background: `radial-gradient(ellipse at 50% 50%,
-                                rgba(158, 135, 172, 0.105) 0%,
-                                rgba(134, 107, 150, 0.068) 55%,
-                                transparent 72%)`,
-                                    filter: 'blur(40px)',
-                                    zIndex: 0,
-                                }}
-                            />
-                        ) : null}
-
-                        {/*
                       Layer C — gradient stroke border (2 px via padding + mask)
                       Gradient: plumDeep → plumMid → plumLight → plumFaint (top highlight) → back down
                     */}
@@ -206,13 +166,13 @@ export const FuturisticHeroPanel = memo(
                                 padding: '16px',
                                 background: `linear-gradient(
                                 148deg,
-                                rgba(134, 107, 150, 0.75)   0%,
-                                rgba(158, 135, 172, 0.75)  18%,
-                                rgba(180, 162, 192, 0.75)  38%,
-                                rgba(198, 184, 210, 0.75)  50%,
-                                rgba(180, 162, 192, 0.75)  62%,
-                                rgba(158, 135, 172, 0.75)  82%,
-                                rgba(134, 107, 150, 0.75)  100%
+                                rgba(91, 59, 74, 0.75)     0%,
+                                rgba(119, 82, 98, 0.75)   18%,
+                                rgba(151, 124, 137, 0.75)  38%,
+                                rgba(174, 145, 157, 0.75)  50%,
+                                rgba(151, 124, 137, 0.75)  62%,
+                                rgba(134, 104, 119, 0.75)  82%,
+                                rgba(63, 33, 46, 0.75)    100%
                             )`,
 
                                 WebkitMask:
@@ -220,22 +180,6 @@ export const FuturisticHeroPanel = memo(
                                 WebkitMaskComposite: 'xor',
                                 maskComposite: 'exclude',
                                 zIndex: 10,
-                            }}
-                        />
-
-                        {/*
-                      Layer D — drop shadow glow (outward box-shadow from the panel rect)
-                    */}
-                        <div
-                            aria-hidden
-                            className="pointer-events-none absolute inset-0 rounded-[2rem]"
-                            style={{
-                                boxShadow: `
-                                0 0 32px 4px rgba(198, 184, 210, 0.21),
-                                0 0 88px 16px rgba(158, 135, 172, 0.15),
-                                0 0 192px 32px rgba(134, 107, 150, 0.075)
-                            `,
-                                zIndex: 0,
                             }}
                         />
                     </>

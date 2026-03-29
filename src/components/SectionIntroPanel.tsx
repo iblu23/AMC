@@ -100,38 +100,6 @@ const SectionIntroPanel = memo(
             >
                 {mounted && (
                     <>
-                        {/* Layer A — outermost soft halo */}
-                        <div
-                            aria-hidden
-                            className="pointer-events-none absolute"
-                            style={{
-                                inset: '-100px',
-                                borderRadius: '4.5rem',
-                                background: `radial-gradient(ellipse at 50% 50%,
-                                rgba(180, 162, 192, 0.12) 0%,
-                                rgba(134, 107, 150, 0.06) 48%,
-                                transparent 70%)`,
-                                filter: 'blur(80px)',
-                                zIndex: 0,
-                            }}
-                        />
-
-                        {/* Layer B — crisper mid glow ring */}
-                        <div
-                            aria-hidden
-                            className="pointer-events-none absolute"
-                            style={{
-                                inset: '-40px',
-                                borderRadius: '3rem',
-                                background: `radial-gradient(ellipse at 50% 50%,
-                                rgba(158, 135, 172, 0.083) 0%,
-                                rgba(134, 107, 150, 0.053) 55%,
-                                transparent 72%)`,
-                                filter: 'blur(32px)',
-                                zIndex: 0,
-                            }}
-                        />
-
                         {/* Layer C — gradient stroke border (plum via mask) */}
                         <div
                             aria-hidden
@@ -141,33 +109,19 @@ const SectionIntroPanel = memo(
                                 padding: '24px',
                                 background: `linear-gradient(
                                 148deg,
-                                rgba(134, 107, 150, 0.75)   0%,
-                                rgba(158, 135, 172, 0.75)  18%,
-                                rgba(180, 162, 192, 0.75)  38%,
-                                rgba(198, 184, 210, 0.75)  50%,
-                                rgba(180, 162, 192, 0.75)  62%,
-                                rgba(158, 135, 172, 0.75)  82%,
-                                rgba(134, 107, 150, 0.75)  100%
+                                rgba(91, 59, 74, 0.75)     0%,
+                                rgba(119, 82, 98, 0.75)   18%,
+                                rgba(151, 124, 137, 0.75)  38%,
+                                rgba(174, 145, 157, 0.75)  50%,
+                                rgba(151, 124, 137, 0.75)  62%,
+                                rgba(134, 104, 119, 0.75)  82%,
+                                rgba(63, 33, 46, 0.75)    100%
                             )`,
                                 WebkitMask:
                                     'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
                                 WebkitMaskComposite: 'xor',
                                 maskComposite: 'exclude',
                                 zIndex: 10,
-                            }}
-                        />
-
-                        {/* Layer D — drop shadow glow */}
-                        <div
-                            aria-hidden
-                            className="pointer-events-none absolute inset-0 rounded-[2rem]"
-                            style={{
-                                boxShadow: `
-                                0 0 24px 3px rgba(198, 184, 210, 0.165),
-                                0 0 64px 12px rgba(158, 135, 172, 0.113),
-                                0 0 140px 24px rgba(134, 107, 150, 0.060)
-                            `,
-                                zIndex: 0,
                             }}
                         />
                     </>

@@ -33,33 +33,16 @@ const IntroGlassPanel = ({ title, subtitle, titleHtml, className = '' }: IntroGl
         >
             <div className="relative max-w-2xl mx-auto">
                 {/* Layer 0: Deep ambient glow */}
-                {anim.showGlowLayers && (
-                    <>
-                        <div
-                            className="absolute -inset-8 rounded-[3rem] blur-3xl pointer-events-none"
-                            style={{
-                                background:
-                                    'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.05) 40%, transparent 70%)',
-                            }}
-                        />
-                        {/* Layer 1: Secondary warmth glow */}
-                        <div
-                            className="absolute -inset-4 rounded-[2.5rem] blur-2xl pointer-events-none"
-                            style={{
-                                background:
-                                    'radial-gradient(ellipse at 30% 20%, rgba(206, 162, 119, 0.12) 0%, transparent 50%)',
-                            }}
-                        />
-                    </>
-                )}
-
                 {/* Main Glass Panel Container */}
                 <motion.div className="relative group" style={anim.gpuStyle} {...anim.entrance(0)}>
                     {/* Layer 2: Purple glass border frame */}
-                    <div className="absolute -inset-[20px] rounded-[2rem] bg-gradient-to-r from-primary/[52] via-primary/[38] to-primary/[52] opacity-[0.26] group-hover:opacity-[0.34] transition-opacity duration-300 pointer-events-none" />
-
-                    {/* Inner glow border */}
-                    <div className="absolute -inset-[16px] rounded-[1.75rem] border border-primary/[15] pointer-events-none" />
+                    <div
+                        className="absolute -inset-[20px] rounded-[2rem] opacity-[0.26] group-hover:opacity-[0.34] transition-opacity duration-300 pointer-events-none"
+                        style={{
+                            background:
+                                'linear-gradient(to right, rgba(91, 59, 74, 0.52), rgba(143, 116, 129, 0.38), rgba(63, 33, 46, 0.52))',
+                        }}
+                    />
 
                     <div className="relative rounded-[2rem] overflow-hidden">
                         {/* Gradient border effect */}
@@ -111,7 +94,7 @@ const IntroGlassPanel = ({ title, subtitle, titleHtml, className = '' }: IntroGl
                                             className="absolute inset-0 -z-10 w-full h-full rounded-full blur-xl"
                                             style={{
                                                 background:
-                                                    'radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%)',
+                                                    'radial-gradient(circle, rgba(151, 124, 137, 0.15) 0%, transparent 70%)',
                                             }}
                                         />
                                     </div>
@@ -141,7 +124,7 @@ const IntroGlassPanel = ({ title, subtitle, titleHtml, className = '' }: IntroGl
                                         className="h-[2px] w-20 rounded-full"
                                         style={{
                                             background:
-                                                'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.6) 25%, rgba(139, 92, 246, 0.85) 50%, rgba(139, 92, 246, 0.6) 75%, transparent 100%)',
+                                                'linear-gradient(90deg, transparent 0%, rgba(119, 82, 98, 0.6) 25%, rgba(91, 59, 74, 0.85) 50%, rgba(119, 82, 98, 0.6) 75%, transparent 100%)',
                                         }}
                                     />
                                 </motion.div>
@@ -162,9 +145,24 @@ const IntroGlassPanel = ({ title, subtitle, titleHtml, className = '' }: IntroGl
                                     {...anim.fadeEntrance(subtitle ? 0.6 : 0.5)}
                                 >
                                     <div className="flex items-center gap-3">
-                                        <div className="h-px w-7 bg-gradient-to-r from-transparent to-primary/30" />
-                                        <div className="w-1.5 h-1.5 rounded-full bg-primary/40" />
-                                        <div className="h-px w-7 bg-gradient-to-l from-transparent to-primary/30" />
+                                        <div
+                                            className="h-px w-7"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(to right, transparent, rgba(143, 116, 129, 0.30))',
+                                            }}
+                                        />
+                                        <div
+                                            className="w-1.5 h-1.5 rounded-full"
+                                            style={{ background: 'rgba(134, 104, 119, 0.40)' }}
+                                        />
+                                        <div
+                                            className="h-px w-7"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(to left, transparent, rgba(143, 116, 129, 0.30))',
+                                            }}
+                                        />
                                     </div>
                                 </motion.div>
                             </div>
