@@ -176,7 +176,7 @@ Key code:
 
 4. Canonical conflict governance is partial
 
-- Duplicate detection exists, but canonical conflict resolution workflow is not fully operationalized end-to-end in admin UX.
+- Duplicate detection exists, but canonical conflict resolution workflow is not fully operationalized end-to-end in admin UX..
 
 5. Hreflang governance lacks validation tooling
 
