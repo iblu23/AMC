@@ -88,6 +88,13 @@ const COUNTRY_MARKET_ROOT_PAGES = new Set<string>([
     'usa-vs-europe-facelift-cost',
 ]);
 
+const DEFAULT_SOCIAL_IMAGE = {
+    url: SEO_CONFIG.defaultImage,
+    width: 1200,
+    height: 630,
+    alt: `${SEO_CONFIG.siteName} logo`,
+} as const;
+
 export const MEDICAL_SERVICE_TAXONOMY: string[] = [
     'Plastic Surgery',
     'Aesthetic Medicine',
@@ -171,11 +178,13 @@ export function buildCountryPageMetadata({ marketSlug, pageType }: MetadataInput
             description,
             locale: market.languageTag.replace('-', '_'),
             siteName: SEO_CONFIG.siteName,
+            images: [DEFAULT_SOCIAL_IMAGE],
         },
         twitter: {
             card: 'summary_large_image',
             title,
             description,
+            images: [DEFAULT_SOCIAL_IMAGE.url],
         },
         other: {
             'geo.region': market.languageTag,
@@ -211,12 +220,14 @@ export function buildInternationalMetadata(): Metadata {
                 'Choose your market and access localized treatment, pricing, and legal guidance for cross-border care at AMC.',
             locale: 'en_US',
             siteName: SEO_CONFIG.siteName,
+            images: [DEFAULT_SOCIAL_IMAGE],
         },
         twitter: {
             card: 'summary_large_image',
             title: `International Medical Tourism | ${SEO_CONFIG.siteName}`,
             description:
                 'Global AMC route for country-specific medical tourism pages with geolocation-aware routing.',
+            images: [DEFAULT_SOCIAL_IMAGE.url],
         },
     };
 }

@@ -68,6 +68,12 @@ export interface ComparisonPageConfig {
 }
 
 const SITE_URL = getSiteUrlForLocale('en');
+const DEFAULT_SOCIAL_IMAGE = {
+    url: SEO_CONFIG.defaultImage,
+    width: 1200,
+    height: 630,
+    alt: `${SEO_CONFIG.siteName} logo`,
+} as const;
 
 export const COUNTRY_HUBS: Record<CountrySlug, CountryHubConfig> = {
     germany: {
@@ -825,6 +831,13 @@ export function buildCountryHubMetadata(country: CountrySlug): Metadata {
             description: descriptionByCountry[country],
             locale: hub.languageTag.replace('-', '_'),
             siteName: SEO_CONFIG.siteName,
+            images: [DEFAULT_SOCIAL_IMAGE],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: titleByCountry[country],
+            description: descriptionByCountry[country],
+            images: [DEFAULT_SOCIAL_IMAGE.url],
         },
     };
 }
@@ -851,6 +864,13 @@ export function buildCityPageMetadata(city: CityPageConfig): Metadata {
             description: `${city.cityName} patient guide with travel logistics, cost context, and city-specific FAQs.`,
             locale: country.languageTag.replace('-', '_'),
             siteName: SEO_CONFIG.siteName,
+            images: [DEFAULT_SOCIAL_IMAGE],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: `${city.cityName} → Plastic Surgery in Poland | ${SEO_CONFIG.siteName}`,
+            description: `${city.cityName} patient guide with travel logistics, cost context, and city-specific FAQs.`,
+            images: [DEFAULT_SOCIAL_IMAGE.url],
         },
     };
 }
@@ -877,6 +897,13 @@ export function buildProcedureAuthorityMetadata(slug: ProcedureSlug): Metadata {
             description: page.description,
             locale: 'en_US',
             siteName: SEO_CONFIG.siteName,
+            images: [DEFAULT_SOCIAL_IMAGE],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: `${page.title} | ${SEO_CONFIG.siteName}`,
+            description: page.description,
+            images: [DEFAULT_SOCIAL_IMAGE.url],
         },
     };
 }
@@ -903,6 +930,13 @@ export function buildComparisonMetadata(slug: ComparisonSlug): Metadata {
             description: page.description,
             locale: 'en_US',
             siteName: SEO_CONFIG.siteName,
+            images: [DEFAULT_SOCIAL_IMAGE],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: `${page.title} | ${SEO_CONFIG.siteName}`,
+            description: page.description,
+            images: [DEFAULT_SOCIAL_IMAGE.url],
         },
     };
 }

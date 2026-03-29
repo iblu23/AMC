@@ -41,6 +41,13 @@ const accentFont = Cormorant({
     variable: '--font-cormorant',
 });
 
+const ROOT_SOCIAL_IMAGE = {
+    url: '/og-logo-card.png',
+    width: 1200,
+    height: 630,
+    alt: 'Art Medical Center logo',
+} as const;
+
 // Additional bundled fonts available for admin picker and pairings
 const prataFont = Prata({
     subsets: ['latin'],
@@ -223,9 +230,9 @@ export const metadata: Metadata = {
             { url: '/favicon.ico', sizes: 'any' },
             { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
             { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-            { url: '/Kwiatek.png', type: 'image/png' },
+            { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
         ],
-        shortcut: '/Kwiatek.png',
+        shortcut: '/favicon.ico',
         apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     },
     title: {
@@ -255,21 +262,14 @@ export const metadata: Metadata = {
         title: 'Art Medical Center – Chirurgia Plastyczna i Medycyna Estetyczna Szczecin',
         description:
             'Profesjonalna klinika chirurgii plastycznej i medycyny estetycznej w Szczecinie. Korekcja nosa, powiększanie piersi, liposukcja – zapraszamy.',
-        images: [
-            {
-                url: '/Kwiatek.png',
-                width: 222,
-                height: 205,
-                alt: 'Art Medical Center Logo',
-            },
-        ],
+        images: [ROOT_SOCIAL_IMAGE],
     },
     twitter: {
-        card: 'summary',
+        card: 'summary_large_image',
         title: 'Art Medical Center – Chirurgia Plastyczna i Medycyna Estetyczna Szczecin',
         description:
             'Profesjonalna klinika chirurgii plastycznej i medycyny estetycznej w Szczecinie.',
-        images: ['/Kwiatek.png'],
+        images: [ROOT_SOCIAL_IMAGE.url],
     },
     verification: {
         google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
