@@ -201,7 +201,21 @@ export default function InternationalGalleryGridCarousel({
                                         transition={{ duration: 0.5, ease: 'easeOut' }}
                                         className="absolute inset-0"
                                     >
-                                        <picture>
+                                        {/* Blurred backdrop fill for aspect ratio gaps */}
+                                        <div
+                                            aria-hidden="true"
+                                            className="absolute inset-0"
+                                            style={{
+                                                backgroundImage: `url("${buildOptimizedImageUrl(items[activeIndex].url, 400, 'webp', 30)}")`,
+                                                backgroundPosition: 'center center',
+                                                backgroundRepeat: 'no-repeat',
+                                                backgroundSize: 'cover',
+                                                filter: 'blur(24px)',
+                                                opacity: 0.4,
+                                                transform: 'scale(1.08)',
+                                            }}
+                                        />
+                                        <picture className="relative z-[1] block w-full h-full">
                                             <source
                                                 type="image/avif"
                                                 srcSet={buildOptimizedSrcSet(
@@ -233,7 +247,7 @@ export default function InternationalGalleryGridCarousel({
                                                 loading="eager"
                                                 decoding="async"
                                                 fetchPriority="high"
-                                                className="w-full h-full object-cover"
+                                                className="w-full h-full object-contain p-2"
                                             />
                                         </picture>
                                     </motion.div>

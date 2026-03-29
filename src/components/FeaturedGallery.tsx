@@ -47,7 +47,10 @@ const FeaturedGallery = () => {
         : 'min-h-[90px] sm:min-h-[114px] lg:min-h-[134px]';
     const imageViewportPaddingClass = galleryLayout.isPortrait
         ? 'p-3 sm:p-4 lg:p-5'
-        : 'p-4 sm:p-5 lg:p-6';
+        : 'p-3 sm:p-4 lg:p-5';
+    const imageObjectFitClass =
+        galleryLayout.imageFit === 'cover' ? 'object-cover' : 'object-contain';
+    const imageObjectPosition = galleryLayout.isPortrait ? 'center top' : 'center center';
     const aspectRatioStyle = isDesktop ? undefined : { aspectRatio: previewAspectRatio.toString() };
 
     const next = useCallback(() => setCurrent((i) => (i + 1) % count), [count]);
@@ -129,41 +132,44 @@ const FeaturedGallery = () => {
                                 <div
                                     className={`absolute inset-0 z-[1] flex items-center justify-center ${imageViewportPaddingClass}`}
                                 >
-                                    <picture className="block h-full w-full">
-                                        <source
-                                            type="image/avif"
-                                            srcSet={buildOptimizedSrcSet(
-                                                images[current].url,
-                                                [640, 960, 1280, 1600],
-                                                'avif'
-                                            )}
-                                            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
-                                        />
-                                        <source
-                                            type="image/webp"
-                                            srcSet={buildOptimizedSrcSet(
-                                                images[current].url,
-                                                [640, 960, 1280, 1600],
-                                                'webp'
-                                            )}
-                                            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
-                                        />
-                                        <img
-                                            src={buildOptimizedImageUrl(
-                                                images[current].url,
-                                                1280,
-                                                'jpeg',
-                                                82
-                                            )}
-                                            alt={images[current].alt}
-                                            className={`h-full w-full object-center ${galleryLayout.imageFit === 'cover' ? 'object-cover' : 'object-contain'}`}
-                                            loading="lazy"
-                                            decoding="async"
-                                            width={images[current].width}
-                                            height={images[current].height}
-                                            style={{ objectPosition: 'center center' }}
-                                        />
-                                    </picture>
+                                    <div className="relative h-full w-full overflow-hidden rounded-[2.35rem] border border-white/18 bg-gradient-to-br from-white/18 via-white/8 to-black/10 shadow-[0_24px_80px_rgba(46,25,43,0.16)]">
+                                        <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-br from-white/18 via-transparent to-black/10" />
+                                        <picture className="block h-full w-full overflow-hidden rounded-[2.35rem]">
+                                            <source
+                                                type="image/avif"
+                                                srcSet={buildOptimizedSrcSet(
+                                                    images[current].url,
+                                                    [640, 960, 1280, 1600],
+                                                    'avif'
+                                                )}
+                                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
+                                            />
+                                            <source
+                                                type="image/webp"
+                                                srcSet={buildOptimizedSrcSet(
+                                                    images[current].url,
+                                                    [640, 960, 1280, 1600],
+                                                    'webp'
+                                                )}
+                                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
+                                            />
+                                            <img
+                                                src={buildOptimizedImageUrl(
+                                                    images[current].url,
+                                                    1280,
+                                                    'jpeg',
+                                                    82
+                                                )}
+                                                alt={images[current].alt}
+                                                className={`h-full w-full ${imageObjectFitClass}`}
+                                                loading="lazy"
+                                                decoding="async"
+                                                width={images[current].width}
+                                                height={images[current].height}
+                                                style={{ objectPosition: imageObjectPosition }}
+                                            />
+                                        </picture>
+                                    </div>
                                 </div>
                             </div>
                         ) : (
@@ -191,41 +197,44 @@ const FeaturedGallery = () => {
                                     <div
                                         className={`absolute inset-0 z-[1] flex items-center justify-center ${imageViewportPaddingClass}`}
                                     >
-                                        <picture className="block h-full w-full">
-                                            <source
-                                                type="image/avif"
-                                                srcSet={buildOptimizedSrcSet(
-                                                    images[current].url,
-                                                    [640, 960, 1280, 1600],
-                                                    'avif'
-                                                )}
-                                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
-                                            />
-                                            <source
-                                                type="image/webp"
-                                                srcSet={buildOptimizedSrcSet(
-                                                    images[current].url,
-                                                    [640, 960, 1280, 1600],
-                                                    'webp'
-                                                )}
-                                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
-                                            />
-                                            <img
-                                                src={buildOptimizedImageUrl(
-                                                    images[current].url,
-                                                    1280,
-                                                    'jpeg',
-                                                    82
-                                                )}
-                                                alt={images[current].alt}
-                                                className={`h-full w-full object-center ${galleryLayout.imageFit === 'cover' ? 'object-cover' : 'object-contain'}`}
-                                                loading="lazy"
-                                                decoding="async"
-                                                width={images[current].width}
-                                                height={images[current].height}
-                                                style={{ objectPosition: 'center center' }}
-                                            />
-                                        </picture>
+                                        <div className="relative h-full w-full overflow-hidden rounded-[2.35rem] border border-white/18 bg-gradient-to-br from-white/18 via-white/8 to-black/10 shadow-[0_24px_80px_rgba(46,25,43,0.16)]">
+                                            <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-br from-white/18 via-transparent to-black/10" />
+                                            <picture className="block h-full w-full overflow-hidden rounded-[2.35rem]">
+                                                <source
+                                                    type="image/avif"
+                                                    srcSet={buildOptimizedSrcSet(
+                                                        images[current].url,
+                                                        [640, 960, 1280, 1600],
+                                                        'avif'
+                                                    )}
+                                                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
+                                                />
+                                                <source
+                                                    type="image/webp"
+                                                    srcSet={buildOptimizedSrcSet(
+                                                        images[current].url,
+                                                        [640, 960, 1280, 1600],
+                                                        'webp'
+                                                    )}
+                                                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
+                                                />
+                                                <img
+                                                    src={buildOptimizedImageUrl(
+                                                        images[current].url,
+                                                        1280,
+                                                        'jpeg',
+                                                        82
+                                                    )}
+                                                    alt={images[current].alt}
+                                                    className={`h-full w-full ${imageObjectFitClass}`}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    width={images[current].width}
+                                                    height={images[current].height}
+                                                    style={{ objectPosition: imageObjectPosition }}
+                                                />
+                                            </picture>
+                                        </div>
                                     </div>
                                 </motion.div>
                             </AnimatePresence>

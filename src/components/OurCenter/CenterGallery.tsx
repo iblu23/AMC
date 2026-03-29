@@ -148,12 +148,27 @@ const CenterGallery = () => {
                                     }}
                                     className={`${cfg.colSpan} overflow-hidden ${cfg.radius} ${cfg.height} relative group/img`}
                                 >
+                                    {/* Blurred backdrop fill for aspect ratio gaps */}
+                                    <div
+                                        aria-hidden="true"
+                                        className="absolute inset-0"
+                                        style={{
+                                            backgroundImage: `url("${img.url}")`,
+                                            backgroundPosition: 'center center',
+                                            backgroundRepeat: 'no-repeat',
+                                            backgroundSize: 'cover',
+                                            filter: 'blur(24px)',
+                                            opacity: 0.45,
+                                            transform: 'scale(1.08)',
+                                        }}
+                                    />
+
                                     <AnimatePresence mode="wait">
                                         <motion.img
                                             key={imgIdx}
                                             src={img.url}
                                             alt={img.alt || cfg.alt}
-                                            className="absolute inset-0 w-full h-full object-cover"
+                                            className="absolute inset-0 w-full h-full object-contain p-2"
                                             width={cfg.w}
                                             height={cfg.h}
                                             loading={slotIdx === 0 ? 'eager' : 'lazy'}
@@ -164,9 +179,6 @@ const CenterGallery = () => {
                                             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                                         />
                                     </AnimatePresence>
-
-                                    {/* Image hover zoom */}
-                                    <div className="absolute inset-0 transition-transform duration-500 group-hover/img:scale-105" />
 
                                     {/* Warm cinematic vignette - premium */}
                                     <div

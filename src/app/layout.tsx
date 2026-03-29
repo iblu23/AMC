@@ -1,7 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata, Viewport } from 'next';
 import { Cormorant, Poltawski_Nowy, Lato } from 'next/font/google';
-import Script from 'next/script';
 import '../index.css';
 import { headers } from 'next/headers';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -244,6 +243,17 @@ export const viewport: Viewport = {
     themeColor: SEO_CONFIG.themeColor,
 };
 
+function resolveCspNonce(reqHeaders: Headers): string | undefined {
+    const nonceCandidate =
+        reqHeaders.get('x-csp-nonce') ?? reqHeaders.get('x-middleware-request-x-csp-nonce');
+
+    if (!nonceCandidate || nonceCandidate.trim().length === 0) {
+        return undefined;
+    }
+
+    return nonceCandidate;
+}
+
 export default async function RootLayout({
     children,
     params,
@@ -253,9 +263,7 @@ export default async function RootLayout({
 }) {
     const { locale } = await params;
     const reqHeaders = await headers();
-    const cspNonceHeader = reqHeaders.get('x-csp-nonce');
-    const cspNonce =
-        cspNonceHeader && cspNonceHeader.trim().length > 0 ? cspNonceHeader : undefined;
+    const cspNonce = resolveCspNonce(reqHeaders);
     const lang = locale && ['pl', 'en', 'de'].includes(locale) ? locale : 'pl';
 
     const defaultFontVars = {
@@ -272,10 +280,9 @@ export default async function RootLayout({
             <head>
                 <style dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }} />
 
-                <Script
+                <script
                     id="amc-browser-engine-bootstrap"
                     src="/browser-engine-bootstrap.js"
-                    strategy="beforeInteractive"
                     nonce={cspNonce}
                 />
 
