@@ -48,6 +48,13 @@ const ROOT_SOCIAL_IMAGE = {
     alt: 'Art Medical Center logo',
 } as const;
 
+const ROOT_CHAT_ICON = {
+    url: '/Kwiatek.png',
+    width: 222,
+    height: 205,
+    alt: 'Art Medical Center brand icon',
+} as const;
+
 // Additional bundled fonts available for admin picker and pairings
 const prataFont = Prata({
     subsets: ['latin'],
@@ -228,6 +235,7 @@ export const metadata: Metadata = {
     icons: {
         icon: [
             { url: '/favicon.ico', sizes: 'any' },
+            { url: '/Kwiatek.png', sizes: '222x205', type: 'image/png' },
             { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
             { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
             { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
@@ -262,14 +270,14 @@ export const metadata: Metadata = {
         title: 'Art Medical Center – Chirurgia Plastyczna i Medycyna Estetyczna Szczecin',
         description:
             'Profesjonalna klinika chirurgii plastycznej i medycyny estetycznej w Szczecinie. Korekcja nosa, powiększanie piersi, liposukcja – zapraszamy.',
-        images: [ROOT_SOCIAL_IMAGE],
+        images: [ROOT_SOCIAL_IMAGE, ROOT_CHAT_ICON],
     },
     twitter: {
         card: 'summary_large_image',
         title: 'Art Medical Center – Chirurgia Plastyczna i Medycyna Estetyczna Szczecin',
         description:
             'Profesjonalna klinika chirurgii plastycznej i medycyny estetycznej w Szczecinie.',
-        images: [ROOT_SOCIAL_IMAGE.url],
+        images: [ROOT_SOCIAL_IMAGE.url, ROOT_CHAT_ICON.url],
     },
     verification: {
         google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
