@@ -5,17 +5,17 @@ import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 
 /**
- * HeartbeatSeparator — Authentic single-lead EKG monitor separator.
+ * HeartbeatSeparator — Hospital-grade single-lead EKG monitor separator.
  *
- * A continuous luminous champagne-gold trace sweeps left-to-right
- * replicating a bedside cardiac monitor with PQRST complex morphology.
- * A dark eraser gap precedes the sweep, revealing fresh trace behind
- * while keeping dim residual trace from the previous cycle visible.
+ * A continuous sweep trace replicates a real bedside cardiac monitor with
+ * physiologically accurate PQRST complex morphology (Lead II, sinus rhythm).
+ * Features phosphor-glow CRT aesthetic, respiratory baseline wander,
+ * QRS-synchronized luminance pulses, and BPM-driven dynamic sweep speed.
  *
  * Tiers:
- *   full    — 3-layer glow + GPU filters + sweep + BPM drift
- *   reduced — Single glow layer, lightweight filter, sweep
- *   mobile  — 2-layer glow, compositor-friendly, sweep
+ *   full    — Phosphor glow + sweep + BPM-driven timing + respiratory wander + QRS pulse
+ *   reduced — Core trace + sweep (no glow filter, no wander)
+ *   mobile  — Core trace + sweep (no glow layer)
  *   static  — Frozen luminous waveform, no animation
  */
 const HeartbeatSeparator = memo(() => {
@@ -26,8 +26,11 @@ const HeartbeatSeparator = memo(() => {
     const { shouldReduceAnimations, isLowPower, isMobilePremium } = usePerformanceMode();
     const pathRef = useRef<SVGPathElement>(null);
     const dotRef = useRef<SVGCircleElement>(null);
+    const dotGlowRef = useRef<SVGCircleElement>(null);
     const revealRef = useRef<SVGRectElement>(null);
     const eraserRef = useRef<SVGRectElement>(null);
+    const corePatternRef = useRef<SVGPatternElement>(null);
+    const glowPatternRef = useRef<SVGPatternElement>(null);
     const bpmRef = useRef<HTMLSpanElement>(null);
 
     /* ── Derived performance tier ── */
@@ -42,35 +45,74 @@ const HeartbeatSeparator = memo(() => {
     /* ── Unique SVG IDs ── */
     const id = (name: string) => `ekg-${name}-${uid}`;
 
-    /* ── PQRST waveform (Lead II) — tile: 200×60, baseline y=34
-     *
-     * Anatomy:
-     *  [flat lead-in] → P-wave (atrial depolarization) → PR segment →
-     *  Q dip → R spike → S nadir → ST segment →
-     *  T-wave (ventricular repolarization, asymmetric) → U-wave → [flat tail]
-     *
-     * QRS width ≈ 0.08s equivalent. T-wave broader & asymmetric
-     * per Einthoven convention.                                      */
+    /* ── Dimensions & timing ── */
     const TILE = 200;
     const BL = 34;
-    const ekgPath =
-        /* iso lead-in */ `M0,${BL} L38,${BL} ` +
-        /* P wave */ `C40,${BL} 42,${BL - 10} 45,${BL - 12} C48,${BL - 14} 51,${BL - 12} 54,${BL - 9} C57,${BL - 4} 59,${BL} 61,${BL} ` +
-        /* PR segment */ `L70,${BL} ` +
-        /* Q dip */ `L72,${BL + 4} ` +
-        /* R spike */ `L75,${BL - 30} ` +
-        /* S nadir */ `L78,${BL + 14} ` +
-        /* S recovery */ `L81,${BL} ` +
-        /* ST segment */ `L91,${BL - 1} ` +
-        /* T wave */ `C93,${BL - 1} 96,${BL - 15} 100,${BL - 17} C104,${BL - 19} 108,${BL - 13} 112,${BL - 6} C115,${BL - 2} 117,${BL} 119,${BL} ` +
-        /* U wave */ `C121,${BL} 122,${BL - 4} 124,${BL - 5} C126,${BL - 4} 127,${BL} 129,${BL} ` +
-        /* iso tail */ `L${TILE},${BL}`;
-
-    /* ── Timing & dimensions ── */
-    const CYCLE = 8.64;
     const W = 1400;
     const H = 60;
-    const ERASER_W = 32;
+    const ERASER_W = 36;
+    const BEATS_PER_SWEEP = W / TILE;
+    const QRS_X_START = 70;
+    const QRS_X_END = 83;
+
+    /* ── Physiologically accurate PQRST waveform (Lead II, sinus rhythm) ──
+     *
+     * Tile: 200×60 px, baseline y = 34
+     *
+     * Normal resting sinus rhythm at 72 BPM:
+     *  - Isoelectric lead-in (TP segment from prior beat)
+     *  - P wave: smooth atrial depolarization dome (~9 px, ~80 ms equiv)
+     *  - PR segment: isoelectric return (~120 ms equiv)
+     *  - QRS complex (~80 ms equiv):
+     *      Q: small negative deflection (~4 px below BL)
+     *      R: tall narrow positive spike (~30 px above BL)
+     *      S: negative deflection (~13 px below BL)
+     *  - ST segment: slight elevation (~1 px, normal variant)
+     *  - T wave: asymmetric repolarization (~16 px, gradual rise / steeper fall)
+     *  - U wave: subtle positive deflection (~3 px)
+     *  - TP segment: isoelectric tail to tile end
+     *
+     * QRS width ≈ 0.08 s equivalent. T wave broader & asymmetric
+     * per Einthoven Lead II convention.
+     */
+    const ekgPath = [
+        /* isoelectric lead-in */
+        `M0,${BL}`,
+        `L30,${BL}`,
+        /* P wave — atrial depolarization (smooth dome) */
+        `C32,${BL} 34,${BL - 1} 36,${BL - 3}`,
+        `C38,${BL - 6} 41,${BL - 9} 44,${BL - 9}`,
+        `C47,${BL - 9} 50,${BL - 6} 52,${BL - 3}`,
+        `C54,${BL - 1} 56,${BL} 58,${BL}`,
+        /* PR segment — isoelectric */
+        `L70,${BL}`,
+        /* Q dip — small negative deflection */
+        `L71,${BL + 1}`,
+        `L72,${BL + 4}`,
+        /* R spike — sharp narrow upstroke / downstroke */
+        `L74,${BL - 18}`,
+        `L75,${BL - 30}`,
+        `L76,${BL - 18}`,
+        /* S nadir — quick descent past baseline */
+        `L78,${BL + 13}`,
+        /* S recovery — smooth return */
+        `C79,${BL + 9} 80,${BL + 3} 81,${BL}`,
+        /* ST segment — slight elevation (normal variant) */
+        `L91,${BL - 1}`,
+        /* T wave — asymmetric (gradual ascent, steeper descent) */
+        `C93,${BL - 2} 96,${BL - 6} 99,${BL - 10}`,
+        `C102,${BL - 14} 105,${BL - 16} 108,${BL - 16}`,
+        `C111,${BL - 16} 113,${BL - 14} 115,${BL - 10}`,
+        `C117,${BL - 5} 119,${BL - 1} 121,${BL}`,
+        /* brief isoelectric */
+        `L130,${BL}`,
+        /* U wave — subtle positive deflection */
+        `C131,${BL} 132,${BL - 1} 133,${BL - 2.5}`,
+        `C134,${BL - 3} 135,${BL - 2.5} 136,${BL - 1}`,
+        `C137,${BL} 138,${BL} 139,${BL}`,
+        /* TP segment — isoelectric tail */
+        `L${TILE},${BL}`,
+    ].join(' ');
 
     /* ── BPM drift callback ── */
     const driftBpm = useCallback(() => {
@@ -87,12 +129,13 @@ const HeartbeatSeparator = memo(() => {
         if (isStatic || !isInView) return;
         const path = pathRef.current;
         const dot = dotRef.current;
+        const dotGlow = dotGlowRef.current;
         const reveal = revealRef.current;
         const eraser = eraserRef.current;
         if (!path || !dot || !reveal || !eraser) return;
 
-        /* Sample the waveform path to build x→y lookup */
-        const numSamples = isMobileTier ? 400 : isReduced ? 500 : 2000;
+        /* Build x→y lookup table from waveform path */
+        const numSamples = isMobileTier ? 400 : isReduced ? 600 : 2000;
         const totalLen = path.getTotalLength();
         const sampled: { x: number; y: number }[] = [];
         for (let i = 0; i <= numSamples; i++) {
@@ -114,9 +157,9 @@ const HeartbeatSeparator = memo(() => {
             }
         }
 
-        const cycleMs = CYCLE * 1000;
         let rafId: number;
-        let start: number | null = null;
+        let lastTs: number | null = null;
+        let sweepProgress = 0;
         let lastBpmUpdate = 0;
         const BPM_INTERVAL = isMobileTier ? 4800 : 3200;
 
@@ -128,21 +171,58 @@ const HeartbeatSeparator = memo(() => {
         };
 
         const tick = (ts: number) => {
-            if (start === null) start = ts;
-            const progress = ((ts - start) % cycleMs) / cycleMs;
-            const x = progress * W;
-            const y = getY(x);
+            if (lastTs === null) {
+                lastTs = ts;
+                lastBpmUpdate = ts;
+            }
+            const dt = Math.min((ts - lastTs) / 1000, 0.05);
+            lastTs = ts;
 
-            /* Reveal mask: bright trace from 0 to sweep position */
+            /* Dynamic sweep speed tied to displayed BPM */
+            const beatsPerSecond = bpmValueRef.current / 60;
+            sweepProgress += (dt * beatsPerSecond) / BEATS_PER_SWEEP;
+            if (sweepProgress >= 1) sweepProgress -= 1;
+
+            const x = sweepProgress * W;
+
+            /* Respiratory baseline wander — ~15 breaths/min, ±1.2 px */
+            const fullTier = !isReduced && !isMobileTier;
+            const respiratoryOffset = fullTier
+                ? Math.sin(ts * 0.001 * 0.25 * Math.PI * 2) * 1.2
+                : 0;
+
+            const y = getY(x) + respiratoryOffset;
+
+            /* Apply respiratory wander to trace patterns */
+            if (fullTier) {
+                const tf = `translate(0,${respiratoryOffset.toFixed(2)})`;
+                corePatternRef.current?.setAttribute('patternTransform', tf);
+                glowPatternRef.current?.setAttribute('patternTransform', tf);
+            }
+
+            /* Reveal mask: bright trace from 0 → sweep position */
             reveal.setAttribute('width', String(Math.max(0, x)));
 
-            /* Eraser: dark gap ahead of sweep */
+            /* Eraser: soft gap ahead of sweep */
             eraser.setAttribute('x', String(x));
             eraser.setAttribute('width', String(Math.min(ERASER_W, W - x)));
 
             /* Leading dot tracks the waveform */
             dot.setAttribute('cx', String(x));
             dot.setAttribute('cy', String(y));
+
+            /* QRS-synchronized glow pulse */
+            if (dotGlow) {
+                const lx = ((x % TILE) + TILE) % TILE;
+                const qrsMid = (QRS_X_START + QRS_X_END) / 2;
+                const qrsHalf = (QRS_X_END - QRS_X_START) / 2;
+                const inQRS = lx >= QRS_X_START && lx <= QRS_X_END;
+                const intensity = inQRS ? 1 - Math.abs(lx - qrsMid) / qrsHalf : 0;
+                dotGlow.setAttribute('cx', String(x));
+                dotGlow.setAttribute('cy', String(y));
+                dotGlow.setAttribute('r', String(3 + intensity * 7));
+                dotGlow.setAttribute('opacity', String(0.1 + intensity * 0.4));
+            }
 
             /* BPM drift */
             if (ts - lastBpmUpdate >= BPM_INTERVAL) {
@@ -155,7 +235,20 @@ const HeartbeatSeparator = memo(() => {
 
         rafId = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(rafId);
-    }, [isInView, isStatic, isReduced, isMobileTier, driftBpm, CYCLE, W, TILE, BL, ERASER_W]);
+    }, [
+        isInView,
+        isStatic,
+        isReduced,
+        isMobileTier,
+        driftBpm,
+        BEATS_PER_SWEEP,
+        W,
+        TILE,
+        BL,
+        ERASER_W,
+        QRS_X_START,
+        QRS_X_END,
+    ]);
 
     return (
         <div
@@ -281,10 +374,21 @@ const HeartbeatSeparator = memo(() => {
                 transition={{ duration: 1.3, ease: 'easeOut' }}
             >
                 <defs>
-                    {/* ── Waveform pattern — dusty mauve ── */}
+                    {/* ── Phosphor glow filter (CRT monitor bloom) ── */}
+                    {!isStatic && !isMobileTier && (
+                        <filter id={id('phosphor')} x="-5%" y="-40%" width="110%" height="180%">
+                            <feGaussianBlur in="SourceGraphic" stdDeviation="1.5 2.5" />
+                        </filter>
+                    )}
 
-                    {/* Core trace */}
-                    <pattern id={id('core')} patternUnits="userSpaceOnUse" width={TILE} height={H}>
+                    {/* ── Core trace pattern ── */}
+                    <pattern
+                        ref={corePatternRef}
+                        id={id('core')}
+                        patternUnits="userSpaceOnUse"
+                        width={TILE}
+                        height={H}
+                    >
                         <path
                             d={ekgPath}
                             fill="none"
@@ -294,6 +398,26 @@ const HeartbeatSeparator = memo(() => {
                             strokeLinejoin="round"
                         />
                     </pattern>
+
+                    {/* ── Phosphor glow trace pattern — wider, softer ── */}
+                    {!isStatic && !isMobileTier && (
+                        <pattern
+                            ref={glowPatternRef}
+                            id={id('glow')}
+                            patternUnits="userSpaceOnUse"
+                            width={TILE}
+                            height={H}
+                        >
+                            <path
+                                d={ekgPath}
+                                fill="none"
+                                stroke="rgba(134,104,119,0.25)"
+                                strokeWidth="4.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            />
+                        </pattern>
+                    )}
 
                     {/* ── Eraser soft-edge gradient ── */}
                     <linearGradient
@@ -305,7 +429,7 @@ const HeartbeatSeparator = memo(() => {
                         y2="0"
                     >
                         <stop offset="0" stopColor="black" />
-                        <stop offset="0.6" stopColor="black" />
+                        <stop offset="0.5" stopColor="black" />
                         <stop offset="1" stopColor="rgb(48,48,48)" />
                     </linearGradient>
 
@@ -345,18 +469,42 @@ const HeartbeatSeparator = memo(() => {
                     strokeDasharray="3 6"
                 />
 
-                {/* ── Trace (all tiers use core pattern) ── */}
+                {/* ── Trace layers ── */}
                 {!isStatic ? (
                     <g mask={`url(#${id('sweep')})`}>
+                        {/* Phosphor glow layer (behind core trace) */}
+                        {!isMobileTier && (
+                            <rect
+                                x="0"
+                                y="0"
+                                width={W}
+                                height={H}
+                                fill={`url(#${id('glow')})`}
+                                {...(!isReduced ? { filter: `url(#${id('phosphor')})` } : {})}
+                            />
+                        )}
+                        {/* Core trace */}
                         <rect x="0" y="0" width={W} height={H} fill={`url(#${id('core')})`} />
                     </g>
                 ) : (
                     <rect x="0" y="0" width={W} height={H} fill={`url(#${id('core')})`} />
                 )}
 
-                {/* ── Leading sweep dot — luminous white-gold corona ── */}
+                {/* ── QRS-synchronized glow halo (behind dot) ── */}
                 {!isStatic && (
-                    <circle ref={dotRef} cx={0} cy={BL} r="3" fill="rgba(134,104,119,0.96)" />
+                    <circle
+                        ref={dotGlowRef}
+                        cx={0}
+                        cy={BL}
+                        r="3"
+                        fill="rgba(134,104,119,0.10)"
+                        opacity="0.1"
+                    />
+                )}
+
+                {/* ── Leading sweep dot ── */}
+                {!isStatic && (
+                    <circle ref={dotRef} cx={0} cy={BL} r="2.5" fill="rgba(134,104,119,0.96)" />
                 )}
             </motion.svg>
         </div>
