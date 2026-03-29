@@ -96,6 +96,7 @@ export const BreadcrumbNav = ({
                                             href={item.path}
                                             className="hover:text-primary transition-colors truncate max-w-[200px] inline-flex items-center gap-1"
                                             itemProp="item"
+                                            prefetch={false}
                                         >
                                             {isHome && (
                                                 <Home className="h-3.5 w-3.5 flex-shrink-0" />

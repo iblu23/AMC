@@ -3,6 +3,13 @@
  *
  * These hints tell the browser to start fetching important resources
  * before they are discovered by the parser, reducing LCP and FCP.
+ *
+ * DOCUMENT PREFETCHES REMOVED — prefetching page routes (e.g. /konsultacja,
+ * /services, /contact, /nasze-centrum and their locale variants) was causing
+ * edge request amplification: each prefetch hit the global middleware matcher,
+ * and non-locale paths triggered locale redirects, multiplying edge
+ * request count per page view.  Only static asset preloads and CDN
+ * connection hints are retained.
  */
 export function LandingPreloadHints({ nonce }: { nonce?: string }) {
     return (
@@ -30,10 +37,12 @@ export function LandingPreloadHints({ nonce }: { nonce?: string }) {
                 crossOrigin="anonymous"
             />
             <link rel="dns-prefetch" href="//cdn.artmedicalcenter.com" />
-            <link rel="prefetch" href="/konsultacja" as="document" />
-            <link rel="prefetch" href="/services" as="document" />
-            <link rel="prefetch" href="/contact" as="document" />
-            <link rel="prefetch" href="/nasze-centrum" as="document" />
+            {/*
+              Document prefetches for /konsultacja, /services, /contact,
+              /nasze-centrum intentionally removed to prevent edge request
+              amplification.  Navigation speed is preserved by Next.js router
+              cache and viewport-based prefetch on the <Link> components.
+            */}
             {/*
               Prefetch framer-motion vendor chunk during idle time.
               This chunk is needed for below-fold animations but should not block initial render.
@@ -56,46 +65,15 @@ if('requestIdleCallback' in window){
 `,
                 }}
             />
-            <script
-                nonce={nonce}
-                suppressHydrationWarning
-                dangerouslySetInnerHTML={{
-                    __html: `
-(function(){
-    try {
-        var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-        var saveData = !!(conn && conn.saveData);
-        var ect = (conn && conn.effectiveType) || '';
-        var downlink = (conn && conn.downlink) || 0;
-        var aggressive = !saveData && ect === '4g' && downlink >= 8;
-        if (!aggressive) return;
-
-        var prefetch = function(href, asType){
-            var el = document.createElement('link');
-            el.rel = 'prefetch';
-            el.href = href;
-            if (asType) el.as = asType;
-            document.head.appendChild(el);
-        };
-
-        var run = function(){
-            prefetch('/api/optimize-image?src=%2FKwiatek.png&width=1200&quality=78&format=webp','image');
-            prefetch('/api/optimize-image?src=%2FKwiatek.png&width=1600&quality=60&format=avif','image');
-            prefetch('/pl/konsultacja','document');
-            prefetch('/en/konsultacja','document');
-            prefetch('/de/konsultacja','document');
-        };
-
-        if ('requestIdleCallback' in window) {
-            window.requestIdleCallback(run, { timeout: 2500 });
-        } else {
-            setTimeout(run, 1200);
-        }
-    } catch (_) {}
-})();
-`,
-                }}
-            />
+            {/*
+              Aggressive idle-time document prefetches for locale variants
+              (/pl/konsultacja, /en/konsultacja, /de/konsultacja) and
+              optimize-image API calls intentionally removed.
+              Each of those generated additional edge function invocations.
+              The framer-motion chunk prefetch above is safe because it
+              targets /_next/static/ which is excluded from the middleware
+              matcher.
+            */}
         </>
     );
 }

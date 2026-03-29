@@ -430,33 +430,27 @@ function resolvePrefetchProfile(request: NextRequest): PrefetchProfile {
     return 'standard';
 }
 
+/**
+ * Network-aware prefetch header injection — DISABLED.
+ *
+ * Previously this injected `Link: rel=prefetch` headers for document routes
+ * on every GET response, causing edge request amplification: each prefetched
+ * URL hit the global middleware matcher, and non-locale paths triggered
+ * redirects, doubling the edge request count per page view.
+ *
+ * Only the observability header (`x-amc-prefetch-profile`) is retained so
+ * downstream analytics can still see the client's network tier.
+ */
 function applyNetworkAwarePrefetchHeaders(response: NextResponse, request: NextRequest): void {
     if (request.method !== 'GET' || request.nextUrl.pathname.startsWith('/api')) {
         return;
     }
 
     const profile = resolvePrefetchProfile(request);
-    const locale = resolveRequestLocale(request.nextUrl.pathname);
-    const bookingRoutes = [`/${locale}/konsultacja`, `/${locale}/services`, `/${locale}/contact`];
-
     response.headers.set('x-amc-prefetch-profile', profile);
-    response.headers.set('x-amc-prefetch-routes', bookingRoutes.join(','));
 
-    if (profile === 'constrained') {
-        return;
-    }
-
-    const existingLink = response.headers.get('Link');
-    const links = bookingRoutes.map((route) => `<${route}>; rel=prefetch; as=document`);
-
-    if (profile === 'aggressive') {
-        links.push('</Kwiatek.png>; rel=preload; as=image; fetchpriority=high');
-    }
-
-    response.headers.set(
-        'Link',
-        existingLink ? `${existingLink}, ${links.join(', ')}` : links.join(', ')
-    );
+    // Document prefetch Link headers removed to prevent edge request amplification.
+    // Static asset preload (e.g. hero image) is handled in LandingPreloadHints instead.
 }
 
 function detectGeoCountry(request: NextRequest): string {
@@ -494,6 +488,31 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
     const cspNonce = crypto.randomUUID().replace(/-/g, '');
     const startedAt = Date.now();
+
+    /**
+     * Prefetch request bypass — prevent redirect amplification.
+     *
+     * Browsers send `Purpose: prefetch` or `Sec-Purpose: prefetch` when
+     * executing `<link rel="prefetch">` or `<Link>` auto-prefetch.
+     * If we let these hit the full middleware (especially locale redirects),
+     * a single prefetch can become 2–3 edge requests.  Short-circuit here
+     * so prefetch traffic never triggers redirects, WAF scoring, or auth
+     * checks — it just passes through to the origin/cache unchanged.
+     */
+    const isPrefetch =
+        request.headers.get('purpose') === 'prefetch' ||
+        request.headers.get('sec-purpose') === 'prefetch' ||
+        request.headers.get('x-purpose') === 'prefetch' ||
+        request.headers.get('sec-fetch-purpose') === 'prefetch';
+
+    if (isPrefetch) {
+        const prefetchResponse = NextResponse.next({
+            request: { headers: new Headers(request.headers) },
+        });
+        prefetchResponse.headers.set('x-request-id', requestId);
+        return prefetchResponse;
+    }
+
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set('x-request-id', requestId);
     requestHeaders.set('x-csp-nonce', cspNonce);
@@ -802,6 +821,25 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
     return finalizeResponse(localeResponse, request, requestId, startedAt, cspNonce);
 }
 
+/**
+ * Middleware matcher — narrowed to prevent edge request amplification.
+ *
+ * Previously `/:path*` matched ALL requests including `_next/`, static
+ * assets, and browser-initiated prefetches, causing every synthetic
+ * request to be counted as an Edge Request / Function Invocation.
+ *
+ * The negative lookahead excludes:
+ *   - `_next/`        — Next.js internal assets
+ *   - `api/`          — handled separately inside the middleware body
+ *     (kept here so WAF + rate-limiting still run; remove if not needed)
+ *   - `static/`       — public static directory
+ *   - files with extensions (e.g. `.png`, `.js`, `.ico`, `.xml`, `.json`)
+ *
+ * NOTE: `api/` is NOT excluded from the matcher because the middleware
+ * applies WAF, rate-limiting, auth, and cache-control to API routes.
+ * If you want to exclude specific API sub-paths, add them to the
+ * negative lookahead explicitly.
+ */
 export const config = {
-    matcher: '/:path*',
+    matcher: ['/((?!_next|static|.*\\..*).*)'],
 };

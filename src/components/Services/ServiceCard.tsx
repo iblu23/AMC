@@ -87,13 +87,21 @@ const ServiceCard = ({
                 className="relative group block w-full max-w-sm"
                 tabIndex={isActive ? 0 : -1}
                 aria-hidden={!isActive}
+                prefetch={false}
             >
                 <motion.div
                     whileHover={isActive ? { scale: 1.05, y: -5 } : undefined}
                     className="relative overflow-hidden rounded-[2.5rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300"
                 >
                     {/* Glow effect */}
-                    <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: 'var(--glow-opacity, 0.35)' }} />
+                    <div
+                        className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300"
+                        style={{
+                            background:
+                                'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
+                            opacity: 'var(--glow-opacity, 0.35)',
+                        }}
+                    />
 
                     <div className="relative z-10 p-8 md:p-10">
                         {/* Interior Glass Panel */}
