@@ -5,6 +5,8 @@ import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { TransitionLink } from './TransitionLink';
 
+const futuraFontStack = 'Futura, "Futura PT", "Avenir Next", Avenir, "Century Gothic", sans-serif';
+
 const Services = memo(() => {
     const { t } = useTranslation();
     const sectionRef = useRef<HTMLElement>(null);
@@ -105,7 +107,10 @@ const Services = memo(() => {
                                 to="/cennik"
                                 className="group/btn relative px-8 py-3 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300"
                             >
-                                <span className="relative z-10">
+                                <span
+                                    className="relative z-10"
+                                    style={{ fontFamily: futuraFontStack }}
+                                >
                                     {t('services.section.priceListButton')}
                                 </span>
                                 <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300" />
@@ -114,7 +119,10 @@ const Services = memo(() => {
                                 to="/galeria"
                                 className="group/btn relative px-8 py-3 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300"
                             >
-                                <span className="relative z-10">
+                                <span
+                                    className="relative z-10"
+                                    style={{ fontFamily: futuraFontStack }}
+                                >
                                     {t('services.section.galleryButton')}
                                 </span>
                                 <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300" />
@@ -123,7 +131,10 @@ const Services = memo(() => {
                                 to="/zabiegi"
                                 className="group/btn relative px-8 py-3 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300"
                             >
-                                <span className="relative z-10">
+                                <span
+                                    className="relative z-10"
+                                    style={{ fontFamily: futuraFontStack }}
+                                >
                                     {t('services.section.allButton')}
                                 </span>
                                 <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300" />

@@ -6,6 +6,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 
+const futuraFontStack = 'Futura, "Futura PT", "Avenir Next", Avenir, "Century Gothic", sans-serif';
+
 // ─── CSS Glass Shimmer (replaces 3-D canvas) ────────────────────────────────
 const GlassShimmer = memo(() => (
     <div
@@ -375,8 +377,7 @@ export const FuturisticHeroPanel = memo(
                                     style={{
                                         letterSpacing: '0.14em',
                                         color: 'rgba(46,25,43,0.80)',
-                                        fontFamily:
-                                            'var(--font-poltawski-nowy), var(--font-heading), serif',
+                                        fontFamily: futuraFontStack,
                                     }}
                                 >
                                     {primaryCta}
@@ -411,8 +412,7 @@ export const FuturisticHeroPanel = memo(
                                     style={{
                                         letterSpacing: '0.14em',
                                         color: 'rgba(46,25,43,0.55)',
-                                        fontFamily:
-                                            'var(--font-poltawski-nowy), var(--font-heading), serif',
+                                        fontFamily: futuraFontStack,
                                     }}
                                 >
                                     {secondaryCta}

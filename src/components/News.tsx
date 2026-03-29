@@ -16,6 +16,8 @@ const NewsModal = dynamic(() => import('./NewsModal').then((mod) => mod.NewsModa
     loading: () => null,
 });
 
+const futuraFontStack = 'Futura, "Futura PT", "Avenir Next", Avenir, "Century Gothic", sans-serif';
+
 const News = () => {
     const { t } = useTranslation();
     const { articles, loading } = useNews(1, 10);
@@ -174,7 +176,9 @@ const News = () => {
                                         to="/aktualnosci"
                                         className="group/cta relative inline-flex items-center gap-2 px-8 py-3 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300"
                                     >
-                                        {t('news.seeAll')}
+                                        <span style={{ fontFamily: futuraFontStack }}>
+                                            {t('news.seeAll')}
+                                        </span>
                                         <ArrowRight
                                             size={16}
                                             className="group-hover/cta:translate-x-1 transition-transform duration-300"

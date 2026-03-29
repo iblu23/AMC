@@ -8,6 +8,7 @@ import { usePerformanceMode, useBreakpoint, BREAKPOINTS } from '../hooks/useRedu
 import { useContentLang } from '../hooks/useTranslatedContent';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
+const futuraFontStack = 'Futura, "Futura PT", "Avenir Next", Avenir, "Century Gothic", sans-serif';
 
 interface ApiTestimonial {
     id: number;
@@ -643,7 +644,10 @@ const Testimonials = () => {
                         rel="noopener noreferrer"
                         className="group/cta inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300 hover:shadow-[0_0_25px_rgba(139,92,246,0.12)]"
                     >
-                        <span className="relative z-10 flex items-center gap-2">
+                        <span
+                            className="relative z-10 flex items-center gap-2"
+                            style={{ fontFamily: futuraFontStack }}
+                        >
                             {t('testimonials.cta')}
                             <ChevronRight
                                 size={16}

@@ -7,14 +7,14 @@ import { ScrollNarrativeSection } from '@/components/motion/ScrollNarrativeSecti
 const FeaturedGallery = dynamic(() => import('@/components/FeaturedGallery'), {
     ssr: false,
     loading: () => (
-        <div className="min-h-[420px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse" />
+        <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse" />
     ),
 });
 
 const AboutSection = dynamic(() => import('@/components/AboutSection'), {
     ssr: false,
     loading: () => (
-        <div className="min-h-[420px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse" />
+        <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse" />
     ),
 });
 
@@ -84,8 +84,10 @@ export default function GalleryAboutSection() {
                         }}
                     >
                         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[40%_60%] xl:grid-cols-[42%_58%] xl:gap-8">
-                                <FeaturedGallery />
+                            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[55%_45%] xl:grid-cols-[56%_44%] xl:gap-8 items-start">
+                                <div className="h-full">
+                                    <FeaturedGallery />
+                                </div>
                                 <div className="h-full">
                                     <AboutSection />
                                 </div>
@@ -99,9 +101,9 @@ export default function GalleryAboutSection() {
                     style={{ paddingTop: 0 }}
                 >
                     <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[40%_60%] xl:grid-cols-[42%_58%] xl:gap-8">
-                            <div className="min-h-[420px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse" />
-                            <div className="min-h-[420px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse" />
+                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[55%_45%] xl:grid-cols-[56%_44%] xl:gap-8">
+                            <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse" />
+                            <div className="min-h-[160px] sm:min-h-[200px] lg:min-h-[240px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse" />
                         </div>
                     </div>
                 </section>

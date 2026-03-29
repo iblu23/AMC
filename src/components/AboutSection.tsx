@@ -9,6 +9,7 @@ import { TransitionLink } from './TransitionLink';
 
 const HERO_SECTION_DIVIDER_BACKGROUND =
     'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.4) 30%, rgba(206, 162, 119, 0.4) 70%, transparent 100%)';
+const futuraFontStack = 'Futura, "Futura PT", "Avenir Next", Avenir, "Century Gothic", sans-serif';
 
 const AboutSection = () => {
     const { t } = useTranslation();
@@ -50,14 +51,14 @@ const AboutSection = () => {
                 <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-20 pointer-events-none" />
                 <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-tl from-white/10 via-transparent to-transparent opacity-15 pointer-events-none" />
 
-                <div className="relative z-10 flex h-full items-start justify-center w-full p-6 md:p-8 lg:p-12">
-                    <div className="space-y-6 relative z-10 w-full max-w-2xl">
+                <div className="relative z-10 flex h-full items-center justify-center w-full p-6 md:p-8 lg:p-12">
+                    <div className="space-y-6 relative z-10 w-full max-w-2xl mx-auto text-center">
                         {/* Premium label */}
                         <motion.div
                             initial={{ opacity: 0, y: 10 }}
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
                             transition={{ duration: 0.6, delay: 0.15 }}
-                            className="flex items-center gap-3"
+                            className="flex items-center justify-center gap-3"
                         >
                             <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/25" />
                             <span className="text-xs uppercase tracking-[0.2em] text-foreground/40 font-medium">
@@ -71,19 +72,19 @@ const AboutSection = () => {
                             initial={{ opacity: 0, y: 15 }}
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
                             transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                            className="space-y-1"
+                            className="space-y-1 text-center"
                         >
-                            <h2 className="font-script text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-foreground leading-tight">
+                            <h2 className="font-script text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-foreground leading-tight text-center">
                                 {t('home.about.title')}
                             </h2>
                         </motion.div>
 
                         <motion.div
-                            className="flex"
+                            className="flex justify-center"
                             initial={{ opacity: 0, scaleX: 0 }}
                             animate={isInView ? { opacity: 1, scaleX: 1 } : {}}
                             transition={{ duration: 0.6, delay: 0.3 }}
-                            style={{ transformOrigin: 'left center' }}
+                            style={{ transformOrigin: 'center center' }}
                         >
                             <div className="h-px w-20 relative overflow-hidden">
                                 <div
@@ -100,14 +101,15 @@ const AboutSection = () => {
                             initial={{ opacity: 0, y: 15 }}
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
                             transition={{ duration: 0.6, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                            className="space-y-4 text-base md:text-lg leading-relaxed text-foreground/60 font-light"
+                            className="space-y-4 relative text-base sm:text-lg md:text-xl max-w-2xl mx-auto px-4 leading-relaxed font-light tracking-wide mt-8 text-center font-sans"
+                            style={{ color: 'rgba(46,25,43,0.82)' }}
                         >
                             <p>{t('home.about.paragraph1')}</p>
                             <p>{t('home.about.paragraph2')}</p>
                         </motion.div>
 
                         <motion.div
-                            className="flex"
+                            className="flex justify-center"
                             initial={{ opacity: 0 }}
                             animate={isInView ? { opacity: 1 } : {}}
                             transition={{ duration: 0.4, delay: 0.5 }}
@@ -121,6 +123,7 @@ const AboutSection = () => {
 
                         {/* CTA Button - Premium style */}
                         <motion.div
+                            className="flex justify-center"
                             initial={{ opacity: 0, y: 15 }}
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
                             transition={{ duration: 0.6, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
@@ -129,7 +132,10 @@ const AboutSection = () => {
                                 to="/nasze-centrum"
                                 className="group/cta relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300 hover:shadow-[0_0_25px_rgba(139,92,�12)]"
                             >
-                                <span className="relative z-10 flex items-center gap-2">
+                                <span
+                                    className="relative z-10 flex items-center gap-2"
+                                    style={{ fontFamily: futuraFontStack }}
+                                >
                                     {t('buttons.readMore')}
                                     <ArrowRight
                                         size={16}

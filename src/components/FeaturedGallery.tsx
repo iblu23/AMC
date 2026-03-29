@@ -11,6 +11,7 @@ import {
     normalizeImageSource,
 } from '../utils/responsiveImageUrl';
 import { getFeaturedGalleryLayout } from '../utils/galleryImageLayout';
+import { useBreakpoint } from '../hooks/useReducedMotion';
 
 const AUTOPLAY_MS = 5000;
 
@@ -18,6 +19,7 @@ const FeaturedGallery = () => {
     const { t } = useTranslation();
     const { photos, loading } = useSectionPhotos('home_featured');
     const { shouldReduceAnimations } = usePerformanceMode();
+    const { isDesktop } = useBreakpoint();
     const sectionRef = useRef<HTMLDivElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
@@ -42,11 +44,12 @@ const FeaturedGallery = () => {
     );
     const previewAspectRatio = galleryLayout.aspectRatio;
     const galleryMinHeightClass = galleryLayout.isPortrait
-        ? 'min-h-[380px] sm:min-h-[460px] lg:min-h-[560px]'
-        : 'min-h-[340px] sm:min-h-[420px] lg:min-h-[500px]';
+        ? 'min-h-[100px] sm:min-h-[124px] lg:min-h-[150px]'
+        : 'min-h-[90px] sm:min-h-[114px] lg:min-h-[134px]';
     const imageViewportPaddingClass = galleryLayout.isPortrait
         ? 'p-3 sm:p-4 lg:p-5'
         : 'p-4 sm:p-5 lg:p-6';
+    const aspectRatioStyle = isDesktop ? undefined : { aspectRatio: previewAspectRatio.toString() };
 
     const next = useCallback(() => setCurrent((i) => (i + 1) % count), [count]);
     const prev = useCallback(() => setCurrent((i) => (i - 1 + count) % count), [count]);
@@ -61,8 +64,8 @@ const FeaturedGallery = () => {
         <motion.div
             ref={sectionRef}
             data-bp="featured-gallery"
-            className={`relative group w-full ${galleryMinHeightClass}`}
-            style={{ aspectRatio: previewAspectRatio.toString() }}
+            className={`relative group w-full h-full lg:max-h-[70vh] ${galleryMinHeightClass}`}
+            style={aspectRatioStyle}
             initial={shouldReduceAnimations ? false : { opacity: 0, y: 40 }}
             animate={shouldReduceAnimations ? undefined : isInView ? { opacity: 1, y: 0 } : {}}
             transition={
@@ -90,8 +93,8 @@ const FeaturedGallery = () => {
 
             {/* Layer 3: Main glass panel */}
             <div
-                className={`relative w-full h-full ${galleryMinHeightClass} overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500 fine-pointer:hover:scale-[1.005] fine-pointer:hover:-translate-y-0.5`}
-                style={{ aspectRatio: previewAspectRatio.toString() }}
+                className={`relative w-full h-full lg:max-h-[70vh] ${galleryMinHeightClass} overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500 fine-pointer:hover:scale-[1.005] fine-pointer:hover:-translate-y-0.5`}
+                style={aspectRatioStyle}
             >
                 {/* Inner shimmer layers */}
                 <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-20 pointer-events-none z-10" />
