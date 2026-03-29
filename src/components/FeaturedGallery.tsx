@@ -4,14 +4,13 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useSectionPhotos } from '../hooks/useGallerySections';
-import { usePerformanceMode } from '../hooks/useReducedMotion';
+import { useBreakpoint, usePerformanceMode } from '../hooks/useReducedMotion';
 import {
     buildOptimizedImageUrl,
     buildOptimizedSrcSet,
     normalizeImageSource,
 } from '../utils/responsiveImageUrl';
 import { getFeaturedGalleryLayout } from '../utils/galleryImageLayout';
-import { useBreakpoint } from '../hooks/useReducedMotion';
 
 const AUTOPLAY_MS = 5000;
 

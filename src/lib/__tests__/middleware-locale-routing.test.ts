@@ -9,7 +9,7 @@ vi.mock('next-intl/middleware', () => ({
 
 describe('middleware locale-aware routing for location intersections', () => {
     it('redirects non-localized location-procedure URL to detected locale', async () => {
-        const middlewareModule = await import('../../../middleware');
+        const middlewareModule = await import('../../proxy');
         const middleware = middlewareModule.default;
 
         const request = new NextRequest('http://localhost/zabiegi/abdominoplastyka/berlin', {
@@ -25,7 +25,7 @@ describe('middleware locale-aware routing for location intersections', () => {
     });
 
     it('preserves location-procedure suffix when redirecting legacy section with locale', async () => {
-        const middlewareModule = await import('../../../middleware');
+        const middlewareModule = await import('../../proxy');
         const middleware = middlewareModule.default;
 
         const request = new NextRequest('http://localhost/de/zabiegi/abdominoplastyka/berlin');
@@ -37,7 +37,7 @@ describe('middleware locale-aware routing for location intersections', () => {
     });
 
     it('uses NEXT_LOCALE cookie when redirecting non-localized intersection URL', async () => {
-        const middlewareModule = await import('../../../middleware');
+        const middlewareModule = await import('../../proxy');
         const middleware = middlewareModule.default;
 
         const request = new NextRequest('http://localhost/zabiegi/rinoplastyka/hamburg', {
@@ -53,7 +53,7 @@ describe('middleware locale-aware routing for location intersections', () => {
     });
 
     it('passes through localized non-legacy intersection paths', async () => {
-        const middlewareModule = await import('../../../middleware');
+        const middlewareModule = await import('../../proxy');
         const middleware = middlewareModule.default;
 
         const request = new NextRequest('http://localhost/en/procedures/rhinoplasty/berlin');
@@ -66,7 +66,7 @@ describe('middleware locale-aware routing for location intersections', () => {
     });
 
     it('passes through non-localized international market landing routes', async () => {
-        const middlewareModule = await import('../../../middleware');
+        const middlewareModule = await import('../../proxy');
         const middleware = middlewareModule.default;
 
         const request = new NextRequest('http://localhost/facelift');
@@ -78,7 +78,7 @@ describe('middleware locale-aware routing for location intersections', () => {
     });
 
     it('passes through global international route without locale prefix', async () => {
-        const middlewareModule = await import('../../../middleware');
+        const middlewareModule = await import('../../proxy');
         const middleware = middlewareModule.default;
 
         const request = new NextRequest('http://localhost/international');

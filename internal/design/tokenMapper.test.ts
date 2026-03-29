@@ -23,13 +23,7 @@ describe('mapTailwindToTokens', () => {
 
     it('normalizes array-like class input through clsx', () => {
         expect(
-            mapTailwindToTokens([
-                'bg-secondary',
-                undefined,
-                'px-6',
-                false && 'text-xl',
-                'rounded-lg',
-            ])
+            mapTailwindToTokens(['bg-secondary', undefined, 'px-6', undefined, 'rounded-lg'])
         ).toEqual({
             colors: ['color.secondary'],
             spacing: ['spacing.md'],

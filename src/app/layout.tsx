@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Cormorant, Poltawski_Nowy, Lato } from 'next/font/google';
 import '../index.css';
 import { headers } from 'next/headers';
@@ -190,7 +190,6 @@ export const metadata: Metadata = {
     description:
         'Board-certified plastic surgery and aesthetic medicine at Art Medical Center AMC in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more.',
     manifest: '/manifest.json',
-    themeColor: '#6f4d7c',
     robots: {
         index: true,
         follow: true,
@@ -222,6 +221,10 @@ export const metadata: Metadata = {
     verification: {
         google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
     },
+};
+
+export const viewport: Viewport = {
+    themeColor: SEO_CONFIG.themeColor,
 };
 
 export default async function RootLayout({

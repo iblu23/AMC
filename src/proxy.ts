@@ -1,23 +1,23 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
-import { log } from './lib/logger';
-import { applyCacheControl, CACHE_CONTROL } from './src/lib/cache/policies';
-import { routing } from './src/app/i18n/routing';
-import { evaluateWafRequest } from './src/server/security/waf';
-import {
-    emitWafBlockSecurityEvent,
-    recordApiRequest,
-    hashClientIp,
-} from './src/server/security/securityEventAggregator';
-import { getJwtSecret as resolveJwtSecret } from './src/server/security/jwtSecret';
-import { getMarketFromGeoCountry, isCountryMarketPath } from './src/lib/internationalMarkets';
+import { log } from '../lib/logger';
+import { routing } from './app/i18n/routing';
+import { applyCacheControl, CACHE_CONTROL } from './lib/cache/policies';
 import {
     detectEdgeSignals,
     EDGE_HEADER_DEVICE_TIER,
     EDGE_HEADER_NETWORK_SPEED,
-} from './src/lib/performance/edgeDetection';
-import { rateLimitMiddlewareAsync } from './src/middleware/rateLimiting';
-import { getClientIp } from './src/server/utils/rateLimit';
+} from './lib/performance/edgeDetection';
+import { getMarketFromGeoCountry, isCountryMarketPath } from './lib/internationalMarkets';
+import { rateLimitMiddlewareAsync } from './middleware/rateLimiting';
+import { evaluateWafRequest } from './server/security/waf';
+import {
+    emitWafBlockSecurityEvent,
+    recordApiRequest,
+    hashClientIp,
+} from './server/security/securityEventAggregator';
+import { getJwtSecret as resolveJwtSecret } from './server/security/jwtSecret';
+import { getClientIp } from './server/utils/rateLimit';
 
 type Locale = 'pl' | 'en' | 'de';
 type LegacyInternationalLanding = {
@@ -46,10 +46,10 @@ const MARKET_TO_LEGACY_LANDING: Record<string, LegacyInternationalLanding> = {
 
 const intlMiddleware = createMiddleware(routing);
 
-function detectLocale(request: NextRequest): 'pl' | 'en' | 'de' {
+function detectLocale(request: NextRequest): Locale {
     const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value;
-    if (cookieLocale && routing.locales.includes(cookieLocale as 'pl' | 'en' | 'de')) {
-        return cookieLocale as 'pl' | 'en' | 'de';
+    if (cookieLocale && routing.locales.includes(cookieLocale as Locale)) {
+        return cookieLocale as Locale;
     }
 
     const acceptLanguage = request.headers.get('accept-language');
@@ -58,17 +58,17 @@ function detectLocale(request: NextRequest): 'pl' | 'en' | 'de' {
             .split(',')
             .map((entry) => {
                 const [langTag, ...params] = entry.trim().split(';');
-                const qParam = params.find((p) => p.trim().startsWith('q='));
+                const qParam = params.find((parameter) => parameter.trim().startsWith('q='));
                 const q = qParam ? parseFloat(qParam.trim().substring(2)) : 1.0;
                 return { lang: langTag.trim().toLowerCase(), q: Number.isNaN(q) ? 0 : q };
             })
             .filter(({ q }) => q > 0)
-            .sort((a, b) => b.q - a.q);
+            .sort((left, right) => right.q - left.q);
 
         for (const { lang } of parsed) {
             const primary = lang.split('-')[0];
-            if (routing.locales.includes(primary as 'pl' | 'en' | 'de')) {
-                return primary as 'pl' | 'en' | 'de';
+            if (routing.locales.includes(primary as Locale)) {
+                return primary as Locale;
             }
         }
     }
@@ -293,7 +293,7 @@ function isAdminPage(pathname: string): boolean {
 
 function getJwtSecret(): string | null {
     return resolveJwtSecret({
-        context: 'middleware',
+        context: 'proxy',
         allowDevelopmentFallback: true,
         throwOnMissingInProduction: false,
     });
@@ -432,7 +432,7 @@ function isLocaleInternationalPath(pathname: string): boolean {
     );
 }
 
-export default async function middleware(request: NextRequest): Promise<NextResponse> {
+export default async function proxy(request: NextRequest): Promise<NextResponse> {
     const pathname = request.nextUrl.pathname;
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
     const cspNonce = crypto.randomUUID().replace(/-/g, '');
@@ -491,7 +491,6 @@ export default async function middleware(request: NextRequest): Promise<NextResp
 
     const wafDecision = evaluateWafRequest(request, { requestId, geoCountry });
 
-    // Track total API requests for 429-rate % calculation
     if (pathname.startsWith('/api')) {
         recordApiRequest();
     }
@@ -519,13 +518,12 @@ export default async function middleware(request: NextRequest): Promise<NextResp
         });
     }
 
-    // Emit structured WAF block event for aggregation & dashboarding
     if (wafDecision.wouldBlock && wafDecision.matches.length > 0) {
         const clientIp = getClientIp(request);
         emitWafBlockSecurityEvent({
             ipHashed: hashClientIp(clientIp),
             anomalyScore: wafDecision.anomalyScore,
-            triggeredRules: wafDecision.matches.map((m) => m.ruleId),
+            triggeredRules: wafDecision.matches.map((match) => match.ruleId),
             action: wafDecision.action,
             reason: wafDecision.reason,
             endpoint: pathname,
@@ -606,7 +604,7 @@ export default async function middleware(request: NextRequest): Promise<NextResp
             }
 
             const localePrefix = pathname.split('/').filter(Boolean)[0];
-            const locale = routing.locales.includes(localePrefix as 'pl' | 'en' | 'de')
+            const locale = routing.locales.includes(localePrefix as Locale)
                 ? localePrefix
                 : detectLocale(request);
 
@@ -618,7 +616,6 @@ export default async function middleware(request: NextRequest): Promise<NextResp
         }
     }
 
-    // ── Distributed rate limiting (after WAF + auth, before API passthrough) ──
     if (pathname.startsWith('/api')) {
         const rateLimitResponse = await rateLimitMiddlewareAsync(request);
         if (rateLimitResponse) {
