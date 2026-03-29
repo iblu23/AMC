@@ -7,30 +7,26 @@ import { usePerformanceMode } from '../hooks/useReducedMotion';
 /**
  * HeartbeatSeparator — Hospital-grade single-lead EKG monitor separator.
  *
- * A continuous sweep trace replicates a real bedside cardiac monitor with
- * physiologically accurate PQRST complex morphology (Lead II, sinus rhythm).
- * Features phosphor-glow CRT aesthetic, respiratory baseline wander,
- * QRS-synchronized luminance pulses, and BPM-driven dynamic sweep speed.
+ * Canvas-based progressive draw replicating a real bedside cardiac monitor.
+ * The trace sweeps left-to-right, then fades out with a brief blank pause
+ * before restarting — matching the refresh cycle of actual equipment.
+ *
+ * Each heartbeat is generated with slight per-beat variability in P/QRS/T
+ * amplitudes, producing a physiologically realistic, non-robotic signal.
  *
  * Tiers:
- *   full    — Phosphor glow + sweep + BPM-driven timing + respiratory wander + QRS pulse
- *   reduced — Core trace + sweep (no glow filter, no wander)
- *   mobile  — Core trace + sweep (no glow layer)
- *   static  — Frozen luminous waveform, no animation
+ *   full    — Phosphor glow + respiratory wander + QRS pulse + BPM-driven speed
+ *   reduced — Core trace only (no glow, no wander)
+ *   mobile  — Core trace only (no glow)
+ *   static  — Frozen SVG waveform, no animation
  */
 const HeartbeatSeparator = memo(() => {
     const uid = useId();
     const ref = useRef<HTMLDivElement>(null);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
     const isInView = useInView(ref, { once: true, amount: 0.3 });
     const prefersReducedMotion = useReducedMotion();
     const { shouldReduceAnimations, isLowPower, isMobilePremium } = usePerformanceMode();
-    const pathRef = useRef<SVGPathElement>(null);
-    const dotRef = useRef<SVGCircleElement>(null);
-    const dotGlowRef = useRef<SVGCircleElement>(null);
-    const revealRef = useRef<SVGRectElement>(null);
-    const eraserRef = useRef<SVGRectElement>(null);
-    const corePatternRef = useRef<SVGPatternElement>(null);
-    const glowPatternRef = useRef<SVGPatternElement>(null);
     const bpmRef = useRef<HTMLSpanElement>(null);
 
     /* ── Derived performance tier ── */
@@ -45,72 +41,37 @@ const HeartbeatSeparator = memo(() => {
     /* ── Unique SVG IDs ── */
     const id = (name: string) => `ekg-${name}-${uid}`;
 
-    /* ── Dimensions & timing ── */
-    const TILE = 200;
+    /* ── Virtual coordinate space ── */
+    const VW = 1400;
+    const VH = 60;
     const BL = 34;
-    const W = 1400;
-    const H = 60;
-    const ERASER_W = 36;
-    const BEATS_PER_SWEEP = W / TILE;
-    const QRS_X_START = 70;
-    const QRS_X_END = 83;
+    const TILE = 200;
 
-    /* ── Physiologically accurate PQRST waveform (Lead II, sinus rhythm) ──
-     *
-     * Tile: 200×60 px, baseline y = 34
-     *
-     * Normal resting sinus rhythm at 72 BPM:
-     *  - Isoelectric lead-in (TP segment from prior beat)
-     *  - P wave: smooth atrial depolarization dome (~9 px, ~80 ms equiv)
-     *  - PR segment: isoelectric return (~120 ms equiv)
-     *  - QRS complex (~80 ms equiv):
-     *      Q: small negative deflection (~4 px below BL)
-     *      R: tall narrow positive spike (~30 px above BL)
-     *      S: negative deflection (~13 px below BL)
-     *  - ST segment: slight elevation (~1 px, normal variant)
-     *  - T wave: asymmetric repolarization (~16 px, gradual rise / steeper fall)
-     *  - U wave: subtle positive deflection (~3 px)
-     *  - TP segment: isoelectric tail to tile end
-     *
-     * QRS width ≈ 0.08 s equivalent. T wave broader & asymmetric
-     * per Einthoven Lead II convention.
-     */
-    const ekgPath = [
-        /* isoelectric lead-in */
+    /* ── Static PQRST path for frozen fallback ── */
+    const staticEkgPath = [
         `M0,${BL}`,
         `L30,${BL}`,
-        /* P wave — atrial depolarization (smooth dome) */
         `C32,${BL} 34,${BL - 1} 36,${BL - 3}`,
         `C38,${BL - 6} 41,${BL - 9} 44,${BL - 9}`,
         `C47,${BL - 9} 50,${BL - 6} 52,${BL - 3}`,
         `C54,${BL - 1} 56,${BL} 58,${BL}`,
-        /* PR segment — isoelectric */
         `L70,${BL}`,
-        /* Q dip — small negative deflection */
         `L71,${BL + 1}`,
         `L72,${BL + 4}`,
-        /* R spike — sharp narrow upstroke / downstroke */
         `L74,${BL - 18}`,
         `L75,${BL - 30}`,
         `L76,${BL - 18}`,
-        /* S nadir — quick descent past baseline */
         `L78,${BL + 13}`,
-        /* S recovery — smooth return */
         `C79,${BL + 9} 80,${BL + 3} 81,${BL}`,
-        /* ST segment — slight elevation (normal variant) */
         `L91,${BL - 1}`,
-        /* T wave — asymmetric (gradual ascent, steeper descent) */
         `C93,${BL - 2} 96,${BL - 6} 99,${BL - 10}`,
         `C102,${BL - 14} 105,${BL - 16} 108,${BL - 16}`,
         `C111,${BL - 16} 113,${BL - 14} 115,${BL - 10}`,
         `C117,${BL - 5} 119,${BL - 1} 121,${BL}`,
-        /* brief isoelectric */
         `L130,${BL}`,
-        /* U wave — subtle positive deflection */
         `C131,${BL} 132,${BL - 1} 133,${BL - 2.5}`,
         `C134,${BL - 3} 135,${BL - 2.5} 136,${BL - 1}`,
         `C137,${BL} 138,${BL} 139,${BL}`,
-        /* TP segment — isoelectric tail */
         `L${TILE},${BL}`,
     ].join(' ');
 
@@ -124,105 +85,225 @@ const HeartbeatSeparator = memo(() => {
         if (bpmRef.current) bpmRef.current.textContent = String(next);
     }, []);
 
-    /* ── Sweep animation loop ── */
+    /* ── Canvas-based sweep animation ── */
     useEffect(() => {
         if (isStatic || !isInView) return;
-        const path = pathRef.current;
-        const dot = dotRef.current;
-        const dotGlow = dotGlowRef.current;
-        const reveal = revealRef.current;
-        const eraser = eraserRef.current;
-        if (!path || !dot || !reveal || !eraser) return;
+        const canvas = canvasRef.current;
+        const container = ref.current;
+        if (!canvas || !container) return;
 
-        /* Build x→y lookup table from waveform path */
-        const numSamples = isMobileTier ? 400 : isReduced ? 600 : 2000;
-        const totalLen = path.getTotalLength();
-        const sampled: { x: number; y: number }[] = [];
-        for (let i = 0; i <= numSamples; i++) {
-            const pt = path.getPointAtLength((i / numSamples) * totalLen);
-            sampled.push({ x: pt.x, y: pt.y });
-        }
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
 
-        const lookup = new Float32Array(TILE + 1);
-        lookup.fill(BL);
-        let si = 0;
-        for (let xi = 0; xi <= TILE; xi++) {
-            while (si < sampled.length - 1 && sampled[si + 1].x < xi) si++;
-            if (si < sampled.length - 1) {
-                const p0 = sampled[si];
-                const p1 = sampled[si + 1];
-                const dx = p1.x - p0.x;
-                const t = dx === 0 ? 0 : (xi - p0.x) / dx;
-                lookup[xi] = p0.y + t * (p1.y - p0.y);
+        /* ── Canvas sizing + DPR ── */
+        let cw = 0;
+        let ch = 0;
+        let scaleX = 1;
+        let scaleY = 1;
+
+        const resize = () => {
+            const rect = container.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            cw = Math.round(rect.width * dpr);
+            ch = Math.round(rect.height * dpr);
+            canvas.width = cw;
+            canvas.height = ch;
+            scaleX = cw / VW;
+            scaleY = ch / VH;
+        };
+        resize();
+
+        const ro = new ResizeObserver(resize);
+        ro.observe(container);
+
+        /* ── Per-beat variability parameters ── */
+        type BeatParams = {
+            pAmp: number;
+            rAmp: number;
+            sDepth: number;
+            tAmp: number;
+            qDepth: number;
+            uAmp: number;
+        };
+
+        const generateBeatParams = (): BeatParams => ({
+            pAmp: 9 + (Math.random() - 0.5) * 3,
+            rAmp: 30 + (Math.random() - 0.5) * 5,
+            sDepth: 13 + (Math.random() - 0.5) * 3,
+            tAmp: 16 + (Math.random() - 0.5) * 3,
+            qDepth: 4 + (Math.random() - 0.5) * 1.5,
+            uAmp: 2.5 + (Math.random() - 0.5) * 1,
+        });
+
+        /* Returns Y displacement from baseline (negative = above, positive = below) */
+        const beatY = (x: number, bp: BeatParams): number => {
+            if (x < 30) return 0;
+            if (x < 58) {
+                const t = (x - 30) / 28;
+                return -bp.pAmp * Math.sin(t * Math.PI);
             }
-        }
+            if (x < 70) return 0;
+            if (x < 72) {
+                const t = (x - 70) / 2;
+                return bp.qDepth * t;
+            }
+            if (x < 75) {
+                const t = (x - 72) / 3;
+                return bp.qDepth + (-bp.rAmp - bp.qDepth) * t;
+            }
+            if (x < 78) {
+                const t = (x - 75) / 3;
+                return -bp.rAmp + (bp.sDepth + bp.rAmp) * t;
+            }
+            if (x < 82) {
+                const t = (x - 78) / 4;
+                return bp.sDepth * (1 - t * t);
+            }
+            if (x < 92) return -1;
+            if (x < 122) {
+                const t = (x - 92) / 30;
+                return -bp.tAmp * Math.sin(t * Math.PI);
+            }
+            if (x < 130) return 0;
+            if (x < 140) {
+                const t = (x - 130) / 10;
+                return -bp.uAmp * Math.sin(t * Math.PI);
+            }
+            return 0;
+        };
 
+        /* ── Animation state ── */
         let rafId: number;
         let lastTs: number | null = null;
-        let sweepProgress = 0;
         let lastBpmUpdate = 0;
         const BPM_INTERVAL = isMobileTier ? 4800 : 3200;
 
-        const getY = (globalX: number): number => {
-            if (globalX < 0 || globalX > W) return BL;
-            const localX = ((globalX % TILE) + TILE) % TILE;
-            const xi = Math.min(TILE, Math.max(0, Math.round(localX)));
-            return lookup[xi];
+        let penX = 0;
+        let phase: 'drawing' | 'fading' | 'pausing' | 'resuming' = 'drawing';
+        let phaseStart = 0;
+        let traceOpacity = 1;
+        let currentBeatParams = generateBeatParams();
+        let currentBeatStartX = 0;
+        let currentPauseMs = 180 + Math.random() * 120;
+
+        const points: Array<{ x: number; y: number }> = [];
+
+        const FADE_MS = 350;
+        const RESUME_MS = 200;
+
+        const fullTier = !isReduced && !isMobileTier;
+
+        /* Respiratory wander: ~15 breaths/min, ±1.2 virtual px */
+        const respiration = (ts: number): number =>
+            fullTier ? Math.sin(ts * 0.001 * 0.25 * Math.PI * 2) * 1.2 : 0;
+
+        /* ── Draw the current frame ── */
+        const draw = (_ts: number) => {
+            ctx.clearRect(0, 0, cw, ch);
+            if (points.length < 2) return;
+
+            ctx.save();
+            ctx.globalAlpha = traceOpacity;
+
+            const lineScale = (scaleX + scaleY) / 2;
+
+            /* Phosphor glow layer (wider, dimmer, with shadow blur) */
+            if (fullTier) {
+                ctx.beginPath();
+                ctx.moveTo(points[0].x * scaleX, points[0].y * scaleY);
+                for (let i = 1; i < points.length; i++) {
+                    ctx.lineTo(points[i].x * scaleX, points[i].y * scaleY);
+                }
+                ctx.strokeStyle = 'rgba(134,104,119,0.18)';
+                ctx.lineWidth = 5 * lineScale;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.shadowColor = 'rgba(134,104,119,0.3)';
+                ctx.shadowBlur = 6 * lineScale;
+                ctx.stroke();
+                ctx.shadowColor = 'transparent';
+                ctx.shadowBlur = 0;
+            }
+
+            /* Core trace */
+            ctx.beginPath();
+            ctx.moveTo(points[0].x * scaleX, points[0].y * scaleY);
+            for (let i = 1; i < points.length; i++) {
+                ctx.lineTo(points[i].x * scaleX, points[i].y * scaleY);
+            }
+            ctx.strokeStyle = 'rgba(134,104,119,0.95)';
+            ctx.lineWidth = 1.4 * lineScale;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            /* Leading dot + QRS glow */
+            if (phase === 'drawing' || phase === 'resuming') {
+                const last = points[points.length - 1];
+                const px = last.x * scaleX;
+                const py = last.y * scaleY;
+
+                /* QRS-synchronized glow pulse */
+                const localX = (((last.x - currentBeatStartX) % TILE) + TILE) % TILE;
+                const inQRS = localX >= 70 && localX <= 83;
+                if (inQRS && !isReduced) {
+                    const qrsMid = 76.5;
+                    const qrsHalf = 6.5;
+                    const intensity = 1 - Math.abs(localX - qrsMid) / qrsHalf;
+                    ctx.beginPath();
+                    ctx.arc(px, py, (3 + intensity * 7) * lineScale, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(134,104,119,${(0.1 + intensity * 0.35).toFixed(2)})`;
+                    ctx.fill();
+                }
+
+                /* Dot */
+                ctx.beginPath();
+                ctx.arc(px, py, 2.5 * lineScale, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(134,104,119,0.96)';
+                ctx.fill();
+            }
+
+            ctx.restore();
         };
 
+        /* ── Advance pen and generate waveform points ── */
+        const advancePen = (dt: number, ts: number) => {
+            const pxPerSec = (TILE * bpmValueRef.current) / 60;
+            const advance = pxPerSec * dt;
+            const newPenX = Math.min(penX + advance, VW);
+            const resp = respiration(ts);
+
+            let vx = Math.ceil(penX);
+            while (vx <= newPenX) {
+                let beatLocalX = (((vx - currentBeatStartX) % TILE) + TILE) % TILE;
+
+                /* Beat boundary — generate fresh per-beat params */
+                if (beatLocalX < 2 && vx > currentBeatStartX + TILE * 0.5) {
+                    currentBeatParams = generateBeatParams();
+                    currentBeatStartX = vx - beatLocalX;
+                    beatLocalX = 0;
+                }
+
+                const yOff = beatY(beatLocalX, currentBeatParams);
+                points.push({ x: vx, y: BL + yOff + resp });
+
+                /* Finer step in QRS region for sharp spike detail */
+                const inQRS = beatLocalX >= 68 && beatLocalX <= 84;
+                vx += inQRS && !isMobileTier ? 0.5 : isMobileTier ? 2 : 1;
+            }
+
+            penX = newPenX;
+        };
+
+        /* ── RAF tick ── */
         const tick = (ts: number) => {
             if (lastTs === null) {
                 lastTs = ts;
                 lastBpmUpdate = ts;
+                phaseStart = ts;
             }
             const dt = Math.min((ts - lastTs) / 1000, 0.05);
             lastTs = ts;
-
-            /* Dynamic sweep speed tied to displayed BPM */
-            const beatsPerSecond = bpmValueRef.current / 60;
-            sweepProgress += (dt * beatsPerSecond) / BEATS_PER_SWEEP;
-            if (sweepProgress >= 1) sweepProgress -= 1;
-
-            const x = sweepProgress * W;
-
-            /* Respiratory baseline wander — ~15 breaths/min, ±1.2 px */
-            const fullTier = !isReduced && !isMobileTier;
-            const respiratoryOffset = fullTier
-                ? Math.sin(ts * 0.001 * 0.25 * Math.PI * 2) * 1.2
-                : 0;
-
-            const y = getY(x) + respiratoryOffset;
-
-            /* Apply respiratory wander to trace patterns */
-            if (fullTier) {
-                const tf = `translate(0,${respiratoryOffset.toFixed(2)})`;
-                corePatternRef.current?.setAttribute('patternTransform', tf);
-                glowPatternRef.current?.setAttribute('patternTransform', tf);
-            }
-
-            /* Reveal mask: bright trace from 0 → sweep position */
-            reveal.setAttribute('width', String(Math.max(0, x)));
-
-            /* Eraser: soft gap ahead of sweep */
-            eraser.setAttribute('x', String(x));
-            eraser.setAttribute('width', String(Math.min(ERASER_W, W - x)));
-
-            /* Leading dot tracks the waveform */
-            dot.setAttribute('cx', String(x));
-            dot.setAttribute('cy', String(y));
-
-            /* QRS-synchronized glow pulse */
-            if (dotGlow) {
-                const lx = ((x % TILE) + TILE) % TILE;
-                const qrsMid = (QRS_X_START + QRS_X_END) / 2;
-                const qrsHalf = (QRS_X_END - QRS_X_START) / 2;
-                const inQRS = lx >= QRS_X_START && lx <= QRS_X_END;
-                const intensity = inQRS ? 1 - Math.abs(lx - qrsMid) / qrsHalf : 0;
-                dotGlow.setAttribute('cx', String(x));
-                dotGlow.setAttribute('cy', String(y));
-                dotGlow.setAttribute('r', String(3 + intensity * 7));
-                dotGlow.setAttribute('opacity', String(0.1 + intensity * 0.4));
-            }
 
             /* BPM drift */
             if (ts - lastBpmUpdate >= BPM_INTERVAL) {
@@ -230,25 +311,59 @@ const HeartbeatSeparator = memo(() => {
                 driftBpm();
             }
 
+            switch (phase) {
+                case 'drawing': {
+                    advancePen(dt, ts);
+                    traceOpacity = 1;
+                    if (penX >= VW) {
+                        phase = 'fading';
+                        phaseStart = ts;
+                    }
+                    break;
+                }
+                case 'fading': {
+                    const elapsed = ts - phaseStart;
+                    traceOpacity = Math.max(0, 1 - elapsed / FADE_MS);
+                    if (elapsed >= FADE_MS) {
+                        phase = 'pausing';
+                        phaseStart = ts;
+                        points.length = 0;
+                        traceOpacity = 0;
+                    }
+                    break;
+                }
+                case 'pausing': {
+                    if (ts - phaseStart >= currentPauseMs) {
+                        phase = 'resuming';
+                        phaseStart = ts;
+                        penX = 0;
+                        currentBeatStartX = 0;
+                        currentBeatParams = generateBeatParams();
+                        currentPauseMs = 180 + Math.random() * 120;
+                    }
+                    break;
+                }
+                case 'resuming': {
+                    const elapsed = ts - phaseStart;
+                    traceOpacity = Math.min(1, elapsed / RESUME_MS);
+                    advancePen(dt, ts);
+                    if (elapsed >= RESUME_MS) {
+                        phase = 'drawing';
+                    }
+                    break;
+                }
+            }
+
+            draw(ts);
             rafId = requestAnimationFrame(tick);
         };
 
         rafId = requestAnimationFrame(tick);
-        return () => cancelAnimationFrame(rafId);
-    }, [
-        isInView,
-        isStatic,
-        isReduced,
-        isMobileTier,
-        driftBpm,
-        BEATS_PER_SWEEP,
-        W,
-        TILE,
-        BL,
-        ERASER_W,
-        QRS_X_START,
-        QRS_X_END,
-    ]);
+        return () => {
+            cancelAnimationFrame(rafId);
+            ro.disconnect();
+        };
+    }, [isInView, isStatic, isReduced, isMobileTier, driftBpm, VW, VH, BL, TILE]);
 
     return (
         <div
@@ -257,10 +372,10 @@ const HeartbeatSeparator = memo(() => {
             aria-hidden="true"
             style={{ height: '5rem' }}
         >
-            {/* ① EKG paper grid */}
+            {/* ① EKG paper grid + dashed baseline */}
             <svg
                 className="absolute inset-0 w-full h-full"
-                viewBox={`0 0 ${W} ${H}`}
+                viewBox={`0 0 ${VW} ${VH}`}
                 preserveAspectRatio="none"
             >
                 <defs>
@@ -282,7 +397,16 @@ const HeartbeatSeparator = memo(() => {
                         />
                     </pattern>
                 </defs>
-                <rect width={W} height={H} fill={`url(#${id('glg')})`} />
+                <rect width={VW} height={VH} fill={`url(#${id('glg')})`} />
+                <line
+                    x1="0"
+                    y1={BL}
+                    x2={VW}
+                    y2={BL}
+                    stroke="rgba(80,60,50,0.10)"
+                    strokeWidth="0.6"
+                    strokeDasharray="3 6"
+                />
             </svg>
 
             {/* ② BPM readout — left */}
@@ -364,149 +488,44 @@ const HeartbeatSeparator = memo(() => {
                 </div>
             </motion.div>
 
-            {/* ⑤ Main waveform SVG */}
-            <motion.svg
-                className="absolute inset-0 w-full h-full overflow-visible"
-                viewBox={`0 0 ${W} ${H}`}
-                preserveAspectRatio="none"
-                initial={{ opacity: 0 }}
-                animate={isInView ? { opacity: 1 } : { opacity: 0 }}
-                transition={{ duration: 1.3, ease: 'easeOut' }}
-            >
-                <defs>
-                    {/* ── Phosphor glow filter (CRT monitor bloom) ── */}
-                    {!isStatic && !isMobileTier && (
-                        <filter id={id('phosphor')} x="-5%" y="-40%" width="110%" height="180%">
-                            <feGaussianBlur in="SourceGraphic" stdDeviation="1.5 2.5" />
-                        </filter>
-                    )}
+            {/* ④ Animated canvas waveform */}
+            {!isStatic && (
+                <motion.canvas
+                    ref={canvasRef}
+                    className="absolute inset-0 w-full h-full"
+                    initial={{ opacity: 0 }}
+                    animate={isInView ? { opacity: 1 } : { opacity: 0 }}
+                    transition={{ duration: 1.3, ease: 'easeOut' }}
+                />
+            )}
 
-                    {/* ── Core trace pattern ── */}
-                    <pattern
-                        ref={corePatternRef}
-                        id={id('core')}
-                        patternUnits="userSpaceOnUse"
-                        width={TILE}
-                        height={H}
-                    >
-                        <path
-                            d={ekgPath}
-                            fill="none"
-                            stroke="rgba(134,104,119,0.95)"
-                            strokeWidth="1.4"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        />
-                    </pattern>
-
-                    {/* ── Phosphor glow trace pattern — wider, softer ── */}
-                    {!isStatic && !isMobileTier && (
+            {/* ⑤ Static SVG fallback (frozen waveform) */}
+            {isStatic && (
+                <svg
+                    className="absolute inset-0 w-full h-full overflow-visible"
+                    viewBox={`0 0 ${VW} ${VH}`}
+                    preserveAspectRatio="none"
+                >
+                    <defs>
                         <pattern
-                            ref={glowPatternRef}
-                            id={id('glow')}
+                            id={id('core')}
                             patternUnits="userSpaceOnUse"
                             width={TILE}
-                            height={H}
+                            height={VH}
                         >
                             <path
-                                d={ekgPath}
+                                d={staticEkgPath}
                                 fill="none"
-                                stroke="rgba(134,104,119,0.25)"
-                                strokeWidth="4.5"
+                                stroke="rgba(134,104,119,0.95)"
+                                strokeWidth="1.4"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                             />
                         </pattern>
-                    )}
-
-                    {/* ── Eraser soft-edge gradient ── */}
-                    <linearGradient
-                        id={id('efade')}
-                        gradientUnits="objectBoundingBox"
-                        x1="0"
-                        y1="0"
-                        x2="1"
-                        y2="0"
-                    >
-                        <stop offset="0" stopColor="black" />
-                        <stop offset="0.5" stopColor="black" />
-                        <stop offset="1" stopColor="rgb(48,48,48)" />
-                    </linearGradient>
-
-                    {/* ── Sweep mask ── */}
-                    <mask id={id('sweep')}>
-                        {/* Base: dim residual trace (~19% luminance) */}
-                        <rect x="0" y="0" width={W} height={H} fill="rgb(48,48,48)" />
-                        {/* Fresh trace at full brightness */}
-                        {!isStatic && (
-                            <rect ref={revealRef} x="0" y="0" width="0" height={H} fill="white" />
-                        )}
-                        {/* Eraser gap */}
-                        {!isStatic && (
-                            <rect
-                                ref={eraserRef}
-                                x="0"
-                                y="0"
-                                width={ERASER_W}
-                                height={H}
-                                fill={`url(#${id('efade')})`}
-                            />
-                        )}
-                    </mask>
-
-                    {/* Hidden path for y-sampling */}
-                    <path ref={pathRef} d={ekgPath} fill="none" stroke="none" />
-                </defs>
-
-                {/* Dashed isoelectric baseline */}
-                <line
-                    x1="0"
-                    y1={BL}
-                    x2={W}
-                    y2={BL}
-                    stroke="rgba(80,60,50,0.10)"
-                    strokeWidth="0.6"
-                    strokeDasharray="3 6"
-                />
-
-                {/* ── Trace layers ── */}
-                {!isStatic ? (
-                    <g mask={`url(#${id('sweep')})`}>
-                        {/* Phosphor glow layer (behind core trace) */}
-                        {!isMobileTier && (
-                            <rect
-                                x="0"
-                                y="0"
-                                width={W}
-                                height={H}
-                                fill={`url(#${id('glow')})`}
-                                {...(!isReduced ? { filter: `url(#${id('phosphor')})` } : {})}
-                            />
-                        )}
-                        {/* Core trace */}
-                        <rect x="0" y="0" width={W} height={H} fill={`url(#${id('core')})`} />
-                    </g>
-                ) : (
-                    <rect x="0" y="0" width={W} height={H} fill={`url(#${id('core')})`} />
-                )}
-
-                {/* ── QRS-synchronized glow halo (behind dot) ── */}
-                {!isStatic && (
-                    <circle
-                        ref={dotGlowRef}
-                        cx={0}
-                        cy={BL}
-                        r="3"
-                        fill="rgba(134,104,119,0.10)"
-                        opacity="0.1"
-                    />
-                )}
-
-                {/* ── Leading sweep dot ── */}
-                {!isStatic && (
-                    <circle ref={dotRef} cx={0} cy={BL} r="2.5" fill="rgba(134,104,119,0.96)" />
-                )}
-            </motion.svg>
+                    </defs>
+                    <rect x="0" y="0" width={VW} height={VH} fill={`url(#${id('core')})`} />
+                </svg>
+            )}
         </div>
     );
 });
