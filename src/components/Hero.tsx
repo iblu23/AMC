@@ -4,7 +4,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { memo, useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePathname } from 'next/navigation';
-import dynamic from 'next/dynamic';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { useSectionPhotos } from '../hooks/useGallerySections';
@@ -15,11 +14,6 @@ import {
     buildOptimizedSrcSet,
     normalizeImageSource,
 } from '../utils/responsiveImageUrl';
-
-const PhotoGridCarousel = dynamic(() => import('./PhotoGridCarousel'), {
-    ssr: false,
-    loading: () => null,
-});
 
 const TeamPhotosCarousel = memo(() => {
     const { t } = useTranslation();
@@ -210,17 +204,7 @@ const Hero = memo(() => {
     const localizeHref = useCallback((href: string) => `${localePrefix}${href}`, [localePrefix]);
     const headlineLine2 = t('hero.headline.line2', '').trim();
     const { isMobile, shouldReduceAnimations } = usePerformanceMode();
-    const [showPhotoGrid, setShowPhotoGrid] = useState(false);
     const [showTeamCarousel, setShowTeamCarousel] = useState(false);
-
-    useEffect(() => {
-        if (typeof window === 'undefined') return;
-
-        // Delay carousel mount past LCP window (~1.9s) so its JS chunk download
-        // and execution don't compete with the hero text paint.
-        const timeoutId = globalThis.setTimeout(() => setShowPhotoGrid(true), 1500);
-        return () => globalThis.clearTimeout(timeoutId);
-    }, []);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
@@ -248,11 +232,6 @@ const Hero = memo(() => {
                 {/* 1. Base Gradient - Soft purple and warm beige */}
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-100/40 via-transparent to-transparent dark:from-purple-900/20" />
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-amber-50/50 via-transparent to-transparent dark:from-amber-900/10" />
-
-                {/* 2. Photo Grid - Lower opacity for subtle texture */}
-                <div className="absolute inset-0 opacity-[0.54]">
-                    {showPhotoGrid ? <PhotoGridCarousel /> : null}
-                </div>
 
                 {/* 3. Facial Silhouette Overlay */}
                 <FacialSilhouette className="z-10" />

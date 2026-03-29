@@ -21,7 +21,7 @@ const AboutSection = () => {
         <motion.div
             ref={sectionRef}
             data-bp="about"
-            className="relative group h-full"
+            className="relative group h-full lg:max-h-[70vh]"
             initial={shouldReduceAnimations ? false : { opacity: 0, y: 40 }}
             animate={shouldReduceAnimations ? undefined : isInView ? { opacity: 1, y: 0 } : {}}
             transition={
@@ -46,7 +46,7 @@ const AboutSection = () => {
             </div>
 
             {/* Layer 3: Main glass panel */}
-            <div className="relative h-full overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500">
+            <div className="relative h-full lg:max-h-[70vh] overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500">
                 {/* Inner shimmer layers */}
                 <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-20 pointer-events-none" />
                 <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-tl from-white/10 via-transparent to-transparent opacity-15 pointer-events-none" />

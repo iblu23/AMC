@@ -56,10 +56,10 @@ const IntroGlassPanel = ({ title, subtitle, titleHtml, className = '' }: IntroGl
                 {/* Main Glass Panel Container */}
                 <motion.div className="relative group" style={anim.gpuStyle} {...anim.entrance(0)}>
                     {/* Layer 2: Purple glass border frame */}
-                    <div className="absolute -inset-[20px] rounded-[2rem] bg-gradient-to-r from-primary/70 via-primary/50 to-primary/70 opacity-[0.35] group-hover:opacity-[0.45] transition-opacity duration-300 pointer-events-none" />
+                    <div className="absolute -inset-[20px] rounded-[2rem] bg-gradient-to-r from-primary/[52] via-primary/[38] to-primary/[52] opacity-[0.26] group-hover:opacity-[0.34] transition-opacity duration-300 pointer-events-none" />
 
                     {/* Inner glow border */}
-                    <div className="absolute -inset-[16px] rounded-[1.75rem] border border-primary/20 pointer-events-none" />
+                    <div className="absolute -inset-[16px] rounded-[1.75rem] border border-primary/[15] pointer-events-none" />
 
                     <div className="relative rounded-[2rem] overflow-hidden">
                         {/* Gradient border effect */}
@@ -75,12 +75,12 @@ const IntroGlassPanel = ({ title, subtitle, titleHtml, className = '' }: IntroGl
 
                         {/* Glass background */}
                         <div
-                            className="relative rounded-[2rem] bg-white dark:bg-gray-900"
+                            className="relative rounded-[2rem] bg-white/55 dark:bg-white/[0.06]"
                             style={{
-                                backdropFilter: 'blur(28px) saturate(1.4)',
-                                WebkitBackdropFilter: 'blur(28px) saturate(1.4)',
+                                backdropFilter: 'blur(36px) saturate(1.8) brightness(1.04)',
+                                WebkitBackdropFilter: 'blur(36px) saturate(1.8) brightness(1.04)',
                                 boxShadow:
-                                    '0 8px 32px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.3)',
+                                    '0 8px 40px rgba(0,0,0,0.07), 0 2px 12px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -1px 0 rgba(255,255,255,0.18)',
                             }}
                         >
                             {/* Subtle inner radial highlight */}

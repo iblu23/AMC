@@ -93,8 +93,8 @@ export const FuturisticHeroPanel = memo(
                                 inset: '-160px',
                                 borderRadius: '5.5rem',
                                 background: `radial-gradient(ellipse at 50% 50%,
-                                rgba(168, 120, 168, 0.20) 0%,
-                                rgba(140, 100, 140, 0.10) 48%,
+                                rgba(168, 120, 168, 0.15) 0%,
+                                rgba(140, 100, 140, 0.075) 48%,
                                 transparent 70%)`,
                                 filter: 'blur(104px)',
                                 zIndex: 0,
@@ -111,8 +111,8 @@ export const FuturisticHeroPanel = memo(
                                 inset: '-56px',
                                 borderRadius: '3.4rem',
                                 background: `radial-gradient(ellipse at 50% 50%,
-                                rgba(180, 140, 180, 0.14) 0%,
-                                rgba(155, 115, 155, 0.09) 55%,
+                                rgba(180, 140, 180, 0.105) 0%,
+                                rgba(155, 115, 155, 0.068) 55%,
                                 transparent 72%)`,
                                 filter: 'blur(40px)',
                                 zIndex: 0,
@@ -131,14 +131,15 @@ export const FuturisticHeroPanel = memo(
                                 padding: '16px',
                                 background: `linear-gradient(
                                 148deg,
-                                #7a5a7a   0%,
-                                #9b7a9b  18%,
-                                #b898b8  38%,
-                                #d4b0d4  50%,
-                                #b898b8  62%,
-                                #9b7a9b  82%,
-                                #7a5a7a 100%
+                                rgba(122, 90, 122, 0.75)   0%,
+                                rgba(155, 122, 155, 0.75)  18%,
+                                rgba(184, 152, 184, 0.75)  38%,
+                                rgba(212, 176, 212, 0.75)  50%,
+                                rgba(184, 152, 184, 0.75)  62%,
+                                rgba(155, 122, 155, 0.75)  82%,
+                                rgba(122, 90, 122, 0.75)  100%
                             )`,
+
                                 WebkitMask:
                                     'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
                                 WebkitMaskComposite: 'xor',
@@ -155,9 +156,9 @@ export const FuturisticHeroPanel = memo(
                             className="pointer-events-none absolute inset-0 rounded-[2rem]"
                             style={{
                                 boxShadow: `
-                                0 0 32px 4px rgba(212, 176, 212, 0.28),
-                                0 0 88px 16px rgba(155, 115, 155, 0.20),
-                                0 0 192px 32px rgba(140, 100, 140, 0.10)
+                                0 0 32px 4px rgba(212, 176, 212, 0.21),
+                                0 0 88px 16px rgba(155, 115, 155, 0.15),
+                                0 0 192px 32px rgba(140, 100, 140, 0.075)
                             `,
                                 zIndex: 0,
                             }}
@@ -177,15 +178,16 @@ export const FuturisticHeroPanel = memo(
                         // 93-97% opaque warm gradient — nothing bleeds through
                         background: `linear-gradient(
                         160deg,
-                        rgba(255, 253, 250, 0.97) 0%,
-                        rgba(252, 248, 242, 0.95) 45%,
-                        rgba(250, 245, 238, 0.93) 100%
+                        rgba(255, 253, 250, 0.76) 0%,
+                        rgba(252, 248, 242, 0.72) 45%,
+                        rgba(250, 245, 238, 0.68) 100%
                     )`,
-                        backdropFilter: 'blur(20px) saturate(1.08)',
-                        WebkitBackdropFilter: 'blur(20px) saturate(1.08)',
+                        backdropFilter: 'blur(32px) saturate(1.6) brightness(1.02)',
+                        WebkitBackdropFilter: 'blur(32px) saturate(1.6) brightness(1.02)',
                         // Hairline champagne inside edge — NOT purple
                         border: '1px solid rgba(206, 163, 120, 0.18)',
-                        boxShadow: '0 1px 0 rgba(255,255,255,0.92) inset',
+                        boxShadow:
+                            '0 1px 0 rgba(255,255,255,0.92) inset, 0 8px 32px rgba(0,0,0,0.05)',
                         zIndex: 2,
                     }}
                 >

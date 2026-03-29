@@ -84,7 +84,7 @@ export default function GalleryAboutSection() {
                         }}
                     >
                         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[55%_45%] xl:grid-cols-[56%_44%] xl:gap-8 items-start">
+                            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[55%_45%] xl:grid-cols-[56%_44%] xl:gap-8 items-stretch">
                                 <div className="h-full">
                                     <FeaturedGallery />
                                 </div>
