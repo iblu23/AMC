@@ -1,7 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata, Viewport } from 'next';
 import { Cormorant, Poltawski_Nowy, Lato } from 'next/font/google';
-import Script from 'next/script';
 import '../index.css';
 import { headers } from 'next/headers';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -270,11 +269,7 @@ export default async function RootLayout({
             <head>
                 <style dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }} />
 
-                <Script
-                    id="amc-browser-engine-bootstrap"
-                    src="/browser-engine-bootstrap.js"
-                    strategy="beforeInteractive"
-                />
+                <script id="amc-browser-engine-bootstrap" src="/browser-engine-bootstrap.js" />
 
                 {cspNonce ? <meta name="csp-nonce" content={cspNonce} /> : null}
                 <meta

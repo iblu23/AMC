@@ -6,6 +6,8 @@ import Image from 'next/image';
 
 const INTRO_DECORATIVE_LINE_GRADIENT =
     'linear-gradient(90deg, transparent 0%, rgba(174, 145, 157, 0.5) 12%, rgba(174, 145, 159, 0.5) 24%, rgba(151, 124, 137, 0.5) 36%, rgba(143, 116, 129, 0.5) 48%, rgba(134, 104, 119, 0.5) 60%, rgba(119, 82, 98, 0.5) 72%, rgba(91, 59, 74, 0.5) 84%, rgba(63, 33, 46, 0.5) 92%, transparent 100%)';
+const INTRO_DECORATIVE_ACCENT_GRADIENT =
+    'linear-gradient(140deg, rgb(174, 145, 157) 0%, rgb(174, 145, 159) 14%, rgb(151, 124, 137) 28%, rgb(143, 116, 129) 42%, rgb(134, 104, 119) 58%, rgb(119, 82, 98) 74%, rgb(91, 59, 74) 88%, rgb(63, 33, 46) 100%)';
 
 /* ------------------------------------------------------------------ */
 /*  Glass Shimmer — warm beige sweep (same as FuturisticHeroPanel)     */
@@ -238,7 +240,7 @@ const SectionIntroPanel = memo(
                             />
                             <div
                                 className="w-1 h-1 rotate-45"
-                                style={{ background: 'rgba(206,163,120,0.50)' }}
+                                style={{ background: INTRO_DECORATIVE_ACCENT_GRADIENT }}
                             />
                             <div
                                 className="h-px w-8 sm:w-10"
