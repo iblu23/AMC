@@ -404,15 +404,6 @@ function finalizeResponse(
     return response;
 }
 
-function resolveRequestLocale(pathname: string): Locale {
-    const segments = pathname.split('/').filter(Boolean);
-    if (segments.length > 0 && routing.locales.includes(segments[0] as Locale)) {
-        return segments[0] as Locale;
-    }
-
-    return 'pl';
-}
-
 function resolvePrefetchProfile(request: NextRequest): PrefetchProfile {
     const saveData = request.headers.get('save-data') === 'on';
     const ect = request.headers.get('ect') ?? '';
