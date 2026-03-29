@@ -79,8 +79,8 @@ export function IntentPrefetchManager() {
         };
 
         const onIntent = (event: Event) => {
-            const target = event.target as HTMLElement | null;
-            if (!target) return;
+            const target = event.target;
+            if (!(target instanceof Element)) return;
 
             const link = target.closest('a[href]') as HTMLAnchorElement | null;
             if (!link) return;

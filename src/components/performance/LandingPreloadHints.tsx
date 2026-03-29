@@ -1,3 +1,7 @@
+'use client';
+
+import { useEffect } from 'react';
+
 /**
  * Preload / prefetch directives for critical landing page resources.
  *
@@ -11,7 +15,28 @@
  * request count per page view.  Only static asset preloads and CDN
  * connection hints are retained.
  */
-export function LandingPreloadHints({ nonce }: { nonce?: string }) {
+export function LandingPreloadHints({ nonce: _nonce }: { nonce?: string }) {
+    useEffect(() => {
+        if ('requestIdleCallback' in window) {
+            const idleId = window.requestIdleCallback(
+                () => {
+                    const vendorScript = document.querySelector<HTMLScriptElement>(
+                        'script[src*="framer-motion-vendor"]'
+                    );
+                    const match = vendorScript?.src?.match(/\.([a-f0-9]+)\.js/);
+                    if (!match) return;
+                    const el = document.createElement('link');
+                    el.rel = 'prefetch';
+                    el.as = 'script';
+                    el.href = `/_next/static/chunks/framer-motion-vendor.${match[1]}.js`;
+                    document.head.appendChild(el);
+                },
+                { timeout: 4000 }
+            );
+            return () => window.cancelIdleCallback(idleId);
+        }
+    }, []);
+
     return (
         <>
             {/* Preload the hero logo — above-fold, LCP candidate */}
@@ -37,43 +62,6 @@ export function LandingPreloadHints({ nonce }: { nonce?: string }) {
                 crossOrigin="anonymous"
             />
             <link rel="dns-prefetch" href="//cdn.artmedicalcenter.com" />
-            {/*
-              Document prefetches for /konsultacja, /services, /contact,
-              /nasze-centrum intentionally removed to prevent edge request
-              amplification.  Navigation speed is preserved by Next.js router
-              cache and viewport-based prefetch on the <Link> components.
-            */}
-            {/*
-              Prefetch framer-motion vendor chunk during idle time.
-              This chunk is needed for below-fold animations but should not block initial render.
-              The modulepreload hint prepares it without executing.
-            */}
-            <script
-                nonce={nonce}
-                suppressHydrationWarning
-                dangerouslySetInnerHTML={{
-                    __html: `
-if('requestIdleCallback' in window){
-  window.requestIdleCallback(function(){
-    var el=document.createElement('link');
-    el.rel='prefetch';
-    el.as='script';
-    el.href='/_next/static/chunks/framer-motion-vendor.'+document.querySelector('script[src*="framer-motion-vendor"]')?.src?.match(/\\.([a-f0-9]+)\\.js/)?.[1]+'.js';
-    if(el.href.indexOf('undefined')===-1) document.head.appendChild(el);
-  },{timeout:4000});
-}
-`,
-                }}
-            />
-            {/*
-              Aggressive idle-time document prefetches for locale variants
-              (/pl/konsultacja, /en/konsultacja, /de/konsultacja) and
-              optimize-image API calls intentionally removed.
-              Each of those generated additional edge function invocations.
-              The framer-motion chunk prefetch above is safe because it
-              targets /_next/static/ which is excluded from the middleware
-              matcher.
-            */}
         </>
     );
 }
