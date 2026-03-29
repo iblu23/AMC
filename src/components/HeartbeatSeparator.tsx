@@ -279,18 +279,18 @@ const HeartbeatSeparator = memo(() => {
             ctx.save();
             ctx.globalAlpha = traceOpacity;
 
-            /* Phosphor glow layer (wider, dimmer, with shadow blur) */
+            /* Phosphor glow layer — use scaleY only to prevent horizontal smearing on wide desktops */
             if (fullTier) {
-                ctx.strokeStyle = 'rgba(134,104,119,0.18)';
-                ctx.lineWidth = 5 * lineScale;
+                ctx.strokeStyle = 'rgba(134,104,119,0.22)';
+                ctx.lineWidth = 2.5 * scaleY;
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
                 if (ultraTier) {
-                    ctx.shadowColor = 'rgba(134,104,119,0.4)';
-                    ctx.shadowBlur = 10 * lineScale;
+                    ctx.shadowColor = 'rgba(134,104,119,0.45)';
+                    ctx.shadowBlur = 4 * scaleY;
                 } else {
-                    ctx.shadowColor = 'rgba(134,104,119,0.3)';
-                    ctx.shadowBlur = 6 * lineScale;
+                    ctx.shadowColor = 'rgba(134,104,119,0.35)';
+                    ctx.shadowBlur = 2.5 * scaleY;
                 }
                 ctx.stroke(path);
                 ctx.shadowColor = 'transparent';
@@ -447,7 +447,7 @@ const HeartbeatSeparator = memo(() => {
             ref={ref}
             className="relative w-full select-none pointer-events-none"
             aria-hidden="true"
-            style={{ height: '5rem' }}
+            style={{ height: '7rem' }}
         >
             {/* ① EKG paper grid + dashed baseline */}
             <svg
