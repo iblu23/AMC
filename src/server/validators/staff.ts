@@ -29,7 +29,7 @@ export const staffPayloadSchema = z.object({
     image_url: nullableString,
     email: nullableString,
     phone: nullableString,
-    order_index: z.coerce.number().int().optional().default(0),
+    order_index: z.coerce.number().int().optional(),
     is_active: z.union([z.boolean(), z.number(), z.string()]).optional(),
     is_doctor: z.union([z.boolean(), z.number(), z.string()]).optional(),
     consultation_status: z.enum(['available', 'unavailable', 'by_appointment']).optional(),

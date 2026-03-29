@@ -61,7 +61,7 @@ export default function StaffPageClient() {
     const specialists: StaffMember[] = useMemo(() => {
         return staffFromApi
             .filter((member) => member.is_active)
-            .sort((a, b) => a.order_index - b.order_index)
+            .sort((a, b) => a.order_index - b.order_index || a.id - b.id)
             .map((member) => {
                 const specializations = parseList(member.specialties || member.specialization);
 

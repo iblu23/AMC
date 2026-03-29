@@ -7,6 +7,7 @@ import {
     findBlockedTimeById,
     findStaffById,
     findStaffBySlug,
+    getNextStaffOrderIndex,
     hasBlockedAt,
     hasBookingAt,
     insertBlockedTime,
@@ -144,6 +145,9 @@ export async function createStaffInService(payload: {
     seo_score?: number | null;
     seo_data?: unknown;
 }) {
+    const resolvedOrderIndex =
+        payload.order_index !== undefined ? payload.order_index : await getNextStaffOrderIndex();
+
     const seedSlug = normalizeSlug(payload.slug) ?? generateSeoSlug(payload.name);
     const uniqueSlug = seedSlug ? await ensureUniqueStaffSlug(seedSlug) : null;
     const canonicalUrl = payload.canonical_url?.trim()
@@ -168,7 +172,7 @@ export async function createStaffInService(payload: {
         image_url: payload.image_url ?? null,
         email: payload.email ?? null,
         phone: payload.phone ?? null,
-        order_index: payload.order_index ?? 0,
+        order_index: resolvedOrderIndex,
         is_doctor: toBool(payload.is_doctor, false) ? 1 : 0,
         slug: uniqueSlug,
         seo_title: payload.seo_title ?? null,

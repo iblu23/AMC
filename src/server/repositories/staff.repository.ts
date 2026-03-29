@@ -192,6 +192,15 @@ export async function createStaff(input: {
     return rows[0] ?? null;
 }
 
+export async function getNextStaffOrderIndex() {
+    const rows = await db
+        .select({ next: sql<number>`COALESCE(MAX(${staff.orderIndex}), -1) + 1`.as('next') })
+        .from(staff)
+        .limit(1);
+
+    return Number(rows[0]?.next ?? 0);
+}
+
 export async function updateStaff(input: {
     staffId: number;
     name: string;

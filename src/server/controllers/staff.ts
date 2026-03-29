@@ -129,7 +129,7 @@ export async function createStaff(request: Request) {
                 image_url: String(form.get('image_url') ?? '') || null,
                 email: String(form.get('email') ?? '') || null,
                 phone: String(form.get('phone') ?? '') || null,
-                order_index: String(form.get('order_index') ?? '0'),
+                order_index: form.get('order_index') ?? undefined,
                 is_doctor: String(form.get('is_doctor') ?? '0'),
                 slug: String(form.get('slug') ?? '') || null,
                 seo_title: String(form.get('seo_title') ?? '') || null,

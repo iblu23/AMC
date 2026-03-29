@@ -2,7 +2,23 @@
 
 Date: 2026-03-29  
 Owner: AMC Engineering + Performance + Design  
-Status: Proposed (implementation-ready)
+Status: Implemented (Wave 1-3 delivered, monitoring in progress)
+
+## Implementation Snapshot (2026-03-29)
+
+This document has been updated from proposal mode to implementation record mode.
+
+Delivered in production codebase:
+
+1. Wave 1: route budgets, CI assertions, critical-path hero and glass constraints.
+2. Wave 2: unified motion tokens, device-class media policy, premium session behavior, thermal downshift.
+3. Wave 3: network-aware predictive prefetch, luxury RUM scoring, segmented analytics events, matrix regression automation.
+
+Latest validation pass completed successfully:
+
+- TypeScript typecheck: pass
+- ESLint: pass
+- Production build: pass
 
 ## 1. Objective
 
@@ -37,23 +53,23 @@ This plan assumes many users have good hardware, so we optimize for high-fidelit
 - Manifest and install metadata in `public/manifest.json`
 - Security and cache headers already defined in `next.config.ts` and `public/_headers`
 
-## 4. Priority Strategy (What To Improve First)
+## 4. Priority Strategy (Execution Record)
 
-## Priority 0 (Immediate, Highest ROI)
+## Priority 0 (Completed)
 
 1. Hero critical-path optimization by browser engine
 2. Animation budget hard-limits for initial load window
 3. Better asset warmup for high-probability interactions
 4. Route-level performance budgets in CI
 
-## Priority 1 (Short-Term)
+## Priority 1 (Completed)
 
 1. Engine-specific glass rendering refinements
 2. Motion token unification with strict duration and easing ranges
 3. Device-class specific image and video policy tuning
 4. GPU and memory health safeguards for long sessions
 
-## Priority 2 (Mid-Term)
+## Priority 2 (Completed)
 
 1. Premium mode personalization by session history
 2. Predictive prefetch for conversion-critical flows
@@ -237,27 +253,65 @@ This plan assumes many users have good hardware, so we optimize for high-fidelit
 - Delay analytics and optional integrations until user-ready state
 - Keep hard budget for third-party main-thread time
 
-## 8. Implementation Backlog (Actionable)
+## 8. Implementation Status (Delivered)
 
-## Wave 1 (1-2 weeks)
+## Wave 1 (Delivered)
 
-1. Add per-route performance budgets and CI fail thresholds
-2. Apply first-load animation policy to hero and top sections
-3. Add browser-engine specific glass caps for heavy compositions
-4. Tune responsive media source selection for flagship vs constrained devices
+1. Route-level Lighthouse budgets implemented and asserted in CI
 
-## Wave 2 (2-4 weeks)
+- Budgets defined for LCP/INP/CLS and enforced in automated scripts and workflows.
+- Route coverage includes home, services, contact, and booking pages.
 
-1. Roll out motion token system across landing and booking flows
-2. Add session-based premium mode acceleration for high-end repeat users
-3. Add segmented dashboards: browser x device class x route
-4. Introduce thermal-aware downshift triggers on mobile
+2. First-load animation policy implemented for hero-critical rendering window
 
-## Wave 3 (4-8 weeks)
+- Early motion is transform/opacity-first.
+- Expensive effects are deferred until idle/post-interaction phases.
 
-1. Conversion-aware predictive prefetch model
-2. Continuous luxury smoothness scoring in RUM
-3. Automated cross-browser visual and motion regression suite
+3. Browser-engine-aware glass caps implemented
+
+- Engine detection and caps for blur/layer usage shipped.
+- Gecko/WebKit fallback behavior is enforced to prevent unstable heavy blur stacks.
+
+4. Media selection policy improved for route and device context
+
+- Optimized image source sizing and quality strategy updated for better decode and transfer balance.
+
+## Wave 2 (Delivered)
+
+1. Motion token system rolled out across landing and booking flows
+
+- Timing and easing tokens added and consumed in interactive surfaces.
+- Touch-safe/fine-pointer-safe hover behaviors applied to reduce accidental heavy transitions on mobile.
+
+2. Session-based premium-mode acceleration delivered
+
+- Cookie-backed premium hinting is now available for repeat users on high-end profiles.
+
+3. Segmented analytics foundation delivered
+
+- Browser engine, browser family, route segment, and device segment event dimensions are emitted.
+
+4. Thermal-aware downshift delivered
+
+- RAF-based thermal governor now reduces motion budget under sustained high interaction + FPS pressure.
+
+## Wave 3 (Delivered)
+
+1. Conversion-aware predictive prefetch model delivered
+
+- Network-aware profile logic added at proxy/middleware response level.
+- Intent-based client prefetch warms booking-critical routes on pointer/focus/touch intent.
+
+2. Continuous luxury smoothness scoring delivered
+
+- Custom luxury RUM monitor tracks FPS, scroll FPS, thermal state, interaction pressure, and luxury score.
+- RUM samples are emitted as segmented analytics events.
+
+3. Automated cross-browser/device regression suite delivered
+
+- Playwright matrix expanded across desktop/tablet/mobile classes.
+- Performance regression spec added for LCP/CLS/INP/FPS and booking interaction budget.
+- New CI workflow runs matrix tests and Lighthouse budget assertions.
 
 ## 9. Validation Matrix
 
@@ -287,6 +341,18 @@ This plan assumes many users have good hardware, so we optimize for high-fidelit
 - INP stress testing on booking and admin critical interactions
 - Visual consistency checks for glass layers and typography
 
+### Current Automation Coverage (Implemented)
+
+- Playwright projects for desktop/tablet/mobile classes including Chrome/Edge emulation, Firefox, Safari/WebKit, iPhone, and Android profiles.
+- Lighthouse route budget assertions in CI for route-device pairs.
+- Artifact retention enabled for Playwright and Lighthouse outputs for regression triage.
+
+### Dedicated Native Parity Lanes (Added)
+
+- Native Edge lane: real Microsoft Edge binary (`channel: msedge`) on Windows CI runner.
+- Samsung lane: dedicated self-hosted Samsung device lane via remote Playwright endpoint (no Chromium UA emulation).
+- Both lanes are feature-flagged to avoid accidental blocking when dedicated infrastructure secrets/variables are not configured.
+
 ## 10. Risks And Mitigations
 
 1. Risk: Premium effects degrade fps on specific engines
@@ -305,6 +371,10 @@ This plan assumes many users have good hardware, so we optimize for high-fidelit
 
 - Mitigation: strict budget and deferred loading governance
 
+5. Risk: Browser emulation may differ from native engine behavior
+
+- Mitigation: treat matrix emulation as baseline protection; augment with periodic native-device verification for critical funnels.
+
 ## 11. Definition Of Done
 
 The enhancement program is complete when:
@@ -315,6 +385,18 @@ The enhancement program is complete when:
 4. CI budgets prevent regression automatically
 5. RUM dashboard confirms sustained gains over 30 days
 
+Status against DoD as of 2026-03-29:
+
+1. Route budgets and CI guards: complete
+2. Premium adaptive motion and thermal controls: complete
+3. Cross-browser/device matrix automation: complete (with emulation caveat)
+4. Deferred analytics and non-empty loading placeholders: complete
+5. 30-day sustained RUM confirmation window: in progress
+
 ## 12. Executive Recommendation
 
-Adopt Wave 1 immediately. It delivers the fastest quality lift for luxury clients by improving first impression smoothness and cross-browser consistency without sacrificing the existing design language.
+Maintain current implementation and shift focus to operational hardening:
+
+1. Track the next 30 days of segmented RUM and enforce regression alerts on luxury score and INP.
+2. Add periodic native-device spot checks (especially Safari iPhone and Samsung Internet) to complement CI emulation.
+3. Continue threshold tuning only when supported by production telemetry trends, not one-off CI variance.

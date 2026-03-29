@@ -331,6 +331,10 @@ export default function StaffManager() {
         try {
             const data = new FormData();
             Object.entries(formData).forEach(([key, value]) => {
+                if (!editingStaff && key === 'order_index') {
+                    return;
+                }
+
                 if (key === 'is_doctor') {
                     data.append(key, value ? '1' : '0');
                 } else {
