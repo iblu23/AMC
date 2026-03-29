@@ -5,7 +5,7 @@ import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { TransitionLink } from './TransitionLink';
 
-const futuraFontStack = 'Futura, "Futura PT", "Avenir Next", Avenir, "Century Gothic", sans-serif';
+const premiumUiSansFontFamily = 'var(--font-body, sans-serif)';
 
 const Services = memo(() => {
     const { t } = useTranslation();
@@ -109,7 +109,7 @@ const Services = memo(() => {
                             >
                                 <span
                                     className="relative z-10"
-                                    style={{ fontFamily: futuraFontStack }}
+                                    style={{ fontFamily: premiumUiSansFontFamily }}
                                 >
                                     {t('services.section.priceListButton')}
                                 </span>
@@ -121,7 +121,7 @@ const Services = memo(() => {
                             >
                                 <span
                                     className="relative z-10"
-                                    style={{ fontFamily: futuraFontStack }}
+                                    style={{ fontFamily: premiumUiSansFontFamily }}
                                 >
                                     {t('services.section.galleryButton')}
                                 </span>
@@ -133,7 +133,7 @@ const Services = memo(() => {
                             >
                                 <span
                                     className="relative z-10"
-                                    style={{ fontFamily: futuraFontStack }}
+                                    style={{ fontFamily: premiumUiSansFontFamily }}
                                 >
                                     {t('services.section.allButton')}
                                 </span>

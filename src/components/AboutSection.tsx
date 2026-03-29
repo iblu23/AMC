@@ -9,7 +9,7 @@ import { TransitionLink } from './TransitionLink';
 
 const HERO_SECTION_DIVIDER_BACKGROUND =
     'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.4) 30%, rgba(206, 162, 119, 0.4) 70%, transparent 100%)';
-const futuraFontStack = 'Futura, "Futura PT", "Avenir Next", Avenir, "Century Gothic", sans-serif';
+const premiumUiSansFontFamily = 'var(--font-body, sans-serif)';
 
 const AboutSection = () => {
     const { t } = useTranslation();
@@ -134,7 +134,7 @@ const AboutSection = () => {
                             >
                                 <span
                                     className="relative z-10 flex items-center gap-2"
-                                    style={{ fontFamily: futuraFontStack }}
+                                    style={{ fontFamily: premiumUiSansFontFamily }}
                                 >
                                     {t('buttons.readMore')}
                                     <ArrowRight

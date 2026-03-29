@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, memo } from 'react';
+import React, { useState, useEffect, memo, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -13,7 +13,12 @@ import {
     isTablet,
 } from '@/utils/browserDetection';
 
-const futuraFontStack = 'Futura, "Futura PT", "Avenir Next", Avenir, "Century Gothic", sans-serif';
+const premiumUiSansTypographyStyle: CSSProperties = {
+    fontFamily: 'var(--font-body, sans-serif)',
+    fontKerning: 'none',
+    fontVariantLigatures: 'none',
+    fontSynthesis: 'none',
+};
 const HERO_EASE: [number, number, number, number] = [0.22, 0.61, 0.36, 1];
 
 // ─── CSS Glass Shimmer (replaces 3-D canvas) ────────────────────────────────
@@ -493,7 +498,7 @@ export const FuturisticHeroPanel = memo(
                                     style={{
                                         letterSpacing: '0.14em',
                                         color: 'rgba(46,25,43,0.80)',
-                                        fontFamily: futuraFontStack,
+                                        ...premiumUiSansTypographyStyle,
                                     }}
                                 >
                                     {primaryCta}
@@ -530,7 +535,7 @@ export const FuturisticHeroPanel = memo(
                                     style={{
                                         letterSpacing: '0.14em',
                                         color: 'rgba(46,25,43,0.55)',
-                                        fontFamily: futuraFontStack,
+                                        ...premiumUiSansTypographyStyle,
                                     }}
                                 >
                                     {secondaryCta}

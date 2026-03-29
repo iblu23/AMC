@@ -11,7 +11,14 @@ import { useNavigationScroll } from '../hooks/useNavigationScroll';
 import { TransitionLink } from './TransitionLink';
 import { SharedElement } from './motion/SharedElement';
 const logo = '/Napis.svg';
-const futuraFontStack = 'Futura, "Futura PT", "Avenir Next", Avenir, "Century Gothic", sans-serif';
+const landingHeaderNavFontFamily = 'var(--font-body, sans-serif)';
+const landingHeaderNavTypographyStyle: CSSProperties = {
+    fontFamily: landingHeaderNavFontFamily,
+    fontKerning: 'none',
+    fontVariantLigatures: 'none',
+    fontSynthesis: 'none',
+    textRendering: 'geometricPrecision',
+};
 
 /* ─── Underline reveal animation ─── */
 const underlineVariants = {
@@ -331,13 +338,14 @@ const LandingHeader = memo(() => {
 
                                                 {/* Nav label — black bold text for visibility */}
                                                 <span
+                                                    data-testid="landing-header-nav-label"
                                                     className={`relative z-10 text-[0.84rem] xl:text-[0.89rem] tracking-[0.22em] uppercase transition-colors duration-500 whitespace-nowrap ${
                                                         isActive
                                                             ? 'font-black'
-                                                            : 'font-extrabold group-hover:font-black'
+                                                            : 'font-bold group-hover:font-black'
                                                     }`}
                                                     style={{
-                                                        fontFamily: futuraFontStack,
+                                                        ...landingHeaderNavTypographyStyle,
                                                         color: '#0a0a0a',
                                                     }}
                                                 >
@@ -393,9 +401,10 @@ const LandingHeader = memo(() => {
                                                 }}
                                             />
                                             <span
+                                                data-testid="landing-header-cta-label"
                                                 className="relative z-10 text-[0.84rem] xl:text-[0.89rem] font-black tracking-[0.22em] uppercase whitespace-nowrap transition-colors duration-400"
                                                 style={{
-                                                    fontFamily: futuraFontStack,
+                                                    ...landingHeaderNavTypographyStyle,
                                                     color: '#0a0a0a',
                                                 }}
                                             >
@@ -440,7 +449,7 @@ const LandingHeader = memo(() => {
                                     <span
                                         className="relative z-10 text-[0.7rem] font-light tracking-[0.18em] uppercase text-beige-ebony/75"
                                         style={{
-                                            fontFamily: futuraFontStack,
+                                            ...landingHeaderNavTypographyStyle,
                                         }}
                                     >
                                         {currentLangObj.code}
@@ -484,7 +493,7 @@ const LandingHeader = memo(() => {
                                                     <span
                                                         className="text-[0.7rem] tracking-[0.1em] font-light uppercase"
                                                         style={{
-                                                            fontFamily: futuraFontStack,
+                                                            ...landingHeaderNavTypographyStyle,
                                                         }}
                                                     >
                                                         {lang.label}
@@ -578,15 +587,18 @@ const LandingHeader = memo(() => {
                                                     className={`group block rounded-full px-6 py-4 text-[0.84rem] tracking-[0.22em] uppercase transition-all duration-400 hover:-translate-y-px ${
                                                         isActive
                                                             ? 'font-black'
-                                                            : 'font-extrabold hover:font-black'
+                                                            : 'font-bold hover:font-black'
                                                     }`}
                                                     style={{
                                                         ...createNavPillStyle(isActive),
-                                                        fontFamily: futuraFontStack,
+                                                        ...landingHeaderNavTypographyStyle,
                                                         color: '#0a0a0a',
                                                     }}
                                                 >
-                                                    <span className="flex items-center gap-3">
+                                                    <span
+                                                        data-testid="landing-header-mobile-nav-label"
+                                                        className="flex items-center gap-3"
+                                                    >
                                                         {isActive && (
                                                             <motion.span
                                                                 layoutId="mobile-nav-indicator"
@@ -622,7 +634,7 @@ const LandingHeader = memo(() => {
                                             className="block w-full py-4 rounded-full text-center text-[0.84rem] tracking-[0.22em] uppercase font-black transition-all duration-500 active:scale-[0.97]"
                                             style={{
                                                 ...ctaStyle,
-                                                fontFamily: futuraFontStack,
+                                                ...landingHeaderNavTypographyStyle,
                                             }}
                                         >
                                             {t('buttons.bookAppointment')}
