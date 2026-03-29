@@ -117,7 +117,6 @@ All tables properly indexed, relations defined, and migrations available.
 | `ServiceManager`         | ✅ Complete | Service catalog                 |
 | `PriceManager`           | ✅ Complete | Pricing management              |
 | `ChatbotManager`         | ✅ Complete | AI configuration                |
-| `FontManager`            | ✅ Complete | Typography settings             |
 | `LocalSeoManager`        | ✅ Complete | Location-based SEO              |
 | `WebAnalyticsDashboard`  | ✅ Complete | Analytics visualization         |
 | `TranslationTabs`        | ✅ Complete | i18n management                 |

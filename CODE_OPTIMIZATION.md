@@ -77,7 +77,7 @@ useEffect(() => {
 
 #### Issue: JSON.stringify in Dependency Arrays
 
-**Location:** `src/components/admin/StaffManager.tsx`, `src/components/admin/FontManager.tsx`
+**Location:** `src/components/admin/StaffManager.tsx`
 
 **Current Implementation:**
 
@@ -109,7 +109,6 @@ const hasChanges = staffHash !== originalHash;
 - Replaced direct `JSON.stringify` equality checks with stable JSON-aware comparison helpers.
 - Updated files:
     - `src/components/admin/StaffManager.tsx`
-    - `src/components/admin/FontManager.tsx`
 - Current pattern uses `areJsonValuesEqual(...)` and avoids render-time stringify comparisons in change detection.
 
 ---

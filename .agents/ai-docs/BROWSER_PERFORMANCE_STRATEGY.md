@@ -485,10 +485,9 @@ Tracks LCP, FID, CLS, FCP, TTFB, INP with threshold-based ratings (good/needs-im
 
 | Implementation       | Details                                                          | Status            |
 | -------------------- | ---------------------------------------------------------------- | ----------------- |
-| `next/font/google`   | Raleway, Josefin Sans, Prata, Mulish, Work Sans, Allura          | ✅ Variable fonts |
-| `font-display: swap` | Applied globally (adminFonts.ts, customFonts.ts, index.html)     | ✅                |
-| Preconnect           | `ensureFontPreconnects()` via `FontSettingsContext.tsx`          | ✅                |
-| Dynamic switching    | `FontSettingsContext.tsx` — runtime font changes with preconnect | ✅                |
+| `next/font/google`   | Poltawski Nowy, Lato, Cormorant                                  | ✅ Variable fonts |
+| `font-display: swap` | Applied globally via `src/app/layout.tsx` and `next/font/google` | ✅                |
+| Preconnect           | Static `<link rel="preconnect">` tags in `src/app/layout.tsx`    | ✅                |
 
 ---
 

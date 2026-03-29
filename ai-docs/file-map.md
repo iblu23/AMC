@@ -225,7 +225,6 @@
 ### React Contexts (`src/contexts/`)
 
 - `CookieConsentContext.tsx`: GDPR cookie consent state.
-- `FontSettingsContext.tsx`: Custom font configuration.
 - `LoadingOverlayContext.tsx`: Global loading overlay control.
 - `LocaleContext.tsx`: Current locale state.
 - `ThemeConfigContext.tsx`: Theme configuration.
@@ -589,7 +588,6 @@ export default async function MarketingLayout({
 | `ServiceManager.tsx`               | Services management                                       |
 | `ChatbotManager.tsx`               | Chatbot configuration management                          |
 | `ClientMessagesManager.tsx`        | Contact message management                                |
-| `FontManager.tsx`                  | Font settings management                                  |
 | `SectionBackgroundsManager.tsx`    | Section background configuration                          |
 | `LocalSeoManager.tsx`              | Local SEO management                                      |
 | `local-seo/`                       | Local SEO components directory                            |

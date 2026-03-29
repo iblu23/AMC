@@ -17,7 +17,6 @@ import {
     DollarSign,
     Stethoscope,
     UserCheck,
-    Type,
     Lock,
     Menu,
     X,
@@ -55,7 +54,6 @@ const PatientsManager = dynamic(() => import('./PatientsManager'), {
         </div>
     ),
 });
-const FontManager = lazy(() => import('./FontManager'));
 const GallerySectionsManager = lazy(() => import('./GallerySectionsManager'));
 const AccountSettings = lazy(() => import('./AccountSettings'));
 const AdminUsersManager = lazy(() => import('./AdminUsersManager'));
@@ -82,7 +80,6 @@ type TabType =
     | 'patient-content'
     | 'local-seo'
     | 'medieval-travel'
-    | 'fonts'
     | 'gallery-sections'
     | 'admin-users'
     | 'chatbot'
@@ -104,7 +101,6 @@ const VALID_TABS: readonly TabType[] = [
     'patient-content',
     'local-seo',
     'medieval-travel',
-    'fonts',
     'gallery-sections',
     'admin-users',
     'chatbot',
@@ -198,11 +194,6 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
         name: 'Medieval Travel',
         description:
             'Medieval travel orchestration entities, dashboards, and immutable audit trail.',
-        seoFocus: false,
-    },
-    fonts: {
-        name: 'Font Management',
-        description: 'Brand typography management module.',
         seoFocus: false,
     },
     'gallery-sections': {
@@ -568,7 +559,6 @@ export default function AdminDashboard() {
             label: t('admin.nav.adminUsers', { defaultValue: 'Użytkownicy admin' }),
             icon: Shield,
         },
-        { id: 'fonts' as TabType, label: t('admin.nav.fonts'), icon: Type },
         { id: 'chatbot' as TabType, label: t('admin.nav.chatbot'), icon: Bot },
         { id: 'testimonials' as TabType, label: t('admin.nav.testimonials'), icon: Star },
         {
@@ -802,7 +792,6 @@ export default function AdminDashboard() {
                         {activeTab === 'prices' && <PriceManager userRole={user?.role ?? null} />}
                         {activeTab === 'procedures' && <ProceduresManager />}
                         {activeTab === 'patients' && <PatientsManager />}
-                        {activeTab === 'fonts' && <FontManager />}
                         {activeTab === 'gallery-sections' && <GallerySectionsManager />}
                         {activeTab === 'admin-users' && <AdminUsersManager />}
                         {activeTab === 'chatbot' && <ChatbotManager />}

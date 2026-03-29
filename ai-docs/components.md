@@ -136,7 +136,7 @@ GlassPanel component uses multi-layer glassmorphism:
     - `BookingManager`, `StaffManager`, `ProceduresManager`, `ProcedureEditor`
     - `PatientsManager`, `PriceManager`, `TestimonialsManager`
     - `NewsManager`, `GallerySectionsManager`, `ImageManager`
-    - `ChatbotManager`, `TranslationTabs`, `FontManager`
+    - `ChatbotManager`, `TranslationTabs`
     - `ServiceManager`, `SectionBackgroundsManager`
     - `StaffCalendarModal`, `StaffCertificationsManager`
     - `ProfilesMediaUploader`, `AIFormFillButton`

@@ -1,4 +1,3 @@
-import type { FontConfig } from '../../config/fonts';
 import { buildRequestHeaders } from '../../lib/buildRequestHeaders';
 import { API_BASE_URL } from './core/client';
 import { createNewsModule } from './modules/news';
@@ -44,7 +43,6 @@ type AdminApiModuleMethods = StaffModuleMethods &
     ProceduresModuleMethods &
     SeoModuleMethods;
 
-export type { FontConfig };
 export * from './types';
 
 export interface GallerySection {
@@ -1192,36 +1190,6 @@ class AdminApiService {
 
     async deletePatient(id: number) {
         return this.request<void>(`/patients/${id}`, { method: 'DELETE' });
-    }
-
-    // Font Settings
-    async getFontSettings() {
-        return this.requestWithSWRCache<FontConfig>(
-            'settings:fonts',
-            '/settings/fonts',
-            {},
-            {
-                ttlMs: 300_000,
-                swrMs: 1_800_000,
-            }
-        );
-    }
-
-    async updateFontSettings(config: Partial<FontConfig>) {
-        const response = await this.request<FontConfig>('/settings/fonts', {
-            method: 'PUT',
-            body: JSON.stringify(config),
-        });
-        this.clearCacheByPrefix('settings:fonts');
-        return response;
-    }
-
-    async resetFontSettings() {
-        const response = await this.request<FontConfig>('/settings/fonts/reset', {
-            method: 'POST',
-        });
-        this.clearCacheByPrefix('settings:fonts');
-        return response;
     }
 
     // Gallery Sections

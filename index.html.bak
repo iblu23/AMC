@@ -20,8 +20,7 @@
             href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap"
         />
 
-        <!-- Non-render-blocking Google Fonts: load as print, swap to all on load.
-       FontSettingsContext may override dynamically if backend returns custom fonts. -->
+        <!-- Non-render-blocking Google Fonts: load as print, swap to all on load. -->
         <link
             id="google-fonts"
             href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@300;400;500;600;700&family=Open+Sans:wght@300;400;500;600;700&family=Cormorant:wght@300;400;500;600;700&display=swap"

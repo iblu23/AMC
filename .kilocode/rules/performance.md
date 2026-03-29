@@ -85,7 +85,7 @@ Achieve locked 60fps (adaptive floor 45fps), <1.8s LCP, and Lighthouse ≥ 90.
 
 - `next/font/google` with variable fonts
 - `font-display: swap`
-- Preconnect via `FontSettingsContext`
+- Preconnect via static links in `src/app/layout.tsx`
 
 ### 5. Main Thread
 

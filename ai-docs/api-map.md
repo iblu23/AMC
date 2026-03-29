@@ -316,11 +316,6 @@ Additional content-location management endpoints:
     - Actions: `accept_all`, `reject_all`, `custom`, `withdraw`
     - Stores: consentId, preferences, region, version
 
-### Settings Extended (`settings/*`)
-
-- `settings/fonts/` - Font settings management
-- `settings/fonts/reset/` - Reset font settings to defaults
-
 ### Dashboard Extended (`dashboard/*`)
 
 - `dashboard/stats/` - Dashboard statistics
@@ -559,11 +554,6 @@ All API endpoints return a standardized response envelope:
 - `ai/fill-form` - AI form filling.
 - `ai/fill-form-multilingual` - multilingual form filling.
 - `ai/form-schemas` - form schema definitions.
-
-### Settings (`settings/*`)
-
-- `settings/fonts` - font settings.
-- `settings/fonts/reset` - reset font settings.
 
 ### Dashboard (`dashboard/*`)
 

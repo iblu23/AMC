@@ -1,20 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
-import {
-    Cormorant,
-    Poltawski_Nowy,
-    Lato,
-    Josefin_Sans,
-    Raleway,
-    Mulish,
-    Work_Sans,
-    Prata,
-    Allura,
-} from 'next/font/google';
+import { Cormorant, Poltawski_Nowy, Lato } from 'next/font/google';
 import '../index.css';
 import { headers } from 'next/headers';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { DEFAULT_FONT_FAMILIES } from '@/config/fonts';
 import { SEO_CONFIG } from '@/lib/seoConfig';
 
 const headingFont = Poltawski_Nowy({
@@ -54,55 +43,6 @@ const ROOT_CHAT_ICON = {
     height: 205,
     alt: 'Art Medical Center brand icon',
 } as const;
-
-// Additional bundled fonts available for admin picker and pairings
-const prataFont = Prata({
-    subsets: ['latin'],
-    weight: ['400'],
-    display: 'swap',
-    preload: false,
-    variable: '--font-prata',
-});
-
-const ralewayFont = Raleway({
-    subsets: ['latin'],
-    weight: ['300', '400', '500', '600', '700'],
-    display: 'swap',
-    preload: false,
-    variable: '--font-raleway',
-});
-
-const mulishFont = Mulish({
-    subsets: ['latin'],
-    weight: ['300', '400', '500', '600', '700'],
-    display: 'swap',
-    preload: false,
-    variable: '--font-mulish',
-});
-
-const josefinFont = Josefin_Sans({
-    subsets: ['latin'],
-    weight: ['300', '400', '600', '700'],
-    display: 'swap',
-    preload: false,
-    variable: '--font-josefin-sans',
-});
-
-const workSansFont = Work_Sans({
-    subsets: ['latin'],
-    weight: ['300', '400', '500', '600', '700'],
-    display: 'swap',
-    preload: false,
-    variable: '--font-work-sans',
-});
-
-const alluraFont = Allura({
-    subsets: ['latin'],
-    weight: ['400'],
-    display: 'swap',
-    preload: false,
-    variable: '--font-allura',
-});
 
 /**
  * Comprehensive inline critical CSS for above-fold rendering.
@@ -303,12 +243,6 @@ export default async function RootLayout({
         '--font-heading-name': headingFont.style.fontFamily,
         '--font-body-name': bodyFont.style.fontFamily,
         '--font-accent-name': accentFont.style.fontFamily,
-        '--font-prata-name': prataFont.style.fontFamily,
-        '--font-raleway-name': ralewayFont.style.fontFamily,
-        '--font-mulish-name': mulishFont.style.fontFamily,
-        '--font-josefin-name': josefinFont.style.fontFamily,
-        '--font-work-sans-name': workSansFont.style.fontFamily,
-        '--font-allura-name': alluraFont.style.fontFamily,
     } as Record<string, string>;
 
     return (
@@ -329,13 +263,11 @@ export default async function RootLayout({
             <body
                 className={`
                     ${headingFont.variable} ${bodyFont.variable} ${accentFont.variable}
-                    ${prataFont.variable} ${ralewayFont.variable} ${mulishFont.variable}
-                    ${josefinFont.variable} ${workSansFont.variable} ${alluraFont.variable}
                 `}
                 style={defaultFontVars}
-                data-font-heading={DEFAULT_FONT_FAMILIES.heading}
-                data-font-body={DEFAULT_FONT_FAMILIES.body}
-                data-font-accent={DEFAULT_FONT_FAMILIES.accent}
+                data-font-heading="Poltawski Nowy"
+                data-font-body="Lato"
+                data-font-accent="Cormorant"
             >
                 <ErrorBoundary>{children}</ErrorBoundary>
             </body>

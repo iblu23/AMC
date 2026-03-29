@@ -15,7 +15,6 @@
 - **Zustand**: State management library for client-side state.
 - **next-intl**: Internationalization library for Next.js App Router.
 - **Theme Presets**: Theme configuration stored in `src/data/themePresets.ts`.
-- **Font Settings**: Custom font configuration managed via `src/config/fonts.ts` and `FontSettingsContext`.
 
 ---
 

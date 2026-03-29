@@ -35,7 +35,6 @@ This summary documents all changes made to the AMC luxury medical platform over 
 - Enhanced [`OptimizedImage`](src/components/OptimizedImage.tsx) component with better loading strategies
 - Improved [`ProgressiveImage`](src/components/images/ProgressiveImage.tsx) with blur-up effects
 - Updated [`ResponsiveImage`](src/components/images/ResponsiveImage.tsx) for better viewport adaptation
-- Enhanced [`FontSettingsContext`](src/contexts/FontSettingsContext.tsx) with performance optimizations
 - Updated news content renderer with optimized image handling
 - Added CSS optimizations in [`feature-components.css`](src/styles/feature-components.css)
 

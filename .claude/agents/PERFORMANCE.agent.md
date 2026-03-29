@@ -104,7 +104,7 @@ The platform has 22 performance modules in `src/lib/performance/` (5,700 LOC):
 
 - `next/font/google` with variable fonts
 - `font-display: swap`
-- Preconnect via `FontSettingsContext`
+- Preconnect via static links in `src/app/layout.tsx`
 
 ### 5. Main Thread Control
 

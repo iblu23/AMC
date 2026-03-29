@@ -49,7 +49,6 @@ AdminDashboard (src/components/admin/AdminDashboard.tsx)
 ├── PatientContentManager        # Patient content pages
 ├── LocalSeoManager              # Local SEO (complex)
 ├── MedievalTravelAdminClient    # Medieval travel
-├── FontManager                  # Typography
 ├── GallerySectionsManager       # Gallery sections
 ├── AdminUsersManager            # Admin users
 ├── ChatbotManager               # Chatbot config
@@ -94,7 +93,6 @@ src/components/admin/
 │   ├── GenerationQueuePanel.tsx
 │   └── hooks/
 ├── MedievalTravelAdminClient.tsx
-├── FontManager.tsx             # Typography
 ├── GallerySectionsManager.tsx  # Gallery sections
 ├── AdminUsersManager.tsx       # Admin user management
 ├── ChatbotManager.tsx          # Chatbot config
@@ -139,15 +137,14 @@ src/components/admin/
 | 15  | [`admin-testimonials.md`](admin-testimonials.md)               | P3       | Testimonials    | Patient testimonials     |
 | 16  | [`admin-client-messages.md`](admin-client-messages.md)         | P3       | Messages        | Contact form submissions |
 | 17  | [`admin-admin-users.md`](admin-admin-users.md)                 | P3       | Admin Users     | User management, 2FA     |
-| 18  | [`admin-font-management.md`](admin-font-management.md)         | P3       | Fonts           | Typography settings      |
-| 19  | [`admin-analytics.md`](admin-analytics.md)                     | P3       | Analytics       | Web analytics dashboard  |
-| 20  | [`admin-medieval-travel.md`](admin-medieval-travel.md)         | P3       | Medieval Travel | Historical travel module |
+| 18  | [`admin-analytics.md`](admin-analytics.md)                     | P3       | Analytics       | Web analytics dashboard  |
+| 19  | [`admin-medieval-travel.md`](admin-medieval-travel.md)         | P3       | Medieval Travel | Historical travel module |
 
 ### Phase 4: Settings & Account
 
 | #   | Doc File                                                 | Priority | Admin Tab | Purpose                      |
 | --- | -------------------------------------------------------- | -------- | --------- | ---------------------------- |
-| 21  | [`admin-account-settings.md`](admin-account-settings.md) | P4       | Settings  | User profile, security       |
+| 20  | [`admin-account-settings.md`](admin-account-settings.md) | P4       | Settings  | User profile, security       |
 | 22  | [`admin-dashboard-stats.md`](admin-dashboard-stats.md)   | P4       | Dashboard | Stats API, revenue reporting |
 
 ---
