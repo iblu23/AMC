@@ -367,7 +367,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 adminApi.getPriceCategories(),
                 adminApi.getPriceDropdownOptions(),
                 adminApi.getExchangeRates(),
-                adminApi.getAvailableDoctors(),
+                adminApi.getPricingDoctors(),
             ]);
 
             const [entriesRes, categoriesRes, dropdownRes, ratesRes, doctorsRes] = results;
