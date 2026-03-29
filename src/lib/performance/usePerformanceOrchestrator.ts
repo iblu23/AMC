@@ -21,6 +21,8 @@ import {
     type BrowserRenderStrategy,
 } from './browserCompatibility';
 import { TelemetryCollector, type DeviceSegment } from './telemetry';
+import { getPremiumModeHint, updatePremiumCookie } from './premiumMode';
+import { ThermalGovernor, type ThermalState } from './thermalGovernor';
 
 // ---------------------------------------------------------------------------
 //  Types
@@ -75,6 +77,25 @@ const DEFAULT_INSIGHT: CorrelationInsight = {
     recommendation: 'none',
 };
 
+function applyThermalDownshift(
+    output: OrchestratorOutput,
+    thermal: ThermalState
+): OrchestratorOutput {
+    if (!thermal.downshiftMicroMotions) {
+        return output;
+    }
+
+    return {
+        ...output,
+        animationBudget: {
+            ...output.animationBudget,
+            maxConcurrent: Math.max(2, Math.floor(output.animationBudget.maxConcurrent * 0.8)),
+            durationScale: Math.max(0.45, output.animationBudget.durationScale * 0.85),
+            parallax: false,
+        },
+    };
+}
+
 /**
  * Hook that provides the current orchestrator output (V2).
  *
@@ -95,10 +116,16 @@ export function usePerformanceOrchestrator(): OrchestratorV2Output {
     const businessRef = useRef<BusinessMetricsTracker | null>(null);
     const delightRef = useRef<DelightLayer | null>(null);
     const telemetryRef = useRef<TelemetryCollector | null>(null);
+    const thermalRef = useRef<ThermalGovernor | null>(null);
 
     const [output, setOutput] = useState<OrchestratorOutput>(DEFAULT_OUTPUT);
     const [delight, setDelight] = useState<DelightState>(DEFAULT_DELIGHT);
     const [businessInsight, setBusinessInsight] = useState<CorrelationInsight>(DEFAULT_INSIGHT);
+    const [thermalState, setThermalState] = useState<ThermalState>({
+        downshiftMicroMotions: false,
+        avgFps: 60,
+        interactionsInWindow: 0,
+    });
 
     // Resolve browser render strategy once from snapshot (stable reference)
     const renderStrategy = useMemo(
@@ -112,14 +139,23 @@ export function usePerformanceOrchestrator(): OrchestratorV2Output {
         orchestratorRef.current = orchestrator;
 
         const sessionHint = getRecommendedInitialMode();
-        if (sessionHint) {
-            orchestrator.setInitialMode(sessionHint);
+        const premiumHint = getPremiumModeHint(snapshot);
+        const initialHint = premiumHint ?? sessionHint;
+
+        if (initialHint) {
+            orchestrator.setInitialMode(initialHint);
         }
 
         // If systemic FPS drop-off detected across past sessions, start conservative
-        if (detectSystemicFpsDropOff() && !sessionHint) {
+        if (detectSystemicFpsDropOff() && !initialHint) {
             orchestrator.setInitialMode('balanced');
         }
+
+        // ---- Thermal Governor (Wave 2) ----
+        const thermal = new ThermalGovernor();
+        thermalRef.current = thermal;
+        const unsubscribeThermal = thermal.subscribe(setThermalState);
+        thermal.start();
 
         // ---- Memory Intelligence ----
         const memoryIntel = new MemoryIntelligence();
@@ -183,6 +219,7 @@ export function usePerformanceOrchestrator(): OrchestratorV2Output {
         // Feed transitions to telemetry
         const unsubTransition = orchestrator.onTransition((event: ModeTransitionEvent) => {
             telemetry.recordTransition(event);
+            updatePremiumCookie(event.to);
         });
 
         orchestrator.start();
@@ -190,6 +227,7 @@ export function usePerformanceOrchestrator(): OrchestratorV2Output {
         // Initial evaluation
         const initial = orchestrator.evaluate(snapshot);
         setOutput(initial);
+        updatePremiumCookie(initial.qualityMode);
 
         return () => {
             unsubscribe();
@@ -204,11 +242,19 @@ export function usePerformanceOrchestrator(): OrchestratorV2Output {
             delightRef.current = null;
             telemetry.dispose();
             telemetryRef.current = null;
+            unsubscribeThermal();
+            thermal.stop();
+            thermalRef.current = null;
         };
     }, [snapshot]);
 
+    const adjustedOutput = useMemo(
+        () => applyThermalDownshift(output, thermalState),
+        [output, thermalState]
+    );
+
     return useMemo(
-        () => ({ ...output, delight, renderStrategy, businessInsight }),
-        [output, delight, renderStrategy, businessInsight]
+        () => ({ ...adjustedOutput, delight, renderStrategy, businessInsight }),
+        [adjustedOutput, delight, renderStrategy, businessInsight]
     );
 }

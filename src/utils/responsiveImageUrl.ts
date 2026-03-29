@@ -1,4 +1,11 @@
 export type OptimizedImageFormat = 'avif' | 'webp' | 'jpeg';
+export type DeviceMediaClass =
+    | 'iphone'
+    | 'tablet-retina'
+    | 'tablet'
+    | 'android-flagship'
+    | 'android-mid'
+    | 'desktop';
 
 const OPTIMIZE_IMAGE_ROUTE = '/api/optimize-image';
 
@@ -63,4 +70,70 @@ export function buildOptimizedSrcSet(
     return uniqueWidths
         .map((width) => `${buildOptimizedImageUrl(source, width, format, quality)} ${width}w`)
         .join(', ');
+}
+
+export function getDeviceMediaProfile(deviceClass: DeviceMediaClass): {
+    widths: number[];
+    sizes: string;
+    quality: Record<OptimizedImageFormat, number>;
+} {
+    switch (deviceClass) {
+        case 'iphone':
+            return {
+                widths: [360, 390, 430, 640, 750, 828],
+                sizes: '(max-width: 640px) 100vw, 640px',
+                quality: { avif: 56, webp: 74, jpeg: 82 },
+            };
+        case 'tablet-retina':
+            return {
+                widths: [768, 820, 1024, 1180, 1366, 1536, 1920],
+                sizes: '(max-width: 1024px) 96vw, (max-width: 1366px) 88vw, 1600px',
+                quality: { avif: 62, webp: 80, jpeg: 86 },
+            };
+        case 'tablet':
+            return {
+                widths: [640, 750, 828, 1024, 1200, 1366],
+                sizes: '(max-width: 1024px) 94vw, 1200px',
+                quality: { avif: 60, webp: 78, jpeg: 85 },
+            };
+        case 'android-flagship':
+            return {
+                widths: [412, 480, 720, 900, 1080, 1280],
+                sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 1200px',
+                quality: { avif: 60, webp: 79, jpeg: 85 },
+            };
+        case 'android-mid':
+            return {
+                widths: [360, 412, 640, 768, 900, 1080],
+                sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 88vw, 1080px',
+                quality: { avif: 54, webp: 72, jpeg: 80 },
+            };
+        default:
+            return {
+                widths: [640, 960, 1280, 1600, 1920, 2560],
+                sizes: '(max-width: 768px) 100vw, (max-width: 1440px) 90vw, 1600px',
+                quality: { avif: 62, webp: 80, jpeg: 86 },
+            };
+    }
+}
+
+export function buildDeviceVideoSourceSet(
+    basePath: string,
+    deviceClass: DeviceMediaClass
+): Array<{ type: 'video/webm' | 'video/mp4'; src: string; media?: string }> {
+    const profile = getDeviceMediaProfile(deviceClass);
+    const topWidth = profile.widths[profile.widths.length - 1];
+
+    return [
+        {
+            type: 'video/webm',
+            src: `${basePath}-${topWidth}.webm`,
+            media: `(max-width: ${topWidth}px)`,
+        },
+        {
+            type: 'video/mp4',
+            src: `${basePath}-${topWidth}.mp4`,
+            media: `(max-width: ${topWidth}px)`,
+        },
+    ];
 }

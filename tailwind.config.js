@@ -115,6 +115,18 @@ export default {
                 'bounce-slow': 'bounce 3s infinite',
                 'spin-slow': 'spin 3s linear infinite',
             },
+            transitionDuration: {
+                'motion-micro-fast': 'var(--motion-duration-micro-fast)',
+                'motion-micro': 'var(--motion-duration-micro)',
+                'motion-micro-slow': 'var(--motion-duration-micro-slow)',
+                'motion-reveal-fast': 'var(--motion-duration-reveal-fast)',
+                'motion-reveal': 'var(--motion-duration-reveal)',
+                'motion-reveal-slow': 'var(--motion-duration-reveal-slow)',
+            },
+            transitionTimingFunction: {
+                'motion-standard': 'var(--motion-ease-standard)',
+                'motion-entrance': 'var(--motion-ease-entrance)',
+            },
             keyframes: {
                 fadeIn: {
                     from: {
@@ -319,6 +331,18 @@ export default {
                 // Tap highlight removal (mobile browsers)
                 '.no-tap-highlight': {
                     '-webkit-tap-highlight-color': 'transparent',
+                },
+                '.ease-motion-standard': {
+                    transitionTimingFunction: 'var(--motion-ease-standard)',
+                },
+                '.ease-motion-entrance': {
+                    transitionTimingFunction: 'var(--motion-ease-entrance)',
+                },
+                '.duration-motion-micro': {
+                    transitionDuration: 'var(--motion-duration-micro)',
+                },
+                '.duration-motion-reveal': {
+                    transitionDuration: 'var(--motion-duration-reveal)',
                 },
                 // Text size adjust prevention (Brave, Firefox, Chrome mobile)
                 '.text-size-stable': {

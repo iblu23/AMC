@@ -357,6 +357,16 @@ export interface BrowserInfo {
     isHighDPI: boolean;
 }
 
+export type BrowserEngine = 'blink' | 'webkit' | 'gecko' | 'unknown';
+
+export interface GlassEffectCaps {
+    engine: BrowserEngine;
+    maxBackdropBlurPx: number;
+    maxNestedBackdropLayers: number;
+    usePseudoLayerFallback: boolean;
+    allowBackdropFilters: boolean;
+}
+
 // Get comprehensive browser info synchronously
 export const getBrowserInfo = (): BrowserInfo => {
     return {
@@ -382,6 +392,66 @@ export const getBrowserInfo = (): BrowserInfo => {
         prefersDarkMode: prefersDarkMode(),
         isHighDPI: isHighDPI(),
     };
+};
+
+export const detectBrowserEngine = (): BrowserEngine => {
+    if (typeof window === 'undefined') return 'unknown';
+
+    if (isFirefox()) return 'gecko';
+    if (isSafari() || isIOS()) return 'webkit';
+    if (
+        isChromium() ||
+        isChrome() ||
+        isEdge() ||
+        isOpera() ||
+        isBraveSync() ||
+        isVivaldi() ||
+        isSamsungInternet() ||
+        isArc()
+    ) {
+        return 'blink';
+    }
+
+    return 'unknown';
+};
+
+export const getGlassEffectCaps = (): GlassEffectCaps => {
+    const engine = detectBrowserEngine();
+
+    switch (engine) {
+        case 'gecko':
+            return {
+                engine,
+                maxBackdropBlurPx: 8,
+                maxNestedBackdropLayers: 1,
+                usePseudoLayerFallback: true,
+                allowBackdropFilters: supportsBackdropFilter(),
+            };
+        case 'webkit':
+            return {
+                engine,
+                maxBackdropBlurPx: 12,
+                maxNestedBackdropLayers: 2,
+                usePseudoLayerFallback: true,
+                allowBackdropFilters: supportsBackdropFilter(),
+            };
+        case 'blink':
+            return {
+                engine,
+                maxBackdropBlurPx: 24,
+                maxNestedBackdropLayers: 4,
+                usePseudoLayerFallback: false,
+                allowBackdropFilters: supportsBackdropFilter(),
+            };
+        default:
+            return {
+                engine,
+                maxBackdropBlurPx: 10,
+                maxNestedBackdropLayers: 2,
+                usePseudoLayerFallback: true,
+                allowBackdropFilters: supportsBackdropFilter(),
+            };
+    }
 };
 
 // Get browser name as string

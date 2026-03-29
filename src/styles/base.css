@@ -39,6 +39,16 @@
     --loader-ease-entrance: cubic-bezier(0.22, 1, 0.36, 1);
     --loader-ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
     --loader-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* Wave 2 Motion Tokens */
+    --motion-duration-micro-fast: 140ms;
+    --motion-duration-micro: 180ms;
+    --motion-duration-micro-slow: 220ms;
+    --motion-duration-reveal-fast: 260ms;
+    --motion-duration-reveal: 340ms;
+    --motion-duration-reveal-slow: 420ms;
+    --motion-ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --motion-ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* GPU-accelerated transforms */
@@ -328,6 +338,52 @@ img[width][height] {
     height: 100vh;
     height: var(--app-vh);
     height: -webkit-fill-available;
+}
+
+/* Wave 2 engine-aware glass safeguards */
+.glass-engine {
+    background-image: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(252, 248, 242, 0.7) 52%,
+        rgba(250, 244, 236, 0.66) 100%
+    );
+    -webkit-backdrop-filter: blur(var(--amc-glass-max-blur)) saturate(1.22);
+    backdrop-filter: blur(var(--amc-glass-max-blur)) saturate(1.22);
+}
+
+html[data-browser-engine='gecko'] .glass-engine {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-image: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.93) 0%,
+        rgba(252, 248, 242, 0.9) 52%,
+        rgba(250, 244, 236, 0.88) 100%
+    );
+}
+
+html[data-browser-engine='webkit'] .glass-engine {
+    -webkit-backdrop-filter: blur(min(var(--amc-glass-max-blur), 10px)) saturate(1.14);
+    backdrop-filter: blur(min(var(--amc-glass-max-blur), 10px)) saturate(1.14);
+}
+
+/* Wave 2 motion utility classes */
+.motion-micro {
+    transition-duration: var(--motion-duration-micro);
+    transition-timing-function: var(--motion-ease-standard);
+}
+
+.motion-reveal {
+    transition-duration: var(--motion-duration-reveal);
+    transition-timing-function: var(--motion-ease-entrance);
+}
+
+/* Tablet: keep cadence but reduce animated surface count/effect weight */
+@media (min-width: 640px) and (max-width: 1023px) {
+    .motion-reveal {
+        transition-duration: calc(var(--motion-duration-reveal) * 0.9);
+    }
 }
 
 /* Fix font rendering inside glassmorphic/backdrop-blur containers */

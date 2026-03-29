@@ -53,12 +53,12 @@ export default function DetailsStep({
     };
 
     const inputBaseClass =
-        'w-full px-4 py-3 bg-[hsl(var(--secondary)/0.15)] backdrop-blur-md border border-[hsl(var(--border)/0.5)] focus:border-transparent focus:bg-[hsl(var(--secondary)/0.25)] focus:shadow-[0_0_20px_hsl(var(--primary)/0.15),inset_0_0_10px_hsl(var(--primary)/0.05)] rounded-xl outline-none transition-all duration-400 text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground)/0.5)]';
+        'w-full px-4 py-3 bg-[hsl(var(--secondary)/0.15)] glass-engine border border-[hsl(var(--border)/0.5)] focus:border-transparent focus:bg-[hsl(var(--secondary)/0.25)] focus:shadow-[0_0_20px_hsl(var(--primary)/0.15),inset_0_0_10px_hsl(var(--primary)/0.05)] rounded-xl outline-none transition-[transform,opacity,box-shadow,border-color,background-color] duration-motion-micro ease-motion-standard motion-reduce:transition-none text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground)/0.5)]';
 
     return (
         <div className="relative group">
             {/* Ambient background glow */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.08)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.08)_0%,transparent_70%)] opacity-0 fine-pointer:group-hover:opacity-100 transition-opacity duration-motion-reveal ease-motion-entrance motion-reduce:transition-none pointer-events-none" />
 
             <button
                 onClick={() => setStep('datetime')}
@@ -75,7 +75,7 @@ export default function DetailsStep({
             </p>
 
             {/* Booking summary card - Enhanced with inner gradient and reflective top edge */}
-            <div className="relative rounded-2xl border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--card)/var(--card-opacity,0.5))] backdrop-blur-md p-5 mb-7 overflow-hidden z-10">
+            <div className="relative rounded-2xl border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--card)/var(--card-opacity,0.5))] glass-engine p-5 mb-7 overflow-hidden z-10">
                 <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[hsl(var(--primary)/0.3)] to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-b from-[hsl(var(--primary)/0.03)] to-transparent pointer-events-none" />
 
@@ -171,7 +171,7 @@ export default function DetailsStep({
                     className="
                         w-full py-3.5 rounded-2xl font-medium tracking-wide
                         bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]
-                        hover:opacity-90 transition-all duration-200
+                        fine-pointer:hover:opacity-90 transition-all duration-motion-micro ease-motion-standard motion-reduce:transition-none
                         disabled:opacity-40 disabled:cursor-not-allowed
                         flex items-center justify-center gap-2
                         shadow-lg shadow-[hsl(var(--primary)/0.15)]

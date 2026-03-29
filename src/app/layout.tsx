@@ -80,9 +80,25 @@ const CRITICAL_ABOVE_FOLD_CSS = `
 --fluid-6xl:clamp(2.25rem,1.5rem + 3.75vw,3.75rem);
 --fluid-7xl:clamp(2.5rem,1.5rem + 5vw,4.5rem);
 --container-gutter:clamp(0.75rem,0.5rem + 2vw,5rem);
---app-vh:100vh
+--app-vh:100vh;
+--amc-glass-max-blur:24px;
+--amc-glass-max-layers:4;
+--amc-glass-pseudo-fallback:0;
+--motion-duration-micro-fast:140ms;
+--motion-duration-micro:180ms;
+--motion-duration-micro-slow:220ms;
+--motion-duration-reveal-fast:260ms;
+--motion-duration-reveal:340ms;
+--motion-duration-reveal-slow:420ms;
+--motion-ease-standard:cubic-bezier(0.22,0.61,0.36,1);
+--motion-ease-entrance:cubic-bezier(0.16,1,0.3,1)
 }
 @supports(height:100dvh){:root{--app-vh:100dvh}}
+html[data-browser-engine="gecko"]{--amc-glass-max-blur:8px;--amc-glass-max-layers:1;--amc-glass-pseudo-fallback:1}
+html[data-browser-engine="webkit"]{--amc-glass-max-blur:12px;--amc-glass-max-layers:2;--amc-glass-pseudo-fallback:1}
+html[data-browser-engine="blink"]{--amc-glass-max-blur:24px;--amc-glass-max-layers:4;--amc-glass-pseudo-fallback:0}
+.glass-frosted{-webkit-backdrop-filter:blur(var(--amc-glass-max-blur)) saturate(1.2);backdrop-filter:blur(var(--amc-glass-max-blur)) saturate(1.2)}
+html[data-browser-engine="gecko"] .glass-heavy,html[data-browser-engine="webkit"] .glass-heavy{-webkit-backdrop-filter:none;backdrop-filter:none}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%;-webkit-text-size-adjust:100%;min-height:100%}
 body{margin:0;min-height:100vh;min-height:100dvh;background:transparent;color:hsl(var(--foreground));font-family:var(--font-body,sans-serif);font-weight:var(--font-body-weight,400);-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
@@ -253,10 +269,20 @@ export default async function RootLayout({
             <head>
                 <style dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }} />
 
+                <script
+                    nonce={cspNonce}
+                    dangerouslySetInnerHTML={{
+                        // eslint-disable-next-line quotes
+                        __html: `(function(){try{var ua=navigator.userAgent||'';var root=document.documentElement;var isFirefox=/Firefox/i.test(ua);var isWebkit=/Safari/i.test(ua)&&!/Chrome|Chromium|Edg|OPR|Brave|Vivaldi|SamsungBrowser/i.test(ua);var isBlink=/Chrome|Chromium|Edg|OPR|Brave|Vivaldi|SamsungBrowser/i.test(ua);var engine=isFirefox?'gecko':(isWebkit?'webkit':(isBlink?'blink':'unknown'));root.setAttribute('data-browser-engine',engine);if(engine==='gecko'){root.style.setProperty('--amc-glass-max-blur','8px');root.style.setProperty('--amc-glass-max-layers','1');root.style.setProperty('--amc-glass-pseudo-fallback','1')}else if(engine==='webkit'){root.style.setProperty('--amc-glass-max-blur','12px');root.style.setProperty('--amc-glass-max-layers','2');root.style.setProperty('--amc-glass-pseudo-fallback','1')}else if(engine==='blink'){root.style.setProperty('--amc-glass-max-blur','24px');root.style.setProperty('--amc-glass-max-layers','4');root.style.setProperty('--amc-glass-pseudo-fallback','0')}}catch(_){}})();`,
+                    }}
+                />
+
                 {cspNonce ? <meta name="csp-nonce" content={cspNonce} /> : null}
                 <meta
                     name="description"
-                    content="Board-certified plastic surgery and aesthetic medicine at Art Medical Center AMC in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more."
+                    content={
+                        'Board-certified plastic surgery and aesthetic medicine at Art Medical Center AMC in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more.'
+                    }
                 />
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

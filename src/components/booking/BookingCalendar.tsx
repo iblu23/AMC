@@ -140,9 +140,9 @@ const NavArrow = ({ dir, onClick }: { dir: 'prev' | 'next'; onClick: () => void 
         className="
             w-9 h-9 rounded-full flex items-center justify-center
             text-muted-foreground border border-border/40
-            hover:border-beige-richest/50 hover:text-beige-richest
-            hover:bg-beige-richest/5 hover:shadow-[0_0_12px_rgba(206,162,119,0.15)]
-            active:scale-95 transition-all duration-200
+            fine-pointer:hover:border-beige-richest/50 fine-pointer:hover:text-beige-richest
+            fine-pointer:hover:bg-beige-richest/5 fine-pointer:hover:shadow-[0_0_12px_rgba(206,162,119,0.15)]
+            active:scale-95 transition-all duration-motion-micro ease-motion-standard motion-reduce:transition-none
         "
     >
         {dir === 'prev' ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
@@ -245,7 +245,7 @@ export default function BookingCalendar({
                     relative rounded-3xl overflow-hidden
                     border border-beige-richest/35
                     bg-gradient-to-br from-[hsl(var(--beige-lightest)/0.9)] via-[hsl(var(--beige-cashmere)/0.42)] to-[hsl(var(--beige-pearl)/0.5)]
-                    backdrop-blur-2xl
+                    glass-engine
                     shadow-[0_32px_64px_-12px_rgba(45,32,44,0.12),0_16px_32px_-8px_rgba(45,32,44,0.08),inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(255,255,255,0.2)]
                 "
             >
@@ -359,14 +359,14 @@ export default function BookingCalendar({
                                                 onClick={() => handleDateSelect(date)}
                                                 className={[
                                                     'group relative h-11 sm:h-12 w-full rounded-xl flex flex-col items-center justify-center',
-                                                    'text-sm sm:text-base font-medium transition-all duration-250 select-none',
+                                                    'text-sm sm:text-base font-medium transition-[transform,opacity,box-shadow,background-color,color] duration-motion-micro ease-motion-standard motion-reduce:transition-none select-none',
                                                     isSelected
                                                         ? 'bg-beige-richest text-[hsl(var(--beige-ebony))] border border-beige-richest/80 shadow-[0_6px_18px_rgba(var(--beige-richest-rgb),0.35)] scale-105 z-10'
                                                         : isToday && !isDisabled
-                                                          ? 'bg-[hsl(var(--beige-cashmere)/0.6)] text-[hsl(var(--beige-ebony))] border border-beige-richest/50 hover:bg-[hsl(var(--beige-cashmere)/0.8)] hover:scale-105'
+                                                          ? 'bg-[hsl(var(--beige-cashmere)/0.6)] text-[hsl(var(--beige-ebony))] border border-beige-richest/50 fine-pointer:hover:bg-[hsl(var(--beige-cashmere)/0.8)] fine-pointer:hover:scale-105'
                                                           : isDisabled || !hasSlots
                                                             ? 'text-muted-foreground/25 cursor-not-allowed'
-                                                            : 'text-[hsl(var(--beige-ebony))] hover:bg-[hsl(var(--beige-cashmere)/0.55)] hover:text-[hsl(var(--beige-ebony))] hover:scale-105 hover:shadow-[0_2px_10px_rgba(var(--beige-richest-rgb),0.22)]',
+                                                            : 'text-[hsl(var(--beige-ebony))] fine-pointer:hover:bg-[hsl(var(--beige-cashmere)/0.55)] fine-pointer:hover:text-[hsl(var(--beige-ebony))] fine-pointer:hover:scale-105 fine-pointer:hover:shadow-[0_2px_10px_rgba(var(--beige-richest-rgb),0.22)]',
                                                 ].join(' ')}
                                             >
                                                 {/* Today ring */}
@@ -381,7 +381,7 @@ export default function BookingCalendar({
 
                                                 {/* Hover ambient glow for available dates */}
                                                 {!isSelected && !isDisabled && hasSlots && (
-                                                    <span className="absolute inset-0 rounded-xl bg-[radial-gradient(ellipse_at_center,rgba(206,162,119,0.08)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                                                    <span className="absolute inset-0 rounded-xl bg-[radial-gradient(ellipse_at_center,rgba(206,162,119,0.08)_0%,transparent_70%)] opacity-0 fine-pointer:group-hover:opacity-100 transition-opacity duration-motion-micro ease-motion-standard motion-reduce:transition-none pointer-events-none" />
                                                 )}
 
                                                 <span className="relative z-10 leading-none">
@@ -390,7 +390,7 @@ export default function BookingCalendar({
 
                                                 {/* Availability dot */}
                                                 {hasSlots && !isSelected && !isDisabled && (
-                                                    <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-beige-richest/50 group-hover:bg-beige-richest/80 transition-colors duration-200" />
+                                                    <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-beige-richest/50 fine-pointer:group-hover:bg-beige-richest/80 transition-colors duration-motion-micro ease-motion-standard motion-reduce:transition-none" />
                                                 )}
                                             </button>
                                         );
@@ -423,7 +423,7 @@ export default function BookingCalendar({
                                         className="
                                             rounded-2xl border border-beige-medium/50 p-6
                                             bg-gradient-to-br from-[hsl(var(--beige-lightest)/0.86)] via-[hsl(var(--beige-cashmere)/0.34)] to-[hsl(var(--beige-pearl)/0.35)]
-                                            backdrop-blur-sm
+                                            glass-engine
                                         "
                                     >
                                         <p className="text-xs uppercase tracking-[0.18em] font-medium text-muted-foreground/60 mb-3">
@@ -493,7 +493,7 @@ export default function BookingCalendar({
                                             className="
                                             rounded-2xl border border-beige-medium/50 p-5
                                             bg-gradient-to-br from-[hsl(var(--beige-lightest)/0.86)] via-[hsl(var(--beige-cashmere)/0.34)] to-[hsl(var(--beige-pearl)/0.35)]
-                                            backdrop-blur-sm
+                                            glass-engine
                                         "
                                         >
                                             <div className="flex items-center gap-2 mb-4">
@@ -520,19 +520,19 @@ export default function BookingCalendar({
                                                                 group relative py-2.5 rounded-xl
                                                                 text-sm font-medium tabular-nums text-center
                                                                 border border-beige-medium/55
-                                                                bg-[hsl(var(--beige-lightest)/0.82)] backdrop-blur-sm
+                                                                bg-[hsl(var(--beige-lightest)/0.82)] glass-engine
                                                                 text-[hsl(var(--beige-ebony))]
-                                                                hover:border-beige-richest/50
-                                                                hover:bg-[hsl(var(--beige-cashmere)/0.55)]
-                                                                hover:text-[hsl(var(--beige-ebony))]
-                                                                hover:shadow-[0_4px_14px_rgba(var(--beige-richest-rgb),0.22)]
-                                                                hover:scale-[1.03]
+                                                                fine-pointer:hover:border-beige-richest/50
+                                                                fine-pointer:hover:bg-[hsl(var(--beige-cashmere)/0.55)]
+                                                                fine-pointer:hover:text-[hsl(var(--beige-ebony))]
+                                                                fine-pointer:hover:shadow-[0_4px_14px_rgba(var(--beige-richest-rgb),0.22)]
+                                                                fine-pointer:hover:scale-[1.03]
                                                                 active:scale-[0.97]
-                                                                transition-all duration-200
+                                                                transition-all duration-motion-micro ease-motion-standard motion-reduce:transition-none
                                                                 overflow-hidden
                                                             "
                                                         >
-                                                            <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(206,162,119,0.06)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-xl" />
+                                                            <span className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(206,162,119,0.06)_0%,transparent_70%)] opacity-0 fine-pointer:group-hover:opacity-100 transition-opacity duration-motion-micro ease-motion-standard motion-reduce:transition-none pointer-events-none rounded-xl" />
                                                             <span className="relative z-10">
                                                                 {time}
                                                             </span>
@@ -546,7 +546,7 @@ export default function BookingCalendar({
                                                     </p>
                                                     <button
                                                         onClick={handleBackToDate}
-                                                        className="mt-3 text-xs text-[hsl(var(--beige-ebony)/0.72)] hover:text-[hsl(var(--beige-ebony))] underline underline-offset-2 transition-colors"
+                                                        className="mt-3 text-xs text-[hsl(var(--beige-ebony)/0.72)] fine-pointer:hover:text-[hsl(var(--beige-ebony))] underline underline-offset-2 transition-colors duration-motion-micro ease-motion-standard motion-reduce:transition-none"
                                                     >
                                                         Wybierz inny dzień
                                                     </button>
@@ -632,8 +632,8 @@ export default function BookingCalendar({
                                                         className="
                                                         py-2.5 rounded-xl text-xs font-medium tracking-wide
                                                         border border-border/50 text-muted-foreground
-                                                        hover:border-border hover:text-foreground
-                                                        transition-all duration-200 active:scale-[0.97]
+                                                        fine-pointer:hover:border-border fine-pointer:hover:text-foreground
+                                                        transition-all duration-motion-micro ease-motion-standard motion-reduce:transition-none active:scale-[0.97]
                                                     "
                                                     >
                                                         Zmień termin
@@ -643,9 +643,9 @@ export default function BookingCalendar({
                                                         relative py-2.5 rounded-xl text-xs font-semibold tracking-wide overflow-hidden
                                                         bg-primary text-primary-foreground
                                                         shadow-[0_4px_16px_rgba(45,32,44,0.3)]
-                                                        hover:shadow-[0_6px_22px_rgba(45,32,44,0.4)]
-                                                        hover:scale-[1.02] active:scale-[0.98]
-                                                        transition-all duration-200
+                                                        fine-pointer:hover:shadow-[0_6px_22px_rgba(45,32,44,0.4)]
+                                                        fine-pointer:hover:scale-[1.02] active:scale-[0.98]
+                                                        transition-all duration-motion-micro ease-motion-standard motion-reduce:transition-none
                                                     "
                                                     >
                                                         <span className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent pointer-events-none" />

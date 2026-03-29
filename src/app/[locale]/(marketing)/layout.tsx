@@ -1,6 +1,8 @@
 import LandingHeader from '@/components/LandingHeader';
 import { SafePremiumBackground } from '@/components/SafePremiumBackground';
+import { BrowserEngineGlassManager } from '@/components/performance/BrowserEngineGlassManager';
 import { DeferredStylesLoader } from '@/components/performance/DeferredStyles';
+import { IntentPrefetchManager } from '@/components/performance/IntentPrefetchManager';
 import MarketingShell from './_shell';
 
 export default async function MarketingLayout({
@@ -14,6 +16,8 @@ export default async function MarketingLayout({
 
     return (
         <div className="min-h-screen bg-transparent text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300 relative">
+            <BrowserEngineGlassManager />
+            <IntentPrefetchManager />
             <SafePremiumBackground />
             <LandingHeader />
             <main id="main-content" tabIndex={-1} className="relative z-10">

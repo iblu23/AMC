@@ -142,6 +142,7 @@ const SEMI_DYNAMIC_API_PREFIXES = [
 ];
 const HASHED_ASSET_PATTERN = /(?:^|[._-])[a-f0-9]{8,}(?:[._-]|\.)/i;
 const WAF_AUDIT_LOG_HEADERS = process.env.WAF_AUDIT_LOG_HEADERS !== 'false';
+type PrefetchProfile = 'constrained' | 'standard' | 'aggressive';
 
 const CSP_SCRIPT_SOURCES = [
     "'self'",
@@ -378,6 +379,7 @@ function finalizeResponse(
     startedAt: number,
     cspNonce: string
 ): NextResponse {
+    applyNetworkAwarePrefetchHeaders(response, request);
     applySecurityHeaders(response, cspNonce);
     response.headers.set('x-request-id', requestId);
 
@@ -400,6 +402,61 @@ function finalizeResponse(
         durationMs: Date.now() - startedAt,
     });
     return response;
+}
+
+function resolveRequestLocale(pathname: string): Locale {
+    const segments = pathname.split('/').filter(Boolean);
+    if (segments.length > 0 && routing.locales.includes(segments[0] as Locale)) {
+        return segments[0] as Locale;
+    }
+
+    return 'pl';
+}
+
+function resolvePrefetchProfile(request: NextRequest): PrefetchProfile {
+    const saveData = request.headers.get('save-data') === 'on';
+    const ect = request.headers.get('ect') ?? '';
+    const downlinkRaw = request.headers.get('downlink');
+    const downlink = downlinkRaw ? Number.parseFloat(downlinkRaw) : Number.NaN;
+
+    if (saveData || ect === '2g' || ect === 'slow-2g') {
+        return 'constrained';
+    }
+
+    if ((Number.isFinite(downlink) && downlink >= 8) || ect === '4g') {
+        return 'aggressive';
+    }
+
+    return 'standard';
+}
+
+function applyNetworkAwarePrefetchHeaders(response: NextResponse, request: NextRequest): void {
+    if (request.method !== 'GET' || request.nextUrl.pathname.startsWith('/api')) {
+        return;
+    }
+
+    const profile = resolvePrefetchProfile(request);
+    const locale = resolveRequestLocale(request.nextUrl.pathname);
+    const bookingRoutes = [`/${locale}/konsultacja`, `/${locale}/services`, `/${locale}/contact`];
+
+    response.headers.set('x-amc-prefetch-profile', profile);
+    response.headers.set('x-amc-prefetch-routes', bookingRoutes.join(','));
+
+    if (profile === 'constrained') {
+        return;
+    }
+
+    const existingLink = response.headers.get('Link');
+    const links = bookingRoutes.map((route) => `<${route}>; rel=prefetch; as=document`);
+
+    if (profile === 'aggressive') {
+        links.push('</Kwiatek.png>; rel=preload; as=image; fetchpriority=high');
+    }
+
+    response.headers.set(
+        'Link',
+        existingLink ? `${existingLink}, ${links.join(', ')}` : links.join(', ')
+    );
 }
 
 function detectGeoCountry(request: NextRequest): string {

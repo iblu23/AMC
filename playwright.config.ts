@@ -31,18 +31,54 @@ export default defineConfig({
     /* Configure projects for major browsers */
     projects: [
         {
-            name: 'chromium',
+            name: 'chrome-desktop',
             use: { ...devices['Desktop Chrome'] },
+        },
+        {
+            name: 'edge-desktop',
+            use: {
+                ...devices['Desktop Chrome'],
+                browserName: 'chromium',
+                userAgent:
+                    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36 Edg/122.0.0.0',
+            },
+        },
+        {
+            name: 'tablet-chrome',
+            use: {
+                ...devices['iPad Pro 11'],
+                browserName: 'chromium',
+            },
+        },
+        {
+            name: 'android-flagship',
+            use: {
+                ...devices['Pixel 7'],
+                browserName: 'chromium',
+            },
+        },
+        {
+            name: 'samsung-android',
+            use: {
+                ...devices['Galaxy S9+'],
+                browserName: 'chromium',
+                userAgent:
+                    'Mozilla/5.0 (Linux; Android 13; SAMSUNG SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/25.0 Chrome/120.0.0.0 Mobile Safari/537.36',
+            },
         },
 
         {
-            name: 'firefox',
+            name: 'firefox-desktop',
             use: { ...devices['Desktop Firefox'] },
         },
 
         {
-            name: 'webkit',
+            name: 'safari-desktop',
             use: { ...devices['Desktop Safari'] },
+        },
+        {
+            name: 'iphone-safari',
+            use: { ...devices['iPhone 14 Pro'] },
         },
 
         /* Test against mobile viewports. */

@@ -2,7 +2,9 @@ import { Check } from 'lucide-react';
 import { formatDate, type ConfirmationStepProps } from './types';
 
 export default function ConfirmationStep({
-    bookingData, bookingReference, selectedDate,
+    bookingData,
+    bookingReference,
+    selectedDate,
 }: ConfirmationStepProps) {
     return (
         <div className="text-center py-10">
@@ -19,7 +21,7 @@ export default function ConfirmationStep({
             </p>
 
             {/* Reference card */}
-            <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/var(--card-opacity,0.5))] p-6 text-left max-w-sm mx-auto">
+            <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/var(--card-opacity,0.5))] glass-engine p-6 text-left max-w-sm mx-auto">
                 <p className="text-[10px] uppercase tracking-[0.15em] text-[hsl(var(--muted-foreground))] font-medium">
                     Numer rezerwacji
                 </p>

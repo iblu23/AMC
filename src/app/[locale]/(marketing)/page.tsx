@@ -16,6 +16,8 @@ import { serializeJsonLd } from '@/lib/jsonLd';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { DOCTORS, SEO_CONFIG } from '@/lib/seoConfig';
 
+export const experimental_ppr = true;
+
 /**
  * Hero is a client component but is the primary above-the-fold content.
  * It must load eagerly (not ssr: false) so the HTML is server-rendered.
@@ -47,7 +49,16 @@ const Hero = dynamic(() => import('@/components/Hero'), {
  * their placeholder states.
  */
 const DeferredHomeSections = dynamic(() => import('@/components/DeferredHomeSections'), {
-    loading: () => null,
+    loading: () => (
+        <section className="relative z-10 py-14" aria-label="Loading content sections">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
+                    <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
+                </div>
+            </div>
+        </section>
+    ),
 });
 
 const GalleryAboutSection = dynamic(() => import('@/components/landing/GalleryAboutSection'), {
@@ -67,7 +78,18 @@ const GalleryAboutSection = dynamic(() => import('@/components/landing/GalleryAb
 });
 
 const Partners = dynamic(() => import('@/components/Partners'), {
-    loading: () => <div className="min-h-[260px]" aria-hidden="true" />,
+    loading: () => (
+        <section className="relative z-10 py-12" aria-label="Loading partners section">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
+                    <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
+                    <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
+                    <div className="h-20 rounded-2xl bg-gradient-to-br from-white/30 via-white/20 to-white/30 border border-white/20 animate-pulse" />
+                </div>
+            </div>
+        </section>
+    ),
 });
 
 export async function generateMetadata({

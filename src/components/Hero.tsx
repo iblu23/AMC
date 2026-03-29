@@ -12,14 +12,43 @@ import FuturisticHeroPanel from './FuturisticHeroPanel';
 import {
     buildOptimizedImageUrl,
     buildOptimizedSrcSet,
+    getDeviceMediaProfile,
+    type DeviceMediaClass,
     normalizeImageSource,
 } from '../utils/responsiveImageUrl';
+import {
+    isAndroid,
+    isIOS,
+    isTablet,
+    isIPad,
+    isHighDPI,
+    TABLET_BREAKPOINT,
+    BREAKPOINTS,
+} from '@/utils/browserDetection';
+
+function resolveDeviceMediaClass(): DeviceMediaClass {
+    if (typeof window === 'undefined') return 'desktop';
+
+    const tablet = isTablet() || isIPad();
+    const retina = isHighDPI();
+    const ios = isIOS();
+    const android = isAndroid();
+    const width = window.innerWidth;
+
+    if (ios && width <= BREAKPOINTS.MD) return 'iphone';
+    if (tablet && retina) return 'tablet-retina';
+    if (tablet || (width >= TABLET_BREAKPOINT && width <= BREAKPOINTS.XL)) return 'tablet';
+    if (android && retina && width >= BREAKPOINTS.MD) return 'android-flagship';
+    if (android) return 'android-mid';
+    return 'desktop';
+}
 
 const TeamPhotosCarousel = memo(() => {
     const { t } = useTranslation();
     const { photos, loading } = useSectionPhotos('home_team');
     const { shouldReduceAnimations } = usePerformanceMode();
     const [currentIndex, setCurrentIndex] = useState(0);
+    const [deviceMediaClass, setDeviceMediaClass] = useState<DeviceMediaClass>('desktop');
 
     const showNext = useCallback(() => {
         setCurrentIndex((prev) => (prev + 1) % photos.length);
@@ -36,6 +65,21 @@ const TeamPhotosCarousel = memo(() => {
         return () => clearInterval(interval);
     }, [photos.length, shouldReduceAnimations, showNext]);
 
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+
+        const refresh = () => setDeviceMediaClass(resolveDeviceMediaClass());
+        refresh();
+
+        window.addEventListener('resize', refresh, { passive: true });
+        window.addEventListener('orientationchange', refresh, { passive: true });
+
+        return () => {
+            window.removeEventListener('resize', refresh);
+            window.removeEventListener('orientationchange', refresh);
+        };
+    }, []);
+
     if (loading || photos.length === 0) return null;
 
     const activePhoto = photos[currentIndex];
@@ -43,6 +87,7 @@ const TeamPhotosCarousel = memo(() => {
     const activeAlt = activePhoto.alt_text || t('home.team.altText');
     const activeWidth = activePhoto.width ?? 1200;
     const activeHeight = activePhoto.height ?? 630;
+    const mediaProfile = getDeviceMediaProfile(deviceMediaClass);
 
     return (
         <motion.div
@@ -68,22 +113,29 @@ const TeamPhotosCarousel = memo(() => {
                                 type="image/avif"
                                 srcSet={buildOptimizedSrcSet(
                                     activeSource,
-                                    [640, 960, 1280, 1600],
-                                    'avif'
+                                    mediaProfile.widths,
+                                    'avif',
+                                    mediaProfile.quality.avif
                                 )}
-                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1400px"
+                                sizes={mediaProfile.sizes}
                             />
                             <source
                                 type="image/webp"
                                 srcSet={buildOptimizedSrcSet(
                                     activeSource,
-                                    [640, 960, 1280, 1600],
-                                    'webp'
+                                    mediaProfile.widths,
+                                    'webp',
+                                    mediaProfile.quality.webp
                                 )}
-                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1400px"
+                                sizes={mediaProfile.sizes}
                             />
                             <img
-                                src={buildOptimizedImageUrl(activeSource, 1280, 'jpeg', 82)}
+                                src={buildOptimizedImageUrl(
+                                    activeSource,
+                                    1280,
+                                    'jpeg',
+                                    mediaProfile.quality.jpeg
+                                )}
                                 alt={activeAlt}
                                 className="w-full h-full object-cover absolute inset-0"
                                 loading="eager"
@@ -109,22 +161,29 @@ const TeamPhotosCarousel = memo(() => {
                                     type="image/avif"
                                     srcSet={buildOptimizedSrcSet(
                                         activeSource,
-                                        [640, 960, 1280, 1600],
-                                        'avif'
+                                        mediaProfile.widths,
+                                        'avif',
+                                        mediaProfile.quality.avif
                                     )}
-                                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1400px"
+                                    sizes={mediaProfile.sizes}
                                 />
                                 <source
                                     type="image/webp"
                                     srcSet={buildOptimizedSrcSet(
                                         activeSource,
-                                        [640, 960, 1280, 1600],
-                                        'webp'
+                                        mediaProfile.widths,
+                                        'webp',
+                                        mediaProfile.quality.webp
                                     )}
-                                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1400px"
+                                    sizes={mediaProfile.sizes}
                                 />
                                 <img
-                                    src={buildOptimizedImageUrl(activeSource, 1280, 'jpeg', 82)}
+                                    src={buildOptimizedImageUrl(
+                                        activeSource,
+                                        1280,
+                                        'jpeg',
+                                        mediaProfile.quality.jpeg
+                                    )}
                                     alt={activeAlt}
                                     className="w-full h-full object-cover absolute inset-0"
                                     loading="eager"

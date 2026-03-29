@@ -29,6 +29,13 @@ const THIRD_PARTY_STATIC_CACHE =
 const THIRD_PARTY_DYNAMIC_CACHE =
     'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400';
 
+export const ROUTE_PERFORMANCE_BUDGETS = {
+    '/': { lcpMs: 1400, inpMs: 150, cls: 0.05 },
+    '/services': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
+    '/contact': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
+    '/konsultacja': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
+} as const;
+
 const nextConfig: NextConfig = {
     poweredByHeader: false,
     reactStrictMode: true,
@@ -95,6 +102,78 @@ const nextConfig: NextConfig = {
 
     async headers() {
         return [
+            {
+                source: '/',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/:locale(pl|en|de)',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/services',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/services'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/services'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/services'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/:locale(pl|en|de)/services',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/services'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/services'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/services'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/contact',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/contact'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/contact'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/contact'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/:locale(pl|en|de)/contact',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/contact'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/contact'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/contact'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/konsultacja',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/konsultacja'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/konsultacja'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/konsultacja'].cls}`,
+                    },
+                ],
+            },
+            {
+                source: '/:locale(pl|en|de)/konsultacja',
+                headers: [
+                    {
+                        key: 'x-route-performance-budget',
+                        value: `lcp=${ROUTE_PERFORMANCE_BUDGETS['/konsultacja'].lcpMs};inp=${ROUTE_PERFORMANCE_BUDGETS['/konsultacja'].inpMs};cls=${ROUTE_PERFORMANCE_BUDGETS['/konsultacja'].cls}`,
+                    },
+                ],
+            },
             {
                 source: '/api/optimize-image',
                 headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
@@ -297,7 +376,6 @@ const nextConfig: NextConfig = {
     },
 
     experimental: {
-        ...(process.env.NEXT_EXPERIMENTAL_PPR === 'true' ? { ppr: 'incremental' as const } : {}),
         serverActions: {
             bodySizeLimit: '10mb',
         },
@@ -352,7 +430,8 @@ const nextConfig: NextConfig = {
             ...config.resolve.alias,
             'react-i18next': require.resolve('./src/lib/i18n-compat.ts'),
             // Ensure proper resolution for drei modules
-            '@react-three/drei/core/MeshTransmissionMaterial': require.resolve('@react-three/drei/core/MeshTransmissionMaterial'),
+            '@react-three/drei/core/MeshTransmissionMaterial':
+                require.resolve('@react-three/drei/core/MeshTransmissionMaterial'),
         };
 
         if (!isServer) {
