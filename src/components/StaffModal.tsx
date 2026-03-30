@@ -20,6 +20,16 @@ import { RotatingImages } from './RotatingImages';
 import { CertificationsModal } from './CertificationsModal';
 import { SharedElement } from './motion/SharedElement';
 
+// ─── Palette ───────────────────────────────────────────────────────────────
+// light-muted-pink : #ae919d  rgb(174, 145, 157)  — primary accent
+// soft-rose        : #977c89  rgb(151, 124, 137)  — primary interactive
+// dusty-mauve      : #866877  rgb(134, 104, 119)  — secondary accent
+// grayish-pink     : #8f7481  rgb(143, 116, 129)  — secondary highlight
+// medium-plum      : #5b3b4a  rgb( 91,  59,  74)  — key typography
+// deep-plum        : #3f212e  rgb( 63,  33,  46)  — headings
+// warm-beige-bg    : rgba(245, 240, 237, …)       — modal background
+// ───────────────────────────────────────────────────────────────────────────
+
 export interface StaffCertification {
     name: string;
     year?: number;
@@ -62,14 +72,15 @@ interface DescPhoto {
 }
 
 const fadeInUp: Variants = {
-    hidden: { opacity: 0, y: 16 },
+    hidden: { opacity: 0, y: 18 },
     visible: (i: number) => ({
         opacity: 1,
         y: 0,
-        transition: { delay: 0.08 * i, duration: 0.5, ease: [0.22, 1, 0.36, 1] as const },
+        transition: { delay: 0.08 * i, duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
     }),
 };
 
+// ─── Glass card — warm beige frosted surface ────────────────────────────────
 const GlassCard = ({
     children,
     className = '',
@@ -80,33 +91,39 @@ const GlassCard = ({
     delay?: number;
 }) => (
     <motion.div
-        className={`relative group ${className}`}
+        className={`relative ${className}`}
         custom={delay}
         variants={fadeInUp}
         initial="hidden"
         animate="visible"
     >
+        {/* Gradient border shimmer */}
         <div
-            className="absolute inset-0 rounded-2xl p-px"
+            className="absolute inset-0 rounded-2xl"
             style={{
                 background:
-                    'linear-gradient(135deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.08) 50%, rgba(206, 162, 119, 0.2) 100%)',
+                    'linear-gradient(135deg, rgba(174,145,157,0.45) 0%, rgba(151,124,137,0.20) 50%, rgba(134,104,119,0.38) 100%)',
+                padding: '1px',
             }}
         />
+        {/* Frosted inner surface */}
         <div
             className="relative rounded-2xl overflow-hidden"
             style={{
                 background:
-                    'linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.1) 100%)',
-                backdropFilter: 'blur(16px)',
-                boxShadow: '0 4px 24px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.2)',
+                    'linear-gradient(150deg, rgba(255,252,250,0.88) 0%, rgba(246,241,238,0.80) 55%, rgba(251,246,244,0.85) 100%)',
+                backdropFilter: 'blur(14px)',
+                border: '1px solid rgba(174,145,157,0.24)',
+                boxShadow:
+                    '0 2px 18px rgba(63,33,46,0.07), inset 0 1px 0 rgba(255,255,255,0.72), inset 0 -1px 0 rgba(134,104,119,0.06)',
             }}
         >
+            {/* Apex sheen */}
             <div
                 className="absolute inset-0 rounded-2xl pointer-events-none"
                 style={{
                     background:
-                        'radial-gradient(ellipse at 30% 0%, rgba(255,255,255,0.15) 0%, transparent 50%)',
+                        'radial-gradient(ellipse at 28% 0%, rgba(255,255,255,0.52) 0%, transparent 52%)',
                 }}
             />
             <div className="relative z-10">{children}</div>
@@ -114,24 +131,26 @@ const GlassCard = ({
     </motion.div>
 );
 
+// ─── Section label with icon ────────────────────────────────────────────────
 const SectionLabel = ({ icon: Icon, label }: { icon: LucideIcon; label: string }) => (
-    <div className="flex items-center gap-2.5 mb-4">
+    <div className="flex items-center gap-3 mb-5">
         <div
-            className="flex items-center justify-center w-8 h-8 rounded-xl"
+            className="flex items-center justify-center w-9 h-9 rounded-xl flex-shrink-0"
             style={{
                 background:
-                    'linear-gradient(135deg, rgba(206, 162, 119, 0.2) 0%, rgba(206, 162, 119, 0.08) 100%)',
-                border: '1px solid rgba(206, 162, 119, 0.15)',
+                    'linear-gradient(135deg, rgba(174,145,157,0.22) 0%, rgba(134,104,119,0.12) 100%)',
+                border: '1px solid rgba(151,124,137,0.28)',
             }}
         >
-            <Icon className="w-4 h-4" style={{ color: '#cea277' }} />
+            <Icon className="w-4 h-4" style={{ color: '#866877' }} />
         </div>
-        <h4 className="text-xs font-semibold uppercase tracking-[0.15em] text-foreground/60">
+        <h4 className="text-sm font-bold uppercase tracking-[0.20em]" style={{ color: '#3f212e' }}>
             {label}
         </h4>
     </div>
 );
 
+// ─── Main modal ─────────────────────────────────────────────────────────────
 export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
     const { t } = useTranslation();
     const [mounted, setMounted] = useState(false);
@@ -231,112 +250,175 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: 0.35 }}
             >
-                {/* Backdrop with gradient overlay */}
+                {/* Backdrop — deep plum vignette */}
                 <div
                     className="absolute inset-0"
                     style={{
                         background:
-                            'radial-gradient(ellipse at 50% 30%, rgba(45, 32, 44, 0.85) 0%, rgba(0, 0, 0, 0.75) 100%)',
-                        backdropFilter: 'blur(8px)',
+                            'radial-gradient(ellipse at 50% 28%, rgba(63,33,46,0.84) 0%, rgba(18,8,14,0.92) 100%)',
+                        backdropFilter: 'blur(10px)',
+                    }}
+                />
+                {/* Ambient halos in backdrop */}
+                <div
+                    className="absolute inset-0 pointer-events-none"
+                    style={{
+                        background:
+                            'radial-gradient(ellipse at 18% 18%, rgba(174,145,157,0.13) 0%, transparent 42%), radial-gradient(ellipse at 82% 80%, rgba(134,104,119,0.11) 0%, transparent 40%)',
                     }}
                 />
 
-                {/* Modal container */}
+                {/* ── Modal container ── */}
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.92, y: 30 }}
+                    initial={{ opacity: 0, scale: 0.93, y: 28 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.92, y: 30 }}
-                    transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                    exit={{ opacity: 0, scale: 0.93, y: 28 }}
+                    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                     className={`relative w-full max-w-6xl max-h-[95vh] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] flex flex-col transition-all duration-200 ${
                         showCertifications ? 'opacity-35 blur-[1px]' : 'opacity-100 blur-0'
                     }`}
                     onClick={(e) => e.stopPropagation()}
                     style={{
                         boxShadow:
-                            '0 50px 100px -20px rgba(0,0,0,0.5), 0 30px 60px -15px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.15)',
+                            '0 64px 128px -24px rgba(63,33,46,0.58), 0 32px 64px -16px rgba(63,33,46,0.36), 0 0 0 1px rgba(174,145,157,0.22)',
                     }}
                 >
-                    {/* Outer gradient border frame */}
+                    {/* Layer 2: gradient border frame */}
                     <div
                         className="absolute inset-0 rounded-[2rem] sm:rounded-[2.5rem] p-px pointer-events-none"
                         style={{
                             background:
-                                'linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 30%, rgba(206, 162, 119, 0.35) 70%, rgba(255,255,255,0.2) 100%)',
+                                'linear-gradient(135deg, rgba(255,252,250,0.92) 0%, rgba(174,145,157,0.50) 28%, rgba(151,124,137,0.22) 55%, rgba(134,104,119,0.52) 84%, rgba(255,252,250,0.55) 100%)',
                         }}
                     />
 
-                    {/* Main glass background */}
+                    {/* Layer 3: main frosted glass panel — warm off-white beige */}
                     <div
-                        className="relative rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden flex flex-col h-full bg-white/95 dark:bg-[#1a1120]/95"
+                        className="relative rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden flex flex-col h-full"
                         style={{
-                            backdropFilter: 'blur(40px)',
+                            background: 'rgba(245,240,237,0.97)',
+                            backdropFilter: 'blur(40px) saturate(1.35)',
                         }}
                     >
-                        {/* Ambient radial highlights */}
+                        {/* Layer 4: inner warm luminance gradient */}
                         <div
                             className="absolute inset-0 pointer-events-none"
                             style={{
                                 background:
-                                    'radial-gradient(ellipse at 20% 0%, rgba(206, 162, 119, 0.06) 0%, transparent 50%), radial-gradient(ellipse at 80% 100%, rgba(139, 92, 246, 0.04) 0%, transparent 40%)',
+                                    'linear-gradient(158deg, rgba(255,255,255,0.58) 0%, rgba(245,240,237,0) 38%, rgba(248,244,241,0.28) 100%)',
+                            }}
+                        />
+                        {/* Layer 5: radial highlights */}
+                        <div
+                            className="absolute inset-0 pointer-events-none"
+                            style={{
+                                background:
+                                    'radial-gradient(ellipse at 28% 0%, rgba(255,255,255,0.72) 0%, transparent 46%), radial-gradient(ellipse at 78% 100%, rgba(174,145,157,0.09) 0%, transparent 42%)',
+                            }}
+                        />
+
+                        {/* Decorative top golden bar */}
+                        <div
+                            className="absolute top-0 left-0 right-0 h-[2px] pointer-events-none z-10"
+                            style={{
+                                background:
+                                    'linear-gradient(90deg, transparent 0%, rgba(206,185,148,0.40) 12%, rgba(228,210,168,0.82) 40%, rgba(240,222,180,0.95) 50%, rgba(228,210,168,0.82) 60%, rgba(206,185,148,0.40) 88%, transparent 100%)',
                             }}
                         />
 
                         {/* Close button */}
                         <motion.button
                             onClick={onClose}
-                            className="absolute top-5 right-5 sm:top-7 sm:right-7 z-30 flex items-center justify-center w-10 h-10 rounded-full transition-all duration-300 border"
+                            className="absolute top-5 right-5 sm:top-7 sm:right-7 z-30 flex items-center justify-center w-11 h-11 rounded-full transition-colors duration-300"
                             style={{
                                 background:
-                                    'linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%)',
+                                    'linear-gradient(135deg, rgba(174,145,157,0.20) 0%, rgba(134,104,119,0.12) 100%)',
                                 backdropFilter: 'blur(12px)',
-                                borderColor: 'rgba(255,255,255,0.15)',
+                                border: '1px solid rgba(174,145,157,0.34)',
                             }}
-                            whileHover={{
-                                scale: 1.1,
-                                backgroundColor: 'rgba(206, 162, 119, 0.2)',
-                            }}
+                            whileHover={{ scale: 1.08, transition: { duration: 0.2 } }}
                             whileTap={{ scale: 0.95 }}
                             aria-label={t('buttons.close', 'Close')}
                         >
-                            <X size={18} className="text-foreground/70" />
+                            <X size={18} style={{ color: '#5b3b4a' }} />
                         </motion.button>
 
-                        {/* Scrollable content */}
+                        {/* ── Scrollable content ── */}
                         <div className="overflow-y-auto flex-1 overscroll-contain">
-                            {/* ═══ HEADER: Name + Title ═══ */}
+                            {/* ═══ HEADER ═══ */}
                             <motion.header
-                                className="px-6 sm:px-8 xl:px-12 pt-8 sm:pt-10 pb-5"
-                                initial={{ opacity: 0, y: 16 }}
+                                className="px-7 sm:px-10 xl:px-14 pt-10 sm:pt-12 pb-6"
+                                initial={{ opacity: 0, y: 18 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{
-                                    delay: 0.15,
-                                    duration: 0.5,
+                                    delay: 0.14,
+                                    duration: 0.55,
                                     ease: [0.22, 1, 0.36, 1],
                                 }}
                             >
-                                <h2 className="text-2xl sm:text-3xl xl:text-4xl font-bold leading-tight tracking-tight text-foreground pr-12">
+                                <h2
+                                    className="text-4xl sm:text-5xl xl:text-6xl font-bold leading-tight tracking-tight pr-14"
+                                    style={{ color: '#3f212e' }}
+                                >
                                     {selectedItem.name}
                                 </h2>
-                                <p className="mt-1.5 text-base sm:text-lg xl:text-xl font-light leading-snug text-foreground/55">
+                                <p
+                                    className="mt-2.5 text-xl sm:text-2xl xl:text-3xl font-light leading-snug tracking-wide"
+                                    style={{ color: '#3f212e' }}
+                                >
                                     {selectedItem.role}
                                 </p>
-                                <div
-                                    className="mt-5 h-px w-20"
-                                    style={{
-                                        background:
-                                            'linear-gradient(90deg, rgba(206, 162, 119, 0.5) 0%, transparent 100%)',
-                                    }}
-                                />
+                                {/* Golden ornamental divider */}
+                                <div className="mt-7 flex items-center">
+                                    <div
+                                        className="h-px w-12"
+                                        style={{
+                                            background:
+                                                'linear-gradient(90deg, transparent 0%, rgba(206,185,148,0.72) 100%)',
+                                        }}
+                                    />
+                                    <div
+                                        className="w-1.5 h-1.5 rounded-full mx-2.5 flex-shrink-0"
+                                        style={{
+                                            background:
+                                                'linear-gradient(135deg, rgba(240,222,180,0.95) 0%, rgba(206,185,148,0.70) 100%)',
+                                            boxShadow: '0 0 7px rgba(228,210,168,0.65)',
+                                        }}
+                                    />
+                                    <div
+                                        className="h-px flex-1 max-w-[220px]"
+                                        style={{
+                                            background:
+                                                'linear-gradient(90deg, rgba(228,210,168,0.80) 0%, rgba(206,185,148,0.38) 55%, transparent 100%)',
+                                        }}
+                                    />
+                                </div>
                             </motion.header>
 
-                            {/* ═══ BODY: Two-column layout ═══ */}
-                            <div className="grid grid-cols-1 md:grid-cols-[35%_1fr] gap-6 md:gap-8 px-6 sm:px-8 xl:px-12 pb-6">
-                                {/* Left Column — Photo + small details */}
+                            {/* ═══ BODY: two-column layout ═══ */}
+                            <div className="grid grid-cols-1 md:grid-cols-[34%_1fr] gap-6 md:gap-10 px-7 sm:px-10 xl:px-14 pb-6 relative">
+                                {/* Vertical golden column divider — desktop only */}
+                                <div
+                                    className="absolute hidden md:block top-0 bottom-0 pointer-events-none"
+                                    style={{
+                                        left: 'calc(34% + 1.25rem)',
+                                        width: '1px',
+                                        background:
+                                            'linear-gradient(180deg, transparent 0%, rgba(206,185,148,0.45) 12%, rgba(228,210,168,0.68) 35%, rgba(240,222,180,0.75) 50%, rgba(228,210,168,0.68) 65%, rgba(206,185,148,0.45) 88%, transparent 100%)',
+                                    }}
+                                />
+                                {/* Left — photo + quick details */}
                                 <div className="mb-4 md:mb-0">
                                     {(rotatingImages.length > 0 || selectedItem.image) && (
-                                        <div className="relative aspect-[3/4] rounded-2xl overflow-hidden">
+                                        <div
+                                            className="relative aspect-[3/4] rounded-2xl overflow-hidden"
+                                            style={{
+                                                boxShadow:
+                                                    '0 18px 44px rgba(63,33,46,0.20), 0 0 0 1px rgba(174,145,157,0.22)',
+                                            }}
+                                        >
                                             {rotatingImages.length > 0 ? (
                                                 <SharedElement
                                                     layoutId={`staff-image-${staffLayoutKey}`}
@@ -368,19 +450,22 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                         </div>
                                     )}
 
-                                    {/* Sub-photo details */}
-                                    <div className="mt-4 space-y-3">
+                                    {/* Sub-photo quick-stats */}
+                                    <div className="mt-5 space-y-3">
                                         {selectedItem.yearsOfExperience && (
                                             <div
-                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium tracking-wide"
+                                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold tracking-wide"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(135deg, rgba(206, 162, 119, 0.15) 0%, rgba(206, 162, 119, 0.05) 100%)',
-                                                    border: '1px solid rgba(206, 162, 119, 0.2)',
-                                                    color: '#cea277',
+                                                        'linear-gradient(135deg, rgba(151,124,137,0.15) 0%, rgba(174,145,157,0.08) 100%)',
+                                                    border: '1px solid rgba(151,124,137,0.28)',
+                                                    color: '#3f212e',
                                                 }}
                                             >
-                                                <Clock className="w-3.5 h-3.5" />
+                                                <Clock
+                                                    className="w-4 h-4"
+                                                    style={{ color: '#866877' }}
+                                                />
                                                 {selectedItem.yearsOfExperience}+{' '}
                                                 {t(
                                                     'staff.modal.yearsExperience',
@@ -389,14 +474,15 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                             </div>
                                         )}
                                         {languages.length > 0 && (
-                                            <div className="flex flex-wrap gap-1.5">
+                                            <div className="flex flex-wrap gap-2">
                                                 {languages.map((lang, index) => (
                                                     <span
                                                         key={`lang-badge-${lang}-${index}`}
-                                                        className="px-2.5 py-1 rounded-lg text-[11px] font-medium text-foreground/60"
+                                                        className="px-3.5 py-1.5 rounded-lg text-sm font-medium"
                                                         style={{
-                                                            background: 'rgba(139, 92, 246, 0.06)',
-                                                            border: '1px solid rgba(139, 92, 246, 0.1)',
+                                                            background: 'rgba(143,116,129,0.11)',
+                                                            border: '1px solid rgba(143,116,129,0.22)',
+                                                            color: '#3f212e',
                                                         }}
                                                     >
                                                         {lang}
@@ -407,30 +493,31 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                     </div>
                                 </div>
 
-                                {/* Right Column — Bio + Extended profile */}
+                                {/* Right — bio + extended profile */}
                                 <div className="min-w-0">
-                                    {/* Bio / Description — primary content */}
                                     {selectedItem.bio && (
                                         <motion.div
-                                            className="mb-8"
+                                            className="mb-9"
                                             custom={2}
                                             variants={fadeInUp}
                                             initial="hidden"
                                             animate="visible"
                                         >
-                                            <div className="text-foreground/80 whitespace-pre-line text-sm sm:text-[15px] leading-[1.8] sm:leading-[1.85]">
+                                            <div
+                                                className="text-lg sm:text-xl leading-[1.85] sm:leading-[1.9] whitespace-pre-line"
+                                                style={{ color: '#3f212e' }}
+                                            >
                                                 {selectedItem.bio}
                                             </div>
                                         </motion.div>
                                     )}
 
-                                    {/* Info grid */}
                                     {hasExtendedProfile && (
                                         <div className="space-y-5">
                                             {/* Specializations */}
                                             {specializations.length > 0 && (
                                                 <GlassCard delay={3}>
-                                                    <div className="p-5">
+                                                    <div className="p-6">
                                                         <SectionLabel
                                                             icon={Sparkles}
                                                             label={t(
@@ -438,18 +525,22 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                 'Specializations'
                                                             )}
                                                         />
-                                                        <div className="flex flex-wrap gap-2">
+                                                        <div className="flex flex-wrap gap-2.5">
                                                             {specializations.map((spec, index) => (
                                                                 <span
                                                                     key={`specialization-${spec}-${index}`}
-                                                                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium tracking-wide text-foreground/80"
+                                                                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold tracking-wide"
                                                                     style={{
                                                                         background:
-                                                                            'linear-gradient(135deg, rgba(206, 162, 119, 0.1) 0%, rgba(139, 92, 246, 0.05) 100%)',
-                                                                        border: '1px solid rgba(206, 162, 119, 0.12)',
+                                                                            'linear-gradient(135deg, rgba(174,145,157,0.16) 0%, rgba(151,124,137,0.08) 100%)',
+                                                                        border: '1px solid rgba(151,124,137,0.22)',
+                                                                        color: '#3f212e',
                                                                     }}
                                                                 >
-                                                                    <Star className="w-3 h-3 text-primary/50 flex-shrink-0" />
+                                                                    <Star
+                                                                        className="w-3.5 h-3.5 flex-shrink-0"
+                                                                        style={{ color: '#977c89' }}
+                                                                    />
                                                                     {spec}
                                                                 </span>
                                                             ))}
@@ -462,7 +553,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                                     {topSkills && (
                                                         <GlassCard delay={4}>
-                                                            <div className="p-5">
+                                                            <div className="p-6">
                                                                 <SectionLabel
                                                                     icon={Star}
                                                                     label={t(
@@ -470,7 +561,10 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                         'Top Skills'
                                                                     )}
                                                                 />
-                                                                <p className="text-sm leading-relaxed text-foreground/75">
+                                                                <p
+                                                                    className="text-base leading-relaxed"
+                                                                    style={{ color: '#3f212e' }}
+                                                                >
                                                                     {topSkills}
                                                                 </p>
                                                             </div>
@@ -478,7 +572,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                     )}
                                                     {patientStyle && (
                                                         <GlassCard delay={5}>
-                                                            <div className="p-5">
+                                                            <div className="p-6">
                                                                 <SectionLabel
                                                                     icon={Users}
                                                                     label={t(
@@ -486,7 +580,10 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                         'Patient Style'
                                                                     )}
                                                                 />
-                                                                <p className="text-sm leading-relaxed text-foreground/75">
+                                                                <p
+                                                                    className="text-base leading-relaxed"
+                                                                    style={{ color: '#3f212e' }}
+                                                                >
                                                                     {patientStyle}
                                                                 </p>
                                                             </div>
@@ -500,7 +597,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                                     {groupsClubs.length > 0 && (
                                                         <GlassCard delay={6}>
-                                                            <div className="p-5">
+                                                            <div className="p-6">
                                                                 <SectionLabel
                                                                     icon={BadgeCheck}
                                                                     label={t(
@@ -513,11 +610,12 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                         (group, index) => (
                                                                             <span
                                                                                 key={`group-${group}-${index}`}
-                                                                                className="px-3 py-1.5 rounded-lg text-xs font-medium text-foreground/70"
+                                                                                className="px-3.5 py-2 rounded-lg text-sm font-medium"
                                                                                 style={{
                                                                                     background:
-                                                                                        'rgba(139, 92, 246, 0.06)',
-                                                                                    border: '1px solid rgba(139, 92, 246, 0.1)',
+                                                                                        'rgba(143,116,129,0.10)',
+                                                                                    border: '1px solid rgba(143,116,129,0.20)',
+                                                                                    color: '#3f212e',
                                                                                 }}
                                                                             >
                                                                                 {group}
@@ -530,7 +628,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                     )}
                                                     {bestProcedures.length > 0 && (
                                                         <GlassCard delay={7}>
-                                                            <div className="p-5">
+                                                            <div className="p-6">
                                                                 <SectionLabel
                                                                     icon={Briefcase}
                                                                     label={t(
@@ -538,18 +636,21 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                         'Best Procedures'
                                                                     )}
                                                                 />
-                                                                <ul className="space-y-2">
+                                                                <ul className="space-y-2.5">
                                                                     {bestProcedures.map(
                                                                         (procedure, index) => (
                                                                             <li
                                                                                 key={`best-procedure-${procedure}-${index}`}
-                                                                                className="flex items-start gap-2.5 text-sm text-foreground/75"
+                                                                                className="flex items-start gap-3 text-base"
+                                                                                style={{
+                                                                                    color: '#3f212e',
+                                                                                }}
                                                                             >
                                                                                 <div
-                                                                                    className="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0"
+                                                                                    className="w-2 h-2 rounded-full mt-2 flex-shrink-0"
                                                                                     style={{
                                                                                         background:
-                                                                                            'linear-gradient(135deg, #cea277 0%, rgba(206, 162, 119, 0.4) 100%)',
+                                                                                            'linear-gradient(135deg, #977c89 0%, rgba(151,124,137,0.38) 100%)',
                                                                                     }}
                                                                                 />
                                                                                 {procedure}
@@ -566,28 +667,34 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                             {(totalSurgeries ||
                                                 happyPatientsPercent !== undefined) && (
                                                 <GlassCard delay={8}>
-                                                    <div className="p-5">
+                                                    <div className="p-6">
                                                         <SectionLabel
                                                             icon={Trophy}
                                                             label={t('staff.modal.stats', 'Stats')}
                                                         />
-                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                                             {totalSurgeries && (
                                                                 <div
-                                                                    className="rounded-xl p-3"
+                                                                    className="rounded-xl p-4"
                                                                     style={{
                                                                         background:
-                                                                            'rgba(206, 162, 119, 0.06)',
-                                                                        border: '1px solid rgba(206, 162, 119, 0.1)',
+                                                                            'rgba(151,124,137,0.09)',
+                                                                        border: '1px solid rgba(151,124,137,0.18)',
                                                                     }}
                                                                 >
-                                                                    <p className="text-xs uppercase tracking-[0.1em] text-foreground/55 mb-1">
+                                                                    <p
+                                                                        className="text-xs uppercase tracking-[0.16em] mb-2 font-semibold"
+                                                                        style={{ color: '#3f212e' }}
+                                                                    >
                                                                         {t(
                                                                             'staff.modal.totalSurgeries',
                                                                             'Surgeries'
                                                                         )}
                                                                     </p>
-                                                                    <p className="text-lg font-semibold text-foreground/85">
+                                                                    <p
+                                                                        className="text-3xl font-bold"
+                                                                        style={{ color: '#3f212e' }}
+                                                                    >
                                                                         {totalSurgeries.toLocaleString()}
                                                                         +
                                                                     </p>
@@ -595,20 +702,26 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                             )}
                                                             {happyPatientsPercent !== undefined && (
                                                                 <div
-                                                                    className="rounded-xl p-3"
+                                                                    className="rounded-xl p-4"
                                                                     style={{
                                                                         background:
-                                                                            'rgba(139, 92, 246, 0.06)',
-                                                                        border: '1px solid rgba(139, 92, 246, 0.1)',
+                                                                            'rgba(174,145,157,0.09)',
+                                                                        border: '1px solid rgba(174,145,157,0.18)',
                                                                     }}
                                                                 >
-                                                                    <p className="text-xs uppercase tracking-[0.1em] text-foreground/55 mb-1">
+                                                                    <p
+                                                                        className="text-xs uppercase tracking-[0.16em] mb-2 font-semibold"
+                                                                        style={{ color: '#3f212e' }}
+                                                                    >
                                                                         {t(
                                                                             'staff.modal.happyPatients',
                                                                             'Happy Patients'
                                                                         )}
                                                                     </p>
-                                                                    <p className="text-lg font-semibold text-foreground/85">
+                                                                    <p
+                                                                        className="text-3xl font-bold"
+                                                                        style={{ color: '#3f212e' }}
+                                                                    >
                                                                         {happyPatientsPercent}%
                                                                     </p>
                                                                 </div>
@@ -621,7 +734,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                             {/* Patient Assessment */}
                                             {selectedItem.patientAssessment && (
                                                 <GlassCard delay={9}>
-                                                    <div className="p-5">
+                                                    <div className="p-6">
                                                         <SectionLabel
                                                             icon={Users}
                                                             label={t(
@@ -629,7 +742,10 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                 'Patient Assessment'
                                                             )}
                                                         />
-                                                        <p className="text-sm leading-relaxed text-foreground/75">
+                                                        <p
+                                                            className="text-base leading-relaxed"
+                                                            style={{ color: '#3f212e' }}
+                                                        >
                                                             {selectedItem.patientAssessment}
                                                         </p>
                                                     </div>
@@ -639,7 +755,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                             {/* Specialized Roles */}
                                             {specializedRoles.length > 0 && (
                                                 <GlassCard delay={10}>
-                                                    <div className="p-5">
+                                                    <div className="p-6">
                                                         <SectionLabel
                                                             icon={Briefcase}
                                                             label={t(
@@ -647,17 +763,18 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                 'Specialized Roles'
                                                             )}
                                                         />
-                                                        <ul className="space-y-2">
+                                                        <ul className="space-y-2.5">
                                                             {specializedRoles.map((role, index) => (
                                                                 <li
                                                                     key={`role-${role}-${index}`}
-                                                                    className="flex items-start gap-2.5 text-sm text-foreground/75"
+                                                                    className="flex items-start gap-3 text-base"
+                                                                    style={{ color: '#3f212e' }}
                                                                 >
                                                                     <div
-                                                                        className="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0"
+                                                                        className="w-2 h-2 rounded-full mt-2 flex-shrink-0"
                                                                         style={{
                                                                             background:
-                                                                                'linear-gradient(135deg, #cea277 0%, rgba(206, 162, 119, 0.4) 100%)',
+                                                                                'linear-gradient(135deg, #977c89 0%, rgba(151,124,137,0.38) 100%)',
                                                                         }}
                                                                     />
                                                                     {role}
@@ -668,10 +785,10 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                 </GlassCard>
                                             )}
 
-                                            {/* Certifications list */}
+                                            {/* Certifications */}
                                             {certifications.length > 0 && (
                                                 <GlassCard delay={12}>
-                                                    <div className="p-5">
+                                                    <div className="p-6">
                                                         <SectionLabel
                                                             icon={Shield}
                                                             label={t(
@@ -683,26 +800,34 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                             {certifications.map((cert, index) => (
                                                                 <div
                                                                     key={`cert-${cert.name}-${cert.year ?? 'na'}-${cert.institution ?? 'na'}-${index}`}
-                                                                    className="flex items-start gap-3 p-3 rounded-xl"
+                                                                    className="flex items-start gap-4 p-4 rounded-xl"
                                                                     style={{
                                                                         background:
-                                                                            'rgba(206, 162, 119, 0.04)',
-                                                                        border: '1px solid rgba(206, 162, 119, 0.08)',
+                                                                            'rgba(151,124,137,0.07)',
+                                                                        border: '1px solid rgba(151,124,137,0.16)',
                                                                     }}
                                                                 >
                                                                     <Award
-                                                                        className="w-4 h-4 mt-0.5 flex-shrink-0"
-                                                                        style={{
-                                                                            color: '#cea277',
-                                                                        }}
+                                                                        className="w-5 h-5 mt-0.5 flex-shrink-0"
+                                                                        style={{ color: '#866877' }}
                                                                     />
                                                                     <div>
-                                                                        <p className="text-sm font-medium text-foreground/85">
+                                                                        <p
+                                                                            className="text-base font-semibold"
+                                                                            style={{
+                                                                                color: '#3f212e',
+                                                                            }}
+                                                                        >
                                                                             {cert.name}
                                                                         </p>
                                                                         {(cert.year ||
                                                                             cert.institution) && (
-                                                                            <p className="text-xs text-foreground/50 mt-0.5">
+                                                                            <p
+                                                                                className="text-sm mt-0.5"
+                                                                                style={{
+                                                                                    color: '#3f212e',
+                                                                                }}
+                                                                            >
                                                                                 {[
                                                                                     cert.institution,
                                                                                     cert.year,
@@ -722,7 +847,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                             {/* Notable Achievements */}
                                             {notableAchievements.length > 0 && (
                                                 <GlassCard delay={13}>
-                                                    <div className="p-5">
+                                                    <div className="p-6">
                                                         <SectionLabel
                                                             icon={Trophy}
                                                             label={t(
@@ -730,24 +855,26 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                 'Notable Achievements'
                                                             )}
                                                         />
-                                                        <div className="space-y-2.5">
+                                                        <div className="space-y-3">
                                                             {notableAchievements.map(
                                                                 (achievement, index) => (
                                                                     <div
                                                                         key={`achievement-${achievement}-${index}`}
-                                                                        className="flex items-start gap-3 text-sm text-foreground/75"
+                                                                        className="flex items-start gap-3.5 text-base"
+                                                                        style={{ color: '#3f212e' }}
                                                                     >
                                                                         <div
-                                                                            className="flex items-center justify-center w-5 h-5 rounded-md mt-0.5 flex-shrink-0"
+                                                                            className="flex items-center justify-center w-6 h-6 rounded-lg mt-0.5 flex-shrink-0"
                                                                             style={{
                                                                                 background:
-                                                                                    'linear-gradient(135deg, rgba(206, 162, 119, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%)',
+                                                                                    'linear-gradient(135deg, rgba(174,145,157,0.22) 0%, rgba(134,104,119,0.14) 100%)',
+                                                                                border: '1px solid rgba(151,124,137,0.20)',
                                                                             }}
                                                                         >
                                                                             <Sparkles
                                                                                 className="w-3 h-3"
                                                                                 style={{
-                                                                                    color: '#cea277',
+                                                                                    color: '#866877',
                                                                                 }}
                                                                             />
                                                                         </div>
@@ -764,12 +891,20 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                 </div>
                             </div>
 
-                            {/* ═══ FOOTER: Action bar — full width ═══ */}
+                            {/* ═══ FOOTER ═══ */}
+                            <div className="mx-7 sm:mx-10 xl:mx-14">
+                                {/* Golden footer divider */}
+                                <div
+                                    className="h-px mb-6"
+                                    style={{
+                                        background:
+                                            'linear-gradient(90deg, transparent 0%, rgba(206,185,148,0.45) 12%, rgba(228,210,168,0.78) 35%, rgba(240,222,180,0.92) 50%, rgba(228,210,168,0.78) 65%, rgba(206,185,148,0.45) 88%, transparent 100%)',
+                                    }}
+                                />
+                            </div>
                             <motion.div
-                                className="mx-6 sm:mx-8 xl:mx-12 mb-6 pt-5 flex flex-wrap items-center gap-3"
-                                style={{
-                                    borderTop: '1px solid rgba(206, 162, 119, 0.1)',
-                                }}
+                                className="mx-7 sm:mx-10 xl:mx-14 mb-8 flex flex-wrap items-center gap-3"
+                                style={{}}
                                 custom={14}
                                 variants={fadeInUp}
                                 initial="hidden"
@@ -778,25 +913,26 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                 {selectedItem.id && (
                                     <button
                                         onClick={() => setShowCertifications(true)}
-                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 hover:scale-[1.02]"
+                                        className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full text-sm font-semibold transition-all duration-300 hover:scale-[1.02] tracking-wide"
                                         style={{
                                             background:
-                                                'linear-gradient(135deg, rgba(206, 162, 119, 0.15) 0%, rgba(206, 162, 119, 0.08) 100%)',
-                                            border: '1px solid rgba(206, 162, 119, 0.2)',
-                                            color: '#cea277',
+                                                'linear-gradient(135deg, rgba(151,124,137,0.18) 0%, rgba(174,145,157,0.10) 100%)',
+                                            border: '1px solid rgba(151,124,137,0.30)',
+                                            color: '#3f212e',
                                         }}
                                     >
-                                        <Award className="w-4 h-4" />
+                                        <Award className="w-4 h-4" style={{ color: '#866877' }} />
                                         {t('staff.viewCertifications', 'View Certifications')}
                                     </button>
                                 )}
                                 <button
                                     onClick={onClose}
-                                    className="inline-flex items-center px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 hover:scale-[1.02] ml-auto text-white"
+                                    className="inline-flex items-center px-7 py-3 rounded-full text-sm font-semibold transition-all duration-300 hover:scale-[1.02] ml-auto tracking-wide"
                                     style={{
                                         background:
-                                            'linear-gradient(135deg, rgba(206, 162, 119, 0.85) 0%, rgba(180, 130, 90, 0.9) 100%)',
-                                        boxShadow: '0 4px 16px rgba(206, 162, 119, 0.25)',
+                                            'linear-gradient(135deg, #5b3b4a 0%, #3f212e 100%)',
+                                        color: 'rgba(245,240,237,0.96)',
+                                        boxShadow: '0 4px 22px rgba(63,33,46,0.32)',
                                     }}
                                 >
                                     {t('buttons.close', 'Close')}
