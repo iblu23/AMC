@@ -7,7 +7,7 @@ import { log } from '@/lib/logger';
 import { escapeHtml } from '@/lib/security/html';
 import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 import { PUBLIC_SERVICE_UNAVAILABLE_MESSAGE } from '@/server/utils/safeError';
-import { withErrorHandling } from '../../../../../../lib/withErrorHandling';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 import { query } from '@/db/drizzle';
 import { getSafeErrorLogDetails } from '@/lib/safeErrorLog';
 import { createSafeLogContext } from '@/lib/safeLogContext';

@@ -14,7 +14,7 @@ vi.mock('@/db/drizzle', () => ({
     query: queryMock,
 }));
 
-vi.mock('../../../../lib/logger', () => ({
+vi.mock('@/lib/logger', () => ({
     log: {
         info: vi.fn(),
         error: vi.fn(),

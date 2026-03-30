@@ -12,6 +12,8 @@ import {
     normalizeLocaleMetadata,
     validateTranslationQuality,
 } from '@/server/services/translationIntegrityService';
+import { getChatbotConfig } from '@/server/services/chatbot';
+import { collectHuggingFaceApiKeys } from '@/ai/huggingface';
 import { upsertContentTranslation } from '../_lib/upsertContentTranslation';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 export const runtime = 'nodejs';
@@ -273,51 +275,15 @@ async function revalidateTranslatedContentLocation(contentLocationId: number): P
     }
 }
 
-function parseKeyPool(value?: string | null): string[] {
-    if (!value) return [];
-    return value
-        .split(/[\n,;]+/)
-        .map((item) => item.trim())
-        .filter(Boolean);
-}
-
-function uniqueKeys(keys: string[]): string[] {
-    return Array.from(new Set(keys.map((key) => key.trim()).filter(Boolean)));
-}
-
 async function getHuggingFaceApiKeys(): Promise<string[]> {
     try {
-        const { rows } = await query<{ setting_value: string }>(
-            "SELECT setting_value FROM site_settings WHERE setting_key = 'chatbot_config'"
-        );
-        if (rows[0]) {
-            const config = JSON.parse(rows[0].setting_value) as {
-                huggingfaceApiKey?: string;
-                huggingfaceApiKeys?: string[];
-            };
-
-            const configKeys = Array.isArray(config.huggingfaceApiKeys)
-                ? config.huggingfaceApiKeys.map((key) => String(key ?? '').trim()).filter(Boolean)
-                : [];
-            const configSingle = String(config.huggingfaceApiKey || '').trim();
-            const envKeys = parseKeyPool(process.env.HF_TOKENS || process.env.HUGGINGFACE_API_KEYS);
-            const envSingle =
-                process.env.HF_TOKEN?.trim() || process.env.HUGGINGFACE_API_KEY?.trim() || '';
-
-            return uniqueKeys([
-                ...configKeys,
-                ...(configSingle ? [configSingle] : []),
-                ...envKeys,
-                ...(envSingle ? [envSingle] : []),
-            ]);
-        }
+        const config = await getChatbotConfig();
+        return collectHuggingFaceApiKeys(config ?? undefined);
     } catch {
         // ignore DB parse/read issues and fall back to env.
     }
 
-    const envKeys = parseKeyPool(process.env.HF_TOKENS || process.env.HUGGINGFACE_API_KEYS);
-    const envSingle = process.env.HF_TOKEN?.trim() || process.env.HUGGINGFACE_API_KEY?.trim() || '';
-    return uniqueKeys([...envKeys, ...(envSingle ? [envSingle] : [])]);
+    return collectHuggingFaceApiKeys();
 }
 
 function getRetryDelayMs(

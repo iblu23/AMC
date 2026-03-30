@@ -609,7 +609,7 @@ const HeartbeatSeparator = memo(() => {
                 {isStatic && (
                     <svg
                         className="absolute w-full overflow-visible"
-                        style={{ top: '-1rem', bottom: '-1rem', height: `calc(100% + 2rem)` }}
+                        style={{ top: '-1rem', bottom: '-1rem', height: 'calc(100% + 2rem)' }}
                         viewBox={`0 0 ${VW} ${VH}`}
                         preserveAspectRatio="none"
                     >

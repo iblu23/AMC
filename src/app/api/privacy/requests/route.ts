@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { query } from '@/db/drizzle';
-import { withErrorHandling } from '../../../../../lib/withErrorHandling';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 import { log } from '@/lib/logger';
 import { requireAdminRole } from '../../_lib/adminAuth';
 import { createSafeLogContext } from '@/lib/safeLogContext';

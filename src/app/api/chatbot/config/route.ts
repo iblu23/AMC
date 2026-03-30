@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { query, success, error } from '@/db/drizzle';
 import { invalidateChatbotConfigCache } from '@/lib/cache/invalidation';
 import { log } from '@/lib/logger';
+import { resolveHuggingFaceModel } from '@/ai/huggingface';
 import { getJwtSecret } from '@/server/security/jwtSecret';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { getChatbotConfig } from '@/server/services/chatbot';
@@ -46,22 +47,6 @@ const DEFAULT_CONFIG = {
 };
 
 type ChatbotProvider = 'huggingface';
-const DEFAULT_HUGGINGFACE_MODEL = 'Qwen/Qwen2.5-72B-Instruct';
-
-function resolveModelForProvider(provider: ChatbotProvider, rawModel: unknown): string {
-    const model = String(rawModel ?? '').trim();
-    if (!model) return DEFAULT_HUGGINGFACE_MODEL;
-
-    if (model === 'mistralai/Mistral-7B-Instruct-v0.3') {
-        return DEFAULT_HUGGINGFACE_MODEL;
-    }
-
-    if (provider === 'huggingface' && !model.includes('/')) {
-        return DEFAULT_HUGGINGFACE_MODEL;
-    }
-
-    return model;
-}
 
 function maskKey(value: string): string {
     if (value.length <= 11) return '***';
@@ -124,7 +109,7 @@ async function PUTHandler(request: NextRequest) {
                 (body.huggingfaceApiKey && !String(body.huggingfaceApiKey).includes('...')
                     ? body.huggingfaceApiKey
                     : existing?.huggingfaceApiKey) || '',
-            model: resolveModelForProvider(provider, requestedModel),
+            model: resolveHuggingFaceModel(requestedModel),
             systemPrompt: body.systemPrompt || existing?.systemPrompt || '',
             assistantSystemPrompt:
                 body.assistantSystemPrompt || existing?.assistantSystemPrompt || '',

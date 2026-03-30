@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdminRole } from '@/app/api/_lib/adminAuth';
-import { withErrorHandling } from '../../../../../../lib/withErrorHandling';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 import { listClientMessages } from '@/server/services/contactMessagesService';
 import { listContactMessagesQuerySchema } from '@/server/validators/contactMessages';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { methodNotAllowed } from '@/app/api/_lib/methodNotAllowed';
-import { withErrorHandling } from '../../../../../../lib/withErrorHandling';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 import {
     fetchGoogleMapsRouteEstimate,
     isGoogleMapsConfigured,

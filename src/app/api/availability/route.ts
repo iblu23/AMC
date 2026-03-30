@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { log } from '../../../../lib/logger';
-import { withErrorHandling } from '../../../../lib/withErrorHandling';
+import { log } from '@/lib/logger';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 

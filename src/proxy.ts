@@ -1,6 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
-import { log } from '../lib/logger';
+import { log } from '@/lib/logger';
 import { routing } from './app/i18n/routing';
 import { applyCacheControl, CACHE_CONTROL } from './lib/cache/policies';
 import {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withErrorHandling } from '../../../../lib/withErrorHandling';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 import { query } from '@/db/drizzle';
 
 export const runtime = 'nodejs';

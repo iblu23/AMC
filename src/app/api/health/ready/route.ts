@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { withErrorHandling } from '../../../../../lib/withErrorHandling';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 import { pool, query, getCircuitBreakerStatus, POOL_MAX_CONNECTIONS } from '@/db/drizzle';
 import { getQueryPerformanceMetrics, getPoolUtilization } from '@/db/queryMonitor';
 

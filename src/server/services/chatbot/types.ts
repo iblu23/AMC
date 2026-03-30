@@ -1,3 +1,5 @@
+export { ProviderApiError } from '@/ai/huggingface';
+
 /**
  * Chatbot service – shared types and constants.
  *
@@ -85,16 +87,3 @@ export const DEFAULT_HUGGINGFACE_MODEL = 'Qwen/Qwen2.5-72B-Instruct';
 export const MAX_CHATBOT_MESSAGE_LENGTH = 4000;
 export const MAX_CHATBOT_HISTORY_ITEMS = 20;
 export const MAX_CHATBOT_REPLY_LENGTH = 15000;
-
-/* ------------------------------------------------------------------ */
-/*  Errors                                                            */
-/* ------------------------------------------------------------------ */
-
-export class ProviderApiError extends Error {
-    status: number;
-    constructor(message: string, status: number) {
-        super(message);
-        this.name = 'ProviderApiError';
-        this.status = status;
-    }
-}

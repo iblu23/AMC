@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
-import { withErrorHandling } from '../../../../../../lib/withErrorHandling';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 import { requireAdmin } from '@/app/api/patient-content/auth';
 import { archiveRequestSchema, mapArchiveResult } from '@/domains/medieval-travel';
 

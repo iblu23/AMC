@@ -10,8 +10,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { query } from '@/db/drizzle';
-import { withErrorHandling } from '../../../../../lib/withErrorHandling';
-import { log as logger } from '../../../../../lib/logger';
+import { withErrorHandling } from '@/lib/withErrorHandling';
+import { log as logger } from '@/lib/logger';
 import {
     assertNoPromptInjection,
     RequestValidationError,

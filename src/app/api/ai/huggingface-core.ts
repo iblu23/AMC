@@ -1,4 +1,12 @@
 import { log } from '@/lib/logger';
+import {
+    callHuggingFaceChat,
+    collectHuggingFaceApiKeys,
+    extractJsonPayload,
+    ProviderApiError,
+    resolveHuggingFaceModel,
+    uniqueKeys,
+} from '@/ai/huggingface';
 import { getChatbotConfig } from '@/server/services/chatbot';
 
 const MAX_RETRIES = 2;
@@ -26,129 +34,19 @@ export interface HuggingFaceConfig {
     temperature?: number;
 }
 
-function parseKeyPool(value?: string | null): string[] {
-    if (!value) return [];
-    return value
-        .split(/[\n,;]+/)
-        .map((item) => item.trim())
-        .filter(Boolean);
-}
-
-function uniqueKeys(keys: string[]): string[] {
-    return Array.from(new Set(keys.map((key) => key.trim()).filter(Boolean)));
-}
-
-function extractBalancedJsonSegment(input: string, startIndex: number): string | null {
-    const opening = input[startIndex];
-    const closing = opening === '{' ? '}' : opening === '[' ? ']' : '';
-    if (!closing) return null;
-
-    let depth = 0;
-    let inString = false;
-    let isEscaped = false;
-
-    for (let index = startIndex; index < input.length; index += 1) {
-        const char = input[index];
-
-        if (inString) {
-            if (isEscaped) {
-                isEscaped = false;
-                continue;
-            }
-            if (char === '\\') {
-                isEscaped = true;
-                continue;
-            }
-            if (char === '"') {
-                inString = false;
-            }
-            continue;
-        }
-
-        if (char === '"') {
-            inString = true;
-            continue;
-        }
-
-        if (char === opening) {
-            depth += 1;
-        } else if (char === closing) {
-            depth -= 1;
-            if (depth === 0) {
-                return input.slice(startIndex, index + 1);
-            }
-        }
-    }
-
-    return null;
-}
-
-function extractJSON(input: string): unknown {
-    const withoutCodeFences = input
-        .replace(/```(?:json)?\s*/gi, '')
-        .replace(/```/g, '')
-        .trim();
-
-    try {
-        return JSON.parse(withoutCodeFences);
-    } catch {
-        // Continue with bounded extraction fallbacks.
-    }
-
-    for (let index = 0; index < withoutCodeFences.length; index += 1) {
-        const char = withoutCodeFences[index];
-        if (char !== '{' && char !== '[') {
-            continue;
-        }
-        const jsonSegment = extractBalancedJsonSegment(withoutCodeFences, index);
-        if (!jsonSegment) {
-            continue;
-        }
-        try {
-            return JSON.parse(jsonSegment);
-        } catch {
-            // Continue scanning for the next potential segment.
-        }
-    }
-
-    throw new Error('Invalid JSON in Hugging Face response');
-}
-
 export async function getHuggingFaceApiKey(): Promise<string | null> {
     const keys = await getHuggingFaceApiKeys();
     return keys[0] || null;
 }
 
 export async function getHuggingFaceApiKeys(): Promise<string[]> {
-    const envKeys = parseKeyPool(process.env.HF_TOKENS || process.env.HUGGINGFACE_API_KEYS);
-    const envSingle =
-        process.env.HF_TOKEN?.trim() || process.env.HUGGINGFACE_API_KEY?.trim() || undefined;
-    const collectedKeys: string[] = [...envKeys, ...(envSingle ? [envSingle] : [])];
-
     const config = await getChatbotConfig();
-
-    if (config && Array.isArray(config.huggingfaceApiKeys)) {
-        collectedKeys.push(
-            ...config.huggingfaceApiKeys.map((key) => String(key ?? '').trim()).filter(Boolean)
-        );
-    }
-
-    if (config && typeof config.huggingfaceApiKey === 'string') {
-        collectedKeys.push(config.huggingfaceApiKey.trim());
-    }
-
-    return uniqueKeys(collectedKeys);
+    return collectHuggingFaceApiKeys(config ?? undefined);
 }
 
 async function getConfiguredHfModel(): Promise<string> {
     const config = await getChatbotConfig();
-    const model = String(config?.model ?? '').trim();
-    if (model) {
-        if (model === 'mistralai/Mistral-7B-Instruct-v0.3') return DEFAULT_HF_MODEL;
-        return model;
-    }
-
-    return DEFAULT_HF_MODEL;
+    return resolveHuggingFaceModel(config?.model, DEFAULT_HF_MODEL);
 }
 
 export async function callHuggingFaceWithRetries(
@@ -173,112 +71,16 @@ export async function callHuggingFaceWithRetries(
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
-                const response = await fetch('https://router.huggingface.co/v1/chat/completions', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${activeKey}`,
-                    },
-                    body: JSON.stringify({
-                        model,
-                        messages: [{ role: 'user', content: prompt }],
-                        temperature: config?.temperature ?? 0.1,
-                        max_tokens: config?.maxOutputTokens ?? 2048,
-                        response_format: { type: 'json_object' },
-                    }),
-                    signal: controller.signal,
-                });
+                const text = await callHuggingFaceChat(
+                    activeKey,
+                    model,
+                    [{ role: 'user', content: prompt }],
+                    config?.temperature ?? 0.1,
+                    config?.maxOutputTokens ?? 2048,
+                    controller.signal
+                );
 
                 clearTimeout(timeoutId);
-
-                if (!response.ok) {
-                    const payload = (await response.json().catch(() => ({}))) as {
-                        error?: unknown;
-                    };
-                    const details =
-                        typeof payload.error === 'string'
-                            ? payload.error
-                            : JSON.stringify(payload.error ?? payload);
-
-                    if (
-                        response.status === 400 &&
-                        details.toLowerCase().includes('not a chat model')
-                    ) {
-                        const completionResponse = await fetch(
-                            'https://router.huggingface.co/v1/completions',
-                            {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    Authorization: `Bearer ${activeKey}`,
-                                },
-                                body: JSON.stringify({
-                                    model,
-                                    prompt,
-                                    temperature: config?.temperature ?? 0.1,
-                                    max_tokens: config?.maxOutputTokens ?? 2048,
-                                }),
-                                signal: controller.signal,
-                            }
-                        );
-
-                        if (!completionResponse.ok) {
-                            const completionPayload = (await completionResponse
-                                .json()
-                                .catch(() => ({}))) as {
-                                error?: unknown;
-                            };
-                            const completionDetails =
-                                typeof completionPayload.error === 'string'
-                                    ? completionPayload.error
-                                    : JSON.stringify(completionPayload.error ?? completionPayload);
-                            throw new HuggingFaceError(
-                                `Hugging Face API error (${completionResponse.status}): ${completionDetails || completionResponse.statusText}`,
-                                completionResponse.status === 429 ? 'rate_limit' : 'api_error'
-                            );
-                        }
-
-                        const completionPayload = (await completionResponse.json()) as {
-                            choices?: Array<{ text?: string }>;
-                        };
-                        const completionText = completionPayload.choices?.[0]?.text;
-                        if (!completionText || !completionText.trim()) {
-                            throw new HuggingFaceError(
-                                'Hugging Face returned empty response after fallback',
-                                'empty_response'
-                            );
-                        }
-
-                        return extractJSON(completionText.trim());
-                    }
-
-                    if (response.status === 429) {
-                        if (keyIndex < allKeys.length - 1) {
-                            shouldSwitchKey = true;
-                            log.warn('Hugging Face quota reached, switching API key', {
-                                route: '/api/ai/huggingface',
-                                keyIndex,
-                                availableKeys: allKeys.length,
-                            });
-                            break;
-                        }
-                        if (attempt < MAX_RETRIES) {
-                            const delay = Math.min(2000 * (attempt + 1), 6000);
-                            await new Promise((resolve) => setTimeout(resolve, delay));
-                            continue;
-                        }
-                    }
-
-                    throw new HuggingFaceError(
-                        `Hugging Face API error (${response.status}): ${details || response.statusText}`,
-                        response.status === 429 ? 'rate_limit' : 'api_error'
-                    );
-                }
-
-                const payload = (await response.json()) as {
-                    choices?: Array<{ message?: { content?: string } }>;
-                };
-                const text = payload.choices?.[0]?.message?.content;
 
                 if (!text || !text.trim()) {
                     if (attempt < MAX_RETRIES) {
@@ -297,7 +99,7 @@ export async function callHuggingFaceWithRetries(
                     .trim();
 
                 try {
-                    return extractJSON(cleanText);
+                    return extractJsonPayload(cleanText);
                 } catch (extractError) {
                     const errorDetails =
                         extractError instanceof Error
@@ -320,6 +122,30 @@ export async function callHuggingFaceWithRetries(
                     );
                 }
             } catch (error) {
+                if (error instanceof ProviderApiError) {
+                    if (error.status === 429) {
+                        if (keyIndex < allKeys.length - 1) {
+                            shouldSwitchKey = true;
+                            log.warn('Hugging Face quota reached, switching API key', {
+                                route: '/api/ai/huggingface',
+                                keyIndex,
+                                availableKeys: allKeys.length,
+                            });
+                            break;
+                        }
+                        if (attempt < MAX_RETRIES) {
+                            const delay = Math.min(2000 * (attempt + 1), 6000);
+                            await new Promise((resolve) => setTimeout(resolve, delay));
+                            continue;
+                        }
+                    }
+
+                    throw new HuggingFaceError(
+                        error.message,
+                        error.status === 429 ? 'rate_limit' : 'api_error'
+                    );
+                }
+
                 const isAbort = error instanceof Error && error.name === 'AbortError';
                 if (attempt < MAX_RETRIES && isAbort) {
                     continue;

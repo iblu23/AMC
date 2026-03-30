@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { query } from '@/db/drizzle';
-import { withErrorHandling } from '../../../../../../lib/withErrorHandling';
+import { withErrorHandling } from '@/lib/withErrorHandling';
 import { requireAdmin } from '@/app/api/patient-content/auth';
 import { auditFilterSchema, mapAuditRow } from '@/domains/medieval-travel';
 

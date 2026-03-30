@@ -11,8 +11,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { requireAdmin } from '@/app/api/patient-content/auth';
 import { generateSeoSlug } from '@/lib/procedureSeo';
-import { withErrorHandling } from '../../../../lib/withErrorHandling';
-import { log as logger } from '../../../../lib/logger';
+import { withErrorHandling } from '@/lib/withErrorHandling';
+import { log as logger } from '@/lib/logger';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

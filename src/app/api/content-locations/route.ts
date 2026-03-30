@@ -11,8 +11,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { query } from '@/db/drizzle';
 import { requireAdmin } from '@/app/api/patient-content/auth';
-import { withErrorHandling } from '../../../../lib/withErrorHandling';
-import { log as logger } from '../../../../lib/logger';
+import { withErrorHandling } from '@/lib/withErrorHandling';
+import { log as logger } from '@/lib/logger';
 import { revalidatePath } from 'next/cache';
 
 export const runtime = 'nodejs';
