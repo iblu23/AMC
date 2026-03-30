@@ -104,14 +104,32 @@ function injectStyles() {
 /*  Sub-components                                                      */
 /* ------------------------------------------------------------------ */
 
-function DoctorAvatar({ name, imageUrl, size = 28 }: { name: string; imageUrl?: string | null; size?: number }) {
+function DoctorAvatar({
+    name,
+    imageUrl,
+    size = 28,
+}: {
+    name: string;
+    imageUrl?: string | null;
+    size?: number;
+}) {
     if (imageUrl) {
         return (
             <div
                 className="rounded-full overflow-hidden shrink-0"
-                style={{ width: size, height: size, boxShadow: '0 0 0 2px rgba(174,145,157,0.35), 0 0 0 1px rgba(119,82,98,0.15)' }}
+                style={{
+                    width: size,
+                    height: size,
+                    boxShadow: '0 0 0 2px rgba(174,145,157,0.35), 0 0 0 1px rgba(119,82,98,0.15)',
+                }}
             >
-                <Image src={imageUrl} alt={name} width={size} height={size} className="object-cover w-full h-full" />
+                <Image
+                    src={imageUrl}
+                    alt={name}
+                    width={size}
+                    height={size}
+                    className="object-cover w-full h-full"
+                />
             </div>
         );
     }
@@ -119,7 +137,8 @@ function DoctorAvatar({ name, imageUrl, size = 28 }: { name: string; imageUrl?: 
         <div
             className="rounded-full flex items-center justify-center shrink-0"
             style={{
-                width: size, height: size,
+                width: size,
+                height: size,
                 background: 'linear-gradient(135deg,#f5ede4 0%,#efe4da 100%)',
                 boxShadow: '0 0 0 1.5px rgba(119,82,98,0.18)',
             }}
@@ -130,7 +149,9 @@ function DoctorAvatar({ name, imageUrl, size = 28 }: { name: string; imageUrl?: 
 }
 
 function DoctorPriceRow({
-    dp, allDoctors, t,
+    dp,
+    allDoctors,
+    t,
 }: {
     dp: DoctorPrice;
     allDoctors: PricingDoctor[];
@@ -149,16 +170,21 @@ function DoctorPriceRow({
             style={{ background: 'transparent' }}
         >
             {/* Hover background */}
-            <div className="pointer-events-none absolute inset-0 opacity-0 group-hover/drow:opacity-100 transition-opacity duration-300"
-                style={{ background: 'linear-gradient(90deg,rgba(240,232,223,0.55) 0%,rgba(245,237,228,0.3) 100%)' }} />
+            <div
+                className="pointer-events-none absolute inset-0 opacity-0 group-hover/drow:opacity-100 transition-opacity duration-300"
+                style={{
+                    background:
+                        'linear-gradient(90deg,rgba(240,232,223,0.55) 0%,rgba(245,237,228,0.3) 100%)',
+                }}
+            />
             <div className="relative flex items-center gap-3.5 min-w-0 flex-1">
-                <DoctorAvatar name={displayName} imageUrl={doctor?.image_url} size={36} />
+                <DoctorAvatar name={displayName} imageUrl={doctor?.image_url} size={37} />
                 <div className="min-w-0">
-                    <span className="text-[15px] font-semibold text-[#3F212E] block truncate tracking-[-0.01em]">
+                    <span className="text-[16px] font-semibold text-[#3F212E] block truncate tracking-[-0.01em]">
                         {displayName}
                     </span>
                     {doctor?.title && (
-                        <span className="text-xs text-[#8F7481] block truncate mt-0.5 font-medium tracking-wide">
+                        <span className="text-xs text-[#3F212E] block truncate mt-0.5 font-medium tracking-wide">
                             {doctor.title}
                         </span>
                     )}
@@ -183,7 +209,10 @@ function DoctorPriceRow({
 /* ------------------------------------------------------------------ */
 
 function DoctorFilterDropdown({
-    doctors, selectedDoctorId, onSelect, t,
+    doctors,
+    selectedDoctorId,
+    onSelect,
+    t,
 }: {
     doctors: PricingDoctor[];
     selectedDoctorId: number | null;
@@ -195,7 +224,8 @@ function DoctorFilterDropdown({
 
     useEffect(() => {
         function handleClickOutside(e: MouseEvent) {
-            if (containerRef.current && !containerRef.current.contains(e.target as Node)) setOpen(false);
+            if (containerRef.current && !containerRef.current.contains(e.target as Node))
+                setOpen(false);
         }
         if (open) document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -209,18 +239,22 @@ function DoctorFilterDropdown({
             <button
                 type="button"
                 onClick={() => setOpen((p) => !p)}
-                className="flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold text-[#5B3B4A] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 max-w-[260px]"
+                className="flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold text-[#3F212E] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 max-w-[260px]"
                 style={{
-                    background: 'linear-gradient(135deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
+                    background:
+                        'linear-gradient(135deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
                     border: '1px solid rgba(119,82,98,0.2)',
-                    boxShadow: '0 2px 12px -4px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.6)',
+                    boxShadow:
+                        '0 2px 12px -4px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.6)',
                 }}
                 aria-expanded={open}
                 aria-haspopup="listbox"
             >
                 <User className="w-3.5 h-3.5 shrink-0 text-[#775262]" />
                 <span className="truncate">{label}</span>
-                <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 text-[#977C89] ${open ? 'rotate-180' : ''}`} />
+                <ChevronDown
+                    className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 text-[#977C89] ${open ? 'rotate-180' : ''}`}
+                />
             </button>
 
             <AnimatePresence>
@@ -236,19 +270,35 @@ function DoctorFilterDropdown({
                         style={{
                             background: 'rgba(250,248,245,0.92)',
                             border: '1px solid rgba(174,145,157,0.3)',
-                            boxShadow: '0 16px 40px -8px rgba(63,33,46,0.18), 0 4px 12px -4px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.7)',
+                            boxShadow:
+                                '0 16px 40px -8px rgba(63,33,46,0.18), 0 4px 12px -4px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.7)',
                         }}
                     >
                         <button
                             type="button"
                             role="option"
                             aria-selected={selectedDoctorId === null}
-                            onClick={() => { onSelect(null); setOpen(false); }}
+                            onClick={() => {
+                                onSelect(null);
+                                setOpen(false);
+                            }}
                             className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-all duration-150 rounded-xl mx-1 ${selectedDoctorId === null ? 'font-bold text-[#3F212E]' : 'text-[#5B3B4A] hover:text-[#3F212E]'}`}
-                            style={selectedDoctorId === null ? { background: 'linear-gradient(90deg,rgba(240,232,223,0.9) 0%,rgba(245,237,228,0.6) 100%)' } : {}}
+                            style={
+                                selectedDoctorId === null
+                                    ? {
+                                          background:
+                                              'linear-gradient(90deg,rgba(240,232,223,0.9) 0%,rgba(245,237,228,0.6) 100%)',
+                                      }
+                                    : {}
+                            }
                         >
-                            <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
-                                style={{ background: 'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)', boxShadow: '0 0 0 1px rgba(119,82,98,0.15)' }}>
+                            <div
+                                className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+                                style={{
+                                    background: 'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)',
+                                    boxShadow: '0 0 0 1px rgba(119,82,98,0.15)',
+                                }}
+                            >
                                 <User className="w-3.5 h-3.5 text-[#775262]" />
                             </div>
                             <span>{t('pricing.allDoctors', 'All doctors')}</span>
@@ -262,15 +312,33 @@ function DoctorFilterDropdown({
                                 type="button"
                                 role="option"
                                 aria-selected={doctor.id === selectedDoctorId}
-                                onClick={() => { onSelect(doctor.id); setOpen(false); }}
-                                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-all duration-150 ${doctor.id === selectedDoctorId ? 'font-bold text-[#3F212E]' : 'text-[#5B3B4A] hover:text-[#3F212E]'}`}
-                                style={doctor.id === selectedDoctorId ? { background: 'linear-gradient(90deg,rgba(240,232,223,0.9) 0%,rgba(245,237,228,0.6) 100%)' } : {}}
+                                onClick={() => {
+                                    onSelect(doctor.id);
+                                    setOpen(false);
+                                }}
+                                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-all duration-150 ${doctor.id === selectedDoctorId ? 'font-bold text-[#3F212E]' : 'text-[#3F212E] hover:text-[#3F212E]'}`}
+                                style={
+                                    doctor.id === selectedDoctorId
+                                        ? {
+                                              background:
+                                                  'linear-gradient(90deg,rgba(240,232,223,0.9) 0%,rgba(245,237,228,0.6) 100%)',
+                                          }
+                                        : {}
+                                }
                             >
-                                <DoctorAvatar name={doctor.name} imageUrl={doctor.image_url} size={28} />
+                                <DoctorAvatar
+                                    name={doctor.name}
+                                    imageUrl={doctor.image_url}
+                                    size={28}
+                                />
                                 <div className="min-w-0 text-left">
-                                    <span className="block truncate">{doctor.name}</span>
+                                    <span className="block truncate text-[#3F212E]">
+                                        {doctor.name}
+                                    </span>
                                     {doctor.title && (
-                                        <span className="block text-xs text-[#8F7481] truncate mt-0.5">{doctor.title}</span>
+                                        <span className="block text-xs text-[#8F7481] truncate mt-0.5">
+                                            {doctor.title}
+                                        </span>
                                     )}
                                 </div>
                             </button>
@@ -287,7 +355,13 @@ function DoctorFilterDropdown({
 /* ------------------------------------------------------------------ */
 
 function ProcedureRow({
-    procedure, allDoctors, t, catIndex, procIndex, selectedCurrency, animConfig,
+    procedure,
+    allDoctors,
+    t,
+    catIndex,
+    procIndex,
+    selectedCurrency,
+    animConfig,
 }: {
     procedure: UnifiedProcedureRow;
     allDoctors: PricingDoctor[];
@@ -302,15 +376,27 @@ function ProcedureRow({
     const doctorKeyFor = (dp: DoctorPrice, index: number) => {
         const staffKey = dp.staffId != null ? String(dp.staffId) : 'no-staff-id';
         const nameKey = dp.staffName.trim().toLowerCase() || 'no-staff-name';
-        const priceKey = (typeof dp.description === 'string' && dp.description.trim().length > 0 ? dp.description.trim() : dp.formattedPrice) || 'no-price';
+        const priceKey =
+            (typeof dp.description === 'string' && dp.description.trim().length > 0
+                ? dp.description.trim()
+                : dp.formattedPrice) || 'no-price';
         return `${procedure.id}-${staffKey}-${nameKey}-${priceKey}-${index}`;
     };
     const subcategory = procedure.subcategory?.trim() ?? '';
     const shortDescription = procedure.shortDescription?.trim() ?? '';
     const description = procedure.description?.trim() ?? '';
-    const additionalFieldEntries = Object.entries(procedure.additionalFields ?? {}).filter(([key, value]) => key.trim().length > 0 && String(value).trim().length > 0);
-    const additionalCostEntries = (procedure.additionalCosts ?? []).filter((cost) => cost.label.trim().length > 0);
-    const hasExpandableContent = namedDoctors.length > 0 || shortDescription.length > 0 || description.length > 0 || additionalFieldEntries.length > 0 || additionalCostEntries.length > 0;
+    const additionalFieldEntries = Object.entries(procedure.additionalFields ?? {}).filter(
+        ([key, value]) => key.trim().length > 0 && String(value).trim().length > 0
+    );
+    const additionalCostEntries = (procedure.additionalCosts ?? []).filter(
+        (cost) => cost.label.trim().length > 0
+    );
+    const hasExpandableContent =
+        namedDoctors.length > 0 ||
+        shortDescription.length > 0 ||
+        description.length > 0 ||
+        additionalFieldEntries.length > 0 ||
+        additionalCostEntries.length > 0;
     const hasMultipleDoctors = namedDoctors.length > 1;
     const duplicateDetected = procedure.duplicateCount > 1;
     const { primaryDisplayPrice, rangeDisplayPrice } = resolvePrimaryDisplayPrice({
@@ -323,7 +409,12 @@ function ProcedureRow({
     const entrance = animConfig.procedureEntrance(catIndex, procIndex);
 
     return (
-        <motion.div {...entrance} className="group/proc relative" style={animConfig.gpuStyle} whileHover={animConfig.procedureHover}>
+        <motion.div
+            {...entrance}
+            className="group/proc relative"
+            style={animConfig.gpuStyle}
+            whileHover={animConfig.procedureHover}
+        >
             {/* Row container */}
             <div className="relative flex items-start gap-1.5">
                 {/* Expand chevron */}
@@ -333,10 +424,17 @@ function ProcedureRow({
                         onClick={() => setExpanded((p) => !p)}
                         className="shrink-0 w-7 h-7 mt-4 flex items-center justify-center rounded-lg transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30"
                         style={{ color: expanded ? '#775262' : '#AE919D' }}
-                        aria-label={expanded ? t('unifiedPricing.collapse', 'Collapse') : t('unifiedPricing.expand', 'Expand')}
+                        aria-label={
+                            expanded
+                                ? t('unifiedPricing.collapse', 'Collapse')
+                                : t('unifiedPricing.expand', 'Expand')
+                        }
                         aria-expanded={expanded}
                     >
-                        <motion.div animate={{ rotate: expanded ? 90 : 0 }} transition={{ duration: 0.2 }}>
+                        <motion.div
+                            animate={{ rotate: expanded ? 90 : 0 }}
+                            transition={{ duration: 0.2 }}
+                        >
                             <ChevronRight className="w-4 h-4" />
                         </motion.div>
                     </button>
@@ -353,12 +451,15 @@ function ProcedureRow({
                     {/* Hover wash */}
                     <div
                         className="absolute inset-0 rounded-2xl opacity-0 group-hover/proc:opacity-100 transition-opacity duration-300 pointer-events-none"
-                        style={{ background: 'linear-gradient(110deg,rgba(250,248,245,0.7) 0%,rgba(240,232,223,0.45) 50%,rgba(245,237,228,0.3) 100%)' }}
+                        style={{
+                            background:
+                                'linear-gradient(110deg,rgba(250,248,245,0.7) 0%,rgba(240,232,223,0.45) 50%,rgba(245,237,228,0.3) 100%)',
+                        }}
                     />
 
                     {/* Left: name + meta */}
                     <div className="relative z-10 min-w-0 flex-shrink pr-4">
-                        <span className="text-[17px] lg:text-lg font-semibold text-[#3F212E] block leading-snug tracking-[-0.01em]">
+                        <span className="text-[18px] lg:text-[19px] font-extrabold text-[#3F212E] block leading-snug tracking-[-0.01em]">
                             {procedure.name}
                         </span>
 
@@ -371,7 +472,7 @@ function ProcedureRow({
                                     </span>
                                 )}
                                 {procedure.durationMinutes && (
-                                    <span className="inline-flex items-center gap-1.5 text-[11px] text-[#977C89] font-medium">
+                                    <span className="inline-flex items-center gap-1.5 text-[12px] text-[#3F212E] font-medium">
                                         <Clock className="w-3 h-3" />
                                         {procedure.durationMinutes} min
                                     </span>
@@ -398,20 +499,34 @@ function ProcedureRow({
                                 <div className="flex -space-x-2">
                                     {namedDoctors.slice(0, 3).map((dp, idx) => {
                                         const d = allDoctors.find((doc) => doc.id === dp.staffId);
-                                        return <DoctorAvatar key={doctorKeyFor(dp, idx)} name={dp.staffName} imageUrl={d?.image_url} size={22} />;
+                                        return (
+                                            <DoctorAvatar
+                                                key={doctorKeyFor(dp, idx)}
+                                                name={dp.staffName}
+                                                imageUrl={d?.image_url}
+                                                size={23}
+                                            />
+                                        );
                                     })}
                                     {namedDoctors.length > 3 && (
                                         <div
-                                            className="w-[22px] h-[22px] rounded-full flex items-center justify-center text-[10px] font-bold text-[#866877] shrink-0"
-                                            style={{ background: 'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)', boxShadow: '0 0 0 2px rgba(174,145,157,0.3)' }}
+                                            className="w-[23px] h-[23px] rounded-full flex items-center justify-center text-[10px] font-bold text-[#866877] shrink-0"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)',
+                                                boxShadow: '0 0 0 2px rgba(174,145,157,0.3)',
+                                            }}
                                         >
                                             +{namedDoctors.length - 3}
                                         </div>
                                     )}
                                 </div>
-                                <span className="text-[11px] text-[#977C89] font-medium">
+                                <span className="text-[13px] text-[#3F212E] font-medium">
                                     {hasMultipleDoctors
-                                        ? t('unifiedPricing.doctorCount', '{count} physicians').replace('{count}', String(namedDoctors.length))
+                                        ? t(
+                                              'unifiedPricing.doctorCount',
+                                              '{count} physicians'
+                                          ).replace('{count}', String(namedDoctors.length))
                                         : namedDoctors[0].staffName}
                                 </span>
                             </div>
@@ -419,7 +534,10 @@ function ProcedureRow({
                     </div>
 
                     {/* Dotted connector */}
-                    <div className="amc-connector mx-4 mt-5 hidden sm:block shrink-0" style={{ minWidth: '32px' }} />
+                    <div
+                        className="amc-connector mx-4 mt-5 hidden sm:block shrink-0"
+                        style={{ minWidth: '32px' }}
+                    />
 
                     {/* Right: price */}
                     <div className="relative z-10 flex shrink-0 flex-col items-end gap-1 mt-0.5">
@@ -430,25 +548,40 @@ function ProcedureRow({
                                 </span>
                             )}
                             <span
-                                className="amc-price-shimmer text-2xl lg:text-3xl font-bold tracking-wide"
-                                style={{ fontVariantNumeric: 'tabular-nums', fontFeatureSettings: '"tnum" 1, "liga" 1' }}
+                                className="amc-price-shimmer text-2xl lg:text-3xl font-black tracking-wide"
+                                style={{
+                                    fontVariantNumeric: 'tabular-nums',
+                                    fontFeatureSettings: '"tnum" 1, "liga" 1',
+                                }}
                             >
                                 {primaryDisplayPrice}
                             </span>
                         </div>
                         {procedure.exactPrice != null && !hasPriceRange && (
-                            <span className="text-[11px] text-[#977C89] font-medium" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                            <span
+                                className="text-[11px] text-[#977C89] font-medium"
+                                style={{ fontVariantNumeric: 'tabular-nums' }}
+                            >
                                 {formatCurrencyValue(procedure.exactPrice, selectedCurrency)}
                             </span>
                         )}
                         {hasExpandableContent && (
                             <button
                                 type="button"
-                                onClick={(e) => { e.stopPropagation(); setExpanded((p) => !p); }}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setExpanded((p) => !p);
+                                }}
                                 className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#AE919D] hover:text-[#775262] transition-colors flex items-center gap-1 mt-0.5"
                             >
-                                {expanded ? t('unifiedPricing.hidePrices', 'Hide details') : hasMultipleDoctors ? t('unifiedPricing.comparePrices', 'Compare prices') : t('unifiedPricing.viewDetails', 'View details')}
-                                <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
+                                {expanded
+                                    ? t('unifiedPricing.hidePrices', 'Hide details')
+                                    : hasMultipleDoctors
+                                      ? t('unifiedPricing.comparePrices', 'Compare prices')
+                                      : t('unifiedPricing.viewDetails', 'View details')}
+                                <ChevronDown
+                                    className={`w-3 h-3 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+                                />
                             </button>
                         )}
                     </div>
@@ -468,41 +601,86 @@ function ProcedureRow({
                         <div
                             className="ml-8 mr-1 mb-4 mt-1 rounded-2xl overflow-hidden amc-glass relative"
                             style={{
-                                background: 'linear-gradient(145deg,rgba(250,248,245,0.85) 0%,rgba(245,237,228,0.75) 100%)',
+                                background:
+                                    'linear-gradient(145deg,rgba(250,248,245,0.85) 0%,rgba(245,237,228,0.75) 100%)',
                                 border: '1px solid rgba(174,145,157,0.28)',
-                                boxShadow: '0 4px 20px -6px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
+                                boxShadow:
+                                    '0 4px 20px -6px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
                             }}
                         >
                             {/* Description section */}
                             {description && (
-                                <div className="px-6 py-5" style={{ borderBottom: '1px solid rgba(174,145,157,0.2)' }}>
-                                    <p className="text-[15px] leading-relaxed text-[#5B3B4A] tracking-[0.01em]">{description}</p>
+                                <div
+                                    className="px-6 py-5"
+                                    style={{ borderBottom: '1px solid rgba(174,145,157,0.2)' }}
+                                >
+                                    <p className="text-[15px] leading-relaxed text-[#5B3B4A] tracking-[0.01em]">
+                                        {description}
+                                    </p>
                                 </div>
                             )}
 
                             {/* Additional info & costs */}
-                            {(additionalFieldEntries.length > 0 || additionalCostEntries.length > 0) && (
-                                <div className="relative px-6 py-5 overflow-hidden" style={{ borderBottom: namedDoctors.length > 0 ? '1px solid rgba(174,145,157,0.2)' : undefined }}>
+                            {(additionalFieldEntries.length > 0 ||
+                                additionalCostEntries.length > 0) && (
+                                <div
+                                    className="relative px-6 py-5 overflow-hidden"
+                                    style={{
+                                        borderBottom:
+                                            namedDoctors.length > 0
+                                                ? '1px solid rgba(174,145,157,0.2)'
+                                                : undefined,
+                                    }}
+                                >
                                     {/* Left accent */}
-                                    <div className="absolute left-0 top-5 bottom-5 w-[3px] rounded-full"
-                                        style={{ background: 'linear-gradient(180deg,rgba(174,145,157,0) 0%,rgba(119,82,98,0.5) 40%,rgba(119,82,98,0.5) 60%,rgba(174,145,157,0) 100%)' }} />
+                                    <div
+                                        className="absolute left-0 top-5 bottom-5 w-[3px] rounded-full"
+                                        style={{
+                                            background:
+                                                'linear-gradient(180deg,rgba(174,145,157,0) 0%,rgba(119,82,98,0.5) 40%,rgba(119,82,98,0.5) 60%,rgba(174,145,157,0) 100%)',
+                                        }}
+                                    />
 
                                     {/* Header */}
                                     <div className="flex items-center gap-2.5 mb-4">
-                                        <div className="flex items-center justify-center w-7 h-7 rounded-xl shrink-0"
-                                            style={{ background: 'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)', border: '1px solid rgba(119,82,98,0.18)', boxShadow: '0 1px 4px rgba(63,33,46,0.08)' }}>
+                                        <div
+                                            className="flex items-center justify-center w-7 h-7 rounded-xl shrink-0"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)',
+                                                border: '1px solid rgba(119,82,98,0.18)',
+                                                boxShadow: '0 1px 4px rgba(63,33,46,0.08)',
+                                            }}
+                                        >
                                             <Info className="w-3.5 h-3.5 text-[#775262]" />
                                         </div>
-                                        <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#866877]">
-                                            {t('unifiedPricing.additionalInfo', 'Additional information')}
+                                        <span className="text-[12px] font-bold uppercase tracking-[0.28em] text-[#866877]">
+                                            {t(
+                                                'unifiedPricing.additionalInfo',
+                                                'Additional information'
+                                            )}
                                         </span>
-                                        {(additionalFieldEntries.length + additionalCostEntries.length) > 0 && (
-                                            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold shrink-0 text-[#866877]"
-                                                style={{ background: 'rgba(174,145,157,0.2)', border: '1px solid rgba(119,82,98,0.2)' }}>
-                                                {additionalFieldEntries.length + additionalCostEntries.length}
+                                        {additionalFieldEntries.length +
+                                            additionalCostEntries.length >
+                                            0 && (
+                                            <span
+                                                className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold shrink-0 text-[#866877]"
+                                                style={{
+                                                    background: 'rgba(174,145,157,0.2)',
+                                                    border: '1px solid rgba(119,82,98,0.2)',
+                                                }}
+                                            >
+                                                {additionalFieldEntries.length +
+                                                    additionalCostEntries.length}
                                             </span>
                                         )}
-                                        <div className="flex-1 h-px ml-1" style={{ background: 'linear-gradient(90deg,rgba(119,82,98,0.3) 0%,transparent 100%)' }} />
+                                        <div
+                                            className="flex-1 h-px ml-1"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(90deg,rgba(119,82,98,0.3) 0%,transparent 100%)',
+                                            }}
+                                        />
                                     </div>
 
                                     {/* Info field rows */}
@@ -512,14 +690,33 @@ function ProcedureRow({
                                                 <div
                                                     key={key}
                                                     className="flex items-center justify-between gap-4 py-2 px-3 rounded-xl transition-all duration-200 group/row"
-                                                    style={idx % 2 === 0 ? { background: 'rgba(174,145,157,0.08)' } : {}}
+                                                    style={
+                                                        idx % 2 === 0
+                                                            ? {
+                                                                  background:
+                                                                      'rgba(174,145,157,0.08)',
+                                                              }
+                                                            : {}
+                                                    }
                                                 >
                                                     <div className="flex items-center gap-2 min-w-0 shrink-0 max-w-[55%]">
-                                                        <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'rgba(119,82,98,0.5)' }} />
-                                                        <span className="text-[12px] font-medium text-[#866877] tracking-wide truncate">{key}</span>
+                                                        <div
+                                                            className="w-1.5 h-1.5 rounded-full shrink-0"
+                                                            style={{
+                                                                background: 'rgba(119,82,98,0.5)',
+                                                            }}
+                                                        />
+                                                        <span className="text-[13px] font-medium text-[#866877] tracking-wide truncate">
+                                                            {key}
+                                                        </span>
                                                     </div>
                                                     <div className="amc-connector mx-2 opacity-0 group-hover/row:opacity-100 transition-opacity duration-300" />
-                                                    <span className="text-[13px] font-bold text-[#3F212E] shrink-0" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                                                    <span
+                                                        className="text-[14px] font-bold text-[#3F212E] shrink-0"
+                                                        style={{
+                                                            fontVariantNumeric: 'tabular-nums',
+                                                        }}
+                                                    >
                                                         {String(value).trim()}
                                                     </span>
                                                 </div>
@@ -527,27 +724,80 @@ function ProcedureRow({
                                         </div>
                                     )}
 
-                                    {additionalFieldEntries.length > 0 && additionalCostEntries.length > 0 && (
-                                        <div className="amc-sep my-3 mx-1" />
-                                    )}
+                                    {additionalFieldEntries.length > 0 &&
+                                        additionalCostEntries.length > 0 && (
+                                            <div className="amc-sep my-3 mx-1" />
+                                        )}
 
-                                    {/* Cost rows */}
+                                    {/* Cost panels — glassmorphism */}
                                     {additionalCostEntries.length > 0 && (
-                                        <div className="space-y-0.5">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                                             {additionalCostEntries.map((cost, index) => (
-                                                <div
+                                                <motion.div
                                                     key={`cost-${index}`}
-                                                    className="flex items-center justify-between gap-4 py-2 px-3 rounded-xl transition-all duration-200 group/costrow"
+                                                    initial={{ opacity: 0, y: 6 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    transition={{
+                                                        duration: 0.22,
+                                                        delay: index * 0.05,
+                                                    }}
+                                                    className="relative group/costpanel overflow-hidden rounded-2xl cursor-default"
+                                                    style={{
+                                                        background: 'rgba(245,237,228,0.42)',
+                                                        backdropFilter: 'blur(12px) saturate(160%)',
+                                                        WebkitBackdropFilter:
+                                                            'blur(12px) saturate(160%)',
+                                                        border: '1px solid rgba(174,145,157,0.28)',
+                                                        boxShadow:
+                                                            '0 2px 8px rgba(63,33,46,0.05), inset 0 1px 0 rgba(255,255,255,0.40)',
+                                                    }}
+                                                    whileHover={{
+                                                        y: -2,
+                                                        boxShadow:
+                                                            '0 6px 18px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.45)',
+                                                    }}
                                                 >
-                                                    <div className="flex items-center gap-2 min-w-0 shrink-0 max-w-[55%]">
-                                                        <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'rgba(119,82,98,0.5)' }} />
-                                                        <span className="text-[13px] font-semibold text-[#5B3B4A] tracking-wide truncate">{cost.label.trim()}</span>
+                                                    {/* Top-left glass highlight */}
+                                                    <div
+                                                        className="absolute inset-0 rounded-2xl pointer-events-none"
+                                                        style={{
+                                                            background:
+                                                                'linear-gradient(135deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.03) 55%, transparent 100%)',
+                                                        }}
+                                                    />
+                                                    {/* Hover border intensifier */}
+                                                    <div
+                                                        className="absolute inset-0 rounded-2xl pointer-events-none opacity-0 group-hover/costpanel:opacity-100 transition-opacity duration-300"
+                                                        style={{
+                                                            border: '1px solid rgba(119,82,98,0.36)',
+                                                            background: 'rgba(119,82,98,0.025)',
+                                                        }}
+                                                    />
+                                                    <div className="relative px-4 py-3.5 flex flex-col items-center text-center">
+                                                        {/* Label */}
+                                                        <div className="flex items-center justify-center gap-1.5 mb-2">
+                                                            <div
+                                                                className="w-1.5 h-1.5 rounded-full shrink-0"
+                                                                style={{
+                                                                    background:
+                                                                        'rgba(119,82,98,0.50)',
+                                                                }}
+                                                            />
+                                                            <span className="text-[12px] font-bold uppercase tracking-[0.09em] text-[#3F212E] leading-none truncate">
+                                                                {cost.label.trim()}
+                                                            </span>
+                                                        </div>
+                                                        {/* Price */}
+                                                        <span
+                                                            className="block text-[16px] font-bold text-[#3F212E] leading-none"
+                                                            style={{
+                                                                fontVariantNumeric: 'tabular-nums',
+                                                            }}
+                                                        >
+                                                            {cost.formattedAmount}
+                                                        </span>
                                                     </div>
-                                                    <div className="amc-connector mx-2 opacity-0 group-hover/costrow:opacity-100 transition-opacity duration-300" />
-                                                    <span className="text-[15px] font-bold text-[#3F212E] shrink-0" style={{ fontVariantNumeric: 'tabular-nums' }}>
-                                                        {cost.formattedAmount}
-                                                    </span>
-                                                </div>
+                                                </motion.div>
                                             ))}
                                         </div>
                                     )}
@@ -557,23 +807,52 @@ function ProcedureRow({
                             {/* Physician pricing */}
                             {namedDoctors.length > 0 && (
                                 <>
-                                    <div className="px-5 py-3.5" style={{ borderBottom: '1px solid rgba(174,145,157,0.2)', background: 'rgba(174,145,157,0.07)' }}>
+                                    <div
+                                        className="px-5 py-3.5"
+                                        style={{
+                                            borderBottom: '1px solid rgba(174,145,157,0.2)',
+                                            background: 'rgba(174,145,157,0.07)',
+                                        }}
+                                    >
                                         <div className="flex items-center gap-2.5">
-                                            <div className="flex items-center justify-center w-6 h-6 rounded-lg"
-                                                style={{ background: 'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)', border: '1px solid rgba(119,82,98,0.18)' }}>
+                                            <div
+                                                className="flex items-center justify-center w-6 h-6 rounded-lg"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)',
+                                                    border: '1px solid rgba(119,82,98,0.18)',
+                                                }}
+                                            >
                                                 <User className="w-3 h-3 text-[#775262]" />
                                             </div>
-                                            <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#866877]">
+                                            <span className="text-[12px] font-bold uppercase tracking-[0.24em] text-[#866877]">
                                                 {hasMultipleDoctors
-                                                    ? t('unifiedPricing.priceComparison', 'Price comparison by physician')
-                                                    : t('unifiedPricing.physicianPricing', 'Physician pricing')}
+                                                    ? t(
+                                                          'unifiedPricing.priceComparison',
+                                                          'Price comparison by physician'
+                                                      )
+                                                    : t(
+                                                          'unifiedPricing.physicianPricing',
+                                                          'Physician pricing'
+                                                      )}
                                             </span>
                                         </div>
                                     </div>
-                                    <div className="relative divide-y" style={{ '--tw-divide-opacity': 1 } as React.CSSProperties}>
+                                    <div
+                                        className="relative divide-y"
+                                        style={{ '--tw-divide-opacity': 1 } as React.CSSProperties}
+                                    >
                                         {namedDoctors.map((dp, idx) => (
-                                            <div key={doctorKeyFor(dp, idx)} className="relative" style={{ borderColor: 'rgba(174,145,157,0.18)' }}>
-                                                <DoctorPriceRow dp={dp} allDoctors={allDoctors} t={t} />
+                                            <div
+                                                key={doctorKeyFor(dp, idx)}
+                                                className="relative"
+                                                style={{ borderColor: 'rgba(174,145,157,0.18)' }}
+                                            >
+                                                <DoctorPriceRow
+                                                    dp={dp}
+                                                    allDoctors={allDoctors}
+                                                    t={t}
+                                                />
                                             </div>
                                         ))}
                                     </div>
@@ -592,7 +871,13 @@ function ProcedureRow({
 /* ------------------------------------------------------------------ */
 
 function LazyCategoryCard({
-    cat, catIdx, pricingDoctors, t, selectedCurrency, animConfig, allExpanded,
+    cat,
+    catIdx,
+    pricingDoctors,
+    t,
+    selectedCurrency,
+    animConfig,
+    allExpanded,
 }: {
     cat: UnifiedCategory;
     catIdx: number;
@@ -607,13 +892,20 @@ function LazyCategoryCard({
     const [categoryExpanded, setCategoryExpanded] = useState(false);
     const [userToggled, setUserToggled] = useState(false);
 
-    useEffect(() => { if (!userToggled) setCategoryExpanded(allExpanded); }, [allExpanded, userToggled]);
+    useEffect(() => {
+        if (!userToggled) setCategoryExpanded(allExpanded);
+    }, [allExpanded, userToggled]);
 
     useEffect(() => {
         const el = sentinelRef.current;
         if (!el) return;
         const observer = new IntersectionObserver(
-            ([entry]) => { if (entry.isIntersecting) { setIsVisible(true); observer.disconnect(); } },
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setIsVisible(true);
+                    observer.disconnect();
+                }
+            },
             { rootMargin: animConfig.preloadMargin }
         );
         observer.observe(el);
@@ -625,34 +917,57 @@ function LazyCategoryCard({
     if (!isVisible) return <div ref={sentinelRef} className="min-h-[140px]" aria-hidden />;
 
     return (
-        <motion.div ref={sentinelRef} {...entrance} className="relative group" style={animConfig.gpuStyle}>
+        <motion.div
+            ref={sentinelRef}
+            {...entrance}
+            className="relative group"
+            style={animConfig.gpuStyle}
+        >
             {/* Outer glow on hover */}
             <div
                 className="absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-                style={{ background: 'linear-gradient(135deg,rgba(174,145,157,0.15) 0%,rgba(119,82,98,0.1) 50%,rgba(174,145,157,0.1) 100%)', filter: 'blur(1px)' }}
+                style={{
+                    background:
+                        'linear-gradient(135deg,rgba(174,145,157,0.15) 0%,rgba(119,82,98,0.1) 50%,rgba(174,145,157,0.1) 100%)',
+                    filter: 'blur(1px)',
+                }}
             />
 
             {/* Main card */}
             <div
                 className="relative overflow-hidden rounded-2xl amc-grain"
                 style={{
-                    background: 'linear-gradient(145deg,rgba(250,248,245,0.97) 0%,rgba(246,240,236,0.96) 60%,rgba(243,237,231,0.94) 100%)',
+                    background:
+                        'linear-gradient(145deg,rgba(250,248,245,0.97) 0%,rgba(246,240,236,0.96) 60%,rgba(243,237,231,0.94) 100%)',
                     border: '1px solid rgba(174,145,157,0.25)',
-                    boxShadow: '0 4px 24px -8px rgba(63,33,46,0.10), 0 1px 4px -2px rgba(63,33,46,0.06), inset 0 1px 0 rgba(255,255,255,0.7)',
+                    boxShadow:
+                        '0 4px 24px -8px rgba(63,33,46,0.10), 0 1px 4px -2px rgba(63,33,46,0.06), inset 0 1px 0 rgba(255,255,255,0.7)',
                 }}
             >
                 {/* Category header band */}
                 <div
                     className="relative amc-cat-band"
-                    style={{ borderBottom: categoryExpanded ? '1px solid rgba(174,145,157,0.2)' : undefined }}
+                    style={{
+                        borderBottom: categoryExpanded
+                            ? '1px solid rgba(174,145,157,0.2)'
+                            : undefined,
+                    }}
                 >
                     {/* Top shimmer line */}
-                    <div className="absolute top-0 inset-x-0 h-[1px]"
-                        style={{ background: 'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.5) 30%,rgba(119,82,98,0.4) 50%,rgba(174,145,157,0.5) 70%,transparent 100%)' }} />
+                    <div
+                        className="absolute top-0 inset-x-0 h-[1px]"
+                        style={{
+                            background:
+                                'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.5) 30%,rgba(119,82,98,0.4) 50%,rgba(174,145,157,0.5) 70%,transparent 100%)',
+                        }}
+                    />
 
                     <button
                         type="button"
-                        onClick={() => { setUserToggled(true); setCategoryExpanded((p) => !p); }}
+                        onClick={() => {
+                            setUserToggled(true);
+                            setCategoryExpanded((p) => !p);
+                        }}
                         className="w-full flex items-center justify-between px-8 py-7 lg:px-10 lg:py-8 text-left cursor-pointer transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25 rounded-lg"
                         aria-expanded={categoryExpanded}
                     >
@@ -661,23 +976,36 @@ function LazyCategoryCard({
                                 <div
                                     className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
                                     style={{
-                                        background: 'linear-gradient(145deg,rgba(255,255,255,0.9) 0%,rgba(240,232,223,0.85) 100%)',
+                                        background:
+                                            'linear-gradient(145deg,rgba(255,255,255,0.9) 0%,rgba(240,232,223,0.85) 100%)',
                                         border: '1px solid rgba(174,145,157,0.3)',
-                                        boxShadow: '0 2px 8px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.8)',
+                                        boxShadow:
+                                            '0 2px 8px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.8)',
                                     }}
                                 >
-                                    <Image src={cat.iconUrl} alt="" width={26} height={26} className="h-6.5 w-6.5 object-contain" />
+                                    <Image
+                                        src={cat.iconUrl}
+                                        alt=""
+                                        width={26}
+                                        height={26}
+                                        className="h-6.5 w-6.5 object-contain"
+                                    />
                                 </div>
                             )}
                             {/* Animated chevron */}
-                            <motion.div animate={{ rotate: categoryExpanded ? 90 : 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="shrink-0">
+                            <motion.div
+                                animate={{ rotate: categoryExpanded ? 90 : 0 }}
+                                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                                className="shrink-0"
+                            >
                                 <ChevronRight className="w-5 h-5 text-[#AE919D]" />
                             </motion.div>
                             <h3
                                 className="font-bold tracking-tight leading-none"
                                 style={{
                                     fontSize: 'clamp(1.5rem, 3vw, 2.25rem)',
-                                    background: 'linear-gradient(135deg,#3F212E 0%,#5B3B4A 60%,#775262 100%)',
+                                    background:
+                                        'linear-gradient(135deg,#3F212E 0%,#5B3B4A 60%,#775262 100%)',
                                     WebkitBackgroundClip: 'text',
                                     WebkitTextFillColor: 'transparent',
                                     backgroundClip: 'text',
@@ -689,7 +1017,14 @@ function LazyCategoryCard({
 
                         {/* Decorative rule */}
                         {animConfig.showDecorativeLines && (
-                            <div className="flex-1 mx-5 hidden sm:block" style={{ height: '1px', background: 'linear-gradient(90deg,rgba(119,82,98,0.25) 0%,rgba(174,145,157,0.15) 100%)' }} />
+                            <div
+                                className="flex-1 mx-5 hidden sm:block"
+                                style={{
+                                    height: '1px',
+                                    background:
+                                        'linear-gradient(90deg,rgba(119,82,98,0.25) 0%,rgba(174,145,157,0.15) 100%)',
+                                }}
+                            />
                         )}
 
                         <div className="flex items-center gap-2 shrink-0">
@@ -697,7 +1032,8 @@ function LazyCategoryCard({
                             <span
                                 className="rounded-full px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em]"
                                 style={{
-                                    background: 'linear-gradient(135deg,rgba(174,145,157,0.2) 0%,rgba(119,82,98,0.15) 100%)',
+                                    background:
+                                        'linear-gradient(135deg,rgba(174,145,157,0.2) 0%,rgba(119,82,98,0.15) 100%)',
                                     border: '1px solid rgba(119,82,98,0.2)',
                                     color: '#866877',
                                 }}
@@ -707,7 +1043,11 @@ function LazyCategoryCard({
                             {/* State dot */}
                             <div
                                 className="w-2 h-2 rounded-full transition-all duration-300"
-                                style={{ background: categoryExpanded ? 'rgba(119,82,98,0.6)' : 'rgba(174,145,157,0.5)' }}
+                                style={{
+                                    background: categoryExpanded
+                                        ? 'rgba(119,82,98,0.6)'
+                                        : 'rgba(174,145,157,0.5)',
+                                }}
                             />
                         </div>
                     </button>
@@ -745,8 +1085,13 @@ function LazyCategoryCard({
                 </AnimatePresence>
 
                 {/* Bottom shimmer line */}
-                <div className="absolute bottom-0 inset-x-0 h-[1px]"
-                    style={{ background: 'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.4) 40%,rgba(119,82,98,0.3) 60%,transparent 100%)' }} />
+                <div
+                    className="absolute bottom-0 inset-x-0 h-[1px]"
+                    style={{
+                        background:
+                            'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.4) 40%,rgba(119,82,98,0.3) 60%,transparent 100%)',
+                    }}
+                />
             </div>
         </motion.div>
     );
@@ -779,22 +1124,39 @@ export default function UnifiedPriceList() {
 
     const animConfig = usePricelistAnimations();
 
-    const { data: prices, meta: priceListMeta, loading, error } = usePriceList(selectedCurrency, undefined, deferredSearchQuery.trim() || undefined);
+    const {
+        data: prices,
+        meta: priceListMeta,
+        loading,
+        error,
+    } = usePriceList(selectedCurrency, undefined, deferredSearchQuery.trim() || undefined);
     const { doctors: pricingDoctors, loading: doctorsLoading } = usePricingDoctors();
 
-    useEffect(() => { setHasHydrated(true); injectStyles(); }, []);
+    useEffect(() => {
+        setHasHydrated(true);
+        injectStyles();
+    }, []);
 
     /* currency preference */
     useEffect(() => {
         const loadPreference = async () => {
-            const storedCurrency = typeof window !== 'undefined' ? normalizeDisplayCurrency(window.localStorage.getItem(PREFERRED_CURRENCY_KEY)) : null;
+            const storedCurrency =
+                typeof window !== 'undefined'
+                    ? normalizeDisplayCurrency(window.localStorage.getItem(PREFERRED_CURRENCY_KEY))
+                    : null;
             try {
                 const response = await apiService.getCurrencyPreference();
                 const apiCurrency = normalizeDisplayCurrency(response.data?.currency);
-                setSelectedCurrency(toValidCurrency(apiCurrency ?? storedCurrency ?? detectPreferredCurrencyFromBrowser()));
+                setSelectedCurrency(
+                    toValidCurrency(
+                        apiCurrency ?? storedCurrency ?? detectPreferredCurrencyFromBrowser()
+                    )
+                );
             } catch (err) {
                 logger.warn('Failed to load preferred currency', { error: err });
-                setSelectedCurrency(toValidCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser()));
+                setSelectedCurrency(
+                    toValidCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser())
+                );
             }
         };
         void loadPreference();
@@ -807,19 +1169,30 @@ export default function UnifiedPriceList() {
                 const response = await adminApi.getProcedureCategories(true);
                 if (!isCancelled) setProcedureCategories(response.data ?? []);
             } catch (err) {
-                logger.warn('Failed to load procedure category visuals for price list', { error: err });
+                logger.warn('Failed to load procedure category visuals for price list', {
+                    error: err,
+                });
             }
         };
         void loadProcedureCategories();
-        return () => { isCancelled = true; };
+        return () => {
+            isCancelled = true;
+        };
     }, []);
 
     const handleCurrencyChange = useCallback(async (currency: DisplayCurrency) => {
         const normalized = toValidCurrency(currency);
         setSelectedCurrency(normalized);
-        if (typeof window !== 'undefined') window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
-        try { await apiService.updateCurrencyPreference(normalized); }
-        catch (err) { logger.warn('Failed to persist currency preference', { error: err, selectedCurrency: normalized }); }
+        if (typeof window !== 'undefined')
+            window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
+        try {
+            await apiService.updateCurrencyPreference(normalized);
+        } catch (err) {
+            logger.warn('Failed to persist currency preference', {
+                error: err,
+                selectedCurrency: normalized,
+            });
+        }
     }, []);
 
     const unifiedCategories = useMemo<UnifiedCategory[]>(() => {
@@ -834,23 +1207,39 @@ export default function UnifiedPriceList() {
     const filteredCategories = useMemo<UnifiedCategory[]>(() => {
         if (selectedDoctorId === null) return unifiedCategories;
         return unifiedCategories
-            .map((cat) => ({ ...cat, procedures: cat.procedures.filter((proc) => proc.doctorPrices.some((dp) => dp.staffId === selectedDoctorId)) }))
+            .map((cat) => ({
+                ...cat,
+                procedures: cat.procedures.filter((proc) =>
+                    proc.doctorPrices.some((dp) => dp.staffId === selectedDoctorId)
+                ),
+            }))
             .filter((cat) => cat.procedures.length > 0);
     }, [unifiedCategories, selectedDoctorId]);
 
-    const totalProcedures = useMemo(() => filteredCategories.reduce((sum, c) => sum + c.procedures.length, 0), [filteredCategories]);
+    const totalProcedures = useMemo(
+        () => filteredCategories.reduce((sum, c) => sum + c.procedures.length, 0),
+        [filteredCategories]
+    );
 
-    const usingFallbackCurrency = selectedCurrency !== 'PLN' && (priceListMeta?.fallbackApplied ?? false);
+    const usingFallbackCurrency =
+        selectedCurrency !== 'PLN' && (priceListMeta?.fallbackApplied ?? false);
 
     const rateSourceLabel = useMemo(() => {
         if (selectedCurrency === 'PLN') return null;
         if (!priceListMeta?.rateSource) return t('pricing.rateSourceUnavailable');
-        const dateSuffix = priceListMeta.ratesFetchedAt ? ` ${priceListMeta.ratesFetchedAt.slice(0, 10)}` : '';
+        const dateSuffix = priceListMeta.ratesFetchedAt
+            ? ` ${priceListMeta.ratesFetchedAt.slice(0, 10)}`
+            : '';
         return `${priceListMeta.rateSource}${dateSuffix}`;
     }, [selectedCurrency, priceListMeta, t]);
 
     useEffect(() => {
-        if (error) logger.error('Unified price list request failed', { error: new Error(error), selectedCurrency, activeLang });
+        if (error)
+            logger.error('Unified price list request failed', {
+                error: new Error(error),
+                selectedCurrency,
+                activeLang,
+            });
     }, [error, selectedCurrency, activeLang]);
 
     const isLoading = loading || doctorsLoading;
@@ -867,10 +1256,17 @@ export default function UnifiedPriceList() {
                     <div className="text-center py-16">
                         <div className="inline-flex items-center justify-center">
                             <div className="relative">
-                                <div className="w-12 h-12 border-2 rounded-full animate-spin"
-                                    style={{ borderColor: 'rgba(119,82,98,0.15)', borderTopColor: 'rgba(119,82,98,0.6)' }} />
-                                <div className="absolute inset-0 w-12 h-12 border-2 border-transparent rounded-full animate-spinner-reverse"
-                                    style={{ borderTopColor: 'rgba(174,145,157,0.25)' }} />
+                                <div
+                                    className="w-12 h-12 border-2 rounded-full animate-spin"
+                                    style={{
+                                        borderColor: 'rgba(119,82,98,0.15)',
+                                        borderTopColor: 'rgba(119,82,98,0.6)',
+                                    }}
+                                />
+                                <div
+                                    className="absolute inset-0 w-12 h-12 border-2 border-transparent rounded-full animate-spinner-reverse"
+                                    style={{ borderTopColor: 'rgba(174,145,157,0.25)' }}
+                                />
                             </div>
                         </div>
                     </div>
@@ -882,13 +1278,22 @@ export default function UnifiedPriceList() {
     return (
         <section id="unified-price-list" className="py-6 bg-transparent relative">
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
-
                 {/* ─── Intro Section ─── */}
-                <section data-bp="pricing-intro" className="relative pt-12 pb-16 overflow-visible bg-transparent">
+                <section
+                    data-bp="pricing-intro"
+                    className="relative pt-12 pb-16 overflow-visible bg-transparent"
+                >
                     <SectionIntroBackground pageKey="price-list" />
                     <SectionIntroPanel
                         title={
-                            <span style={{ background: 'linear-gradient(135deg,#3F212E 0%,#775262 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
+                            <span
+                                style={{
+                                    background: 'linear-gradient(135deg,#3F212E 0%,#775262 100%)',
+                                    WebkitBackgroundClip: 'text',
+                                    WebkitTextFillColor: 'transparent',
+                                    backgroundClip: 'text',
+                                }}
+                            >
                                 <span className="block">{t('pricing.title')}</span>
                                 <span className="block">{t('pricing.titleHighlight')}</span>
                             </span>
@@ -903,16 +1308,27 @@ export default function UnifiedPriceList() {
                         <div
                             className="relative w-full overflow-hidden rounded-2xl amc-glass"
                             style={{
-                                background: 'linear-gradient(135deg,rgba(250,248,245,0.96) 0%,rgba(245,237,228,0.88) 100%)',
+                                background:
+                                    'linear-gradient(135deg,rgba(250,248,245,0.96) 0%,rgba(245,237,228,0.88) 100%)',
                                 border: '1px solid rgba(174,145,157,0.28)',
-                                boxShadow: '0 2px 16px -6px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.7)',
+                                boxShadow:
+                                    '0 2px 16px -6px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.7)',
                             }}
                         >
                             {/* Top shimmer line */}
-                            <div className="absolute top-0 inset-x-0 h-[1px]"
-                                style={{ background: 'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.5) 40%,rgba(119,82,98,0.4) 60%,transparent 100%)' }} />
+                            <div
+                                className="absolute top-0 inset-x-0 h-[1px]"
+                                style={{
+                                    background:
+                                        'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.5) 40%,rgba(119,82,98,0.4) 60%,transparent 100%)',
+                                }}
+                            />
                             <div className="px-6 py-4">
-                                <ProcedureSearchBar value={searchQuery} onChange={setSearchQuery} className="w-full" />
+                                <ProcedureSearchBar
+                                    value={searchQuery}
+                                    onChange={setSearchQuery}
+                                    className="w-full"
+                                />
                             </div>
                         </div>
 
@@ -935,21 +1351,38 @@ export default function UnifiedPriceList() {
                                 onClick={() => setAllExpanded((p) => !p)}
                                 className="flex items-center gap-2 rounded-xl px-4 py-3 text-[13px] font-bold text-[#5B3B4A] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 tracking-wide"
                                 style={ctrlBtnStyle}
-                                aria-label={allExpanded ? t('pricing.collapseAll', 'Collapse all') : t('pricing.expandAll', 'Expand all')}
+                                aria-label={
+                                    allExpanded
+                                        ? t('pricing.collapseAll', 'Collapse all')
+                                        : t('pricing.expandAll', 'Expand all')
+                                }
                             >
-                                <ListCollapse className={`w-4 h-4 text-[#775262] transition-transform duration-200 ${allExpanded ? 'rotate-180' : ''}`} />
-                                <span>{allExpanded ? t('pricing.collapseAll', 'Collapse all') : t('pricing.expandAll', 'Expand all')}</span>
+                                <ListCollapse
+                                    className={`w-4 h-4 text-[#775262] transition-transform duration-200 ${allExpanded ? 'rotate-180' : ''}`}
+                                />
+                                <span>
+                                    {allExpanded
+                                        ? t('pricing.collapseAll', 'Collapse all')
+                                        : t('pricing.expandAll', 'Expand all')}
+                                </span>
                             </button>
 
                             {/* Doctor filter */}
-                            <DoctorFilterDropdown doctors={pricingDoctors} selectedDoctorId={selectedDoctorId} onSelect={setSelectedDoctorId} t={t} />
+                            <DoctorFilterDropdown
+                                doctors={pricingDoctors}
+                                selectedDoctorId={selectedDoctorId}
+                                onSelect={setSelectedDoctorId}
+                                t={t}
+                            />
                         </div>
                     </div>
 
                     {/* Rate source notice */}
                     {selectedCurrency !== 'PLN' && (
                         <div className="mb-5 text-center text-[12px] text-[#977C89] font-medium tracking-wide">
-                            {t('pricing.rateSource', { source: rateSourceLabel ?? t('pricing.rateSourceUnavailable') })}
+                            {t('pricing.rateSource', {
+                                source: rateSourceLabel ?? t('pricing.rateSourceUnavailable'),
+                            })}
                         </div>
                     )}
 
@@ -962,12 +1395,24 @@ export default function UnifiedPriceList() {
                     {/* Loading */}
                     {isLoading && (
                         <div className="py-16 text-center">
-                            <motion.div className="inline-flex items-center justify-center" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
+                            <motion.div
+                                className="inline-flex items-center justify-center"
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={{ duration: 0.5 }}
+                            >
                                 <div className="relative">
-                                    <div className="h-12 w-12 animate-spin rounded-full border-2"
-                                        style={{ borderColor: 'rgba(174,145,157,0.2)', borderTopColor: 'rgba(119,82,98,0.65)' }} />
-                                    <div className="absolute inset-0 h-12 w-12 animate-spinner-reverse rounded-full border-2 border-transparent"
-                                        style={{ borderTopColor: 'rgba(174,145,157,0.3)' }} />
+                                    <div
+                                        className="h-12 w-12 animate-spin rounded-full border-2"
+                                        style={{
+                                            borderColor: 'rgba(174,145,157,0.2)',
+                                            borderTopColor: 'rgba(119,82,98,0.65)',
+                                        }}
+                                    />
+                                    <div
+                                        className="absolute inset-0 h-12 w-12 animate-spinner-reverse rounded-full border-2 border-transparent"
+                                        style={{ borderTopColor: 'rgba(174,145,157,0.3)' }}
+                                    />
                                 </div>
                             </motion.div>
                         </div>
@@ -983,42 +1428,59 @@ export default function UnifiedPriceList() {
                     )}
 
                     {/* Empty state */}
-                    {!isLoading && !error && totalProcedures === 0 && searchQuery.trim().length === 0 && selectedDoctorId === null && (
-                        <div
-                            className="rounded-2xl px-8 py-12 text-center amc-glass"
-                            style={{
-                                background: 'linear-gradient(145deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
-                                border: '1px solid rgba(174,145,157,0.25)',
-                                boxShadow: '0 2px 16px -6px rgba(63,33,46,0.08)',
-                            }}
-                        >
-                            <p className="text-lg font-light text-[#8F7481]">{t('pricing.emptyState')}</p>
-                        </div>
-                    )}
+                    {!isLoading &&
+                        !error &&
+                        totalProcedures === 0 &&
+                        searchQuery.trim().length === 0 &&
+                        selectedDoctorId === null && (
+                            <div
+                                className="rounded-2xl px-8 py-12 text-center amc-glass"
+                                style={{
+                                    background:
+                                        'linear-gradient(145deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
+                                    border: '1px solid rgba(174,145,157,0.25)',
+                                    boxShadow: '0 2px 16px -6px rgba(63,33,46,0.08)',
+                                }}
+                            >
+                                <p className="text-lg font-light text-[#8F7481]">
+                                    {t('pricing.emptyState')}
+                                </p>
+                            </div>
+                        )}
 
                     {/* No results */}
-                    {!isLoading && !error && totalProcedures === 0 && (searchQuery.trim().length > 0 || selectedDoctorId !== null) && (
-                        <div
-                            className="rounded-2xl px-8 py-12 text-center amc-glass"
-                            style={{
-                                background: 'linear-gradient(145deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
-                                border: '1px solid rgba(174,145,157,0.25)',
-                                boxShadow: '0 2px 16px -6px rgba(63,33,46,0.08)',
-                            }}
-                        >
-                            <Search className="mx-auto mb-3 h-8 w-8 text-[#AE919D]" />
-                            <p className="text-lg font-light text-[#8F7481]">
-                                {t('pricing.noSearchResults', 'No procedures match your search.')}
-                            </p>
-                            <button
-                                type="button"
-                                onClick={() => { setSearchQuery(''); setSelectedDoctorId(null); }}
-                                className="mt-4 text-sm font-semibold text-[#866877] underline underline-offset-4 decoration-[#866877]/40 transition-colors duration-150 hover:text-[#775262]"
+                    {!isLoading &&
+                        !error &&
+                        totalProcedures === 0 &&
+                        (searchQuery.trim().length > 0 || selectedDoctorId !== null) && (
+                            <div
+                                className="rounded-2xl px-8 py-12 text-center amc-glass"
+                                style={{
+                                    background:
+                                        'linear-gradient(145deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
+                                    border: '1px solid rgba(174,145,157,0.25)',
+                                    boxShadow: '0 2px 16px -6px rgba(63,33,46,0.08)',
+                                }}
                             >
-                                {t('pricing.clearFilters', 'Clear filters')}
-                            </button>
-                        </div>
-                    )}
+                                <Search className="mx-auto mb-3 h-8 w-8 text-[#AE919D]" />
+                                <p className="text-lg font-light text-[#8F7481]">
+                                    {t(
+                                        'pricing.noSearchResults',
+                                        'No procedures match your search.'
+                                    )}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSearchQuery('');
+                                        setSelectedDoctorId(null);
+                                    }}
+                                    className="mt-4 text-sm font-semibold text-[#866877] underline underline-offset-4 decoration-[#866877]/40 transition-colors duration-150 hover:text-[#775262]"
+                                >
+                                    {t('pricing.clearFilters', 'Clear filters')}
+                                </button>
+                            </div>
+                        )}
 
                     {/* ─── Category cards ─── */}
                     <div className="space-y-6">
@@ -1042,10 +1504,15 @@ export default function UnifiedPriceList() {
                     <motion.p
                         className="mt-12 text-center text-[12px] font-medium tracking-wide"
                         style={{ color: '#977C89' }}
-                        initial={animConfig.perf.disableAnimations ? { opacity: 1 } : { opacity: 0 }}
+                        initial={
+                            animConfig.perf.disableAnimations ? { opacity: 1 } : { opacity: 0 }
+                        }
                         whileInView={{ opacity: 1 }}
                         viewport={{ once: true }}
-                        transition={{ duration: animConfig.perf.disableAnimations ? 0 : 0.6, delay: animConfig.perf.disableAnimations ? 0 : 0.3 }}
+                        transition={{
+                            duration: animConfig.perf.disableAnimations ? 0 : 0.6,
+                            delay: animConfig.perf.disableAnimations ? 0 : 0.3,
+                        }}
                     >
                         {t('pricing.disclaimer')}
                     </motion.p>
