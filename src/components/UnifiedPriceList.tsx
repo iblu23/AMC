@@ -32,18 +32,29 @@ import {
 } from '@/hooks/usePricelistAnimations';
 import { findProcedureCategoryVisual } from '@/lib/procedureCategoryVisuals';
 
+// ─────────────────────────────────────────────
+// Design tokens (project palette)
+// ─────────────────────────────────────────────
+// (174,145,157) #AE919D — light muted pink
+// (134,104,119) #866877 — dusty mauve
+// (119, 82, 98) #775262 — darker mauve
+// (174,145,159) #AE919F — very similar light pink
+// ( 63, 33, 46) #3F212E — deep plum
+// ( 91, 59, 74) #5B3B4A — medium plum
+// (151,124,137) #977C89 — soft rose
+// (143,116,129) #8F7481 — grayish pink
+// Neutrals: #FAF8F5 off-white warm · #F5EDE4 warm beige · #F0E8DF deeper beige
+
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
 
 function toValidCurrency(currency: DisplayCurrency | null | undefined): DisplayCurrency {
-    if (currency && typeof currency === 'string' && currency.length === 3) {
-        return currency;
-    }
+    if (currency && typeof currency === 'string' && currency.length === 3) return currency;
     return 'PLN';
 }
 
 /* ------------------------------------------------------------------ */
-/*  Types                                                              */
+/*  Types                                                               */
 /* ------------------------------------------------------------------ */
 
 interface UnifiedCategory {
@@ -53,48 +64,73 @@ interface UnifiedCategory {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Sub-components                                                     */
+/*  Shared CSS injected once into <head>                               */
 /* ------------------------------------------------------------------ */
 
-function DoctorAvatar({
-    name,
-    imageUrl,
-    size = 28,
-}: {
-    name: string;
-    imageUrl?: string | null;
-    size?: number;
-}) {
+const STYLE_TAG_ID = 'amc-pricelist-styles';
+
+function injectStyles() {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById(STYLE_TAG_ID)) return;
+    const el = document.createElement('style');
+    el.id = STYLE_TAG_ID;
+    el.textContent = `
+        /* Noise grain overlay ─ subtle luxury texture */
+        @keyframes grain { 0%,100%{transform:translate(0,0)} 10%{transform:translate(-2%,-3%)} 30%{transform:translate(3%,2%)} 50%{transform:translate(-1%,4%)} 70%{transform:translate(2%,-2%)} 90%{transform:translate(-3%,1%)} }
+        .amc-grain::after { content:''; position:absolute; inset:-50%; width:200%; height:200%; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events:none; opacity:.5; animation:grain 8s steps(1) infinite; }
+        /* Dotted price connector */
+        .amc-connector { flex:1; min-width:24px; height:1px; background-image:repeating-linear-gradient(90deg,rgba(119,82,98,0.25) 0,rgba(119,82,98,0.25) 4px,transparent 4px,transparent 10px); }
+        /* Price shimmer on hover */
+        .amc-price-shimmer { background: linear-gradient(135deg,#3F212E 0%,#775262 50%,#3F212E 100%); background-size:200% auto; -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; transition:background-position .4s ease; }
+        .group\/proc:hover .amc-price-shimmer { background-position:right center; }
+        /* Separator shimmer */
+        .amc-sep { height:1px; background:linear-gradient(90deg,transparent 0%,rgba(119,82,98,0.22) 20%,rgba(174,145,157,0.35) 50%,rgba(119,82,98,0.22) 80%,transparent 100%); }
+        /* Glass card */
+        .amc-glass { backdrop-filter:blur(12px) saturate(160%); -webkit-backdrop-filter:blur(12px) saturate(160%); }
+        /* Pill */
+        .amc-pill { background:linear-gradient(135deg,rgba(240,232,223,0.9) 0%,rgba(245,237,228,0.7) 100%); border:1px solid rgba(119,82,98,0.18); }
+        /* Category gradient header band */
+        .amc-cat-band { background:linear-gradient(135deg,rgba(63,33,46,0.04) 0%,rgba(119,82,98,0.06) 40%,rgba(174,145,157,0.08) 100%); }
+        /* Scrollbar */
+        .amc-scroll::-webkit-scrollbar{width:4px} .amc-scroll::-webkit-scrollbar-track{background:transparent} .amc-scroll::-webkit-scrollbar-thumb{background:rgba(119,82,98,0.3);border-radius:99px}
+        /* Spinner reverse */
+        @keyframes spinner-reverse { from{transform:rotate(360deg)} to{transform:rotate(0deg)} }
+        .animate-spinner-reverse { animation:spinner-reverse 1.2s linear infinite; }
+    `;
+    document.head.appendChild(el);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Sub-components                                                      */
+/* ------------------------------------------------------------------ */
+
+function DoctorAvatar({ name, imageUrl, size = 28 }: { name: string; imageUrl?: string | null; size?: number }) {
     if (imageUrl) {
         return (
             <div
-                className="rounded-full overflow-hidden shrink-0 ring-1 ring-[#3F212E]/10"
-                style={{ width: size, height: size }}
+                className="rounded-full overflow-hidden shrink-0"
+                style={{ width: size, height: size, boxShadow: '0 0 0 2px rgba(174,145,157,0.35), 0 0 0 1px rgba(119,82,98,0.15)' }}
             >
-                <Image
-                    src={imageUrl}
-                    alt={name}
-                    width={size}
-                    height={size}
-                    className="object-cover w-full h-full"
-                />
+                <Image src={imageUrl} alt={name} width={size} height={size} className="object-cover w-full h-full" />
             </div>
         );
     }
     return (
         <div
-            className="rounded-full flex items-center justify-center bg-[#f0e8df] shrink-0"
-            style={{ width: size, height: size }}
+            className="rounded-full flex items-center justify-center shrink-0"
+            style={{
+                width: size, height: size,
+                background: 'linear-gradient(135deg,#f5ede4 0%,#efe4da 100%)',
+                boxShadow: '0 0 0 1.5px rgba(119,82,98,0.18)',
+            }}
         >
-            <User className="text-[#5B3B4A]" style={{ width: size * 0.5, height: size * 0.5 }} />
+            <User className="text-[#775262]" style={{ width: size * 0.48, height: size * 0.48 }} />
         </div>
     );
 }
 
 function DoctorPriceRow({
-    dp,
-    allDoctors,
-    t,
+    dp, allDoctors, t,
 }: {
     dp: DoctorPrice;
     allDoctors: PricingDoctor[];
@@ -108,25 +144,32 @@ function DoctorPriceRow({
             : null;
 
     return (
-        <div className="flex items-center justify-between gap-4 py-4 px-5 rounded-xl transition-colors duration-200 hover:bg-[#f5ede4]/50">
-            <div className="flex items-center gap-3.5 min-w-0 flex-1">
+        <div
+            className="flex items-center justify-between gap-4 py-3.5 px-5 transition-all duration-200 group/drow"
+            style={{ background: 'transparent' }}
+        >
+            {/* Hover background */}
+            <div className="pointer-events-none absolute inset-0 opacity-0 group-hover/drow:opacity-100 transition-opacity duration-300"
+                style={{ background: 'linear-gradient(90deg,rgba(240,232,223,0.55) 0%,rgba(245,237,228,0.3) 100%)' }} />
+            <div className="relative flex items-center gap-3.5 min-w-0 flex-1">
                 <DoctorAvatar name={displayName} imageUrl={doctor?.image_url} size={36} />
                 <div className="min-w-0">
-                    <span className="text-base font-medium text-[#3F212E] block truncate">
+                    <span className="text-[15px] font-semibold text-[#3F212E] block truncate tracking-[-0.01em]">
                         {displayName}
                     </span>
                     {doctor?.title && (
-                        <span className="text-sm text-[#866877] block truncate">
+                        <span className="text-xs text-[#8F7481] block truncate mt-0.5 font-medium tracking-wide">
                             {doctor.title}
                         </span>
                     )}
                 </div>
             </div>
-
-            <div className="flex items-center gap-2 shrink-0">
+            {/* Connector */}
+            <div className="amc-connector mx-3 hidden sm:block" />
+            <div className="relative flex items-center gap-2 shrink-0">
                 <span
-                    className="text-lg font-semibold text-[#3F212E] tracking-wide"
-                    style={{ fontVariantNumeric: 'tabular-nums' }}
+                    className="text-lg font-bold text-[#3F212E] tracking-wide"
+                    style={{ fontVariantNumeric: 'tabular-nums', fontFeatureSettings: '"tnum" 1' }}
                 >
                     {customDisplayPrice ?? dp.formattedPrice}
                 </span>
@@ -140,10 +183,7 @@ function DoctorPriceRow({
 /* ------------------------------------------------------------------ */
 
 function DoctorFilterDropdown({
-    doctors,
-    selectedDoctorId,
-    onSelect,
-    t,
+    doctors, selectedDoctorId, onSelect, t,
 }: {
     doctors: PricingDoctor[];
     selectedDoctorId: number | null;
@@ -155,13 +195,9 @@ function DoctorFilterDropdown({
 
     useEffect(() => {
         function handleClickOutside(e: MouseEvent) {
-            if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-                setOpen(false);
-            }
+            if (containerRef.current && !containerRef.current.contains(e.target as Node)) setOpen(false);
         }
-        if (open) {
-            document.addEventListener('mousedown', handleClickOutside);
-        }
+        if (open) document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [open]);
 
@@ -173,80 +209,68 @@ function DoctorFilterDropdown({
             <button
                 type="button"
                 onClick={() => setOpen((p) => !p)}
-                className="flex items-center gap-2 rounded-xl border border-[#775262]/20 bg-[#faf8f5] px-4 py-3 text-sm font-medium text-[#5B3B4A] shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)] transition-all duration-200 hover:bg-[#f0e8df] hover:border-[#775262]/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3F212E]/15 max-w-[260px]"
+                className="flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold text-[#5B3B4A] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 max-w-[260px]"
+                style={{
+                    background: 'linear-gradient(135deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
+                    border: '1px solid rgba(119,82,98,0.2)',
+                    boxShadow: '0 2px 12px -4px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.6)',
+                }}
                 aria-expanded={open}
                 aria-haspopup="listbox"
             >
-                <User className="w-4 h-4 shrink-0" />
+                <User className="w-3.5 h-3.5 shrink-0 text-[#775262]" />
                 <span className="truncate">{label}</span>
-                <ChevronDown
-                    className={`w-4 h-4 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-                />
+                <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 text-[#977C89] ${open ? 'rotate-180' : ''}`} />
             </button>
 
             <AnimatePresence>
                 {open && (
                     <motion.div
-                        initial={{ opacity: 0, y: -4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.15 }}
+                        initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                         role="listbox"
                         aria-label={t('pricing.filterByDoctor', 'Filter by doctor')}
-                        className="absolute left-0 top-full z-50 mt-2 w-72 max-h-72 overflow-y-auto rounded-xl border border-[#775262]/20 bg-[#faf8f5] shadow-[0_8px_24px_-6px_rgba(0,0,0,0.10)] py-1"
+                        className="absolute left-0 top-full z-50 mt-2 w-72 max-h-72 overflow-y-auto rounded-2xl py-1.5 amc-glass amc-scroll"
+                        style={{
+                            background: 'rgba(250,248,245,0.92)',
+                            border: '1px solid rgba(174,145,157,0.3)',
+                            boxShadow: '0 16px 40px -8px rgba(63,33,46,0.18), 0 4px 12px -4px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.7)',
+                        }}
                     >
-                        {/* All doctors option */}
                         <button
                             type="button"
                             role="option"
                             aria-selected={selectedDoctorId === null}
-                            onClick={() => {
-                                onSelect(null);
-                                setOpen(false);
-                            }}
-                            className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors duration-150 ${
-                                selectedDoctorId === null
-                                    ? 'bg-[#f0e8df] font-semibold text-[#3F212E]'
-                                    : 'text-[#5B3B4A] hover:bg-[#f0e8df]/60'
-                            }`}
+                            onClick={() => { onSelect(null); setOpen(false); }}
+                            className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-all duration-150 rounded-xl mx-1 ${selectedDoctorId === null ? 'font-bold text-[#3F212E]' : 'text-[#5B3B4A] hover:text-[#3F212E]'}`}
+                            style={selectedDoctorId === null ? { background: 'linear-gradient(90deg,rgba(240,232,223,0.9) 0%,rgba(245,237,228,0.6) 100%)' } : {}}
                         >
-                            <div className="w-7 h-7 rounded-full flex items-center justify-center bg-[#f0e8df] shrink-0">
-                                <User className="w-3.5 h-3.5 text-[#5B3B4A]" />
+                            <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
+                                style={{ background: 'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)', boxShadow: '0 0 0 1px rgba(119,82,98,0.15)' }}>
+                                <User className="w-3.5 h-3.5 text-[#775262]" />
                             </div>
                             <span>{t('pricing.allDoctors', 'All doctors')}</span>
                         </button>
 
-                        {/* Divider */}
-                        <div className="mx-3 my-1 h-px bg-[#775262]/15" />
+                        <div className="amc-sep mx-3 my-1.5" />
 
-                        {/* Doctor options */}
                         {doctors.map((doctor) => (
                             <button
                                 key={doctor.id}
                                 type="button"
                                 role="option"
                                 aria-selected={doctor.id === selectedDoctorId}
-                                onClick={() => {
-                                    onSelect(doctor.id);
-                                    setOpen(false);
-                                }}
-                                className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors duration-150 ${
-                                    doctor.id === selectedDoctorId
-                                        ? 'bg-[#f0e8df] font-semibold text-[#3F212E]'
-                                        : 'text-[#5B3B4A] hover:bg-[#f0e8df]/60'
-                                }`}
+                                onClick={() => { onSelect(doctor.id); setOpen(false); }}
+                                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-all duration-150 ${doctor.id === selectedDoctorId ? 'font-bold text-[#3F212E]' : 'text-[#5B3B4A] hover:text-[#3F212E]'}`}
+                                style={doctor.id === selectedDoctorId ? { background: 'linear-gradient(90deg,rgba(240,232,223,0.9) 0%,rgba(245,237,228,0.6) 100%)' } : {}}
                             >
-                                <DoctorAvatar
-                                    name={doctor.name}
-                                    imageUrl={doctor.image_url}
-                                    size={28}
-                                />
+                                <DoctorAvatar name={doctor.name} imageUrl={doctor.image_url} size={28} />
                                 <div className="min-w-0 text-left">
                                     <span className="block truncate">{doctor.name}</span>
                                     {doctor.title && (
-                                        <span className="block text-xs text-[#866877] truncate">
-                                            {doctor.title}
-                                        </span>
+                                        <span className="block text-xs text-[#8F7481] truncate mt-0.5">{doctor.title}</span>
                                     )}
                                 </div>
                             </button>
@@ -258,14 +282,12 @@ function DoctorFilterDropdown({
     );
 }
 
+/* ------------------------------------------------------------------ */
+/*  Procedure Row                                                       */
+/* ------------------------------------------------------------------ */
+
 function ProcedureRow({
-    procedure,
-    allDoctors,
-    t,
-    catIndex,
-    procIndex,
-    selectedCurrency,
-    animConfig,
+    procedure, allDoctors, t, catIndex, procIndex, selectedCurrency, animConfig,
 }: {
     procedure: UnifiedProcedureRow;
     allDoctors: PricingDoctor[];
@@ -277,30 +299,18 @@ function ProcedureRow({
 }) {
     const [expanded, setExpanded] = useState(false);
     const namedDoctors = procedure.doctorPrices.filter((d) => d.staffName.length > 0);
-    const doctorKeyFor = (dp: DoctorPrice, index: number): string => {
+    const doctorKeyFor = (dp: DoctorPrice, index: number) => {
         const staffKey = dp.staffId != null ? String(dp.staffId) : 'no-staff-id';
         const nameKey = dp.staffName.trim().toLowerCase() || 'no-staff-name';
-        const priceKey =
-            (typeof dp.description === 'string' && dp.description.trim().length > 0
-                ? dp.description.trim()
-                : dp.formattedPrice) || 'no-price';
+        const priceKey = (typeof dp.description === 'string' && dp.description.trim().length > 0 ? dp.description.trim() : dp.formattedPrice) || 'no-price';
         return `${procedure.id}-${staffKey}-${nameKey}-${priceKey}-${index}`;
     };
     const subcategory = procedure.subcategory?.trim() ?? '';
     const shortDescription = procedure.shortDescription?.trim() ?? '';
     const description = procedure.description?.trim() ?? '';
-    const additionalFieldEntries = Object.entries(procedure.additionalFields ?? {}).filter(
-        ([key, value]) => key.trim().length > 0 && String(value).trim().length > 0
-    );
-    const additionalCostEntries = (procedure.additionalCosts ?? []).filter(
-        (cost) => cost.label.trim().length > 0
-    );
-    const hasExpandableContent =
-        namedDoctors.length > 0 ||
-        shortDescription.length > 0 ||
-        description.length > 0 ||
-        additionalFieldEntries.length > 0 ||
-        additionalCostEntries.length > 0;
+    const additionalFieldEntries = Object.entries(procedure.additionalFields ?? {}).filter(([key, value]) => key.trim().length > 0 && String(value).trim().length > 0);
+    const additionalCostEntries = (procedure.additionalCosts ?? []).filter((cost) => cost.label.trim().length > 0);
+    const hasExpandableContent = namedDoctors.length > 0 || shortDescription.length > 0 || description.length > 0 || additionalFieldEntries.length > 0 || additionalCostEntries.length > 0;
     const hasMultipleDoctors = namedDoctors.length > 1;
     const duplicateDetected = procedure.duplicateCount > 1;
     const { primaryDisplayPrice, rangeDisplayPrice } = resolvePrimaryDisplayPrice({
@@ -310,66 +320,58 @@ function ProcedureRow({
         currency: selectedCurrency,
     });
     const hasPriceRange = rangeDisplayPrice != null;
-
     const entrance = animConfig.procedureEntrance(catIndex, procIndex);
 
     return (
-        <motion.div
-            {...entrance}
-            className="group/proc"
-            style={animConfig.gpuStyle}
-            whileHover={animConfig.procedureHover}
-        >
-            {/* Collapsed row */}
-            <div className="relative flex items-start gap-2">
-                {/* Expand toggle */}
+        <motion.div {...entrance} className="group/proc relative" style={animConfig.gpuStyle} whileHover={animConfig.procedureHover}>
+            {/* Row container */}
+            <div className="relative flex items-start gap-1.5">
+                {/* Expand chevron */}
                 {hasExpandableContent ? (
                     <button
                         type="button"
                         onClick={() => setExpanded((p) => !p)}
-                        className="shrink-0 w-7 h-7 mt-3 flex items-center justify-center rounded-lg transition-colors duration-200 hover:bg-[#f0e8df] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3F212E]/20"
-                        aria-label={
-                            expanded
-                                ? t('unifiedPricing.collapse', 'Collapse')
-                                : t('unifiedPricing.expand', 'Expand')
-                        }
+                        className="shrink-0 w-7 h-7 mt-4 flex items-center justify-center rounded-lg transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30"
+                        style={{ color: expanded ? '#775262' : '#AE919D' }}
+                        aria-label={expanded ? t('unifiedPricing.collapse', 'Collapse') : t('unifiedPricing.expand', 'Expand')}
                         aria-expanded={expanded}
                     >
-                        <motion.div
-                            animate={{ rotate: expanded ? 90 : 0 }}
-                            transition={{ duration: 0.2 }}
-                        >
-                            <ChevronRight className="w-4 h-4 text-[#5B3B4A]" />
+                        <motion.div animate={{ rotate: expanded ? 90 : 0 }} transition={{ duration: 0.2 }}>
+                            <ChevronRight className="w-4 h-4" />
                         </motion.div>
                     </button>
                 ) : (
-                    <div className="shrink-0 w-7 mt-3" aria-hidden />
+                    <div className="shrink-0 w-7 mt-4" aria-hidden />
                 )}
 
-                {/* Procedure info row */}
+                {/* Procedure content */}
                 <div
-                    className="relative flex-1 flex items-start justify-between py-5 px-5 rounded-xl transition-all duration-300 hover:bg-[#f5ede4]/40 text-left min-w-0"
+                    className="relative flex-1 flex items-start justify-between py-4 px-4 rounded-2xl transition-all duration-300 text-left min-w-0 overflow-hidden"
+                    style={{ background: expanded ? 'rgba(245,237,228,0.45)' : 'transparent' }}
                     aria-label={`${procedure.name} — ${primaryDisplayPrice}`}
                 >
-                    {/* Hover background */}
-                    <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-transparent via-[#f5ede4]/30 to-transparent opacity-0 group-hover/proc:opacity-100 transition-opacity duration-300" />
+                    {/* Hover wash */}
+                    <div
+                        className="absolute inset-0 rounded-2xl opacity-0 group-hover/proc:opacity-100 transition-opacity duration-300 pointer-events-none"
+                        style={{ background: 'linear-gradient(110deg,rgba(250,248,245,0.7) 0%,rgba(240,232,223,0.45) 50%,rgba(245,237,228,0.3) 100%)' }}
+                    />
 
                     {/* Left: name + meta */}
                     <div className="relative z-10 min-w-0 flex-shrink pr-4">
-                        <span className="text-lg lg:text-xl font-medium text-[#3F212E] group-hover/proc:text-[#3F212E] transition-colors duration-300 block leading-snug">
+                        <span className="text-[17px] lg:text-lg font-semibold text-[#3F212E] block leading-snug tracking-[-0.01em]">
                             {procedure.name}
                         </span>
 
-                        {/* Meta row: subcategory + duration */}
+                        {/* Meta: subcategory + duration */}
                         {(subcategory || procedure.durationMinutes) && (
-                            <div className="flex items-center gap-3 mt-1.5 flex-wrap">
+                            <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                                 {subcategory && (
-                                    <span className="inline-flex rounded-full bg-[#f0e8df] px-3 py-0.5 text-xs font-medium tracking-wide text-[#866877]">
+                                    <span className="inline-flex amc-pill rounded-full px-3 py-0.5 text-[11px] font-semibold tracking-[0.1em] uppercase text-[#866877]">
                                         {subcategory}
                                     </span>
                                 )}
                                 {procedure.durationMinutes && (
-                                    <span className="inline-flex items-center gap-1.5 text-xs text-[#5B3B4A]">
+                                    <span className="inline-flex items-center gap-1.5 text-[11px] text-[#977C89] font-medium">
                                         <Clock className="w-3 h-3" />
                                         {procedure.durationMinutes} min
                                     </span>
@@ -379,111 +381,81 @@ function ProcedureRow({
 
                         {/* Short description */}
                         {shortDescription && (
-                            <p className="mt-2 text-sm leading-relaxed text-[#866877] line-clamp-2">
+                            <p className="mt-1.5 text-[13px] leading-relaxed text-[#8F7481] line-clamp-2">
                                 {shortDescription}
                             </p>
                         )}
 
                         {duplicateDetected && (
-                            <span className="inline-flex mt-1.5 rounded-full bg-[#f0e8df] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#866877]">
+                            <span className="inline-flex mt-1.5 amc-pill rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#866877]">
                                 {t('unifiedPricing.comparePrices', 'Compare prices')}
                             </span>
                         )}
 
-                        {/* Physician indicator */}
+                        {/* Doctor avatars */}
                         {namedDoctors.length > 0 && (
-                            <div className="flex items-center gap-1.5 mt-1.5">
-                                <div className="flex -space-x-1.5">
+                            <div className="flex items-center gap-1.5 mt-2">
+                                <div className="flex -space-x-2">
                                     {namedDoctors.slice(0, 3).map((dp, idx) => {
                                         const d = allDoctors.find((doc) => doc.id === dp.staffId);
-                                        return (
-                                            <DoctorAvatar
-                                                key={doctorKeyFor(dp, idx)}
-                                                name={dp.staffName}
-                                                imageUrl={d?.image_url}
-                                                size={22}
-                                            />
-                                        );
+                                        return <DoctorAvatar key={doctorKeyFor(dp, idx)} name={dp.staffName} imageUrl={d?.image_url} size={22} />;
                                     })}
                                     {namedDoctors.length > 3 && (
-                                        <div className="w-[22px] h-[22px] rounded-full bg-[#f0e8df] flex items-center justify-center text-xs font-medium text-[#866877] ring-1 ring-[#3F212E]/10 shrink-0">
+                                        <div
+                                            className="w-[22px] h-[22px] rounded-full flex items-center justify-center text-[10px] font-bold text-[#866877] shrink-0"
+                                            style={{ background: 'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)', boxShadow: '0 0 0 2px rgba(174,145,157,0.3)' }}
+                                        >
                                             +{namedDoctors.length - 3}
                                         </div>
                                     )}
                                 </div>
-                                <span className="text-xs text-[#866877]">
+                                <span className="text-[11px] text-[#977C89] font-medium">
                                     {hasMultipleDoctors
-                                        ? t(
-                                              'unifiedPricing.doctorCount',
-                                              '{count} physicians'
-                                          ).replace('{count}', String(namedDoctors.length))
+                                        ? t('unifiedPricing.doctorCount', '{count} physicians').replace('{count}', String(namedDoctors.length))
                                         : namedDoctors[0].staffName}
                                 </span>
                             </div>
                         )}
                     </div>
 
-                    {/* Connector line */}
-                    <div className="flex-1 mx-4 h-px relative overflow-hidden hidden sm:block mt-3">
-                        <div
-                            className="absolute inset-0"
-                            style={{
-                                background:
-                                    'linear-gradient(90deg, transparent 0%, rgba(119, 82, 98, 0.15) 30%, rgba(119, 82, 98, 0.20) 50%, rgba(119, 82, 98, 0.15) 70%, transparent 100%)',
-                            }}
-                        />
-                    </div>
+                    {/* Dotted connector */}
+                    <div className="amc-connector mx-4 mt-5 hidden sm:block shrink-0" style={{ minWidth: '32px' }} />
 
                     {/* Right: price */}
                     <div className="relative z-10 flex shrink-0 flex-col items-end gap-1 mt-0.5">
                         <div className="flex items-baseline gap-2">
                             {hasMultipleDoctors && (
-                                <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#866877]">
+                                <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#AE919D]">
                                     {t('unifiedPricing.from', 'from')}
                                 </span>
                             )}
                             <span
-                                className="text-2xl lg:text-3xl font-semibold text-[#3F212E] tracking-wide"
-                                style={{
-                                    fontVariantNumeric: 'tabular-nums',
-                                    fontFeatureSettings: '"tnum" 1, "liga" 1',
-                                }}
+                                className="amc-price-shimmer text-2xl lg:text-3xl font-bold tracking-wide"
+                                style={{ fontVariantNumeric: 'tabular-nums', fontFeatureSettings: '"tnum" 1, "liga" 1' }}
                             >
                                 {primaryDisplayPrice}
                             </span>
                         </div>
                         {procedure.exactPrice != null && !hasPriceRange && (
-                            <span
-                                className="text-xs text-[#866877]"
-                                style={{ fontVariantNumeric: 'tabular-nums' }}
-                            >
+                            <span className="text-[11px] text-[#977C89] font-medium" style={{ fontVariantNumeric: 'tabular-nums' }}>
                                 {formatCurrencyValue(procedure.exactPrice, selectedCurrency)}
                             </span>
                         )}
                         {hasExpandableContent && (
                             <button
                                 type="button"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    setExpanded((p) => !p);
-                                }}
-                                className="text-xs font-medium uppercase tracking-[0.18em] text-[#866877] hover:text-[#3F212E] transition-colors flex items-center gap-1"
+                                onClick={(e) => { e.stopPropagation(); setExpanded((p) => !p); }}
+                                className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#AE919D] hover:text-[#775262] transition-colors flex items-center gap-1 mt-0.5"
                             >
-                                {expanded
-                                    ? t('unifiedPricing.hidePrices', 'Hide details')
-                                    : hasMultipleDoctors
-                                      ? t('unifiedPricing.comparePrices', 'Compare prices')
-                                      : t('unifiedPricing.viewDetails', 'View details')}
-                                <ChevronDown
-                                    className={`w-3 h-3 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
-                                />
+                                {expanded ? t('unifiedPricing.hidePrices', 'Hide details') : hasMultipleDoctors ? t('unifiedPricing.comparePrices', 'Compare prices') : t('unifiedPricing.viewDetails', 'View details')}
+                                <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
                             </button>
                         )}
                     </div>
                 </div>
             </div>
 
-            {/* Expanded details */}
+            {/* Expanded details panel */}
             <AnimatePresence>
                 {expanded && hasExpandableContent && (
                     <motion.div
@@ -493,82 +465,61 @@ function ProcedureRow({
                         transition={animConfig.expandTransition}
                         className="overflow-hidden"
                     >
-                        <div className="ml-7 mr-2 mb-3 mt-1 rounded-xl border border-[#775262]/25 bg-[#faf8f5] overflow-hidden shadow-[0_2px_12px_-4px_rgba(0,0,0,0.06)]">
+                        <div
+                            className="ml-8 mr-1 mb-4 mt-1 rounded-2xl overflow-hidden amc-glass relative"
+                            style={{
+                                background: 'linear-gradient(145deg,rgba(250,248,245,0.85) 0%,rgba(245,237,228,0.75) 100%)',
+                                border: '1px solid rgba(174,145,157,0.28)',
+                                boxShadow: '0 4px 20px -6px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
+                            }}
+                        >
                             {/* Description section */}
                             {description && (
-                                <div className="px-6 py-5 border-b border-[#775262]/25">
-                                    <p className="text-base leading-relaxed text-[#3F212E] tracking-[0.01em]">
-                                        {description}
-                                    </p>
+                                <div className="px-6 py-5" style={{ borderBottom: '1px solid rgba(174,145,157,0.2)' }}>
+                                    <p className="text-[15px] leading-relaxed text-[#5B3B4A] tracking-[0.01em]">{description}</p>
                                 </div>
                             )}
 
-                            {/* Unified additional information & costs section */}
-                            {(additionalFieldEntries.length > 0 ||
-                                additionalCostEntries.length > 0) && (
-                                <div className="relative px-6 py-6 border-b border-[#775262]/25 overflow-hidden">
-                                    {/* Left accent edge */}
-                                    <div className="absolute left-0 top-4 bottom-4 w-[2px] rounded-full pointer-events-none bg-[#775262]/40" />
+                            {/* Additional info & costs */}
+                            {(additionalFieldEntries.length > 0 || additionalCostEntries.length > 0) && (
+                                <div className="relative px-6 py-5 overflow-hidden" style={{ borderBottom: namedDoctors.length > 0 ? '1px solid rgba(174,145,157,0.2)' : undefined }}>
+                                    {/* Left accent */}
+                                    <div className="absolute left-0 top-5 bottom-5 w-[3px] rounded-full"
+                                        style={{ background: 'linear-gradient(180deg,rgba(174,145,157,0) 0%,rgba(119,82,98,0.5) 40%,rgba(119,82,98,0.5) 60%,rgba(174,145,157,0) 100%)' }} />
 
                                     {/* Header */}
-                                    <div className="relative z-10 flex items-center gap-3 mb-5">
-                                        {/* Icon container */}
-                                        <div className="flex items-center justify-center w-7 h-7 rounded-lg shrink-0 bg-[#f0e8df]">
-                                            <Info className="w-3.5 h-3.5 text-[#5B3B4A]" />
+                                    <div className="flex items-center gap-2.5 mb-4">
+                                        <div className="flex items-center justify-center w-7 h-7 rounded-xl shrink-0"
+                                            style={{ background: 'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)', border: '1px solid rgba(119,82,98,0.18)', boxShadow: '0 1px 4px rgba(63,33,46,0.08)' }}>
+                                            <Info className="w-3.5 h-3.5 text-[#775262]" />
                                         </div>
-                                        {/* Label */}
-                                        <span className="text-sm font-bold uppercase tracking-[0.26em] text-[#5B3B4A]">
-                                            {t(
-                                                'unifiedPricing.additionalInfo',
-                                                'Additional information'
-                                            )}
+                                        <span className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#866877]">
+                                            {t('unifiedPricing.additionalInfo', 'Additional information')}
                                         </span>
-                                        {/* Count badge */}
-                                        {additionalFieldEntries.length +
-                                            additionalCostEntries.length >
-                                            0 && (
-                                            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-semibold shrink-0 bg-[#f0e8df] text-[#5B3B4A] border border-[#775262]/20">
-                                                {additionalFieldEntries.length +
-                                                    additionalCostEntries.length}
+                                        {(additionalFieldEntries.length + additionalCostEntries.length) > 0 && (
+                                            <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold shrink-0 text-[#866877]"
+                                                style={{ background: 'rgba(174,145,157,0.2)', border: '1px solid rgba(119,82,98,0.2)' }}>
+                                                {additionalFieldEntries.length + additionalCostEntries.length}
                                             </span>
                                         )}
-                                        {/* Fade rule */}
-                                        <div className="flex-1 h-px ml-1 bg-[#775262]/25" />
+                                        <div className="flex-1 h-px ml-1" style={{ background: 'linear-gradient(90deg,rgba(119,82,98,0.3) 0%,transparent 100%)' }} />
                                     </div>
 
                                     {/* Info field rows */}
                                     {additionalFieldEntries.length > 0 && (
-                                        <div className="relative z-10 space-y-0.5 mb-1">
+                                        <div className="space-y-0.5 mb-1">
                                             {additionalFieldEntries.map(([key, value], idx) => (
                                                 <div
                                                     key={key}
-                                                    className="group/row flex items-center justify-between gap-4 py-2.5 px-3.5 rounded-xl transition-all duration-200 hover:bg-[#f0e8df]/40"
-                                                    style={
-                                                        idx % 2 === 0
-                                                            ? {
-                                                                  background:
-                                                                      'rgba(240, 232, 223, 0.25)',
-                                                              }
-                                                            : undefined
-                                                    }
+                                                    className="flex items-center justify-between gap-4 py-2 px-3 rounded-xl transition-all duration-200 group/row"
+                                                    style={idx % 2 === 0 ? { background: 'rgba(174,145,157,0.08)' } : {}}
                                                 >
-                                                    {/* Key label with dot */}
                                                     <div className="flex items-center gap-2 min-w-0 shrink-0 max-w-[55%]">
-                                                        <div className="w-1.5 h-1.5 rounded-full shrink-0 bg-[#775262]/35" />
-                                                        <span className="text-xs font-medium text-[#866877] tracking-wide truncate">
-                                                            {key}
-                                                        </span>
+                                                        <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'rgba(119,82,98,0.5)' }} />
+                                                        <span className="text-[12px] font-medium text-[#866877] tracking-wide truncate">{key}</span>
                                                     </div>
-                                                    {/* Hover-reveal connector */}
-                                                    <div className="flex-1 h-px mx-2 opacity-0 group-hover/row:opacity-100 transition-opacity duration-300 bg-[#775262]/25" />
-                                                    {/* Value */}
-                                                    <span
-                                                        className="text-sm font-semibold text-[#3F212E] shrink-0"
-                                                        style={{
-                                                            fontVariantNumeric: 'tabular-nums',
-                                                            fontFeatureSettings: '"tnum" 1',
-                                                        }}
-                                                    >
+                                                    <div className="amc-connector mx-2 opacity-0 group-hover/row:opacity-100 transition-opacity duration-300" />
+                                                    <span className="text-[13px] font-bold text-[#3F212E] shrink-0" style={{ fontVariantNumeric: 'tabular-nums' }}>
                                                         {String(value).trim()}
                                                     </span>
                                                 </div>
@@ -576,39 +527,24 @@ function ProcedureRow({
                                         </div>
                                     )}
 
-                                    {/* Divider between info fields and cost entries */}
-                                    {additionalFieldEntries.length > 0 &&
-                                        additionalCostEntries.length > 0 && (
-                                            <div className="relative z-10 my-3.5 mx-1">
-                                                <div className="h-px bg-[#775262]/25" />
-                                            </div>
-                                        )}
+                                    {additionalFieldEntries.length > 0 && additionalCostEntries.length > 0 && (
+                                        <div className="amc-sep my-3 mx-1" />
+                                    )}
 
                                     {/* Cost rows */}
                                     {additionalCostEntries.length > 0 && (
-                                        <div className="relative z-10 space-y-0.5">
+                                        <div className="space-y-0.5">
                                             {additionalCostEntries.map((cost, index) => (
                                                 <div
                                                     key={`cost-${index}`}
-                                                    className="group/costrow flex items-center justify-between gap-4 py-2.5 px-3.5 rounded-xl transition-all duration-200 hover:bg-[#f0e8df]/40"
+                                                    className="flex items-center justify-between gap-4 py-2 px-3 rounded-xl transition-all duration-200 group/costrow"
                                                 >
-                                                    {/* Label with dot */}
                                                     <div className="flex items-center gap-2 min-w-0 shrink-0 max-w-[55%]">
-                                                        <div className="w-1.5 h-1.5 rounded-full shrink-0 bg-[#775262]/35" />
-                                                        <span className="text-sm font-medium text-[#3F212E] tracking-wide truncate">
-                                                            {cost.label.trim()}
-                                                        </span>
+                                                        <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'rgba(119,82,98,0.5)' }} />
+                                                        <span className="text-[13px] font-semibold text-[#5B3B4A] tracking-wide truncate">{cost.label.trim()}</span>
                                                     </div>
-                                                    {/* Hover-reveal connector */}
-                                                    <div className="flex-1 h-px mx-2 opacity-0 group-hover/costrow:opacity-100 transition-opacity duration-300 bg-[#775262]/25" />
-                                                    {/* Amount */}
-                                                    <span
-                                                        className="text-base font-semibold text-[#3F212E] shrink-0"
-                                                        style={{
-                                                            fontVariantNumeric: 'tabular-nums',
-                                                            fontFeatureSettings: '"tnum" 1',
-                                                        }}
-                                                    >
+                                                    <div className="amc-connector mx-2 opacity-0 group-hover/costrow:opacity-100 transition-opacity duration-300" />
+                                                    <span className="text-[15px] font-bold text-[#3F212E] shrink-0" style={{ fontVariantNumeric: 'tabular-nums' }}>
                                                         {cost.formattedAmount}
                                                     </span>
                                                 </div>
@@ -618,37 +554,27 @@ function ProcedureRow({
                                 </div>
                             )}
 
-                            {/* Physician pricing header */}
+                            {/* Physician pricing */}
                             {namedDoctors.length > 0 && (
                                 <>
-                                    <div className="px-5 py-4 border-b border-[#775262]/25">
+                                    <div className="px-5 py-3.5" style={{ borderBottom: '1px solid rgba(174,145,157,0.2)', background: 'rgba(174,145,157,0.07)' }}>
                                         <div className="flex items-center gap-2.5">
-                                            <div className="flex items-center justify-center w-5 h-5 rounded-sm bg-[#f0e8df]">
-                                                <User className="w-3 h-3 text-[#5B3B4A]" />
+                                            <div className="flex items-center justify-center w-6 h-6 rounded-lg"
+                                                style={{ background: 'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)', border: '1px solid rgba(119,82,98,0.18)' }}>
+                                                <User className="w-3 h-3 text-[#775262]" />
                                             </div>
-                                            <span className="text-xs font-semibold uppercase tracking-[0.22em] text-[#5B3B4A]">
+                                            <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-[#866877]">
                                                 {hasMultipleDoctors
-                                                    ? t(
-                                                          'unifiedPricing.priceComparison',
-                                                          'Price comparison by physician'
-                                                      )
-                                                    : t(
-                                                          'unifiedPricing.physicianPricing',
-                                                          'Physician pricing'
-                                                      )}
+                                                    ? t('unifiedPricing.priceComparison', 'Price comparison by physician')
+                                                    : t('unifiedPricing.physicianPricing', 'Physician pricing')}
                                             </span>
                                         </div>
                                     </div>
-
-                                    {/* Doctor rows */}
-                                    <div className="divide-y divide-[#775262]/25">
+                                    <div className="relative divide-y" style={{ '--tw-divide-opacity': 1 } as React.CSSProperties}>
                                         {namedDoctors.map((dp, idx) => (
-                                            <DoctorPriceRow
-                                                key={doctorKeyFor(dp, idx)}
-                                                dp={dp}
-                                                allDoctors={allDoctors}
-                                                t={t}
-                                            />
+                                            <div key={doctorKeyFor(dp, idx)} className="relative" style={{ borderColor: 'rgba(174,145,157,0.18)' }}>
+                                                <DoctorPriceRow dp={dp} allDoctors={allDoctors} t={t} />
+                                            </div>
                                         ))}
                                     </div>
                                 </>
@@ -662,17 +588,11 @@ function ProcedureRow({
 }
 
 /* ------------------------------------------------------------------ */
-/*  Lazy Category Card — defers rendering until near viewport          */
+/*  Lazy Category Card                                                  */
 /* ------------------------------------------------------------------ */
 
 function LazyCategoryCard({
-    cat,
-    catIdx,
-    pricingDoctors,
-    t,
-    selectedCurrency,
-    animConfig,
-    allExpanded,
+    cat, catIdx, pricingDoctors, t, selectedCurrency, animConfig, allExpanded,
 }: {
     cat: UnifiedCategory;
     catIdx: number;
@@ -687,108 +607,128 @@ function LazyCategoryCard({
     const [categoryExpanded, setCategoryExpanded] = useState(false);
     const [userToggled, setUserToggled] = useState(false);
 
-    // Sync with allExpanded unless user manually toggled
-    useEffect(() => {
-        if (!userToggled) {
-            setCategoryExpanded(allExpanded);
-        }
-    }, [allExpanded, userToggled]);
+    useEffect(() => { if (!userToggled) setCategoryExpanded(allExpanded); }, [allExpanded, userToggled]);
 
     useEffect(() => {
         const el = sentinelRef.current;
         if (!el) return;
-
         const observer = new IntersectionObserver(
-            ([entry]) => {
-                if (entry.isIntersecting) {
-                    setIsVisible(true);
-                    observer.disconnect();
-                }
-            },
+            ([entry]) => { if (entry.isIntersecting) { setIsVisible(true); observer.disconnect(); } },
             { rootMargin: animConfig.preloadMargin }
         );
-
         observer.observe(el);
         return () => observer.disconnect();
     }, [animConfig.preloadMargin]);
 
     const entrance = animConfig.categoryEntrance(catIdx);
 
-    if (!isVisible) {
-        return <div ref={sentinelRef} className="min-h-[120px]" aria-hidden />;
-    }
+    if (!isVisible) return <div ref={sentinelRef} className="min-h-[140px]" aria-hidden />;
 
     return (
-        <motion.div
-            ref={sentinelRef}
-            {...entrance}
-            className="relative group"
-            style={animConfig.gpuStyle}
-        >
-            {/* Warm beige card panel */}
-            <div className="relative overflow-hidden rounded-2xl border border-[#775262]/20 bg-[#faf8f5] shadow-[0_2px_16px_-6px_rgba(0,0,0,0.06)]">
-                <div className="relative z-10 p-10 lg:p-12">
-                    {/* Category header — clickable to expand/collapse */}
+        <motion.div ref={sentinelRef} {...entrance} className="relative group" style={animConfig.gpuStyle}>
+            {/* Outer glow on hover */}
+            <div
+                className="absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+                style={{ background: 'linear-gradient(135deg,rgba(174,145,157,0.15) 0%,rgba(119,82,98,0.1) 50%,rgba(174,145,157,0.1) 100%)', filter: 'blur(1px)' }}
+            />
+
+            {/* Main card */}
+            <div
+                className="relative overflow-hidden rounded-2xl amc-grain"
+                style={{
+                    background: 'linear-gradient(145deg,rgba(250,248,245,0.97) 0%,rgba(246,240,236,0.96) 60%,rgba(243,237,231,0.94) 100%)',
+                    border: '1px solid rgba(174,145,157,0.25)',
+                    boxShadow: '0 4px 24px -8px rgba(63,33,46,0.10), 0 1px 4px -2px rgba(63,33,46,0.06), inset 0 1px 0 rgba(255,255,255,0.7)',
+                }}
+            >
+                {/* Category header band */}
+                <div
+                    className="relative amc-cat-band"
+                    style={{ borderBottom: categoryExpanded ? '1px solid rgba(174,145,157,0.2)' : undefined }}
+                >
+                    {/* Top shimmer line */}
+                    <div className="absolute top-0 inset-x-0 h-[1px]"
+                        style={{ background: 'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.5) 30%,rgba(119,82,98,0.4) 50%,rgba(174,145,157,0.5) 70%,transparent 100%)' }} />
+
                     <button
                         type="button"
-                        onClick={() => {
-                            setUserToggled(true);
-                            setCategoryExpanded((p) => !p);
-                        }}
-                        className={`w-full flex items-center justify-between ${categoryExpanded ? 'mb-10 pb-7 border-b border-[#775262]/25' : 'pb-0'} text-left cursor-pointer transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3F212E]/15 rounded-lg -mx-2 px-2`}
+                        onClick={() => { setUserToggled(true); setCategoryExpanded((p) => !p); }}
+                        className="w-full flex items-center justify-between px-8 py-7 lg:px-10 lg:py-8 text-left cursor-pointer transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25 rounded-lg"
                         aria-expanded={categoryExpanded}
                     >
-                        <div className="flex items-center gap-3.5 min-w-0 mr-4">
+                        <div className="flex items-center gap-4 min-w-0 mr-4">
                             {cat.iconUrl && (
-                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#e8e0d8] bg-[#f5ede4] shadow-sm">
-                                    <Image
-                                        src={cat.iconUrl}
-                                        alt=""
-                                        width={28}
-                                        height={28}
-                                        className="h-7 w-7 object-contain"
-                                    />
+                                <div
+                                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+                                    style={{
+                                        background: 'linear-gradient(145deg,rgba(255,255,255,0.9) 0%,rgba(240,232,223,0.85) 100%)',
+                                        border: '1px solid rgba(174,145,157,0.3)',
+                                        boxShadow: '0 2px 8px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.8)',
+                                    }}
+                                >
+                                    <Image src={cat.iconUrl} alt="" width={26} height={26} className="h-6.5 w-6.5 object-contain" />
                                 </div>
                             )}
-                            <motion.div
-                                animate={{ rotate: categoryExpanded ? 90 : 0 }}
-                                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                                className="shrink-0"
-                            >
-                                <ChevronRight className="w-6 h-6 text-[#5B3B4A]" />
+                            {/* Animated chevron */}
+                            <motion.div animate={{ rotate: categoryExpanded ? 90 : 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} className="shrink-0">
+                                <ChevronRight className="w-5 h-5 text-[#AE919D]" />
                             </motion.div>
-                            <h3 className="text-3xl lg:text-4xl font-bold tracking-wide text-[#3F212E]">
+                            <h3
+                                className="font-bold tracking-tight leading-none"
+                                style={{
+                                    fontSize: 'clamp(1.5rem, 3vw, 2.25rem)',
+                                    background: 'linear-gradient(135deg,#3F212E 0%,#5B3B4A 60%,#775262 100%)',
+                                    WebkitBackgroundClip: 'text',
+                                    WebkitTextFillColor: 'transparent',
+                                    backgroundClip: 'text',
+                                }}
+                            >
                                 {cat.category}
                             </h3>
                         </div>
+
+                        {/* Decorative rule */}
                         {animConfig.showDecorativeLines && (
-                            <div className="flex-1 h-px relative overflow-hidden ml-6 hidden sm:block">
-                                <div className="absolute inset-0 bg-[#775262]/20" />
-                            </div>
+                            <div className="flex-1 mx-5 hidden sm:block" style={{ height: '1px', background: 'linear-gradient(90deg,rgba(119,82,98,0.25) 0%,rgba(174,145,157,0.15) 100%)' }} />
                         )}
-                        <div className="flex items-center gap-2 ml-6 shrink-0">
-                            <span className="rounded-full bg-[#f0e8df] px-3 py-1 text-xs font-medium uppercase tracking-[0.15em] text-[#866877]">
+
+                        <div className="flex items-center gap-2 shrink-0">
+                            {/* Procedure count pill */}
+                            <span
+                                className="rounded-full px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em]"
+                                style={{
+                                    background: 'linear-gradient(135deg,rgba(174,145,157,0.2) 0%,rgba(119,82,98,0.15) 100%)',
+                                    border: '1px solid rgba(119,82,98,0.2)',
+                                    color: '#866877',
+                                }}
+                            >
                                 {cat.procedures.length}
                             </span>
-                            <div className="w-2 h-2 rounded-full bg-[#775262]/35 group-hover:bg-[#775262]/50 transition-colors duration-300" />
+                            {/* State dot */}
+                            <div
+                                className="w-2 h-2 rounded-full transition-all duration-300"
+                                style={{ background: categoryExpanded ? 'rgba(119,82,98,0.6)' : 'rgba(174,145,157,0.5)' }}
+                            />
                         </div>
                     </button>
+                </div>
 
-                    {/* Procedure rows — expandable */}
-                    <AnimatePresence initial={false}>
-                        {categoryExpanded && (
-                            <motion.div
-                                key="procedures"
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: 'auto', opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                                className="overflow-hidden"
-                            >
-                                <div className="grid gap-1">
-                                    {cat.procedures.map((proc, procIdx) => (
+                {/* Procedure rows */}
+                <AnimatePresence initial={false}>
+                    {categoryExpanded && (
+                        <motion.div
+                            key="procedures"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                            className="overflow-hidden"
+                        >
+                            <div className="px-6 pb-6 lg:px-8 lg:pb-8 pt-3">
+                                {cat.procedures.map((proc, procIdx) => (
+                                    <div key={proc.id}>
+                                        {procIdx > 0 && <div className="amc-sep mx-8 my-0.5" />}
                                         <ProcedureRow
-                                            key={proc.id}
                                             procedure={proc}
                                             allDoctors={pricingDoctors}
                                             t={t}
@@ -797,24 +737,33 @@ function LazyCategoryCard({
                                             selectedCurrency={selectedCurrency}
                                             animConfig={animConfig}
                                         />
-                                    ))}
-                                </div>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
 
-                {/* Bottom accent */}
-                {animConfig.showDecorativeLines && (
-                    <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#775262]/30 to-transparent" />
-                )}
+                {/* Bottom shimmer line */}
+                <div className="absolute bottom-0 inset-x-0 h-[1px]"
+                    style={{ background: 'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.4) 40%,rgba(119,82,98,0.3) 60%,transparent 100%)' }} />
             </div>
         </motion.div>
     );
 }
 
 /* ------------------------------------------------------------------ */
-/*  Main component                                                     */
+/*  Control button shared style                                         */
+/* ------------------------------------------------------------------ */
+
+const ctrlBtnStyle: React.CSSProperties = {
+    background: 'linear-gradient(135deg,rgba(250,248,245,0.97) 0%,rgba(245,237,228,0.9) 100%)',
+    border: '1px solid rgba(119,82,98,0.2)',
+    boxShadow: '0 2px 12px -4px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.65)',
+};
+
+/* ------------------------------------------------------------------ */
+/*  Main component                                                      */
 /* ------------------------------------------------------------------ */
 
 export default function UnifiedPriceList() {
@@ -828,41 +777,24 @@ export default function UnifiedPriceList() {
     const deferredSearchQuery = useDeferredValue(searchQuery);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
-    // Adaptive performance system — GPU detection + FPS monitoring
     const animConfig = usePricelistAnimations();
 
-    const {
-        data: prices,
-        meta: priceListMeta,
-        loading,
-        error,
-    } = usePriceList(selectedCurrency, undefined, deferredSearchQuery.trim() || undefined);
+    const { data: prices, meta: priceListMeta, loading, error } = usePriceList(selectedCurrency, undefined, deferredSearchQuery.trim() || undefined);
     const { doctors: pricingDoctors, loading: doctorsLoading } = usePricingDoctors();
 
-    useEffect(() => {
-        setHasHydrated(true);
-    }, []);
+    useEffect(() => { setHasHydrated(true); injectStyles(); }, []);
 
-    /* ---- currency preference ---- */
+    /* currency preference */
     useEffect(() => {
         const loadPreference = async () => {
-            const storedCurrency =
-                typeof window !== 'undefined'
-                    ? normalizeDisplayCurrency(window.localStorage.getItem(PREFERRED_CURRENCY_KEY))
-                    : null;
+            const storedCurrency = typeof window !== 'undefined' ? normalizeDisplayCurrency(window.localStorage.getItem(PREFERRED_CURRENCY_KEY)) : null;
             try {
                 const response = await apiService.getCurrencyPreference();
                 const apiCurrency = normalizeDisplayCurrency(response.data?.currency);
-                setSelectedCurrency(
-                    toValidCurrency(
-                        apiCurrency ?? storedCurrency ?? detectPreferredCurrencyFromBrowser()
-                    )
-                );
+                setSelectedCurrency(toValidCurrency(apiCurrency ?? storedCurrency ?? detectPreferredCurrencyFromBrowser()));
             } catch (err) {
                 logger.warn('Failed to load preferred currency', { error: err });
-                setSelectedCurrency(
-                    toValidCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser())
-                );
+                setSelectedCurrency(toValidCurrency(storedCurrency ?? detectPreferredCurrencyFromBrowser()));
             }
         };
         void loadPreference();
@@ -870,44 +802,26 @@ export default function UnifiedPriceList() {
 
     useEffect(() => {
         let isCancelled = false;
-
         const loadProcedureCategories = async () => {
             try {
                 const response = await adminApi.getProcedureCategories(true);
-                if (!isCancelled) {
-                    setProcedureCategories(response.data ?? []);
-                }
+                if (!isCancelled) setProcedureCategories(response.data ?? []);
             } catch (err) {
-                logger.warn('Failed to load procedure category visuals for price list', {
-                    error: err,
-                });
+                logger.warn('Failed to load procedure category visuals for price list', { error: err });
             }
         };
-
         void loadProcedureCategories();
-
-        return () => {
-            isCancelled = true;
-        };
+        return () => { isCancelled = true; };
     }, []);
 
     const handleCurrencyChange = useCallback(async (currency: DisplayCurrency) => {
         const normalized = toValidCurrency(currency);
         setSelectedCurrency(normalized);
-        if (typeof window !== 'undefined') {
-            window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
-        }
-        try {
-            await apiService.updateCurrencyPreference(normalized);
-        } catch (err) {
-            logger.warn('Failed to persist currency preference', {
-                error: err,
-                selectedCurrency: normalized,
-            });
-        }
+        if (typeof window !== 'undefined') window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
+        try { await apiService.updateCurrencyPreference(normalized); }
+        catch (err) { logger.warn('Failed to persist currency preference', { error: err, selectedCurrency: normalized }); }
     }, []);
 
-    /* ---- build unified data model ---- */
     const unifiedCategories = useMemo<UnifiedCategory[]>(() => {
         if (!prices || prices.length === 0) return [];
         return prices.map((cat) => ({
@@ -917,59 +831,35 @@ export default function UnifiedPriceList() {
         }));
     }, [prices, pricingDoctors, procedureCategories]);
 
-    /* ---- doctor filter ---- */
     const filteredCategories = useMemo<UnifiedCategory[]>(() => {
         if (selectedDoctorId === null) return unifiedCategories;
         return unifiedCategories
-            .map((cat) => ({
-                ...cat,
-                procedures: cat.procedures.filter((proc) =>
-                    proc.doctorPrices.some((dp) => dp.staffId === selectedDoctorId)
-                ),
-            }))
+            .map((cat) => ({ ...cat, procedures: cat.procedures.filter((proc) => proc.doctorPrices.some((dp) => dp.staffId === selectedDoctorId)) }))
             .filter((cat) => cat.procedures.length > 0);
     }, [unifiedCategories, selectedDoctorId]);
 
-    const totalProcedures = useMemo(
-        () => filteredCategories.reduce((sum, c) => sum + c.procedures.length, 0),
-        [filteredCategories]
-    );
+    const totalProcedures = useMemo(() => filteredCategories.reduce((sum, c) => sum + c.procedures.length, 0), [filteredCategories]);
 
-    const usingFallbackCurrency =
-        selectedCurrency !== 'PLN' && (priceListMeta?.fallbackApplied ?? false);
+    const usingFallbackCurrency = selectedCurrency !== 'PLN' && (priceListMeta?.fallbackApplied ?? false);
 
     const rateSourceLabel = useMemo(() => {
-        if (selectedCurrency === 'PLN') {
-            return null;
-        }
-
-        if (!priceListMeta?.rateSource) {
-            return t('pricing.rateSourceUnavailable');
-        }
-
-        const dateSuffix = priceListMeta.ratesFetchedAt
-            ? ` ${priceListMeta.ratesFetchedAt.slice(0, 10)}`
-            : '';
-
+        if (selectedCurrency === 'PLN') return null;
+        if (!priceListMeta?.rateSource) return t('pricing.rateSourceUnavailable');
+        const dateSuffix = priceListMeta.ratesFetchedAt ? ` ${priceListMeta.ratesFetchedAt.slice(0, 10)}` : '';
         return `${priceListMeta.rateSource}${dateSuffix}`;
     }, [selectedCurrency, priceListMeta, t]);
 
     useEffect(() => {
-        if (error) {
-            logger.error('Unified price list request failed', {
-                error: new Error(error),
-                selectedCurrency,
-                activeLang,
-            });
-        }
+        if (error) logger.error('Unified price list request failed', { error: new Error(error), selectedCurrency, activeLang });
     }, [error, selectedCurrency, activeLang]);
 
     const isLoading = loading || doctorsLoading;
 
     /* ------------------------------------------------------------------ */
-    /*  Render                                                             */
+    /*  Render                                                              */
     /* ------------------------------------------------------------------ */
 
+    /* Hydration skeleton */
     if (!hasHydrated) {
         return (
             <section id="unified-price-list" className="py-6 bg-transparent relative" aria-busy>
@@ -977,8 +867,10 @@ export default function UnifiedPriceList() {
                     <div className="text-center py-16">
                         <div className="inline-flex items-center justify-center">
                             <div className="relative">
-                                <div className="w-12 h-12 border-2 border-[#3F212E]/15 border-t-[#3F212E]/60 rounded-full animate-spin" />
-                                <div className="absolute inset-0 w-12 h-12 border-2 border-transparent border-t-[#3F212E]/10 rounded-full animate-spinner-reverse" />
+                                <div className="w-12 h-12 border-2 rounded-full animate-spin"
+                                    style={{ borderColor: 'rgba(119,82,98,0.15)', borderTopColor: 'rgba(119,82,98,0.6)' }} />
+                                <div className="absolute inset-0 w-12 h-12 border-2 border-transparent rounded-full animate-spinner-reverse"
+                                    style={{ borderTopColor: 'rgba(174,145,157,0.25)' }} />
                             </div>
                         </div>
                     </div>
@@ -990,19 +882,13 @@ export default function UnifiedPriceList() {
     return (
         <section id="unified-price-list" className="py-6 bg-transparent relative">
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
-                {/* ─── Intro & Mission Section ─── */}
-                <section
-                    data-bp="pricing-intro"
-                    className="relative pt-12 pb-16 overflow-visible bg-transparent"
-                >
+
+                {/* ─── Intro Section ─── */}
+                <section data-bp="pricing-intro" className="relative pt-12 pb-16 overflow-visible bg-transparent">
                     <SectionIntroBackground pageKey="price-list" />
                     <SectionIntroPanel
                         title={
-                            <span
-                                style={{
-                                    color: 'rgb(119, 82, 98)',
-                                }}
-                            >
+                            <span style={{ background: 'linear-gradient(135deg,#3F212E 0%,#775262 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                                 <span className="block">{t('pricing.title')}</span>
                                 <span className="block">{t('pricing.titleHighlight')}</span>
                             </span>
@@ -1011,20 +897,28 @@ export default function UnifiedPriceList() {
                 </section>
 
                 <div className={PRICELIST_CONTENT_SHELL_CLASS}>
-                    {/* ─── Controls row ─── */}
-                    <div className="mb-8 mt-20 flex flex-col gap-4">
-                        {/* Search bar – full width to match price list */}
-                        <div className="group/controls relative min-w-0 w-full overflow-hidden rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-6 py-5 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)]">
-                            <ProcedureSearchBar
-                                value={searchQuery}
-                                onChange={setSearchQuery}
-                                className="w-full"
-                            />
+                    {/* ─── Controls ─── */}
+                    <div className="mb-8 mt-20 flex flex-col gap-3">
+                        {/* Search */}
+                        <div
+                            className="relative w-full overflow-hidden rounded-2xl amc-glass"
+                            style={{
+                                background: 'linear-gradient(135deg,rgba(250,248,245,0.96) 0%,rgba(245,237,228,0.88) 100%)',
+                                border: '1px solid rgba(174,145,157,0.28)',
+                                boxShadow: '0 2px 16px -6px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.7)',
+                            }}
+                        >
+                            {/* Top shimmer line */}
+                            <div className="absolute top-0 inset-x-0 h-[1px]"
+                                style={{ background: 'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.5) 40%,rgba(119,82,98,0.4) 60%,transparent 100%)' }} />
+                            <div className="px-6 py-4">
+                                <ProcedureSearchBar value={searchQuery} onChange={setSearchQuery} className="w-full" />
+                            </div>
                         </div>
 
-                        {/* Currency selector + Expand all – compact row */}
-                        <div className="flex items-end gap-3">
-                            {/* Currency selector – compact */}
+                        {/* Secondary controls row */}
+                        <div className="flex items-end gap-2.5 flex-wrap">
+                            {/* Currency selector */}
                             <div className="relative w-[160px] shrink-0">
                                 <CurrencySelector
                                     value={selectedCurrency}
@@ -1035,48 +929,32 @@ export default function UnifiedPriceList() {
                                 />
                             </div>
 
-                            {/* Expand / Collapse all */}
+                            {/* Expand/Collapse all */}
                             <button
                                 type="button"
                                 onClick={() => setAllExpanded((p) => !p)}
-                                className="flex items-center gap-2 rounded-xl border border-[#775262]/20 bg-[#faf8f5] px-4 py-3 text-sm font-medium text-[#5B3B4A] shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)] transition-all duration-200 hover:bg-[#f0e8df] hover:border-[#775262]/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3F212E]/15"
-                                aria-label={
-                                    allExpanded
-                                        ? t('pricing.collapseAll', 'Collapse all')
-                                        : t('pricing.expandAll', 'Expand all')
-                                }
+                                className="flex items-center gap-2 rounded-xl px-4 py-3 text-[13px] font-bold text-[#5B3B4A] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 tracking-wide"
+                                style={ctrlBtnStyle}
+                                aria-label={allExpanded ? t('pricing.collapseAll', 'Collapse all') : t('pricing.expandAll', 'Expand all')}
                             >
-                                <ListCollapse
-                                    className={`w-4 h-4 transition-transform duration-200 ${allExpanded ? 'rotate-180' : ''}`}
-                                />
-                                <span>
-                                    {allExpanded
-                                        ? t('pricing.collapseAll', 'Collapse all')
-                                        : t('pricing.expandAll', 'Expand all')}
-                                </span>
+                                <ListCollapse className={`w-4 h-4 text-[#775262] transition-transform duration-200 ${allExpanded ? 'rotate-180' : ''}`} />
+                                <span>{allExpanded ? t('pricing.collapseAll', 'Collapse all') : t('pricing.expandAll', 'Expand all')}</span>
                             </button>
 
-                            {/* Filter by doctor */}
-                            <DoctorFilterDropdown
-                                doctors={pricingDoctors}
-                                selectedDoctorId={selectedDoctorId}
-                                onSelect={setSelectedDoctorId}
-                                t={t}
-                            />
+                            {/* Doctor filter */}
+                            <DoctorFilterDropdown doctors={pricingDoctors} selectedDoctorId={selectedDoctorId} onSelect={setSelectedDoctorId} t={t} />
                         </div>
                     </div>
 
-                    {/* Rate source (when non-PLN currency selected) */}
+                    {/* Rate source notice */}
                     {selectedCurrency !== 'PLN' && (
-                        <div className="mb-6 text-center text-sm text-[#866877]">
-                            {t('pricing.rateSource', {
-                                source: rateSourceLabel ?? t('pricing.rateSourceUnavailable'),
-                            })}
+                        <div className="mb-5 text-center text-[12px] text-[#977C89] font-medium tracking-wide">
+                            {t('pricing.rateSource', { source: rateSourceLabel ?? t('pricing.rateSourceUnavailable') })}
                         </div>
                     )}
 
                     {usingFallbackCurrency && (
-                        <div className="mb-6 text-center text-sm text-[#866877]">
+                        <div className="mb-5 text-center text-[12px] text-[#977C89] font-medium tracking-wide">
                             {t('pricing.currencyFallbackNotice')}
                         </div>
                     )}
@@ -1084,15 +962,12 @@ export default function UnifiedPriceList() {
                     {/* Loading */}
                     {isLoading && (
                         <div className="py-16 text-center">
-                            <motion.div
-                                className="inline-flex items-center justify-center"
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.5 }}
-                            >
+                            <motion.div className="inline-flex items-center justify-center" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}>
                                 <div className="relative">
-                                    <div className="h-12 w-12 animate-spin rounded-full border-2 border-[#3F212E]/15 border-t-[#3F212E]/60" />
-                                    <div className="absolute inset-0 h-12 w-12 animate-spinner-reverse rounded-full border-2 border-transparent border-t-[#3F212E]/10" />
+                                    <div className="h-12 w-12 animate-spin rounded-full border-2"
+                                        style={{ borderColor: 'rgba(174,145,157,0.2)', borderTopColor: 'rgba(119,82,98,0.65)' }} />
+                                    <div className="absolute inset-0 h-12 w-12 animate-spinner-reverse rounded-full border-2 border-transparent"
+                                        style={{ borderTopColor: 'rgba(174,145,157,0.3)' }} />
                                 </div>
                             </motion.div>
                         </div>
@@ -1101,53 +976,52 @@ export default function UnifiedPriceList() {
                     {/* Error */}
                     {error && (
                         <div className="py-16 text-center">
-                            <div className="inline-block rounded-2xl border border-red-200 bg-red-50 px-6 py-4 text-red-600">
+                            <div className="inline-block rounded-2xl border border-red-200/60 bg-red-50/80 px-6 py-4 text-red-500 text-sm font-medium backdrop-blur-sm">
                                 {error}
                             </div>
                         </div>
                     )}
 
-                    {/* Empty */}
-                    {!isLoading &&
-                        !error &&
-                        totalProcedures === 0 &&
-                        searchQuery.trim().length === 0 &&
-                        selectedDoctorId === null && (
-                            <div className="rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-8 py-12 text-center shadow-sm">
-                                <p className="text-lg font-light text-[#866877]">
-                                    {t('pricing.emptyState')}
-                                </p>
-                            </div>
-                        )}
+                    {/* Empty state */}
+                    {!isLoading && !error && totalProcedures === 0 && searchQuery.trim().length === 0 && selectedDoctorId === null && (
+                        <div
+                            className="rounded-2xl px-8 py-12 text-center amc-glass"
+                            style={{
+                                background: 'linear-gradient(145deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
+                                border: '1px solid rgba(174,145,157,0.25)',
+                                boxShadow: '0 2px 16px -6px rgba(63,33,46,0.08)',
+                            }}
+                        >
+                            <p className="text-lg font-light text-[#8F7481]">{t('pricing.emptyState')}</p>
+                        </div>
+                    )}
 
-                    {/* No results (search or doctor filter active) */}
-                    {!isLoading &&
-                        !error &&
-                        totalProcedures === 0 &&
-                        (searchQuery.trim().length > 0 || selectedDoctorId !== null) && (
-                            <div className="rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-8 py-12 text-center shadow-sm">
-                                <Search className="mx-auto mb-3 h-8 w-8 text-[#866877]" />
-                                <p className="text-lg font-light text-[#866877]">
-                                    {t(
-                                        'pricing.noSearchResults',
-                                        'No procedures match your search.'
-                                    )}
-                                </p>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setSearchQuery('');
-                                        setSelectedDoctorId(null);
-                                    }}
-                                    className="mt-4 text-sm text-[#866877] underline underline-offset-2 transition-colors duration-150 hover:text-[#3F212E]"
-                                >
-                                    {t('pricing.clearFilters', 'Clear filters')}
-                                </button>
-                            </div>
-                        )}
+                    {/* No results */}
+                    {!isLoading && !error && totalProcedures === 0 && (searchQuery.trim().length > 0 || selectedDoctorId !== null) && (
+                        <div
+                            className="rounded-2xl px-8 py-12 text-center amc-glass"
+                            style={{
+                                background: 'linear-gradient(145deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
+                                border: '1px solid rgba(174,145,157,0.25)',
+                                boxShadow: '0 2px 16px -6px rgba(63,33,46,0.08)',
+                            }}
+                        >
+                            <Search className="mx-auto mb-3 h-8 w-8 text-[#AE919D]" />
+                            <p className="text-lg font-light text-[#8F7481]">
+                                {t('pricing.noSearchResults', 'No procedures match your search.')}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => { setSearchQuery(''); setSelectedDoctorId(null); }}
+                                className="mt-4 text-sm font-semibold text-[#866877] underline underline-offset-4 decoration-[#866877]/40 transition-colors duration-150 hover:text-[#775262]"
+                            >
+                                {t('pricing.clearFilters', 'Clear filters')}
+                            </button>
+                        </div>
+                    )}
 
                     {/* ─── Category cards ─── */}
-                    <div className="space-y-10">
+                    <div className="space-y-6">
                         {filteredCategories.map((cat, catIdx) => (
                             <LazyCategoryCard
                                 key={cat.category}
@@ -1166,16 +1040,12 @@ export default function UnifiedPriceList() {
                 {/* Disclaimer */}
                 {!isLoading && totalProcedures > 0 && (
                     <motion.p
-                        className="mt-12 text-center text-sm text-[#866877]"
-                        initial={
-                            animConfig.perf.disableAnimations ? { opacity: 1 } : { opacity: 0 }
-                        }
+                        className="mt-12 text-center text-[12px] font-medium tracking-wide"
+                        style={{ color: '#977C89' }}
+                        initial={animConfig.perf.disableAnimations ? { opacity: 1 } : { opacity: 0 }}
                         whileInView={{ opacity: 1 }}
                         viewport={{ once: true }}
-                        transition={{
-                            duration: animConfig.perf.disableAnimations ? 0 : 0.6,
-                            delay: animConfig.perf.disableAnimations ? 0 : 0.3,
-                        }}
+                        transition={{ duration: animConfig.perf.disableAnimations ? 0 : 0.6, delay: animConfig.perf.disableAnimations ? 0 : 0.3 }}
                     >
                         {t('pricing.disclaimer')}
                     </motion.p>

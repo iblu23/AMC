@@ -112,7 +112,7 @@ const SectionIntroPanel = memo(
                             className="pointer-events-none absolute inset-0"
                             style={{
                                 borderRadius: '2rem',
-                                padding: '24px',
+                                padding: '16px',
                                 background: `linear-gradient(
                                 148deg,
                                 rgba(91, 59, 74, 0.75)     0%,
