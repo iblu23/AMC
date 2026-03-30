@@ -37,11 +37,12 @@
 
 ### 🔄 Workflows
 
-| Document                 | Purpose                          |
-| ------------------------ | -------------------------------- |
-| [flows.md](flows.md)     | Critical workflows and processes |
-| [roadmap.md](roadmap.md) | Codebase reading roadmap         |
-| [prompts.md](prompts.md) | Common interaction patterns      |
+| Document                             | Purpose                          |
+| ------------------------------------ | -------------------------------- |
+| [flows.md](flows.md)                 | Critical workflows and processes |
+| [roadmap.md](roadmap.md)             | Codebase reading roadmap         |
+| [prompts.md](prompts.md)             | Common interaction patterns      |
+| [skill-routing.md](skill-routing.md) | Automatic skill selection layer  |
 
 ### 🌐 Specialized Topics
 

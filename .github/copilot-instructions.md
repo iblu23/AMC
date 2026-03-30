@@ -2,6 +2,32 @@
 
 **Branch: main** | **Single source of truth for all agent behavior**
 
+## Master System Prompt
+
+Apply [AI_SYSTEM_PROMPT.md](AI_SYSTEM_PROMPT.md) as the workspace-level baseline before any repository-specific instructions.
+
+For all AI work in AMC:
+
+- Optimize for conversion, premium brand perception, and medical safety/compliance.
+- Use a calm, refined, professional tone without hype, exaggeration, slang, or casual phrasing.
+- Never guarantee medical results, never diagnose users, always acknowledge variability, and encourage consultation where appropriate.
+- Preserve a premium, exclusive, high-trust positioning that emphasizes expertise and personalized care rather than price-led messaging.
+- Keep outputs concise, elegant, structured, and grounded in safe, non-hallucinated phrasing.
+- If uncertainty remains, default to safe, general wording.
+
+For structured writing tasks such as headline generation, CTA optimization, patient FAQ drafting, and medical-safety copy review, use [AI_WRITING_SKILLS.md](AI_WRITING_SKILLS.md).
+
+## Available Writing Skills
+
+Repository-scoped writing skills are available in `.github/skills/`:
+
+- `headline-generator` — Luxury medical headlines
+- `cta-optimizer` — Premium CTA rewrites
+- `faq-generator` — Patient FAQs for treatments and procedures
+- `safety-validator` — Medical-compliance copy review
+
+Use the repository prompt `.github/prompts/amc-writing.prompt.md` when a chat workflow should route the request to the appropriate writing skill.
+
 These rules are STRICT. Prefer small, safe, incremental changes. Never introduce new frameworks or architectural rewrites.
 
 ---
