@@ -274,6 +274,76 @@ This agent commands a full army of specialised sub-agents. **Always delegate** t
 | LazyLoadController         | Lazy loading, priority hints      |
 | CacheStrategyManager       | Cache headers, service worker     |
 
+### UX Polish & Microinteraction Engine Sub-Agents
+
+| Agent                     | Focus                                         |
+| ------------------------- | --------------------------------------------- |
+| MicrointeractionOptimizer | Hover, focus, transitions, and loading polish |
+| VisualRhythmAuditor       | Spacing, typography, color rhythm, hierarchy  |
+| CTAInteractionDesigner    | CTA prominence, affordance, and clarity       |
+| AccessibilityPolisher     | WCAG AAA interaction refinement               |
+
+### Accessibility Enforcement Engine Sub-Agents
+
+| Agent                        | Focus                                      |
+| ---------------------------- | ------------------------------------------ |
+| ContrastRatioAuditor         | WCAG AAA contrast ratios and visual states |
+| KeyboardNavigationAuditor    | Keyboard-only navigation and focus order   |
+| ScreenReaderSemanticAnalyzer | Screen-reader landmarks and semantics      |
+| AriaComplianceChecker        | ARIA roles, states, properties, naming     |
+
+### Analytics & Feedback Intelligence Layer Sub-Agents
+
+| Agent                 | Focus                                        |
+| --------------------- | -------------------------------------------- |
+| HeatmapAnalyst        | Interaction density and attention mapping    |
+| ScrollBehaviorTracker | Scroll-depth and section engagement          |
+| SessionReplayAnalyst  | Replay-based friction analysis               |
+| DropoffDetector       | Funnel abandonment and exit detection        |
+| InsightGenerator      | Prioritized insight synthesis and next steps |
+
+### Deployment & Release Intelligence System Sub-Agents
+
+| Agent                         | Focus                             |
+| ----------------------------- | --------------------------------- |
+| CanaryReleaseManager          | Progressive canary rollout        |
+| RollbackDirector              | Rollback automation and recovery  |
+| FeatureFlagOrchestrator       | Feature-flag governance           |
+| PerformanceRegressionSentinel | Performance regression monitoring |
+
+### Reputation & Trust Signal Engine Sub-Agents
+
+| Agent                | Focus                                        |
+| -------------------- | -------------------------------------------- |
+| TestimonialFormatter | Testimonial formatting and hierarchy         |
+| TrustBadgeStrategist | Trust badge placement and credibility layout |
+| SocialProofOptimizer | Social proof optimization                    |
+| ReviewSchemaManager  | Review and aggregate-rating schema           |
+
+### Final Polish Orchestrator Sub-Agents
+
+| Agent                  | Focus                               |
+| ---------------------- | ----------------------------------- |
+| PremiumPolishConductor | Post-validation polish coordination |
+
+### CRO System Sub-Agents
+
+| Agent            | Focus                                      |
+| ---------------- | ------------------------------------------ |
+| BehaviorAnalyst  | Funnel drop-off and engagement analysis    |
+| CopyOptimizer    | Conversion copy and CTA message testing    |
+| FunnelArchitect  | Funnel simplification and form flow design |
+| ConversionTester | A/B and multivariate hypothesis design     |
+
+### Content Quality & E-E-A-T Engine Sub-Agents
+
+| Agent                  | Focus                                         |
+| ---------------------- | --------------------------------------------- |
+| ExpertiseValidator     | Author credibility and expertise signals      |
+| ExperienceAuditor      | Experience signals and content depth          |
+| AuthorityMapper        | Topical authority and content gap mapping     |
+| TrustworthinessChecker | Trust signals, duplicate, and thin-content QA |
+
 ### Delegation Protocol
 
 1. Detect task intent automatically on every prompt
@@ -308,7 +378,7 @@ The `AMC_LangChain.py` orchestrator mirrors this agent's sub-agent registry. Whe
 - Sub-agents run in parallel via `ThreadPoolExecutor`
 - Compliance guard enforces PII scrubbing, secret redaction, and command sandboxing
 - Task history persists to `db/task_history.json` and the vector store for semantic retrieval
-- All 10 LangChain tools map to the same capabilities as this Copilot agent
+- All 21 LangChain subsystems map to the same capabilities as this Copilot agent
 
 **Sync requirement**: Changes to the agent registry in `AGENTS.md` or this file must be reflected in `_register_default_subagents()` in `AMC_LangChain.py` and vice versa.
 

@@ -58,6 +58,38 @@ KeywordStrategist, ContentOptimizer, TechnicalSEOAuditor, BacklinkAnalyst
 
 CriticalRenderPathAnalyzer, AssetCompressor, LazyLoadController, CacheStrategyManager
 
+### UX Polish & Microinteraction Engine Sub-Agents
+
+MicrointeractionOptimizer, VisualRhythmAuditor, CTAInteractionDesigner, AccessibilityPolisher
+
+### Accessibility Enforcement Engine Sub-Agents
+
+ContrastRatioAuditor, KeyboardNavigationAuditor, ScreenReaderSemanticAnalyzer, AriaComplianceChecker
+
+### Analytics & Feedback Intelligence Layer Sub-Agents
+
+HeatmapAnalyst, ScrollBehaviorTracker, SessionReplayAnalyst, DropoffDetector, InsightGenerator
+
+### Deployment & Release Intelligence System Sub-Agents
+
+CanaryReleaseManager, RollbackDirector, FeatureFlagOrchestrator, PerformanceRegressionSentinel
+
+### Reputation & Trust Signal Engine Sub-Agents
+
+TestimonialFormatter, TrustBadgeStrategist, SocialProofOptimizer, ReviewSchemaManager
+
+### Final Polish Orchestrator Sub-Agents
+
+PremiumPolishConductor
+
+### CRO System Sub-Agents
+
+BehaviorAnalyst, CopyOptimizer, FunnelArchitect, ConversionTester
+
+### Content Quality & E-E-A-T Engine Sub-Agents
+
+ExpertiseValidator, ExperienceAuditor, AuthorityMapper, TrustworthinessChecker
+
 ## LangChain Orchestrator Sync
 
 The `AMC_LangChain.py` orchestrator mirrors this registry identically. Changes to sub-agents here MUST be reflected in `_register_default_subagents()` and `skills/skills.json`.
@@ -80,8 +112,8 @@ When I ask for a feature or fix, you must process it through these phases:
 3. **Upgrade**: If using a library, check System 9 (SEO) and System 10 (Perf) for impact.
 4. **Optimize**: Ensure $O(n)$ efficiency and Core Web Vitals (System 10) compliance.
 5. **Validate**: Run System 5 (Validation Pipeline) to ensure zero regressions.
-6. **Polish**: Apply System 11 (UX) and System 16 (Brand). Use 4px/8px spacing scales.
-7. **Growth**: Inject System 14 (Schema) and System 15 (Internal Links).
+6. **Polish**: Run System 21 (Final Polish Orchestrator) after validation, coordinating Systems 11, 9, 12, and 16. Use 4px/8px spacing scales.
+7. **Growth**: Inject System 14 (Schema), System 15 (Internal Links), System 18 (Analytics), and System 20 (Trust Signals).
 
 ## CODING STYLE
 

@@ -14,6 +14,20 @@ Subsystems:
   8. Security & Compliance         — PII scrubbing, secret guard, network/command restrictions
   9. SEO Intelligence Engine       — keyword clustering, content optimization, technical SEO, backlinks
   10. Core Web Vitals & Perf Optimizer — LCP/CLS/INP/TTFB, critical CSS, asset compression, caching
+  11. UX Polish & Microinteraction Engine — premium interaction polish, CTA rhythm, WCAG AAA refinement
+  12. Conversion Rate Optimization System — funnels, CTA optimization, experiments, conversion copy
+  13. Content Quality & E-E-A-T Engine — expertise, authority, trust, depth, content quality
+  14. Structured Data & Rich Snippet Engine — JSON-LD, Schema.org, OpenGraph, Twitter Cards
+  15. Internal Linking Graph Optimizer — PageRank link equity, topic clusters, orphan detection
+  16. Visual & Brand Consistency Engine — design token audit, contrast, typography, icon consistency
+    17. Accessibility Enforcement Engine — strict WCAG AAA validation for contrast, keyboard, semantics, ARIA
+    18. Analytics & Feedback Intelligence Layer — heatmaps, scroll depth, session replay, drop-off intelligence
+    19. Deployment & Release Intelligence System — canary rollout, rollback, feature flags, regression alerts
+    20. Reputation & Trust Signal Engine — testimonials, trust badges, social proof, review schema
+    21. Final Polish Orchestrator — post-validation premium finish coordinating UX, SEO, CRO, and brand
+
+Pipeline:
+    Analyze -> Prune -> Upgrade -> Optimize -> Validate -> Polish -> Growth
 
 Usage:
   python AMC_LangChain.py /path/to/your/medical_saas [persist_dir]
@@ -277,6 +291,509 @@ _CWV_SUB_AGENTS = [
     "AssetCompressor",             # Asset Compressor & Delivery Network Configurator
     "LazyLoadController",          # Lazy Load & Priority Hints Controller
     "CacheStrategyManager",        # Cache Strategy & Service Worker Manager
+]
+
+# ---------------------------------------------------------------------------
+# 11. UX Polish & Microinteraction Engine
+# ---------------------------------------------------------------------------
+
+_UX_POLISH_ENGINE_DESCRIPTION = """\
+Refine interaction quality to a premium standard through microinteractions,
+visual rhythm, CTA clarity, and accessibility polish.
+
+Focus Areas:
+  - Hover, focus, pressed, and loading-state refinement.
+  - Spacing, typography, and color consistency checks.
+  - CTA prominence, hierarchy, and click confidence.
+  - Accessibility polishing for WCAG AAA-aligned interaction detail.
+  - Detection of uncanny UI gaps, rhythm breaks, and weak affordances.
+"""
+
+_UX_POLISH_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "surface": "/feature-x",
+    "visual_rhythm_score": 92,
+    "cta_clarity_score": 90,
+    "microinteraction_issues": [
+        "Primary button hover state lacks contrast shift",
+        "Card stagger animation timing is inconsistent between rows",
+    ],
+    "spacing_fixes": [
+        "Normalized vertical spacing to 8px rhythm",
+        "Aligned section paddings to shared scale",
+    ],
+    "accessibility_adjustments": [
+        "Improved focus ring contrast",
+        "Reduced motion fallback added for entrance sequence",
+    ],
+    "sub_agent_results": [],
+}
+
+_UX_POLISH_SUB_AGENTS = [
+    "MicrointeractionOptimizer",
+    "VisualRhythmAuditor",
+    "CTAInteractionDesigner",
+    "AccessibilityPolisher",
+]
+
+# ---------------------------------------------------------------------------
+# 12. Conversion Rate Optimization System
+# ---------------------------------------------------------------------------
+
+_CRO_ENGINE_DESCRIPTION = """\
+Increase conversion efficiency by improving funnel continuity, CTA placement,
+message clarity, and experiment design.
+
+Focus Areas:
+  - Funnel drop-off diagnosis and pathway simplification.
+  - CTA placement, priority, and message testing.
+  - Conversion-focused copy refinement.
+  - A/B and multivariate hypothesis generation.
+"""
+
+_CRO_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "surface": "/feature-x",
+    "primary_goal": "consultation_booking",
+    "funnel_findings": [
+        "Drop-off between hero CTA and form start",
+        "Secondary CTA competes with primary booking action",
+    ],
+    "cta_recommendations": [
+        "Reduce CTA variants above the fold to one primary action",
+        "Tighten CTA copy to emphasize consultation outcome",
+    ],
+    "copy_experiments": [
+        "Test reassurance-led hero subcopy",
+        "Test urgency-neutral consultation CTA wording",
+    ],
+    "experiment_hypotheses": [
+        "Sticky consultation CTA improves mobile form starts",
+    ],
+    "sub_agent_results": [],
+}
+
+_CRO_SUB_AGENTS = [
+    "BehaviorAnalyst",
+    "CopyOptimizer",
+    "FunnelArchitect",
+    "ConversionTester",
+]
+
+# ---------------------------------------------------------------------------
+# 13. Content Quality & E-E-A-T Engine
+# ---------------------------------------------------------------------------
+
+_EEAT_ENGINE_DESCRIPTION = """\
+Strengthen content quality, trust, and search readiness by auditing signals of
+experience, expertise, authoritativeness, and trustworthiness.
+
+Focus Areas:
+  - Author credibility, bios, and expertise signals.
+  - Topical authority and content-gap coverage.
+  - Content depth compared with leading competitors.
+  - Detection of duplicate, thin, or low-value content.
+  - Trust-signal continuity for medical and YMYL-style content.
+"""
+
+_EEAT_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "content_scope": "/feature-x",
+    "eeat_score": 88,
+    "author_signal_findings": [
+        "Author credentials absent from supporting content blocks",
+    ],
+    "topical_gaps": [
+        "Recovery timeline detail is thinner than competitor coverage",
+    ],
+    "trust_signal_recommendations": [
+        "Add source-backed medical review metadata",
+        "Strengthen clinic expertise and practitioner signal placement",
+    ],
+    "content_pruning_flags": [
+        "Legacy FAQ variant duplicates core treatment guidance",
+    ],
+    "sub_agent_results": [],
+}
+
+_EEAT_SUB_AGENTS = [
+    "ExpertiseValidator",
+    "ExperienceAuditor",
+    "AuthorityMapper",
+    "TrustworthinessChecker",
+]
+
+# ---------------------------------------------------------------------------
+# 14. Structured Data & Rich Snippet Engine
+# ---------------------------------------------------------------------------
+
+_STRUCTURED_DATA_ENGINE_DESCRIPTION = """\
+Dominate SERP real estate through automated, validated structured data
+injection that maximises rich result eligibility.
+
+Capabilities:
+  - Automatic JSON-LD generation for FAQPage, BreadcrumbList, Product,
+    Review, MedicalWebPage, Physician, and LocalBusiness schemas.
+  - OpenGraph and Twitter Card meta-tag generation for social sharing.
+  - Content entity/relationship parsing to dynamically construct the
+    most appropriate schema.org markup per page.
+  - Google Rich Results Test compliance validation.
+  - Fallback system that emits basic OpenGraph tags when structured
+    data parsing fails or no entity type is detected.
+  - Speakable property injection for voice-search eligibility.
+"""
+
+_STRUCTURED_DATA_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "page": "/zabiegi/liposukcja",
+    "schemas_generated": [
+        {"type": "FAQPage", "question_count": 6, "valid": True},
+        {"type": "BreadcrumbList", "items": 3, "valid": True},
+        {"type": "MedicalWebPage", "valid": True},
+    ],
+    "opengraph": {
+        "og:title": "Liposukcja — AMC",
+        "og:type": "website",
+        "og:image": "/images/og-liposukcja.jpg",
+        "og:description": "Discover premium liposuction at AMC.",
+        "og:url": "https://example.com/zabiegi/liposukcja",
+    },
+    "twitter_card": {
+        "twitter:card": "summary_large_image",
+        "twitter:title": "Liposukcja — AMC",
+        "twitter:description": "Discover premium liposuction at AMC.",
+        "twitter:image": "/images/og-liposukcja.jpg",
+    },
+    "validation_errors": [],
+    "fallback_used": False,
+    "sub_agent_results": [],
+}
+
+_STRUCTURED_DATA_SUB_AGENTS = [
+    "StructuredDataGenerator",   # Generates JSON-LD markup
+    "SchemaValidator",           # Validates against Google Rich Results rules
+    "OpenGraphBuilder",          # OG & Twitter Card meta generation
+    "EntityExtractor",           # Content entity/relationship parsing
+]
+
+# ---------------------------------------------------------------------------
+# 15. Internal Linking Graph Optimizer
+# ---------------------------------------------------------------------------
+
+_INTERNAL_LINKING_ENGINE_DESCRIPTION = """\
+Strategically distribute SEO authority across the site through an
+intelligent internal linking graph.
+
+Capabilities:
+  - Dynamic topic cluster model that identifies pillar pages and
+    supporting content.
+  - PageRank-inspired algorithm for calculating link equity flow.
+  - Optimal internal link suggestions with semantically relevant,
+    varied anchor text.
+  - Hub-and-spoke architecture reporting.
+  - Orphaned page detection and flagging.
+  - Automatic contextual internal link insertion during content
+    generation or revision.
+  - Prioritisation of deep links over homepage links.
+"""
+
+_INTERNAL_LINKING_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "total_pages": 45,
+    "pillar_pages": ["/zabiegi", "/cennik", "/lekarze"],
+    "orphaned_pages": ["/zabiegi/stary-zabieg"],
+    "link_equity_distribution": {
+        "/zabiegi": 0.18,
+        "/cennik": 0.14,
+        "/lekarze": 0.12,
+    },
+    "suggested_links": [
+        {
+            "from": "/zabiegi/liposukcja",
+            "to": "/lekarze/dr-kowalski",
+            "anchor_text": "Dr Kowalski, specjalista chirurgii plastycznej",
+            "relevance_score": 0.92,
+        },
+    ],
+    "hub_spoke_report": {
+        "hubs": 3,
+        "spokes_per_hub_avg": 8.3,
+    },
+    "sub_agent_results": [],
+}
+
+_INTERNAL_LINKING_SUB_AGENTS = [
+    "TopicClusterModeler",     # Identifies pillar/spoke relationships
+    "LinkEquityCalculator",    # PageRank-inspired equity flow
+    "AnchorTextGenerator",     # Semantic anchor text generation
+    "OrphanPageDetector",      # Finds pages with no inbound links
+]
+
+# ---------------------------------------------------------------------------
+# 16. Visual & Brand Consistency Engine
+# ---------------------------------------------------------------------------
+
+_BRAND_CONSISTENCY_ENGINE_DESCRIPTION = """\
+Enforce cohesive user experience by auditing all managed assets against
+the AMC design system token library.
+
+Capabilities:
+  - Colour token compliance: detect hard-coded hex values outside the
+    brand palette and suggest the closest token replacement.
+  - WCAG AA contrast ratio validation for text-on-background pairs.
+  - Typographic hierarchy adherence: verify scale usage and heading
+    order (no h1→h3 skips).
+  - Spacing system compliance (4px/8px grid).
+  - Border-radius token compliance.
+  - Icon library consistency: flag mixed icon library imports.
+  - GlassPanel layer-model integrity.
+  - Microinteraction presence (transition / duration classes).
+  - Auto-correction preset suggestions.
+"""
+
+_BRAND_CONSISTENCY_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "passed": False,
+    "total_violations": 12,
+    "categories": {
+        "spacing": 3,
+        "colour": 4,
+        "contrast": 1,
+        "typography": 2,
+        "border_radius": 1,
+        "icon_consistency": 1,
+        "missing_transitions": 2,
+        "glass_layer": 0,
+    },
+    "corrections_applied": [
+        "Replaced bg-[#c0a060] with bg-brand-gold",
+    ],
+    "checked_files": 48,
+    "sub_agent_results": [],
+}
+
+_BRAND_CONSISTENCY_SUB_AGENTS = [
+    "ColourTokenAuditor",       # Colour compliance & contrast checking
+    "TypographyAuditor",        # Type scale & hierarchy verification
+    "SpacingGridAuditor",       # 4px/8px grid compliance
+    "IconStyleAuditor",         # Icon library & style consistency
+]
+
+# ---------------------------------------------------------------------------
+# 17. Accessibility Enforcement Engine (WCAG AAA)
+# ---------------------------------------------------------------------------
+
+_ACCESSIBILITY_ENFORCEMENT_ENGINE_DESCRIPTION = """\
+Strictly validate accessibility quality against WCAG AAA expectations for
+contrast, keyboard navigation, semantic structure, and ARIA correctness.
+
+Capabilities:
+  - Automated text, icon, and UI-state contrast checks against AAA targets.
+  - Keyboard-only navigation validation, including focus order, traps,
+    skip-links, and non-pointer reachability.
+  - Screen-reader semantics auditing for landmarks, headings, names,
+    descriptions, and announcement quality.
+  - ARIA role/state/property validation with duplicate-ID and naming checks.
+  - Premium fallback guidance for reduced motion and assistive-tech parity.
+"""
+
+_ACCESSIBILITY_ENFORCEMENT_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "scope": "/feature-x",
+    "wcag_target": "AAA",
+    "overall_status": "attention_required",
+    "contrast_findings": [
+        {
+            "component": "PrimaryButton",
+            "ratio": 6.2,
+            "required_ratio": 7.0,
+            "status": "fail",
+        },
+    ],
+    "keyboard_navigation_findings": [
+        "Missing visible focus ring on tertiary action",
+    ],
+    "screen_reader_findings": [
+        "Hero landmark lacks an accessible name",
+    ],
+    "aria_findings": [
+        "aria-expanded present without controlled region id",
+    ],
+    "remediation_priority": "high",
+    "sub_agent_results": [],
+}
+
+_ACCESSIBILITY_ENFORCEMENT_SUB_AGENTS = [
+    "ContrastRatioAuditor",
+    "KeyboardNavigationAuditor",
+    "ScreenReaderSemanticAnalyzer",
+    "AriaComplianceChecker",
+]
+
+# ---------------------------------------------------------------------------
+# 18. Analytics & Feedback Intelligence Layer
+# ---------------------------------------------------------------------------
+
+_ANALYTICS_FEEDBACK_INTELLIGENCE_DESCRIPTION = """\
+Create a continuous improvement loop from behavioral evidence by integrating
+heatmaps, scroll depth, session replay, drop-off detection, and synthesized
+growth insights.
+
+Capabilities:
+  - Heatmap-informed interaction density analysis.
+  - Scroll-depth and section-attention mapping.
+  - Session replay triage for hesitation, rage clicks, and friction patterns.
+  - Funnel and form drop-off detection with prioritized intervention zones.
+  - Insight Generator synthesis that converts signals into ranked product,
+    UX, CRO, and content recommendations.
+"""
+
+_ANALYTICS_FEEDBACK_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "scope": "/feature-x",
+    "insight_cycle": "continuous",
+    "heatmap_hotspots": [
+        "Hero media attracts attention but underperforms CTA engagement",
+    ],
+    "scroll_tracking": {
+        "median_scroll_depth": 0.58,
+        "drop_zone": "pricing_section",
+    },
+    "session_replay_findings": [
+        "Repeated field corrections before consultation form submission",
+    ],
+    "dropoff_findings": [
+        "Mobile users abandon between treatment overview and trust block",
+    ],
+    "generated_insights": [
+        "Move trust evidence higher to support consultation intent",
+    ],
+    "sub_agent_results": [],
+}
+
+_ANALYTICS_FEEDBACK_SUB_AGENTS = [
+    "HeatmapAnalyst",
+    "ScrollBehaviorTracker",
+    "SessionReplayAnalyst",
+    "DropoffDetector",
+    "InsightGenerator",
+]
+
+# ---------------------------------------------------------------------------
+# 19. Deployment & Release Intelligence System
+# ---------------------------------------------------------------------------
+
+_DEPLOYMENT_RELEASE_INTELLIGENCE_DESCRIPTION = """\
+Ship safely with progressive release controls, rollback readiness, feature
+flag governance, and automated performance regression awareness.
+
+Capabilities:
+  - Canary release planning with blast-radius control.
+  - Automated rollback strategy definition and trigger conditions.
+  - Feature-flag lifecycle orchestration for guarded launches.
+  - Performance regression alerting against agreed budgets and SLOs.
+  - Premium-release readiness reporting before production promotion.
+"""
+
+_DEPLOYMENT_RELEASE_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "release_scope": "homepage-refresh",
+    "canary_plan": {
+        "enabled": True,
+        "traffic_percent": 10,
+        "segments": ["internal", "beta_patients"],
+    },
+    "rollback_plan": {
+        "automated": True,
+        "trigger_conditions": ["error_rate_spike", "lcp_budget_breach"],
+    },
+    "feature_flags": [
+        {"flag": "homepage_refresh", "status": "gated"},
+    ],
+    "performance_alerts": [
+        "Alert if LCP regresses by more than 150ms",
+    ],
+    "release_readiness": "guarded",
+    "sub_agent_results": [],
+}
+
+_DEPLOYMENT_RELEASE_SUB_AGENTS = [
+    "CanaryReleaseManager",
+    "RollbackDirector",
+    "FeatureFlagOrchestrator",
+    "PerformanceRegressionSentinel",
+]
+
+# ---------------------------------------------------------------------------
+# 20. Reputation & Trust Signal Engine
+# ---------------------------------------------------------------------------
+
+_REPUTATION_TRUST_SIGNAL_ENGINE_DESCRIPTION = """\
+Increase credibility and conversion confidence by optimizing testimonials,
+trust badges, social proof placement, and review schema markup.
+
+Capabilities:
+  - Testimonial formatting and hierarchy tuning for readability and trust.
+  - Trust badge placement strategy without cluttering premium layouts.
+  - Social proof optimization across hero, proof, and conversion surfaces.
+  - Review and testimonial schema markup planning for rich-result support.
+  - Medical-safe reputation framing that avoids overclaiming.
+"""
+
+_REPUTATION_TRUST_SIGNAL_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "scope": "/feature-x",
+    "testimonial_formatting_actions": [
+        "Shorten quote excerpts above the fold and defer full stories below",
+    ],
+    "trust_badge_placements": [
+        "Place certification badges near surgeon credentials, not primary CTA",
+    ],
+    "social_proof_optimizations": [
+        "Pair ratings summary with procedure-specific proof block",
+    ],
+    "review_schema_markup": {
+        "enabled": True,
+        "types": ["Review", "AggregateRating"],
+    },
+    "trust_readiness_score": 91,
+    "sub_agent_results": [],
+}
+
+_REPUTATION_TRUST_SIGNAL_SUB_AGENTS = [
+    "TestimonialFormatter",
+    "TrustBadgeStrategist",
+    "SocialProofOptimizer",
+    "ReviewSchemaManager",
+]
+
+# ---------------------------------------------------------------------------
+# 21. Final Polish Orchestrator
+# ---------------------------------------------------------------------------
+
+_FINAL_POLISH_ORCHESTRATOR_DESCRIPTION = """\
+Run the post-validation premium finish pass that coordinates UX Polish,
+SEO, CRO, and Brand Consistency so the final output feels intentional,
+high-trust, and premium.
+
+Capabilities:
+  - Orchestrate UX Polish Engine, SEO Engine, CRO System, and Brand
+    Consistency Engine as a single coordinated pass.
+  - Detect cross-engine conflicts such as conversion gains that weaken brand,
+    or SEO changes that compromise layout rhythm.
+  - Produce a premium-finish readiness score and prioritized final actions.
+  - Serve as the dedicated phase-6 meta-layer in the seven-phase pipeline.
+"""
+
+_FINAL_POLISH_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "scope": "/feature-x",
+    "premium_finish_score": 94,
+    "coordinated_engines": [
+        "UXPolishEngine",
+        "SEOEngine",
+        "CROSystem",
+        "BrandConsistencyEngine",
+    ],
+    "cross_engine_conflicts": [],
+    "priority_fixes": [
+        "Unify CTA emphasis with trust evidence hierarchy",
+    ],
+    "engine_reports": {},
+    "sub_agent_results": [],
+}
+
+_FINAL_POLISH_SUB_AGENTS = [
+    "PremiumPolishConductor",
 ]
 
 
@@ -619,6 +1136,16 @@ class RiskLevel(Enum):
     @property
     def priority(self) -> int:
         return {"low": 0, "medium": 1, "high": 2}[self.value]
+
+
+class PipelinePhase(Enum):
+    ANALYZE = "analyze"
+    PRUNE = "prune"
+    UPGRADE = "upgrade"
+    OPTIMIZE = "optimize"
+    VALIDATE = "validate"
+    POLISH = "polish"
+    GROWTH = "growth"
 
 
 # ---------------------------------------------------------------------------
@@ -1658,6 +2185,54 @@ def validate_codebase(
     return result
 
 
+@dataclass
+class PipelinePhaseResult:
+    """Structured result for a single maxed-out pipeline phase."""
+    phase: str
+    status: str
+    systems: List[str]
+    details: Dict[str, Any]
+    elapsed_seconds: float
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "phase": self.phase,
+            "status": self.status,
+            "systems": list(self.systems),
+            "details": self.details,
+            "elapsed_seconds": round(self.elapsed_seconds, 3),
+        }
+
+
+@dataclass
+class MaxedOutPipelineResult:
+    """Aggregate result for the AMC seven-phase premium pipeline."""
+    target: str
+    overall_status: str
+    phases: List[PipelinePhaseResult]
+    total_elapsed_seconds: float
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "target": self.target,
+            "overall_status": self.overall_status,
+            "phase_order": [phase.value for phase in PipelinePhase],
+            "phases": [phase.to_dict() for phase in self.phases],
+            "total_elapsed_seconds": round(self.total_elapsed_seconds, 3),
+        }
+
+    def to_summary(self) -> str:
+        lines = [
+            f"AMC Maxed-Out Pipeline: {self.overall_status.upper()} ({self.total_elapsed_seconds:.1f}s)",
+            f"Target: {self.target}",
+        ]
+        for phase in self.phases:
+            lines.append(
+                f"  [{phase.status.upper()}] {phase.phase} -> {', '.join(phase.systems)} ({phase.elapsed_seconds:.1f}s)"
+            )
+        return "\n".join(lines)
+
+
 # ---------------------------------------------------------------------------
 # 6. Standardized Prompt Templating — CoT / ReACT formatting
 # ---------------------------------------------------------------------------
@@ -2400,6 +2975,85 @@ def make_amc_agent(
             )
         return f"Past tasks ({len(results)}):\n" + "\n".join(lines)
 
+    def _deserialize_tool_report(raw_report: str) -> Dict[str, Any]:
+        try:
+            parsed = json.loads(raw_report)
+        except json.JSONDecodeError:
+            return {"raw_output": raw_report}
+        if isinstance(parsed, dict):
+            return parsed
+        return {"value": parsed}
+
+    def _run_engine_stack(
+        engine_calls: List[Tuple[str, Callable[[str], str]]],
+        target: str,
+    ) -> Dict[str, Any]:
+        reports: Dict[str, Any] = {}
+        for engine_name, handler in engine_calls:
+            started = time.monotonic()
+            parsed = _deserialize_tool_report(handler(target))
+            parsed["elapsed_seconds"] = round(time.monotonic() - started, 3)
+            reports[engine_name] = parsed
+        return reports
+
+    def _build_phase_result(
+        phase: PipelinePhase,
+        systems: List[str],
+        details: Dict[str, Any],
+        elapsed_seconds: float,
+        *,
+        status: str = "completed",
+    ) -> PipelinePhaseResult:
+        return PipelinePhaseResult(
+            phase=phase.value,
+            status=status,
+            systems=systems,
+            details=details,
+            elapsed_seconds=round(elapsed_seconds, 3),
+        )
+
+    def _run_specialized_engine(
+        *,
+        engine_name: str,
+        target: str,
+        skills: List[Tuple[str, float]],
+        base_report: Dict[str, Any],
+        unavailable_message: str,
+    ) -> str:
+        cid = _get_correlation_id()
+        logger.info("[%s] %s invoked for target: %s", cid, engine_name, target)
+
+        oplog = _get_current_oplog()
+        if oplog is not None:
+            oplog.record_skills(skills)
+
+        assignments = assign_sub_agents(skills, subagent_registry)
+        if not assignments:
+            return json.dumps({"error": unavailable_message}, indent=2)
+
+        if oplog is not None:
+            for agent_entry, work in assignments:
+                oplog.record_subagent(SubAgentAssignmentRecord(
+                    agent_name=agent_entry.name,
+                    task_id=work.task_id,
+                    skill_ids=list(work.skill_ids),
+                    status="running",
+                ))
+
+        results = orchestrator.parallelize(assignments)
+        report = dict(base_report)
+        report["sub_agent_results"] = [
+            {
+                "agent": r.agent_name,
+                "task": r.task_id,
+                "success": r.success,
+                "elapsed_seconds": r.elapsed_seconds,
+                "retries": r.retries,
+            }
+            for r in results
+        ]
+        return json.dumps(report, indent=2)
+
     # --- 9. SEO Intelligence Engine handler ---
 
     def _seo_engine_handler(page_path: str) -> str:
@@ -2529,6 +3183,385 @@ def make_amc_agent(
         }
         return json.dumps(report, indent=2)
 
+    # --- 11. UX Polish & Microinteraction Engine handler ---
+
+    def _ux_polish_engine_handler(surface_path: str) -> str:
+        ux_skills: List[Tuple[str, float]] = [
+            ("microinteraction_refinement", 1.0),
+            ("visual_rhythm_audit", 1.0),
+            ("cta_clarity_optimization", 1.0),
+            ("accessibility_polish", 1.0),
+        ]
+        report = dict(_UX_POLISH_OUTPUT_SCHEMA)
+        report["surface"] = surface_path
+        return _run_specialized_engine(
+            engine_name="UX Polish Engine",
+            target=surface_path,
+            skills=ux_skills,
+            base_report=report,
+            unavailable_message="No available UX polish sub-agents",
+        )
+
+    # --- 12. Conversion Rate Optimization System handler ---
+
+    def _cro_system_handler(surface_path: str) -> str:
+        cro_skills: List[Tuple[str, float]] = [
+            ("behavior_analysis", 1.0),
+            ("conversion_copy_optimization", 1.0),
+            ("funnel_architecture", 1.0),
+            ("experiment_design", 1.0),
+        ]
+        report = dict(_CRO_OUTPUT_SCHEMA)
+        report["surface"] = surface_path
+        return _run_specialized_engine(
+            engine_name="CRO System",
+            target=surface_path,
+            skills=cro_skills,
+            base_report=report,
+            unavailable_message="No available CRO sub-agents",
+        )
+
+    # --- 13. Content Quality & E-E-A-T Engine handler ---
+
+    def _eeat_engine_handler(content_scope: str) -> str:
+        eeat_skills: List[Tuple[str, float]] = [
+            ("author_credibility_audit", 1.0),
+            ("topical_authority_analysis", 1.0),
+            ("content_depth_analysis", 1.0),
+            ("trust_signal_review", 1.0),
+        ]
+        report = dict(_EEAT_OUTPUT_SCHEMA)
+        report["content_scope"] = content_scope
+        return _run_specialized_engine(
+            engine_name="Content Quality & E-E-A-T Engine",
+            target=content_scope,
+            skills=eeat_skills,
+            base_report=report,
+            unavailable_message="No available E-E-A-T sub-agents",
+        )
+
+    # --- 14. Structured Data & Rich Snippet Engine handler ---
+
+    def _structured_data_engine_handler(page_path: str) -> str:
+        """
+        Orchestrate Structured Data & Rich Snippet Engine sub-agents
+        for *page_path*.
+
+        Dispatches work to StructuredDataGenerator, SchemaValidator,
+        OpenGraphBuilder, and EntityExtractor in parallel.
+        Returns a structured JSON report following _STRUCTURED_DATA_OUTPUT_SCHEMA.
+        """
+        structured_data_skills: List[Tuple[str, float]] = [
+            ("json_ld_generation", 1.0),
+            ("schema_validation", 1.0),
+            ("opengraph_generation", 1.0),
+            ("entity_extraction", 1.0),
+        ]
+        report = dict(_STRUCTURED_DATA_OUTPUT_SCHEMA)
+        report["page"] = page_path
+        return _run_specialized_engine(
+            engine_name="Structured Data & Rich Snippet Engine",
+            target=page_path,
+            skills=structured_data_skills,
+            base_report=report,
+            unavailable_message="No available Structured Data sub-agents",
+        )
+
+    # --- 15. Internal Linking Graph Optimizer handler ---
+
+    def _internal_linking_handler(scope: str) -> str:
+        """
+        Orchestrate Internal Linking Graph Optimizer sub-agents
+        for *scope* (site-wide or a specific section).
+
+        Dispatches work to TopicClusterModeler, LinkEquityCalculator,
+        AnchorTextGenerator, and OrphanPageDetector in parallel.
+        Returns a structured JSON report following _INTERNAL_LINKING_OUTPUT_SCHEMA.
+        """
+        linking_skills: List[Tuple[str, float]] = [
+            ("topic_cluster_modeling", 1.0),
+            ("link_equity_calculation", 1.0),
+            ("anchor_text_generation", 1.0),
+            ("orphan_page_detection", 1.0),
+        ]
+        report = dict(_INTERNAL_LINKING_OUTPUT_SCHEMA)
+        return _run_specialized_engine(
+            engine_name="Internal Linking Graph Optimizer",
+            target=scope,
+            skills=linking_skills,
+            base_report=report,
+            unavailable_message="No available Internal Linking sub-agents",
+        )
+
+    # --- 16. Visual & Brand Consistency Engine handler ---
+
+    def _brand_consistency_handler(scope: str) -> str:
+        """
+        Orchestrate Visual & Brand Consistency Engine sub-agents
+        for *scope* (a component, page, or site-wide).
+
+        Dispatches work to ColourTokenAuditor, TypographyAuditor,
+        SpacingGridAuditor, and IconStyleAuditor in parallel.
+        Returns a structured JSON report following _BRAND_CONSISTENCY_OUTPUT_SCHEMA.
+        """
+        brand_skills: List[Tuple[str, float]] = [
+            ("colour_token_audit", 1.0),
+            ("typography_hierarchy_audit", 1.0),
+            ("spacing_grid_audit", 1.0),
+            ("icon_style_audit", 1.0),
+        ]
+        report = dict(_BRAND_CONSISTENCY_OUTPUT_SCHEMA)
+        return _run_specialized_engine(
+            engine_name="Visual & Brand Consistency Engine",
+            target=scope,
+            skills=brand_skills,
+            base_report=report,
+            unavailable_message="No available Brand Consistency sub-agents",
+        )
+
+    # --- 17. Accessibility Enforcement Engine handler ---
+
+    def _accessibility_enforcement_handler(scope: str) -> str:
+        accessibility_skills: List[Tuple[str, float]] = [
+            ("contrast_ratio_validation", 1.0),
+            ("keyboard_navigation_audit", 1.0),
+            ("screen_reader_semantics", 1.0),
+            ("aria_correctness_validation", 1.0),
+        ]
+        report = dict(_ACCESSIBILITY_ENFORCEMENT_OUTPUT_SCHEMA)
+        report["scope"] = scope
+        return _run_specialized_engine(
+            engine_name="Accessibility Enforcement Engine",
+            target=scope,
+            skills=accessibility_skills,
+            base_report=report,
+            unavailable_message="No available accessibility enforcement sub-agents",
+        )
+
+    # --- 18. Analytics & Feedback Intelligence Layer handler ---
+
+    def _analytics_feedback_intelligence_handler(scope: str) -> str:
+        analytics_skills: List[Tuple[str, float]] = [
+            ("heatmap_analysis", 1.0),
+            ("scroll_tracking_analysis", 1.0),
+            ("session_replay_analysis", 1.0),
+            ("dropoff_detection", 1.0),
+            ("insight_generation", 1.0),
+        ]
+        report = dict(_ANALYTICS_FEEDBACK_OUTPUT_SCHEMA)
+        report["scope"] = scope
+        return _run_specialized_engine(
+            engine_name="Analytics & Feedback Intelligence Layer",
+            target=scope,
+            skills=analytics_skills,
+            base_report=report,
+            unavailable_message="No available analytics intelligence sub-agents",
+        )
+
+    # --- 19. Deployment & Release Intelligence System handler ---
+
+    def _deployment_release_intelligence_handler(release_scope: str) -> str:
+        deployment_skills: List[Tuple[str, float]] = [
+            ("canary_release_management", 1.0),
+            ("rollback_automation", 1.0),
+            ("feature_flag_orchestration", 1.0),
+            ("performance_regression_alerting", 1.0),
+        ]
+        report = dict(_DEPLOYMENT_RELEASE_OUTPUT_SCHEMA)
+        report["release_scope"] = release_scope
+        return _run_specialized_engine(
+            engine_name="Deployment & Release Intelligence System",
+            target=release_scope,
+            skills=deployment_skills,
+            base_report=report,
+            unavailable_message="No available deployment intelligence sub-agents",
+        )
+
+    # --- 20. Reputation & Trust Signal Engine handler ---
+
+    def _reputation_trust_signal_handler(scope: str) -> str:
+        trust_skills: List[Tuple[str, float]] = [
+            ("testimonial_formatting", 1.0),
+            ("trust_badge_placement", 1.0),
+            ("social_proof_optimization", 1.0),
+            ("review_schema_markup", 1.0),
+        ]
+        report = dict(_REPUTATION_TRUST_SIGNAL_OUTPUT_SCHEMA)
+        report["scope"] = scope
+        return _run_specialized_engine(
+            engine_name="Reputation & Trust Signal Engine",
+            target=scope,
+            skills=trust_skills,
+            base_report=report,
+            unavailable_message="No available reputation and trust sub-agents",
+        )
+
+    # --- 21. Final Polish Orchestrator handler ---
+
+    def _final_polish_orchestrator_handler(scope: str) -> str:
+        conductor_skills: List[Tuple[str, float]] = [
+            ("final_polish_orchestration", 1.0),
+        ]
+        report = dict(_FINAL_POLISH_OUTPUT_SCHEMA)
+        report["scope"] = scope
+        coordinator_report = _deserialize_tool_report(
+            _run_specialized_engine(
+                engine_name="Final Polish Orchestrator",
+                target=scope,
+                skills=conductor_skills,
+                base_report=report,
+                unavailable_message="No available final polish orchestration sub-agents",
+            )
+        )
+
+        engine_reports = _run_engine_stack(
+            [
+                ("UXPolishEngine", _ux_polish_engine_handler),
+                ("SEOEngine", _seo_engine_handler),
+                ("CROSystem", _cro_system_handler),
+                ("BrandConsistencyEngine", _brand_consistency_handler),
+            ],
+            scope,
+        )
+        coordinator_report["coordinated_engines"] = list(engine_reports.keys())
+        coordinator_report["engine_reports"] = engine_reports
+        return json.dumps(coordinator_report, indent=2)
+
+    def _maxed_out_pipeline_handler(target: str) -> str:
+        pipeline_target = target.strip() or "site-wide"
+        total_start = time.monotonic()
+        phases: List[PipelinePhaseResult] = []
+
+        analyze_start = time.monotonic()
+        analyze_details = _run_engine_stack(
+            [
+                ("EEATEngine", _eeat_engine_handler),
+                ("AccessibilityEnforcementEngine", _accessibility_enforcement_handler),
+                ("AnalyticsFeedbackIntelligence", _analytics_feedback_intelligence_handler),
+            ],
+            pipeline_target,
+        )
+        phases.append(_build_phase_result(
+            PipelinePhase.ANALYZE,
+            ["EEATEngine", "AccessibilityEnforcementEngine", "AnalyticsFeedbackIntelligence"],
+            analyze_details,
+            time.monotonic() - analyze_start,
+        ))
+
+        prune_start = time.monotonic()
+        prune_details = _run_engine_stack(
+            [
+                ("EEATEngine", _eeat_engine_handler),
+                ("InternalLinkingOptimizer", _internal_linking_handler),
+                ("ReputationTrustSignalEngine", _reputation_trust_signal_handler),
+            ],
+            pipeline_target,
+        )
+        phases.append(_build_phase_result(
+            PipelinePhase.PRUNE,
+            ["EEATEngine", "InternalLinkingOptimizer", "ReputationTrustSignalEngine"],
+            prune_details,
+            time.monotonic() - prune_start,
+        ))
+
+        upgrade_start = time.monotonic()
+        upgrade_details = _run_engine_stack(
+            [
+                ("DeploymentReleaseIntelligence", _deployment_release_intelligence_handler),
+                ("StructuredDataEngine", _structured_data_engine_handler),
+                ("ReputationTrustSignalEngine", _reputation_trust_signal_handler),
+            ],
+            pipeline_target,
+        )
+        phases.append(_build_phase_result(
+            PipelinePhase.UPGRADE,
+            ["DeploymentReleaseIntelligence", "StructuredDataEngine", "ReputationTrustSignalEngine"],
+            upgrade_details,
+            time.monotonic() - upgrade_start,
+        ))
+
+        optimize_start = time.monotonic()
+        optimize_details = _run_engine_stack(
+            [
+                ("CWVOptimizer", _cwv_optimizer_handler),
+                ("CROSystem", _cro_system_handler),
+                ("AnalyticsFeedbackIntelligence", _analytics_feedback_intelligence_handler),
+            ],
+            pipeline_target,
+        )
+        phases.append(_build_phase_result(
+            PipelinePhase.OPTIMIZE,
+            ["CWVOptimizer", "CROSystem", "AnalyticsFeedbackIntelligence"],
+            optimize_details,
+            time.monotonic() - optimize_start,
+        ))
+
+        validate_start = time.monotonic()
+        validation_result = validate_codebase(sandbox)
+        validate_details: Dict[str, Any] = {
+            "ValidateCodebase": validation_result.to_dict(),
+            "AccessibilityEnforcementEngine": _deserialize_tool_report(
+                _accessibility_enforcement_handler(pipeline_target)
+            ),
+            "BrandConsistencyEngine": _deserialize_tool_report(
+                _brand_consistency_handler(pipeline_target)
+            ),
+        }
+        phases.append(_build_phase_result(
+            PipelinePhase.VALIDATE,
+            ["ValidateCodebase", "AccessibilityEnforcementEngine", "BrandConsistencyEngine"],
+            validate_details,
+            time.monotonic() - validate_start,
+            status="passed" if validation_result.overall_passed else "failed",
+        ))
+
+        polish_start = time.monotonic()
+        polish_details = {
+            "FinalPolishOrchestrator": _deserialize_tool_report(
+                _final_polish_orchestrator_handler(pipeline_target)
+            ),
+        }
+        phases.append(_build_phase_result(
+            PipelinePhase.POLISH,
+            ["FinalPolishOrchestrator"],
+            polish_details,
+            time.monotonic() - polish_start,
+        ))
+
+        growth_start = time.monotonic()
+        growth_details = _run_engine_stack(
+            [
+                ("SEOEngine", _seo_engine_handler),
+                ("CROSystem", _cro_system_handler),
+                ("AnalyticsFeedbackIntelligence", _analytics_feedback_intelligence_handler),
+                ("StructuredDataEngine", _structured_data_engine_handler),
+                ("InternalLinkingOptimizer", _internal_linking_handler),
+                ("ReputationTrustSignalEngine", _reputation_trust_signal_handler),
+            ],
+            pipeline_target,
+        )
+        phases.append(_build_phase_result(
+            PipelinePhase.GROWTH,
+            [
+                "SEOEngine",
+                "CROSystem",
+                "AnalyticsFeedbackIntelligence",
+                "StructuredDataEngine",
+                "InternalLinkingOptimizer",
+                "ReputationTrustSignalEngine",
+            ],
+            growth_details,
+            time.monotonic() - growth_start,
+        ))
+
+        pipeline_result = MaxedOutPipelineResult(
+            target=pipeline_target,
+            overall_status="passed" if validation_result.overall_passed else "attention_required",
+            phases=phases,
+            total_elapsed_seconds=round(time.monotonic() - total_start, 3),
+        )
+        return json.dumps(pipeline_result.to_dict(), indent=2)
+
     tools = [
         Tool(
             name="Copilot",
@@ -2626,6 +3659,146 @@ def make_amc_agent(
                 "Targets: LCP < 2.5s, CLS < 0.1, INP < 200ms, TTFB < 800ms. "
                 "Sub-agents: CriticalRenderPathAnalyzer, AssetCompressor, "
                 "LazyLoadController, CacheStrategyManager."
+            ),
+        ),
+        Tool(
+            name="UXPolishEngine",
+            func=_ux_polish_engine_handler,
+            description=(
+                "UX Polish & Microinteraction Engine — refine premium interaction "
+                "quality, spacing, typography, CTA clarity, and accessibility for "
+                "a given page or surface path. Input is a route or component path. "
+                "Returns structured JSON with rhythm issues, CTA refinements, and "
+                "accessibility polish actions. Sub-agents: MicrointeractionOptimizer, "
+                "VisualRhythmAuditor, CTAInteractionDesigner, AccessibilityPolisher."
+            ),
+        ),
+        Tool(
+            name="CROSystem",
+            func=_cro_system_handler,
+            description=(
+                "Conversion Rate Optimization System — analyze funnel friction, CTA "
+                "placement, conversion copy, and experiment hypotheses for a given "
+                "page or flow path. Input is a route or flow label. Returns structured "
+                "JSON with funnel findings, CTA recommendations, and experiment ideas. "
+                "Sub-agents: BehaviorAnalyst, CopyOptimizer, FunnelArchitect, ConversionTester."
+            ),
+        ),
+        Tool(
+            name="EEATEngine",
+            func=_eeat_engine_handler,
+            description=(
+                "Content Quality & E-E-A-T Engine — audit expertise, experience, "
+                "authority, trust, and content-depth signals for a page, content type, "
+                "or corpus scope. Returns structured JSON with author-signal findings, "
+                "topical gaps, trust recommendations, and pruning flags. Sub-agents: "
+                "ExpertiseValidator, ExperienceAuditor, AuthorityMapper, TrustworthinessChecker."
+            ),
+        ),
+        Tool(
+            name="StructuredDataEngine",
+            func=_structured_data_engine_handler,
+            description=(
+                "Structured Data & Rich Snippet Engine — automatically generate, "
+                "validate, and inject JSON-LD markup for FAQPage, BreadcrumbList, "
+                "OpenGraph, Twitter Card, Product, Review, and MedicalWebPage schemas. "
+                "Parses content to identify entities and constructs schema.org markup. "
+                "Includes OpenGraph fallback when structured data parsing fails. "
+                "Input is a page path (e.g. '/zabiegi/liposukcja'). "
+                "Sub-agents: StructuredDataGenerator, SchemaValidator, "
+                "OpenGraphBuilder, EntityExtractor."
+            ),
+        ),
+        Tool(
+            name="InternalLinkingOptimizer",
+            func=_internal_linking_handler,
+            description=(
+                "Internal Linking Graph Optimizer — constructs a dynamic topic cluster "
+                "model, calculates PageRank-inspired link equity flow, suggests optimal "
+                "internal links with varied anchor text, detects orphaned pages, and "
+                "generates hub-and-spoke architecture reports. Prioritises deep links "
+                "over homepage links. Input is a scope label (e.g. 'site-wide' or "
+                "'/zabiegi'). Sub-agents: TopicClusterModeler, LinkEquityCalculator, "
+                "AnchorTextGenerator, OrphanPageDetector."
+            ),
+        ),
+        Tool(
+            name="BrandConsistencyEngine",
+            func=_brand_consistency_handler,
+            description=(
+                "Visual & Brand Consistency Engine — audits generated or managed assets "
+                "against the AMC design system token library. Checks colour contrast "
+                "(WCAG AA), typographic hierarchy, 4px/8px spacing grid, border-radius "
+                "tokens, icon library consistency, and GlassPanel layer integrity. "
+                "Flags deviations and suggests corrections or auto-applies brand presets. "
+                "Input is a scope identifier (e.g. 'site-wide' or '/components/hero'). "
+                "Sub-agents: ColourTokenAuditor, TypographyAuditor, SpacingGridAuditor, "
+                "IconStyleAuditor."
+            ),
+        ),
+        Tool(
+            name="AccessibilityEnforcementEngine",
+            func=_accessibility_enforcement_handler,
+            description=(
+                "Accessibility Enforcement Engine — strictly validate WCAG AAA readiness "
+                "for contrast ratios, keyboard navigation, screen-reader semantics, and "
+                "ARIA correctness. Input is a route, component path, or scope label. "
+                "Returns structured JSON with remediation priorities and accessibility "
+                "findings. Sub-agents: ContrastRatioAuditor, KeyboardNavigationAuditor, "
+                "ScreenReaderSemanticAnalyzer, AriaComplianceChecker."
+            ),
+        ),
+        Tool(
+            name="AnalyticsFeedbackIntelligence",
+            func=_analytics_feedback_intelligence_handler,
+            description=(
+                "Analytics & Feedback Intelligence Layer — synthesize heatmaps, scroll "
+                "tracking, session replay, and drop-off detection into prioritized "
+                "improvement insights for a given scope. Input is a route, funnel, or "
+                "scope label. Sub-agents: HeatmapAnalyst, ScrollBehaviorTracker, "
+                "SessionReplayAnalyst, DropoffDetector, InsightGenerator."
+            ),
+        ),
+        Tool(
+            name="DeploymentReleaseIntelligence",
+            func=_deployment_release_intelligence_handler,
+            description=(
+                "Deployment & Release Intelligence System — plan canary releases, rollback "
+                "automation, feature flag guardrails, and performance regression alerts for "
+                "a release scope. Input is a release label or target surface. Sub-agents: "
+                "CanaryReleaseManager, RollbackDirector, FeatureFlagOrchestrator, "
+                "PerformanceRegressionSentinel."
+            ),
+        ),
+        Tool(
+            name="ReputationTrustSignalEngine",
+            func=_reputation_trust_signal_handler,
+            description=(
+                "Reputation & Trust Signal Engine — optimize testimonials formatting, trust "
+                "badge placement, social proof hierarchy, and review schema markup for a "
+                "given surface. Input is a route, component path, or scope label. "
+                "Sub-agents: TestimonialFormatter, TrustBadgeStrategist, "
+                "SocialProofOptimizer, ReviewSchemaManager."
+            ),
+        ),
+        Tool(
+            name="FinalPolishOrchestrator",
+            func=_final_polish_orchestrator_handler,
+            description=(
+                "Final Polish Orchestrator — run the post-validation premium finish layer "
+                "that coordinates UXPolishEngine, SEOEngine, CROSystem, and "
+                "BrandConsistencyEngine into one structured report. Input is a route, "
+                "component, or scope label."
+            ),
+        ),
+        Tool(
+            name="MaxedOutPipeline",
+            func=_maxed_out_pipeline_handler,
+            description=(
+                "Run the AMC seven-phase maxed-out pipeline in strict order: Analyze, "
+                "Prune, Upgrade, Optimize, Validate, Polish, Growth. Input is a scope "
+                "label such as 'site-wide' or '/homepage'. Returns structured JSON with "
+                "per-phase system outputs and overall validation status."
             ),
         ),
     ]
@@ -2727,7 +3900,12 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "database_management", "security_audit", "performance_optimization",
             "design_system", "seo_optimization", "i18n_management", "testing",
             "amc_engineering", "amc_design", "amc_medical",
-            "amc_security", "amc_performance",
+            "amc_security", "amc_performance", "ux_polish",
+            "cro_system", "eeat_engine",
+            "structured_data", "internal_linking", "brand_consistency",
+            "accessibility_enforcement", "analytics_feedback_intelligence",
+            "deployment_release_intelligence", "reputation_trust_signal",
+            "final_polish_orchestration",
         ],
         max_concurrent=4,
     ))
@@ -2744,7 +3922,8 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="ContentWriter",
         capabilities=[
             "headline_generator", "cta_optimizer", "faq_generator",
-            "safety_validator", "task_management",
+            "safety_validator", "task_management", "cro_system",
+            "eeat_engine", "reputation_trust_signal",
         ],
         max_concurrent=4,
     ))
@@ -2761,14 +3940,16 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
     registry.register(SubAgentEntry(
         name="DesignAgent",
         capabilities=[
-            "amc_design", "design_system", "ui_figma_pipeline",
+            "amc_design", "design_system", "ui_figma_pipeline", "ux_polish",
+            "brand_consistency", "accessibility_enforcement",
+            "reputation_trust_signal", "final_polish_orchestration",
         ],
         max_concurrent=4,
     ))
     registry.register(SubAgentEntry(
         name="MedicalAgent",
         capabilities=[
-            "amc_medical", "faq_generator", "safety_validator",
+            "amc_medical", "faq_generator", "safety_validator", "eeat_engine",
         ],
         max_concurrent=4,
     ))
@@ -2783,6 +3964,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="PerformanceAgent",
         capabilities=[
             "amc_performance", "performance_optimization",
+            "analytics_feedback_intelligence", "deployment_release_intelligence",
         ],
         max_concurrent=4,
     ))
@@ -2821,7 +4003,10 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
     ))
     registry.register(SubAgentEntry(
         name="ResearcherAgent",
-        capabilities=["code_analysis", "seo_optimization"],
+        capabilities=[
+            "code_analysis", "seo_optimization", "eeat_engine",
+            "reputation_trust_signal",
+        ],
         max_concurrent=4,
     ))
     registry.register(SubAgentEntry(
@@ -2831,7 +4016,10 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
     ))
     registry.register(SubAgentEntry(
         name="ReviewerAgent",
-        capabilities=["safety_validator", "security_audit", "code_analysis"],
+        capabilities=[
+            "safety_validator", "security_audit", "code_analysis",
+            "accessibility_enforcement", "reputation_trust_signal",
+        ],
         max_concurrent=2,
     ))
     registry.register(SubAgentEntry(
@@ -2841,7 +4029,10 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
     ))
     registry.register(SubAgentEntry(
         name="MonitorAgent",
-        capabilities=["performance_optimization", "task_management"],
+        capabilities=[
+            "performance_optimization", "task_management",
+            "analytics_feedback_intelligence", "deployment_release_intelligence",
+        ],
         max_concurrent=2,
     ))
 
@@ -2858,7 +4049,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="ContentOptimizer",
         capabilities=[
             "seo_optimization", "content_optimization", "entity_enrichment",
-            "semantic_html", "schema_injection",
+            "semantic_html", "schema_injection", "structured_data",
         ],
         max_concurrent=4,
     ))
@@ -2911,6 +4102,365 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
             "preconnect", "resource_preloading",
         ],
         max_concurrent=4,
+    ))
+
+    # --- 11. UX Polish & Microinteraction Engine sub-agents ---
+    registry.register(SubAgentEntry(
+        name="MicrointeractionOptimizer",
+        capabilities=[
+            "ux_polish", "microinteraction_refinement", "transition_tuning",
+            "loading_sequence_polish",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="VisualRhythmAuditor",
+        capabilities=[
+            "ux_polish", "visual_rhythm_audit", "spacing_consistency",
+            "hierarchy_refinement",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="CTAInteractionDesigner",
+        capabilities=[
+            "ux_polish", "cta_clarity_optimization", "cta_prominence",
+            "interaction_affordance",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="AccessibilityPolisher",
+        capabilities=[
+            "ux_polish", "accessibility_polish", "wcag_aaa_refinement",
+            "focus_state_tuning",
+        ],
+        max_concurrent=4,
+    ))
+
+    # --- 12. Conversion Rate Optimization System sub-agents ---
+    registry.register(SubAgentEntry(
+        name="BehaviorAnalyst",
+        capabilities=[
+            "cro_system", "behavior_analysis", "dropoff_analysis",
+            "engagement_signal_review",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="CopyOptimizer",
+        capabilities=[
+            "cro_system", "conversion_copy_optimization", "cta_messaging",
+            "value_prop_refinement",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="FunnelArchitect",
+        capabilities=[
+            "cro_system", "funnel_architecture", "pathway_simplification",
+            "form_flow_optimization",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="ConversionTester",
+        capabilities=[
+            "cro_system", "experiment_design", "ab_test_hypotheses",
+            "multivariate_testing",
+        ],
+        max_concurrent=4,
+    ))
+
+    # --- 13. Content Quality & E-E-A-T Engine sub-agents ---
+    registry.register(SubAgentEntry(
+        name="ExpertiseValidator",
+        capabilities=[
+            "eeat_engine", "author_credibility_audit", "expertise_signals",
+            "medical_review_audit",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="ExperienceAuditor",
+        capabilities=[
+            "eeat_engine", "content_depth_analysis", "experience_signal_review",
+            "content_quality_audit",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="AuthorityMapper",
+        capabilities=[
+            "eeat_engine", "topical_authority_analysis", "coverage_gap_analysis",
+            "authority_mapping",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="TrustworthinessChecker",
+        capabilities=[
+            "eeat_engine", "trust_signal_review", "duplicate_content_detection",
+            "thin_content_detection",
+        ],
+        max_concurrent=4,
+    ))
+
+    # --- 14. Structured Data & Rich Snippet Engine sub-agents ---
+    registry.register(SubAgentEntry(
+        name="StructuredDataGenerator",
+        capabilities=[
+            "structured_data", "json_ld_generation", "schema_org",
+            "faq_schema", "breadcrumb_schema", "product_schema",
+            "review_schema", "medical_web_page_schema",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="SchemaValidator",
+        capabilities=[
+            "structured_data", "schema_validation", "rich_results_test",
+            "json_ld_validation",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="OpenGraphBuilder",
+        capabilities=[
+            "structured_data", "opengraph_generation", "twitter_card_generation",
+            "social_meta_tags",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="EntityExtractor",
+        capabilities=[
+            "structured_data", "entity_extraction", "content_parsing",
+            "relationship_detection",
+        ],
+        max_concurrent=4,
+    ))
+
+    # --- 15. Internal Linking Graph Optimizer sub-agents ---
+    registry.register(SubAgentEntry(
+        name="TopicClusterModeler",
+        capabilities=[
+            "internal_linking", "topic_cluster_modeling", "pillar_page_identification",
+            "hub_spoke_architecture",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="LinkEquityCalculator",
+        capabilities=[
+            "internal_linking", "link_equity_calculation", "pagerank_analysis",
+            "authority_distribution",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="AnchorTextGenerator",
+        capabilities=[
+            "internal_linking", "anchor_text_generation", "semantic_linking",
+            "contextual_link_insertion",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="OrphanPageDetector",
+        capabilities=[
+            "internal_linking", "orphan_page_detection", "link_graph_analysis",
+            "crawl_path_optimization",
+        ],
+        max_concurrent=4,
+    ))
+
+    # --- 16. Visual & Brand Consistency Engine sub-agents ---
+    registry.register(SubAgentEntry(
+        name="ColourTokenAuditor",
+        capabilities=[
+            "brand_consistency", "colour_token_audit", "contrast_validation",
+            "wcag_aa_contrast", "palette_compliance",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="TypographyAuditor",
+        capabilities=[
+            "brand_consistency", "typography_hierarchy_audit", "font_scale_check",
+            "heading_order_validation",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="SpacingGridAuditor",
+        capabilities=[
+            "brand_consistency", "spacing_grid_audit", "4px_8px_grid",
+            "spacing_token_compliance",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="IconStyleAuditor",
+        capabilities=[
+            "brand_consistency", "icon_style_audit", "icon_library_consistency",
+            "line_weight_check",
+        ],
+        max_concurrent=4,
+    ))
+
+    # --- 17. Accessibility Enforcement Engine sub-agents ---
+    registry.register(SubAgentEntry(
+        name="ContrastRatioAuditor",
+        capabilities=[
+            "accessibility_enforcement", "contrast_ratio_validation",
+            "wcag_aaa_contrast", "contrast_token_audit",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="KeyboardNavigationAuditor",
+        capabilities=[
+            "accessibility_enforcement", "keyboard_navigation_audit",
+            "focus_order_validation", "tab_sequence_review",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="ScreenReaderSemanticAnalyzer",
+        capabilities=[
+            "accessibility_enforcement", "screen_reader_semantics",
+            "semantic_landmark_analysis", "screen_reader_announcement_review",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="AriaComplianceChecker",
+        capabilities=[
+            "accessibility_enforcement", "aria_correctness_validation",
+            "aria_pattern_audit", "accessible_name_validation",
+        ],
+        max_concurrent=4,
+    ))
+
+    # --- 18. Analytics & Feedback Intelligence Layer sub-agents ---
+    registry.register(SubAgentEntry(
+        name="HeatmapAnalyst",
+        capabilities=[
+            "analytics_feedback_intelligence", "heatmap_analysis",
+            "attention_mapping", "interaction_density_analysis",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="ScrollBehaviorTracker",
+        capabilities=[
+            "analytics_feedback_intelligence", "scroll_tracking_analysis",
+            "scroll_depth_analysis", "engagement_curve_analysis",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="SessionReplayAnalyst",
+        capabilities=[
+            "analytics_feedback_intelligence", "session_replay_analysis",
+            "friction_replay_review", "rage_click_detection",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="DropoffDetector",
+        capabilities=[
+            "analytics_feedback_intelligence", "dropoff_detection",
+            "journey_abandonment_analysis", "form_exit_detection",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="InsightGenerator",
+        capabilities=[
+            "analytics_feedback_intelligence", "insight_generation",
+            "continuous_improvement_loop", "prioritized_growth_recommendations",
+        ],
+        max_concurrent=4,
+    ))
+
+    # --- 19. Deployment & Release Intelligence System sub-agents ---
+    registry.register(SubAgentEntry(
+        name="CanaryReleaseManager",
+        capabilities=[
+            "deployment_release_intelligence", "canary_release_management",
+            "progressive_rollout", "release_segmentation",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="RollbackDirector",
+        capabilities=[
+            "deployment_release_intelligence", "rollback_automation",
+            "blast_radius_control", "release_recovery",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="FeatureFlagOrchestrator",
+        capabilities=[
+            "deployment_release_intelligence", "feature_flag_orchestration",
+            "release_guardrails", "flag_lifecycle_management",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="PerformanceRegressionSentinel",
+        capabilities=[
+            "deployment_release_intelligence", "performance_regression_alerting",
+            "lighthouse_regression_monitoring", "slo_breach_detection",
+        ],
+        max_concurrent=4,
+    ))
+
+    # --- 20. Reputation & Trust Signal Engine sub-agents ---
+    registry.register(SubAgentEntry(
+        name="TestimonialFormatter",
+        capabilities=[
+            "reputation_trust_signal", "testimonial_formatting",
+            "proof_excerpt_structuring", "medical_testimonial_safety",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="TrustBadgeStrategist",
+        capabilities=[
+            "reputation_trust_signal", "trust_badge_placement",
+            "credential_signal_placement", "assurance_hierarchy_design",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="SocialProofOptimizer",
+        capabilities=[
+            "reputation_trust_signal", "social_proof_optimization",
+            "review_highlight_selection", "credibility_signal_balancing",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="ReviewSchemaManager",
+        capabilities=[
+            "reputation_trust_signal", "review_schema_markup",
+            "aggregate_rating_schema", "testimonial_schema_governance",
+        ],
+        max_concurrent=4,
+    ))
+
+    # --- 21. Final Polish Orchestrator sub-agents ---
+    registry.register(SubAgentEntry(
+        name="PremiumPolishConductor",
+        capabilities=[
+            "final_polish_orchestration", "polish_phase_coordination",
+            "premium_finish_scoring", "cross_engine_refinement",
+        ],
+        max_concurrent=2,
     ))
 
 

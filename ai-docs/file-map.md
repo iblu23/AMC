@@ -631,3 +631,81 @@ export default async function MarketingLayout({
 - `src/lib/`: Inline test files for utilities (`*.test.ts`).
 - `src/hooks/__tests__/`: Hook tests.
 - `src/domains/**/services/__tests__/`: Domain service tests.
+
+---
+
+## Global Brain — 21-System Mesh File Map
+
+Modular architecture derived from `AMC_LangChain.py` (3 386 lines).
+Each system maps to a specific file in the target directory structure.
+
+### Orchestrator & Entry Point
+
+| System | Name                      | File Path |
+| ------ | ------------------------- | --------- |
+| 21     | Final Polish Orchestrator | `main.py` |
+
+### `/core` — The Cognitive Engine (Systems 1, 2, 3, 6, 7)
+
+| System | Name                           | File Path                   |
+| ------ | ------------------------------ | --------------------------- |
+| 1      | Secure Tool Action Wrapping    | `core/agent_core.py`        |
+| 2      | Dynamic Skill Registry         | `core/reasoning_engine.py`  |
+| 3      | Sub-Agent Orchestration Engine | `core/tool_orchestrator.py` |
+| 6      | Standardized Prompt Templating | `core/reasoning_engine.py`  |
+| 7      | Persistent Memory & Context    | `core/memory_system.py`     |
+| —      | Shared Utilities & Constants   | `core/utils.py`             |
+| —      | Output Evaluation & Refinement | `core/reflection_module.py` |
+
+### `/growth` — The Revenue & Engagement Layer (Systems 9, 12, 13, 14, 15, 20)
+
+| System | Name                               | File Path                      |
+| ------ | ---------------------------------- | ------------------------------ |
+| 9      | SEO Intelligence Engine            | `growth/seo_engine.py`         |
+| 14     | Schema / Structured Data Injection | `growth/seo_engine.py`         |
+| 15     | Internal Linking Optimizer         | `growth/seo_engine.py`         |
+| 12     | Conversion Rate Optimization (CRO) | `growth/cro_system.py`         |
+| 13     | Content Quality & E-E-A-T Engine   | `growth/cro_system.py`         |
+| 20     | Trust Signal Generator             | `growth/cro_system.py`         |
+| —      | User Modeling & Personalization    | `growth/personalization.py`    |
+| —      | Interaction Analytics & Retention  | `growth/engagement_tracker.py` |
+
+### `/polish` — The Premium Experience (Systems 11, 16, 17)
+
+| System | Name                                | File Path                     |
+| ------ | ----------------------------------- | ----------------------------- |
+| 11     | UX Polish & Microinteraction Engine | `polish/brand_consistency.py` |
+| 16     | Brand Consistency & Visual Identity | `polish/brand_consistency.py` |
+| 17     | Accessibility (WCAG AAA)            | `polish/accessibility.py`     |
+| —      | Frontend Component Integration      | `polish/ui_synergy.py`        |
+
+### `/infrastructure` — The Operational Shield (Systems 4, 5, 8, 10, 18, 19)
+
+| System | Name                                | File Path                              |
+| ------ | ----------------------------------- | -------------------------------------- |
+| 4      | Structured Operation Logging        | `infrastructure/analytics_intel.py`    |
+| 5      | Validation Pipeline                 | `infrastructure/deployment_manager.py` |
+| 8      | Security & Compliance Enforcement   | `infrastructure/security_layer.py`     |
+| 10     | Core Web Vitals & Performance       | `infrastructure/performance.py`        |
+| 18     | Real-time Monitoring & Alerts       | `infrastructure/monitoring_alerts.py`  |
+| 19     | Cost Governance & Resource Tracking | `infrastructure/cost_governance.py`    |
+
+### `/config` — Centralized Configuration
+
+| File                 | Purpose                                    |
+| -------------------- | ------------------------------------------ |
+| `config/settings.py` | Global settings, feature flags, env config |
+| `config/prompts/`    | Managed prompt templates & chains          |
+
+### Source Traceability
+
+All systems originate from `AMC_LangChain.py`. Phase 2 extracts Systems 14,
+15, and 20 first. Remaining systems follow the same isolation pattern in
+subsequent phases.
+
+| Monolith Section (Line Range) | Target Module          |
+| ----------------------------- | ---------------------- |
+| Lines 171–240 (SEO Engine)    | `growth/seo_engine.py` |
+| Lines 334–380 (CRO System)    | `growth/cro_system.py` |
+| Lines 385–425 (E-E-A-T)       | `growth/cro_system.py` |
+| Lines 66–168 (Utils/Consts)   | `core/utils.py`        |

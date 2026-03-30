@@ -328,6 +328,76 @@ Every reply MUST delegate to sub-agents when a specialised agent exists. This re
 | LazyLoadController         | Priority hints, layout shift prevention   |
 | CacheStrategyManager       | Cache headers, service worker, preconnect |
 
+### UX Polish & Microinteraction Engine Sub-Agents
+
+| Agent                     | Capabilities                                      |
+| ------------------------- | ------------------------------------------------- |
+| MicrointeractionOptimizer | Hover/focus/loading refinement, transition tuning |
+| VisualRhythmAuditor       | Spacing consistency, typography, hierarchy rhythm |
+| CTAInteractionDesigner    | CTA prominence, clarity, interaction affordance   |
+| AccessibilityPolisher     | WCAG AAA refinement, focus state, motion fallback |
+
+### Accessibility Enforcement Engine Sub-Agents
+
+| Agent                        | Capabilities                                        |
+| ---------------------------- | --------------------------------------------------- |
+| ContrastRatioAuditor         | WCAG AAA contrast ratios, token contrast validation |
+| KeyboardNavigationAuditor    | Tab order, focus flow, keyboard-only reachability   |
+| ScreenReaderSemanticAnalyzer | Landmarks, headings, names, announcements           |
+| AriaComplianceChecker        | ARIA roles, states, properties, accessible names    |
+
+### Analytics & Feedback Intelligence Layer Sub-Agents
+
+| Agent                 | Capabilities                                    |
+| --------------------- | ----------------------------------------------- |
+| HeatmapAnalyst        | Interaction heatmaps and attention mapping      |
+| ScrollBehaviorTracker | Scroll depth, section attention, engagement     |
+| SessionReplayAnalyst  | Replay triage, friction review, rage clicks     |
+| DropoffDetector       | Funnel abandonment and form exit detection      |
+| InsightGenerator      | Prioritized insights and continuous improvement |
+
+### Deployment & Release Intelligence System Sub-Agents
+
+| Agent                         | Capabilities                                     |
+| ----------------------------- | ------------------------------------------------ |
+| CanaryReleaseManager          | Progressive rollout and blast-radius control     |
+| RollbackDirector              | Automated rollback and release recovery          |
+| FeatureFlagOrchestrator       | Feature flag guardrails and lifecycle management |
+| PerformanceRegressionSentinel | Regression alerting and SLO monitoring           |
+
+### Reputation & Trust Signal Engine Sub-Agents
+
+| Agent                | Capabilities                                  |
+| -------------------- | --------------------------------------------- |
+| TestimonialFormatter | Testimonials formatting and proof structuring |
+| TrustBadgeStrategist | Trust badge hierarchy and placement           |
+| SocialProofOptimizer | Social proof ordering and credibility balance |
+| ReviewSchemaManager  | Review schema and aggregate rating governance |
+
+### Final Polish Orchestrator Sub-Agents
+
+| Agent                  | Capabilities                                  |
+| ---------------------- | --------------------------------------------- |
+| PremiumPolishConductor | Phase-6 coordination and premium finish score |
+
+### CRO System Sub-Agents
+
+| Agent            | Capabilities                                 |
+| ---------------- | -------------------------------------------- |
+| BehaviorAnalyst  | Drop-off analysis, engagement interpretation |
+| CopyOptimizer    | Conversion copy, CTA messaging, value props  |
+| FunnelArchitect  | Conversion pathways, form flow optimization  |
+| ConversionTester | A/B and multivariate experiment planning     |
+
+### Content Quality & E-E-A-T Engine Sub-Agents
+
+| Agent                  | Capabilities                                   |
+| ---------------------- | ---------------------------------------------- |
+| ExpertiseValidator     | Author credibility, expertise, medical review  |
+| ExperienceAuditor      | Content depth, experience signals, quality     |
+| AuthorityMapper        | Topical authority, coverage gaps               |
+| TrustworthinessChecker | Trust signals, duplicate content, thin content |
+
 ---
 
 ## LangChain Orchestrator Sync
@@ -335,7 +405,7 @@ Every reply MUST delegate to sub-agents when a specialised agent exists. This re
 The `AMC_LangChain.py` orchestrator mirrors the agent registry above. Both systems share:
 
 - **Sub-agent registry**: `_register_default_subagents()` in Python ↔ this table
-- **Skill definitions**: `skills/skills.json` (22 skills: 15 domain + 4 writing + 3 infrastructure)
+- **Skill definitions**: `skills/skills.json` (30 skills: 23 domain + 4 writing + 3 infrastructure)
 - **Skill routing**: `ai-docs/skill-routing.md` prompt intent→skill→agent routing
 - **Allowed commands**: `skills/allowed_commands.json` terminal sandbox
 - **Compliance guard**: PII scrubbing, secret redaction, dangerous command blocking

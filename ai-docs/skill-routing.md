@@ -354,57 +354,95 @@ These are the valid skill IDs for routing. Writing skills route through `.github
 
 ### Domain Skills (LangChain + Copilot Agent Delegation)
 
-| Skill ID                   | Registered In        | Domain                                 | Delegated To              |
-| -------------------------- | -------------------- | -------------------------------------- | ------------------------- |
-| `code_analysis`            | `skills/skills.json` | Codebase search, pattern analysis      | AMC, Explore              |
-| `file_editing`             | `skills/skills.json` | Safe file edits with backup            | AMC, EngineeringAgent     |
-| `terminal_execution`       | `skills/skills.json` | Sandboxed command execution            | AMC, EngineeringAgent     |
-| `database_management`      | `skills/skills.json` | Drizzle ORM, migrations, queries       | AMC, EngineeringAgent     |
-| `security_audit`           | `skills/skills.json` | WAF, auth, vulnerability assessment    | AMC, SecurityAgent        |
-| `performance_optimization` | `skills/skills.json` | Lighthouse, LCP, bundle, caching       | AMC, PerformanceAgent     |
-| `design_system`            | `skills/skills.json` | Glassmorphism, theme, UI components    | AMC, DesignAgent          |
-| `seo_optimization`         | `skills/skills.json` | Schema.org, meta, location SEO         | AMC, Explore              |
-| `i18n_management`          | `skills/skills.json` | next-intl, pl/en/de locales            | AMC, I18nAgent            |
-| `testing`                  | `skills/skills.json` | Vitest, Playwright, E2E                | AMC, Explore              |
-| `amc_engineering`          | `skills/skills.json` | SSR/ISR, DB, full-stack architecture   | AMC, EngineeringAgent     |
-| `amc_design`               | `skills/skills.json` | Glassmorphism, GSAP, three.js, Figma   | DesignAgent, UIFigmaAgent |
-| `amc_medical`              | `skills/skills.json` | Medical UX, compliance, branding       | MedicalAgent              |
-| `amc_security`             | `skills/skills.json` | WAF, RBAC, Argon2, GDPR, TOTP          | SecurityAgent             |
-| `amc_performance`          | `skills/skills.json` | LCP, INP, Redis/Upstash, CDN           | PerformanceAgent          |
-| `antigravity_orchestrator` | `skills/skills.json` | Multi-step coordination, visual checks | AntigravityOrchestrator   |
-| `ui_figma_pipeline`        | `skills/skills.json` | Figma sync, token normalization        | UIFigmaAgent              |
+| Skill ID                          | Registered In        | Domain                                    | Delegated To                   |
+| --------------------------------- | -------------------- | ----------------------------------------- | ------------------------------ |
+| `code_analysis`                   | `skills/skills.json` | Codebase search, pattern analysis         | AMC, Explore                   |
+| `file_editing`                    | `skills/skills.json` | Safe file edits with backup               | AMC, EngineeringAgent          |
+| `terminal_execution`              | `skills/skills.json` | Sandboxed command execution               | AMC, EngineeringAgent          |
+| `database_management`             | `skills/skills.json` | Drizzle ORM, migrations, queries          | AMC, EngineeringAgent          |
+| `security_audit`                  | `skills/skills.json` | WAF, auth, vulnerability assessment       | AMC, SecurityAgent             |
+| `performance_optimization`        | `skills/skills.json` | Lighthouse, LCP, bundle, caching          | AMC, PerformanceAgent          |
+| `design_system`                   | `skills/skills.json` | Glassmorphism, theme, UI components       | AMC, DesignAgent               |
+| `seo_optimization`                | `skills/skills.json` | Schema.org, meta, location SEO            | AMC, Explore                   |
+| `i18n_management`                 | `skills/skills.json` | next-intl, pl/en/de locales               | AMC, I18nAgent                 |
+| `testing`                         | `skills/skills.json` | Vitest, Playwright, E2E                   | AMC, Explore                   |
+| `amc_engineering`                 | `skills/skills.json` | SSR/ISR, DB, full-stack architecture      | AMC, EngineeringAgent          |
+| `amc_design`                      | `skills/skills.json` | Glassmorphism, GSAP, three.js, Figma      | DesignAgent, UIFigmaAgent      |
+| `amc_medical`                     | `skills/skills.json` | Medical UX, compliance, branding          | MedicalAgent                   |
+| `amc_security`                    | `skills/skills.json` | WAF, RBAC, Argon2, GDPR, TOTP             | SecurityAgent                  |
+| `amc_performance`                 | `skills/skills.json` | LCP, INP, Redis/Upstash, CDN              | PerformanceAgent               |
+| `antigravity_orchestrator`        | `skills/skills.json` | Multi-step coordination, visual checks    | AntigravityOrchestrator        |
+| `ui_figma_pipeline`               | `skills/skills.json` | Figma sync, token normalization           | UIFigmaAgent                   |
+| `ux_polish`                       | `skills/skills.json` | Microinteractions, rhythm, CTA polish     | DesignAgent, AMC               |
+| `cro_system`                      | `skills/skills.json` | Funnel analysis, CTA optimization         | ContentWriter, AMC             |
+| `eeat_engine`                     | `skills/skills.json` | Expertise, authority, trust quality       | MedicalAgent, ResearcherAgent  |
+| `accessibility_enforcement`       | `skills/skills.json` | WCAG AAA validation and ARIA enforcement  | DesignAgent, ReviewerAgent     |
+| `analytics_feedback_intelligence` | `skills/skills.json` | Heatmaps, replay, drop-off insights       | PerformanceAgent, MonitorAgent |
+| `deployment_release_intelligence` | `skills/skills.json` | Canary, rollback, flags, regressions      | PerformanceAgent, AMC          |
+| `reputation_trust_signal`         | `skills/skills.json` | Testimonials, trust badges, review schema | ContentWriter, ResearcherAgent |
+| `final_polish_orchestration`      | `skills/skills.json` | Post-validation premium polish meta-layer | DesignAgent, AMC               |
 
 ### Sub-Agent Registry (LangChain Orchestrator)
 
 The following sub-agents are registered in `AMC_LangChain.py` → `_register_default_subagents()` and mirrored in `AGENTS.md`:
 
-| Agent                      | Max Concurrent | Primary Skills                          |
-| -------------------------- | -------------- | --------------------------------------- |
-| AMC                        | 4              | All engineering + domain skills         |
-| Explore                    | 6              | code_analysis, seo, testing             |
-| ContentWriter              | 4              | headlines, CTAs, FAQs, safety           |
-| EngineeringAgent           | 4              | engineering, DB, terminal, testing      |
-| DesignAgent                | 4              | design, glassmorphism, UI-Figma         |
-| MedicalAgent               | 4              | medical UX, FAQs, safety compliance     |
-| SecurityAgent              | 4              | WAF, auth, RBAC, audit                  |
-| PerformanceAgent           | 4              | LCP, INP, caching, CDN                  |
-| I18nAgent                  | 4              | next-intl locales                       |
-| UIFigmaAgent               | 2              | Figma sync, token normalization         |
-| AntigravityOrchestrator    | 2              | Multi-step, visual validation           |
-| PlannerAgent               | 2              | Task decomposition, workflow graphs     |
-| ResearcherAgent            | 4              | Source validation, best practices       |
-| RAGKnowledgeAgent          | 2              | Memory retrieval, vector-sync           |
-| ReviewerAgent              | 2              | Quality gates, compliance sign-off      |
-| MemoryAgent                | 2              | Context persistence, vector payloads    |
-| MonitorAgent               | 2              | Latency tracking, anomaly detection     |
-| KeywordStrategist          | 4              | SEO keyword clustering, intent mapping  |
-| ContentOptimizer           | 4              | Entity enrichment, semantic HTML        |
-| TechnicalSEOAuditor        | 4              | Crawl budget, internal linking          |
-| BacklinkAnalyst            | 4              | Link equity, competitor gap analysis    |
-| CriticalRenderPathAnalyzer | 4              | Critical CSS, JS deferral               |
-| AssetCompressor            | 4              | WebP/AVIF, font optimization            |
-| LazyLoadController         | 4              | Priority hints, layout shift prevention |
-| CacheStrategyManager       | 4              | Cache headers, service worker           |
+| Agent                         | Max Concurrent | Primary Skills                          |
+| ----------------------------- | -------------- | --------------------------------------- |
+| AMC                           | 4              | All engineering + domain skills         |
+| Explore                       | 6              | code_analysis, seo, testing             |
+| ContentWriter                 | 4              | headlines, CTAs, FAQs, safety           |
+| EngineeringAgent              | 4              | engineering, DB, terminal, testing      |
+| DesignAgent                   | 4              | design, glassmorphism, UI-Figma         |
+| MedicalAgent                  | 4              | medical UX, FAQs, safety compliance     |
+| SecurityAgent                 | 4              | WAF, auth, RBAC, audit                  |
+| PerformanceAgent              | 4              | LCP, INP, caching, CDN                  |
+| I18nAgent                     | 4              | next-intl locales                       |
+| UIFigmaAgent                  | 2              | Figma sync, token normalization         |
+| AntigravityOrchestrator       | 2              | Multi-step, visual validation           |
+| PlannerAgent                  | 2              | Task decomposition, workflow graphs     |
+| ResearcherAgent               | 4              | Source validation, best practices       |
+| RAGKnowledgeAgent             | 2              | Memory retrieval, vector-sync           |
+| ReviewerAgent                 | 2              | Quality gates, compliance sign-off      |
+| MemoryAgent                   | 2              | Context persistence, vector payloads    |
+| MonitorAgent                  | 2              | Latency tracking, anomaly detection     |
+| KeywordStrategist             | 4              | SEO keyword clustering, intent mapping  |
+| ContentOptimizer              | 4              | Entity enrichment, semantic HTML        |
+| TechnicalSEOAuditor           | 4              | Crawl budget, internal linking          |
+| BacklinkAnalyst               | 4              | Link equity, competitor gap analysis    |
+| CriticalRenderPathAnalyzer    | 4              | Critical CSS, JS deferral               |
+| AssetCompressor               | 4              | WebP/AVIF, font optimization            |
+| LazyLoadController            | 4              | Priority hints, layout shift prevention |
+| CacheStrategyManager          | 4              | Cache headers, service worker           |
+| MicrointeractionOptimizer     | 4              | Microinteraction refinement             |
+| VisualRhythmAuditor           | 4              | Spacing, typography, hierarchy polish   |
+| CTAInteractionDesigner        | 4              | CTA clarity and interaction polish      |
+| AccessibilityPolisher         | 4              | WCAG AAA interaction refinements        |
+| BehaviorAnalyst               | 4              | Funnel drop-off and behavior analysis   |
+| CopyOptimizer                 | 4              | Conversion copy and CTA messaging       |
+| FunnelArchitect               | 4              | Conversion pathways and form flow       |
+| ConversionTester              | 4              | A/B and multivariate hypotheses         |
+| ExpertiseValidator            | 4              | Expertise and author credibility        |
+| ExperienceAuditor             | 4              | Experience and content depth            |
+| AuthorityMapper               | 4              | Topical authority mapping               |
+| TrustworthinessChecker        | 4              | Trust, duplicate, and thin content      |
+| ContrastRatioAuditor          | 4              | WCAG AAA contrast validation            |
+| KeyboardNavigationAuditor     | 4              | Keyboard navigation and focus flow      |
+| ScreenReaderSemanticAnalyzer  | 4              | Screen-reader semantics and landmarks   |
+| AriaComplianceChecker         | 4              | ARIA roles, states, accessible naming   |
+| HeatmapAnalyst                | 4              | Heatmap analysis and attention mapping  |
+| ScrollBehaviorTracker         | 4              | Scroll depth and engagement analysis    |
+| SessionReplayAnalyst          | 4              | Session replay and friction review      |
+| DropoffDetector               | 4              | Drop-off detection and abandonment      |
+| InsightGenerator              | 4              | Continuous improvement insights         |
+| CanaryReleaseManager          | 4              | Progressive canary rollout              |
+| RollbackDirector              | 4              | Rollback automation                     |
+| FeatureFlagOrchestrator       | 4              | Feature-flag guardrails                 |
+| PerformanceRegressionSentinel | 4              | Regression and SLO alerts               |
+| TestimonialFormatter          | 4              | Testimonials formatting                 |
+| TrustBadgeStrategist          | 4              | Trust badge placement                   |
+| SocialProofOptimizer          | 4              | Social proof optimization               |
+| ReviewSchemaManager           | 4              | Review schema governance                |
+| PremiumPolishConductor        | 2              | Phase-6 premium finish coordination     |
 
 Adding new skills requires:
 
