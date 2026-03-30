@@ -7,6 +7,10 @@ export type ProcedureCategoryVisual = {
     backgroundImageUrl?: string;
 };
 
+const DEFAULT_CATEGORY_ICON_BY_MATCH_KEY: Readonly<Record<string, string>> = {
+    konsultacje: '/images/logos/client_1848755.png',
+};
+
 export function normalizeProcedureCategoryName(name: string | null | undefined): string {
     if (!name) return 'Inne';
     const trimmed = name.trim();
@@ -27,10 +31,11 @@ export function buildProcedureCategoryVisualMap(
     const visuals = new Map<string, ProcedureCategoryVisual>();
 
     categories.forEach((category) => {
-        visuals.set(getProcedureCategoryMatchKey(category.name), {
+        const matchKey = getProcedureCategoryMatchKey(category.name);
+        visuals.set(matchKey, {
             key: category.slug,
             name: normalizeProcedureCategoryName(category.name),
-            iconUrl: category.icon_url,
+            iconUrl: category.icon_url || DEFAULT_CATEGORY_ICON_BY_MATCH_KEY[matchKey],
             backgroundImageUrl: category.background_image_url,
         });
     });
@@ -42,9 +47,16 @@ export function findProcedureCategoryVisual(
     categoryName: string | null | undefined,
     categories: DbProcedureCategory[]
 ): ProcedureCategoryVisual | null {
-    return (
-        buildProcedureCategoryVisualMap(categories).get(
-            getProcedureCategoryMatchKey(categoryName)
-        ) ?? null
-    );
+    const matchKey = getProcedureCategoryMatchKey(categoryName);
+    const visual = buildProcedureCategoryVisualMap(categories).get(matchKey);
+    if (visual) return visual;
+
+    const fallbackIconUrl = DEFAULT_CATEGORY_ICON_BY_MATCH_KEY[matchKey];
+    if (!fallbackIconUrl) return null;
+
+    return {
+        key: matchKey,
+        name: normalizeProcedureCategoryName(categoryName),
+        iconUrl: fallbackIconUrl,
+    };
 }

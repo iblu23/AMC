@@ -1,35 +1,17 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata, Viewport } from 'next';
-import { Cormorant, Poltawski_Nowy, Lato } from 'next/font/google';
 import Script from 'next/script';
 import '../index.css';
 import { headers } from 'next/headers';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SEO_CONFIG } from '@/lib/seoConfig';
-
-const headingFont = Poltawski_Nowy({
-    subsets: ['latin', 'latin-ext'],
-    weight: ['400', '500', '600', '700'],
-    display: 'swap',
-    preload: false,
-    variable: '--font-poltawski-nowy',
-});
-
-const bodyFont = Lato({
-    subsets: ['latin', 'latin-ext'],
-    weight: ['100', '300', '400', '700', '900'],
-    display: 'swap',
-    preload: false,
-    variable: '--font-lato',
-});
-
-const accentFont = Cormorant({
-    subsets: ['latin', 'latin-ext'],
-    weight: ['300', '400', '500', '600', '700'],
-    display: 'swap',
-    preload: false,
-    variable: '--font-cormorant',
-});
+import {
+    headingFont,
+    bodyFont,
+    accentFont,
+    procedureDisplayFont,
+    pricingMonoFont,
+} from '@/lib/fonts';
 
 const ROOT_SOCIAL_IMAGE = {
     url: '/og-logo-card.png',
@@ -287,7 +269,7 @@ export default async function RootLayout({
             </head>
             <body
                 className={`
-                    ${headingFont.variable} ${bodyFont.variable} ${accentFont.variable}
+                    ${headingFont.variable} ${bodyFont.variable} ${accentFont.variable} ${procedureDisplayFont.variable} ${pricingMonoFont.variable}
                 `}
                 style={defaultFontVars}
                 data-font-heading="Poltawski Nowy"

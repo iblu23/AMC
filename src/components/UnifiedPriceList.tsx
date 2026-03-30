@@ -48,6 +48,9 @@ import { findProcedureCategoryVisual } from '@/lib/procedureCategoryVisuals';
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
 
+const procedureDisplayFontFamily = `var(--font-jetbrains-mono), var(--font-body), serif`;
+const pricingMonoFontFamily = `var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace`;
+
 function toValidCurrency(currency: DisplayCurrency | null | undefined): DisplayCurrency {
     if (currency && typeof currency === 'string' && currency.length === 3) return currency;
     return 'PLN';
@@ -181,11 +184,17 @@ function DoctorPriceRow({
             <div className="relative flex items-center gap-3.5 min-w-0 flex-1">
                 <DoctorAvatar name={displayName} imageUrl={doctor?.image_url} size={37} />
                 <div className="min-w-0">
-                    <span className="text-[16px] font-semibold text-[#3F212E] block truncate tracking-[-0.01em]">
+                    <span
+                        className="text-[16px] font-semibold text-[#3F212E] block truncate tracking-[-0.01em]"
+                        style={{ fontFamily: procedureDisplayFontFamily }}
+                    >
                         {displayName}
                     </span>
                     {doctor?.title && (
-                        <span className="text-xs text-[#3F212E] block truncate mt-0.5 font-medium tracking-wide">
+                        <span
+                            className="text-xs text-[#3F212E] block truncate mt-0.5 font-medium tracking-wide"
+                            style={{ fontFamily: procedureDisplayFontFamily }}
+                        >
                             {doctor.title}
                         </span>
                     )}
@@ -196,7 +205,11 @@ function DoctorPriceRow({
             <div className="relative flex items-center gap-2 shrink-0">
                 <span
                     className="text-lg font-bold text-[#3F212E] tracking-wide"
-                    style={{ fontVariantNumeric: 'tabular-nums', fontFeatureSettings: '"tnum" 1' }}
+                    style={{
+                        fontFamily: pricingMonoFontFamily,
+                        fontVariantNumeric: 'tabular-nums',
+                        fontFeatureSettings: '"tnum" 1',
+                    }}
                 >
                     {customDisplayPrice ?? dp.formattedPrice}
                 </span>
@@ -460,7 +473,10 @@ function ProcedureRow({
 
                     {/* Left: name + meta */}
                     <div className="relative z-10 min-w-0 flex-shrink pr-4">
-                        <span className="text-[18px] lg:text-[19px] font-extrabold text-[#3F212E] block leading-snug tracking-[-0.01em]">
+                        <span
+                            className="text-[18px] lg:text-[19px] font-extrabold text-[#3F212E] block leading-snug tracking-[-0.01em]"
+                            style={{ fontFamily: procedureDisplayFontFamily }}
+                        >
                             {procedure.name}
                         </span>
 
@@ -468,12 +484,18 @@ function ProcedureRow({
                         {(subcategory || procedure.durationMinutes) && (
                             <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                                 {subcategory && (
-                                    <span className="inline-flex amc-pill rounded-full px-3 py-0.5 text-[11px] font-semibold tracking-[0.1em] uppercase text-[#866877]">
+                                    <span
+                                        className="inline-flex amc-pill rounded-full px-3 py-0.5 text-[11px] font-semibold tracking-[0.1em] uppercase text-[#866877]"
+                                        style={{ fontFamily: procedureDisplayFontFamily }}
+                                    >
                                         {subcategory}
                                     </span>
                                 )}
                                 {procedure.durationMinutes && (
-                                    <span className="inline-flex items-center gap-1.5 text-[12px] text-[#3F212E] font-medium">
+                                    <span
+                                        className="inline-flex items-center gap-1.5 text-[12px] text-[#3F212E] font-medium"
+                                        style={{ fontFamily: procedureDisplayFontFamily }}
+                                    >
                                         <Clock className="w-3 h-3" />
                                         {procedure.durationMinutes} min
                                     </span>
@@ -483,7 +505,10 @@ function ProcedureRow({
 
                         {/* Short description */}
                         {shortDescription && (
-                            <p className="mt-1.5 text-[13px] leading-relaxed text-[#8F7481] line-clamp-2">
+                            <p
+                                className="mt-1.5 text-[13px] leading-relaxed text-[#8F7481] line-clamp-2"
+                                style={{ fontFamily: procedureDisplayFontFamily }}
+                            >
                                 {shortDescription}
                             </p>
                         )}
@@ -522,7 +547,10 @@ function ProcedureRow({
                                         </div>
                                     )}
                                 </div>
-                                <span className="text-[13px] text-[#3F212E] font-medium">
+                                <span
+                                    className="text-[13px] text-[#3F212E] font-medium"
+                                    style={{ fontFamily: procedureDisplayFontFamily }}
+                                >
                                     {hasMultipleDoctors
                                         ? t(
                                               'unifiedPricing.doctorCount',
@@ -549,8 +577,9 @@ function ProcedureRow({
                                 </span>
                             )}
                             <span
-                                className="amc-price-shimmer text-2xl lg:text-3xl font-black tracking-wide"
+                                className="amc-price-shimmer text-xl lg:text-2xl font-black tracking-wide"
                                 style={{
+                                    fontFamily: pricingMonoFontFamily,
                                     fontVariantNumeric: 'tabular-nums',
                                     fontFeatureSettings: '"tnum" 1, "liga" 1',
                                 }}
@@ -615,7 +644,10 @@ function ProcedureRow({
                                     className="px-6 py-5"
                                     style={{ borderBottom: '1px solid rgba(174,145,157,0.2)' }}
                                 >
-                                    <p className="text-[15px] leading-relaxed text-[#5B3B4A] tracking-[0.01em]">
+                                    <p
+                                        className="text-[15px] leading-relaxed text-[#5B3B4A] tracking-[0.01em]"
+                                        style={{ fontFamily: procedureDisplayFontFamily }}
+                                    >
                                         {description}
                                     </p>
                                 </div>
@@ -655,7 +687,10 @@ function ProcedureRow({
                                         >
                                             <Info className="w-3.5 h-3.5 text-[#775262]" />
                                         </div>
-                                        <span className="text-[12px] font-bold uppercase tracking-[0.28em] text-[#866877]">
+                                        <span
+                                            className="text-[12px] font-bold uppercase tracking-[0.28em] text-[#866877]"
+                                            style={{ fontFamily: procedureDisplayFontFamily }}
+                                        >
                                             {t(
                                                 'unifiedPricing.additionalInfo',
                                                 'Additional information'
@@ -784,7 +819,13 @@ function ProcedureRow({
                                                                         'rgba(119,82,98,0.50)',
                                                                 }}
                                                             />
-                                                            <span className="text-[12px] font-bold uppercase tracking-[0.09em] text-[#3F212E] leading-none truncate">
+                                                            <span
+                                                                className="text-[12px] font-bold uppercase tracking-[0.09em] text-[#3F212E] leading-none truncate"
+                                                                style={{
+                                                                    fontFamily:
+                                                                        procedureDisplayFontFamily,
+                                                                }}
+                                                            >
                                                                 {cost.label.trim()}
                                                             </span>
                                                         </div>
@@ -792,6 +833,7 @@ function ProcedureRow({
                                                         <span
                                                             className="block text-[16px] font-bold text-[#3F212E] leading-none"
                                                             style={{
+                                                                fontFamily: pricingMonoFontFamily,
                                                                 fontVariantNumeric: 'tabular-nums',
                                                             }}
                                                         >
@@ -826,7 +868,10 @@ function ProcedureRow({
                                             >
                                                 <User className="w-3 h-3 text-[#775262]" />
                                             </div>
-                                            <span className="text-[12px] font-bold uppercase tracking-[0.24em] text-[#866877]">
+                                            <span
+                                                className="text-[12px] font-bold uppercase tracking-[0.24em] text-[#866877]"
+                                                style={{ fontFamily: procedureDisplayFontFamily }}
+                                            >
                                                 {hasMultipleDoctors
                                                     ? t(
                                                           'unifiedPricing.priceComparison',
@@ -1004,6 +1049,7 @@ function LazyCategoryCard({
                             <h3
                                 className="font-bold tracking-tight leading-none"
                                 style={{
+                                    fontFamily: procedureDisplayFontFamily,
                                     fontSize: 'clamp(1.5rem, 3vw, 2.25rem)',
                                     background:
                                         'linear-gradient(135deg,#3F212E 0%,#5B3B4A 60%,#775262 100%)',

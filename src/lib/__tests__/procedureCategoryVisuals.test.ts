@@ -56,4 +56,44 @@ describe('procedureCategoryVisuals', () => {
             backgroundImageUrl: '/images/aesthetic.jpg',
         });
     });
+
+    it('uses fallback logo for Konsultacje when icon is missing', () => {
+        const categories = [
+            {
+                id: 3,
+                name: 'Konsultacje',
+                slug: 'konsultacje',
+                icon_url: null,
+                background_image_url: null,
+                order_index: 3,
+                is_active: true,
+                created_at: '2026-03-21T00:00:00.000Z',
+                updated_at: '2026-03-21T00:00:00.000Z',
+            },
+        ];
+
+        expect(findProcedureCategoryVisual('Konsultacje', categories)?.iconUrl).toBe(
+            '/images/logos/client_1848755.png'
+        );
+    });
+
+    it('keeps configured icon for Konsultacje when one exists', () => {
+        const categories = [
+            {
+                id: 4,
+                name: 'Konsultacje',
+                slug: 'konsultacje',
+                icon_url: '/icons/consultations.svg',
+                background_image_url: null,
+                order_index: 4,
+                is_active: true,
+                created_at: '2026-03-21T00:00:00.000Z',
+                updated_at: '2026-03-21T00:00:00.000Z',
+            },
+        ];
+
+        expect(findProcedureCategoryVisual('Konsultacje', categories)?.iconUrl).toBe(
+            '/icons/consultations.svg'
+        );
+    });
 });
