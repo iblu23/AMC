@@ -77,6 +77,7 @@ function injectStyles() {
     el.textContent = `
         /* Noise grain overlay ─ subtle luxury texture */
         @keyframes grain { 0%,100%{transform:translate(0,0)} 10%{transform:translate(-2%,-3%)} 30%{transform:translate(3%,2%)} 50%{transform:translate(-1%,4%)} 70%{transform:translate(2%,-2%)} 90%{transform:translate(-3%,1%)} }
+        .amc-grain { transform: translateZ(0); }
         .amc-grain::after { content:''; position:absolute; inset:-50%; width:200%; height:200%; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events:none; opacity:.5; animation:grain 8s steps(1) infinite; }
         /* Dotted price connector */
         .amc-connector { flex:1; min-width:24px; height:1px; background-image:repeating-linear-gradient(90deg,rgba(119,82,98,0.25) 0,rgba(119,82,98,0.25) 4px,transparent 4px,transparent 10px); }
