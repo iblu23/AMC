@@ -8,6 +8,7 @@ import { LayoutGroup } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useProcedureFiltering } from '../hooks/useProcedureFiltering';
 import ProcedureFilters from './ProcedureFilters';
+import ProcedureCard from './ProcedureCard';
 import {
     adminApi,
     type Procedure,
@@ -456,6 +457,28 @@ const DetailedProcedures = memo(
                 });
         }, [categories, selectedTreatmentArea, selectedDesiredResult]);
 
+        const isSearchActive = deferredSearchQuery.trim().length > 0;
+
+        const flatSearchResults = useMemo(() => {
+            if (!isSearchActive) return [];
+            const results: {
+                categoryKey: string;
+                subCategoryKey: string | null;
+                item: ProcedureItemView;
+            }[] = [];
+            for (const category of filteredCategories) {
+                for (const item of category.items ?? []) {
+                    results.push({ categoryKey: category.key, subCategoryKey: null, item });
+                }
+                for (const sub of category.subcategories ?? []) {
+                    for (const item of sub.items) {
+                        results.push({ categoryKey: category.key, subCategoryKey: sub.key, item });
+                    }
+                }
+            }
+            return results;
+        }, [isSearchActive, filteredCategories]);
+
         const handleModalClose = useCallback(() => {
             setSelectedProcedure(null);
             updateBrowserPath(buildProceduresBasePath(pathname, currentLang), true);
@@ -580,14 +603,40 @@ const DetailedProcedures = memo(
 
                         {/* Procedure Listings */}
                         <div data-bp="procedure-filters">
-                            <ProcedureFilters
-                                categories={filteredCategories}
-                                expandedCategory={expandedCategory}
-                                expandedSubcategory={expandedSubcategory}
-                                onCategoryToggle={handleCategoryToggle}
-                                onSubcategoryToggle={handleSubcategoryToggle}
-                                onProcedureClick={handleProcedureClickWithData}
-                            />
+                            {isSearchActive ? (
+                                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                                    {flatSearchResults.map(
+                                        ({ categoryKey, subCategoryKey, item }, idx) => (
+                                            <ProcedureCard
+                                                key={item.key}
+                                                categoryKey={categoryKey}
+                                                subCategoryKey={subCategoryKey}
+                                                itemKey={item.key}
+                                                name={item.name}
+                                                image={item.image}
+                                                index={idx}
+                                                onClick={(e) =>
+                                                    handleProcedureClickWithData(
+                                                        e,
+                                                        categoryKey,
+                                                        subCategoryKey,
+                                                        item.key
+                                                    )
+                                                }
+                                            />
+                                        )
+                                    )}
+                                </div>
+                            ) : (
+                                <ProcedureFilters
+                                    categories={filteredCategories}
+                                    expandedCategory={expandedCategory}
+                                    expandedSubcategory={expandedSubcategory}
+                                    onCategoryToggle={handleCategoryToggle}
+                                    onSubcategoryToggle={handleSubcategoryToggle}
+                                    onProcedureClick={handleProcedureClickWithData}
+                                />
+                            )}
                         </div>
 
                         {selectedProcedure && (
