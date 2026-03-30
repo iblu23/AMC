@@ -970,7 +970,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                 />
             )}
 
-            <style jsx global>{`
+            <style>{`
                 [data-bp='team-modal'] .staff-modal-heading-fixed {
                     color: #3f212e !important;
                     -webkit-text-fill-color: #3f212e !important;

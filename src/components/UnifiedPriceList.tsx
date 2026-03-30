@@ -33,6 +33,7 @@ import {
 import { findProcedureCategoryVisual } from '@/lib/procedureCategoryVisuals';
 
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
+const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
 
 function toValidCurrency(currency: DisplayCurrency | null | undefined): DisplayCurrency {
     if (currency && typeof currency === 'string' && currency.length === 3) {
@@ -873,113 +874,118 @@ export default function UnifiedPriceList() {
                     />
                 </section>
 
-                {/* ─── Controls row ─── */}
-                <div className="flex items-end gap-4 mb-8 mt-20">
-                    {/* Search panel */}
-                    <div className="group/controls relative flex-1 min-w-0 rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-6 py-5 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)] overflow-hidden">
-                        <ProcedureSearchBar
-                            value={searchQuery}
-                            onChange={setSearchQuery}
-                            className="w-full"
-                        />
-                    </div>
+                <div className={PRICELIST_CONTENT_SHELL_CLASS}>
+                    {/* ─── Controls row ─── */}
+                    <div className="mb-8 mt-20 flex flex-col items-stretch justify-center gap-4 md:flex-row md:items-end">
+                        {/* Search panel */}
+                        <div className="group/controls relative min-w-0 flex-1 overflow-hidden rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-6 py-5 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)]">
+                            <ProcedureSearchBar
+                                value={searchQuery}
+                                onChange={setSearchQuery}
+                                className="w-full"
+                            />
+                        </div>
 
-                    {/* Currency selector – outside panel so dropdown is never clipped */}
-                    <div className="relative shrink-0 w-[180px]">
-                        <CurrencySelector
-                            value={selectedCurrency}
-                            onChange={handleCurrencyChange}
-                            loading={loading}
-                            label={t('pricing.currencyLabel')}
-                            searchable={true}
-                        />
-                    </div>
-                </div>
-
-                {/* Rate source (when non-PLN currency selected) */}
-                {selectedCurrency !== 'PLN' && (
-                    <div className="text-left text-sm text-[#866877] mb-6">
-                        {t('pricing.rateSource', {
-                            source: rateSourceLabel ?? t('pricing.rateSourceUnavailable'),
-                        })}
-                    </div>
-                )}
-
-                {usingFallbackCurrency && (
-                    <div className="text-left text-sm text-[#866877] mb-6">
-                        {t('pricing.currencyFallbackNotice')}
-                    </div>
-                )}
-
-                {/* Loading */}
-                {isLoading && (
-                    <div className="text-center py-16">
-                        <motion.div
-                            className="inline-flex items-center justify-center"
-                            initial={{ opacity: 0, scale: 0.8 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            transition={{ duration: 0.5 }}
-                        >
-                            <div className="relative">
-                                <div className="w-12 h-12 border-2 border-[#3F212E]/15 border-t-[#3F212E]/60 rounded-full animate-spin" />
-                                <div className="absolute inset-0 w-12 h-12 border-2 border-transparent border-t-[#3F212E]/10 rounded-full animate-spinner-reverse" />
-                            </div>
-                        </motion.div>
-                    </div>
-                )}
-
-                {/* Error */}
-                {error && (
-                    <div className="text-center py-16">
-                        <div className="inline-block px-6 py-4 bg-red-50 border border-red-200 rounded-2xl text-red-600">
-                            {error}
+                        {/* Currency selector – outside panel so dropdown is never clipped */}
+                        <div className="relative w-full shrink-0 md:w-[220px]">
+                            <CurrencySelector
+                                value={selectedCurrency}
+                                onChange={handleCurrencyChange}
+                                loading={loading}
+                                label={t('pricing.currencyLabel')}
+                                searchable={true}
+                            />
                         </div>
                     </div>
-                )}
 
-                {/* Empty */}
-                {!isLoading && !error && totalProcedures === 0 && (
-                    <div className="rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-8 py-12 text-center shadow-sm">
-                        <p className="text-lg font-light text-[#866877]">
-                            {t('pricing.emptyState')}
-                        </p>
-                    </div>
-                )}
-
-                {/* No search results */}
-                {!isLoading &&
-                    !error &&
-                    totalProcedures > 0 &&
-                    filteredTotal === 0 &&
-                    searchQuery.trim().length > 0 && (
-                        <div className="rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-8 py-12 text-center shadow-sm">
-                            <Search className="mx-auto mb-3 w-8 h-8 text-[#866877]" />
-                            <p className="text-lg font-light text-[#866877]">
-                                {t('pricing.noSearchResults', 'No procedures match your search.')}
-                            </p>
-                            <button
-                                type="button"
-                                onClick={() => setSearchQuery('')}
-                                className="mt-4 text-sm text-[#866877] hover:text-[#3F212E] transition-colors duration-150 underline underline-offset-2"
-                            >
-                                {t('pricing.clearSearch', 'Clear search')}
-                            </button>
+                    {/* Rate source (when non-PLN currency selected) */}
+                    {selectedCurrency !== 'PLN' && (
+                        <div className="mb-6 text-center text-sm text-[#866877]">
+                            {t('pricing.rateSource', {
+                                source: rateSourceLabel ?? t('pricing.rateSourceUnavailable'),
+                            })}
                         </div>
                     )}
 
-                {/* ─── Category cards ─── */}
-                <div className="space-y-10">
-                    {filteredCategories.map((cat, catIdx) => (
-                        <LazyCategoryCard
-                            key={cat.category}
-                            cat={cat}
-                            catIdx={catIdx}
-                            pricingDoctors={pricingDoctors}
-                            t={t}
-                            selectedCurrency={selectedCurrency}
-                            animConfig={animConfig}
-                        />
-                    ))}
+                    {usingFallbackCurrency && (
+                        <div className="mb-6 text-center text-sm text-[#866877]">
+                            {t('pricing.currencyFallbackNotice')}
+                        </div>
+                    )}
+
+                    {/* Loading */}
+                    {isLoading && (
+                        <div className="py-16 text-center">
+                            <motion.div
+                                className="inline-flex items-center justify-center"
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={{ duration: 0.5 }}
+                            >
+                                <div className="relative">
+                                    <div className="h-12 w-12 animate-spin rounded-full border-2 border-[#3F212E]/15 border-t-[#3F212E]/60" />
+                                    <div className="absolute inset-0 h-12 w-12 animate-spinner-reverse rounded-full border-2 border-transparent border-t-[#3F212E]/10" />
+                                </div>
+                            </motion.div>
+                        </div>
+                    )}
+
+                    {/* Error */}
+                    {error && (
+                        <div className="py-16 text-center">
+                            <div className="inline-block rounded-2xl border border-red-200 bg-red-50 px-6 py-4 text-red-600">
+                                {error}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Empty */}
+                    {!isLoading && !error && totalProcedures === 0 && (
+                        <div className="rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-8 py-12 text-center shadow-sm">
+                            <p className="text-lg font-light text-[#866877]">
+                                {t('pricing.emptyState')}
+                            </p>
+                        </div>
+                    )}
+
+                    {/* No search results */}
+                    {!isLoading &&
+                        !error &&
+                        totalProcedures > 0 &&
+                        filteredTotal === 0 &&
+                        searchQuery.trim().length > 0 && (
+                            <div className="rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-8 py-12 text-center shadow-sm">
+                                <Search className="mx-auto mb-3 h-8 w-8 text-[#866877]" />
+                                <p className="text-lg font-light text-[#866877]">
+                                    {t(
+                                        'pricing.noSearchResults',
+                                        'No procedures match your search.'
+                                    )}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => setSearchQuery('')}
+                                    className="mt-4 text-sm text-[#866877] underline underline-offset-2 transition-colors duration-150 hover:text-[#3F212E]"
+                                >
+                                    {t('pricing.clearSearch', 'Clear search')}
+                                </button>
+                            </div>
+                        )}
+
+                    {/* ─── Category cards ─── */}
+                    <div className="space-y-10">
+                        {filteredCategories.map((cat, catIdx) => (
+                            <LazyCategoryCard
+                                key={cat.category}
+                                cat={cat}
+                                catIdx={catIdx}
+                                pricingDoctors={pricingDoctors}
+                                t={t}
+                                selectedCurrency={selectedCurrency}
+                                animConfig={animConfig}
+                            />
+                        ))}
+                    </div>
                 </div>
 
                 {/* Disclaimer */}

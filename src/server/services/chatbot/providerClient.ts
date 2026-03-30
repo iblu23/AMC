@@ -5,19 +5,13 @@
  * including key-pool rotation and chat/completion fallback.
  */
 
-import { log } from '@/lib/logger';
 import {
     callHuggingFaceChat as callSharedHuggingFaceChat,
     callProviderWithKeyRotation as callSharedProviderWithKeyRotation,
     collectHuggingFaceApiKeys,
     resolveHuggingFaceModel,
 } from '@/ai/huggingface';
-import {
-    type ChatbotConfig,
-    type ChatbotProvider,
-    DEFAULT_HUGGINGFACE_MODEL,
-    ProviderApiError,
-} from './types';
+import { type ChatbotConfig, type ChatbotProvider, DEFAULT_HUGGINGFACE_MODEL } from './types';
 
 export function getHuggingFaceKeys(config: ChatbotConfig): string[] {
     return collectHuggingFaceApiKeys(config);
