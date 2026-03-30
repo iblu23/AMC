@@ -113,12 +113,18 @@ export default function StaffPageClient() {
 
     useEffect(() => {
         if (!currentSlug) {
-            setSelectedStaff(null);
+            setSelectedStaff((previous) => (previous === null ? previous : null));
             return;
         }
 
         const matched = specialists.find((member) => member.slug === currentSlug) ?? null;
-        setSelectedStaff(matched);
+        setSelectedStaff((previous) => {
+            if (previous?.id === matched?.id) {
+                return previous;
+            }
+
+            return matched;
+        });
     }, [currentSlug, specialists]);
 
     const handleSelectStaff = useCallback(

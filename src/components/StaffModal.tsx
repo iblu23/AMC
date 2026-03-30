@@ -370,13 +370,25 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                             >
                                 <h2
                                     className="text-4xl sm:text-5xl xl:text-6xl font-bold leading-tight tracking-tight pr-14"
-                                    style={{ color: '#3f212e' }}
+                                    style={{
+                                        color: '#3f212e',
+                                        WebkitTextFillColor: '#3f212e',
+                                        background: 'none',
+                                        WebkitBackgroundClip: 'border-box',
+                                        backgroundClip: 'border-box',
+                                    }}
                                 >
                                     {selectedItem.name}
                                 </h2>
                                 <p
                                     className="mt-2.5 text-xl sm:text-2xl xl:text-3xl font-light leading-snug tracking-wide"
-                                    style={{ color: '#3f212e' }}
+                                    style={{
+                                        color: '#3f212e',
+                                        WebkitTextFillColor: '#3f212e',
+                                        background: 'none',
+                                        WebkitBackgroundClip: 'border-box',
+                                        backgroundClip: 'border-box',
+                                    }}
                                 >
                                     {selectedItem.role}
                                 </p>
