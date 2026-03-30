@@ -10,7 +10,9 @@
     - `src/app/sitemap*.xml/`, `src/app/robots.ts`: Dynamic SEO files.
 - `src/components/`: UI (admin, booking, 3d, effects, icons, images, international, landing, loading, medical-travel, motion, performance, shared, cookies, documents, privacy, terms, ui).
 - `src/domains/`: Domain logic (auth, booking, medical-travel, medieval-travel, news, payments, price-management, procedures).
+- `src/features/agent-platform/`: Multi-agent orchestration contracts and request validation.
 - `src/server/`: Backend (controllers, services, repositories, validators, security, integrations, utils).
+- `src/server/services/agent-platform/`: Multi-agent environment catalog, orchestration runtime, and memory store.
 - `src/db/`: Drizzle schema and connection.
 - `src/lib/`: Core utilities (SEO, cache, performance, pricing, security, analytics, cookies, sanitization).
 - `src/hooks/`: React hooks (30+ custom hooks).
@@ -47,6 +49,11 @@
 - `src/lib/safeLogContext.ts`: Safe metadata allowlisting for GDPR/medical paths.
 - `src/server/security/waf.ts`: Web Application Firewall.
 - `src/server/validators/security.ts`: Centralized security validators (prompt injection, XSS, HTML sanitization).
+
+## AI Platform
+
+- `src/app/api/ai/agents/route.ts`: Multi-agent environment snapshot and orchestration endpoint.
+- `ai-docs/agent-platform.md`: Connector inventory, runtime guarantees, and startup env requirements.
 
 ## Library Structure (`src/lib/`)
 

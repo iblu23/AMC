@@ -24,6 +24,19 @@
 
 - `middleware.ts` (locale + trace-id + auth + WAF + CORS + rate-limiting via `src/middleware/rateLimiting.ts`) → `src/app` (SSR/Layouts) → `src/app/api` (Route Handlers) → `src/server` (controllers → services → repositories) → `src/db` (SQL via Drizzle ORM).
 
+## Multi-Agent Operations
+
+The platform includes a server-side multi-agent runtime for task orchestration, automation dispatch, and reusable memory.
+
+1. `src/app/api/ai/agents/route.ts` receives a task payload and validates it.
+2. `Planner Agent` decomposes work into a workflow graph.
+3. `RAG / Knowledge Agent` retrieves matching runtime memory and prepares vector-sync targets.
+4. `Researcher Agent` validates source quality and recommends authoritative references.
+5. `Coder / Executor Agent` dispatches allow-listed connector actions through env-driven endpoints.
+6. `Reviewer Agent` approves or rejects the run before completion.
+7. `Memory Agent` stores runtime summaries and mirrors payloads to configured vector ingestion endpoints.
+8. `Monitor Agent` records latency, approval rate, and anomalies through the shared logging layer.
+
 ## Analytics Platform Governance
 
 The analytics platform now follows a deterministic three-layer model:

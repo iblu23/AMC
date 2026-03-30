@@ -207,6 +207,11 @@ AI-powered content generation for location-based SEO.
     - Request: `{ entityType, entityId, locationId, contentType, customInstructions?, generateQueue? }`
     - Content Types: `full_page`, `summary`, `faq`, `meta`, `testimonial_prompt`
     - Features: E-E-A-T compliance, medical disclaimer injection, multilingual support
+- `ai/agents` - Multi-agent environment snapshot and task orchestration.
+    - `GET` returns registered agents, connector readiness, and startup checklist.
+    - `POST` runs Planner → Knowledge → Researcher → Executor → Reviewer → Memory → Monitor.
+    - Request: `{ task, objective?, domain?, priority?, executionMode?, sourceInputs?, automationActions?, requireHumanReview?, strictSourceValidation?, sessionId?, metadata? }`
+    - Features: structured agent messages, reviewer approval gate, runtime memory persistence, vector-sync dispatch via registered ingestion endpoints
 
 ### QA & Monitoring (`qa/*`, `dashboard/seo-qa`)
 

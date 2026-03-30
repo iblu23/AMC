@@ -4,7 +4,7 @@
 
 ## Master System Prompt
 
-Apply [AI_SYSTEM_PROMPT.md](AI_SYSTEM_PROMPT.md) as the workspace-level baseline before any repository-specific instructions.
+Apply [AI_SYSTEM_PROMPT.md](../AI_SYSTEM_PROMPT.md) as the workspace-level baseline before any repository-specific instructions.
 
 For all AI work in AMC:
 
@@ -15,7 +15,7 @@ For all AI work in AMC:
 - Keep outputs concise, elegant, structured, and grounded in safe, non-hallucinated phrasing.
 - If uncertainty remains, default to safe, general wording.
 
-For structured writing tasks such as headline generation, CTA optimization, patient FAQ drafting, and medical-safety copy review, use [AI_WRITING_SKILLS.md](AI_WRITING_SKILLS.md).
+For structured writing tasks such as headline generation, CTA optimization, patient FAQ drafting, and medical-safety copy review, use [AI_WRITING_SKILLS.md](../AI_WRITING_SKILLS.md).
 
 ## Available Writing Skills
 
@@ -29,6 +29,20 @@ Repository-scoped writing skills are available in `.github/skills/`:
 Use the repository prompt `.github/prompts/amc-writing.prompt.md` when a chat workflow should route the request to the appropriate writing skill.
 
 These rules are STRICT. Prefer small, safe, incremental changes. Never introduce new frameworks or architectural rewrites.
+
+## VS Code Copilot Requirements
+
+For end-to-end execution in VS Code GitHub Copilot Chat, AMC expects:
+
+- Workspace access
+- File edits
+- Terminal commands
+- Current VS Code version
+- Current GitHub Copilot and GitHub Copilot Chat extensions
+- Trusted workspace state
+- Agent-related settings enabled when searching for `Copilot agent`, `chat agent`, `terminal`, and `workspace trust`
+
+If any of these are unavailable, report the limitation explicitly and do not claim that repository edits or command validation were completed.
 
 ---
 

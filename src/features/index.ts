@@ -1,6 +1,7 @@
 export * from './auth';
 export * from './booking';
 
+export * from './agent-platform';
 export * from './procedures';
 export * from './medical-travel';
 export * from './medieval-travel';

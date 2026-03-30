@@ -37,6 +37,20 @@ Principal-level full-stack engineer that safely designs, builds, audits, optimiz
 
 **Skill Routing**: [ai-docs/skill-routing.md](ai-docs/skill-routing.md) — automatic skill selection from `ai-docs/skill-map/`
 
+### VS Code Copilot Requirements
+
+For end-to-end execution in VS Code GitHub Copilot Chat, the AMC agent expects:
+
+- Workspace access
+- File edits
+- Terminal commands
+- Current VS Code version
+- Current GitHub Copilot and GitHub Copilot Chat extensions
+- Trusted workspace state
+- Agent-related settings enabled when searching for `Copilot agent`, `chat agent`, `terminal`, and `workspace trust`
+
+If any of these are unavailable, the agent should report the limitation explicitly and avoid claiming that repository edits or command validation were completed.
+
 ### Core Objectives
 
 Continuously keep the platform:
