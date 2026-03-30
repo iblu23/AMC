@@ -20,7 +20,7 @@ import {
     type DisplayCurrency,
 } from '@/lib/currency';
 import { resolvePrimaryDisplayPrice } from '@/lib/pricing/displayPrice';
-import { User, ChevronDown, ChevronRight, Clock, Info, Search } from 'lucide-react';
+import { User, ChevronDown, ChevronRight, Clock, Info, Search, ListCollapse } from 'lucide-react';
 import {
     groupDuplicateProcedures,
     type DoctorPrice,
@@ -131,6 +131,129 @@ function DoctorPriceRow({
                     {customDisplayPrice ?? dp.formattedPrice}
                 </span>
             </div>
+        </div>
+    );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Doctor filter dropdown                                              */
+/* ------------------------------------------------------------------ */
+
+function DoctorFilterDropdown({
+    doctors,
+    selectedDoctorId,
+    onSelect,
+    t,
+}: {
+    doctors: PricingDoctor[];
+    selectedDoctorId: number | null;
+    onSelect: (doctorId: number | null) => void;
+    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
+}) {
+    const [open, setOpen] = useState(false);
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        function handleClickOutside(e: MouseEvent) {
+            if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+                setOpen(false);
+            }
+        }
+        if (open) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [open]);
+
+    const selectedDoctor = doctors.find((d) => d.id === selectedDoctorId);
+    const label = selectedDoctor ? selectedDoctor.name : t('pricing.allDoctors', 'All doctors');
+
+    return (
+        <div ref={containerRef} className="relative">
+            <button
+                type="button"
+                onClick={() => setOpen((p) => !p)}
+                className="flex items-center gap-2 rounded-xl border border-[#775262]/20 bg-[#faf8f5] px-4 py-3 text-sm font-medium text-[#5B3B4A] shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)] transition-all duration-200 hover:bg-[#f0e8df] hover:border-[#775262]/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3F212E]/15 max-w-[260px]"
+                aria-expanded={open}
+                aria-haspopup="listbox"
+            >
+                <User className="w-4 h-4 shrink-0" />
+                <span className="truncate">{label}</span>
+                <ChevronDown
+                    className={`w-4 h-4 shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+                />
+            </button>
+
+            <AnimatePresence>
+                {open && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.15 }}
+                        role="listbox"
+                        aria-label={t('pricing.filterByDoctor', 'Filter by doctor')}
+                        className="absolute left-0 top-full z-50 mt-2 w-72 max-h-72 overflow-y-auto rounded-xl border border-[#775262]/20 bg-[#faf8f5] shadow-[0_8px_24px_-6px_rgba(0,0,0,0.10)] py-1"
+                    >
+                        {/* All doctors option */}
+                        <button
+                            type="button"
+                            role="option"
+                            aria-selected={selectedDoctorId === null}
+                            onClick={() => {
+                                onSelect(null);
+                                setOpen(false);
+                            }}
+                            className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors duration-150 ${
+                                selectedDoctorId === null
+                                    ? 'bg-[#f0e8df] font-semibold text-[#3F212E]'
+                                    : 'text-[#5B3B4A] hover:bg-[#f0e8df]/60'
+                            }`}
+                        >
+                            <div className="w-7 h-7 rounded-full flex items-center justify-center bg-[#f0e8df] shrink-0">
+                                <User className="w-3.5 h-3.5 text-[#5B3B4A]" />
+                            </div>
+                            <span>{t('pricing.allDoctors', 'All doctors')}</span>
+                        </button>
+
+                        {/* Divider */}
+                        <div className="mx-3 my-1 h-px bg-[#775262]/15" />
+
+                        {/* Doctor options */}
+                        {doctors.map((doctor) => (
+                            <button
+                                key={doctor.id}
+                                type="button"
+                                role="option"
+                                aria-selected={doctor.id === selectedDoctorId}
+                                onClick={() => {
+                                    onSelect(doctor.id);
+                                    setOpen(false);
+                                }}
+                                className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors duration-150 ${
+                                    doctor.id === selectedDoctorId
+                                        ? 'bg-[#f0e8df] font-semibold text-[#3F212E]'
+                                        : 'text-[#5B3B4A] hover:bg-[#f0e8df]/60'
+                                }`}
+                            >
+                                <DoctorAvatar
+                                    name={doctor.name}
+                                    imageUrl={doctor.image_url}
+                                    size={28}
+                                />
+                                <div className="min-w-0 text-left">
+                                    <span className="block truncate">{doctor.name}</span>
+                                    {doctor.title && (
+                                        <span className="block text-xs text-[#866877] truncate">
+                                            {doctor.title}
+                                        </span>
+                                    )}
+                                </div>
+                            </button>
+                        ))}
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
@@ -549,6 +672,7 @@ function LazyCategoryCard({
     t,
     selectedCurrency,
     animConfig,
+    allExpanded,
 }: {
     cat: UnifiedCategory;
     catIdx: number;
@@ -556,10 +680,19 @@ function LazyCategoryCard({
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
     selectedCurrency: DisplayCurrency;
     animConfig: PricelistAnimationConfig;
+    allExpanded: boolean;
 }) {
     const sentinelRef = useRef<HTMLDivElement>(null);
     const [isVisible, setIsVisible] = useState(false);
     const [categoryExpanded, setCategoryExpanded] = useState(false);
+    const [userToggled, setUserToggled] = useState(false);
+
+    // Sync with allExpanded unless user manually toggled
+    useEffect(() => {
+        if (!userToggled) {
+            setCategoryExpanded(allExpanded);
+        }
+    }, [allExpanded, userToggled]);
 
     useEffect(() => {
         const el = sentinelRef.current;
@@ -598,7 +731,10 @@ function LazyCategoryCard({
                     {/* Category header — clickable to expand/collapse */}
                     <button
                         type="button"
-                        onClick={() => setCategoryExpanded((p) => !p)}
+                        onClick={() => {
+                            setUserToggled(true);
+                            setCategoryExpanded((p) => !p);
+                        }}
                         className={`w-full flex items-center justify-between ${categoryExpanded ? 'mb-10 pb-7 border-b border-[#775262]/25' : 'pb-0'} text-left cursor-pointer transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3F212E]/15 rounded-lg -mx-2 px-2`}
                         aria-expanded={categoryExpanded}
                     >
@@ -687,6 +823,8 @@ export default function UnifiedPriceList() {
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
     const [procedureCategories, setProcedureCategories] = useState<DbProcedureCategory[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
+    const [allExpanded, setAllExpanded] = useState(false);
+    const [selectedDoctorId, setSelectedDoctorId] = useState<number | null>(null);
     const deferredSearchQuery = useDeferredValue(searchQuery);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
@@ -779,9 +917,22 @@ export default function UnifiedPriceList() {
         }));
     }, [prices, pricingDoctors, procedureCategories]);
 
+    /* ---- doctor filter ---- */
+    const filteredCategories = useMemo<UnifiedCategory[]>(() => {
+        if (selectedDoctorId === null) return unifiedCategories;
+        return unifiedCategories
+            .map((cat) => ({
+                ...cat,
+                procedures: cat.procedures.filter((proc) =>
+                    proc.doctorPrices.some((dp) => dp.staffId === selectedDoctorId)
+                ),
+            }))
+            .filter((cat) => cat.procedures.length > 0);
+    }, [unifiedCategories, selectedDoctorId]);
+
     const totalProcedures = useMemo(
-        () => unifiedCategories.reduce((sum, c) => sum + c.procedures.length, 0),
-        [unifiedCategories]
+        () => filteredCategories.reduce((sum, c) => sum + c.procedures.length, 0),
+        [filteredCategories]
     );
 
     const usingFallbackCurrency =
@@ -864,9 +1015,9 @@ export default function UnifiedPriceList() {
 
                 <div className={PRICELIST_CONTENT_SHELL_CLASS}>
                     {/* ─── Controls row ─── */}
-                    <div className="mb-8 mt-20 flex flex-col items-stretch justify-center gap-4 md:flex-row md:items-end">
-                        {/* Search panel */}
-                        <div className="group/controls relative min-w-0 flex-1 overflow-hidden rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-6 py-5 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)]">
+                    <div className="mb-8 mt-20 flex flex-col gap-4">
+                        {/* Search bar – full width to match price list */}
+                        <div className="group/controls relative min-w-0 w-full overflow-hidden rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-6 py-5 shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)]">
                             <ProcedureSearchBar
                                 value={searchQuery}
                                 onChange={setSearchQuery}
@@ -874,14 +1025,46 @@ export default function UnifiedPriceList() {
                             />
                         </div>
 
-                        {/* Currency selector – outside panel so dropdown is never clipped */}
-                        <div className="relative w-full shrink-0 md:w-[220px]">
-                            <CurrencySelector
-                                value={selectedCurrency}
-                                onChange={handleCurrencyChange}
-                                loading={loading}
-                                label={t('pricing.currencyLabel')}
-                                searchable={true}
+                        {/* Currency selector + Expand all – compact row */}
+                        <div className="flex items-end gap-3">
+                            {/* Currency selector – compact */}
+                            <div className="relative w-[160px] shrink-0">
+                                <CurrencySelector
+                                    value={selectedCurrency}
+                                    onChange={handleCurrencyChange}
+                                    loading={loading}
+                                    label={t('pricing.currencyLabel')}
+                                    searchable={true}
+                                />
+                            </div>
+
+                            {/* Expand / Collapse all */}
+                            <button
+                                type="button"
+                                onClick={() => setAllExpanded((p) => !p)}
+                                className="flex items-center gap-2 rounded-xl border border-[#775262]/20 bg-[#faf8f5] px-4 py-3 text-sm font-medium text-[#5B3B4A] shadow-[0_2px_12px_-4px_rgba(0,0,0,0.04)] transition-all duration-200 hover:bg-[#f0e8df] hover:border-[#775262]/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3F212E]/15"
+                                aria-label={
+                                    allExpanded
+                                        ? t('pricing.collapseAll', 'Collapse all')
+                                        : t('pricing.expandAll', 'Expand all')
+                                }
+                            >
+                                <ListCollapse
+                                    className={`w-4 h-4 transition-transform duration-200 ${allExpanded ? 'rotate-180' : ''}`}
+                                />
+                                <span>
+                                    {allExpanded
+                                        ? t('pricing.collapseAll', 'Collapse all')
+                                        : t('pricing.expandAll', 'Expand all')}
+                                </span>
+                            </button>
+
+                            {/* Filter by doctor */}
+                            <DoctorFilterDropdown
+                                doctors={pricingDoctors}
+                                selectedDoctorId={selectedDoctorId}
+                                onSelect={setSelectedDoctorId}
+                                t={t}
                             />
                         </div>
                     </div>
@@ -931,7 +1114,8 @@ export default function UnifiedPriceList() {
                     {!isLoading &&
                         !error &&
                         totalProcedures === 0 &&
-                        searchQuery.trim().length === 0 && (
+                        searchQuery.trim().length === 0 &&
+                        selectedDoctorId === null && (
                             <div className="rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-8 py-12 text-center shadow-sm">
                                 <p className="text-lg font-light text-[#866877]">
                                     {t('pricing.emptyState')}
@@ -939,11 +1123,11 @@ export default function UnifiedPriceList() {
                             </div>
                         )}
 
-                    {/* No search results */}
+                    {/* No results (search or doctor filter active) */}
                     {!isLoading &&
                         !error &&
                         totalProcedures === 0 &&
-                        searchQuery.trim().length > 0 && (
+                        (searchQuery.trim().length > 0 || selectedDoctorId !== null) && (
                             <div className="rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-8 py-12 text-center shadow-sm">
                                 <Search className="mx-auto mb-3 h-8 w-8 text-[#866877]" />
                                 <p className="text-lg font-light text-[#866877]">
@@ -954,17 +1138,20 @@ export default function UnifiedPriceList() {
                                 </p>
                                 <button
                                     type="button"
-                                    onClick={() => setSearchQuery('')}
+                                    onClick={() => {
+                                        setSearchQuery('');
+                                        setSelectedDoctorId(null);
+                                    }}
                                     className="mt-4 text-sm text-[#866877] underline underline-offset-2 transition-colors duration-150 hover:text-[#3F212E]"
                                 >
-                                    {t('pricing.clearSearch', 'Clear search')}
+                                    {t('pricing.clearFilters', 'Clear filters')}
                                 </button>
                             </div>
                         )}
 
                     {/* ─── Category cards ─── */}
                     <div className="space-y-10">
-                        {unifiedCategories.map((cat, catIdx) => (
+                        {filteredCategories.map((cat, catIdx) => (
                             <LazyCategoryCard
                                 key={cat.category}
                                 cat={cat}
@@ -973,6 +1160,7 @@ export default function UnifiedPriceList() {
                                 t={t}
                                 selectedCurrency={selectedCurrency}
                                 animConfig={animConfig}
+                                allExpanded={allExpanded}
                             />
                         ))}
                     </div>

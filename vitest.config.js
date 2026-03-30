@@ -8,9 +8,16 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
     plugins: [react()],
     resolve: {
-        alias: {
-            '@': resolve(__dirname, 'src'),
-        },
+        alias: [
+            {
+                find: '@/domains',
+                replacement: resolve(__dirname, 'src/features'),
+            },
+            {
+                find: '@',
+                replacement: resolve(__dirname, 'src'),
+            },
+        ],
     },
     test: {
         globals: true,
