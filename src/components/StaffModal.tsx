@@ -286,9 +286,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.93, y: 28 }}
                     transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                    className={`relative w-full max-w-6xl max-h-[95vh] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] flex flex-col transition-all duration-200 ${
-                        showCertifications ? 'opacity-35 blur-[1px]' : 'opacity-100 blur-0'
-                    }`}
+                    className="relative w-full max-w-6xl max-h-[95vh] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] flex flex-col transition-all duration-200 opacity-100 blur-0"
                     onClick={(e) => e.stopPropagation()}
                     style={{
                         boxShadow:
