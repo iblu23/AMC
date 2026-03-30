@@ -29,6 +29,7 @@ import {
     AlertTriangle,
     Check,
 } from 'lucide-react';
+import ActionMenu from './ActionMenu';
 import ProcedureEditor from './ProcedureEditor';
 import TranslationTabs from '../../components/admin/TranslationTabs';
 import AIFormFillButton from '../../components/admin/AIFormFillButton';
@@ -142,6 +143,8 @@ export default function ProceduresManager() {
         procedureCount: number;
     } | null>(null);
     const [deletingCategory, setDeletingCategory] = useState(false);
+    const [procedureDeleteConfirm, setProcedureDeleteConfirm] = useState<Procedure | null>(null);
+    const [deletingProcedureId, setDeletingProcedureId] = useState<number | null>(null);
 
     useEffect(() => {
         loadData();
@@ -411,9 +414,8 @@ export default function ProceduresManager() {
     };
 
     const handleDelete = async (id: number) => {
-        if (!confirm('Czy na pewno chcesz usunąć ten zabieg?')) return;
-
         try {
+            setDeletingProcedureId(id);
             const result = await adminApi.deleteProcedure(id);
             if (!result.success) {
                 throw new Error(result.error || 'Nie udało się usunąć zabiegu');
@@ -427,6 +429,9 @@ export default function ProceduresManager() {
             const errorMessage =
                 error instanceof Error ? error.message : 'Nie udało się usunąć zabiegu';
             setSaveStatus({ type: 'error', message: errorMessage });
+        } finally {
+            setDeletingProcedureId(null);
+            setProcedureDeleteConfirm(null);
         }
     };
 
@@ -812,20 +817,24 @@ export default function ProceduresManager() {
                                 ({Object.values(subcategories).flat().length} zabiegów)
                             </span>
                         </button>
-                        <button
-                            onClick={() => handleEditCategory(category)}
-                            className="p-3 text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
-                            title="Edytuj kategorię (ikona i tło)"
-                        >
-                            <Edit2 size={20} />
-                        </button>
-                        <button
-                            onClick={() => handleDeleteCategory(category)}
-                            className="p-3 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                            title="Usuń całą kategorię"
-                        >
-                            <FolderX size={20} />
-                        </button>
+                        <ActionMenu
+                            ariaLabel={`Akcje dla kategorii ${category}`}
+                            items={[
+                                {
+                                    key: 'edit-category',
+                                    label: 'Edytuj kategorię',
+                                    onSelect: () => handleEditCategory(category),
+                                    icon: <Edit2 size={14} />,
+                                },
+                                {
+                                    key: 'delete-category',
+                                    label: 'Usuń kategorię',
+                                    onSelect: () => handleDeleteCategory(category),
+                                    icon: <FolderX size={14} />,
+                                    tone: 'danger',
+                                },
+                            ]}
+                        />
                     </div>
 
                     {expandedCategories.has(category) && (
@@ -838,15 +847,23 @@ export default function ProceduresManager() {
                                                 <h4 className="text-sm font-medium text-[#5A6A7E]">
                                                     {subcategory}
                                                 </h4>
-                                                <button
-                                                    onClick={() =>
-                                                        handleDeleteCategory(category, subcategory)
-                                                    }
-                                                    className="p-1 text-red-500 hover:bg-red-50 rounded transition-colors text-xs"
-                                                    title="Usuń podkategorię"
-                                                >
-                                                    <FolderX size={16} />
-                                                </button>
+                                                <ActionMenu
+                                                    ariaLabel={`Akcje dla podkategorii ${subcategory}`}
+                                                    items={[
+                                                        {
+                                                            key: 'delete-subcategory',
+                                                            label: 'Usuń podkategorię',
+                                                            onSelect: () =>
+                                                                handleDeleteCategory(
+                                                                    category,
+                                                                    subcategory
+                                                                ),
+                                                            icon: <FolderX size={14} />,
+                                                            tone: 'danger',
+                                                        },
+                                                    ]}
+                                                    triggerClassName="rounded-lg p-1.5 text-red-500 hover:bg-red-50"
+                                                />
                                             </div>
                                         )}
                                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
@@ -906,7 +923,7 @@ export default function ProceduresManager() {
                                                                 />
                                                             </div>
                                                         )}
-                                                        <div className="absolute top-3 right-3 flex gap-2">
+                                                        <div className="absolute top-3 right-3 flex items-center gap-2">
                                                             {procedure.is_featured && (
                                                                 <span className="px-2 py-1 text-xs font-medium rounded-full backdrop-blur-md bg-amber-500/10 text-amber-700 border border-amber-200">
                                                                     Wyróżniony
@@ -919,6 +936,63 @@ export default function ProceduresManager() {
                                                                     ? 'Aktywny'
                                                                     : 'Wersja robocza'}
                                                             </span>
+                                                            <ActionMenu
+                                                                ariaLabel={`Akcje dla zabiegu ${procedure.name}`}
+                                                                items={[
+                                                                    {
+                                                                        key: 'full-editor',
+                                                                        label: 'Pełny edytor',
+                                                                        onSelect: () =>
+                                                                            setEditorView({
+                                                                                show: true,
+                                                                                procedureId:
+                                                                                    procedure.id,
+                                                                            }),
+                                                                        icon: (
+                                                                            <FileEdit size={14} />
+                                                                        ),
+                                                                    },
+                                                                    {
+                                                                        key: 'quick-edit',
+                                                                        label: 'Edytuj',
+                                                                        onSelect: () =>
+                                                                            handleEdit(procedure),
+                                                                        icon: <Edit2 size={14} />,
+                                                                    },
+                                                                    {
+                                                                        key: 'upload-card',
+                                                                        label: 'Zmień zdjęcie',
+                                                                        onSelect: () =>
+                                                                            handleMediaUpload(
+                                                                                procedure,
+                                                                                'card'
+                                                                            ),
+                                                                        icon: (
+                                                                            <ImageIcon size={14} />
+                                                                        ),
+                                                                    },
+                                                                    {
+                                                                        key: 'manage-staff',
+                                                                        label: 'Przypisz personel',
+                                                                        onSelect: () =>
+                                                                            handleManageStaff(
+                                                                                procedure
+                                                                            ),
+                                                                        icon: <Users size={14} />,
+                                                                    },
+                                                                    {
+                                                                        key: 'delete',
+                                                                        label: 'Usuń zabieg',
+                                                                        onSelect: () =>
+                                                                            setProcedureDeleteConfirm(
+                                                                                procedure
+                                                                            ),
+                                                                        icon: <Trash2 size={14} />,
+                                                                        tone: 'danger',
+                                                                    },
+                                                                ]}
+                                                                triggerClassName="rounded-lg bg-white/90 p-2 text-[#5A6A7E] shadow-sm backdrop-blur-sm hover:bg-white"
+                                                            />
                                                         </div>
                                                     </div>
 
@@ -995,66 +1069,6 @@ export default function ProceduresManager() {
                                                                 </span>
                                                             </div>
                                                         </div>
-                                                    </div>
-
-                                                    {/* Hover Actions Overlay */}
-                                                    <div className="px-5 pb-4 pt-0 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex justify-end gap-2">
-                                                        <button
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                setEditorView({
-                                                                    show: true,
-                                                                    procedureId: procedure.id,
-                                                                });
-                                                            }}
-                                                            className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
-                                                            title="Edytuj szczegółowo (kroki, zdjęcia)"
-                                                        >
-                                                            <FileEdit size={18} />
-                                                        </button>
-                                                        <button
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                handleMediaUpload(
-                                                                    procedure,
-                                                                    'card'
-                                                                );
-                                                            }}
-                                                            className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-blue-50 rounded-lg transition-colors"
-                                                            title="Prześlij zdjęcie karty"
-                                                        >
-                                                            <ImageIcon size={18} />
-                                                        </button>
-                                                        <button
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                handleManageStaff(procedure);
-                                                            }}
-                                                            className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
-                                                            title="Przypisz personel"
-                                                        >
-                                                            <Users size={18} />
-                                                        </button>
-                                                        <button
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                handleEdit(procedure);
-                                                            }}
-                                                            className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
-                                                            title="Szybka edycja"
-                                                        >
-                                                            <Edit2 size={18} />
-                                                        </button>
-                                                        <button
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                handleDelete(procedure.id);
-                                                            }}
-                                                            className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                                            title="Usuń"
-                                                        >
-                                                            <Trash2 size={18} />
-                                                        </button>
                                                     </div>
                                                 </div>
                                             ))}
@@ -1780,6 +1794,58 @@ export default function ProceduresManager() {
                             >
                                 <Trash2 size={16} />
                                 {deletingCategory ? 'Usuwanie...' : 'Usuń trwale'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {procedureDeleteConfirm && (
+                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                    <div className="bg-white/95 backdrop-blur-xl border border-[#E8ECF0] rounded-2xl shadow-[0_8px_32px_rgba(45,65,90,0.18)] w-full max-w-md overflow-hidden">
+                        <div className="p-6 pb-4 flex items-start gap-4">
+                            <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center">
+                                <AlertTriangle size={24} className="text-red-500" />
+                            </div>
+                            <div className="flex-1">
+                                <h3 className="text-lg font-bold text-[#1A2332] mb-1">
+                                    Usuń zabieg
+                                </h3>
+                                <p className="text-sm text-[#5A6A7E]">
+                                    Czy na pewno chcesz trwale usunąć zabieg
+                                    <span className="font-semibold text-[#1A2332]">
+                                        {' '}
+                                        &ldquo;{procedureDeleteConfirm.name}&rdquo;
+                                    </span>
+                                    ?
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="mx-6 mb-4 p-3 bg-red-50/80 border border-red-100 rounded-xl">
+                            <p className="text-sm text-red-700 leading-relaxed">
+                                Operacja usunie rekord zabiegu z bazy danych wraz z powiązanymi
+                                danymi zależnymi. Tej operacji nie można cofnąć.
+                            </p>
+                        </div>
+
+                        <div className="px-6 pb-6 flex justify-end gap-3">
+                            <button
+                                onClick={() => setProcedureDeleteConfirm(null)}
+                                disabled={deletingProcedureId === procedureDeleteConfirm.id}
+                                className="px-4 py-2.5 text-sm font-medium text-[#5A6A7E] bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-xl transition-colors disabled:opacity-50"
+                            >
+                                Anuluj
+                            </button>
+                            <button
+                                onClick={() => void handleDelete(procedureDeleteConfirm.id)}
+                                disabled={deletingProcedureId === procedureDeleteConfirm.id}
+                                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50"
+                            >
+                                <Trash2 size={16} />
+                                {deletingProcedureId === procedureDeleteConfirm.id
+                                    ? 'Usuwanie...'
+                                    : 'Usuń trwale'}
                             </button>
                         </div>
                     </div>

@@ -10,7 +10,19 @@ import {
     type SetStateAction,
     type ComponentType,
 } from 'react';
-import { Plus, Save, X, Trash2, Check, UserPlus, ChevronUp, ChevronDown } from 'lucide-react';
+import {
+    Plus,
+    Save,
+    X,
+    Trash2,
+    Check,
+    UserPlus,
+    ChevronUp,
+    ChevronDown,
+    Edit2,
+    Settings2,
+    AlertTriangle,
+} from 'lucide-react';
 import { buildDisplayPriceText } from '@/components/admin/pricingDisplay';
 import {
     createDefaultPricingConfig,
@@ -19,6 +31,9 @@ import {
 import {
     adminApi,
     type ExchangeRatesSnapshot,
+    type ManagedAdditionalCostLabelOption,
+    type ManagedCategoryOption,
+    type ManagedProcedureNameOption,
     type PriceDropdownProcedureOption,
     type PriceManagerEntry,
     type ProcedurePricingConfig,
@@ -87,6 +102,9 @@ export type PriceEntryFormProps = {
     procedureOptions: PriceDropdownProcedureOption[];
     procedureNames: string[];
     additionalCostLabels: string[];
+    managedCategories: ManagedCategoryOption[];
+    managedProcedureNames: ManagedProcedureNameOption[];
+    managedAdditionalCostLabels: ManagedAdditionalCostLabelOption[];
     availableDoctors: Staff[];
     exchangeRates: ExchangeRatesSnapshot | null;
     saving: boolean;
@@ -96,12 +114,170 @@ export type PriceEntryFormProps = {
     onCreateCategory: (name: string) => Promise<void>;
     onCreateProcedureName: (name: string) => Promise<void>;
     onCreateAdditionalCostLabel: (name: string) => Promise<void>;
+    onUpdateCategory: (id: number, name: string) => Promise<ManagedCategoryOption | undefined>;
+    onDeleteCategory: (id: number) => Promise<void>;
+    onUpdateProcedureName: (
+        id: number,
+        name: string
+    ) => Promise<ManagedProcedureNameOption | undefined>;
+    onDeleteProcedureName: (id: number) => Promise<void>;
+    onUpdateAdditionalCostLabel: (
+        id: number,
+        name: string
+    ) => Promise<ManagedAdditionalCostLabelOption | undefined>;
+    onDeleteAdditionalCostLabel: (id: number) => Promise<void>;
     onMoveCategoryUp: () => void;
     onMoveCategoryDown: () => void;
     canMoveCategoryUp: boolean;
     canMoveCategoryDown: boolean;
     PricingConfigEditor: ComponentType<PricingConfigEditorProps>;
 };
+
+type ManagedOptionKind = 'category' | 'procedure-name' | 'additional-cost-label';
+
+type ManagedOptionEditorState = {
+    kind: ManagedOptionKind;
+    id: number;
+    currentName: string;
+};
+
+type ManagedOptionDeleteState = {
+    kind: ManagedOptionKind;
+    id: number;
+    name: string;
+};
+
+type ManagedOptionMenuItem = {
+    id: number;
+    name: string;
+};
+
+type ManagedOptionMenuProps = {
+    label: string;
+    items: ManagedOptionMenuItem[];
+    selectedValue: string;
+    emptyMessage: string;
+    onSelect: (value: string) => void;
+    onEdit: (item: ManagedOptionMenuItem) => void;
+    onDelete: (item: ManagedOptionMenuItem) => void;
+};
+
+function ManagedOptionMenu({
+    label,
+    items,
+    selectedValue,
+    emptyMessage,
+    onSelect,
+    onEdit,
+    onDelete,
+}: ManagedOptionMenuProps) {
+    const [open, setOpen] = useState(false);
+    const menuRef = useRef<HTMLDivElement | null>(null);
+
+    useEffect(() => {
+        if (!open) return;
+
+        const handlePointerDown = (event: MouseEvent) => {
+            if (!menuRef.current?.contains(event.target as Node)) {
+                setOpen(false);
+            }
+        };
+
+        const handleEscape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                setOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handlePointerDown);
+        document.addEventListener('keydown', handleEscape);
+
+        return () => {
+            document.removeEventListener('mousedown', handlePointerDown);
+            document.removeEventListener('keydown', handleEscape);
+        };
+    }, [open]);
+
+    return (
+        <div ref={menuRef} className="relative flex-shrink-0">
+            <button
+                type="button"
+                aria-label={`Zarządzaj pozycjami: ${label}`}
+                aria-haspopup="menu"
+                aria-expanded={open}
+                onClick={() => setOpen((value) => !value)}
+                className="p-2 text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg flex-shrink-0"
+                title={`Zarządzaj zapisanymi pozycjami: ${label}`}
+            >
+                <Settings2 size={16} />
+            </button>
+
+            {open && (
+                <div className="absolute right-0 top-full z-30 mt-2 w-[320px] overflow-hidden rounded-xl border border-[#DDE2E8] bg-white shadow-[0_12px_32px_rgba(45,65,90,0.16)]">
+                    <div className="border-b border-[#E8ECF0] px-3 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#5A6A7E]">
+                        {label}
+                    </div>
+                    <div className="max-h-72 overflow-y-auto py-1.5">
+                        {items.length === 0 ? (
+                            <div className="px-3 py-4 text-sm text-[#8FA0B4]">{emptyMessage}</div>
+                        ) : (
+                            items.map((item) => {
+                                const isSelected =
+                                    selectedValue.trim().toLocaleLowerCase('pl-PL') ===
+                                    item.name.trim().toLocaleLowerCase('pl-PL');
+
+                                return (
+                                    <div
+                                        key={item.id}
+                                        className="flex items-center gap-2 px-2 py-1.5"
+                                    >
+                                        <button
+                                            type="button"
+                                            role="menuitem"
+                                            onClick={() => {
+                                                onSelect(item.name);
+                                                setOpen(false);
+                                            }}
+                                            className={`flex-1 rounded-lg px-2 py-2 text-left text-sm transition-colors ${
+                                                isSelected
+                                                    ? 'bg-[#EAF1FB] text-[#1D5394]'
+                                                    : 'text-[#1A2332] hover:bg-[#F7F9FB]'
+                                            }`}
+                                        >
+                                            {item.name}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                onEdit(item);
+                                                setOpen(false);
+                                            }}
+                                            className="rounded-lg p-2 text-[#8FA0B4] hover:bg-[#EAF1FB] hover:text-[#1D5394]"
+                                            title="Edytuj"
+                                        >
+                                            <Edit2 size={14} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                onDelete(item);
+                                                setOpen(false);
+                                            }}
+                                            className="rounded-lg p-2 text-rose-500 hover:bg-rose-50"
+                                            title="Usuń"
+                                        >
+                                            <Trash2 size={14} />
+                                        </button>
+                                    </div>
+                                );
+                            })
+                        )}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
 
 export function createEmptyForm(
     exchangeRates: ExchangeRatesSnapshot | null,
@@ -199,6 +375,9 @@ export default function PriceEntryForm({
     procedureOptions,
     procedureNames,
     additionalCostLabels,
+    managedCategories,
+    managedProcedureNames,
+    managedAdditionalCostLabels,
     availableDoctors,
     exchangeRates,
     saving,
@@ -208,6 +387,12 @@ export default function PriceEntryForm({
     onCreateCategory,
     onCreateProcedureName,
     onCreateAdditionalCostLabel,
+    onUpdateCategory,
+    onDeleteCategory,
+    onUpdateProcedureName,
+    onDeleteProcedureName,
+    onUpdateAdditionalCostLabel,
+    onDeleteAdditionalCostLabel,
     onMoveCategoryUp,
     onMoveCategoryDown,
     canMoveCategoryUp,
@@ -286,6 +471,14 @@ export default function PriceEntryForm({
     const [addingCostLabelIndex, setAddingCostLabelIndex] = useState<number | null>(null);
     const [newCostLabelName, setNewCostLabelName] = useState('');
     const [creatingCostLabel, setCreatingCostLabel] = useState(false);
+    const [managedOptionEditor, setManagedOptionEditor] = useState<ManagedOptionEditorState | null>(
+        null
+    );
+    const [managedOptionDelete, setManagedOptionDelete] = useState<ManagedOptionDeleteState | null>(
+        null
+    );
+    const [managedOptionDraft, setManagedOptionDraft] = useState('');
+    const [managedOptionSaving, setManagedOptionSaving] = useState(false);
 
     // Track auto-sync pricing text
     const [syncPriceText, setSyncPriceText] = useState(true);
@@ -371,6 +564,155 @@ export default function PriceEntryForm({
         },
         [newCostLabelName, onCreateAdditionalCostLabel, setForm]
     );
+
+    const orderedManagedCategories = useMemo(
+        () =>
+            [...managedCategories]
+                .filter((item) => item.name?.trim())
+                .sort(
+                    (left, right) =>
+                        left.order_index - right.order_index ||
+                        left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' })
+                )
+                .map((item) => ({ id: item.id, name: item.name })),
+        [managedCategories]
+    );
+
+    const orderedManagedProcedureNames = useMemo(
+        () =>
+            [...managedProcedureNames]
+                .filter((item) => item.name?.trim())
+                .sort((left, right) => left.name.localeCompare(right.name, 'pl'))
+                .map((item) => ({ id: item.id, name: item.name })),
+        [managedProcedureNames]
+    );
+
+    const orderedManagedAdditionalCostLabels = useMemo(
+        () =>
+            [...managedAdditionalCostLabels]
+                .filter((item) => item.name?.trim())
+                .sort(
+                    (left, right) =>
+                        left.order_index - right.order_index ||
+                        left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' })
+                )
+                .map((item) => ({ id: item.id, name: item.name })),
+        [managedAdditionalCostLabels]
+    );
+
+    const resetManagedOptionDialogs = useCallback(() => {
+        setManagedOptionEditor(null);
+        setManagedOptionDelete(null);
+        setManagedOptionDraft('');
+        setManagedOptionSaving(false);
+    }, []);
+
+    const handleManagedOptionSave = useCallback(async () => {
+        if (!managedOptionEditor) return;
+
+        const nextName = managedOptionDraft.trim();
+        if (!nextName) {
+            alert('Nazwa jest wymagana.');
+            return;
+        }
+
+        setManagedOptionSaving(true);
+        try {
+            if (managedOptionEditor.kind === 'category') {
+                const updated = await onUpdateCategory(managedOptionEditor.id, nextName);
+                if (
+                    form.category.trim().toLocaleLowerCase('pl-PL') ===
+                    managedOptionEditor.currentName.trim().toLocaleLowerCase('pl-PL')
+                ) {
+                    setForm((prev) => ({ ...prev, category: updated?.name ?? nextName }));
+                }
+            } else if (managedOptionEditor.kind === 'procedure-name') {
+                const updated = await onUpdateProcedureName(managedOptionEditor.id, nextName);
+                if (
+                    form.name.trim().toLocaleLowerCase('pl-PL') ===
+                    managedOptionEditor.currentName.trim().toLocaleLowerCase('pl-PL')
+                ) {
+                    setForm((prev) => ({ ...prev, name: updated?.name ?? nextName }));
+                }
+            } else {
+                const updated = await onUpdateAdditionalCostLabel(managedOptionEditor.id, nextName);
+                setForm((prev) => ({
+                    ...prev,
+                    additionalCosts: prev.additionalCosts.map((item) =>
+                        item.label.trim().toLocaleLowerCase('pl-PL') ===
+                        managedOptionEditor.currentName.trim().toLocaleLowerCase('pl-PL')
+                            ? { ...item, label: updated?.name ?? nextName }
+                            : item
+                    ),
+                }));
+            }
+
+            resetManagedOptionDialogs();
+        } catch (error) {
+            alert(error instanceof Error ? error.message : 'Nie udało się zapisać zmiany.');
+            setManagedOptionSaving(false);
+        }
+    }, [
+        form.category,
+        form.name,
+        managedOptionDraft,
+        managedOptionEditor,
+        onUpdateAdditionalCostLabel,
+        onUpdateCategory,
+        onUpdateProcedureName,
+        resetManagedOptionDialogs,
+        setForm,
+    ]);
+
+    const handleManagedOptionDelete = useCallback(async () => {
+        if (!managedOptionDelete) return;
+
+        setManagedOptionSaving(true);
+        try {
+            if (managedOptionDelete.kind === 'category') {
+                await onDeleteCategory(managedOptionDelete.id);
+                if (
+                    form.category.trim().toLocaleLowerCase('pl-PL') ===
+                    managedOptionDelete.name.trim().toLocaleLowerCase('pl-PL')
+                ) {
+                    setForm((prev) => ({ ...prev, category: '' }));
+                }
+            } else if (managedOptionDelete.kind === 'procedure-name') {
+                await onDeleteProcedureName(managedOptionDelete.id);
+                if (
+                    form.name.trim().toLocaleLowerCase('pl-PL') ===
+                    managedOptionDelete.name.trim().toLocaleLowerCase('pl-PL')
+                ) {
+                    setForm((prev) => ({ ...prev, name: '' }));
+                }
+            } else {
+                await onDeleteAdditionalCostLabel(managedOptionDelete.id);
+                setForm((prev) => ({
+                    ...prev,
+                    additionalCosts: prev.additionalCosts.map((item) =>
+                        item.label.trim().toLocaleLowerCase('pl-PL') ===
+                        managedOptionDelete.name.trim().toLocaleLowerCase('pl-PL')
+                            ? { ...item, label: '' }
+                            : item
+                    ),
+                }));
+            }
+
+            resetManagedOptionDialogs();
+        } catch (error) {
+            alert(error instanceof Error ? error.message : 'Nie udało się usunąć pozycji.');
+            setManagedOptionSaving(false);
+        }
+    }, [
+        form.category,
+        form.name,
+        managedOptionDelete,
+        onDeleteAdditionalCostLabel,
+        onDeleteCategory,
+        onDeleteProcedureName,
+        resetManagedOptionDialogs,
+        setForm,
+    ]);
 
     const handlePriceChange = useCallback(
         (nextPrice: number) => {
@@ -635,6 +977,30 @@ export default function PriceEntryForm({
                                 >
                                     <Plus size={16} />
                                 </button>
+                                <ManagedOptionMenu
+                                    label="Kategorie"
+                                    items={orderedManagedCategories}
+                                    selectedValue={form.category}
+                                    emptyMessage="Brak zapisanych kategorii."
+                                    onSelect={(value) =>
+                                        setForm((prev) => ({ ...prev, category: value }))
+                                    }
+                                    onEdit={(item) => {
+                                        setManagedOptionEditor({
+                                            kind: 'category',
+                                            id: item.id,
+                                            currentName: item.name,
+                                        });
+                                        setManagedOptionDraft(item.name);
+                                    }}
+                                    onDelete={(item) =>
+                                        setManagedOptionDelete({
+                                            kind: 'category',
+                                            id: item.id,
+                                            name: item.name,
+                                        })
+                                    }
+                                />
                                 <button
                                     type="button"
                                     onClick={onMoveCategoryUp}
@@ -728,6 +1094,30 @@ export default function PriceEntryForm({
                                 >
                                     <Plus size={16} />
                                 </button>
+                                <ManagedOptionMenu
+                                    label="Nazwy zabiegów"
+                                    items={orderedManagedProcedureNames}
+                                    selectedValue={form.name}
+                                    emptyMessage="Brak zapisanych nazw zabiegów."
+                                    onSelect={(value) =>
+                                        setForm((prev) => ({ ...prev, name: value }))
+                                    }
+                                    onEdit={(item) => {
+                                        setManagedOptionEditor({
+                                            kind: 'procedure-name',
+                                            id: item.id,
+                                            currentName: item.name,
+                                        });
+                                        setManagedOptionDraft(item.name);
+                                    }}
+                                    onDelete={(item) =>
+                                        setManagedOptionDelete({
+                                            kind: 'procedure-name',
+                                            id: item.id,
+                                            name: item.name,
+                                        })
+                                    }
+                                />
                             </div>
                         )}
                     </div>
@@ -767,6 +1157,34 @@ export default function PriceEntryForm({
                             className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
                         />
                     </div>
+                </div>
+
+                <div>
+                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                        Powiązana procedura
+                    </label>
+                    <select
+                        value={form.selectedProcedureId ?? ''}
+                        aria-label="Powiązana procedura"
+                        onChange={(e) => handleProcedureLinkChange(e.target.value)}
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white text-sm"
+                    >
+                        <option value="">Samodzielna pozycja cennika</option>
+                        {procedureOptions.map((option) => (
+                            <option key={option.id} value={option.id}>
+                                {option.name}
+                                {option.category ? ` • ${option.category}` : ''}
+                            </option>
+                        ))}
+                        {form.selectedProcedureId != null &&
+                            !procedureOptions.some(
+                                (option) => option.id === form.selectedProcedureId
+                            ) && (
+                                <option value={form.selectedProcedureId}>
+                                    Aktualnie powiązana procedura #{form.selectedProcedureId}
+                                </option>
+                            )}
+                    </select>
                 </div>
 
                 {/* Price Mode Toggle */}
@@ -842,7 +1260,7 @@ export default function PriceEntryForm({
                         </div>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <div>
                             <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                 Cena bazowa (PLN)
@@ -860,34 +1278,6 @@ export default function PriceEntryForm({
                         <div>
                             <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                 Zakres od (PLN)
-                                <div>
-                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                                        Powiązana procedura
-                                    </label>
-                                    <select
-                                        value={form.selectedProcedureId ?? ''}
-                                        aria-label="Powiązana procedura"
-                                        onChange={(e) => handleProcedureLinkChange(e.target.value)}
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white text-sm"
-                                    >
-                                        <option value="">Samodzielna pozycja cennika</option>
-                                        {procedureOptions.map((option) => (
-                                            <option key={option.id} value={option.id}>
-                                                {option.name}
-                                                {option.category ? ` • ${option.category}` : ''}
-                                            </option>
-                                        ))}
-                                        {form.selectedProcedureId != null &&
-                                            !procedureOptions.some(
-                                                (option) => option.id === form.selectedProcedureId
-                                            ) && (
-                                                <option value={form.selectedProcedureId}>
-                                                    Aktualnie powiązana procedura #
-                                                    {form.selectedProcedureId}
-                                                </option>
-                                            )}
-                                    </select>
-                                </div>
                             </label>
                             <input
                                 type="number"
@@ -924,6 +1314,34 @@ export default function PriceEntryForm({
                                 placeholder="np. 8000"
                                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
                             />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                Powiązana procedura
+                            </label>
+                            <select
+                                value={form.selectedProcedureId ?? ''}
+                                aria-label="Powiązana procedura"
+                                onChange={(e) => handleProcedureLinkChange(e.target.value)}
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white text-sm"
+                            >
+                                <option value="">Samodzielna pozycja cennika</option>
+                                {procedureOptions.map((option) => (
+                                    <option key={option.id} value={option.id}>
+                                        {option.name}
+                                        {option.category ? ` • ${option.category}` : ''}
+                                    </option>
+                                ))}
+                                {form.selectedProcedureId != null &&
+                                    !procedureOptions.some(
+                                        (option) => option.id === form.selectedProcedureId
+                                    ) && (
+                                        <option value={form.selectedProcedureId}>
+                                            Aktualnie powiązana procedura #
+                                            {form.selectedProcedureId}
+                                        </option>
+                                    )}
+                            </select>
                         </div>
                     </div>
                 )}
@@ -1145,6 +1563,32 @@ export default function PriceEntryForm({
                                                 >
                                                     <Plus size={16} />
                                                 </button>
+                                                <ManagedOptionMenu
+                                                    label="Etykiety kosztów"
+                                                    items={orderedManagedAdditionalCostLabels}
+                                                    selectedValue={cost.label}
+                                                    emptyMessage="Brak zapisanych etykiet kosztów."
+                                                    onSelect={(value) =>
+                                                        handleAdditionalCostChange(index, {
+                                                            label: value,
+                                                        })
+                                                    }
+                                                    onEdit={(item) => {
+                                                        setManagedOptionEditor({
+                                                            kind: 'additional-cost-label',
+                                                            id: item.id,
+                                                            currentName: item.name,
+                                                        });
+                                                        setManagedOptionDraft(item.name);
+                                                    }}
+                                                    onDelete={(item) =>
+                                                        setManagedOptionDelete({
+                                                            kind: 'additional-cost-label',
+                                                            id: item.id,
+                                                            name: item.name,
+                                                        })
+                                                    }
+                                                />
                                             </div>
                                         )}
                                         <select
@@ -1419,6 +1863,113 @@ export default function PriceEntryForm({
                     </button>
                 </div>
             </div>
+
+            {managedOptionEditor && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+                    <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E8ECF0] bg-white shadow-[0_12px_40px_rgba(45,65,90,0.18)]">
+                        <div className="flex items-center justify-between border-b border-[#E8ECF0] px-5 py-4">
+                            <div>
+                                <h4 className="text-lg font-semibold text-[#1A2332]">
+                                    Edytuj pozycję
+                                </h4>
+                                <p className="text-sm text-[#5A6A7E] mt-0.5">
+                                    Zmień nazwę zapisanej pozycji formularza.
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={resetManagedOptionDialogs}
+                                className="rounded-lg p-2 text-[#8FA0B4] hover:bg-[#F0F4F8]"
+                                aria-label="Zamknij edytor"
+                            >
+                                <X size={18} />
+                            </button>
+                        </div>
+                        <div className="space-y-4 px-5 py-5">
+                            <div>
+                                <label className="mb-1 block text-sm font-medium text-[#5A6A7E]">
+                                    Nazwa
+                                </label>
+                                <input
+                                    type="text"
+                                    value={managedOptionDraft}
+                                    onChange={(event) => setManagedOptionDraft(event.target.value)}
+                                    onKeyDown={(event) => {
+                                        if (event.key === 'Enter') {
+                                            event.preventDefault();
+                                            void handleManagedOptionSave();
+                                        }
+                                    }}
+                                    autoFocus
+                                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
+                                />
+                            </div>
+                            <div className="flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    onClick={resetManagedOptionDialogs}
+                                    className="rounded-lg px-4 py-2 text-sm text-[#5A6A7E] hover:bg-[#F0F4F8]"
+                                >
+                                    Anuluj
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => void handleManagedOptionSave()}
+                                    disabled={managedOptionSaving}
+                                    className="inline-flex items-center gap-2 rounded-lg bg-[#1D5394] px-4 py-2 text-sm font-medium text-white hover:bg-[#174680] disabled:opacity-50"
+                                >
+                                    <Save size={14} />
+                                    {managedOptionSaving ? 'Zapisywanie...' : 'Zapisz zmiany'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {managedOptionDelete && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+                    <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E8ECF0] bg-white shadow-[0_12px_40px_rgba(45,65,90,0.18)]">
+                        <div className="flex gap-4 px-5 py-5">
+                            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-rose-600">
+                                <AlertTriangle size={22} />
+                            </div>
+                            <div>
+                                <h4 className="text-lg font-semibold text-[#1A2332]">
+                                    Usuń pozycję
+                                </h4>
+                                <p className="mt-1 text-sm text-[#5A6A7E]">
+                                    Czy na pewno chcesz trwale usunąć pozycję
+                                    <span className="font-semibold text-[#1A2332]">
+                                        {' '}
+                                        „{managedOptionDelete.name}”
+                                    </span>
+                                    ?
+                                </p>
+                            </div>
+                        </div>
+                        <div className="flex justify-end gap-3 border-t border-[#E8ECF0] px-5 py-4">
+                            <button
+                                type="button"
+                                onClick={resetManagedOptionDialogs}
+                                className="rounded-lg px-4 py-2 text-sm text-[#5A6A7E] hover:bg-[#F0F4F8]"
+                                disabled={managedOptionSaving}
+                            >
+                                Anuluj
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => void handleManagedOptionDelete()}
+                                disabled={managedOptionSaving}
+                                className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+                            >
+                                <Trash2 size={14} />
+                                {managedOptionSaving ? 'Usuwanie...' : 'Usuń trwale'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

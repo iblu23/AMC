@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ZodError } from 'zod';
+import { ZodError, z } from 'zod';
 import { requirePriceManage } from './auth';
 import {
     priceCreateRequestSchema,
@@ -32,6 +32,26 @@ import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+const managedNameSchema = z.object({
+    name: z.string().trim().min(1).max(160),
+});
+
+const managedIdSchema = z.object({
+    id: z.number().int().positive(),
+});
+
+const managedIdNameSchema = managedIdSchema.extend({
+    name: managedNameSchema.shape.name,
+});
+
+const managedProcedureNameCreateSchema = managedNameSchema.extend({
+    procedure_id: z.number().int().positive().nullable().optional(),
+});
+
+const managedReorderSchema = z.object({
+    ids: z.array(z.number().int().positive()).min(1).max(500),
+});
 
 function toErrorResponse(error: unknown, fallbackMessage: string) {
     if (error instanceof ZodError) {
@@ -125,67 +145,62 @@ async function POSTHandler(request: NextRequest) {
         const action = body?.action as string | undefined;
 
         if (action === 'create-category') {
-            const name = typeof body.name === 'string' ? body.name : '';
+            const { name } = managedNameSchema.parse(body);
             const result = await managedCreateCategory(name);
             return NextResponse.json({ success: true, data: result }, { status: 201 });
         }
 
         if (action === 'update-category') {
-            const id = typeof body.id === 'number' ? body.id : 0;
-            const name = typeof body.name === 'string' ? body.name : '';
+            const { id, name } = managedIdNameSchema.parse(body);
             const result = await managedUpdateCategory(id, name);
             return NextResponse.json({ success: true, data: result });
         }
 
         if (action === 'delete-category') {
-            const id = typeof body.id === 'number' ? body.id : 0;
+            const { id } = managedIdSchema.parse(body);
             await managedDeleteCategory(id);
             return NextResponse.json({ success: true });
         }
 
         if (action === 'reorder-categories') {
-            const ids = Array.isArray(body.ids)
-                ? body.ids.filter((value: unknown): value is number => typeof value === 'number')
-                : [];
+            const { ids } = managedReorderSchema.parse(body);
             const result = await managedReorderCategories(ids);
             return NextResponse.json({ success: true, data: result });
         }
 
         if (action === 'create-procedure-name') {
-            const name = typeof body.name === 'string' ? body.name : '';
-            const procedureId = typeof body.procedure_id === 'number' ? body.procedure_id : null;
+            const { name, procedure_id } = managedProcedureNameCreateSchema.parse(body);
+            const procedureId = procedure_id ?? null;
             const result = await managedCreateProcedureName(name, procedureId);
             return NextResponse.json({ success: true, data: result }, { status: 201 });
         }
 
         if (action === 'update-procedure-name') {
-            const id = typeof body.id === 'number' ? body.id : 0;
-            const name = typeof body.name === 'string' ? body.name : '';
+            const { id, name } = managedIdNameSchema.parse(body);
             const result = await managedUpdateProcedureName(id, name);
             return NextResponse.json({ success: true, data: result });
         }
 
         if (action === 'delete-procedure-name') {
-            const id = typeof body.id === 'number' ? body.id : 0;
+            const { id } = managedIdSchema.parse(body);
             await managedDeleteProcedureName(id);
             return NextResponse.json({ success: true });
         }
 
         if (action === 'create-additional-cost-label') {
-            const name = typeof body.name === 'string' ? body.name : '';
+            const { name } = managedNameSchema.parse(body);
             const result = await managedCreateAdditionalCostLabel(name);
             return NextResponse.json({ success: true, data: result }, { status: 201 });
         }
 
         if (action === 'update-additional-cost-label') {
-            const id = typeof body.id === 'number' ? body.id : 0;
-            const name = typeof body.name === 'string' ? body.name : '';
+            const { id, name } = managedIdNameSchema.parse(body);
             const result = await managedUpdateAdditionalCostLabel(id, name);
             return NextResponse.json({ success: true, data: result });
         }
 
         if (action === 'delete-additional-cost-label') {
-            const id = typeof body.id === 'number' ? body.id : 0;
+            const { id } = managedIdSchema.parse(body);
             await managedDeleteAdditionalCostLabel(id);
             return NextResponse.json({ success: true });
         }

@@ -28,6 +28,7 @@ import { CSS } from '@dnd-kit/utilities';
 import type { ExchangeRatesSnapshot, PriceManagerEntry } from '@/services/adminApi';
 import { formatCurrencyValue } from '@/lib/currency';
 import { buildDisplayPriceText } from '@/components/admin/pricingDisplay';
+import ActionMenu from '@/components/admin/ActionMenu';
 
 // ─── Sortable Category Wrapper ─────────────
 
@@ -234,58 +235,56 @@ function SortableCategory({
                                         )}
                                     </td>
                                     <td className="px-4 py-3">
-                                        <div className="flex items-center justify-end gap-1">
-                                            {entry.is_archived ? (
-                                                <button
-                                                    onClick={() => onRestore(entry)}
-                                                    disabled={pendingRowId === entry.id}
-                                                    className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors disabled:opacity-50"
-                                                    title="Przywróć"
-                                                >
-                                                    <ArchiveRestore size={16} />
-                                                </button>
-                                            ) : (
-                                                <button
-                                                    onClick={() => onToggleActive(entry)}
-                                                    disabled={pendingRowId === entry.id}
-                                                    className={`p-2 rounded-lg transition-colors disabled:opacity-50 ${
-                                                        entry.is_active
-                                                            ? 'text-amber-600 hover:bg-amber-50'
-                                                            : 'text-emerald-600 hover:bg-emerald-50'
-                                                    }`}
-                                                    title={
-                                                        entry.is_active ? 'Dezaktywuj' : 'Aktywuj'
-                                                    }
-                                                >
-                                                    <Power size={16} />
-                                                </button>
-                                            )}
-                                            <button
-                                                onClick={() => onEdit(entry)}
-                                                disabled={pendingRowId === entry.id}
-                                                className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
-                                                title="Edytuj"
-                                            >
-                                                <Edit2 size={16} />
-                                            </button>
-                                            {!entry.is_archived && (
-                                                <button
-                                                    onClick={() => onArchive(entry)}
-                                                    disabled={pendingRowId === entry.id}
-                                                    className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors disabled:opacity-50"
-                                                    title="Archiwizuj"
-                                                >
-                                                    <Archive size={16} />
-                                                </button>
-                                            )}
-                                            <button
-                                                onClick={() => onDelete(entry)}
-                                                disabled={pendingRowId === entry.id}
-                                                className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-50"
-                                                title="Usuń trwale"
-                                            >
-                                                <Trash2 size={16} />
-                                            </button>
+                                        <div className="flex items-center justify-end">
+                                            <ActionMenu
+                                                ariaLabel={`Akcje dla ${entry.name}`}
+                                                items={[
+                                                    {
+                                                        key: 'edit',
+                                                        label: 'Edytuj',
+                                                        onSelect: () => onEdit(entry),
+                                                        icon: <Edit2 size={14} />,
+                                                        disabled: pendingRowId === entry.id,
+                                                    },
+                                                    entry.is_archived
+                                                        ? {
+                                                              key: 'restore',
+                                                              label: 'Przywróć',
+                                                              onSelect: () => onRestore(entry),
+                                                              icon: <ArchiveRestore size={14} />,
+                                                              disabled: pendingRowId === entry.id,
+                                                          }
+                                                        : {
+                                                              key: 'toggle-active',
+                                                              label: entry.is_active
+                                                                  ? 'Dezaktywuj'
+                                                                  : 'Aktywuj',
+                                                              onSelect: () => onToggleActive(entry),
+                                                              icon: <Power size={14} />,
+                                                              disabled: pendingRowId === entry.id,
+                                                          },
+                                                    ...(!entry.is_archived
+                                                        ? [
+                                                              {
+                                                                  key: 'archive',
+                                                                  label: 'Przenieś do archiwum',
+                                                                  onSelect: () => onArchive(entry),
+                                                                  icon: <Archive size={14} />,
+                                                                  disabled:
+                                                                      pendingRowId === entry.id,
+                                                              },
+                                                          ]
+                                                        : []),
+                                                    {
+                                                        key: 'delete',
+                                                        label: 'Usuń trwale',
+                                                        onSelect: () => onDelete(entry),
+                                                        icon: <Trash2 size={14} />,
+                                                        disabled: pendingRowId === entry.id,
+                                                        tone: 'danger',
+                                                    },
+                                                ]}
+                                            />
                                         </div>
                                     </td>
                                 </tr>
@@ -319,7 +318,6 @@ type PriceEntryListProps = {
     entriesTotalPages: number;
     loading: boolean;
     onEntriesPageChange: (page: number | ((prev: number) => number)) => void;
-    // Drag and drop props
     categoryIds: string[];
     onCategoryDragEnd: (activeId: string, overId: string) => void;
     canManage?: boolean;
@@ -372,16 +370,23 @@ export default function PriceEntryList({
         .filter((cat) => groupedEntries[cat])
         .map((cat) => [cat, groupedEntries[cat]] as const);
 
+    const visibleGroupedEntries =
+        orderedGroupedEntries.length > 0
+            ? orderedGroupedEntries
+            : (Object.entries(groupedEntries) as Array<[string, PriceManagerEntry[]]>);
+
+    const enableCategoryDragAndDrop = Boolean(canManage && categoryIds.length > 1);
+
     return (
         <>
-            {canManage && categoryIds.length > 0 ? (
+            {enableCategoryDragAndDrop ? (
                 <DndContext
                     sensors={sensors}
                     collisionDetection={closestCenter}
                     onDragEnd={handleDragEnd}
                 >
                     <SortableContext items={categoryIds} strategy={verticalListSortingStrategy}>
-                        {orderedGroupedEntries.map(([category, categoryEntries]) => (
+                        {visibleGroupedEntries.map(([category, categoryEntries]) => (
                             <SortableCategory
                                 key={category}
                                 category={category}
@@ -405,7 +410,7 @@ export default function PriceEntryList({
                 </DndContext>
             ) : (
                 <>
-                    {orderedGroupedEntries.map(([category, categoryEntries]) => (
+                    {visibleGroupedEntries.map(([category, categoryEntries]) => (
                         <div key={category} className="mb-4">
                             <button
                                 onClick={() => onToggleCategory(category)}

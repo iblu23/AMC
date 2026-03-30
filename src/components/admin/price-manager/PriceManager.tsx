@@ -20,6 +20,7 @@ import {
     type Staff,
     type ManagedCategoryOption,
     type ManagedProcedureNameOption,
+    type ManagedAdditionalCostLabelOption,
     type PriceDropdownProcedureOption,
 } from '@/services/adminApi';
 import { syncBasePricingConfig } from '../ProcedurePricingConfigEditor';
@@ -218,6 +219,9 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const [pricingDoctors, setPricingDoctors] = useState<Staff[]>([]);
     const [managedCategories, setManagedCategories] = useState<ManagedCategoryOption[]>([]);
     const [managedProcNames, setManagedProcNames] = useState<ManagedProcedureNameOption[]>([]);
+    const [managedAdditionalCostLabels, setManagedAdditionalCostLabels] = useState<
+        ManagedAdditionalCostLabelOption[]
+    >([]);
     const [exchangeRates, setExchangeRates] = useState<ExchangeRatesSnapshot | null>(null);
 
     // Filters
@@ -424,12 +428,16 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const loadManagedData = useCallback(async () => {
         if (!canManage) return;
         try {
-            const [catRes, procRes] = await Promise.allSettled([
+            const [catRes, procRes, costRes] = await Promise.allSettled([
                 adminApi.getManagedCategories(),
                 adminApi.getManagedProcedureNames(),
+                adminApi.getManagedAdditionalCostLabels(),
             ]);
             if (catRes.status === 'fulfilled') setManagedCategories(catRes.value.data || []);
             if (procRes.status === 'fulfilled') setManagedProcNames(procRes.value.data || []);
+            if (costRes.status === 'fulfilled') {
+                setManagedAdditionalCostLabels(costRes.value.data || []);
+            }
         } catch (error) {
             logger.error('Failed to load managed data:', { error });
         }
@@ -565,9 +573,67 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const handleCreateAdditionalCostLabel = useCallback(
         async (name: string) => {
             await adminApi.createManagedAdditionalCostLabel(name);
+            await loadManagedData();
             await loadData();
         },
-        [loadData]
+        [loadData, loadManagedData]
+    );
+
+    const handleUpdateCategory = useCallback(
+        async (id: number, name: string) => {
+            const result = await adminApi.updateManagedCategory(id, name);
+            await loadManagedData();
+            await loadData();
+            return result.data;
+        },
+        [loadData, loadManagedData]
+    );
+
+    const handleDeleteCategory = useCallback(
+        async (id: number) => {
+            await adminApi.deleteManagedCategory(id);
+            await loadManagedData();
+            await loadData();
+        },
+        [loadData, loadManagedData]
+    );
+
+    const handleUpdateProcedureName = useCallback(
+        async (id: number, name: string) => {
+            const result = await adminApi.updateManagedProcedureName(id, name);
+            await loadManagedData();
+            await loadData();
+            return result.data;
+        },
+        [loadData, loadManagedData]
+    );
+
+    const handleDeleteProcedureName = useCallback(
+        async (id: number) => {
+            await adminApi.deleteManagedProcedureName(id);
+            await loadManagedData();
+            await loadData();
+        },
+        [loadData, loadManagedData]
+    );
+
+    const handleUpdateAdditionalCostLabel = useCallback(
+        async (id: number, name: string) => {
+            const result = await adminApi.updateManagedAdditionalCostLabel(id, name);
+            await loadManagedData();
+            await loadData();
+            return result.data;
+        },
+        [loadData, loadManagedData]
+    );
+
+    const handleDeleteAdditionalCostLabel = useCallback(
+        async (id: number) => {
+            await adminApi.deleteManagedAdditionalCostLabel(id);
+            await loadManagedData();
+            await loadData();
+        },
+        [loadData, loadManagedData]
     );
 
     // ─── Save Logic ─────────────
@@ -981,6 +1047,9 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         procedureOptions={procedureOptions}
                         procedureNames={allProcedureNames}
                         additionalCostLabels={allAdditionalCostLabels}
+                        managedCategories={managedCategories}
+                        managedProcedureNames={managedProcNames}
+                        managedAdditionalCostLabels={managedAdditionalCostLabels}
                         availableDoctors={pricingDoctors}
                         exchangeRates={exchangeRates}
                         saving={saving}
@@ -990,6 +1059,12 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         onCreateCategory={handleCreateCategory}
                         onCreateProcedureName={handleCreateProcedureName}
                         onCreateAdditionalCostLabel={handleCreateAdditionalCostLabel}
+                        onUpdateCategory={handleUpdateCategory}
+                        onDeleteCategory={handleDeleteCategory}
+                        onUpdateProcedureName={handleUpdateProcedureName}
+                        onDeleteProcedureName={handleDeleteProcedureName}
+                        onUpdateAdditionalCostLabel={handleUpdateAdditionalCostLabel}
+                        onDeleteAdditionalCostLabel={handleDeleteAdditionalCostLabel}
                         onMoveCategoryUp={() => void handleMoveSelectedCategory('up')}
                         onMoveCategoryDown={() => void handleMoveSelectedCategory('down')}
                         canMoveCategoryUp={selectedManagedCategoryIndex > 0}

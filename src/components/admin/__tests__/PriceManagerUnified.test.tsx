@@ -187,8 +187,30 @@ describe('PriceManagerUnified', () => {
                     return jsonResponse({
                         success: true,
                         data: [
-                            { id: 1, name: 'Plastyka powiek' },
-                            { id: 2, name: 'Konsultacja specjalistyczna' },
+                            {
+                                id: 1,
+                                name: 'Plastyka powiek',
+                                procedure_id: 11,
+                            },
+                            {
+                                id: 2,
+                                name: 'Konsultacja specjalistyczna',
+                                procedure_id: 12,
+                            },
+                        ],
+                    });
+                }
+
+                // Managed additional cost labels
+                if (url.includes('/api/price-management?action=manage-additional-cost-labels')) {
+                    return jsonResponse({
+                        success: true,
+                        data: [
+                            {
+                                id: 1,
+                                name: 'Znieczulenie',
+                                order_index: 0,
+                            },
                         ],
                     });
                 }
@@ -220,7 +242,7 @@ describe('PriceManagerUnified', () => {
                 }
 
                 // Available doctors
-                if (url.includes('/api/staff/available')) {
+                if (url.includes('/api/procedures/doctors')) {
                     return jsonResponse({
                         success: true,
                         data: [
