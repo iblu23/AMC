@@ -86,7 +86,7 @@ function injectStyles() {
         .amc-connector { flex:1; min-width:24px; height:1px; background-image:repeating-linear-gradient(90deg,rgba(119,82,98,0.25) 0,rgba(119,82,98,0.25) 4px,transparent 4px,transparent 10px); }
         /* Price shimmer on hover */
         .amc-price-shimmer { background: linear-gradient(135deg,#3F212E 0%,#775262 50%,#3F212E 100%); background-size:200% auto; -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; transition:background-position .4s ease; }
-        .group\/proc:hover .amc-price-shimmer { background-position:right center; }
+        .group\\/proc:hover .amc-price-shimmer { background-position:right center; }
         /* Separator shimmer */
         .amc-sep { height:1px; background:linear-gradient(90deg,transparent 0%,rgba(119,82,98,0.22) 20%,rgba(174,145,157,0.35) 50%,rgba(119,82,98,0.22) 80%,transparent 100%); }
         /* Glass card */
@@ -1326,19 +1326,8 @@ export default function UnifiedPriceList() {
                 >
                     <SectionIntroBackground pageKey="price-list" />
                     <SectionIntroPanel
-                        title={
-                            <span
-                                style={{
-                                    background: 'linear-gradient(135deg,#3F212E 0%,#775262 100%)',
-                                    WebkitBackgroundClip: 'text',
-                                    WebkitTextFillColor: 'transparent',
-                                    backgroundClip: 'text',
-                                }}
-                            >
-                                <span className="block">{t('pricing.title')}</span>
-                                <span className="block">{t('pricing.titleHighlight')}</span>
-                            </span>
-                        }
+                        title={t('pricing.title', 'Price List')}
+                        highlight={t('pricing.titleHighlight', 'Treatments')}
                     />
                 </section>
 
