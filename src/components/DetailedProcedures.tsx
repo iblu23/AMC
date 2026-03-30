@@ -15,11 +15,17 @@ import {
 } from '../services/adminApi';
 import SectionIntroPanel from './SectionIntroPanel';
 import ProcedureSearchBar from './ProcedureSearchBar';
+import ProcedureIntentFilterSet from './ProcedureIntentFilterSet';
 import {
     buildProcedureCategoryVisualMap,
     getProcedureCategoryMatchKey,
     normalizeProcedureCategoryName,
 } from '@/lib/procedureCategoryVisuals';
+import {
+    matchesProcedureIntentFilters,
+    type DesiredResultId,
+    type TreatmentAreaId,
+} from '@/lib/procedureIntentFilters';
 
 const ProcedureModal = dynamic(() => import('./ProcedureModal').then((mod) => mod.ProcedureModal), {
     ssr: false,
@@ -105,6 +111,12 @@ const DetailedProcedures = memo(
         const pathname = usePathname();
         const [categories, setCategories] = useState<ProcedureCategoryView[]>([]);
         const [searchQuery, setSearchQuery] = useState('');
+        const [selectedTreatmentArea, setSelectedTreatmentArea] = useState<TreatmentAreaId | null>(
+            null
+        );
+        const [selectedDesiredResult, setSelectedDesiredResult] = useState<DesiredResultId | null>(
+            null
+        );
         const deferredSearchQuery = useDeferredValue(searchQuery);
         const [loading, setLoading] = useState(true);
         const [error, setError] = useState<string | null>(null);
@@ -396,6 +408,54 @@ const DetailedProcedures = memo(
             void openProcedureBySlug(initialProcedureSlug);
         }, [initialProcedureSlug, openProcedureBySlug, selectedProcedure]);
 
+        const filteredCategories = useMemo<ProcedureCategoryView[]>(() => {
+            return categories
+                .map((category) => {
+                    const filteredStandaloneItems = (category.items ?? []).filter((item) =>
+                        matchesProcedureIntentFilters(
+                            {
+                                category: category.name,
+                                name: item.name,
+                                description: item.description,
+                            },
+                            selectedTreatmentArea,
+                            selectedDesiredResult
+                        )
+                    );
+
+                    const filteredSubcategories = (category.subcategories ?? [])
+                        .map((subcategory) => ({
+                            ...subcategory,
+                            items: subcategory.items.filter((item) =>
+                                matchesProcedureIntentFilters(
+                                    {
+                                        category: category.name,
+                                        subcategory: subcategory.name,
+                                        name: item.name,
+                                        description: item.description,
+                                    },
+                                    selectedTreatmentArea,
+                                    selectedDesiredResult
+                                )
+                            ),
+                        }))
+                        .filter((subcategory) => subcategory.items.length > 0);
+
+                    return {
+                        ...category,
+                        items: filteredStandaloneItems,
+                        subcategories: filteredSubcategories,
+                    };
+                })
+                .filter((category) => {
+                    const standaloneCount = category.items?.length ?? 0;
+                    const subcategoriesCount =
+                        category.subcategories?.reduce((sum, sub) => sum + sub.items.length, 0) ??
+                        0;
+                    return standaloneCount + subcategoriesCount > 0;
+                });
+        }, [categories, selectedTreatmentArea, selectedDesiredResult]);
+
         const handleModalClose = useCallback(() => {
             setSelectedProcedure(null);
             updateBrowserPath(buildProceduresBasePath(pathname, currentLang), true);
@@ -443,19 +503,36 @@ const DetailedProcedures = memo(
             );
         }
 
-        if (categories.length === 0) {
+        if (filteredCategories.length === 0) {
             return (
                 <section className="py-6 overflow-hidden bg-transparent">
                     <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                         <div className="text-center py-12 text-gray-500">
                             <p>
-                                {searchQuery.trim().length > 0
+                                {searchQuery.trim().length > 0 ||
+                                selectedTreatmentArea !== null ||
+                                selectedDesiredResult !== null
                                     ? t(
                                           'pricing.noSearchResults',
                                           'No procedures match your search.'
                                       )
                                     : 'Brak dostępnych zabiegów.'}
                             </p>
+                            {(searchQuery.trim().length > 0 ||
+                                selectedTreatmentArea !== null ||
+                                selectedDesiredResult !== null) && (
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setSearchQuery('');
+                                        setSelectedTreatmentArea(null);
+                                        setSelectedDesiredResult(null);
+                                    }}
+                                    className="mt-4 text-sm font-semibold text-[#866877] underline underline-offset-4 decoration-[#866877]/40 transition-colors duration-150 hover:text-[#775262]"
+                                >
+                                    {t('pricing.clearFilters', 'Clear filters')}
+                                </button>
+                            )}
                         </div>
                     </div>
                 </section>
@@ -491,13 +568,20 @@ const DetailedProcedures = memo(
                                 onChange={setSearchQuery}
                                 id="procedures-search"
                             />
+                            <ProcedureIntentFilterSet
+                                className="mt-4"
+                                selectedTreatmentArea={selectedTreatmentArea}
+                                selectedDesiredResult={selectedDesiredResult}
+                                onTreatmentAreaChange={setSelectedTreatmentArea}
+                                onDesiredResultChange={setSelectedDesiredResult}
+                            />
                             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/6 to-transparent" />
                         </div>
 
                         {/* Procedure Listings */}
                         <div data-bp="procedure-filters">
                             <ProcedureFilters
-                                categories={categories}
+                                categories={filteredCategories}
                                 expandedCategory={expandedCategory}
                                 expandedSubcategory={expandedSubcategory}
                                 onCategoryToggle={handleCategoryToggle}

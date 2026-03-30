@@ -13,6 +13,7 @@ import SectionIntroBackground from './SectionIntroBackground';
 import SectionIntroPanel from './SectionIntroPanel';
 import CurrencySelector from './CurrencySelector';
 import ProcedureSearchBar from './ProcedureSearchBar';
+import ProcedureIntentFilterSet from './ProcedureIntentFilterSet';
 import {
     detectPreferredCurrencyFromBrowser,
     normalizeDisplayCurrency,
@@ -26,6 +27,11 @@ import {
     type DoctorPrice,
     type UnifiedProcedureRow,
 } from '@/lib/pricing/unifiedProcedureGrouping';
+import {
+    matchesProcedureIntentFilters,
+    type DesiredResultId,
+    type TreatmentAreaId,
+} from '@/lib/procedureIntentFilters';
 import {
     usePricelistAnimations,
     type PricelistAnimationConfig,
@@ -1160,6 +1166,12 @@ export default function UnifiedPriceList() {
     const [searchQuery, setSearchQuery] = useState('');
     const [allExpanded, setAllExpanded] = useState(false);
     const [selectedDoctorId, setSelectedDoctorId] = useState<number | null>(null);
+    const [selectedTreatmentArea, setSelectedTreatmentArea] = useState<TreatmentAreaId | null>(
+        null
+    );
+    const [selectedDesiredResult, setSelectedDesiredResult] = useState<DesiredResultId | null>(
+        null
+    );
     const deferredSearchQuery = useDeferredValue(searchQuery);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
@@ -1245,7 +1257,7 @@ export default function UnifiedPriceList() {
         }));
     }, [prices, pricingDoctors, procedureCategories]);
 
-    const filteredCategories = useMemo<UnifiedCategory[]>(() => {
+    const doctorFilteredCategories = useMemo<UnifiedCategory[]>(() => {
         if (selectedDoctorId === null) return unifiedCategories;
         return unifiedCategories
             .map((cat) => ({
@@ -1256,6 +1268,31 @@ export default function UnifiedPriceList() {
             }))
             .filter((cat) => cat.procedures.length > 0);
     }, [unifiedCategories, selectedDoctorId]);
+
+    const filteredCategories = useMemo<UnifiedCategory[]>(() => {
+        return doctorFilteredCategories
+            .map((cat) => ({
+                ...cat,
+                procedures: cat.procedures.filter((proc) =>
+                    matchesProcedureIntentFilters(
+                        {
+                            category: cat.category,
+                            subcategory: proc.subcategory,
+                            name: proc.name,
+                            description: proc.description,
+                            extra: [
+                                proc.shortDescription ?? '',
+                                Object.keys(proc.additionalFields ?? {}).join(' '),
+                                Object.values(proc.additionalFields ?? {}).join(' '),
+                            ],
+                        },
+                        selectedTreatmentArea,
+                        selectedDesiredResult
+                    )
+                ),
+            }))
+            .filter((cat) => cat.procedures.length > 0);
+    }, [doctorFilteredCategories, selectedTreatmentArea, selectedDesiredResult]);
 
     const totalProcedures = useMemo(
         () => filteredCategories.reduce((sum, c) => sum + c.procedures.length, 0),
@@ -1358,6 +1395,14 @@ export default function UnifiedPriceList() {
                                 value={searchQuery}
                                 onChange={setSearchQuery}
                                 className="w-full"
+                            />
+
+                            <ProcedureIntentFilterSet
+                                className="mt-4"
+                                selectedTreatmentArea={selectedTreatmentArea}
+                                selectedDesiredResult={selectedDesiredResult}
+                                onTreatmentAreaChange={setSelectedTreatmentArea}
+                                onDesiredResultChange={setSelectedDesiredResult}
                             />
                         </div>
 
@@ -1475,7 +1520,9 @@ export default function UnifiedPriceList() {
                         !error &&
                         totalProcedures === 0 &&
                         searchQuery.trim().length === 0 &&
-                        selectedDoctorId === null && (
+                        selectedDoctorId === null &&
+                        selectedTreatmentArea === null &&
+                        selectedDesiredResult === null && (
                             <div
                                 className="rounded-2xl px-8 py-12 text-center amc-glass"
                                 style={{
@@ -1495,7 +1542,10 @@ export default function UnifiedPriceList() {
                     {!isLoading &&
                         !error &&
                         totalProcedures === 0 &&
-                        (searchQuery.trim().length > 0 || selectedDoctorId !== null) && (
+                        (searchQuery.trim().length > 0 ||
+                            selectedDoctorId !== null ||
+                            selectedTreatmentArea !== null ||
+                            selectedDesiredResult !== null) && (
                             <div
                                 className="rounded-2xl px-8 py-12 text-center amc-glass"
                                 style={{
@@ -1517,6 +1567,8 @@ export default function UnifiedPriceList() {
                                     onClick={() => {
                                         setSearchQuery('');
                                         setSelectedDoctorId(null);
+                                        setSelectedTreatmentArea(null);
+                                        setSelectedDesiredResult(null);
                                     }}
                                     className="mt-4 text-sm font-semibold text-[#866877] underline underline-offset-4 decoration-[#866877]/40 transition-colors duration-150 hover:text-[#775262]"
                                 >

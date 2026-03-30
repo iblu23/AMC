@@ -345,7 +345,7 @@ export const FuturisticHeroPanel = memo(
                                 delay: revealStagger * 4,
                                 ease: HERO_EASE,
                             }}
-                            className="font-script relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[1.24] tracking-tight text-center"
+                            className="font-script relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[1.24] tracking-tight text-center text-safe-reveal"
                             style={compositingStyle}
                         >
                             <span
@@ -383,7 +383,7 @@ export const FuturisticHeroPanel = memo(
                                 delay: revealStagger * 5,
                                 ease: HERO_EASE,
                             }}
-                            className="relative text-base sm:text-lg md:text-xl max-w-2xl mx-auto px-4 leading-relaxed font-medium tracking-wide mt-8 text-center"
+                            className="relative text-base sm:text-lg md:text-xl max-w-2xl mx-auto px-4 leading-relaxed font-medium tracking-wide mt-8 text-center text-safe-reveal"
                             style={{ color: 'rgba(46,25,43,0.96)' }}
                         >
                             {description}
@@ -398,7 +398,7 @@ export const FuturisticHeroPanel = memo(
                                 delay: revealStagger * 6,
                                 ease: HERO_EASE,
                             }}
-                            className="pt-8 relative z-30 flex flex-col sm:flex-row gap-4 sm:gap-5 justify-center items-center pointer-events-auto"
+                            className="pt-8 relative z-30 flex flex-col sm:flex-row gap-4 sm:gap-5 justify-center items-center pointer-events-auto text-safe-reveal"
                             style={compositingStyle}
                         >
                             {/* Primary */}

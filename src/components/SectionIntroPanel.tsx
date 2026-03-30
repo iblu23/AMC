@@ -257,7 +257,7 @@ const SectionIntroPanel = memo(
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.65, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                            className={`font-script relative ${titleSize} px-2 leading-[1.15] tracking-tight text-center`}
+                            className={`font-script relative ${titleSize} px-2 leading-[1.15] tracking-tight text-center text-safe-reveal`}
                         >
                             {titleHtml ? (
                                 <span
@@ -290,7 +290,7 @@ const SectionIntroPanel = memo(
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.55, delay: 0.42 }}
-                                className="relative text-sm sm:text-base md:text-lg max-w-xl mx-auto px-2 leading-relaxed font-light tracking-wide mt-6 text-center"
+                                className="relative text-sm sm:text-base md:text-lg max-w-xl mx-auto px-2 leading-relaxed font-light tracking-wide mt-6 text-center text-safe-reveal"
                                 style={{ color: 'rgba(46,25,43,0.78)' }}
                             >
                                 {subtitle}
