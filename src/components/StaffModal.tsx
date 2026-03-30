@@ -80,6 +80,18 @@ const fadeInUp: Variants = {
     }),
 };
 
+const modalSurface =
+    'linear-gradient(155deg, rgba(255,255,252,0.96) 0%, rgba(248,244,239,0.94) 34%, rgba(242,236,230,0.95) 68%, rgba(250,247,243,0.96) 100%)';
+
+const panelBorder =
+    'linear-gradient(135deg, rgba(255,255,255,0.88) 0%, rgba(228,221,226,0.56) 26%, rgba(139,92,246,0.14) 54%, rgba(206,163,120,0.30) 82%, rgba(255,255,255,0.72) 100%)';
+
+const panelSurface =
+    'linear-gradient(160deg, rgba(255,255,255,0.84) 0%, rgba(248,244,239,0.78) 44%, rgba(241,235,228,0.76) 100%)';
+
+const insetSurface =
+    'linear-gradient(155deg, rgba(255,255,255,0.62) 0%, rgba(247,242,237,0.52) 100%)';
+
 // ─── Glass card — warm beige frosted surface ────────────────────────────────
 const GlassCard = ({
     children,
@@ -101,8 +113,7 @@ const GlassCard = ({
         <div
             className="absolute inset-0 rounded-2xl"
             style={{
-                background:
-                    'linear-gradient(135deg, rgba(174,145,157,0.45) 0%, rgba(151,124,137,0.20) 50%, rgba(134,104,119,0.38) 100%)',
+                background: panelBorder,
                 padding: '1px',
             }}
         />
@@ -110,12 +121,11 @@ const GlassCard = ({
         <div
             className="relative rounded-2xl overflow-hidden"
             style={{
-                background:
-                    'linear-gradient(150deg, rgba(255,252,250,0.88) 0%, rgba(246,241,238,0.80) 55%, rgba(251,246,244,0.85) 100%)',
-                backdropFilter: 'blur(14px)',
-                border: '1px solid rgba(174,145,157,0.24)',
+                background: panelSurface,
+                backdropFilter: 'blur(18px) saturate(1.18)',
+                border: '1px solid rgba(255,255,255,0.52)',
                 boxShadow:
-                    '0 2px 18px rgba(63,33,46,0.07), inset 0 1px 0 rgba(255,255,255,0.72), inset 0 -1px 0 rgba(134,104,119,0.06)',
+                    '0 20px 40px -28px rgba(63,33,46,0.22), inset 0 1px 0 rgba(255,255,255,0.82), inset 0 -1px 0 rgba(206,163,120,0.10)',
             }}
         >
             {/* Apex sheen */}
@@ -123,7 +133,7 @@ const GlassCard = ({
                 className="absolute inset-0 rounded-2xl pointer-events-none"
                 style={{
                     background:
-                        'radial-gradient(ellipse at 28% 0%, rgba(255,255,255,0.52) 0%, transparent 52%)',
+                        'radial-gradient(ellipse at 26% 0%, rgba(255,255,255,0.62) 0%, transparent 54%), radial-gradient(ellipse at 82% 100%, rgba(228,221,226,0.20) 0%, transparent 42%)',
                 }}
             />
             <div className="relative z-10">{children}</div>
@@ -290,7 +300,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                         className="absolute inset-0 rounded-[2rem] sm:rounded-[2.5rem] p-px pointer-events-none"
                         style={{
                             background:
-                                'linear-gradient(135deg, rgba(255,252,250,0.92) 0%, rgba(174,145,157,0.50) 28%, rgba(151,124,137,0.22) 55%, rgba(134,104,119,0.52) 84%, rgba(255,252,250,0.55) 100%)',
+                                'linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(228,221,226,0.66) 24%, rgba(139,92,246,0.16) 52%, rgba(206,163,120,0.36) 82%, rgba(255,255,255,0.72) 100%)',
                         }}
                     />
 
@@ -298,8 +308,8 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                     <div
                         className="relative rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden flex flex-col h-full"
                         style={{
-                            background: 'rgba(245,240,237,0.97)',
-                            backdropFilter: 'blur(40px) saturate(1.35)',
+                            background: modalSurface,
+                            backdropFilter: 'blur(40px) saturate(1.2)',
                         }}
                     >
                         {/* Layer 4: inner warm luminance gradient */}
@@ -307,7 +317,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                             className="absolute inset-0 pointer-events-none"
                             style={{
                                 background:
-                                    'linear-gradient(158deg, rgba(255,255,255,0.58) 0%, rgba(245,240,237,0) 38%, rgba(248,244,241,0.28) 100%)',
+                                    'linear-gradient(160deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.18) 34%, rgba(228,221,226,0.14) 64%, rgba(245,237,228,0.34) 100%)',
                             }}
                         />
                         {/* Layer 5: radial highlights */}
@@ -315,7 +325,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                             className="absolute inset-0 pointer-events-none"
                             style={{
                                 background:
-                                    'radial-gradient(ellipse at 28% 0%, rgba(255,255,255,0.72) 0%, transparent 46%), radial-gradient(ellipse at 78% 100%, rgba(174,145,157,0.09) 0%, transparent 42%)',
+                                    'radial-gradient(ellipse at 28% 0%, rgba(255,255,255,0.78) 0%, transparent 46%), radial-gradient(ellipse at 78% 100%, rgba(206,163,120,0.12) 0%, transparent 42%), radial-gradient(ellipse at 84% 18%, rgba(228,221,226,0.22) 0%, transparent 34%)',
                             }}
                         />
 
@@ -456,9 +466,10 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                             <div
                                                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold tracking-wide"
                                                 style={{
-                                                    background:
-                                                        'linear-gradient(135deg, rgba(151,124,137,0.15) 0%, rgba(174,145,157,0.08) 100%)',
-                                                    border: '1px solid rgba(151,124,137,0.28)',
+                                                    background: insetSurface,
+                                                    border: '1px solid rgba(255,255,255,0.58)',
+                                                    boxShadow:
+                                                        'inset 0 1px 0 rgba(255,255,255,0.78), 0 10px 24px -18px rgba(63,33,46,0.22)',
                                                     color: '#3f212e',
                                                 }}
                                             >
@@ -480,8 +491,8 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                         key={`lang-badge-${lang}-${index}`}
                                                         className="px-3.5 py-1.5 rounded-lg text-sm font-medium"
                                                         style={{
-                                                            background: 'rgba(143,116,129,0.11)',
-                                                            border: '1px solid rgba(143,116,129,0.22)',
+                                                            background: insetSurface,
+                                                            border: '1px solid rgba(255,255,255,0.54)',
                                                             color: '#3f212e',
                                                         }}
                                                     >
@@ -531,9 +542,8 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                     key={`specialization-${spec}-${index}`}
                                                                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold tracking-wide"
                                                                     style={{
-                                                                        background:
-                                                                            'linear-gradient(135deg, rgba(174,145,157,0.16) 0%, rgba(151,124,137,0.08) 100%)',
-                                                                        border: '1px solid rgba(151,124,137,0.22)',
+                                                                        background: insetSurface,
+                                                                        border: '1px solid rgba(255,255,255,0.56)',
                                                                         color: '#3f212e',
                                                                     }}
                                                                 >
@@ -613,8 +623,8 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                                 className="px-3.5 py-2 rounded-lg text-sm font-medium"
                                                                                 style={{
                                                                                     background:
-                                                                                        'rgba(143,116,129,0.10)',
-                                                                                    border: '1px solid rgba(143,116,129,0.20)',
+                                                                                        insetSurface,
+                                                                                    border: '1px solid rgba(255,255,255,0.54)',
                                                                                     color: '#3f212e',
                                                                                 }}
                                                                             >
@@ -677,9 +687,8 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                 <div
                                                                     className="rounded-xl p-4"
                                                                     style={{
-                                                                        background:
-                                                                            'rgba(151,124,137,0.09)',
-                                                                        border: '1px solid rgba(151,124,137,0.18)',
+                                                                        background: insetSurface,
+                                                                        border: '1px solid rgba(255,255,255,0.54)',
                                                                     }}
                                                                 >
                                                                     <p
@@ -704,9 +713,8 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                 <div
                                                                     className="rounded-xl p-4"
                                                                     style={{
-                                                                        background:
-                                                                            'rgba(174,145,157,0.09)',
-                                                                        border: '1px solid rgba(174,145,157,0.18)',
+                                                                        background: insetSurface,
+                                                                        border: '1px solid rgba(255,255,255,0.54)',
                                                                     }}
                                                                 >
                                                                     <p
@@ -802,9 +810,8 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                                     key={`cert-${cert.name}-${cert.year ?? 'na'}-${cert.institution ?? 'na'}-${index}`}
                                                                     className="flex items-start gap-4 p-4 rounded-xl"
                                                                     style={{
-                                                                        background:
-                                                                            'rgba(151,124,137,0.07)',
-                                                                        border: '1px solid rgba(151,124,137,0.16)',
+                                                                        background: insetSurface,
+                                                                        border: '1px solid rgba(255,255,255,0.52)',
                                                                     }}
                                                                 >
                                                                     <Award
