@@ -151,7 +151,6 @@ const HeartbeatSeparator = memo(() => {
         let ch = 0;
         let scaleX = 1;
         let scaleY = 1;
-        let pathStale = true;
 
         const resize = () => {
             const rect = canvas.getBoundingClientRect();
@@ -162,7 +161,6 @@ const HeartbeatSeparator = memo(() => {
             canvas.height = ch;
             scaleX = cw / VW;
             scaleY = ch / VH;
-            pathStale = true;
         };
         resize();
 
@@ -225,42 +223,23 @@ const HeartbeatSeparator = memo(() => {
             return 0;
         };
 
-        /* ── Animation state ── */
+        /* ── Animation state (continuous sweep with seamless wrap) ── */
         let rafId: number;
         let lastTs: number | null = null;
         let lastBpmUpdate = 0;
         const BPM_INTERVAL = isMobileTier ? 4800 : 3200;
+        const GAP_WIDTH = 50;
 
         let penX = 0;
-        let phase: 'drawing' | 'fading' | 'pausing' | 'resuming' = 'drawing';
-        let phaseStart = 0;
-        let traceOpacity = 1;
         let currentBeatParams = generateBeatParams();
         let currentBeatStartX = 0;
-        let currentPauseMs = 180 + Math.random() * 120;
 
-        /* ── Pre-allocated Float32Array point buffer (interleaved x,y virtual coords) ── */
-        const ptBuf = new Float32Array(MAX_POINTS * 2);
-        let ptLen = 0;
-        let cachedPath: Path2D | null = null;
-
-        const buildTracePath = (): Path2D => {
-            if (!pathStale && cachedPath) return cachedPath;
-            const p = new Path2D();
-            if (ptLen >= 2) {
-                p.moveTo(ptBuf[0] * scaleX, ptBuf[1] * scaleY);
-                for (let i = 1; i < ptLen; i++) {
-                    const idx = i * 2;
-                    p.lineTo(ptBuf[idx] * scaleX, ptBuf[idx + 1] * scaleY);
-                }
-            }
-            cachedPath = p;
-            pathStale = false;
-            return p;
-        };
-
-        const FADE_MS = 350;
-        const RESUME_MS = 200;
+        /* ── Dual sweep buffers for seamless looping ── */
+        const currBuf = new Float32Array(MAX_POINTS * 2);
+        let currLen = 0;
+        const prevBuf = new Float32Array(MAX_POINTS * 2);
+        let prevLen = 0;
+        let sweepCount = 0;
 
         const fullTier = !isReduced && !isMobileTier;
         const ultraTier = fullTier && (hw.tier === 'ultra' || hw.tier === 'high');
@@ -269,18 +248,41 @@ const HeartbeatSeparator = memo(() => {
         const respiration = (ts: number): number =>
             fullTier ? Math.sin(ts * 0.001 * 0.25 * TAU) * 1.2 : 0;
 
-        /* ── Draw the current frame ── */
-        const draw = () => {
-            ctx.clearRect(0, 0, cw, ch);
-            if (ptLen < 2) return;
+        /* ── Build Path2D from a buffer region ── */
+        const buildPath = (buf: Float32Array, startIdx: number, endIdx: number): Path2D | null => {
+            if (endIdx - startIdx < 2) return null;
+            const p = new Path2D();
+            const i0 = startIdx * 2;
+            p.moveTo(buf[i0] * scaleX, buf[i0 + 1] * scaleY);
+            for (let i = startIdx + 1; i < endIdx; i++) {
+                const idx = i * 2;
+                p.lineTo(buf[idx] * scaleX, buf[idx + 1] * scaleY);
+            }
+            return p;
+        };
 
-            const path = buildTracePath();
-            const lineScale = (scaleX + scaleY) / 2;
+        /* Binary search: first index where buf[i*2] >= threshold */
+        const findFirstGE = (buf: Float32Array, len: number, threshold: number): number => {
+            let lo = 0;
+            let hi = len - 1;
+            let result = len;
+            while (lo <= hi) {
+                const mid = (lo + hi) >> 1;
+                if (buf[mid * 2] >= threshold) {
+                    result = mid;
+                    hi = mid - 1;
+                } else {
+                    lo = mid + 1;
+                }
+            }
+            return result;
+        };
 
+        /* ── Stroke a path with glow + core trace ── */
+        const strokeTrace = (path: Path2D, lineScale: number, alpha: number) => {
             ctx.save();
-            ctx.globalAlpha = traceOpacity;
+            ctx.globalAlpha = alpha;
 
-            /* Phosphor glow layer — use scaleY only to prevent horizontal smearing on wide desktops */
             if (fullTier) {
                 ctx.strokeStyle = 'rgba(134,104,119,0.22)';
                 ctx.lineWidth = 2.5 * scaleY;
@@ -298,21 +300,43 @@ const HeartbeatSeparator = memo(() => {
                 ctx.shadowBlur = 0;
             }
 
-            /* Core trace */
             ctx.strokeStyle = 'rgba(134,104,119,0.95)';
             ctx.lineWidth = 1.4 * lineScale;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.stroke(path);
 
-            /* Leading dot + QRS glow */
-            if (phase === 'drawing' || phase === 'resuming') {
-                const lastIdx = (ptLen - 1) * 2;
-                const px = ptBuf[lastIdx] * scaleX;
-                const py = ptBuf[lastIdx + 1] * scaleY;
+            ctx.restore();
+        };
 
-                /* QRS-synchronized glow pulse */
-                const localX = (((ptBuf[lastIdx] - currentBeatStartX) % TILE) + TILE) % TILE;
+        /* ── Draw the current frame ── */
+        const draw = () => {
+            ctx.clearRect(0, 0, cw, ch);
+            const lineScale = (scaleX + scaleY) / 2;
+            const gapEnd = Math.min(penX + GAP_WIDTH, VW);
+
+            /* Previous sweep: old trace ahead of the erase gap */
+            if (sweepCount > 0 && prevLen >= 2) {
+                const startIdx = findFirstGE(prevBuf, prevLen, gapEnd);
+                if (startIdx < prevLen) {
+                    const prevPath = buildPath(prevBuf, startIdx, prevLen);
+                    if (prevPath) strokeTrace(prevPath, lineScale, 0.55);
+                }
+            }
+
+            /* Current sweep: new trace from 0 to penX */
+            if (currLen >= 2) {
+                const currPath = buildPath(currBuf, 0, currLen);
+                if (currPath) strokeTrace(currPath, lineScale, 1);
+            }
+
+            /* Leading dot + QRS glow */
+            if (currLen > 0) {
+                const lastIdx = (currLen - 1) * 2;
+                const px = currBuf[lastIdx] * scaleX;
+                const py = currBuf[lastIdx + 1] * scaleY;
+
+                const localX = (((currBuf[lastIdx] - currentBeatStartX) % TILE) + TILE) % TILE;
                 const inQRS = localX >= 70 && localX <= 83;
                 if (inQRS && !isReduced) {
                     const qrsMid = 76.5;
@@ -324,28 +348,26 @@ const HeartbeatSeparator = memo(() => {
                     ctx.fill();
                 }
 
-                /* Dot */
                 ctx.beginPath();
                 ctx.arc(px, py, 2.5 * lineScale, 0, TAU);
                 ctx.fillStyle = 'rgba(134,104,119,0.96)';
                 ctx.fill();
             }
-
-            ctx.restore();
         };
 
         /* ── Advance pen and generate waveform points ── */
         const advancePen = (dt: number, ts: number) => {
             const pxPerSec = (TILE * bpmValueRef.current) / 60;
             const advance = pxPerSec * dt;
-            const newPenX = Math.min(penX + advance, VW);
+            const targetX = penX + advance;
             const resp = respiration(ts);
 
+            /* Generate points up to VW on the current sweep */
+            const endX = Math.min(targetX, VW);
             let vx = Math.ceil(penX);
-            while (vx <= newPenX) {
+            while (vx <= endX) {
                 let beatLocalX = (((vx - currentBeatStartX) % TILE) + TILE) % TILE;
 
-                /* Beat boundary — generate fresh per-beat params */
                 if (beatLocalX < 2 && vx > currentBeatStartX + TILE * 0.5) {
                     currentBeatParams = generateBeatParams();
                     currentBeatStartX = vx - beatLocalX;
@@ -353,85 +375,45 @@ const HeartbeatSeparator = memo(() => {
                 }
 
                 const yOff = beatY(beatLocalX, currentBeatParams);
-                if (ptLen < MAX_POINTS) {
-                    const idx = ptLen * 2;
-                    ptBuf[idx] = vx;
-                    ptBuf[idx + 1] = BL + yOff + resp;
-                    ptLen++;
-                    pathStale = true;
+                if (currLen < MAX_POINTS) {
+                    const idx = currLen * 2;
+                    currBuf[idx] = vx;
+                    currBuf[idx + 1] = BL + yOff + resp;
+                    currLen++;
                 }
 
-                /* Finer step in QRS region for sharp spike detail */
                 const inQRS = beatLocalX >= 68 && beatLocalX <= 84;
                 vx += inQRS && !isMobileTier ? 0.5 : isMobileTier ? 2 : 1;
             }
 
-            penX = newPenX;
+            penX = endX;
+
+            /* Wrap: current sweep becomes previous, pen resets */
+            if (targetX >= VW) {
+                prevBuf.set(currBuf.subarray(0, currLen * 2));
+                prevLen = currLen;
+                currLen = 0;
+                sweepCount++;
+                penX = 0;
+                currentBeatStartX = currentBeatStartX - VW;
+            }
         };
 
-        /* ── RAF tick ── */
+        /* ── RAF tick (continuous — no phase machine) ── */
         const tick = (ts: number) => {
             if (lastTs === null) {
                 lastTs = ts;
                 lastBpmUpdate = ts;
-                phaseStart = ts;
             }
             const dt = Math.min((ts - lastTs) / 1000, 0.05);
             lastTs = ts;
 
-            /* BPM drift */
             if (ts - lastBpmUpdate >= BPM_INTERVAL) {
                 lastBpmUpdate = ts;
                 driftBpm();
             }
 
-            switch (phase) {
-                case 'drawing': {
-                    advancePen(dt, ts);
-                    traceOpacity = 1;
-                    if (penX >= VW) {
-                        phase = 'fading';
-                        phaseStart = ts;
-                    }
-                    break;
-                }
-                case 'fading': {
-                    const elapsed = ts - phaseStart;
-                    traceOpacity = Math.max(0, 1 - elapsed / FADE_MS);
-                    if (elapsed >= FADE_MS) {
-                        phase = 'pausing';
-                        phaseStart = ts;
-                        ptLen = 0;
-                        pathStale = true;
-                        cachedPath = null;
-                        traceOpacity = 0;
-                    }
-                    break;
-                }
-                case 'pausing': {
-                    /* Skip draw entirely — nothing visible */
-                    if (ts - phaseStart >= currentPauseMs) {
-                        phase = 'resuming';
-                        phaseStart = ts;
-                        penX = 0;
-                        currentBeatStartX = 0;
-                        currentBeatParams = generateBeatParams();
-                        currentPauseMs = 180 + Math.random() * 120;
-                    }
-                    rafId = requestAnimationFrame(tick);
-                    return;
-                }
-                case 'resuming': {
-                    const elapsed = ts - phaseStart;
-                    traceOpacity = Math.min(1, elapsed / RESUME_MS);
-                    advancePen(dt, ts);
-                    if (elapsed >= RESUME_MS) {
-                        phase = 'drawing';
-                    }
-                    break;
-                }
-            }
-
+            advancePen(dt, ts);
             draw();
             rafId = requestAnimationFrame(tick);
         };
