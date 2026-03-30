@@ -66,6 +66,8 @@ interface SectionIntroPanelProps {
     className?: string;
     /** Smaller variant for compact sections */
     compact?: boolean;
+    /** Override heading colour for both title and highlight (solid colour, e.g. 'rgb(119,82,98)') */
+    headingColor?: string;
 }
 
 /* ------------------------------------------------------------------ */
@@ -82,6 +84,7 @@ const SectionIntroPanel = memo(
         highlight,
         className = '',
         compact = false,
+        headingColor,
     }: SectionIntroPanelProps) => {
         const [mounted, setMounted] = useState(false);
         useEffect(() => {
@@ -253,41 +256,51 @@ const SectionIntroPanel = memo(
 
                         {/* Title */}
                         <motion.h2
-                            initial={{ opacity: 0, y: 18 }}
-                            whileInView={{ opacity: 1, y: 0 }}
+                            initial={{ y: 18 }}
+                            whileInView={{ y: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.65, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
                             className={`font-script relative ${titleSize} px-2 leading-[1.15] tracking-tight text-center text-safe-reveal`}
                         >
                             {titleHtml ? (
                                 <span
-                                    style={{ color: 'rgba(46,25,43,0.85)' }}
+                                    style={{ color: headingColor ?? 'rgba(46,25,43,0.85)' }}
                                     dangerouslySetInnerHTML={{ __html: titleHtml }}
                                 />
                             ) : (
-                                <span style={{ color: 'rgba(46,25,43,0.85)' }}>{title}</span>
-                            )}
-                            {highlight && (
-                                <span
-                                    className="block pb-1 mt-1"
-                                    style={{
-                                        background:
-                                            'linear-gradient(135deg, #c9935a 0%, #cea378 45%, #b8845a 100%)',
-                                        WebkitBackgroundClip: 'text',
-                                        WebkitTextFillColor: 'transparent',
-                                        backgroundClip: 'text',
-                                    }}
-                                >
-                                    {highlight}
+                                <span style={{ color: headingColor ?? 'rgba(46,25,43,0.85)' }}>
+                                    {title}
                                 </span>
                             )}
+                            {highlight &&
+                                (headingColor ? (
+                                    <span
+                                        className="block pb-1 mt-1"
+                                        style={{ color: headingColor }}
+                                    >
+                                        {highlight}
+                                    </span>
+                                ) : (
+                                    <span
+                                        className="block pb-1 mt-1"
+                                        style={{
+                                            background:
+                                                'linear-gradient(135deg, #c9935a 0%, #cea378 45%, #b8845a 100%)',
+                                            WebkitBackgroundClip: 'text',
+                                            WebkitTextFillColor: 'transparent',
+                                            backgroundClip: 'text',
+                                        }}
+                                    >
+                                        {highlight}
+                                    </span>
+                                ))}
                         </motion.h2>
 
                         {/* Subtitle */}
                         {subtitle && (
                             <motion.p
-                                initial={{ opacity: 0, y: 12 }}
-                                whileInView={{ opacity: 1, y: 0 }}
+                                initial={{ y: 12 }}
+                                whileInView={{ y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.55, delay: 0.42 }}
                                 className="relative text-sm sm:text-base md:text-lg max-w-xl mx-auto px-2 leading-relaxed font-light tracking-wide mt-6 text-center text-safe-reveal"

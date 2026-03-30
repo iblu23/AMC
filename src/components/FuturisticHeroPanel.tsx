@@ -338,8 +338,8 @@ export const FuturisticHeroPanel = memo(
 
                         {/* Headline */}
                         <motion.h1
-                            initial={{ opacity: 0, y: 22 }}
-                            animate={{ opacity: 1, y: 0 }}
+                            initial={{ y: 22 }}
+                            animate={{ y: 0 }}
                             transition={{
                                 duration: 0.42 * revealDurationScale,
                                 delay: revealStagger * 4,
@@ -376,8 +376,8 @@ export const FuturisticHeroPanel = memo(
 
                         {/* Description */}
                         <motion.p
-                            initial={{ opacity: 0, y: 14 }}
-                            animate={{ opacity: 1, y: 0 }}
+                            initial={{ y: 14 }}
+                            animate={{ y: 0 }}
                             transition={{
                                 duration: 0.34 * revealDurationScale,
                                 delay: revealStagger * 5,
@@ -391,8 +391,8 @@ export const FuturisticHeroPanel = memo(
 
                         {/* CTAs */}
                         <motion.div
-                            initial={{ opacity: 0, y: 14 }}
-                            animate={{ opacity: 1, y: 0 }}
+                            initial={{ y: 14 }}
+                            animate={{ y: 0 }}
                             transition={{
                                 duration: 0.32 * revealDurationScale,
                                 delay: revealStagger * 6,

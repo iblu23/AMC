@@ -5,7 +5,7 @@ export const headingFont = Poltawski_Nowy({
     subsets: ['latin', 'latin-ext'],
     weight: ['400', '500', '600', '700'],
     display: 'swap',
-    preload: false,
+    preload: true,
     variable: '--font-poltawski-nowy',
 });
 
