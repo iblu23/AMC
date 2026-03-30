@@ -1,12 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { withErrorHandling } from '@/lib/withErrorHandling';
-import {
-    getAgentPlatformEnvironment,
-    orchestrateAgentTask,
-} from '@/server/services/agent-platform';
+import { getAgentPlatformSnapshot, orchestrateAgentTask } from '@/server/services/agent-platform';
 import { agentTaskRequestSchema } from '@/domains/agent-platform';
 import { assertNoPromptInjection } from '@/server/validators/security';
 import { validationErrorResponse } from '@/server/utils/validationResponses';
+import { requireAdminRole } from '../../_lib/adminAuth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 
 export const runtime = 'nodejs';
@@ -19,16 +17,30 @@ function withAgentSecurityHeaders(response: Response): Response {
     return response;
 }
 
-async function GETHandler() {
+async function GETHandler(request: NextRequest) {
+    const access = await requireAdminRole(request);
+    if (!access.allowed) {
+        return withAgentSecurityHeaders(access.response);
+    }
+
+    const rawLimit = request.nextUrl.searchParams.get('limit');
+    const parsedLimit = rawLimit ? Number.parseInt(rawLimit, 10) : 20;
+    const limit = Number.isFinite(parsedLimit) ? Math.min(Math.max(parsedLimit, 1), 100) : 20;
+
     return withAgentSecurityHeaders(
         NextResponse.json({
             success: true,
-            data: getAgentPlatformEnvironment(),
+            data: getAgentPlatformSnapshot(limit),
         })
     );
 }
 
 async function POSTHandler(request: NextRequest) {
+    const access = await requireAdminRole(request);
+    if (!access.allowed) {
+        return withAgentSecurityHeaders(access.response);
+    }
+
     const parsedBody = agentTaskRequestSchema.safeParse(await request.json());
     if (!parsedBody.success) {
         return withAgentSecurityHeaders(

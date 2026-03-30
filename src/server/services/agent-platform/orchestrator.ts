@@ -25,6 +25,7 @@ import {
     getAgentPlatformEnvironment,
     getIntegrationStatusByName,
 } from './catalog';
+import { generatePlannerNarrative, generateReviewNarrative } from './llmClient';
 import { agentPlatformMemoryStore } from './memoryStore';
 
 interface RuntimeMetrics {
@@ -280,11 +281,17 @@ function validateSources(input: AgentTaskRequest, inferredDomain: TaskDomain): R
             reasons.push('Source has no recent retrieval timestamp.');
         }
 
+        const status: SourceValidation['status'] = authoritative
+            ? fresh
+                ? 'validated'
+                : 'needs_review'
+            : 'rejected';
+
         const validation: SourceValidation = {
             source: { ...source, url: sanitizeSafeUrl(source.url) },
             authoritative,
             fresh,
-            status: authoritative ? (fresh ? 'validated' : 'needs_review') : 'rejected',
+            status,
             reasons,
         };
 
@@ -421,11 +428,13 @@ async function executeActions(
             action.timeoutMs ?? 15000
         );
 
+        const status: ActionExecutionResult['status'] = connectorResult.status;
+
         const actionResult: ActionExecutionResult = {
             id: action.id ?? crypto.randomUUID(),
             provider: action.provider,
             operation: action.operation,
-            status: connectorResult.status,
+            status,
             detail: connectorResult.detail,
             latencyMs: connectorResult.latencyMs,
             responseCode: connectorResult.responseCode,
@@ -572,6 +581,13 @@ function buildSummary(plan: TaskPlan, execution: ExecutionResult, review: Review
     return `${plan.summary} | ${execution.summary} | Reviewer ${review.decision}.`;
 }
 
+export function getAgentPlatformSnapshot(limit = 20) {
+    return {
+        environment: getAgentPlatformEnvironment(),
+        history: agentPlatformMemoryStore.listRecent(limit),
+    };
+}
+
 export async function orchestrateAgentTask(input: AgentTaskRequest): Promise<AgentTaskResult> {
     const startedAt = performance.now();
     const sessionId = input.sessionId?.trim() || crypto.randomUUID();
@@ -585,10 +601,12 @@ export async function orchestrateAgentTask(input: AgentTaskRequest): Promise<Age
     );
 
     const plan = planAgentTask(input);
+    plan.plannerNarrative = await generatePlannerNarrative(input.task, plan, platform.integrations);
     messages.push(
         createMessage('planner', 'all', 'plan_created', 'success', 'Task graph prepared.', {
             inferredDomain: plan.inferredDomain,
             stepCount: plan.steps.length,
+            plannerNarrative: plan.plannerNarrative,
         })
     );
 
@@ -642,6 +660,12 @@ export async function orchestrateAgentTask(input: AgentTaskRequest): Promise<Age
     );
 
     const review = reviewRun(input, research, execution);
+    review.reviewNarrative = await generateReviewNarrative(
+        input.task,
+        review.findings,
+        review.decision,
+        platform.integrations
+    );
     messages.push(
         createMessage(
             'reviewer',
@@ -652,6 +676,7 @@ export async function orchestrateAgentTask(input: AgentTaskRequest): Promise<Age
             {
                 findings: review.findings,
                 humanReviewRequired: review.humanReviewRequired,
+                reviewNarrative: review.reviewNarrative,
             }
         )
     );
@@ -674,6 +699,7 @@ export async function orchestrateAgentTask(input: AgentTaskRequest): Promise<Age
 
     const durationMs = Math.round(performance.now() - startedAt);
     const monitor = buildMonitorResult(durationMs, review);
+    const completedAt = new Date().toISOString();
     messages.push(
         createMessage(
             'monitor',
@@ -687,6 +713,20 @@ export async function orchestrateAgentTask(input: AgentTaskRequest): Promise<Age
             }
         )
     );
+
+    agentPlatformMemoryStore.addHistory({
+        id: crypto.randomUUID(),
+        sessionId,
+        task: sanitizePlainText(input.task, 280),
+        summary,
+        inferredDomain: plan.inferredDomain,
+        executionMode: execution.mode,
+        decision: review.decision,
+        humanReviewRequired: review.humanReviewRequired,
+        durationMs,
+        completedAt,
+        metadata: input.metadata ?? {},
+    });
 
     log.info('Agent platform run completed', {
         route: '/api/ai/agents',
@@ -708,7 +748,7 @@ export async function orchestrateAgentTask(input: AgentTaskRequest): Promise<Age
         monitor,
         messages,
         summary,
-        completedAt: new Date().toISOString(),
+        completedAt,
     };
 }
 

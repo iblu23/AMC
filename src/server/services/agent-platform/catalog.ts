@@ -3,6 +3,7 @@ import type {
     AgentPlatformEnvironment,
     AgentPlatformRule,
     IntegrationCategory,
+    IntegrationConnectionMode,
     IntegrationStatus,
     RegisteredIntegrationName,
     StartupChecklistItem,
@@ -11,8 +12,10 @@ import type {
 interface IntegrationBlueprint {
     name: RegisteredIntegrationName;
     category: IntegrationCategory;
+    connectionMode: IntegrationConnectionMode;
     requiredEnv: string[];
     endpointEnv?: string;
+    defaultEndpoint?: string;
     capabilities: string[];
     notes?: string[];
     builtIn?: boolean;
@@ -141,28 +144,35 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'gpt-5-mini',
         category: 'llm',
+        connectionMode: 'native',
         requiredEnv: ['OPENAI_API_KEY'],
         endpointEnv: 'OPENAI_BASE_URL',
+        defaultEndpoint: 'https://api.openai.com/v1',
         capabilities: ['planning', 'summarization', 'tool-calling'],
         notes: ['Defaults to vendor-managed API when OPENAI_BASE_URL is not set.'],
     },
     {
         name: 'claude-3',
         category: 'llm',
+        connectionMode: 'native',
         requiredEnv: ['ANTHROPIC_API_KEY'],
         endpointEnv: 'ANTHROPIC_BASE_URL',
+        defaultEndpoint: 'https://api.anthropic.com/v1',
         capabilities: ['analysis', 'review', 'compliance checks'],
     },
     {
         name: 'mistral-7b',
         category: 'llm',
+        connectionMode: 'native',
         requiredEnv: ['MISTRAL_API_KEY'],
         endpointEnv: 'MISTRAL_BASE_URL',
+        defaultEndpoint: 'https://api.mistral.ai/v1',
         capabilities: ['cost-sensitive generation', 'fallback reasoning'],
     },
     {
         name: 'falcon-180b',
         category: 'llm',
+        connectionMode: 'gateway',
         requiredEnv: ['FALCON_API_KEY', 'FALCON_BASE_URL'],
         endpointEnv: 'FALCON_BASE_URL',
         capabilities: ['large-context inference', 'fallback batch generation'],
@@ -170,6 +180,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'pinecone',
         category: 'vector_db',
+        connectionMode: 'gateway',
         requiredEnv: ['PINECONE_INGEST_URL'],
         endpointEnv: 'PINECONE_INGEST_URL',
         capabilities: ['vector upserts', 'semantic recall'],
@@ -177,6 +188,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'weaviate',
         category: 'vector_db',
+        connectionMode: 'gateway',
         requiredEnv: ['WEAVIATE_INGEST_URL'],
         endpointEnv: 'WEAVIATE_INGEST_URL',
         capabilities: ['hybrid search', 'semantic recall'],
@@ -184,6 +196,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'chromadb',
         category: 'vector_db',
+        connectionMode: 'gateway',
         requiredEnv: ['CHROMADB_INGEST_URL'],
         endpointEnv: 'CHROMADB_INGEST_URL',
         capabilities: ['local vector persistence', 'lightweight memory sync'],
@@ -191,6 +204,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'llamaindex',
         category: 'vector_db',
+        connectionMode: 'gateway',
         requiredEnv: ['LLAMAINDEX_INGEST_URL'],
         endpointEnv: 'LLAMAINDEX_INGEST_URL',
         capabilities: ['index orchestration', 'retrieval pipelines'],
@@ -198,6 +212,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'n8n',
         category: 'automation',
+        connectionMode: 'gateway',
         requiredEnv: ['N8N_WEBHOOK_URL'],
         endpointEnv: 'N8N_WEBHOOK_URL',
         capabilities: ['workflow execution', 'webhook automation'],
@@ -205,6 +220,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'make',
         category: 'automation',
+        connectionMode: 'gateway',
         requiredEnv: ['MAKE_WEBHOOK_URL'],
         endpointEnv: 'MAKE_WEBHOOK_URL',
         capabilities: ['scenario execution', 'webhook automation'],
@@ -212,6 +228,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'zapier',
         category: 'automation',
+        connectionMode: 'gateway',
         requiredEnv: ['ZAPIER_WEBHOOK_URL'],
         endpointEnv: 'ZAPIER_WEBHOOK_URL',
         capabilities: ['zap triggers', 'cross-system automation'],
@@ -219,6 +236,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'workbeaver',
         category: 'automation',
+        connectionMode: 'gateway',
         requiredEnv: ['WORKBEAVER_WEBHOOK_URL'],
         endpointEnv: 'WORKBEAVER_WEBHOOK_URL',
         capabilities: ['worker orchestration', 'job execution'],
@@ -226,6 +244,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'flowhunt',
         category: 'automation',
+        connectionMode: 'gateway',
         requiredEnv: ['FLOWHUNT_WEBHOOK_URL'],
         endpointEnv: 'FLOWHUNT_WEBHOOK_URL',
         capabilities: ['agentic workflow routing', 'automation dispatch'],
@@ -233,6 +252,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'playwright',
         category: 'browser',
+        connectionMode: 'gateway',
         requiredEnv: ['PLAYWRIGHT_RUNNER_URL'],
         endpointEnv: 'PLAYWRIGHT_RUNNER_URL',
         capabilities: ['browser automation', 'workflow verification'],
@@ -240,6 +260,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'puppeteer',
         category: 'browser',
+        connectionMode: 'gateway',
         requiredEnv: ['PUPPETEER_RUNNER_URL'],
         endpointEnv: 'PUPPETEER_RUNNER_URL',
         capabilities: ['scraping', 'browser automation'],
@@ -247,6 +268,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'selenium',
         category: 'browser',
+        connectionMode: 'gateway',
         requiredEnv: ['SELENIUM_GRID_URL'],
         endpointEnv: 'SELENIUM_GRID_URL',
         capabilities: ['grid-based browser testing', 'legacy automation'],
@@ -254,6 +276,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'google-workspace',
         category: 'api',
+        connectionMode: 'gateway',
         requiredEnv: ['GOOGLE_WORKSPACE_GATEWAY_URL'],
         endpointEnv: 'GOOGLE_WORKSPACE_GATEWAY_URL',
         capabilities: ['gmail', 'sheets', 'calendar'],
@@ -261,6 +284,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'slack',
         category: 'api',
+        connectionMode: 'gateway',
         requiredEnv: ['SLACK_GATEWAY_URL'],
         endpointEnv: 'SLACK_GATEWAY_URL',
         capabilities: ['channel posting', 'workflow notifications'],
@@ -268,6 +292,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'notion',
         category: 'api',
+        connectionMode: 'gateway',
         requiredEnv: ['NOTION_GATEWAY_URL'],
         endpointEnv: 'NOTION_GATEWAY_URL',
         capabilities: ['knowledge sync', 'workspace updates'],
@@ -275,6 +300,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'excel',
         category: 'api',
+        connectionMode: 'gateway',
         requiredEnv: ['EXCEL_GATEWAY_URL'],
         endpointEnv: 'EXCEL_GATEWAY_URL',
         capabilities: ['spreadsheet updates', 'report exports'],
@@ -282,6 +308,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'payment-processors',
         category: 'api',
+        connectionMode: 'gateway',
         requiredEnv: ['PAYMENT_GATEWAY_URL'],
         endpointEnv: 'PAYMENT_GATEWAY_URL',
         capabilities: ['payment status sync', 'billing actions'],
@@ -289,6 +316,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'emr-systems',
         category: 'api',
+        connectionMode: 'gateway',
         requiredEnv: ['EMR_GATEWAY_URL'],
         endpointEnv: 'EMR_GATEWAY_URL',
         capabilities: ['clinical record sync', 'patient workflow handoff'],
@@ -296,6 +324,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'langsmith',
         category: 'monitoring',
+        connectionMode: 'gateway',
         requiredEnv: ['LANGSMITH_ENDPOINT'],
         endpointEnv: 'LANGSMITH_ENDPOINT',
         capabilities: ['trace logging', 'run analysis'],
@@ -303,6 +332,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'prometheus',
         category: 'monitoring',
+        connectionMode: 'gateway',
         requiredEnv: ['PROMETHEUS_PUSHGATEWAY_URL'],
         endpointEnv: 'PROMETHEUS_PUSHGATEWAY_URL',
         capabilities: ['metrics shipping', 'time-series telemetry'],
@@ -310,6 +340,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'grafana',
         category: 'monitoring',
+        connectionMode: 'gateway',
         requiredEnv: ['GRAFANA_ANNOTATIONS_URL'],
         endpointEnv: 'GRAFANA_ANNOTATIONS_URL',
         capabilities: ['annotations', 'dashboard correlation'],
@@ -317,6 +348,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'custom-logging',
         category: 'monitoring',
+        connectionMode: 'built-in',
         requiredEnv: [],
         capabilities: ['server logs', 'sanitized audit context'],
         notes: ['Backed by the shared AMC logger.'],
@@ -325,6 +357,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'nemo-guardrails',
         category: 'safety',
+        connectionMode: 'gateway',
         requiredEnv: ['NEMO_GUARDRAILS_URL'],
         endpointEnv: 'NEMO_GUARDRAILS_URL',
         capabilities: ['guardrail evaluation', 'policy checks'],
@@ -332,6 +365,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'mcp',
         category: 'safety',
+        connectionMode: 'gateway',
         requiredEnv: ['MCP_GATEWAY_URL'],
         endpointEnv: 'MCP_GATEWAY_URL',
         capabilities: ['protocol mediation', 'tool contract enforcement'],
@@ -339,6 +373,7 @@ const INTEGRATION_BLUEPRINTS: IntegrationBlueprint[] = [
     {
         name: 'human-in-the-loop',
         category: 'safety',
+        connectionMode: 'gateway',
         requiredEnv: ['HITL_REVIEW_URL'],
         endpointEnv: 'HITL_REVIEW_URL',
         capabilities: ['manual approval workflows', 'escalation'],
@@ -349,13 +384,14 @@ export function getIntegrationStatuses(): IntegrationStatus[] {
     return INTEGRATION_BLUEPRINTS.map((blueprint) => {
         const missingEnv = blueprint.requiredEnv.filter((name) => !process.env[name]?.trim());
         const endpoint = blueprint.endpointEnv
-            ? (process.env[blueprint.endpointEnv]?.trim() ?? null)
-            : null;
+            ? (process.env[blueprint.endpointEnv]?.trim() ?? blueprint.defaultEndpoint ?? null)
+            : (blueprint.defaultEndpoint ?? null);
 
         if (blueprint.builtIn) {
             return {
                 name: blueprint.name,
                 category: blueprint.category,
+                connectionMode: blueprint.connectionMode,
                 configured: true,
                 enabled: true,
                 status: 'connected',
@@ -379,6 +415,7 @@ export function getIntegrationStatuses(): IntegrationStatus[] {
         return {
             name: blueprint.name,
             category: blueprint.category,
+            connectionMode: blueprint.connectionMode,
             configured,
             enabled: configured,
             status,

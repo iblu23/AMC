@@ -208,10 +208,11 @@ AI-powered content generation for location-based SEO.
     - Content Types: `full_page`, `summary`, `faq`, `meta`, `testimonial_prompt`
     - Features: E-E-A-T compliance, medical disclaimer injection, multilingual support
 - `ai/agents` - Multi-agent environment snapshot and task orchestration.
-    - `GET` returns registered agents, connector readiness, and startup checklist.
+    - `GET` admin-only: returns environment state, connector readiness, startup checklist, and recent run history.
     - `POST` runs Planner → Knowledge → Researcher → Executor → Reviewer → Memory → Monitor.
+    - `POST` admin-only: executes a task after payload validation and admin-role verification.
     - Request: `{ task, objective?, domain?, priority?, executionMode?, sourceInputs?, automationActions?, requireHumanReview?, strictSourceValidation?, sessionId?, metadata? }`
-    - Features: structured agent messages, reviewer approval gate, runtime memory persistence, vector-sync dispatch via registered ingestion endpoints
+    - Features: structured agent messages, reviewer approval gate, runtime memory persistence, vector-sync dispatch via registered ingestion endpoints, native planner/reviewer narratives when direct LLM credentials are configured
 
 ### QA & Monitoring (`qa/*`, `dashboard/seo-qa`)
 

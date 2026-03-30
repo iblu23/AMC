@@ -52,7 +52,8 @@
 
 ## AI Platform
 
-- `src/app/api/ai/agents/route.ts`: Multi-agent environment snapshot and orchestration endpoint.
+- `src/app/api/ai/agents/route.ts`: Admin-only multi-agent snapshot and orchestration endpoint.
+- `src/components/admin/AgentPlatformManager.tsx`: Admin dashboard task submission and run-history UI for the agent platform.
 - `ai-docs/agent-platform.md`: Connector inventory, runtime guarantees, and startup env requirements.
 
 ## Library Structure (`src/lib/`)

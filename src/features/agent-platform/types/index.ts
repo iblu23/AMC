@@ -89,6 +89,10 @@ export const INTEGRATION_STATUSES = [
 
 export type IntegrationStatusValue = (typeof INTEGRATION_STATUSES)[number];
 
+export const INTEGRATION_CONNECTION_MODES = ['native', 'gateway', 'built-in'] as const;
+
+export type IntegrationConnectionMode = (typeof INTEGRATION_CONNECTION_MODES)[number];
+
 export const WORKFLOW_STEP_STATUSES = [
     'pending',
     'ready',
@@ -165,6 +169,7 @@ export interface StructuredAgentMessage {
 export interface IntegrationStatus {
     name: RegisteredIntegrationName;
     category: IntegrationCategory;
+    connectionMode: IntegrationConnectionMode;
     configured: boolean;
     enabled: boolean;
     status: IntegrationStatusValue;
@@ -210,6 +215,7 @@ export interface TaskPlan {
     summary: string;
     steps: WorkflowStep[];
     highValueFocus: string[];
+    plannerNarrative?: string | null;
 }
 
 export interface KnowledgeRetrievalResult {
@@ -251,6 +257,7 @@ export interface ReviewResult {
     approvedBy: AgentRole;
     humanReviewRequired: boolean;
     findings: string[];
+    reviewNarrative?: string | null;
 }
 
 export interface MemorySyncResult {
@@ -266,6 +273,24 @@ export interface MonitorResult {
     rejectedRuns: number;
     averageDurationMs: number;
     anomalies: string[];
+}
+
+export interface AgentPlatformRunHistoryEntry {
+    id: string;
+    sessionId: string;
+    task: string;
+    summary: string;
+    inferredDomain: TaskDomain;
+    executionMode: ExecutionMode;
+    decision: ReviewResult['decision'];
+    humanReviewRequired: boolean;
+    durationMs: number;
+    completedAt: string;
+}
+
+export interface AgentPlatformSnapshot {
+    environment: AgentPlatformEnvironment;
+    history: AgentPlatformRunHistoryEntry[];
 }
 
 export interface AgentTaskResult {

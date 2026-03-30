@@ -1,2 +1,7 @@
 export { getAgentPlatformEnvironment } from './catalog';
-export { orchestrateAgentTask, planAgentTask, resetAgentPlatformRuntime } from './orchestrator';
+export {
+    getAgentPlatformSnapshot,
+    orchestrateAgentTask,
+    planAgentTask,
+    resetAgentPlatformRuntime,
+} from './orchestrator';

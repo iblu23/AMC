@@ -6,6 +6,11 @@ import { createProceduresModule } from './modules/procedures';
 import { createSeoModule } from './modules/seo';
 import { createStaffModule } from './modules/staff';
 import type {
+    AgentPlatformSnapshot,
+    AgentTaskRequest,
+    AgentTaskResult,
+} from '@/domains/agent-platform';
+import type {
     AnalyticsAiReport,
     ApiResponse,
     Booking,
@@ -1578,6 +1583,18 @@ class AdminApiService {
 
     async clearChatbotConversations() {
         return this.request<void>('/chatbot/conversations', { method: 'DELETE' });
+    }
+
+    async getAgentPlatformSnapshot(limit = 20) {
+        const params = new URLSearchParams({ limit: String(limit) });
+        return this.request<AgentPlatformSnapshot>(`/ai/agents?${params.toString()}`);
+    }
+
+    async runAgentPlatformTask(payload: AgentTaskRequest) {
+        return this.request<AgentTaskResult>('/ai/agents', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
     }
 
     // Translations

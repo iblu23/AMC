@@ -16,18 +16,30 @@ The platform includes a server-side multi-agent orchestration layer for marketin
 
 ## Route
 
-- `GET /api/ai/agents` — environment snapshot, integrations, startup checklist
-- `POST /api/ai/agents` — execute a multi-agent workflow end to end
+- `GET /api/ai/agents` — admin-only platform snapshot with environment state and recent run history
+- `POST /api/ai/agents` — admin-only execution endpoint for a multi-agent workflow
+
+## Admin Surface
+
+- Admin dashboard tab: `Agent Platform`
+- Capabilities: submit tasks, inspect recent runtime history, review connector readiness, and view planner/reviewer narratives when native LLM credentials are configured
 
 ## Connector Model
 
-External systems are integrated through env-driven connectors so the platform can ship without hard-coded vendor SDK dependencies.
+External systems are integrated through a mixed connector model so the platform can ship safely without requiring every vendor SDK at once.
+
+- Native connectors: direct vendor API calls for selected LLM providers used to enrich planner and reviewer narratives
+- Gateway connectors: env-driven endpoints for automation, vector sync, browser runs, and external safety workflows
+- Built-in connectors: platform capabilities implemented inside AMC, such as shared sanitized logging
 
 ### LLM connectors
 
 - `OPENAI_API_KEY`
+- `OPENAI_BASE_URL` (optional override)
 - `ANTHROPIC_API_KEY`
+- `ANTHROPIC_BASE_URL` (optional override)
 - `MISTRAL_API_KEY`
+- `MISTRAL_BASE_URL` (optional override)
 - `FALCON_API_KEY`
 - `FALCON_BASE_URL`
 
@@ -75,5 +87,7 @@ External systems are integrated through env-driven connectors so the platform ca
 - Structured inter-agent messages for every stage
 - Reviewer approval gate before completion
 - Prompt-injection validation on incoming task payloads
+- Admin-role protection on snapshot and execution routes
 - Shared AMC logging for all orchestration runs
 - Runtime memory persistence with optional vector sync when endpoints are configured
+- Recent run history retained in runtime memory for admin review

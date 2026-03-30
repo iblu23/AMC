@@ -1,9 +1,15 @@
+import type { AgentPlatformRunHistoryEntry } from '@/domains/agent-platform';
+
 interface StoredRun {
     id: string;
     sessionId: string;
     task: string;
     summary: string;
     createdAt: string;
+    metadata: Record<string, string>;
+}
+
+interface StoredRunHistoryEntry extends AgentPlatformRunHistoryEntry {
     metadata: Record<string, string>;
 }
 
@@ -16,11 +22,19 @@ function tokenize(value: string): string[] {
 
 class AgentPlatformMemoryStore {
     private runs: StoredRun[] = [];
+    private history: StoredRunHistoryEntry[] = [];
 
     add(run: StoredRun): void {
         this.runs.unshift(run);
         if (this.runs.length > 200) {
             this.runs.length = 200;
+        }
+    }
+
+    addHistory(entry: StoredRunHistoryEntry): void {
+        this.history.unshift(entry);
+        if (this.history.length > 100) {
+            this.history.length = 100;
         }
     }
 
@@ -39,8 +53,13 @@ class AgentPlatformMemoryStore {
             .slice(0, 5);
     }
 
+    listRecent(limit = 20): AgentPlatformRunHistoryEntry[] {
+        return this.history.slice(0, limit).map(({ metadata: _metadata, ...entry }) => entry);
+    }
+
     reset(): void {
         this.runs = [];
+        this.history = [];
     }
 }
 

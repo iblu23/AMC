@@ -58,6 +58,7 @@ const GallerySectionsManager = lazy(() => import('./GallerySectionsManager'));
 const AccountSettings = lazy(() => import('./AccountSettings'));
 const AdminUsersManager = lazy(() => import('./AdminUsersManager'));
 const ChatbotManager = lazy(() => import('./ChatbotManager'));
+const AgentPlatformManager = lazy(() => import('./AgentPlatformManager'));
 const TestimonialsManager = lazy(() => import('./TestimonialsManager'));
 const PatientContentManager = lazy(() => import('./PatientContentManager'));
 const LocalSeoManager = lazy(() => import('./LocalSeoManager'));
@@ -83,6 +84,7 @@ type TabType =
     | 'gallery-sections'
     | 'admin-users'
     | 'chatbot'
+    | 'agent-platform'
     | 'testimonials'
     | 'settings';
 
@@ -104,6 +106,7 @@ const VALID_TABS: readonly TabType[] = [
     'gallery-sections',
     'admin-users',
     'chatbot',
+    'agent-platform',
     'testimonials',
     'settings',
 ];
@@ -209,6 +212,11 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
     chatbot: {
         name: 'Chatbot Management',
         description: 'Conversational assistant configuration and operations module.',
+        seoFocus: false,
+    },
+    'agent-platform': {
+        name: 'Agent Platform',
+        description: 'Multi-agent orchestration control, execution history, and connector status.',
         seoFocus: false,
     },
     testimonials: {
@@ -560,6 +568,11 @@ export default function AdminDashboard() {
             icon: Shield,
         },
         { id: 'chatbot' as TabType, label: t('admin.nav.chatbot'), icon: Bot },
+        {
+            id: 'agent-platform' as TabType,
+            label: t('admin.nav.agentPlatform', { defaultValue: 'Agent Platform' }),
+            icon: Bot,
+        },
         { id: 'testimonials' as TabType, label: t('admin.nav.testimonials'), icon: Star },
         {
             id: 'patient-content' as TabType,
@@ -795,6 +808,7 @@ export default function AdminDashboard() {
                         {activeTab === 'gallery-sections' && <GallerySectionsManager />}
                         {activeTab === 'admin-users' && <AdminUsersManager />}
                         {activeTab === 'chatbot' && <ChatbotManager />}
+                        {activeTab === 'agent-platform' && <AgentPlatformManager />}
                         {activeTab === 'testimonials' && <TestimonialsManager />}
                         {activeTab === 'patient-content' && <PatientContentManager />}
                         {activeTab === 'local-seo' && (
