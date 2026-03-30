@@ -195,49 +195,6 @@ const PortraitCard = ({
                         >
                             {member.role}
                         </p>
-
-                        {/* Action row */}
-                        <div className="flex items-center justify-between">
-                            {/* Tag/specialty indicator */}
-                            <span
-                                className="text-xs font-medium tracking-wide uppercase"
-                                style={{
-                                    color: 'var(--beige-richest-hex, #cea277)',
-                                    textShadow: '0 1px 3px rgba(0,0,0,0.3)',
-                                }}
-                            >
-                                {member.isArturSliwinski ? 'Dyrektor' : 'Specjalista'}
-                            </span>
-
-                            {/* View profile button - animated arrow */}
-                            <motion.button
-                                className="relative flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-300"
-                                style={{
-                                    background: 'rgba(206, 162, 119, 0.9)',
-                                    color: '#1a1a1a',
-                                    border: 'none',
-                                    cursor: 'pointer',
-                                }}
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.98 }}
-                            >
-                                <span>Zobacz</span>
-                                <motion.span
-                                    animate={{ x: isHovered ? 4 : 0 }}
-                                    transition={{ duration: 0.3, ease: 'easeOut' }}
-                                >
-                                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                                        <path
-                                            d="M5.5 2.5L9.5 7L5.5 11.5"
-                                            stroke="currentColor"
-                                            strokeWidth="1.5"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                        />
-                                    </svg>
-                                </motion.span>
-                            </motion.button>
-                        </div>
                     </section>
                 </div>
             </div>

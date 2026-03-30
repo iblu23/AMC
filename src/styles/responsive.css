@@ -21,31 +21,6 @@
    ══════════════════════════════════════════════════════════════ */
 
 :root {
-    /* Fluid type scale: min @ 320px → max @ 1920px */
-    --fluid-xs: clamp(0.7rem, 0.65rem + 0.25vw, 0.75rem);
-    --fluid-sm: clamp(0.8rem, 0.75rem + 0.25vw, 0.875rem);
-    --fluid-base: clamp(0.9375rem, 0.875rem + 0.3125vw, 1rem);
-    --fluid-lg: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
-    --fluid-xl: clamp(1.125rem, 1rem + 0.625vw, 1.25rem);
-    --fluid-2xl: clamp(1.25rem, 1.05rem + 1vw, 1.5rem);
-    --fluid-3xl: clamp(1.5rem, 1.2rem + 1.5vw, 1.875rem);
-    --fluid-4xl: clamp(1.75rem, 1.3rem + 2.25vw, 2.25rem);
-    --fluid-5xl: clamp(2rem, 1.4rem + 3vw, 3rem);
-    --fluid-6xl: clamp(2.25rem, 1.5rem + 3.75vw, 3.75rem);
-    --fluid-7xl: clamp(2.5rem, 1.5rem + 5vw, 4.5rem);
-    --fluid-8xl: clamp(3rem, 1.5rem + 7.5vw, 6rem);
-
-    /* Fluid spacing scale */
-    --fluid-space-xs: clamp(0.25rem, 0.2rem + 0.25vw, 0.5rem);
-    --fluid-space-sm: clamp(0.5rem, 0.4rem + 0.5vw, 0.75rem);
-    --fluid-space-md: clamp(0.75rem, 0.5rem + 1.25vw, 1.5rem);
-    --fluid-space-lg: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
-    --fluid-space-xl: clamp(1.5rem, 0.5rem + 5vw, 4rem);
-    --fluid-space-2xl: clamp(2rem, 0.5rem + 7.5vw, 6rem);
-
-    /* Container gutter scale */
-    --container-gutter: clamp(0.75rem, 0.5rem + 2vw, 5rem);
-
     /* Safe area insets for notched devices */
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-right: env(safe-area-inset-right, 0px);

@@ -49,6 +49,94 @@
     --motion-duration-reveal-slow: 420ms;
     --motion-ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
     --motion-ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Fluid type scale: min @ 320px -> max @ 1920px */
+    --fluid-xs: clamp(0.7rem, 0.65rem + 0.25vw, 0.75rem);
+    --fluid-sm: clamp(0.8rem, 0.75rem + 0.25vw, 0.875rem);
+    --fluid-base: clamp(0.9375rem, 0.875rem + 0.3125vw, 1rem);
+    --fluid-lg: clamp(1rem, 0.9rem + 0.5vw, 1.125rem);
+    --fluid-xl: clamp(1.125rem, 1rem + 0.625vw, 1.25rem);
+    --fluid-2xl: clamp(1.25rem, 1.05rem + 1vw, 1.5rem);
+    --fluid-3xl: clamp(1.5rem, 1.2rem + 1.5vw, 1.875rem);
+    --fluid-4xl: clamp(1.75rem, 1.3rem + 2.25vw, 2.25rem);
+    --fluid-5xl: clamp(2rem, 1.4rem + 3vw, 3rem);
+    --fluid-6xl: clamp(2.25rem, 1.5rem + 3.75vw, 3.75rem);
+    --fluid-7xl: clamp(2.5rem, 1.5rem + 5vw, 4.5rem);
+    --fluid-8xl: clamp(3rem, 1.5rem + 7.5vw, 6rem);
+
+    /* Container gutter scale */
+    --container-gutter: clamp(0.75rem, 0.5rem + 2vw, 5rem);
+
+    /* Dynamic viewport baseline */
+    --app-vh: 100vh;
+
+    /* Browser-engine-aware glass defaults */
+    --amc-glass-max-blur: 24px;
+    --amc-glass-max-layers: 4;
+    --amc-glass-pseudo-fallback: 0;
+
+    /* Core brand palette (Royal Wellness — Deep Plum & Warm Champagne) */
+    --background: 280 20% 90% / 0;
+    --foreground: 280 35% 12%;
+    --primary: 310 30% 14%; /* #2d202c */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 38 40% 85%;
+    --secondary-foreground: 280 30% 12%;
+    --muted: 38 15% 88%;
+    --muted-foreground: 280 20% 25%;
+    --accent: 280 35% 55%;
+    --accent-foreground: 0 0% 100%;
+    --card: 0 0% 100% / 0.6;
+    --card-foreground: 280 35% 12%;
+    --border: 40 35% 72%;
+    --warm: 40 50% 65%;
+    --warm-foreground: 280 35% 12%;
+
+    /* RGB fallbacks for Tailwind opacity modifiers & Safari compatibility */
+    --primary-rgb: 45, 32, 44; /* #2d202c */
+    --primary-foreground-rgb: 255, 255, 255;
+    --primary-shadow: rgba(114, 80, 111, 0.5);
+    --secondary-rgb: 224, 211, 189;
+    --secondary-foreground-rgb: 33, 23, 46;
+    --accent-rgb: 165, 143, 164;
+    --accent-foreground-rgb: 255, 255, 255;
+    --warm-rgb: 204, 172, 89;
+    --warm-foreground-rgb: 46, 31, 61;
+    --muted-rgb: 228, 224, 219;
+    --muted-foreground-rgb: 72, 55, 92;
+    --background-rgb: 214, 204, 230;
+    --foreground-rgb: 46, 31, 61;
+    --border-rgb: 200, 183, 148;
+    --card-rgb: 255, 255, 255;
+    --card-foreground-rgb: 46, 31, 61;
+
+    /* Comprehensive Beige Scale */
+    --beige-richest: 30 47% 64%;
+    --beige-richest-rgb: 206, 162, 119;
+    --beige-rich: 30 42% 70%;
+    --beige-rich-rgb: 214, 179, 140;
+    --beige-medium: 30 35% 78%;
+    --beige-medium-rgb: 225, 199, 169;
+    --beige-light: 30 28% 86%;
+    --beige-light-rgb: 236, 221, 203;
+    --beige-lightest: 30 22% 93%;
+    --beige-lightest-rgb: 245, 238, 229;
+    --beige-pearl: 30 15% 97%;
+    --beige-pearl-rgb: 251, 248, 245;
+    --beige-iris: 285 18% 91%;
+    --beige-iris-rgb: 232, 226, 240;
+    --beige-cashmere: 315 12% 88%;
+    --beige-cashmere-rgb: 229, 221, 227;
+    --beige-plum: 310 25% 75%;
+    --beige-plum-rgb: 216, 175, 206;
+    --beige-orchid: 300 20% 82%;
+    --beige-orchid-rgb: 225, 199, 220;
+    --beige-deep: 30 38% 48%;
+    --beige-deep-rgb: 169, 122, 76;
+    --beige-dark: 28 35% 35%;
+    --beige-dark-rgb: 121, 89, 58;
+    --beige-ebony: 25 32% 22%;
+    --beige-ebony-rgb: 74, 56, 38;
 }
 
 /* GPU-accelerated transforms */
@@ -77,75 +165,6 @@ img[width][height] {
 }
 
 @layer base {
-    :root {
-        --font-heading: var(--font-poltawski-nowy), serif;
-        --font-body: var(--font-lato), sans-serif;
-        --font-accent: var(--font-cormorant), serif;
-
-        /* Core brand palette (Royal Wellness — Deep Plum & Warm Champagne) */
-        --background: 280 20% 90% / 0;
-        --foreground: 280 35% 12%;
-        --primary: 310 30% 14%; /* #2d202c */
-        --primary-foreground: 0 0% 100%;
-        --secondary: 38 40% 85%;
-        --secondary-foreground: 280 30% 12%;
-        --muted: 38 15% 88%;
-        --muted-foreground: 280 20% 25%;
-        --accent: 280 35% 55%;
-        --accent-foreground: 0 0% 100%;
-        --card: 0 0% 100% / 0.6;
-        --card-foreground: 280 35% 12%;
-        --border: 40 35% 72%;
-        --warm: 40 50% 65%;
-        --warm-foreground: 280 35% 12%;
-
-        /* RGB fallbacks for Tailwind opacity modifiers & Safari compatibility */
-        --primary-rgb: 45, 32, 44; /* #2d202c */
-        --primary-foreground-rgb: 255, 255, 255;
-        --primary-shadow: rgba(114, 80, 111, 0.5);
-        --secondary-rgb: 224, 211, 189;
-        --secondary-foreground-rgb: 33, 23, 46;
-        --accent-rgb: 165, 143, 164;
-        --accent-foreground-rgb: 255, 255, 255;
-        --warm-rgb: 204, 172, 89;
-        --warm-foreground-rgb: 46, 31, 61;
-        --muted-rgb: 228, 224, 219;
-        --muted-foreground-rgb: 72, 55, 92;
-        --background-rgb: 214, 204, 230;
-        --foreground-rgb: 46, 31, 61;
-        --border-rgb: 200, 183, 148;
-        --card-rgb: 255, 255, 255;
-        --card-foreground-rgb: 46, 31, 61;
-
-        /* Comprehensive Beige Scale */
-        --beige-richest: 30 47% 64%;
-        --beige-richest-rgb: 206, 162, 119;
-        --beige-rich: 30 42% 70%;
-        --beige-rich-rgb: 214, 179, 140;
-        --beige-medium: 30 35% 78%;
-        --beige-medium-rgb: 225, 199, 169;
-        --beige-light: 30 28% 86%;
-        --beige-light-rgb: 236, 221, 203;
-        --beige-lightest: 30 22% 93%;
-        --beige-lightest-rgb: 245, 238, 229;
-        --beige-pearl: 30 15% 97%;
-        --beige-pearl-rgb: 251, 248, 245;
-        --beige-iris: 285 18% 91%;
-        --beige-iris-rgb: 232, 226, 240;
-        --beige-cashmere: 315 12% 88%;
-        --beige-cashmere-rgb: 229, 221, 227;
-        --beige-plum: 310 25% 75%;
-        --beige-plum-rgb: 216, 175, 206;
-        --beige-orchid: 300 20% 82%;
-        --beige-orchid-rgb: 225, 199, 220;
-        --beige-deep: 30 38% 48%;
-        --beige-deep-rgb: 169, 122, 76;
-        --beige-dark: 28 35% 35%;
-        --beige-dark-rgb: 121, 89, 58;
-        --beige-ebony: 25 32% 22%;
-        --beige-ebony-rgb: 74, 56, 38;
-    }
-
     .dark {
         /* Dark theme palette */
         --background: 280 30% 8% / 0;
@@ -316,15 +335,28 @@ img[width][height] {
     }
 }
 
-/* Dynamic viewport baseline for mobile Safari + modern browsers */
-:root {
-    --app-vh: 100vh;
-}
-
 @supports (height: 100dvh) {
-    :root {
+    html {
         --app-vh: 100dvh;
     }
+}
+
+html[data-browser-engine='gecko'] {
+    --amc-glass-max-blur: 8px;
+    --amc-glass-max-layers: 1;
+    --amc-glass-pseudo-fallback: 1;
+}
+
+html[data-browser-engine='webkit'] {
+    --amc-glass-max-blur: 12px;
+    --amc-glass-max-layers: 2;
+    --amc-glass-pseudo-fallback: 1;
+}
+
+html[data-browser-engine='blink'] {
+    --amc-glass-max-blur: 24px;
+    --amc-glass-max-layers: 4;
+    --amc-glass-pseudo-fallback: 0;
 }
 
 /* Fix for iOS Safari viewport units */

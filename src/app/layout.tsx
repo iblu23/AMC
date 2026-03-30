@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata, Viewport } from 'next';
 import { Cormorant, Poltawski_Nowy, Lato } from 'next/font/google';
+import Script from 'next/script';
 import '../index.css';
 import { headers } from 'next/headers';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -60,22 +61,9 @@ const ROOT_CHAT_ICON = {
  */
 const CRITICAL_ABOVE_FOLD_CSS = `
 :root{
---background:280 20% 90%/0;--foreground:280 35% 12%;
---primary:310 30% 14%;--primary-foreground:0 0% 100%;
---secondary:38 40% 85%;--secondary-foreground:280 30% 12%;
---muted:38 15% 88%;--muted-foreground:280 20% 25%;
---accent:280 35% 55%;--accent-foreground:0 0% 100%;
---card:0 0% 100%/0.6;--card-foreground:280 35% 12%;
---border:40 35% 72%;--warm:40 50% 65%;--warm-foreground:280 35% 12%;
---primary-rgb:45,32,44;--primary-foreground-rgb:255,255,255;
---accent-rgb:165,143,164;--warm-rgb:204,172,89;
---foreground-rgb:46,31,61;--border-rgb:200,183,148;
---beige-richest-rgb:206,162,119;--beige-orchid-rgb:225,199,220;
---beige-plum-rgb:216,175,206;--beige-iris-rgb:232,226,240;
---beige-cashmere-rgb:229,221,227;
---font-heading:var(--font-poltawski-nowy),serif;
---font-body:var(--font-lato),sans-serif;
---font-accent:var(--font-cormorant),serif;
+--fluid-2xl:clamp(1.25rem,1.05rem + 1vw,1.5rem);
+--fluid-3xl:clamp(1.5rem,1.2rem + 1.5vw,1.875rem);
+--fluid-4xl:clamp(1.75rem,1.3rem + 2.25vw,2.25rem);
 --fluid-5xl:clamp(2rem,1.4rem + 3vw,3rem);
 --fluid-6xl:clamp(2.25rem,1.5rem + 3.75vw,3.75rem);
 --fluid-7xl:clamp(2.5rem,1.5rem + 5vw,4.5rem);
@@ -93,18 +81,16 @@ const CRITICAL_ABOVE_FOLD_CSS = `
 --motion-ease-standard:cubic-bezier(0.22,0.61,0.36,1);
 --motion-ease-entrance:cubic-bezier(0.16,1,0.3,1)
 }
-@supports(height:100dvh){:root{--app-vh:100dvh}}
+@supports(height:100dvh){html{--app-vh:100dvh}}
 html[data-browser-engine="gecko"]{--amc-glass-max-blur:8px;--amc-glass-max-layers:1;--amc-glass-pseudo-fallback:1}
 html[data-browser-engine="webkit"]{--amc-glass-max-blur:12px;--amc-glass-max-layers:2;--amc-glass-pseudo-fallback:1}
 html[data-browser-engine="blink"]{--amc-glass-max-blur:24px;--amc-glass-max-layers:4;--amc-glass-pseudo-fallback:0}
-.glass-frosted{-webkit-backdrop-filter:blur(var(--amc-glass-max-blur)) saturate(1.2);backdrop-filter:blur(var(--amc-glass-max-blur)) saturate(1.2)}
-html[data-browser-engine="gecko"] .glass-heavy,html[data-browser-engine="webkit"] .glass-heavy{-webkit-backdrop-filter:none;backdrop-filter:none}
-*,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%;-webkit-text-size-adjust:100%;min-height:100%}
-body{margin:0;min-height:100vh;min-height:100dvh;background:transparent;color:hsl(var(--foreground));font-family:var(--font-body,sans-serif);font-weight:var(--font-body-weight,400);-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+*,*::before,*::after{box-sizing:border-box;-webkit-overflow-scrolling:touch}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:auto;font-variant-ligatures:common-ligatures;text-size-adjust:100%;-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;-ms-text-size-adjust:100%;min-height:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;background:transparent;color:hsl(var(--foreground));font-family:var(--font-body,sans-serif);font-weight:var(--font-body-weight,400);letter-spacing:var(--font-body-letter-spacing,0);text-transform:var(--font-body-text-transform,none);-webkit-tap-highlight-color:transparent;font-feature-settings:'kern' 1;-webkit-font-feature-settings:'kern' 1;-moz-font-feature-settings:'kern' 1;overscroll-behavior-y:contain;touch-action:manipulation}
 h1,h2,h3,h4,h5,h6{font-family:var(--font-heading,serif);font-weight:var(--font-heading-weight,600);line-height:var(--font-heading-line-height,1.2);letter-spacing:var(--font-heading-letter-spacing,0);text-transform:var(--font-heading-text-transform,none);color:hsl(var(--heading-color,var(--foreground)))}
 h1{font-size:var(--fluid-7xl,2.25rem)}
-p{font-weight:var(--font-body-weight,400);line-height:var(--font-body-line-height,1.6);color:hsl(var(--body-color,var(--foreground)))}
+p{font-weight:var(--font-body-weight,400);line-height:var(--font-body-line-height,1.6);letter-spacing:var(--font-body-letter-spacing,0);text-transform:var(--font-body-text-transform,none);color:hsl(var(--body-color,var(--foreground)))}
 img{max-width:100%;height:auto}
 img[width][height]{height:auto}
 #start{position:relative;min-height:100vh;min-height:100dvh}
@@ -280,10 +266,11 @@ export default async function RootLayout({
             <head>
                 <style dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }} />
 
-                <script
+                <Script
                     id="amc-browser-engine-bootstrap"
                     src="/browser-engine-bootstrap.js"
                     nonce={cspNonce}
+                    strategy="beforeInteractive"
                 />
 
                 {cspNonce ? <meta name="csp-nonce" content={cspNonce} /> : null}
