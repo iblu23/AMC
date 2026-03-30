@@ -253,14 +253,8 @@ function DoctorFilterDropdown({
             <button
                 type="button"
                 onClick={() => setOpen((p) => !p)}
-                className="flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-semibold text-[#3F212E] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 max-w-[260px]"
-                style={{
-                    background:
-                        'linear-gradient(135deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
-                    border: '1px solid rgba(119,82,98,0.2)',
-                    boxShadow:
-                        '0 2px 12px -4px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.6)',
-                }}
+                className="flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-[13px] font-semibold text-[#5B3B4A] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 max-w-[260px] tracking-wide"
+                style={ctrlBtnInlineStyle}
                 aria-expanded={open}
                 aria-haspopup="listbox"
             >
@@ -1145,13 +1139,13 @@ function LazyCategoryCard({
 }
 
 /* ------------------------------------------------------------------ */
-/*  Control button shared style                                         */
+/*  Shared control button token (inside unified controls panel)         */
 /* ------------------------------------------------------------------ */
 
-const ctrlBtnStyle: React.CSSProperties = {
-    background: 'linear-gradient(135deg,rgba(250,248,245,0.97) 0%,rgba(245,237,228,0.9) 100%)',
-    border: '1px solid rgba(119,82,98,0.2)',
-    boxShadow: '0 2px 12px -4px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.65)',
+const ctrlBtnInlineStyle: React.CSSProperties = {
+    fontFamily: procedureDisplayFontFamily,
+    background: 'rgba(174,145,157,0.10)',
+    border: '1px solid rgba(119,82,98,0.15)',
 };
 
 /* ------------------------------------------------------------------ */
@@ -1349,45 +1343,46 @@ export default function UnifiedPriceList() {
                 </section>
 
                 <div className={PRICELIST_CONTENT_SHELL_CLASS}>
-                    {/* ─── Controls ─── */}
-                    <div className="mb-8 mt-20 flex flex-col gap-3">
-                        {/* Search */}
+                    {/* ─── Unified Controls Panel ─── */}
+                    <div
+                        className="mb-8 mt-12 relative rounded-2xl amc-glass"
+                        style={{
+                            background:
+                                'linear-gradient(145deg,rgba(250,248,245,0.97) 0%,rgba(246,240,236,0.95) 60%,rgba(243,237,231,0.93) 100%)',
+                            border: '1px solid rgba(174,145,157,0.25)',
+                            boxShadow:
+                                '0 4px 24px -8px rgba(63,33,46,0.10), 0 1px 4px -2px rgba(63,33,46,0.06), inset 0 1px 0 rgba(255,255,255,0.7)',
+                        }}
+                    >
+                        {/* Top shimmer line */}
                         <div
-                            className="relative w-full overflow-hidden rounded-2xl amc-glass"
+                            className="absolute top-0 inset-x-0 h-[1px] rounded-t-2xl"
                             style={{
                                 background:
-                                    'linear-gradient(135deg,rgba(250,248,245,0.96) 0%,rgba(245,237,228,0.88) 100%)',
-                                border: '1px solid rgba(174,145,157,0.28)',
-                                boxShadow:
-                                    '0 2px 16px -6px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.7)',
+                                    'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.5) 40%,rgba(119,82,98,0.4) 60%,transparent 100%)',
                             }}
-                        >
-                            {/* Top shimmer line */}
-                            <div
-                                className="absolute top-0 inset-x-0 h-[1px]"
-                                style={{
-                                    background:
-                                        'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.5) 40%,rgba(119,82,98,0.4) 60%,transparent 100%)',
-                                }}
+                        />
+
+                        {/* Search row */}
+                        <div className="px-6 pt-5 pb-4 lg:px-8">
+                            <ProcedureSearchBar
+                                value={searchQuery}
+                                onChange={setSearchQuery}
+                                className="w-full"
                             />
-                            <div className="px-6 py-4">
-                                <ProcedureSearchBar
-                                    value={searchQuery}
-                                    onChange={setSearchQuery}
-                                    className="w-full"
-                                />
-                            </div>
                         </div>
 
+                        {/* Separator */}
+                        <div className="amc-sep mx-6 lg:mx-8" />
+
                         {/* Secondary controls row */}
-                        <div className="flex items-end gap-2.5 flex-wrap">
+                        <div className="px-6 py-4 lg:px-8 flex items-center gap-3 flex-wrap">
                             {/* Currency selector */}
-                            <div className="relative w-[160px] shrink-0">
+                            <div className="relative min-w-[160px] shrink-0">
                                 <CurrencySelector
                                     value={selectedCurrency}
                                     onChange={handleCurrencyChange}
                                     loading={loading}
-                                    label={t('pricing.currencyLabel')}
                                     searchable={true}
                                 />
                             </div>
@@ -1396,8 +1391,8 @@ export default function UnifiedPriceList() {
                             <button
                                 type="button"
                                 onClick={() => setAllExpanded((p) => !p)}
-                                className="flex items-center gap-2 rounded-xl px-4 py-3 text-[13px] font-bold text-[#5B3B4A] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 tracking-wide"
-                                style={ctrlBtnStyle}
+                                className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-semibold text-[#5B3B4A] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 tracking-wide"
+                                style={ctrlBtnInlineStyle}
                                 aria-label={
                                     allExpanded
                                         ? t('pricing.collapseAll', 'Collapse all')
@@ -1414,6 +1409,9 @@ export default function UnifiedPriceList() {
                                 </span>
                             </button>
 
+                            {/* Spacer — pushes doctor filter to the right */}
+                            <div className="flex-1 min-w-0 hidden sm:block" />
+
                             {/* Doctor filter */}
                             <DoctorFilterDropdown
                                 doctors={pricingDoctors}
@@ -1422,6 +1420,15 @@ export default function UnifiedPriceList() {
                                 t={t}
                             />
                         </div>
+
+                        {/* Bottom shimmer line */}
+                        <div
+                            className="absolute bottom-0 inset-x-0 h-[1px] rounded-b-2xl"
+                            style={{
+                                background:
+                                    'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.4) 40%,rgba(119,82,98,0.3) 60%,transparent 100%)',
+                            }}
+                        />
                     </div>
 
                     {/* Rate source notice */}

@@ -31,12 +31,13 @@ export default function ProcedureSearchBar({
         <div className={`relative min-w-0 ${className}`}>
             <label
                 htmlFor={id}
-                className="block text-[11px] font-medium uppercase tracking-[0.14em] text-foreground/55 mb-1.5"
+                className="block text-[11px] font-bold uppercase tracking-[0.18em] text-[#866877] mb-1.5"
+                style={{ fontFamily: 'var(--font-jetbrains-mono), var(--font-body), serif' }}
             >
                 {resolvedLabel}
             </label>
             <div className="group/search relative">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-foreground/40 transition-colors duration-200 group-focus-within/search:text-primary/60" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#AE919D] transition-colors duration-200 group-focus-within/search:text-[#775262]" />
                 <input
                     ref={inputRef}
                     id={id}
@@ -44,7 +45,8 @@ export default function ProcedureSearchBar({
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     placeholder={resolvedPlaceholder}
-                    className="w-full rounded-xl border border-white/30 bg-white/40 backdrop-blur-xl pl-10 pr-9 py-2.5 text-sm text-foreground/90 placeholder:text-foreground/35 outline-none transition-all duration-300 focus:border-primary/30 focus:bg-white/55 focus:ring-1 focus:ring-primary/15 focus:shadow-[0_0_20px_-6px_rgba(139,92,246,0.1)] hover:bg-white/50"
+                    className="w-full rounded-xl border border-[rgba(174,145,157,0.2)] bg-white/40 backdrop-blur-xl pl-10 pr-9 py-2.5 text-[14px] text-[#3F212E] placeholder:text-[#AE919D] outline-none transition-all duration-300 focus:border-[rgba(119,82,98,0.3)] focus:bg-white/55 focus:ring-1 focus:ring-[rgba(119,82,98,0.15)] focus:shadow-[0_0_20px_-6px_rgba(119,82,98,0.08)] hover:bg-white/50"
+                    style={{ fontFamily: 'var(--font-jetbrains-mono), var(--font-body), serif' }}
                     autoComplete="off"
                 />
                 {value.length > 0 && (
@@ -54,7 +56,7 @@ export default function ProcedureSearchBar({
                             onChange('');
                             inputRef.current?.focus();
                         }}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-foreground/40 hover:text-foreground/70 hover:bg-white/30 transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#AE919D] hover:text-[#775262] hover:bg-[rgba(174,145,157,0.12)] transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30"
                         aria-label={t('pricing.clearSearch', 'Clear search')}
                     >
                         <X className="w-3.5 h-3.5" />
