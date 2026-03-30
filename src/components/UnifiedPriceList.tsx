@@ -1299,6 +1299,13 @@ export default function UnifiedPriceList() {
         [filteredCategories]
     );
 
+    const isSearchActive = deferredSearchQuery.trim().length > 0;
+
+    const flatSearchResults = useMemo(() => {
+        if (!isSearchActive) return [];
+        return filteredCategories.flatMap((cat) => cat.procedures);
+    }, [isSearchActive, filteredCategories]);
+
     const usingFallbackCurrency =
         selectedCurrency !== 'PLN' && (priceListMeta?.fallbackApplied ?? false);
 
@@ -1580,18 +1587,48 @@ export default function UnifiedPriceList() {
 
                     {/* ─── Category cards ─── */}
                     <div className="space-y-6">
-                        {filteredCategories.map((cat, catIdx) => (
-                            <LazyCategoryCard
-                                key={cat.category}
-                                cat={cat}
-                                catIdx={catIdx}
-                                pricingDoctors={pricingDoctors}
-                                t={t}
-                                selectedCurrency={selectedCurrency}
-                                animConfig={animConfig}
-                                allExpanded={allExpanded}
-                            />
-                        ))}
+                        {isSearchActive ? (
+                            <div
+                                className="relative overflow-hidden rounded-2xl amc-grain"
+                                style={{
+                                    background:
+                                        'linear-gradient(145deg,rgba(250,248,245,0.97) 0%,rgba(246,240,236,0.96) 60%,rgba(243,237,231,0.94) 100%)',
+                                    border: '1px solid rgba(174,145,157,0.25)',
+                                    boxShadow:
+                                        '0 4px 24px -8px rgba(63,33,46,0.10), 0 1px 4px -2px rgba(63,33,46,0.06), inset 0 1px 0 rgba(255,255,255,0.7)',
+                                }}
+                            >
+                                <div className="px-6 pb-6 lg:px-8 lg:pb-8 pt-3">
+                                    {flatSearchResults.map((proc, procIdx) => (
+                                        <div key={proc.id}>
+                                            {procIdx > 0 && <div className="amc-sep mx-8 my-0.5" />}
+                                            <ProcedureRow
+                                                procedure={proc}
+                                                allDoctors={pricingDoctors}
+                                                t={t}
+                                                catIndex={0}
+                                                procIndex={procIdx}
+                                                selectedCurrency={selectedCurrency}
+                                                animConfig={animConfig}
+                                            />
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ) : (
+                            filteredCategories.map((cat, catIdx) => (
+                                <LazyCategoryCard
+                                    key={cat.category}
+                                    cat={cat}
+                                    catIdx={catIdx}
+                                    pricingDoctors={pricingDoctors}
+                                    t={t}
+                                    selectedCurrency={selectedCurrency}
+                                    animConfig={animConfig}
+                                    allExpanded={allExpanded}
+                                />
+                            ))
+                        )}
                     </div>
                 </div>
 
