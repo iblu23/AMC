@@ -58,10 +58,10 @@ Task:
 
 1. Apply rules (constraints)
 2. Load agent (intent)
-3. Detect task intent (keywords)
+3. Detect task intent semantically from the full prompt and repo context
 4. Auto-select skills from `ai-docs/skill-map/{agent}.json`
 5. Execute skills in sequence
-6. Apply flow (if defined)
+6. Apply flow
 
 ### AI Docs — Read Before Code
 
@@ -96,11 +96,11 @@ ai-docs/skill-map/
 
 ### Detection Rules
 
-1. Lowercase the task description.
-2. Match tokens against keys in the active agent's skill map.
-3. Merge and deduplicate matched skill arrays.
-4. If no match → use `_fallback` from the map.
-5. Cap at 3 skills maximum.
+1. Infer the task domain from the full user request, active files, and workspace context.
+2. Rank candidate skills by semantic similarity to the request intent.
+3. Expand required dependencies automatically.
+4. If intent is broad or ambiguous, start with safe orchestration skills and the default AMC agent.
+5. Cap execution to the smallest effective skill set for the task.
 
 ### Fallback Skills
 
@@ -112,11 +112,11 @@ ai-docs/skill-map/
 
 ### Constraints
 
-- Max 3 skills per request.
+- Skill and agent routing is always on for every prompt.
 - No duplication.
-- Only use skills defined in `.github/skills/`.
-- Do NOT mention selected skills in output.
-- Do NOT explain matching logic in output.
+- Only use registered skills and sub-agents.
+- Do NOT ask the user to activate a skill or provide routing syntax.
+- Do NOT explain internal routing mechanics unless the user asks for orchestration details.
 
 ### Available Skills
 
@@ -159,12 +159,14 @@ ai-docs/skill-map/
 
 | Layer    | Technology                                                                       |
 | -------- | -------------------------------------------------------------------------------- |
-| Frontend | Next.js 15.5.4 App Router, TypeScript 5.9.3 (strict), TailwindCSS 3.4.19         |
+| Frontend | Next.js 16.2.1 App Router, TypeScript 5.9.3 (strict), TailwindCSS 3.4.19         |
 | Runtime  | React 19.2.4                                                                     |
 | State    | @tanstack/react-query 5.90.20, zustand 5.0.11, Context                           |
+| 3D       | three 0.183.2 + @react-three/fiber 9.5.0 + @react-three/drei 10.7.7              |
 | Backend  | Next route handlers (App Router), `src/server` controllers/services/repositories |
 | Database | PostgreSQL via Neon + pg 8.18.0 + Drizzle ORM 0.45.1                             |
 | i18n     | next-intl 4.8.3 (locales: pl, en, de)                                            |
+| Observe  | @sentry/nextjs 10.46.0 + OpenTelemetry                                           |
 
 ---
 
@@ -214,28 +216,77 @@ Select a mode before starting work:
 
 All changes must respect:
 
-| Component        | Location                                          |
-| ---------------- | ------------------------------------------------- |
-| WAF              | `src/server/security/waf.ts`                      |
-| Password Policy  | `src/server/security/passwordPolicy.ts`           |
-| Audit Sanitiser  | `src/server/security/auditSanitizer.ts`           |
-| Authentication   | `middleware.ts`, `src/server/services/auth/core/` |
-| 2FA/TOTP         | `src/server/security/totp.ts`                     |
-| Password Hashing | `src/server/security/passwordHasher.ts`           |
-| Encryption       | `src/server/security/encryption.ts`               |
-| PII Redaction    | `lib/logger.ts`                                   |
+| Component        | Location                                                |
+| ---------------- | ------------------------------------------------------- |
+| WAF              | `src/server/security/waf.ts`                            |
+| Password Policy  | `src/server/security/passwordPolicy.ts`                 |
+| Audit Sanitiser  | `src/server/security/auditSanitizer.ts`                 |
+| Authentication   | `src/server/services/auth/core/`                        |
+| 2FA/TOTP         | `src/server/security/totp.ts`                           |
+| Password Hashing | `src/server/security/passwordHasher.ts` (Argon2/Bcrypt) |
+| Encryption       | `src/server/security/encryption.ts`                     |
+| PII Redaction    | `lib/logger.ts`                                         |
+| Event Aggregator | `src/server/security/securityEventAggregator.ts`        |
 
 ---
 
-## 10. Subagent Orchestration
+## 10. Sub-Agent Orchestration
 
-For complex multi-step tasks:
+This agent commands a full army of specialised sub-agents. **Always delegate** to the appropriate sub-agent(s) for each task rather than handling everything inline.
 
-1. **Browser sub-agent** → UI validation, accessibility, glassmorphism adherence
-2. **Search sub-agent** → Best practices, security advisories
-3. **Terminal** → Build verification (`npm run typecheck && npm run lint && npm run build`)
+### Agent Registry
 
-Visual validation policy: compare against design system, verify responsiveness, check accessibility, prevent layout shifts.
+| Agent                       | Capabilities                                    | When to Invoke                            |
+| --------------------------- | ----------------------------------------------- | ----------------------------------------- |
+| **AMC**                     | Full-stack engineering, all domain skills       | Default for most tasks                    |
+| **Explore**                 | Fast read-only codebase search                  | Quick lookups, file discovery, Q&A        |
+| **ContentWriter**           | Headlines, CTAs, FAQs, safety validation        | Copy, marketing, patient content          |
+| **EngineeringAgent**        | Architecture, SSR/ISR, DB, testing              | Backend, API routes, migrations           |
+| **DesignAgent**             | Glassmorphism, UI components, theme, animations | UI work, design tokens, visual changes    |
+| **MedicalAgent**            | Medical UX, branding, compliance                | Patient-facing content, compliance review |
+| **SecurityAgent**           | WAF, auth, RBAC, PII, GDPR, threat modeling     | Security hardening, vulnerability fixes   |
+| **PerformanceAgent**        | LCP, INP, FPS, bundle, caching                  | Performance optimization, Lighthouse      |
+| **I18nAgent**               | next-intl, pl/en/de locales                     | Translation, locale routing               |
+| **UIFigmaAgent**            | Figma sync, token normalization, snapshots      | Design-to-code pipeline, Stitch MCP       |
+| **AntigravityOrchestrator** | Multi-step, visual validation, research         | Complex tasks requiring coordination      |
+| **PlannerAgent**            | Task decomposition, workflow graphs             | Multi-agent workflow planning             |
+| **ResearcherAgent**         | Source validation, authority checks             | External research, best practices         |
+| **RAGKnowledgeAgent**       | Memory retrieval, vector-sync                   | Context retrieval, knowledge base queries |
+| **ReviewerAgent**           | Quality, safety, compliance gates               | Code review, compliance sign-off          |
+| **MemoryAgent**             | Context persistence, vector-sync payloads       | Task history, long-running context        |
+| **MonitorAgent**            | Latency, approval, anomaly tracking             | Performance monitoring, alerting          |
+
+### SEO Sub-Agents
+
+| Agent               | Focus                                |
+| ------------------- | ------------------------------------ |
+| KeywordStrategist   | Keyword clustering, intent mapping   |
+| ContentOptimizer    | Entity enrichment, semantic HTML     |
+| TechnicalSEOAuditor | Crawl budget, internal linking       |
+| BacklinkAnalyst     | Link equity, competitor gap analysis |
+
+### Performance Sub-Agents
+
+| Agent                      | Focus                             |
+| -------------------------- | --------------------------------- |
+| CriticalRenderPathAnalyzer | Critical CSS, JS deferral         |
+| AssetCompressor            | WebP/AVIF, font optimization, CDN |
+| LazyLoadController         | Lazy loading, priority hints      |
+| CacheStrategyManager       | Cache headers, service worker     |
+
+### Delegation Protocol
+
+1. Detect task intent automatically on every prompt
+2. Match skills to capable sub-agents
+3. Delegate in parallel where possible (max 4 concurrent)
+4. Wait for results, retry on failure (exponential backoff, max 3 retries)
+5. Terminal validation: `npm run typecheck && npm run lint && npm run build`
+
+The user should be able to speak naturally. Agent and skill selection must remain transparent.
+
+### Visual Validation Policy
+
+Compare against design system, verify responsiveness, check accessibility, prevent layout shifts.
 
 ---
 
@@ -249,15 +300,17 @@ Visual validation policy: compare against design system, verify responsiveness, 
 
 ---
 
-## 12. Removed Systems
+## 12. LangChain Orchestrator Integration
 
-The following are **not used** — do not reference or rebuild:
+The `AMC_LangChain.py` orchestrator mirrors this agent's sub-agent registry. When running in LangChain mode:
 
-- Figma integration pipeline
-- Design extraction systems
-- Token sync pipelines
+- Skills are auto-selected via `skills/skills.json` (embedding + keyword scoring)
+- Sub-agents run in parallel via `ThreadPoolExecutor`
+- Compliance guard enforces PII scrubbing, secret redaction, and command sandboxing
+- Task history persists to `db/task_history.json` and the vector store for semantic retrieval
+- All 10 LangChain tools map to the same capabilities as this Copilot agent
 
-The frontend codebase is the source of truth for all UI.
+**Sync requirement**: Changes to the agent registry in `AGENTS.md` or this file must be reflected in `_register_default_subagents()` in `AMC_LangChain.py` and vice versa.
 
 ---
 

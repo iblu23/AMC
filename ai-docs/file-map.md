@@ -1,21 +1,28 @@
 # File Map
 
+# File Map & Purpose
+
+- `/core`: Registry, Executor, Orchestration (The Brain).
+- `/intelligence`: UX_Polish, SEO_Engine, CRO_System (The Value).
+- `/infrastructure`: Performance, Security, Deployment (The Shield).
+- `/lib`: Persistent Memory, Logging (The Memory).
+
 ## Core Structure
 
-- `src/app/`: App Router (Pages, Layouts, API — 183+ route handlers).
+- `src/app/`: App Router (Pages, Layouts, API — 186 route handlers).
     - `src/app/[locale]/(marketing|admin)`: Locale-scoped marketing & admin pages.
     - `src/app/(country-markets)/`: International SEO satellite pages (procedure/country landing pages).
     - `src/app/api/`: All API route handlers.
     - `src/app/providers/`: React providers (Query, Theme, Locale, etc.).
     - `src/app/sitemap*.xml/`, `src/app/robots.ts`: Dynamic SEO files.
-- `src/components/`: UI (admin, booking, 3d, effects, icons, images, international, landing, loading, medical-travel, motion, performance, shared, cookies, documents, privacy, terms, ui).
-- `src/domains/`: Domain logic (auth, booking, medical-travel, medieval-travel, news, payments, price-management, procedures).
-- `src/features/agent-platform/`: Multi-agent orchestration contracts and request validation.
+- `src/components/`: UI (admin, booking, 3d, effects, icons, images, international, landing, loading, medical-travel, motion, performance, shared, cookies, documents, privacy, terms, ui, OurCenter, Services).
+- `src/features/`: Feature modules (agent-platform, auth, booking, content, medical-travel, medieval-travel, news, price-management, procedures, seo).
 - `src/server/`: Backend (controllers, services, repositories, validators, security, integrations, utils).
 - `src/server/services/agent-platform/`: Multi-agent environment catalog, orchestration runtime, and memory store.
 - `src/db/`: Drizzle schema and connection.
 - `src/lib/`: Core utilities (SEO, cache, performance, pricing, security, analytics, cookies, sanitization).
-- `src/hooks/`: React hooks (30+ custom hooks).
+- `src/ai/`: AI utilities and integrations.
+- `src/hooks/`: React hooks (35+ custom hooks).
 - `src/contexts/`: React contexts (CookieConsent, FontSettings, LoadingOverlay, Locale, ThemeConfig).
 - `src/stores/`: Zustand stores (financialStore, medicalTravelWizardStore, visualStylesStore).
 - `src/services/`: Client-side API service layers (adminApi, galleryApi).
@@ -39,8 +46,7 @@
 
 - `src/app/layout.tsx`: Root layout.
 - `src/app/[locale]/layout.tsx`: Locale-specific layout.
-- `middleware.ts`: Locale, trace-id, auth, WAF, CORS, security headers, rate limiting.
-- `next.config.ts`: Build and security config.
+- `next.config.ts`: Build and security config (includes Sentry wrapping).
 - `src/db/schema.ts` & `drizzle.config.ts`: Database definition.
 - `lib/logger.ts`, `lib/withErrorHandling.ts`: API helpers.
 - `src/middleware/rateLimiting.ts`: Sliding-window rate limiting middleware.
@@ -110,7 +116,7 @@
 
 - `src/lib/cache/policies.ts`: Cache-Control policy constants and helper.
 - `src/lib/cache/invalidation.ts`: Cache invalidation strategies.
-- `src/lib/performance/`: 22 performance modules (~5,700 LOC):
+- `src/lib/performance/`: 25 performance modules (~5,700 LOC):
     - `PerformanceOrchestrator.ts`: Central performance coordination.
     - `PerformanceContext.tsx`: React context for performance state.
     - `longTaskObserver.ts`: Long task monitoring.
@@ -173,7 +179,7 @@
 - `procedurePricingSyncService.ts`, `triangleSyncService.ts`
 - `localSeoGenerationService.ts`, `locationAiContentService.ts`, `locationIntersectionService.ts`
 - `translationIntegrityService.ts`, `imageUploadProcessing.ts`
-- `auth/core/`: `tokens.ts`, `session.ts`, `passwords.ts`, `webauthn.ts`, `legacy.ts`
+- `auth/core/`: `tokens.ts`, `session.ts`, `passwords.ts`, `webauthn.ts`, `emailVerification.ts`, `adapters.ts`, `legacy.ts`
 - `chatbot/`: Chatbot service modules
 
 ### Repositories (`src/server/repositories/`)
@@ -198,6 +204,7 @@
 - `waf.ts`, `passwordPolicy.ts`, `auditSanitizer.ts`, `totp.ts`
 - `passwordHasher.ts`, `encryption.ts`, `emailValidation.ts`, `captcha.ts`
 - `jwtSecret.ts`, `authEnv.ts`, `startupConfigValidation.ts`
+- `securityEventAggregator.ts`: Security event aggregation and reporting.
 
 ### Integrations (`src/server/integrations/`)
 
@@ -209,18 +216,20 @@
 - `validationResponses.ts`: Consistent validation error response formatting.
 - `withLogging.ts`: Request logging wrapper.
 
-## Domain Modules (`src/domains/`)
+## Feature Modules (`src/features/`)
 
-| Domain           | Path                            | Contents                                     |
-| ---------------- | ------------------------------- | -------------------------------------------- |
-| auth             | `src/domains/auth/`             | types, validation, services                  |
-| booking          | `src/domains/booking/`          | types, validation, services, api             |
-| medical-travel   | `src/domains/medical-travel/`   | types, validation, services                  |
-| medieval-travel  | `src/domains/medieval-travel/`  | types, validation, services                  |
-| news             | `src/domains/news/`             | types, validation, seo-utils                 |
-| payments         | `src/domains/payments/`         | types, validation, services                  |
-| price-management | `src/domains/price-management/` | types, validation                            |
-| procedures       | `src/domains/procedures/`       | types, validation, services, api, components |
+| Feature          | Path                             | Contents                                     |
+| ---------------- | -------------------------------- | -------------------------------------------- |
+| agent-platform   | `src/features/agent-platform/`   | types, validation                            |
+| auth             | `src/features/auth/`             | types, validation, services, api, components |
+| booking          | `src/features/booking/`          | types, validation, services, api, components |
+| content          | `src/features/content/`          | types, validation, services                  |
+| medical-travel   | `src/features/medical-travel/`   | types, validation, services                  |
+| medieval-travel  | `src/features/medieval-travel/`  | types, validation, services                  |
+| news             | `src/features/news/`             | types, validation, seo-utils                 |
+| price-management | `src/features/price-management/` | types, validation                            |
+| procedures       | `src/features/procedures/`       | types, validation, services, api, components |
+| seo              | `src/features/seo/`              | types, validation, services                  |
 
 ## State Management
 

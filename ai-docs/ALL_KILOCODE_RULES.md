@@ -418,15 +418,15 @@ Hooks → use\*
 API routes → src/app/api/\*\*/route.ts
 Express → server/routes + controllers
 Providers → src/app/providers/index.tsx
-Domains → src/domains/{domain}/{types,validation,services}/
+Features → src/features/{feature}/{types,validation,services}/
 
-### Domain-Driven Structure
+### Feature-Driven Structure
 
-New domain modules follow this pattern (see `src/domains/medical-travel/`):
+New feature modules follow this pattern (see `src/features/medical-travel/`):
 
 ```
-src/domains/{domain}/
-├── types/           # Domain types and interfaces
+src/features/{feature}/
+├── types/           # Feature types and interfaces
 ├── validation/      # Input validation logic
 ├── services/        # Business logic and API clients
 │   └── __tests__/   # Vitest test files
@@ -478,11 +478,11 @@ read more files first.
 
 ### Domain High-Value Files
 
-When working with domain modules (e.g., `src/domains/medical-travel/`):
+When working with feature modules (e.g., `src/features/medical-travel/`):
 
-- `src/domains/{domain}/types/index.ts` — Domain type definitions
-- `src/domains/{domain}/validation/index.ts` — Input validation logic
-- `src/domains/{domain}/services/index.ts` — Business logic entry point
+- `src/features/{domain}/types/index.ts` — Feature type definitions
+- `src/features/{domain}/validation/index.ts` — Input validation logic
+- `src/features/{domain}/services/index.ts` — Business logic entry point
 
 ---
 
@@ -608,14 +608,14 @@ Assume hostile input always.
 - API routes → `src/app/api/**/route.ts`
 - Express → `server/routes` + `server/controllers`
 - Providers → `src/app/providers/index.tsx`
-- Domains → `src/domains/{domain}/{types,validation,services}/`
+- Features → `src/features/{feature}/{types,validation,services}/`
 
-### Domain-Driven Structure
+### Feature-Driven Structure
 
-New domain modules follow this pattern (see `src/domains/medical-travel/`):
+New feature modules follow this pattern (see `src/features/medical-travel/`):
 
 ```
-src/domains/{domain}/
+src/features/{feature}/
 ├── types/           # Domain types and interfaces
 ├── validation/      # Input validation logic
 ├── services/        # Business logic and API clients
@@ -647,11 +647,11 @@ If any fail → fix before returning.
 
 ### Domain High-Value Files
 
-When working with domain modules (e.g., `src/domains/medical-travel/`):
+When working with feature modules (e.g., `src/features/medical-travel/`):
 
-- `src/domains/{domain}/types/index.ts` — Domain type definitions
-- `src/domains/{domain}/validation/index.ts` — Input validation logic
-- `src/domains/{domain}/services/index.ts` — Business logic entry point
+- `src/features/{domain}/types/index.ts` — Feature type definitions
+- `src/features/{domain}/validation/index.ts` — Input validation logic
+- `src/features/{domain}/services/index.ts` — Business logic entry point
 
 ---
 
@@ -712,11 +712,11 @@ Architecture proposals must include:
 
 ### Domain High-Value Files
 
-When working with domain modules (e.g., `src/domains/medical-travel/`):
+When working with feature modules (e.g., `src/features/medical-travel/`):
 
-- `src/domains/{domain}/types/index.ts` — Domain type definitions
-- `src/domains/{domain}/validation/index.ts` — Input validation logic
-- `src/domains/{domain}/services/index.ts` — Business logic entry point
+- `src/features/{domain}/types/index.ts` — Feature type definitions
+- `src/features/{domain}/validation/index.ts` — Input validation logic
+- `src/features/{domain}/services/index.ts` — Business logic entry point
 
 ---
 
@@ -757,7 +757,7 @@ No refactors, no feature additions, no style changes.
 | i18n issues        | `src/app/i18n/request.ts`, locale routing       |
 | Theme glitches     | `src/data/themePresets.ts`, CSS variable format |
 | Build failures     | `next.config.ts`, `tsconfig.json`, imports      |
-| Domain errors      | `src/domains/{domain}/validation/index.ts`      |
+| Feature errors      | `src/features/{domain}/validation/index.ts`      |
 
 ## Before Finishing
 
@@ -838,11 +838,11 @@ Structure feedback as:
 
 ### Domain High-Value Files
 
-When working with domain modules (e.g., `src/domains/medical-travel/`):
+When working with feature modules (e.g., `src/features/medical-travel/`):
 
-- `src/domains/{domain}/types/index.ts` — Domain type definitions
-- `src/domains/{domain}/validation/index.ts` — Input validation logic
-- `src/domains/{domain}/services/index.ts` — Business logic entry point
+- `src/features/{domain}/types/index.ts` — Feature type definitions
+- `src/features/{domain}/validation/index.ts` — Input validation logic
+- `src/features/{domain}/services/index.ts` — Business logic entry point
 
 ---
 
@@ -1007,7 +1007,7 @@ const SENSITIVE_KEY_PATTERN = /(password|pass|token|secret|authorization|cookie|
 | Category           | Files to Check                                             |
 | ------------------ | ---------------------------------------------------------- |
 | Auth Issues        | `middleware.ts`, `src/app/api/**/auth.ts`                  |
-| Input Validation   | `src/server/validators/**`, `src/domains/**/validation/**` |
+| Input Validation   | `src/server/validators/**`, `src/features/**/validation/**` |
 | SQL Injection      | `src/server/repositories/**`, `src/server/controllers/**`  |
 | XSS Prevention     | `src/app/api/chatbot/**`, content rendering                |
 | PII Handling       | `lib/logger.ts`, `src/app/api/privacy/**`                  |
@@ -1302,14 +1302,14 @@ API routes → src/app/api/\*\*/route.ts
 Express → server/routes + controllers
 Providers → src/app/providers/index.tsx
 3D Components → PascalCase with 3D suffix (e.g., GravityField, PhysicsWorld)
-Domains → src/domains/{domain}/{types,validation,services}/
+Features → src/features/{domain}/{types,validation,services}/
 
 ### Domain-Driven Structure
 
-New domain modules follow this pattern (see `src/domains/medical-travel/`):
+New feature modules follow this pattern (see `src/features/medical-travel/`):
 
 ```
-src/domains/{domain}/
+src/features/{domain}/
 ├── types/           # Domain types and interfaces
 ├── validation/      # Input validation logic
 ├── services/        # Business logic and API clients
@@ -1362,11 +1362,11 @@ src/db/schema.ts
 
 ## Domain High-Value Files
 
-When working with domain modules (e.g., `src/domains/medical-travel/`):
+When working with feature modules (e.g., `src/features/medical-travel/`):
 
-- `src/domains/{domain}/types/index.ts` — Domain type definitions
-- `src/domains/{domain}/validation/index.ts` — Input validation logic
-- `src/domains/{domain}/services/index.ts` — Business logic entry point
+- `src/features/{domain}/types/index.ts` — Feature type definitions
+- `src/features/{domain}/validation/index.ts` — Input validation logic
+- `src/features/{domain}/services/index.ts` — Business logic entry point
 
 ---
 

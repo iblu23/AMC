@@ -3,7 +3,7 @@
 **Generated:** 2026-03-22  
 **Version:** 1.0.0  
 **Status:** Implementation Roadmap  
-**Reference Patterns:** `src/domains/medical-travel/`, `src/domains/seo/`
+**Reference Patterns:** `src/features/medical-travel/`, `src/features/seo/`
 
 ---
 
@@ -11,17 +11,17 @@
 
 ### Purpose
 
-The Content Domain Module (`src/domains/content/`) consolidates all content-related functionality into a unified, domain-driven structure. This eliminates scattered service/controller logic across `src/server/services/` and provides a consistent API for content management.
+The Content Domain Module (`src/features/content/`) consolidates all content-related functionality into a unified, domain-driven structure. This eliminates scattered service/controller logic across `src/server/services/` and provides a consistent API for content management.
 
 ### Relationship to Other Domain Modules
 
 | Domain                          | Relationship                                              |
 | ------------------------------- | --------------------------------------------------------- |
-| `src/domains/seo/`              | Provides SEO analysis and schema generation for content   |
-| `src/domains/procedures/`       | Procedures are referenced by content (FAQs, testimonials) |
-| `src/domains/price-management/` | Pricing content is related but managed separately         |
-| `src/domains/medical-travel/`   | Medical travel content references procedures and staff    |
-| `src/domains/news/`             | **To be merged** — existing news domain                   |
+| `src/features/seo/`              | Provides SEO analysis and schema generation for content   |
+| `src/features/procedures/`       | Procedures are referenced by content (FAQs, testimonials) |
+| `src/features/price-management/` | Pricing content is related but managed separately         |
+| `src/features/medical-travel/`   | Medical travel content references procedures and staff    |
+| `src/features/news/`             | **To be merged** — existing news domain                   |
 
 ### Scope
 
@@ -46,7 +46,7 @@ The Content Domain Module (`src/domains/content/`) consolidates all content-rela
 ## 2. Target Structure
 
 ```
-src/domains/content/
+src/features/content/
 ├── types/
 │   └── index.ts                    # All content types (NewsPost, PatientContent, etc.)
 ├── validation/
@@ -71,7 +71,7 @@ src/domains/content/
 
 | New Location                 | Current Location                               | Status   |
 | ---------------------------- | ---------------------------------------------- | -------- |
-| `types/index.ts`             | `src/domains/news/types.ts`                    | Merge    |
+| `types/index.ts`             | `src/features/news/types.ts`                    | Merge    |
 | `services/patientContent.ts` | `src/server/services/patientContentService.ts` | Move     |
 | `services/news.ts`           | `src/server/services/newsService.ts`           | Move     |
 | `services/testimonials.ts`   | `src/server/controllers/testimonials.ts`       | Refactor |
@@ -99,7 +99,7 @@ src/domains/content/
 
 #### Deliverables
 
-- `src/domains/content/` directory exists
+- `src/features/content/` directory exists
 - Types from all content areas are consolidated
 - Validation pattern follows `medical-travel/` domain
 
@@ -134,7 +134,7 @@ npm run typecheck
 
 | #     | Task                                                      | Effort | Dependencies |
 | ----- | --------------------------------------------------------- | ------ | ------------ |
-| 2.2.1 | Merge `src/domains/news/` types with new `types/index.ts` | M      | 1.2          |
+| 2.2.1 | Merge `src/features/news/` types with new `types/index.ts` | M      | 1.2          |
 | 2.2.2 | Move `newsService.ts` → `services/news.ts`                | M      | 2.2.1        |
 | 2.2.3 | Update imports in `controllers/news.ts`                   | S      | 2.2.2        |
 | 2.2.4 | Create alias exports in old locations                     | S      | 2.2.2        |
@@ -144,9 +144,9 @@ npm run typecheck
 
 - `src/server/services/newsService.ts`
 - `src/server/controllers/news.ts`
-- `src/domains/news/types.ts`
-- `src/domains/news/seo-utils.ts`
-- `src/domains/news/validation.ts`
+- `src/features/news/types.ts`
+- `src/features/news/seo-utils.ts`
+- `src/features/news/validation.ts`
 
 #### 2.3 Testimonials (Week 2, Day 5)
 
@@ -230,7 +230,7 @@ For each moved file, create a re-export in the old location:
 
 ```typescript
 // src/server/services/patientContentService.ts (OLD LOCATION - DEPRECATED)
-// Content moved to: src/domains/content/services/patientContent.ts
+// Content moved to: src/features/content/services/patientContent.ts
 // This file is kept for backward compatibility. Use the new location.
 
 export * from '@/domains/content/services/patientContent';
@@ -242,7 +242,7 @@ Add deprecation notice to old location files:
 
 ```typescript
 /**
- * @deprecated Use `src/domains/content/services/patientContent` instead.
+ * @deprecated Use `src/features/content/services/patientContent` instead.
  * This module will be removed in version 2.0.0.
  */
 ```
@@ -365,8 +365,8 @@ npx playwright test
 
 ## 9. Key References
 
-- **Domain Pattern:** `src/domains/medical-travel/`
-- **SEO Integration:** `src/domains/seo/`
+- **Domain Pattern:** `src/features/medical-travel/`
+- **SEO Integration:** `src/features/seo/`
 - **Validation Pattern:** `src/server/validators/`
 - **API Pattern:** `src/app/api/price-management/`
 
@@ -377,7 +377,7 @@ npx playwright test
 ### Files to Create
 
 ```
-src/domains/content/
+src/features/content/
 ├── types/index.ts
 ├── validation/index.ts
 ├── services/index.ts
@@ -401,8 +401,8 @@ src/server/services/patientContentService.ts
 src/server/services/newsService.ts
 src/server/controllers/testimonials.ts
 src/server/services/staffPublicService.ts
-src/domains/news/types.ts
-src/domains/news/validation.ts
+src/features/news/types.ts
+src/features/news/validation.ts
 ```
 
 ### Files to Update (Import Changes)

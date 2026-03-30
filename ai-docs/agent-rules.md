@@ -2,7 +2,7 @@
 
 **Single source of truth for all agent behavior on the AMC luxury medical platform.**
 
-**Version:** 2026-03-21
+**Version:** 2026-03-30
 
 ---
 
@@ -44,13 +44,14 @@ For ANY task, follow this workflow:
 
 | Layer    | Technology                                                                       |
 | -------- | -------------------------------------------------------------------------------- |
-| Frontend | Next.js 15.5.4 App Router, TypeScript 5.9.3 (strict), TailwindCSS 3.4.19         |
+| Frontend | Next.js 16.2.1 App Router, TypeScript 5.9.3 (strict), TailwindCSS 3.4.19         |
 | Runtime  | React 19.2.4                                                                     |
 | State    | @tanstack/react-query 5.90.20, zustand 5.0.11, Context                           |
-| 3D       | three 0.170.0 + @react-three/fiber 10.0.0-alpha.2 + @react-three/drei 10.7.7     |
+| 3D       | three 0.183.2 + @react-three/fiber 9.5.0 + @react-three/drei 10.7.7              |
 | Backend  | Next route handlers (App Router), `src/server` controllers/services/repositories |
 | Database | PostgreSQL via Neon + pg 8.18.0 + Drizzle ORM 0.45.1                             |
 | i18n     | next-intl 4.8.3 (locales: pl, en, de)                                            |
+| Observe  | @sentry/nextjs 10.46.0 + OpenTelemetry                                           |
 
 **NEVER**: Prisma, new ORMs, legacy Vite app, Pages Router
 
@@ -73,25 +74,24 @@ For ANY task, follow this workflow:
 
 Read these BEFORE editing related areas:
 
-| File                          | Purpose                        |
-| ----------------------------- | ------------------------------ |
-| `src/app/layout.tsx`          | Root layout                    |
-| `src/app/[locale]/layout.tsx` | Locale layout                  |
-| `src/app/providers/index.tsx` | Providers                      |
-| `middleware.ts`               | Locale + trace-id + auth + WAF |
-| `next.config.ts`              | Build + security               |
-| `lib/logger.ts`               | Logging + PII redaction        |
-| `lib/withErrorHandling.ts`    | Error handling                 |
-| `src/db/drizzle.ts`           | DB connection                  |
-| `src/db/schema.ts`            | DB schema                      |
+| File                          | Purpose                   |
+| ----------------------------- | ------------------------- |
+| `src/app/layout.tsx`          | Root layout               |
+| `src/app/[locale]/layout.tsx` | Locale layout             |
+| `src/app/providers/index.tsx` | Providers                 |
+| `next.config.ts`              | Build + security + Sentry |
+| `lib/logger.ts`               | Logging + PII redaction   |
+| `lib/withErrorHandling.ts`    | Error handling            |
+| `src/db/drizzle.ts`           | DB connection             |
+| `src/db/schema.ts`            | DB schema                 |
 
 ### Domain High-Value Files
 
-| File                                       | Purpose                    |
-| ------------------------------------------ | -------------------------- |
-| `src/domains/{domain}/types/index.ts`      | Domain type definitions    |
-| `src/domains/{domain}/validation/index.ts` | Input validation logic     |
-| `src/domains/{domain}/services/index.ts`   | Business logic entry point |
+| File                                         | Purpose                    |
+| -------------------------------------------- | -------------------------- |
+| `src/features/{feature}/types/index.ts`      | Feature type definitions   |
+| `src/features/{feature}/validation/index.ts` | Input validation logic     |
+| `src/features/{feature}/services/index.ts`   | Business logic entry point |
 
 ### Security High-Value Files
 
@@ -201,26 +201,29 @@ Assume hostile input always.
 
 ### Security Architecture
 
-| Component         | Location                                          | Purpose                                   |
-| ----------------- | ------------------------------------------------- | ----------------------------------------- |
-| WAF               | `src/server/security/waf.ts`                      | SQLi/XSS/LFI protection, anomaly scoring  |
-| Password Policy   | `src/server/security/passwordPolicy.ts`           | NIST SP 800-63B compliance, HIBP checking |
-| Audit Sanitizer   | `src/server/security/auditSanitizer.ts`           | PII redaction in audit logs               |
-| Authentication    | `middleware.ts`, `src/server/services/auth/core/` | JWT-based auth, RBAC                      |
-| 2FA/TOTP          | `src/server/security/totp.ts`                     | Two-factor authentication                 |
-| Password Security | `src/server/security/passwordHasher.ts`           | Bcrypt hashing                            |
-| Encryption        | `src/server/security/encryption.ts`               | Data encryption                           |
-| PII Redaction     | `lib/logger.ts`                                   | Log sanitization                          |
+| Component         | Location                                         | Purpose                                   |
+| ----------------- | ------------------------------------------------ | ----------------------------------------- |
+| WAF               | `src/server/security/waf.ts`                     | SQLi/XSS/LFI protection, anomaly scoring  |
+| Password Policy   | `src/server/security/passwordPolicy.ts`          | NIST SP 800-63B compliance, HIBP checking |
+| Audit Sanitizer   | `src/server/security/auditSanitizer.ts`          | PII redaction in audit logs               |
+| Authentication    | `src/server/services/auth/core/`                 | JWT-based auth, RBAC                      |
+| 2FA/TOTP          | `src/server/security/totp.ts`                    | Two-factor authentication                 |
+| Password Security | `src/server/security/passwordHasher.ts`          | Argon2/Bcrypt hashing                     |
+| Encryption        | `src/server/security/encryption.ts`              | Data encryption                           |
+| PII Redaction     | `lib/logger.ts`                                  | Log sanitization                          |
+| Event Aggregator  | `src/server/security/securityEventAggregator.ts` | Security event aggregation                |
 
 ### Modular Auth Core (`src/server/services/auth/core/`)
 
-| Module         | Purpose                                    |
-| -------------- | ------------------------------------------ |
-| `tokens.ts`    | JWT signing, verification, request parsing |
-| `session.ts`   | Login, logout, session management          |
-| `passwords.ts` | Registration, password change, validation  |
-| `webauthn.ts`  | 2FA/WebAuthn registration/authentication   |
-| `legacy.ts`    | Backward compatibility wrapper             |
+| Module                 | Purpose                                    |
+| ---------------------- | ------------------------------------------ |
+| `tokens.ts`            | JWT signing, verification, request parsing |
+| `session.ts`           | Login, logout, session management          |
+| `passwords.ts`         | Registration, password change, validation  |
+| `webauthn.ts`          | 2FA/WebAuthn registration/authentication   |
+| `emailVerification.ts` | Email verification flows                   |
+| `adapters.ts`          | Auth provider adapters                     |
+| `legacy.ts`            | Backward compatibility wrapper             |
 
 ### Password Policy (NIST SP 800-63B)
 
@@ -247,7 +250,7 @@ Assume hostile input always.
 - **Minimize client JS** bundles
 - **Lazy load** heavy components (3D, charts)
 - **Use SSR/ISR** and caching
-- **4-tier caching**: HTTP, Distributed (Redis), Session, Client Memory
+- **4-tier caching**: HTTP, Distributed (Redis/Upstash), Session, Client Memory
 - **Quality modes**: Premium (55fps), Balanced (45fps), Efficient (30fps), Survival
 
 ---
@@ -286,18 +289,20 @@ Only re-scan code when:
 | API routes | `route.ts`                        | `src/app/api/contact/route.ts` |
 | Server     | controllers/services/repositories | `src/server/controllers/*`     |
 | Providers  | `index.tsx`                       | `src/app/providers/index.tsx`  |
-| Domains    | `src/domains/{domain}/**`         | `src/domains/medical-travel/`  |
+| Domains    | `src/features/{feature}/**`       | `src/features/medical-travel/` |
 
 ### Domain-Driven Structure
 
-New domain modules follow this pattern (see `src/domains/medical-travel/`):
+New feature modules follow this pattern (see `src/features/medical-travel/`):
 
 ```
-src/domains/{domain}/
-├── types/           # Domain types and interfaces
+src/features/{feature}/
+├── types/           # Feature types and interfaces
 ├── validation/      # Input validation logic
 ├── services/        # Business logic and API clients
 │   └── __tests__/   # Vitest test files
+├── api/             # API handler functions (optional)
+├── components/      # Feature-specific components (optional)
 └── index.ts         # Public exports
 ```
 

@@ -1,28 +1,43 @@
 # Architecture
 
+# AMC Medical SaaS Architecture
+
+**Goal:** Clinical-grade, $100k+ feel, SEO-dominant.
+
+## The 7-Phase Pipeline
+
+1. Analyze -> 2. Prune -> 3. Upgrade -> 4. Optimize -> 5. Validate -> 6. Polish -> 7. Growth
+
+## System Highlights
+
+- **System 8/17**: Security (PII) and Accessibility (WCAG AAA) are non-negotiable.
+- **System 11/16**: Visual Rhythm & Brand Consistency (4px/8px grid).
+- **System 9/14**: SEO Intelligence & Schema (E-E-A-T).
+
 ## Stack
 
-- **Framework**: Next.js 15 App Router + React 19.
+- **Framework**: Next.js 16 App Router + React 19.
 - **Data**: PostgreSQL (Neon) + Drizzle ORM / `pg`.
 - **i18n**: `next-intl` (pl, en, de).
-- **Interactive**: Three.js/R3F, Framer Motion.
-- **Instrument**: OpenTelemetry.
+- **Interactive**: Three.js/R3F, Framer Motion, GSAP.
+- **Observability**: Sentry, OpenTelemetry.
 
 ## Layout
 
 1. **Routes**: `src/app/[locale]/(marketing|admin)`, `src/app/(country-markets)` (international SEO satellite pages).
-2. **Business**: `src/domains/**` (auth, booking, medical-travel, medieval-travel, news, payments, price-management, procedures).
+2. **Business**: `src/features/**` (agent-platform, auth, booking, content, medical-travel, medieval-travel, news, price-management, procedures, seo).
 3. **Components**: `src/components/**` (UI, 3D, effects, international, medical-travel, booking, admin).
-4. **Server**: `src/server/**` (controllers/services/repositories/validators/security/integrations/utils), `src/app/api/**` (183+ route handlers).
+4. **Server**: `src/server/**` (controllers/services/repositories/validators/security/integrations/utils), `src/app/api/**` (186 route handlers).
 5. **Utils**: `src/lib/**`, `src/utils/**`, `src/db/**`.
-6. **State**: `src/hooks/**`, `src/contexts/**`, `src/stores/**` (zustand).
-7. **Middleware**: `src/middleware/**` (rateLimiting), root `middleware.ts`.
+6. **State**: `src/hooks/**` (35+), `src/contexts/**` (5), `src/stores/**` (zustand, 3).
+7. **Middleware**: `src/middleware/**` (rateLimiting).
 8. **Client services**: `src/services/**` (adminApi, galleryApi).
-9. **Other**: `src/motion/**`, `src/styles/**`, `src/i18n/**`, `src/config/**`, `src/constants/**`, `src/data/**`, `src/fonts/**`.
+9. **AI**: `src/ai/**` — AI utilities and integrations.
+10. **Other**: `src/motion/**`, `src/styles/**`, `src/i18n/**`, `src/config/**`, `src/constants/**`, `src/data/**`, `src/fonts/**`.
 
 ## Flow
 
-- `middleware.ts` (locale + trace-id + auth + WAF + CORS + rate-limiting via `src/middleware/rateLimiting.ts`) → `src/app` (SSR/Layouts) → `src/app/api` (Route Handlers) → `src/server` (controllers → services → repositories) → `src/db` (SQL via Drizzle ORM).
+- `src/middleware/rateLimiting.ts` (rate-limiting) → `src/app` (SSR/Layouts) → `src/app/api` (Route Handlers) → `src/server` (controllers → services → repositories) → `src/db` (SQL via Drizzle ORM).
 
 ## Multi-Agent Operations
 
@@ -144,7 +159,7 @@ src/app/(country-markets)/
 └── is-plastic-surgery-in-poland-safe/       # Trust/safety content
 ```
 
-### Medical Travel Domain (`src/domains/medical-travel/`)
+### Medical Travel Domain (`src/features/medical-travel/`)
 
 Full domain module for medical tourism workflow:
 
@@ -173,13 +188,14 @@ Wizard-based concierge experience for international patients:
 | Audit Sanitizer   | `src/server/security/auditSanitizer.ts`             | PII redaction in audit logs                 |
 | Authentication    | `middleware.ts`, `src/server/services/auth/core/`   | JWT-based auth, RBAC                        |
 | 2FA/TOTP          | `src/server/security/totp.ts`                       | Two-factor authentication                   |
-| Password Security | `src/server/security/passwordHasher.ts`             | Bcrypt hashing                              |
+| Password Security | `src/server/security/passwordHasher.ts`             | Argon2/Bcrypt hashing                       |
 | Encryption        | `src/server/security/encryption.ts`                 | Data encryption                             |
 | Email Validation  | `src/server/security/emailValidation.ts`            | Email format/domain validation              |
 | Captcha           | `src/server/security/captcha.ts`                    | hCaptcha server verification                |
 | JWT Secret        | `src/server/security/jwtSecret.ts`                  | Secure JWT secret management                |
 | Auth Env          | `src/server/security/authEnv.ts`                    | Auth environment validation                 |
 | Startup Config    | `src/server/security/startupConfigValidation.ts`    | Production config safety checks             |
+| Event Aggregator  | `src/server/security/securityEventAggregator.ts`    | Security event aggregation and reporting    |
 | Rate Limiting     | `src/middleware/rateLimiting.ts`                    | Sliding-window middleware-level rate limits |
 | CSP Reporting     | `src/app/api/security/csp-report/`                  | Content Security Policy violation reports   |
 | HTML Sanitization | `src/lib/security/html.ts`                          | Server-side HTML sanitization               |
@@ -188,13 +204,15 @@ Wizard-based concierge experience for international patients:
 
 ### Modular Auth Core (`src/server/services/auth/core/`)
 
-| Module         | Purpose                                    |
-| -------------- | ------------------------------------------ |
-| `tokens.ts`    | JWT signing, verification, request parsing |
-| `session.ts`   | Login, logout, session management          |
-| `passwords.ts` | Registration, password change, validation  |
-| `webauthn.ts`  | 2FA/WebAuthn registration/authentication   |
-| `legacy.ts`    | Backward compatibility wrapper             |
+| Module                 | Purpose                                    |
+| ---------------------- | ------------------------------------------ |
+| `tokens.ts`            | JWT signing, verification, request parsing |
+| `session.ts`           | Login, logout, session management          |
+| `passwords.ts`         | Registration, password change, validation  |
+| `webauthn.ts`          | 2FA/WebAuthn registration/authentication   |
+| `emailVerification.ts` | Email verification flows                   |
+| `adapters.ts`          | Auth provider adapters                     |
+| `legacy.ts`            | Backward compatibility wrapper             |
 
 ## Design System (Glassmorphism)
 
@@ -292,7 +310,7 @@ Cache policies defined in `src/lib/cache/policies.ts`.
 - **Core Web Vitals**: Integrated with `@vercel/speed-insights`.
 - **Analytics deferral**: Non-critical analytics scripts loaded after hydration.
 - **22 performance modules** in `src/lib/performance/` totaling ~5,700 LOC.
-- **4-tier caching**: HTTP, Distributed (Redis), Session, Client Memory.
+- **4-tier caching**: HTTP, Distributed (Redis/Upstash), Session, Client Memory.
 - **Quality modes**: Premium (55fps), Balanced (45fps), Efficient (30fps), Survival.
 
 ## SEO Architecture

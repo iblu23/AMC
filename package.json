@@ -58,6 +58,8 @@
         "db:migrate-additional-costs-range": "node scripts/run-additional-costs-range-migration.js",
         "check:bundle": "tsx scripts/check-bundle-size.ts",
         "check:bundle:ci": "tsx scripts/check-bundle-size.ts --ci",
+        "routing:smoke": "python3 scripts/intent-smoke-test.py",
+        "skills:embed": "python3 scripts/update-skill-embeddings.py",
         "analytics:segments": "node scripts/ci/vercel-segmented-dashboard.mjs",
         "test:analytics-platform": "vitest run src/app/api/visits/route.test.ts src/app/api/medical-travel/dossier/email/route.test.ts"
     },

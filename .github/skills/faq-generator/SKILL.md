@@ -1,17 +1,15 @@
 ---
 name: faq-generator
-description: Generate patient FAQs for treatments, procedures, or medical service pages. Use when drafting simple, reassuring, medically safe Q&A that addresses common concerns including recovery, safety, and expected results.
+description: Generate patient FAQs for treatments, procedures, or medical service pages with simple, reassuring, medically safe Q&A that addresses common concerns including recovery, safety, and expected results.
 ---
 
 # FAQ Generator
 
 Apply [AI_SYSTEM_PROMPT.md](../../../AI_SYSTEM_PROMPT.md) first.
 
-## Use When
+## Automatic Invocation
 
-- Drafting treatment or procedure FAQs
-- Expanding patient education sections
-- Answering common pre-consultation concerns
+This skill is selected automatically when prompt intent indicates patient FAQs, procedure education, recovery guidance, or pre-consultation informational content.
 
 ## Prompt Template
 

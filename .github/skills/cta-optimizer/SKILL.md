@@ -1,17 +1,15 @@
 ---
 name: cta-optimizer
-description: Rewrite CTA copy for higher conversion on a premium medical website. Use when improving button text, section CTAs, booking prompts, or consultation prompts that must stay short, premium, and action-oriented.
+description: Rewrite CTA copy for higher conversion on a premium medical website, including button text, section CTAs, booking prompts, and consultation prompts that must stay short, premium, and action-oriented.
 ---
 
 # CTA Optimizer
 
 Apply [AI_SYSTEM_PROMPT.md](../../../AI_SYSTEM_PROMPT.md) first.
 
-## Use When
+## Automatic Invocation
 
-- Improving CTA buttons and banners
-- Refining consultation or booking prompts
-- Testing shorter premium conversion language
+This skill is selected automatically when prompt intent indicates CTA refinement, consultation prompts, booking prompts, or short conversion-copy work.
 
 ## Prompt Template
 

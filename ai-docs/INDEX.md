@@ -215,13 +215,13 @@ npm run typecheck && npm run lint && npm run build
 | `src/db/drizzle.ts`           | DB connection                        |
 | `src/db/schema.ts`            | DB schema                            |
 
-### Domain High-Value Files
+### Feature High-Value Files
 
-When working with `src/domains/{domain}/`:
+When working with `src/features/{feature}/`:
 
 | File                  | Purpose                    |
 | --------------------- | -------------------------- |
-| `types/index.ts`      | Domain type definitions    |
+| `types/index.ts`      | Feature type definitions   |
 | `validation/index.ts` | Input validation logic     |
 | `services/index.ts`   | Business logic entry point |
 

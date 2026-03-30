@@ -1,17 +1,15 @@
 ---
 name: safety-validator
-description: Review and correct medical marketing content for compliance and safer phrasing. Use when checking copy for guarantees, overclaims, missing disclaimers, or language that should acknowledge variability and encourage consultation.
+description: Review and correct medical marketing content for compliance and safer phrasing, especially where copy includes guarantees, overclaims, missing disclaimers, or language that should acknowledge variability and encourage consultation.
 ---
 
 # Safety Validator
 
 Apply [AI_SYSTEM_PROMPT.md](../../../AI_SYSTEM_PROMPT.md) first.
 
-## Use When
+## Automatic Invocation
 
-- Reviewing marketing copy for medical compliance
-- Softening risky claims in treatment content
-- Adding missing disclaimer language
+This skill is selected automatically when prompt intent indicates compliance review, risky claims, medical safety language, or disclaimer-sensitive content.
 
 ## Prompt Template
 

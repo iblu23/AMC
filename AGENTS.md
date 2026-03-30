@@ -35,7 +35,7 @@ Principal-level full-stack engineer that safely designs, builds, audits, optimiz
 
 **Source**: `.github/agents/AMC.agent.md` (Copilot), `.kilocode/rules/amc.md` (Kilocode)
 
-**Skill Routing**: [ai-docs/skill-routing.md](ai-docs/skill-routing.md) — automatic skill selection from `ai-docs/skill-map/`
+**Skill Routing**: [ai-docs/skill-routing.md](ai-docs/skill-routing.md) — always-on semantic skill and sub-agent selection from prompt intent
 
 ### VS Code Copilot Requirements
 
@@ -118,10 +118,10 @@ For UI, design, front-end generation, or Stitch/Figma conversion work:
 
 | Layer    | Technology                                                                       |
 | -------- | -------------------------------------------------------------------------------- |
-| Frontend | Next.js 15.5.4 App Router, TypeScript 5.9.3 (strict), TailwindCSS 3.4.19         |
+| Frontend | Next.js 16.2.1 App Router, TypeScript 5.9.3 (strict), TailwindCSS 3.4.19         |
 | Runtime  | React 19.2.4                                                                     |
 | State    | @tanstack/react-query 5.90.20, zustand 5.0.11, Context                           |
-| 3D       | three 0.170.0 + @react-three/fiber 10.0.0-alpha.2 + @react-three/drei 10.7.7     |
+| 3D       | three 0.183.2 + @react-three/fiber 9.5.0 + @react-three/drei 10.7.7              |
 | Backend  | Next route handlers (App Router), `src/server` controllers/services/repositories |
 | Database | PostgreSQL via Neon + pg 8.18.0 + Drizzle ORM 0.45.1                             |
 | i18n     | next-intl 4.8.3 (locales: pl, en, de)                                            |
@@ -130,9 +130,9 @@ For UI, design, front-end generation, or Stitch/Figma conversion work:
 
 ## Domain Skills
 
-Load the relevant skill before working in its domain:
+Skills are selected automatically from intent on every prompt. The user should not need to activate them manually.
 
-| Skill                    | Path                                               | When to Use                                     |
+| Skill                    | Path                                               | Domain Capability                               |
 | ------------------------ | -------------------------------------------------- | ----------------------------------------------- |
 | amc-engineering          | `.agents/skills/amc-engineering/SKILL.md`          | Architecture, SSR/ISR, DB, testing              |
 | amc-design               | `.agents/skills/amc-design/SKILL.md`               | Glassmorphism, UI components, theme, animations |
@@ -202,26 +202,29 @@ UI-FIGMA is a design system compiler, not a generative designer.
 
 ### Components
 
-| Component         | Location                                          | Purpose                                   |
-| ----------------- | ------------------------------------------------- | ----------------------------------------- |
-| WAF               | `src/server/security/waf.ts`                      | SQLi/XSS/LFI protection, anomaly scoring  |
-| Password Policy   | `src/server/security/passwordPolicy.ts`           | NIST SP 800-63B compliance, HIBP checking |
-| Audit Sanitizer   | `src/server/security/auditSanitizer.ts`           | PII redaction in audit logs               |
-| Authentication    | `middleware.ts`, `src/server/services/auth/core/` | JWT-based auth, RBAC                      |
-| 2FA/TOTP          | `src/server/security/totp.ts`                     | Two-factor authentication                 |
-| Password Security | `src/server/security/passwordHasher.ts`           | Bcrypt hashing                            |
-| Encryption        | `src/server/security/encryption.ts`               | Data encryption                           |
-| PII Redaction     | `lib/logger.ts`                                   | Log sanitization                          |
+| Component         | Location                                         | Purpose                                   |
+| ----------------- | ------------------------------------------------ | ----------------------------------------- |
+| WAF               | `src/server/security/waf.ts`                     | SQLi/XSS/LFI protection, anomaly scoring  |
+| Password Policy   | `src/server/security/passwordPolicy.ts`          | NIST SP 800-63B compliance, HIBP checking |
+| Audit Sanitizer   | `src/server/security/auditSanitizer.ts`          | PII redaction in audit logs               |
+| Authentication    | `src/server/services/auth/core/`                 | JWT-based auth, RBAC                      |
+| 2FA/TOTP          | `src/server/security/totp.ts`                    | Two-factor authentication                 |
+| Password Security | `src/server/security/passwordHasher.ts`          | Argon2/Bcrypt hashing                     |
+| Encryption        | `src/server/security/encryption.ts`              | Data encryption                           |
+| PII Redaction     | `lib/logger.ts`                                  | Log sanitization                          |
+| Event Aggregator  | `src/server/security/securityEventAggregator.ts` | Security event aggregation                |
 
 ### Modular Auth Core (`src/server/services/auth/core/`)
 
-| Module         | Purpose                                    |
-| -------------- | ------------------------------------------ |
-| `tokens.ts`    | JWT signing, verification, request parsing |
-| `session.ts`   | Login, logout, session management          |
-| `passwords.ts` | Registration, password change, validation  |
-| `webauthn.ts`  | 2FA/WebAuthn registration/authentication   |
-| `legacy.ts`    | Backward compatibility wrapper             |
+| Module                 | Purpose                                    |
+| ---------------------- | ------------------------------------------ |
+| `tokens.ts`            | JWT signing, verification, request parsing |
+| `session.ts`           | Login, logout, session management          |
+| `passwords.ts`         | Registration, password change, validation  |
+| `webauthn.ts`          | 2FA/WebAuthn registration/authentication   |
+| `emailVerification.ts` | Email verification flows                   |
+| `adapters.ts`          | Auth provider adapters                     |
+| `legacy.ts`            | Backward compatibility wrapper             |
 
 ---
 
@@ -229,25 +232,24 @@ UI-FIGMA is a design system compiler, not a generative designer.
 
 Read these BEFORE editing related areas:
 
-| File                          | Purpose                        |
-| ----------------------------- | ------------------------------ |
-| `src/app/layout.tsx`          | Root layout                    |
-| `src/app/[locale]/layout.tsx` | Locale layout                  |
-| `src/app/providers/index.tsx` | Providers                      |
-| `middleware.ts`               | Locale + trace-id + auth + WAF |
-| `next.config.ts`              | Build + security               |
-| `lib/logger.ts`               | Logging + PII redaction        |
-| `lib/withErrorHandling.ts`    | Error handling                 |
-| `src/db/drizzle.ts`           | DB connection                  |
-| `src/db/schema.ts`            | DB schema                      |
+| File                          | Purpose                   |
+| ----------------------------- | ------------------------- |
+| `src/app/layout.tsx`          | Root layout               |
+| `src/app/[locale]/layout.tsx` | Locale layout             |
+| `src/app/providers/index.tsx` | Providers                 |
+| `next.config.ts`              | Build + security + Sentry |
+| `lib/logger.ts`               | Logging + PII redaction   |
+| `lib/withErrorHandling.ts`    | Error handling            |
+| `src/db/drizzle.ts`           | DB connection             |
+| `src/db/schema.ts`            | DB schema                 |
 
 ### Domain High-Value Files
 
-| File                                       | Purpose                    |
-| ------------------------------------------ | -------------------------- |
-| `src/domains/{domain}/types/index.ts`      | Domain type definitions    |
-| `src/domains/{domain}/validation/index.ts` | Input validation logic     |
-| `src/domains/{domain}/services/index.ts`   | Business logic entry point |
+| File                                         | Purpose                    |
+| -------------------------------------------- | -------------------------- |
+| `src/features/{feature}/types/index.ts`      | Feature type definitions   |
+| `src/features/{feature}/validation/index.ts` | Input validation logic     |
+| `src/features/{feature}/services/index.ts`   | Business logic entry point |
 
 ---
 
@@ -268,6 +270,84 @@ For complex multi-step tasks requiring visual verification or deep research:
 1. Mockup/Plan → Implement → Verify (browser check) → Refine
 2. Compare against design system (GlassPanel Layers 0–5)
 3. Check for FOUC, reduced motion support
+
+---
+
+## Full Sub-Agent Registry
+
+Every reply MUST delegate to sub-agents when a specialised agent exists. This registry is mirrored identically in:
+
+- `.github/copilot-instructions.md` (Copilot Chat system prompt)
+- `.github/agents/AMC.agent.md` (Copilot AMC agent)
+- `AMC_LangChain.py` → `_register_default_subagents()` (Python orchestrator)
+- `skills/skills.json` (skill capabilities)
+- `ai-docs/skill-routing.md` (skill→agent mapping)
+
+### Primary Agents
+
+| Agent                       | Max Concurrent | Primary Capabilities                                   |
+| --------------------------- | -------------- | ------------------------------------------------------ |
+| **AMC**                     | 4              | All engineering + domain skills (default)              |
+| **Explore**                 | 6              | Fast read-only codebase search, file discovery, Q&A    |
+| **ContentWriter**           | 4              | Headlines, CTAs, FAQs, safety validation               |
+| **EngineeringAgent**        | 4              | Architecture, SSR/ISR, DB, migrations, testing         |
+| **DesignAgent**             | 4              | Glassmorphism, UI components, theme, animations, Figma |
+| **MedicalAgent**            | 4              | Medical UX, compliance, branding, patient content      |
+| **SecurityAgent**           | 4              | WAF, auth, RBAC, PII, GDPR, threat modeling            |
+| **PerformanceAgent**        | 4              | LCP, INP, FPS, bundle, caching, Lighthouse             |
+| **I18nAgent**               | 4              | next-intl, pl/en/de locale routing and translations    |
+| **UIFigmaAgent**            | 2              | Figma sync, token normalization, Stitch MCP, snapshots |
+| **AntigravityOrchestrator** | 2              | Complex multi-step tasks, visual validation, research  |
+
+### Multi-Agent Platform Agents (ai-docs/agent-platform.md)
+
+| Agent                 | Max Concurrent | Capabilities                              |
+| --------------------- | -------------- | ----------------------------------------- |
+| **PlannerAgent**      | 2              | Task decomposition, workflow graphs       |
+| **ResearcherAgent**   | 4              | Source validation, authority checks       |
+| **RAGKnowledgeAgent** | 2              | Memory retrieval, vector-sync preparation |
+| **ReviewerAgent**     | 2              | Quality, safety, compliance gates         |
+| **MemoryAgent**       | 2              | Context persistence, vector-sync payloads |
+| **MonitorAgent**      | 2              | Latency, approval, anomaly tracking       |
+
+### SEO Sub-Agents
+
+| Agent               | Capabilities                                 |
+| ------------------- | -------------------------------------------- |
+| KeywordStrategist   | Keyword clustering, intent mapping, SERP     |
+| ContentOptimizer    | Entity enrichment, semantic HTML, Schema.org |
+| TechnicalSEOAuditor | Crawl budget, internal linking, programmatic |
+| BacklinkAnalyst     | Link equity, competitor gap analysis         |
+
+### Performance Sub-Agents
+
+| Agent                      | Capabilities                              |
+| -------------------------- | ----------------------------------------- |
+| CriticalRenderPathAnalyzer | Critical CSS, JS deferral, code splitting |
+| AssetCompressor            | WebP/AVIF, font optimization, CDN config  |
+| LazyLoadController         | Priority hints, layout shift prevention   |
+| CacheStrategyManager       | Cache headers, service worker, preconnect |
+
+---
+
+## LangChain Orchestrator Sync
+
+The `AMC_LangChain.py` orchestrator mirrors the agent registry above. Both systems share:
+
+- **Sub-agent registry**: `_register_default_subagents()` in Python ↔ this table
+- **Skill definitions**: `skills/skills.json` (22 skills: 15 domain + 4 writing + 3 infrastructure)
+- **Skill routing**: `ai-docs/skill-routing.md` prompt intent→skill→agent routing
+- **Allowed commands**: `skills/allowed_commands.json` terminal sandbox
+- **Compliance guard**: PII scrubbing, secret redaction, dangerous command blocking
+
+**Sync requirement**: Changes to sub-agents in any of these files MUST be reflected in all others:
+
+1. `AGENTS.md` (this file)
+2. `.github/copilot-instructions.md`
+3. `.github/agents/AMC.agent.md`
+4. `AMC_LangChain.py` → `_register_default_subagents()`
+5. `skills/skills.json`
+6. `ai-docs/skill-routing.md`
 
 ---
 

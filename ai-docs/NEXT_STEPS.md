@@ -47,13 +47,13 @@ The platform has completed the March 2026 security remediation, P0 reliability m
 | Metric               | Count |
 | -------------------- | ----- |
 | API Route Files      | 186   |
-| Runtime Dependencies | 59    |
-| Dev Dependencies     | 64    |
-| Domain Modules       | 10    |
-| Server Services      | 25+   |
-| Server Repositories  | 17+   |
-| Security Modules     | 11    |
-| Performance Modules  | 22    |
+| Runtime Dependencies | 66    |
+| Dev Dependencies     | 57    |
+| Feature Modules      | 10    |
+| Server Services      | 23+   |
+| Server Repositories  | 18+   |
+| Security Modules     | 12    |
+| Performance Modules  | 25    |
 
 ---
 

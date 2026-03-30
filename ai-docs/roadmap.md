@@ -19,8 +19,7 @@ Read these files first to understand the core architecture and configuration:
 1. **`src/app/layout.tsx`** - Root layout, providers setup, font configuration
 2. **`src/app/[locale]/layout.tsx`** - Locale-specific layout, i18n providers
 3. **`src/app/providers/index.tsx`** - All React providers (Query, Theme, etc.)
-4. **`middleware.ts`** - Request middleware, locale detection, security headers
-5. **`next.config.ts`** - Next.js configuration, redirects, headers
+4. **`next.config.ts`** - Next.js configuration, redirects, headers, Sentry wrapping
 
 ### Phase 2: Configuration & Utilities
 
@@ -59,17 +58,19 @@ Read these files first to understand the core architecture and configuration:
 26. **`src/server/repositories/`** - Data access layer
 27. **`src/server/validators/`** - Input validation (Zod schemas)
 
-### Phase 7: Domain Modules
+### Phase 7: Feature Modules
 
-28. **`src/domains/index.ts`** - Domain exports
-29. **`src/domains/booking/`** - Booking domain (types, validation, services, API)
-30. **`src/domains/auth/`** - Authentication domain
-31. **`src/domains/payments/`** - Payments domain
-32. **`src/domains/procedures/`** - Procedures domain (types, validation, services, api, components)
-33. **`src/domains/medical-travel/`** - Medical travel domain (types, validation, services)
-34. **`src/domains/medieval-travel/`** - Medieval travel domain (types, validation, services)
-35. **`src/domains/news/`** - News domain (types, validation, seo-utils)
-36. **`src/domains/price-management/`** - Price management domain (types, validation)
+28. **`src/features/index.ts`** - Feature exports
+29. **`src/features/booking/`** - Booking feature (types, validation, services, API, components)
+30. **`src/features/auth/`** - Authentication feature (types, validation, services, API, components)
+31. **`src/features/content/`** - Content feature (types, validation, services)
+32. **`src/features/procedures/`** - Procedures feature (types, validation, services, api, components)
+33. **`src/features/medical-travel/`** - Medical travel feature (types, validation, services)
+34. **`src/features/medieval-travel/`** - Medieval travel feature (types, validation, services)
+35. **`src/features/news/`** - News feature (types, validation, seo-utils)
+36. **`src/features/price-management/`** - Price management feature (types, validation)
+37. **`src/features/seo/`** - SEO feature (types, validation, services)
+38. **`src/features/agent-platform/`** - Agent platform feature (types, validation)
 
 ### Phase 8: 3D & Effects
 
@@ -100,10 +101,9 @@ Read these files first to understand the core architecture and configuration:
 ### Configuration Files
 
 - `next.config.ts` - Next.js configuration
-- `middleware.ts` - Request middleware (locale, auth, WAF, CORS, rate limiting)
 - `src/db/schema.ts` - Database schema
 - `src/data/themePresets.ts` - Theme configuration
-- `package.json` - Dependencies (59 runtime + 64 dev)
+- `package.json` - Dependencies (66 runtime + 57 dev)
 - `src/middleware/rateLimiting.ts` - Rate limiting middleware module
 
 ### Layout & Shell
@@ -160,8 +160,6 @@ Read these files first to understand the core architecture and configuration:
 
 ```
 User Request
-    ↓
-middleware.ts (locale, trace-id, auth, WAF, CORS, rate-limiting)
     ↓
 src/middleware/rateLimiting.ts (sliding-window check)
     ↓
@@ -239,12 +237,12 @@ All API endpoints follow this pattern:
 3. Create: Migration script (idempotent SQL)
 4. Run: `npm run db:migrate`
 
-### Adding a Domain Module
+### Adding a Feature Module
 
-1. Read: `src/domains/index.ts`
-2. Read: Existing domain (e.g., `src/domains/booking/`)
-3. Create: New domain following pattern
-4. Export: Add to `src/domains/index.ts`
+1. Read: `src/features/index.ts`
+2. Read: Existing feature (e.g., `src/features/booking/`)
+3. Create: New feature following pattern
+4. Export: Add to `src/features/index.ts`
 
 ---
 
@@ -253,9 +251,8 @@ All API endpoints follow this pattern:
 | Priority | File                                   | Why                    |
 | -------- | -------------------------------------- | ---------------------- |
 | 1        | `src/app/layout.tsx`                   | Root of all rendering  |
-| 2        | `middleware.ts`                        | Request processing     |
-| 3        | `src/app/providers/index.tsx`          | State providers        |
-| 4        | `next.config.ts`                       | Build configuration    |
+| 2        | `src/app/providers/index.tsx`          | State providers        |
+| 3        | `next.config.ts`                       | Build configuration    |
 | 5        | `lib/logger.ts`                        | Logging/tracing        |
 | 6        | `lib/withErrorHandling.ts`             | Error handling pattern |
 | 7        | `src/db/drizzle.ts`                    | Database connection    |

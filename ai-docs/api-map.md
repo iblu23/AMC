@@ -2,7 +2,7 @@
 
 ## Pattern
 
-- All Next APIs live in `src/app/api/**/route.ts` (183+ endpoints total).
+- All Next APIs live in `src/app/api/**/route.ts` (186 endpoints total).
 - Domain-heavy handlers commonly delegate to `src/server/controllers/*`.
 - Most handlers expose `{ success, data?, error? }` envelopes.
 - Route handlers support standard HTTP methods: GET, POST, PUT, DELETE, PATCH.

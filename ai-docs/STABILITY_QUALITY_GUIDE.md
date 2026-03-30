@@ -553,7 +553,7 @@ With 500+ SEO pages across 3 locales, 4 currency displays, and international pat
     - Global: 50% lines (starting floor)
     - `src/app/api/` routes: 80% (these serve real patients)
     - `src/server/services/`: 70% (business logic)
-    - `src/domains/`: 70% (domain logic)
+    - `src/features/`: 70% (domain logic)
 2. Enable coverage reporting in CI (`npm run test -- --coverage`)
 3. Fail CI if coverage drops below thresholds
 4. **Priority test targets** (ordered by patient impact):
@@ -833,7 +833,7 @@ These files are stability-critical. Changes require extra review and verificatio
 - `src/middleware/rateLimiting.ts` — Rate-limit configurations — under-limiting allows abuse, over-limiting blocks patients
 - `src/lib/performance/PerformanceOrchestrator.ts` — Quality mode decisions — affects every patient's visual experience
 - `src/lib/cache/distributed.ts` — Two-tier cache coordination — Redis failures cascade to DB pool exhaustion
-- `src/domains/medical-travel/` — International patient logic — affects the highest-value patient segment
+- `src/features/medical-travel/` — International patient logic — affects the highest-value patient segment
 
 ---
 
@@ -1117,7 +1117,7 @@ These translate technical stability into patient-facing outcomes:
 | `.github/workflows/lighthouse.yml`               | Lighthouse CI — Phase 3B                         |
 | `src/lib/performance/PerformanceOrchestrator.ts` | Quality mode engine — Phase 4C                   |
 | `src/lib/performance/edgeDetection.ts`           | Device/network detection — Phase 4C              |
-| `src/domains/medical-travel/`                    | International patient logic — Phase 4F           |
+| `src/features/medical-travel/`                    | International patient logic — Phase 4F           |
 | `vercel.json`                                    | Deployment config, regions, function limits      |
 | `.env.production.example`                        | Environment variable documentation               |
 | `src/app/api/health/ready/route.ts`              | Readiness check — Phase 1A validation            |

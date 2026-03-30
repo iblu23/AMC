@@ -2,7 +2,7 @@
 
 ## Page Render (Marketing)
 
-1. Request enters `middleware.ts`.
+1. Request enters Next.js App Router.
 2. Rate limiting checked via `src/middleware/rateLimiting.ts` (sliding-window).
 3. Locale is resolved (`pl/en/de`), request id attached, security headers set, CORS enforced.
 4. Root + locale layouts load providers (QueryClient, ThemeConfig, FontSettings, Locale).
@@ -66,15 +66,15 @@
 4. Each sitemap returns URLs with `lastmod` and `priority`.
 5. Dynamic pages use `src/lib/generatePageMetadata.ts` for metadata.
 
-## Domain Module Pattern
+## Feature Module Pattern
 
-Each domain under `src/domains/{domain}/` contains:
+Each feature under `src/features/{feature}/` contains:
 
 - `types/` - TypeScript type definitions
 - `validation/` - Zod schemas and validation logic
 - `services/` - client-side service functions
-- `api/handlers.ts` - API handler functions
-- `components/` - domain-specific React components
+- `api/handlers.ts` - API handler functions (optional)
+- `components/` - feature-specific React components (optional)
 - `index.ts` - barrel export file
 
 ## Server Layer Pattern

@@ -2,7 +2,7 @@
 
 **Version:** 2026-03-30
 
-This layer enables automatic selection of writing skills based on task intent, eliminating the need to manually specify skills in most requests. It reduces prompt complexity, cuts token usage, ensures consistent skill application, and improves output quality without additional prompt engineering.
+This layer enables always-on automatic selection of skills and sub-agents based on the meaning of each prompt. The user does not need to specify keywords, activation phrases, or explicit agent names. It reduces prompt complexity, cuts token usage, ensures consistent orchestration, and improves output quality without additional prompt engineering.
 
 ---
 
@@ -26,7 +26,7 @@ This layer enables automatic selection of writing skills based on task intent, e
 
 ### Problem
 
-Manual skill selection in every request adds token overhead and cognitive load:
+Manual routing syntax and explicit skill selection create friction and produce inconsistent routing:
 
 ```text
 Reference:
@@ -40,7 +40,7 @@ Improve homepage hero section
 
 ### Solution
 
-Omit `skills` — the system infers them from the task description:
+Omit `skills` and omit activation phrases. The system infers the correct skills and sub-agents from the prompt intent automatically:
 
 ```text
 Reference:
@@ -51,7 +51,7 @@ Task:
 Improve homepage hero section
 ```
 
-The system detects `hero` → resolves `["headline-generator", "cta-optimizer"]` from the skill map and executes them automatically.
+The system infers the task is conversion-copy work, resolves the relevant writing skills, and executes them automatically.
 
 ### Impact
 
@@ -69,8 +69,8 @@ The system detects `hero` → resolves `["headline-generator", "cta-optimizer"]`
 ```
 1. Apply rules       → AI_SYSTEM_PROMPT.md + agent-specific rules
 2. Load agent        → Select agent context (conversion, medical, assistant)
-3. Detect intent     → Extract keywords from task description
-4. Select skills     → Match keywords against ai-docs/skill-map/{agent}.json
+3. Detect intent     → Infer task domain semantically from prompt + workspace context
+4. Select skills     → Rank skills by semantic similarity and capability fit
 5. Execute skills    → Run matched skills in sequence
 6. Apply flow        → Post-processing if a flow is specified
 ```
@@ -125,47 +125,47 @@ ai-docs/
 
 ## Intent Detection
 
-Intent detection uses simple keyword extraction from the task description. No NLP libraries or embeddings are required.
+Intent detection is semantic and always on. Routing evaluates the full request meaning, workspace context, and registered skill descriptions. Keywords may exist as internal metadata, but the user is never required to provide them.
 
 ### Algorithm
 
 ```
-1. Lowercase the task description
-2. Tokenise into words (split on whitespace and punctuation)
-3. For each token, check if it exists as a key in the active skill map
-4. Collect all matched skill arrays
-5. Merge and deduplicate
-6. If result is empty → use _fallback
-7. Cap at 3 skills maximum
+1. Read the full prompt, current file context, and available workspace signals
+2. Infer the task domain semantically
+3. Rank skills by semantic similarity to the inferred intent
+4. Expand required dependencies automatically
+5. Map the resulting skills to capable sub-agents
+6. If intent remains broad, start with safe orchestration skills
+7. Cap execution to the smallest effective set for the task
 ```
 
-### Keyword Sources
+### Routing Signals
 
-Keywords are derived from:
+Intent is inferred from:
 
-- The user's explicit task description
-- Section or component names mentioned in the request
-- Action verbs that map to specific skill domains
+- The user's full request
+- The active file and surrounding workspace context
+- Previously selected sub-agents for similar tasks
+- Skill descriptions, dependencies, and capability metadata
 
 ---
 
 ## Matching Rules
 
-These rules govern how keywords resolve to skills:
+These rules govern how intent resolves to skills:
 
-| Rule                              | Behaviour                                                         |
-| --------------------------------- | ----------------------------------------------------------------- |
-| **Exact match only**              | Only exact keyword hits count. No stemming, no fuzzy matching.    |
-| **Multiple matches merge**        | If `hero` and `cta` both match, union their skill arrays.         |
-| **Deduplication**                 | Duplicate skill IDs are removed after merging.                    |
-| **Order preserved**               | Skills execute in the order they first appear in the merged list. |
-| **Cap at 3**                      | Maximum 3 skills per request — excess skills are dropped.         |
-| **No keyword → fallback**         | When zero keywords match, use the `_fallback` array.              |
-| **Unknown agent → assistant map** | If the agent name has no map file, fall back to `assistant.json`. |
+| Rule                       | Behaviour                                                        |
+| -------------------------- | ---------------------------------------------------------------- |
+| **Semantic ranking first** | Skills are ranked by intent similarity, not exact token matches. |
+| **Dependency expansion**   | Required supporting skills are added automatically.              |
+| **Deduplication**          | Duplicate skill IDs are removed after expansion.                 |
+| **Minimize execution**     | Use the smallest skill set that can safely complete the task.    |
+| **Safe fallback**          | Broad or ambiguous prompts fall back to orchestration skills.    |
+| **Transparent routing**    | The user does not need to activate any skill or agent manually.  |
 
 ### Priority
 
-When the same keyword appears in multiple maps (e.g., an assistant-mode request that could match conversion or medical keywords), use only the map for the active agent. Do not cross-reference maps.
+When multiple domains are plausible, prioritize by task risk and execution need: safety/compliance first, core implementation second, optimization and polish third.
 
 ---
 
@@ -173,8 +173,8 @@ When the same keyword appears in multiple maps (e.g., an assistant-mode request 
 
 Every agent map defines a `_fallback` array. Fallbacks activate when:
 
-- The task description contains no recognised keywords.
-- All matched keywords resolve to empty arrays.
+- The request is too broad for a narrow domain skill selection.
+- Semantic confidence is low across all specialist skills.
 - The agent name has no corresponding map file.
 
 | Agent      | Fallback Skill       | Rationale                                              |
@@ -189,10 +189,10 @@ Every agent map defines a `_fallback` array. Fallbacks activate when:
 
 These constraints are non-negotiable:
 
-1. **Maximum 3 skills per request.** If intent detection resolves more than 3, keep the first 3 by order of appearance and discard the rest.
+1. **Routing is automatic on every prompt.** The user never needs to activate skills or agents manually.
 2. **No skill duplication.** Each skill executes exactly once per request.
-3. **No invented skills.** Only skills defined in `.github/skills/` are valid. If a keyword maps to an undefined skill ID, that mapping is ignored.
-4. **No cross-map resolution.** Use only the map that matches the active agent.
+3. **No invented skills.** Only registered skills are valid.
+4. **No activation burden.** Do not ask the user for routing syntax or extra routing instructions.
 5. **Skill guardrails remain enforced.** Automatic selection does not bypass any guardrail defined in the skill's `SKILL.md`.
 6. **`AI_SYSTEM_PROMPT.md` always applies first.** Skill routing never overrides the master system prompt.
 
@@ -332,17 +332,18 @@ Update the about page typography
 When skill routing is active, the AI:
 
 - **Does not mention** which skills were selected.
-- **Does not explain** the matching logic.
-- **Does not list** detected keywords.
+- **Does not explain** the internal routing logic unless asked.
 - **Only returns** the final polished output.
 
-The routing layer is invisible to the end user. Skill selection metadata is internal context only.
+The routing layer is invisible to the end user. Skill and sub-agent selection metadata is internal orchestration only.
 
 ---
 
 ## Registered Skills
 
-These are the only valid skill IDs for skill-map values:
+These are the valid skill IDs for routing. Writing skills route through `.github/skills/`; domain skills route through `skills/skills.json` and the LangChain orchestrator (`AMC_LangChain.py`). The user does not need to name any of them explicitly.
+
+### Writing Skills (Copilot Skill Routing)
 
 | Skill ID             | Path                                         | Domain                   |
 | -------------------- | -------------------------------------------- | ------------------------ |
@@ -351,11 +352,68 @@ These are the only valid skill IDs for skill-map values:
 | `faq-generator`      | `.github/skills/faq-generator/SKILL.md`      | Patient treatment FAQs   |
 | `safety-validator`   | `.github/skills/safety-validator/SKILL.md`   | Medical compliance audit |
 
+### Domain Skills (LangChain + Copilot Agent Delegation)
+
+| Skill ID                   | Registered In        | Domain                                 | Delegated To              |
+| -------------------------- | -------------------- | -------------------------------------- | ------------------------- |
+| `code_analysis`            | `skills/skills.json` | Codebase search, pattern analysis      | AMC, Explore              |
+| `file_editing`             | `skills/skills.json` | Safe file edits with backup            | AMC, EngineeringAgent     |
+| `terminal_execution`       | `skills/skills.json` | Sandboxed command execution            | AMC, EngineeringAgent     |
+| `database_management`      | `skills/skills.json` | Drizzle ORM, migrations, queries       | AMC, EngineeringAgent     |
+| `security_audit`           | `skills/skills.json` | WAF, auth, vulnerability assessment    | AMC, SecurityAgent        |
+| `performance_optimization` | `skills/skills.json` | Lighthouse, LCP, bundle, caching       | AMC, PerformanceAgent     |
+| `design_system`            | `skills/skills.json` | Glassmorphism, theme, UI components    | AMC, DesignAgent          |
+| `seo_optimization`         | `skills/skills.json` | Schema.org, meta, location SEO         | AMC, Explore              |
+| `i18n_management`          | `skills/skills.json` | next-intl, pl/en/de locales            | AMC, I18nAgent            |
+| `testing`                  | `skills/skills.json` | Vitest, Playwright, E2E                | AMC, Explore              |
+| `amc_engineering`          | `skills/skills.json` | SSR/ISR, DB, full-stack architecture   | AMC, EngineeringAgent     |
+| `amc_design`               | `skills/skills.json` | Glassmorphism, GSAP, three.js, Figma   | DesignAgent, UIFigmaAgent |
+| `amc_medical`              | `skills/skills.json` | Medical UX, compliance, branding       | MedicalAgent              |
+| `amc_security`             | `skills/skills.json` | WAF, RBAC, Argon2, GDPR, TOTP          | SecurityAgent             |
+| `amc_performance`          | `skills/skills.json` | LCP, INP, Redis/Upstash, CDN           | PerformanceAgent          |
+| `antigravity_orchestrator` | `skills/skills.json` | Multi-step coordination, visual checks | AntigravityOrchestrator   |
+| `ui_figma_pipeline`        | `skills/skills.json` | Figma sync, token normalization        | UIFigmaAgent              |
+
+### Sub-Agent Registry (LangChain Orchestrator)
+
+The following sub-agents are registered in `AMC_LangChain.py` → `_register_default_subagents()` and mirrored in `AGENTS.md`:
+
+| Agent                      | Max Concurrent | Primary Skills                          |
+| -------------------------- | -------------- | --------------------------------------- |
+| AMC                        | 4              | All engineering + domain skills         |
+| Explore                    | 6              | code_analysis, seo, testing             |
+| ContentWriter              | 4              | headlines, CTAs, FAQs, safety           |
+| EngineeringAgent           | 4              | engineering, DB, terminal, testing      |
+| DesignAgent                | 4              | design, glassmorphism, UI-Figma         |
+| MedicalAgent               | 4              | medical UX, FAQs, safety compliance     |
+| SecurityAgent              | 4              | WAF, auth, RBAC, audit                  |
+| PerformanceAgent           | 4              | LCP, INP, caching, CDN                  |
+| I18nAgent                  | 4              | next-intl locales                       |
+| UIFigmaAgent               | 2              | Figma sync, token normalization         |
+| AntigravityOrchestrator    | 2              | Multi-step, visual validation           |
+| PlannerAgent               | 2              | Task decomposition, workflow graphs     |
+| ResearcherAgent            | 4              | Source validation, best practices       |
+| RAGKnowledgeAgent          | 2              | Memory retrieval, vector-sync           |
+| ReviewerAgent              | 2              | Quality gates, compliance sign-off      |
+| MemoryAgent                | 2              | Context persistence, vector payloads    |
+| MonitorAgent               | 2              | Latency tracking, anomaly detection     |
+| KeywordStrategist          | 4              | SEO keyword clustering, intent mapping  |
+| ContentOptimizer           | 4              | Entity enrichment, semantic HTML        |
+| TechnicalSEOAuditor        | 4              | Crawl budget, internal linking          |
+| BacklinkAnalyst            | 4              | Link equity, competitor gap analysis    |
+| CriticalRenderPathAnalyzer | 4              | Critical CSS, JS deferral               |
+| AssetCompressor            | 4              | WebP/AVIF, font optimization            |
+| LazyLoadController         | 4              | Priority hints, layout shift prevention |
+| CacheStrategyManager       | 4              | Cache headers, service worker           |
+
 Adding new skills requires:
 
 1. Create the skill directory and `SKILL.md` under `.github/skills/{skill-id}/`.
-2. Add keyword mappings to the relevant `ai-docs/skill-map/*.json` files.
-3. Register the skill in `AI_WRITING_SKILLS.md` and `.github/copilot-instructions.md`.
+2. Add the skill entry to `skills/skills.json` with keywords and embedding_vector.
+3. Add keyword mappings to the relevant `ai-docs/skill-map/*.json` files.
+4. Register the skill in `AI_WRITING_SKILLS.md` and `.github/copilot-instructions.md`.
+5. Register any new sub-agent in `_register_default_subagents()` in `AMC_LangChain.py`.
+6. Mirror the registration in `AGENTS.md` and `.github/agents/AMC.agent.md`.
 
 ---
 
@@ -372,16 +430,113 @@ Adding new skills requires:
 
 ## Future Enhancements
 
-These are optional upgrades for later iterations. Do not implement unless explicitly requested.
+### Step 4+ — Advanced Skill Mapping and Selection
 
-| Enhancement                    | Description                                                        |
-| ------------------------------ | ------------------------------------------------------------------ |
-| **Weighted scoring**           | Assign weight to keywords based on position and frequency          |
-| **Context-aware ranking**      | Use surrounding context (page type, component) to rank skills      |
-| **Usage analytics**            | Track which skills are invoked most to refine keyword coverage     |
-| **Compound keyword matching**  | Match multi-word phrases (e.g., "hero section") as single keywords |
-| **Skill chaining directives**  | Define explicit execution order when skills have dependencies      |
-| **Per-locale skill overrides** | Different keyword maps for `pl`, `en`, `de` locale tasks           |
+Goal: Expand AMC skill selection beyond a hard cap of 3 skills while remaining safe, token-efficient, and context-aware.
+
+#### 1. Dynamic Skill Ranking
+
+- Rank available skills by:
+    - intent relevance (keyword match score)
+    - past usage frequency (boost rarely-used skills to vary behavior)
+    - estimated complexity impact (avoid high-risk heavy operations in quick tasks)
+    - domain coverage to maximize multi-domain triggers.
+- Each skill gets a score:
+    - `skill_score = relevance*0.5 + recency_factor*0.2 + domain_balance*0.2 + risk_penalty*0.1`
+- Choose top-N skills, where N is dynamic (3–6), with explicit expansion rules.
+
+#### 2. Domain Clusters
+
+- Group skills by domain tags:
+    - UI, Backend, Security, Testing, Optimization, DevOps, Data
+- When task intent spans multiple domains, candidate skills from each cluster are considered.
+- Prioritization order:
+    1. Safety / Compliance (always first)
+    2. Core Feature Development (second)
+    3. Optimization / UX / Performance (last)
+
+#### 3. Conditional Skill Expansion (5–6 skills)
+
+- If 2+ domains are detected, allow expansion to 5–6 selected skills.
+- Example rule:
+    - Base `selected_skills` from intent (1–3)
+    - If cross-domain candidate exists → include up to 2 extra skills from other domain clusters
+    - Keep risk level under medium for safe workspace state
+
+#### 4. Adaptive Fallback
+
+- Fallback selection now uses context:
+    - recent task history (last 3 intents)
+    - analysis mode (Code, Security, Performance, etc.)
+    - workspace implied context (current file path, active project area)
+- Example:
+    - security-related fallback is `['safety-validator', 'audit-analyzer']`
+    - backend API fallback is `['api-validator', 'schema-checker']`
+
+#### 5. Skill Meta-Annotations
+
+Each skill entry in the skill registry includes:
+
+- `execution_type`: `read`, `edit`, `execute`, `validate`
+- `domain`: `UI`, `Backend`, `Security`, `Testing`, `Optimization`, `DevOps`, `Data`
+- `required_permissions`: `['file_edit', 'terminal', 'network']`
+- `risk_level`: `low`, `medium`, `high`
+
+#### 6. Workspace Safety Check
+
+- Before executing skills, AMC checks current environment state:
+    - `worktree_clean` or not
+    - `mode` (CI, local, production-readonly)
+    - active feature flags and security guardrails
+- Skip or downgrade high-risk skills when workspace flags indicate restrictive mode.
+
+#### 7. Implementation Notes
+
+- The language agent continues to be token-efficient by:
+    - prioritizing critical core skills and dropping lower-priority ones when needed
+    - using meta annotations and relevance sorting to avoid over-selection
+    - still applying a soft cap (6) to avoid execution explosion
+
+- This algorithm is additive to the existing keyword map and fallback behavior.
+
+- Existing 3-skill hard cap remains as a strict fallback for environments that cannot support dynamic expansion, with a toggle in the routing config.
+
+---
+
+(End of advanced skill mapping enhancement notes.)
+
+- If 2+ domains are detected, allow expansion to 5–6 selected skills.
+- Example rule:
+    - Base `selected_skills` from intent (1–3)
+    - If cross-domain candidate exists → include up to 2 extra skills from other domain clusters
+    - Keep risk level under medium for safe workspace state
+
+#### 4. Adaptive Fallback
+
+- Fallback selection now uses context:
+    - recent task history (last 3 intents)
+    - analysis mode (Code, Security, Performance, etc.)
+    - workspace emitted context (e.g., current file path, active branch, open task)
+- Example:
+    - security-related fallback is `['safety-validator', 'audit-analyzer']`
+    - backend-API fallback is `['api-validator', 'schema-checker']`
+
+#### 5. Skill Meta-Annotations
+
+Each skill in `.github/skills/<skill>/SKILL.md` or central registry includes:
+
+- `execution_type`: `read`, `edit`, `execute`, `validate`
+- `domain`: `UI`, `Backend`, `Security`, `Testing`, `Optimization`, `DevOps`, `Data`
+- `permissions`: e.g., `{These are optional upgrades for later iterations. Do not implement unless explicitly requested.
+
+| Enhancement                    | Description                                                           |
+| ------------------------------ | --------------------------------------------------------------------- |
+| **Weighted scoring**           | Assign weight to keywords based on position and frequency             |
+| **Context-aware ranking**      | Use surrounding context (page type, component) to rank skills         |
+| **Usage analytics**            | Track which skills are invoked most to refine keyword coverage        |
+| **Compound intent matching**   | Match multi-word concepts (e.g., "hero section") as one semantic unit |
+| **Skill chaining directives**  | Define explicit execution order when skills have dependencies         |
+| **Per-locale skill overrides** | Different keyword maps for `pl`, `en`, `de` locale tasks              |
 
 ---
 
