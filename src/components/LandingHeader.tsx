@@ -319,11 +319,12 @@ const LandingHeader = memo(() => {
                                                 className="nav-glow-pill group relative block rounded-full px-5 xl:px-6 2xl:px-7 py-3 xl:py-3.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
                                                 style={createNavPillStyle(isActive)}
                                             >
-                                                {/* Hover glow overlay */}
+                                                {/* Hover/Active glow overlay */}
                                                 <motion.span
                                                     className="absolute inset-0 rounded-full"
                                                     style={navPillGlowStyle}
                                                     variants={navGlowVariants}
+                                                    animate={isActive ? { opacity: 1 } : undefined}
                                                     transition={{
                                                         duration: 0.35,
                                                         ease: [0.22, 1, 0.36, 1],

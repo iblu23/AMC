@@ -127,8 +127,8 @@
     --beige-iris-rgb: 232, 226, 240;
     --beige-cashmere: 315 12% 88%;
     --beige-cashmere-rgb: 229, 221, 227;
-    --beige-plum: 310 25% 75%;
-    --beige-plum-rgb: 216, 175, 206;
+    --beige-plum: 330 13% 47%;
+    --beige-plum-rgb: 134, 104, 119;
     --beige-orchid: 300 20% 82%;
     --beige-orchid-rgb: 225, 199, 220;
     --beige-deep: 30 38% 48%;
@@ -217,8 +217,8 @@ img[width][height] {
         --beige-iris-rgb: 204, 196, 214;
         --beige-cashmere: 315 10% 78%;
         --beige-cashmere-rgb: 198, 188, 195;
-        --beige-plum: 310 22% 68%;
-        --beige-plum-rgb: 196, 155, 185;
+        --beige-plum: 330 13% 47%;
+        --beige-plum-rgb: 134, 104, 119;
         --beige-orchid: 300 18% 75%;
         --beige-orchid-rgb: 207, 180, 201;
         --beige-deep: 30 35% 42%;
@@ -452,14 +452,14 @@ textarea {
     -webkit-tap-highlight-color: transparent;
 }
 
-/* ── Nav pill purple glow border on focus-visible (a11y) ── */
+/* ── Nav pill dusty mauve glow border on focus-visible (a11y) ── */
 .nav-glow-pill:focus-visible {
     outline: none;
     box-shadow:
-        0 0 12px 2px rgba(110, 55, 100, 0.3),
-        0 0 24px 5px rgba(72, 30, 68, 0.15),
+        0 0 12px 2px rgba(134, 104, 119, 0.3),
+        0 0 24px 5px rgba(134, 104, 119, 0.15),
         inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
-    border-color: rgba(110, 55, 100, 0.4) !important;
+    border-color: rgba(134, 104, 119, 0.4) !important;
     transition:
         box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
         border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1);

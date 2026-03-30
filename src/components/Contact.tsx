@@ -8,7 +8,6 @@ import SectionIntroPanel from './SectionIntroPanel';
 
 const Contact = () => {
     const { t } = useTranslation();
-    const contactTitle = `${t('contact.title')} ${t('contact.titleHighlight')}`;
 
     return (
         <section id="kontakt" className="py-6 bg-transparent relative">
@@ -20,14 +19,11 @@ const Contact = () => {
                         title={
                             <span
                                 style={{
-                                    background:
-                                        'linear-gradient(140deg, rgb(174, 145, 157) 0%, rgb(174, 145, 159) 14%, rgb(151, 124, 137) 28%, rgb(143, 116, 129) 42%, rgb(134, 104, 119) 58%, rgb(119, 82, 98) 74%, rgb(91, 59, 74) 88%, rgb(63, 33, 46) 100%)',
-                                    WebkitBackgroundClip: 'text',
-                                    WebkitTextFillColor: 'transparent',
-                                    backgroundClip: 'text',
+                                    color: 'rgb(119, 82, 98)',
                                 }}
                             >
-                                {contactTitle}
+                                <span className="block">{t('contact.title')}</span>
+                                <span className="block">{t('contact.titleHighlight')}</span>
                             </span>
                         }
                     />

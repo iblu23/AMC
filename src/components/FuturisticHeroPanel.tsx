@@ -20,6 +20,8 @@ const premiumUiSansTypographyStyle: CSSProperties = {
     fontSynthesis: 'none',
 };
 const HERO_EASE: [number, number, number, number] = [0.22, 0.61, 0.36, 1];
+const HERO_HEADLINE_DEEP_PLUM = 'rgb(119, 82, 98)';
+const HERO_DECORATIVE_DOT_COLOR = 'rgba(119, 82, 98, 0.42)';
 const HERO_DECORATIVE_LINE_GRADIENT =
     'linear-gradient(90deg, transparent 0%, rgba(174, 145, 157, 0.5) 12%, rgba(174, 145, 159, 0.5) 24%, rgba(151, 124, 137, 0.5) 36%, rgba(143, 116, 129, 0.5) 48%, rgba(134, 104, 119, 0.5) 60%, rgba(119, 82, 98, 0.5) 72%, rgba(91, 59, 74, 0.5) 84%, rgba(63, 33, 46, 0.5) 92%, transparent 100%)';
 
@@ -324,7 +326,7 @@ export const FuturisticHeroPanel = memo(
                             />
                             <div
                                 className="w-1 h-1 rotate-45"
-                                style={{ background: 'rgba(206,163,120,0.50)' }}
+                                style={{ background: HERO_DECORATIVE_DOT_COLOR }}
                             />
                             <div
                                 className="h-px w-10"
@@ -349,11 +351,7 @@ export const FuturisticHeroPanel = memo(
                             <span
                                 className="block mb-2 pb-2"
                                 style={{
-                                    background:
-                                        'linear-gradient(140deg, rgb(174, 145, 157) 0%, rgb(174, 145, 159) 14%, rgb(151, 124, 137) 28%, rgb(143, 116, 129) 42%, rgb(134, 104, 119) 58%, rgb(119, 82, 98) 74%, rgb(91, 59, 74) 88%, rgb(63, 33, 46) 100%)',
-                                    WebkitBackgroundClip: 'text',
-                                    WebkitTextFillColor: 'transparent',
-                                    backgroundClip: 'text',
+                                    color: HERO_HEADLINE_DEEP_PLUM,
                                 }}
                             >
                                 {headlineLine1Start}
@@ -361,11 +359,7 @@ export const FuturisticHeroPanel = memo(
                             <span
                                 className="block pb-2"
                                 style={{
-                                    background:
-                                        'linear-gradient(140deg, rgb(174, 145, 157) 0%, rgb(174, 145, 159) 14%, rgb(151, 124, 137) 28%, rgb(143, 116, 129) 42%, rgb(134, 104, 119) 58%, rgb(119, 82, 98) 74%, rgb(91, 59, 74) 88%, rgb(63, 33, 46) 100%)',
-                                    WebkitBackgroundClip: 'text',
-                                    WebkitTextFillColor: 'transparent',
-                                    backgroundClip: 'text',
+                                    color: HERO_HEADLINE_DEEP_PLUM,
                                 }}
                             >
                                 {headlineHighlight}
