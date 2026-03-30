@@ -369,7 +369,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                 }}
                             >
                                 <h2
-                                    className="text-4xl sm:text-5xl xl:text-6xl font-bold leading-tight tracking-tight pr-14"
+                                    className="staff-modal-heading-fixed text-4xl sm:text-5xl xl:text-6xl font-bold leading-tight tracking-tight pr-14"
                                     style={{
                                         color: '#3f212e',
                                         WebkitTextFillColor: '#3f212e',
@@ -381,7 +381,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                     {selectedItem.name}
                                 </h2>
                                 <p
-                                    className="mt-2.5 text-xl sm:text-2xl xl:text-3xl font-light leading-snug tracking-wide"
+                                    className="staff-modal-heading-fixed mt-2.5 text-xl sm:text-2xl xl:text-3xl font-light leading-snug tracking-wide"
                                     style={{
                                         color: '#3f212e',
                                         WebkitTextFillColor: '#3f212e',
@@ -971,6 +971,18 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                     onClose={() => setShowCertifications(false)}
                 />
             )}
+
+            <style jsx global>{`
+                [data-bp='team-modal'] .staff-modal-heading-fixed {
+                    color: #3f212e !important;
+                    -webkit-text-fill-color: #3f212e !important;
+                    background: none !important;
+                    background-image: none !important;
+                    -webkit-background-clip: border-box !important;
+                    background-clip: border-box !important;
+                    text-shadow: none !important;
+                }
+            `}</style>
         </AnimatePresence>,
         document.body
     );
