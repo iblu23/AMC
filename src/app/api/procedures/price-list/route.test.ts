@@ -138,4 +138,32 @@ describe('GET /api/procedures/price-list', () => {
         expect(response.status).toBe(200);
         expect(payload).toEqual(expectedPayload);
     });
+
+    it('includes search in the cache key so search contexts do not reuse category-wide payloads', async () => {
+        const expectedPayload = {
+            success: true,
+            data: [{ category: 'Aesthetic', items: [{ id: 1, name: 'Laser lifting' }] }],
+        };
+
+        listProcedurePriceListMock.mockResolvedValue(NextResponse.json(expectedPayload));
+        buildCacheKeyMock.mockReturnValue('procedures:price-list:search');
+        cacheFetchMock.mockImplementation(async (_key, fetcher) => fetcher());
+
+        const request = new NextRequest(
+            'http://localhost/api/procedures/price-list?search=laser&currency=PLN'
+        );
+
+        const response = await GET(request);
+        const payload = await response.json();
+
+        expect(buildCacheKeyMock).toHaveBeenCalledWith(
+            'procedures',
+            expect.objectContaining({
+                price_list: '1',
+                search: 'laser',
+            })
+        );
+        expect(response.status).toBe(200);
+        expect(payload).toEqual(expectedPayload);
+    });
 });

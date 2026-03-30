@@ -143,15 +143,16 @@ export function useHealthCheck() {
     return { healthy, checking, checkHealth };
 }
 
-export function usePriceList(currency?: DisplayCurrency, staffId?: number) {
+export function usePriceList(currency?: DisplayCurrency, staffId?: number, search?: string) {
     const { i18n } = useTranslation();
     const lang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
     const query = useQuery({
-        queryKey: ['price-list', lang, currency ?? 'PLN', staffId ?? null],
-        queryFn: () => getPriceList(lang, currency, staffId),
+        queryKey: ['price-list', lang, currency ?? 'PLN', staffId ?? null, search ?? ''],
+        queryFn: () => getPriceList(lang, currency, staffId, search),
         staleTime: STALE.list,
         refetchOnWindowFocus: false,
+        placeholderData: (previousData) => previousData,
     });
 
     const errorMessage =

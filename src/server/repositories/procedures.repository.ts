@@ -712,13 +712,39 @@ export async function createProcedure(input: {
     }
 }
 
-export async function listProcedures(activeOnly?: boolean) {
-    const whereClause =
-        activeOnly === true
-            ? 'WHERE p.is_active = 1'
-            : activeOnly === false
-              ? 'WHERE p.is_active = 0'
-              : '';
+function escapeSqlLikePattern(value: string): string {
+    return value.replace(/[%_\\]/g, (character) => `\\${character}`);
+}
+
+export async function listProcedures(activeOnly?: boolean, search?: string) {
+    const conditions: string[] = [];
+    const params: unknown[] = [];
+
+    if (activeOnly === true) {
+        conditions.push('p.is_active = 1');
+    } else if (activeOnly === false) {
+        conditions.push('p.is_active = 0');
+    }
+
+    const normalizedSearch = search?.trim().toLowerCase();
+    if (normalizedSearch) {
+        params.push(`%${escapeSqlLikePattern(normalizedSearch)}%`);
+        const searchParamIndex = params.length;
+        conditions.push(`(
+            LOWER(COALESCE(p.name, '')) LIKE $${searchParamIndex} ESCAPE '\\'
+            OR LOWER(COALESCE(p.slug, '')) LIKE $${searchParamIndex} ESCAPE '\\'
+            OR LOWER(COALESCE(p.subcategory, '')) LIKE $${searchParamIndex} ESCAPE '\\'
+            OR LOWER(COALESCE(p.description, '')) LIKE $${searchParamIndex} ESCAPE '\\'
+            OR LOWER(COALESCE(p.detailed_description, '')) LIKE $${searchParamIndex} ESCAPE '\\'
+            OR LOWER(COALESCE(p.requirements, '')) LIKE $${searchParamIndex} ESCAPE '\\'
+            OR LOWER(COALESCE(p.preparations, '')) LIKE $${searchParamIndex} ESCAPE '\\'
+            OR LOWER(COALESCE(p.contraindications, '')) LIKE $${searchParamIndex} ESCAPE '\\'
+            OR LOWER(COALESCE(p.adverse_events, '')) LIKE $${searchParamIndex} ESCAPE '\\'
+            OR LOWER(COALESCE(p.price_text, '')) LIKE $${searchParamIndex} ESCAPE '\\'
+        )`);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     return runProcedureReadWithLegacyFallback({
         context: 'listProcedures',
@@ -731,6 +757,7 @@ export async function listProcedures(activeOnly?: boolean) {
             ${whereClause}
             ORDER BY p.name ASC
         `,
+        modernParams: params,
         legacySql: `
             SELECT
                 ${LEGACY_COMPATIBLE_PROCEDURE_SELECT_COLUMNS},
@@ -740,6 +767,7 @@ export async function listProcedures(activeOnly?: boolean) {
             ${whereClause}
             ORDER BY p.name ASC
         `,
+        legacyParams: params,
     });
 }
 

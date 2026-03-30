@@ -18,6 +18,7 @@ function buildPriceListCacheKey(params: URLSearchParams): string {
         price_list: '1',
         lang: params.get('lang') ?? undefined,
         staffId: resolveStaffIdParam(params),
+        search: params.get('search') ?? undefined,
         currency: params.get('currency') ?? undefined,
     });
 }

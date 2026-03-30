@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
@@ -687,12 +687,18 @@ export default function UnifiedPriceList() {
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
     const [procedureCategories, setProcedureCategories] = useState<DbProcedureCategory[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
+    const deferredSearchQuery = useDeferredValue(searchQuery);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
     // Adaptive performance system — GPU detection + FPS monitoring
     const animConfig = usePricelistAnimations();
 
-    const { data: prices, meta: priceListMeta, loading, error } = usePriceList(selectedCurrency);
+    const {
+        data: prices,
+        meta: priceListMeta,
+        loading,
+        error,
+    } = usePriceList(selectedCurrency, undefined, deferredSearchQuery.trim() || undefined);
     const { doctors: pricingDoctors, loading: doctorsLoading } = usePricingDoctors();
 
     useEffect(() => {
@@ -773,27 +779,9 @@ export default function UnifiedPriceList() {
         }));
     }, [prices, pricingDoctors, procedureCategories]);
 
-    const filteredCategories = useMemo<UnifiedCategory[]>(() => {
-        const query = searchQuery.trim().toLowerCase();
-        if (query.length === 0) return unifiedCategories;
-        return unifiedCategories
-            .map((cat) => ({
-                ...cat,
-                procedures: cat.procedures.filter((proc) =>
-                    proc.name.toLowerCase().startsWith(query)
-                ),
-            }))
-            .filter((cat) => cat.procedures.length > 0);
-    }, [unifiedCategories, searchQuery]);
-
     const totalProcedures = useMemo(
         () => unifiedCategories.reduce((sum, c) => sum + c.procedures.length, 0),
         [unifiedCategories]
-    );
-
-    const filteredTotal = useMemo(
-        () => filteredCategories.reduce((sum, c) => sum + c.procedures.length, 0),
-        [filteredCategories]
     );
 
     const usingFallbackCurrency =
@@ -940,19 +928,21 @@ export default function UnifiedPriceList() {
                     )}
 
                     {/* Empty */}
-                    {!isLoading && !error && totalProcedures === 0 && (
-                        <div className="rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-8 py-12 text-center shadow-sm">
-                            <p className="text-lg font-light text-[#866877]">
-                                {t('pricing.emptyState')}
-                            </p>
-                        </div>
-                    )}
+                    {!isLoading &&
+                        !error &&
+                        totalProcedures === 0 &&
+                        searchQuery.trim().length === 0 && (
+                            <div className="rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-8 py-12 text-center shadow-sm">
+                                <p className="text-lg font-light text-[#866877]">
+                                    {t('pricing.emptyState')}
+                                </p>
+                            </div>
+                        )}
 
                     {/* No search results */}
                     {!isLoading &&
                         !error &&
-                        totalProcedures > 0 &&
-                        filteredTotal === 0 &&
+                        totalProcedures === 0 &&
                         searchQuery.trim().length > 0 && (
                             <div className="rounded-2xl border border-[#775262]/20 bg-[#faf8f5] px-8 py-12 text-center shadow-sm">
                                 <Search className="mx-auto mb-3 h-8 w-8 text-[#866877]" />
@@ -974,7 +964,7 @@ export default function UnifiedPriceList() {
 
                     {/* ─── Category cards ─── */}
                     <div className="space-y-10">
-                        {filteredCategories.map((cat, catIdx) => (
+                        {unifiedCategories.map((cat, catIdx) => (
                             <LazyCategoryCard
                                 key={cat.category}
                                 cat={cat}
@@ -989,7 +979,7 @@ export default function UnifiedPriceList() {
                 </div>
 
                 {/* Disclaimer */}
-                {!isLoading && filteredTotal > 0 && (
+                {!isLoading && totalProcedures > 0 && (
                     <motion.p
                         className="mt-12 text-center text-sm text-[#866877]"
                         initial={

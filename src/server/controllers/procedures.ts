@@ -258,6 +258,47 @@ function convertAdditionalFields(
     return converted;
 }
 
+function normalizeSearchQuery(value: string | null | undefined): string | null {
+    const normalized = value?.trim().toLowerCase().replace(/\s+/g, ' ') ?? '';
+    return normalized.length > 0 ? normalized : null;
+}
+
+function normalizeSearchCandidate(value: unknown): string | null {
+    if (typeof value === 'number') {
+        return Number.isFinite(value) ? String(value) : null;
+    }
+
+    if (typeof value !== 'string') {
+        return null;
+    }
+
+    const normalized = value.trim().toLowerCase().replace(/\s+/g, ' ');
+    return normalized.length > 0 ? normalized : null;
+}
+
+function matchesSearchQuery(query: string | null, candidates: unknown[]): boolean {
+    if (!query) {
+        return true;
+    }
+
+    const compactQuery = query.replace(/\s+/g, '');
+
+    return candidates.some((candidate) => {
+        const normalizedCandidate = normalizeSearchCandidate(candidate);
+        if (!normalizedCandidate) {
+            return false;
+        }
+
+        if (normalizedCandidate.includes(query)) {
+            return true;
+        }
+
+        return compactQuery.length > 0
+            ? normalizedCandidate.replace(/\s+/g, '').includes(compactQuery)
+            : false;
+    });
+}
+
 function normalizePriceDescriptionKey(value: string | null | undefined) {
     const normalized = value?.trim().toLocaleLowerCase() ?? '';
     return normalized.length > 0 ? normalized : '__default__';
@@ -571,6 +612,7 @@ export async function listProcedures(request: NextRequest) {
     try {
         const url = new URL(request.url);
         const lang = url.searchParams.get('lang') ?? undefined;
+        const search = normalizeSearchQuery(url.searchParams.get('search'));
         const activeOnly =
             url.searchParams.get('active_only') === 'true'
                 ? true
@@ -580,13 +622,14 @@ export async function listProcedures(request: NextRequest) {
 
         const cacheKey = buildCacheKey(CACHE_PREFIX.PROCEDURES, {
             lang,
+            search,
             active_only: activeOnly === undefined ? undefined : String(activeOnly),
         });
 
         const body = await cacheFetch(
             cacheKey,
             async () => {
-                const result = await listProceduresInService(lang, activeOnly);
+                const result = await listProceduresInService(lang, activeOnly, search ?? undefined);
                 return { success: true as const, data: result };
             },
             { ttlSeconds: CACHE_TTL.PROCEDURES_LIST }
@@ -826,6 +869,7 @@ export async function listProcedurePriceList(request: NextRequest) {
     try {
         const url = new URL(request.url);
         const lang = url.searchParams.get('lang') ?? undefined;
+        const search = normalizeSearchQuery(url.searchParams.get('search'));
         const rawStaffId = url.searchParams.get('staffId') ?? url.searchParams.get('doctorId');
         const parsedStaffId = rawStaffId ? Number.parseInt(rawStaffId, 10) : null;
         if (
@@ -1070,9 +1114,6 @@ export async function listProcedurePriceList(request: NextRequest) {
                             },
                         };
             const effectiveProcedure = resolvedProcedure.procedure as Record<string, unknown>;
-            const category = (effectiveProcedure.category as string) || 'Inne';
-            if (!grouped[category]) grouped[category] = [];
-
             const rawPriceText = (effectiveProcedure.price_text as string | null) ?? null;
             const priceText =
                 rawPriceText && rawPriceText.trim().length > 0
@@ -1194,7 +1235,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                       priceRangeMaxRaw)
                     : null;
 
-            grouped[category].push({
+            const priceListItem = {
                 id: Number(effectiveProcedure.id),
                 slug: (effectiveProcedure.slug as string | null) ?? null,
                 name: String(effectiveProcedure.name),
@@ -1371,7 +1412,54 @@ export async function listProcedurePriceList(request: NextRequest) {
                                   staffNames: [],
                               },
                           ],
-            });
+            };
+
+            if (
+                !matchesSearchQuery(search, [
+                    priceListItem.name,
+                    priceListItem.slug,
+                    priceListItem.subcategory,
+                    priceListItem.shortDescription,
+                    priceListItem.description,
+                    priceListItem.price,
+                    priceListItem.priceText,
+                    priceListItem.pricePln,
+                    priceListItem.exactPrice,
+                    priceListItem.priceRangeMin,
+                    priceListItem.priceRangeMax,
+                    priceListItem.convertedPrice,
+                    ...Object.entries(priceListItem.additionalFields ?? {}).flatMap(
+                        ([key, value]) => [key, value]
+                    ),
+                    ...(priceListItem.additionalCosts ?? []).flatMap((cost) => [
+                        cost.label,
+                        cost.formattedAmount,
+                        cost.amount,
+                        cost.amountPln,
+                        cost.amountMin,
+                        cost.amountMax,
+                        cost.amountMinPln,
+                        cost.amountMaxPln,
+                    ]),
+                    ...priceListItem.availablePrices.flatMap((availablePrice) => [
+                        availablePrice.description,
+                        availablePrice.price,
+                        availablePrice.pricePln,
+                        availablePrice.priceRangeMinPln,
+                        availablePrice.priceRangeMaxPln,
+                        availablePrice.priceRangeMin,
+                        availablePrice.priceRangeMax,
+                        ...availablePrice.staffNames,
+                    ]),
+                ])
+            ) {
+                continue;
+            }
+
+            const category = (effectiveProcedure.category as string) || 'Inne';
+            if (!grouped[category]) grouped[category] = [];
+
+            grouped[category].push(priceListItem);
         }
 
         return NextResponse.json({

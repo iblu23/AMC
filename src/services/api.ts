@@ -413,11 +413,13 @@ class ApiService {
     async getPriceList(
         lang?: string,
         currency?: DisplayCurrency,
-        staffId?: number
+        staffId?: number,
+        search?: string
     ): Promise<ApiResponse<PriceCategory[]> & { meta?: PriceListMeta }> {
         const searchParams = new URLSearchParams();
         if (lang && lang !== 'pl') searchParams.append('lang', lang);
         if (currency && currency !== 'PLN') searchParams.append('currency', currency);
+        if (search && search.trim().length > 0) searchParams.append('search', search.trim());
         if (staffId) {
             const normalizedStaffId = String(staffId);
             searchParams.append('staffId', normalizedStaffId);

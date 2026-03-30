@@ -1,7 +1,7 @@
 'use client';
 import { logger } from '@/lib/client-logger';
 
-import { useCallback, useEffect, memo, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, memo, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { LayoutGroup } from 'framer-motion';
@@ -105,10 +105,13 @@ const DetailedProcedures = memo(
         const pathname = usePathname();
         const [categories, setCategories] = useState<ProcedureCategoryView[]>([]);
         const [searchQuery, setSearchQuery] = useState('');
+        const deferredSearchQuery = useDeferredValue(searchQuery);
         const [loading, setLoading] = useState(true);
         const [error, setError] = useState<string | null>(null);
+        const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
         const openingSlugRef = useRef<string | null>(null);
         const initialSlugHandledRef = useRef(false);
+        const latestLoadRequestRef = useRef(0);
 
         const {
             selectedProcedure,
@@ -144,12 +147,24 @@ const DetailedProcedures = memo(
         }, []);
 
         const loadProcedures = useCallback(async () => {
+            const requestId = latestLoadRequestRef.current + 1;
+            latestLoadRequestRef.current = requestId;
+
             try {
                 setLoading(true);
+                setError(null);
                 const [proceduresRes, dbCategoriesRes] = await Promise.all([
-                    adminApi.getProcedures({ activeOnly: true, lang: currentLang }),
+                    adminApi.getProcedures({
+                        activeOnly: true,
+                        lang: currentLang,
+                        search: deferredSearchQuery.trim() || undefined,
+                    }),
                     adminApi.getProcedureCategories(true),
                 ]);
+
+                if (latestLoadRequestRef.current !== requestId) {
+                    return;
+                }
 
                 const procedures = proceduresRes.data || [];
                 const dbCats = dbCategoriesRes.data || [];
@@ -161,12 +176,18 @@ const DetailedProcedures = memo(
                     setCategories([]);
                 }
             } catch (err) {
+                if (latestLoadRequestRef.current !== requestId) {
+                    return;
+                }
                 logger.error('Failed to load procedures:', { error: err });
                 setError('Nie udało się załadować zabiegów. Spróbuj ponownie później.');
             } finally {
-                setLoading(false);
+                if (latestLoadRequestRef.current === requestId) {
+                    setLoading(false);
+                    setHasLoadedOnce(true);
+                }
             }
-        }, [currentLang]);
+        }, [currentLang, deferredSearchQuery]);
 
         useEffect(() => {
             loadProcedures();
@@ -339,34 +360,6 @@ const DetailedProcedures = memo(
             [pathname, selectedProcedure]
         );
 
-        const filteredCategories = useMemo<ProcedureCategoryView[]>(() => {
-            const query = searchQuery.trim().toLowerCase();
-            if (query.length === 0) return categories;
-
-            const filterItems = (items: ProcedureItemView[]) =>
-                items.filter((item) => item.name?.toLowerCase().startsWith(query));
-
-            return categories
-                .map((cat) => {
-                    const matchedItems = filterItems(cat.items ?? []);
-                    const matchedSubs = (cat.subcategories ?? [])
-                        .map((sub) => ({
-                            ...sub,
-                            items: filterItems(sub.items),
-                        }))
-                        .filter((sub) => sub.items.length > 0);
-
-                    return {
-                        ...cat,
-                        items: matchedItems,
-                        subcategories: matchedSubs,
-                    };
-                })
-                .filter(
-                    (cat) => (cat.items?.length ?? 0) > 0 || (cat.subcategories?.length ?? 0) > 0
-                );
-        }, [categories, searchQuery]);
-
         useEffect(() => {
             if (!routeProcedureSlug) {
                 if (selectedProcedure) {
@@ -408,7 +401,7 @@ const DetailedProcedures = memo(
             updateBrowserPath(buildProceduresBasePath(pathname, currentLang), true);
         }, [currentLang, pathname, setSelectedProcedure, updateBrowserPath]);
 
-        if (loading) {
+        if (loading && !hasLoadedOnce) {
             return (
                 <section className="py-6 overflow-hidden bg-transparent">
                     <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
@@ -455,7 +448,14 @@ const DetailedProcedures = memo(
                 <section className="py-6 overflow-hidden bg-transparent">
                     <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                         <div className="text-center py-12 text-gray-500">
-                            <p>Brak dostępnych zabiegów.</p>
+                            <p>
+                                {searchQuery.trim().length > 0
+                                    ? t(
+                                          'pricing.noSearchResults',
+                                          'No procedures match your search.'
+                                      )
+                                    : 'Brak dostępnych zabiegów.'}
+                            </p>
                         </div>
                     </div>
                 </section>
@@ -501,7 +501,7 @@ const DetailedProcedures = memo(
                         {/* Procedure Listings */}
                         <div data-bp="procedure-filters">
                             <ProcedureFilters
-                                categories={filteredCategories}
+                                categories={categories}
                                 expandedCategory={expandedCategory}
                                 expandedSubcategory={expandedSubcategory}
                                 onCategoryToggle={handleCategoryToggle}
