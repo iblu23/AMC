@@ -151,7 +151,7 @@ function mapRowsToSnapshot(rows: ExchangeRateRow[]): ExchangeRatesSnapshot {
             );
         }
         if (row.source) {
-            source = row.source;
+            source = row.source === 'external-feed' ? 'NBP' : row.source;
         }
     }
 
@@ -320,7 +320,7 @@ export async function refreshExchangeRatesFromExternal(options?: { bypassCooldow
                     upsertExchangeRate({
                         targetCurrency: currency,
                         rateValue: multiplier,
-                        source: 'external-feed',
+                        source: 'NBP',
                         updatedBy: null,
                     })
                 )

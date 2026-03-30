@@ -111,7 +111,7 @@ describe('GET /api/procedures/price-list', () => {
                 baseCurrency: 'PLN',
                 requestedCurrency: 'GBP',
                 effectiveCurrency: 'GBP',
-                rateSource: 'external-feed',
+                rateSource: 'NBP',
                 ratesFetchedAt: '2026-03-19T12:00:00.000Z',
                 ratesStale: false,
                 fallbackApplied: false,

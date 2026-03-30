@@ -622,7 +622,7 @@ export async function listProcedures(request: NextRequest) {
 
         const cacheKey = buildCacheKey(CACHE_PREFIX.PROCEDURES, {
             lang,
-            search,
+            search: search ?? undefined,
             active_only: activeOnly === undefined ? undefined : String(activeOnly),
         });
 
@@ -1445,10 +1445,18 @@ export async function listProcedurePriceList(request: NextRequest) {
                         availablePrice.description,
                         availablePrice.price,
                         availablePrice.pricePln,
-                        availablePrice.priceRangeMinPln,
-                        availablePrice.priceRangeMaxPln,
-                        availablePrice.priceRangeMin,
-                        availablePrice.priceRangeMax,
+                        'priceRangeMinPln' in availablePrice
+                            ? availablePrice.priceRangeMinPln
+                            : undefined,
+                        'priceRangeMaxPln' in availablePrice
+                            ? availablePrice.priceRangeMaxPln
+                            : undefined,
+                        'priceRangeMin' in availablePrice
+                            ? availablePrice.priceRangeMin
+                            : undefined,
+                        'priceRangeMax' in availablePrice
+                            ? availablePrice.priceRangeMax
+                            : undefined,
                         ...availablePrice.staffNames,
                     ]),
                 ])
