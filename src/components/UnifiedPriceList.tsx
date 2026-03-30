@@ -249,7 +249,7 @@ function DoctorFilterDropdown({
     const label = selectedDoctor ? selectedDoctor.name : t('pricing.allDoctors', 'All doctors');
 
     return (
-        <div ref={containerRef} className="relative">
+        <div ref={containerRef} className="relative z-50">
             <button
                 type="button"
                 onClick={() => setOpen((p) => !p)}
@@ -1345,7 +1345,7 @@ export default function UnifiedPriceList() {
                 <div className={PRICELIST_CONTENT_SHELL_CLASS}>
                     {/* ─── Unified Controls Panel ─── */}
                     <div
-                        className="mb-8 mt-12 relative rounded-2xl amc-glass"
+                        className="mb-8 mt-12 relative z-40 overflow-visible rounded-2xl amc-glass"
                         style={{
                             background:
                                 'linear-gradient(145deg,rgba(250,248,245,0.97) 0%,rgba(246,240,236,0.95) 60%,rgba(243,237,231,0.93) 100%)',
@@ -1378,7 +1378,7 @@ export default function UnifiedPriceList() {
                         {/* Secondary controls row */}
                         <div className="px-6 py-4 lg:px-8 flex items-center gap-3 flex-wrap">
                             {/* Currency selector */}
-                            <div className="relative min-w-[160px] shrink-0">
+                            <div className="relative z-50 min-w-[160px] shrink-0">
                                 <CurrencySelector
                                     value={selectedCurrency}
                                     onChange={handleCurrencyChange}
