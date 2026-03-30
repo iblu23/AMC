@@ -312,7 +312,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                     >
                         {/* Layer 4: inner warm luminance gradient */}
                         <div
-                            className="absolute inset-0 pointer-events-none"
+                            className="absolute inset-0 pointer-events-none z-0"
                             style={{
                                 background:
                                     'linear-gradient(160deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.18) 34%, rgba(228,221,226,0.14) 64%, rgba(245,237,228,0.34) 100%)',
@@ -320,7 +320,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                         />
                         {/* Layer 5: radial highlights */}
                         <div
-                            className="absolute inset-0 pointer-events-none"
+                            className="absolute inset-0 pointer-events-none z-0"
                             style={{
                                 background:
                                     'radial-gradient(ellipse at 28% 0%, rgba(255,255,255,0.78) 0%, transparent 46%), radial-gradient(ellipse at 78% 100%, rgba(206,163,120,0.12) 0%, transparent 42%), radial-gradient(ellipse at 84% 18%, rgba(228,221,226,0.22) 0%, transparent 34%)',
@@ -354,10 +354,10 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                         </motion.button>
 
                         {/* ── Scrollable content ── */}
-                        <div className="overflow-y-auto flex-1 overscroll-contain">
+                        <div className="overflow-y-auto flex-1 overscroll-contain relative z-20">
                             {/* ═══ HEADER ═══ */}
                             <motion.header
-                                className="px-7 sm:px-10 xl:px-14 pt-10 sm:pt-12 pb-6"
+                                className="px-7 sm:px-10 xl:px-14 pt-10 sm:pt-12 pb-6 relative z-20"
                                 initial={{ opacity: 0, y: 18 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{
