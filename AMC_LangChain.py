@@ -35,9 +35,12 @@ Usage:
 Notes:
     - This standalone Python launcher requires the LangChain-compatible runtime
         configured in this file.
+    - The default standalone provider is local and deterministic. It does not
+        call OpenAI unless AMC_STANDALONE_LLM_PROVIDER=openai is set.
     - GitHub Copilot Chat in VS Code and Kilocode do not use this standalone
-        launcher path, so they do not require OPENAI_API_KEY here when they are
-        using their own extension-managed model/runtime.
+        launcher path, and this Python runtime does not directly reuse their
+        extension-managed model sessions.
+    - Set AMC_QUIET_MODE=1 to reduce routine standalone runtime logging.
 """
 
 # pyright: reportMissingImports=false
@@ -130,6 +133,11 @@ class _CorrelationFilter(logging.Filter):
         return True
 
 
+def _is_quiet_mode() -> bool:
+    value = os.environ.get("AMC_QUIET_MODE", "").strip().lower()
+    return value in {"1", "true", "yes", "on"}
+
+
 _handler = logging.StreamHandler()
 _handler.setFormatter(
     logging.Formatter("[%(asctime)s %(levelname)s %(correlation_id)s] %(name)s: %(message)s")
@@ -137,7 +145,7 @@ _handler.setFormatter(
 _handler.addFilter(_CorrelationFilter())
 
 logger = logging.getLogger("amc")
-logger.setLevel(logging.INFO)
+logger.setLevel(logging.WARNING if _is_quiet_mode() else logging.INFO)
 logger.addHandler(_handler)
 
 # ---------------------------------------------------------------------------
@@ -163,24 +171,40 @@ _VECTORSTORE_EMBEDDING_DIMENSIONS = 256
 _VECTORSTORE_COLLECTION_NAME = "amc-codebase-local"
 _VECTORSTORE_PERSIST_SUBDIR = "vectorstore-local"
 _VECTORSTORE_EXCLUDED_DIR_NAMES = {
+    ".amc_backups",
+    ".cache",
     ".git",
+    ".hf-cli-venv",
     ".hg",
     ".idea",
     ".kilocode",
     ".next",
+    ".pnpm-store",
     ".pytest_cache",
+    ".ruff_cache",
     ".turbo",
     ".venv",
     ".venv-standalone-legacy",
     ".venv-standalone-modern",
+    ".vercel",
+    ".yarn",
     "__pycache__",
     "build",
     "coverage",
     "dist",
     "node_modules",
+    "out",
+    "tmp",
+    "tmp_cache",
+    "vendor",
+    "vectorstore-local",
     "playwright-report",
     "test-results",
     "venv",
+}
+_VECTORSTORE_EXCLUDED_FILE_NAMES = {
+    "task_history.json",
+    "chroma.sqlite3",
 }
 _VECTORSTORE_INDEXABLE_SUFFIXES = {
     ".css",
@@ -282,7 +306,15 @@ def _matches_ignore_pattern(relative_path: str, pattern: str) -> bool:
 
 def _should_skip_vector_path(relative_path: str, ignore_patterns: List[str]) -> bool:
     parts = [part for part in relative_path.split("/") if part and part != "."]
-    if any(part in _VECTORSTORE_EXCLUDED_DIR_NAMES for part in parts):
+    if parts and parts[-1] in _VECTORSTORE_EXCLUDED_FILE_NAMES:
+        return True
+    if any(
+        part in _VECTORSTORE_EXCLUDED_DIR_NAMES
+        or part == "site-packages"
+        or "venv" in part.lower()
+        or part.endswith(".egg-info")
+        for part in parts
+    ):
         return True
     return any(_matches_ignore_pattern(relative_path, pattern) for pattern in ignore_patterns)
 
@@ -4466,7 +4498,7 @@ def make_amc_agent(
                 "improve accuracy, preserve medical-safety constraints, and keep outputs "
                 "structured and concise."
             ),
-            debug=True,
+            debug=not _is_quiet_mode(),
             name="AMCStandaloneRuntime",
         )
         return _ModernAgentAdapter(graph)
@@ -4476,7 +4508,7 @@ def make_amc_agent(
         tools,
         llm,
         agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
-        verbose=True,
+        verbose=not _is_quiet_mode(),
     )
 
 

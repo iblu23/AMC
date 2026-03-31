@@ -52,6 +52,15 @@ pids/
 # Coverage directory used by tools like istanbul
 coverage/
 
+# Python runtime artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+.venv*/
+
 # Temporary folders
 tmp/
 temp/
@@ -60,6 +69,8 @@ temp/
 *.db
 *.db-shm
 *.db-wal
+db/task_history.json
+db/vectorstore-local/
 
 # Next.js
 .next/
