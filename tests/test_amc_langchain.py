@@ -38,6 +38,7 @@ from AMC_LangChain import (
     SubAgentRegistry,
     TaskHistory,
     TaskHistoryEntry,
+    Tool,
     ToolCallRecord,
     ValidationResult,
     ValidationStepResult,
@@ -1036,8 +1037,6 @@ class TestBuildPromptTemplate:
 
     def test_with_langchain_tools(self):
         """build_prompt_template populates tool_descriptions from Tool objects."""
-        from langchain.agents import Tool
-
         mock_tools = [
             Tool(name="T1", func=lambda x: x, description="Tool one"),
             Tool(name="T2", func=lambda x: x, description="Tool two"),

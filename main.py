@@ -19,10 +19,14 @@ single orchestration flow with clear data and control pathways.
 
 from __future__ import annotations
 
+import argparse
+import json
 import logging
+import sys
 import time
 from dataclasses import dataclass, field
 from enum import Enum
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from core.utils import _get_correlation_id, _iso_now, logger
@@ -687,3 +691,135 @@ def print_system_summary() -> None:
         for agent in agents:
             print(f"    → {agent}")
     print(f"\n{'='*60}\n")
+
+
+def _load_completion_artifacts(path: Optional[str]) -> Optional[Dict[int, Dict[str, Any]]]:
+    """Load completion artifacts from a JSON file keyed by system id."""
+    if not path:
+        return None
+
+    artifact_path = Path(path).expanduser().resolve()
+    raw = json.loads(artifact_path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise SystemExit(f"Artifact JSON must be an object keyed by system id: {artifact_path}")
+
+    normalized: Dict[int, Dict[str, Any]] = {}
+    for key, value in raw.items():
+        if not isinstance(value, dict):
+            raise SystemExit(f"Artifact entry for system {key!r} must be an object")
+        normalized[int(key)] = value
+    return normalized
+
+
+def _delegate_to_langchain(langchain_args: List[str]) -> int:
+    """Delegate standalone orchestration to AMC_LangChain.py."""
+    from AMC_LangChain import main as langchain_main
+
+    original_argv = sys.argv[:]
+    try:
+        sys.argv = ["AMC_LangChain.py", *langchain_args]
+        langchain_main()
+    finally:
+        sys.argv = original_argv
+
+    return 0
+
+
+def _run_validation(args: argparse.Namespace) -> int:
+    """Execute the System 21 completion gate from the CLI."""
+    code_path = Path(args.code_file).expanduser().resolve()
+    if not code_path.is_file():
+        raise SystemExit(f"Code file does not exist: {code_path}")
+
+    workspace_root = (
+        str(Path(args.workspace_root).expanduser().resolve())
+        if args.workspace_root
+        else str(code_path.parent)
+    )
+    artifacts = _load_completion_artifacts(args.artifacts_json)
+    code_delta = code_path.read_text(encoding="utf-8")
+
+    orchestrator = FinalPolishOrchestrator(workspace_root=workspace_root)
+    passed, diagnostic = orchestrator.validate_completion(
+        task_type=TaskType(args.task_type),
+        code_delta=code_delta,
+        system_artifacts=artifacts,
+    )
+    print(diagnostic.to_log_block())
+    return 0 if passed else 1
+
+
+def _build_cli() -> argparse.ArgumentParser:
+    """Build the canonical CLI for the AMC subsystem orchestrator."""
+    parser = argparse.ArgumentParser(
+        description=(
+            "AMC subsystem orchestrator entrypoint. "
+            "Use 'summary' for the 21-system registry, 'validate' for the "
+            "System 21 completion gate, or pass a workspace path to delegate "
+            "standalone orchestration to AMC_LangChain.py."
+        ),
+    )
+    subparsers = parser.add_subparsers(dest="command")
+
+    subparsers.add_parser("summary", help="Print the registered 21-system mesh summary.")
+
+    validate_parser = subparsers.add_parser(
+        "validate",
+        help="Run FinalPolishOrchestrator validation against a source or diff file.",
+    )
+    validate_parser.add_argument(
+        "--task-type",
+        choices=[task_type.value for task_type in TaskType],
+        default=TaskType.GENERAL.value,
+        help="Task classification used for task-specific enforcement.",
+    )
+    validate_parser.add_argument(
+        "--code-file",
+        required=True,
+        help="Path to the source file or diff text to validate.",
+    )
+    validate_parser.add_argument(
+        "--artifacts-json",
+        help="Optional JSON file containing completion artifacts keyed by system id.",
+    )
+    validate_parser.add_argument(
+        "--workspace-root",
+        help="Optional workspace root used for live verification fallbacks.",
+    )
+
+    langchain_parser = subparsers.add_parser(
+        "langchain",
+        help="Delegate standalone runtime orchestration to AMC_LangChain.py.",
+    )
+    langchain_parser.add_argument(
+        "langchain_args",
+        nargs=argparse.REMAINDER,
+        help="Arguments forwarded directly to AMC_LangChain.py.",
+    )
+
+    return parser
+
+
+def run_cli(argv: Optional[List[str]] = None) -> int:
+    """Run the main.py command-line interface."""
+    raw_args = list(sys.argv[1:] if argv is None else argv)
+    known_commands = {"summary", "validate", "langchain", "-h", "--help"}
+    cli_args = raw_args if not raw_args or raw_args[0] in known_commands else ["langchain", *raw_args]
+
+    parser = _build_cli()
+    args = parser.parse_args(cli_args)
+
+    if args.command == "summary":
+        print_system_summary()
+        return 0
+    if args.command == "validate":
+        return _run_validation(args)
+    if args.command == "langchain":
+        return _delegate_to_langchain(args.langchain_args)
+
+    parser.print_help()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_cli())

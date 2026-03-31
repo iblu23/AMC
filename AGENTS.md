@@ -198,6 +198,109 @@ UI-FIGMA is a design system compiler, not a generative designer.
 
 ---
 
+## Subsystem Settings (6-21)
+
+These settings define the working contract for AMC_LangChain subsystem orchestration and should remain aligned with the implementation in AMC_LangChain.py.
+
+### 6. Standardized Prompt Templating
+
+- Always capture intent, context, constraints, and tool availability.
+- Default prompt posture: calm, discreet, clinically credible, premium.
+- Preserve medical-safe constraints in every prompt: no guarantees, no diagnosis, acknowledge variability, direct treatment decisions toward consultation.
+- Use explicit THOUGHT → ACTION → OBSERVATION → FINAL scaffolding for orchestrated runs.
+
+### 7. Persistent Memory & Context
+
+- Persist task summaries with skills used, sub-agents used, context tags, compliance class, and core constraints.
+- Favor reusable context such as SEO, UX, performance, and luxury-medical patterns over raw conversational noise.
+- Treat privacy-first and medical-safety constraints as memory metadata, not optional commentary.
+
+### 8. Security & Compliance
+
+- Scrub medical-context identifiers, DOB-style labels, insurance/member identifiers, secrets, and tokens from outputs and logs.
+- Block dangerous commands and non-approved network activity.
+- Maintain GDPR / HIPAA-grade audit posture for luxury medical operations.
+
+### 9. SEO Intelligence Engine
+
+- Optimize for procedure pages, physician pages, procedure-location intersections, and international patient journeys.
+- Prioritize MedicalClinic, Physician, MedicalProcedure, FAQPage, BreadcrumbList, LocalBusiness, and speakable schema.
+- Elevate surgeon authority, recovery transparency, and local consultation intent.
+
+### 10. Core Web Vitals & Performance Optimizer
+
+- Performance targets: LCP < 1.8s, CLS < 0.1, INP < 200ms, TTFB < 800ms.
+- Defer heavy visual systems until trust and consultation content are visible.
+- Preserve premium glass fidelity only inside those budgets.
+
+### 11. UX Polish & Microinteraction Engine
+
+- Refine CTA rhythm, privacy-led consultation affordances, focus states, and reduced-motion parity.
+- Align token vocabulary with the Canonical Token Registry in `DESIGN.md`, using `src/components/FuturisticHeroPanel.tsx` and `src/components/IntroGlassPanel.tsx` as implementation references.
+- Treat 2rem panel geometry, plum-scale decorative lines, champagne edge accents, and calm editorial motion as first-class system tokens.
+
+### 12. Conversion Rate Optimization System
+
+- Optimize for private consultation requests rather than generic booking throughput.
+- Favor concierge-style CTA strategy, privacy-led reassurance, and surgeon-trust sequencing over aggressive urgency.
+- Evaluate confidence drop-off across procedure, physician, pricing, and international-patient pathways.
+
+### 13. Content Quality & E-E-A-T Engine
+
+- Reinforce surgeon credentials, clinic standards, recovery depth, and medically safe expectation-setting.
+- Remove commoditized SEO patterns that weaken trust or luxury positioning.
+- Require variability-aware language and consultation-led treatment guidance on YMYL surfaces.
+
+### 14. Structured Data & Rich Snippet Engine
+
+- Prioritize MedicalClinic, Physician, MedicalProcedure, FAQPage, BreadcrumbList, Review, AggregateRating, and SpeakableSpecification markup.
+- Keep OpenGraph and Twitter Cards aligned with medically safe, premium consultation messaging.
+- Prefer schema plans that strengthen procedure, physician, and location intersections.
+
+### 15. Internal Linking Graph Optimizer
+
+- Model internal linking around procedures, physicians, locations, recovery guides, pricing, and consultation journeys.
+- Prefer deep trust links over homepage repetition and detect orphaned local-intent pages aggressively.
+- Keep anchor text medically safe, natural, and consultation-supportive.
+
+### 16. Visual & Brand Consistency Engine
+
+- Treat the Canonical Token Registry in `DESIGN.md` as the single source of truth for AMC visual tokens.
+- Use `src/components/FuturisticHeroPanel.tsx` and `src/components/IntroGlassPanel.tsx` as implementation references, and map legacy names `FuturisticHeroHeader` and `IntroPagePanel` through the aliases defined in `DESIGN.md`.
+- Enforce the canonical plum/champagne palette, 2rem panel geometry, decorative-line gradients, glass shimmer timing, and WCAG AAA contrast from `DESIGN.md`.
+
+### 17. Accessibility Enforcement Engine
+
+- Enforce WCAG AAA across consultation forms, consent surfaces, trust panels, surgeon profiles, and pricing disclosures.
+- Preserve visible focus, keyboard reachability, accessible names, semantic landmarks, and reduced-motion parity even when luxury styling is highly restrained.
+- Keep helper text, validation states, and announcements medically safe, variability-aware, and consultation-led.
+
+### 18. Analytics & Feedback Intelligence Layer
+
+- Use consent-aware, privacy-safe behavioral evidence only; do not process raw medical free-text or protected identifiers in insight generation.
+- Prioritize consultation funnels, trust content, pricing journeys, and international-patient pathways when interpreting heatmaps, scroll depth, replay, and drop-off.
+- Translate evidence into ranked UX, CRO, and content actions that preserve discretion, clarity, and premium trust.
+
+### 19. Deployment & Release Intelligence System
+
+- Release high-risk surfaces behind reversible flags with staged canaries and explicit rollback thresholds.
+- Block rollout expansion when accessibility, consultation completion, consent instrumentation, or Core Web Vitals regress.
+- Treat auth, consultation, pricing, and trust surfaces as guarded release domains requiring safety-first decisions.
+
+### 20. Reputation & Trust Signal Engine
+
+- Use only verified testimonials, credentials, certifications, and review schema that maintain medically safe, non-guaranteed messaging.
+- Keep proof discreet and structured; place authority signals near surgeons, aftercare, and consultation reassurance rather than as decorative clutter.
+- Remove or soften patient proof that implies guarantees, diagnosis, or unrealistic certainty.
+
+### 21. Final Polish Orchestrator
+
+- Coordinate Systems 11, 16, 17, 20, 9, and 12 as a single premium-finish pass.
+- Resolve conflicts in this order: accessibility and safety first, trust and clarity second, conversion and visual flourish third.
+- Reject keyword inflation, CTA over-amplification, or proof overload when they undermine luxury restraint or medical credibility.
+
+---
+
 ## Security Architecture
 
 ### Components
@@ -339,46 +442,46 @@ Every reply MUST delegate to sub-agents when a specialised agent exists. This re
 
 ### Accessibility Enforcement Engine Sub-Agents
 
-| Agent                        | Capabilities                                        |
-| ---------------------------- | --------------------------------------------------- |
-| ContrastRatioAuditor         | WCAG AAA contrast ratios, token contrast validation |
-| KeyboardNavigationAuditor    | Tab order, focus flow, keyboard-only reachability   |
-| ScreenReaderSemanticAnalyzer | Landmarks, headings, names, announcements           |
-| AriaComplianceChecker        | ARIA roles, states, properties, accessible names    |
+| Agent                        | Capabilities                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| ContrastRatioAuditor         | WCAG AAA contrast for glass surfaces, CTAs, trust panels, and validation states |
+| KeyboardNavigationAuditor    | Tab order, focus flow, modal and form reachability across consultation journeys |
+| ScreenReaderSemanticAnalyzer | Landmarks, headings, clinician/trust semantics, names, and live announcements   |
+| AriaComplianceChecker        | ARIA roles, states, disclosure patterns, status messages, and accessible names  |
 
 ### Analytics & Feedback Intelligence Layer Sub-Agents
 
-| Agent                 | Capabilities                                    |
-| --------------------- | ----------------------------------------------- |
-| HeatmapAnalyst        | Interaction heatmaps and attention mapping      |
-| ScrollBehaviorTracker | Scroll depth, section attention, engagement     |
-| SessionReplayAnalyst  | Replay triage, friction review, rage clicks     |
-| DropoffDetector       | Funnel abandonment and form exit detection      |
-| InsightGenerator      | Prioritized insights and continuous improvement |
+| Agent                 | Capabilities                                                                 |
+| --------------------- | ---------------------------------------------------------------------------- |
+| HeatmapAnalyst        | Consent-safe heatmaps for consultation, pricing, and trust attention mapping |
+| ScrollBehaviorTracker | Scroll depth and section engagement across premium patient journeys          |
+| SessionReplayAnalyst  | Consent-safe replay triage for hesitation, friction, and rage clicks         |
+| DropoffDetector       | Consultation, pricing, locale, and form abandonment detection                |
+| InsightGenerator      | Privacy-safe prioritized insights and continuous improvement planning        |
 
 ### Deployment & Release Intelligence System Sub-Agents
 
-| Agent                         | Capabilities                                     |
-| ----------------------------- | ------------------------------------------------ |
-| CanaryReleaseManager          | Progressive rollout and blast-radius control     |
-| RollbackDirector              | Automated rollback and release recovery          |
-| FeatureFlagOrchestrator       | Feature flag guardrails and lifecycle management |
-| PerformanceRegressionSentinel | Regression alerting and SLO monitoring           |
+| Agent                         | Capabilities                                                               |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| CanaryReleaseManager          | Progressive rollout for consultation, trust, and localized market surfaces |
+| RollbackDirector              | Automated rollback for accessibility, safety, and release recovery         |
+| FeatureFlagOrchestrator       | Reversible feature-flag guardrails and lifecycle management                |
+| PerformanceRegressionSentinel | Regression alerting across CWV, funnel, and release budgets                |
 
 ### Reputation & Trust Signal Engine Sub-Agents
 
-| Agent                | Capabilities                                  |
-| -------------------- | --------------------------------------------- |
-| TestimonialFormatter | Testimonials formatting and proof structuring |
-| TrustBadgeStrategist | Trust badge hierarchy and placement           |
-| SocialProofOptimizer | Social proof ordering and credibility balance |
-| ReviewSchemaManager  | Review schema and aggregate rating governance |
+| Agent                | Capabilities                                                         |
+| -------------------- | -------------------------------------------------------------------- |
+| TestimonialFormatter | Medically safe testimonial formatting and discreet proof structuring |
+| TrustBadgeStrategist | Verified trust badge hierarchy and premium placement                 |
+| SocialProofOptimizer | Conservative social proof ordering and credibility balance           |
+| ReviewSchemaManager  | Review schema, aggregate rating, and medical-safe governance         |
 
 ### Final Polish Orchestrator Sub-Agents
 
-| Agent                  | Capabilities                                  |
-| ---------------------- | --------------------------------------------- |
-| PremiumPolishConductor | Phase-6 coordination and premium finish score |
+| Agent                  | Capabilities                                                              |
+| ---------------------- | ------------------------------------------------------------------------- |
+| PremiumPolishConductor | Phase-6 coordination, cross-system tie-breaking, and premium finish score |
 
 ### CRO System Sub-Agents
 
@@ -398,17 +501,56 @@ Every reply MUST delegate to sub-agents when a specialised agent exists. This re
 | MedicalAuthorityMapper       | Medical authority mapping and evidence-backed coverage                     |
 | TrustSignalContinuityChecker | Trust continuity, premium signal integrity, commoditized content detection |
 
+### Structured Data & Rich Snippet Engine Sub-Agents
+
+| Agent                   | Capabilities                                                   |
+| ----------------------- | -------------------------------------------------------------- |
+| StructuredDataGenerator | Medical JSON-LD generation and schema planning                 |
+| SchemaValidator         | Rich results validation and schema compliance                  |
+| OpenGraphBuilder        | OpenGraph and Twitter Card construction for premium share data |
+| EntityExtractor         | Procedure, physician, clinic, and FAQ entity extraction        |
+
+### Internal Linking Graph Optimizer Sub-Agents
+
+| Agent                | Capabilities                                             |
+| -------------------- | -------------------------------------------------------- |
+| TopicClusterModeler  | Procedure, physician, and location cluster modeling      |
+| LinkEquityCalculator | PageRank-inspired authority flow and deep-link weighting |
+| AnchorTextGenerator  | Medically safe anchor text generation                    |
+| OrphanPageDetector   | Orphaned page and crawl-path detection                   |
+
+### Visual & Brand Consistency Engine Sub-Agents
+
+| Agent                      | Capabilities                                                |
+| -------------------------- | ----------------------------------------------------------- |
+| ColourTokenAuditor         | Hero/intro token alignment and WCAG AAA contrast validation |
+| TypographyAuditor          | Typography hierarchy and runtime type token verification    |
+| SpacingGridAuditor         | 4px/8px spacing rhythm compliance                           |
+| IconStyleAuditor           | Icon-library consistency and line-weight review             |
+| GradientComplianceAuditor  | Decorative-line, border-stroke, and glass gradient audit    |
+| AnimationComplianceAuditor | Hero-ease, shimmer, and reveal-timing audit                 |
+
 ---
 
 ## LangChain Orchestrator Sync
 
+## Canonical Orchestrator Contract
+
+- `main.py` is the canonical repository entrypoint for subsystem orchestration.
+- `python main.py /path/to/workspace [persist_dir]` delegates standalone runtime execution to `AMC_LangChain.py`.
+- `python main.py summary` and `python main.py validate ...` expose the extracted System 21 registry and completion-gate utilities.
+- GitHub Copilot Chat follows `.github/copilot-instructions.md` as the source-of-truth orchestration contract. Kilocode must consume the synchronized copy via `npm run rules:sync`, with drift checked by `npm run rules:check`.
+- Orchestration-policy changes must update `main.py`, `AMC_LangChain.py`, `.github/copilot-instructions.md`, `.github/agents/AMC.agent.md`, and this file together.
+
 The `AMC_LangChain.py` orchestrator mirrors the agent registry above. Both systems share:
 
 - **Sub-agent registry**: `_register_default_subagents()` in Python ↔ this table
-- **Skill definitions**: `skills/skills.json` (30 skills: 23 domain + 4 writing + 3 infrastructure)
-- **Skill routing**: `ai-docs/skill-routing.md` prompt intent→skill→agent routing
-- **Allowed commands**: `skills/allowed_commands.json` terminal sandbox
-- **Compliance guard**: PII scrubbing, secret redaction, dangerous command blocking
+- **Skill definitions**: `skills/skills.json` (33 skills: 26 domain + 4 writing + 3 infrastructure, 100% embedding coverage)
+- **Skill routing**: `ai-docs/skill-routing.md` prompt intent→skill→agent routing with risk-aware `skill_risk_map` propagation
+- **Allowed commands**: `skills/allowed_commands.json` terminal sandbox (24 commands with risk levels and timeouts)
+- **Compliance guard**: PII scrubbing (12+ medical PII fields including PESEL, diagnosis, insurance_id), secret redaction, dangerous command blocking
+- **Structured logging**: `OperationLog` schema 1.1 with `actor` and `compliance_class` (standard / hipaa / gdpr) for audit trail compliance
+- **Risk-aware orchestration**: `assign_sub_agents()` reads per-skill risk levels from skill metadata instead of defaulting to LOW
 
 **Sync requirement**: Changes to sub-agents in any of these files MUST be reflected in all others:
 

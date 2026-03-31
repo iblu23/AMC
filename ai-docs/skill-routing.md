@@ -198,6 +198,45 @@ These constraints are non-negotiable:
 
 ---
 
+## Subsystem Bindings (6-21)
+
+The routing layer should preserve the AMC subsystem contract below when a task spans orchestration, memory, compliance, SEO, performance, or UX polish.
+
+| Subsystem                     | Primary Goal                                                             | Core Signals                                                                         | Primary Agents / Sub-Agents                                                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 6. Prompt Templating          | Capture intent, context, constraints, and output contract                | implementation planning, analysis, tool coordination                                 | AMC                                                                                                                                                     |
+| 7. Memory & Context           | Reuse prior task patterns with compliance-safe summaries                 | repeat task, similar architecture, follow-up refinement                              | AMC, RAGKnowledgeAgent, MemoryAgent                                                                                                                     |
+| 8. Security & Compliance      | Protect PII, secrets, and command boundaries                             | auth, GDPR, HIPAA, secrets, logs, safety                                             | AMC, SecurityAgent                                                                                                                                      |
+| 9. SEO Intelligence           | Procedure, physician, local, and international medical SEO               | procedure page, schema, local pack, keyword clusters, location SEO                   | AMC, KeywordStrategist, ContentOptimizer, TechnicalSEOAuditor, BacklinkAnalyst                                                                          |
+| 10. CWV & Performance         | Preserve premium glass fidelity within strict budgets                    | LCP, INP, CLS, TTFB, images, caching, Three.js, blur                                 | AMC, CriticalRenderPathAnalyzer, AssetCompressor, LazyLoadController, CacheStrategyManager                                                              |
+| 11. UX Polish                 | Refine luxury interaction quality and accessibility                      | CTA rhythm, microinteractions, spacing, motion, focus, glass tokens                  | AMC, MicrointeractionOptimizer, VisualRhythmAuditor, CTAInteractionDesigner, AccessibilityPolisher                                                      |
+| 12. CRO System                | Increase private consultation confidence and completion                  | consultation funnel, CTA language, privacy, reassurance, drop-off                    | AMC, BehaviorAnalyst, LuxuryCopyStrategist, PatientJourneyArchitect, ConversionExperimentDesigner                                                       |
+| 13. E-E-A-T Engine            | Reinforce surgeon authority and medically safe trust                     | surgeon credentials, recovery depth, aftercare, trust continuity                     | AMC, SurgeonAuthorityValidator, PatientExperienceAuditor, MedicalAuthorityMapper, TrustSignalContinuityChecker                                          |
+| 14. Structured Data           | Expand premium medical rich-result eligibility                           | JSON-LD, schema, open graph, twitter card, speakable, medical pages                  | AMC, StructuredDataGenerator, SchemaValidator, OpenGraphBuilder, EntityExtractor                                                                        |
+| 15. Internal Linking          | Strengthen deep trust pathways and local authority                       | topic cluster, internal links, orphan pages, anchor text, pagerank                   | AMC, TopicClusterModeler, LinkEquityCalculator, AnchorTextGenerator, OrphanPageDetector                                                                 |
+| 16. Brand Consistency         | Enforce DESIGN.md token fidelity and AAA polish                          | tokens, gradients, shimmer, hero-ease, typography, icon style                        | AMC, ColourTokenAuditor, TypographyAuditor, SpacingGridAuditor, IconStyleAuditor, GradientComplianceAuditor, AnimationComplianceAuditor                 |
+| 17. Accessibility Enforcement | Guarantee WCAG AAA across premium consultation and trust surfaces        | contrast, keyboard, screen-reader semantics, ARIA, reduced motion, forms             | AMC, DesignAgent, ReviewerAgent, ContrastRatioAuditor, KeyboardNavigationAuditor, ScreenReaderSemanticAnalyzer, AriaComplianceChecker                   |
+| 18. Analytics & Feedback      | Convert consented behavioral evidence into privacy-safe improvements     | heatmaps, scroll depth, session replay, drop-off, consultation funnel, trust content | AMC, PerformanceAgent, MonitorAgent, HeatmapAnalyst, ScrollBehaviorTracker, SessionReplayAnalyst, DropoffDetector, InsightGenerator                     |
+| 19. Deployment & Release      | Ship guarded changes with safety, accessibility, and rollback discipline | canary, rollback, flags, regression, consultation flow, consent instrumentation      | AMC, PerformanceAgent, MonitorAgent, CanaryReleaseManager, RollbackDirector, FeatureFlagOrchestrator, PerformanceRegressionSentinel                     |
+| 20. Reputation & Trust        | Present only verified, medically safe proof and credentials              | testimonials, badges, reviews, schema, credentials, overclaim risk                   | AMC, ContentWriter, MedicalAgent, ResearcherAgent, ReviewerAgent, TestimonialFormatter, TrustBadgeStrategist, SocialProofOptimizer, ReviewSchemaManager |
+| 21. Final Polish              | Resolve cross-system conflicts into a premium-finish decision            | polish, premium finish, accessibility, trust, brand, CRO, SEO                        | AMC, DesignAgent, ReviewerAgent, PremiumPolishConductor                                                                                                 |
+
+### Token Alignment Rule
+
+For subsystem 11, subsystem 16, and any brand-adjacent routing, prefer the Canonical Token Registry in `DESIGN.md`.
+
+Use these runtime files as implementation references that must stay aligned with the registry:
+
+- `src/components/FuturisticHeroPanel.tsx`
+- `src/components/IntroGlassPanel.tsx`
+- `src/contexts/ThemeConfigContext.tsx`
+
+These references implement the current AMC glass-panel radius, plum/champagne surface language, decorative-line gradients, and blur / shimmer motion settings, but `DESIGN.md` remains authoritative when documentation and runtime drift.
+
+Treat legacy names `FuturisticHeroHeader` and `IntroPagePanel` as aliases of those runtime components when resolving older prompts or documentation.
+
+---
+
 ## Examples
 
 ### Example 1: Hero Section Improvement
@@ -354,37 +393,50 @@ These are the valid skill IDs for routing. Writing skills route through `.github
 
 ### Domain Skills (LangChain + Copilot Agent Delegation)
 
-| Skill ID                          | Registered In        | Domain                                    | Delegated To                   |
-| --------------------------------- | -------------------- | ----------------------------------------- | ------------------------------ |
-| `code_analysis`                   | `skills/skills.json` | Codebase search, pattern analysis         | AMC, Explore                   |
-| `file_editing`                    | `skills/skills.json` | Safe file edits with backup               | AMC, EngineeringAgent          |
-| `terminal_execution`              | `skills/skills.json` | Sandboxed command execution               | AMC, EngineeringAgent          |
-| `database_management`             | `skills/skills.json` | Drizzle ORM, migrations, queries          | AMC, EngineeringAgent          |
-| `security_audit`                  | `skills/skills.json` | WAF, auth, vulnerability assessment       | AMC, SecurityAgent             |
-| `performance_optimization`        | `skills/skills.json` | Lighthouse, LCP, bundle, caching          | AMC, PerformanceAgent          |
-| `design_system`                   | `skills/skills.json` | Glassmorphism, theme, UI components       | AMC, DesignAgent               |
-| `seo_optimization`                | `skills/skills.json` | Schema.org, meta, location SEO            | AMC, Explore                   |
-| `i18n_management`                 | `skills/skills.json` | next-intl, pl/en/de locales               | AMC, I18nAgent                 |
-| `testing`                         | `skills/skills.json` | Vitest, Playwright, E2E                   | AMC, Explore                   |
-| `amc_engineering`                 | `skills/skills.json` | SSR/ISR, DB, full-stack architecture      | AMC, EngineeringAgent          |
-| `amc_design`                      | `skills/skills.json` | Glassmorphism, GSAP, three.js, Figma      | DesignAgent, UIFigmaAgent      |
-| `amc_medical`                     | `skills/skills.json` | Medical UX, compliance, branding          | MedicalAgent                   |
-| `amc_security`                    | `skills/skills.json` | WAF, RBAC, Argon2, GDPR, TOTP             | SecurityAgent                  |
-| `amc_performance`                 | `skills/skills.json` | LCP, INP, Redis/Upstash, CDN              | PerformanceAgent               |
-| `antigravity_orchestrator`        | `skills/skills.json` | Multi-step coordination, visual checks    | AntigravityOrchestrator        |
-| `ui_figma_pipeline`               | `skills/skills.json` | Figma sync, token normalization           | UIFigmaAgent                   |
-| `ux_polish`                       | `skills/skills.json` | Microinteractions, rhythm, CTA polish     | DesignAgent, AMC               |
-| `cro_system`                      | `skills/skills.json` | Funnel analysis, CTA optimization         | ContentWriter, AMC             |
-| `eeat_engine`                     | `skills/skills.json` | Expertise, authority, trust quality       | MedicalAgent, ResearcherAgent  |
-| `accessibility_enforcement`       | `skills/skills.json` | WCAG AAA validation and ARIA enforcement  | DesignAgent, ReviewerAgent     |
-| `analytics_feedback_intelligence` | `skills/skills.json` | Heatmaps, replay, drop-off insights       | PerformanceAgent, MonitorAgent |
-| `deployment_release_intelligence` | `skills/skills.json` | Canary, rollback, flags, regressions      | PerformanceAgent, AMC          |
-| `reputation_trust_signal`         | `skills/skills.json` | Testimonials, trust badges, review schema | ContentWriter, ResearcherAgent |
-| `final_polish_orchestration`      | `skills/skills.json` | Post-validation premium polish meta-layer | DesignAgent, AMC               |
+| Skill ID                          | Registered In        | Domain                                    | Delegated To                                                     |
+| --------------------------------- | -------------------- | ----------------------------------------- | ---------------------------------------------------------------- |
+| `code_analysis`                   | `skills/skills.json` | Codebase search, pattern analysis         | AMC, Explore                                                     |
+| `file_editing`                    | `skills/skills.json` | Safe file edits with backup               | AMC, EngineeringAgent                                            |
+| `terminal_execution`              | `skills/skills.json` | Sandboxed command execution               | AMC, EngineeringAgent                                            |
+| `database_management`             | `skills/skills.json` | Drizzle ORM, migrations, queries          | AMC, EngineeringAgent                                            |
+| `security_audit`                  | `skills/skills.json` | WAF, auth, vulnerability assessment       | AMC, SecurityAgent                                               |
+| `performance_optimization`        | `skills/skills.json` | Lighthouse, LCP, bundle, caching          | AMC, PerformanceAgent                                            |
+| `design_system`                   | `skills/skills.json` | Glassmorphism, theme, UI components       | AMC, DesignAgent                                                 |
+| `seo_optimization`                | `skills/skills.json` | Schema.org, meta, location SEO            | AMC, Explore                                                     |
+| `i18n_management`                 | `skills/skills.json` | next-intl, pl/en/de locales               | AMC, I18nAgent                                                   |
+| `testing`                         | `skills/skills.json` | Vitest, Playwright, E2E                   | AMC, Explore                                                     |
+| `amc_engineering`                 | `skills/skills.json` | SSR/ISR, DB, full-stack architecture      | AMC, EngineeringAgent                                            |
+| `amc_design`                      | `skills/skills.json` | Glassmorphism, GSAP, three.js, Figma      | DesignAgent, UIFigmaAgent                                        |
+| `amc_medical`                     | `skills/skills.json` | Medical UX, compliance, branding          | MedicalAgent                                                     |
+| `amc_security`                    | `skills/skills.json` | WAF, RBAC, Argon2, GDPR, TOTP             | SecurityAgent                                                    |
+| `amc_performance`                 | `skills/skills.json` | LCP, INP, Redis/Upstash, CDN              | PerformanceAgent                                                 |
+| `antigravity_orchestrator`        | `skills/skills.json` | Multi-step coordination, visual checks    | AntigravityOrchestrator                                          |
+| `ui_figma_pipeline`               | `skills/skills.json` | Figma sync, token normalization           | UIFigmaAgent                                                     |
+| `ux_polish`                       | `skills/skills.json` | Microinteractions, rhythm, CTA polish     | DesignAgent, AMC                                                 |
+| `cro_system`                      | `skills/skills.json` | Consultation funnels, CTA optimization    | ContentWriter, AMC                                               |
+| `eeat_engine`                     | `skills/skills.json` | Surgeon authority, recovery, trust        | MedicalAgent, ResearcherAgent                                    |
+| `structured_data_engine`          | `skills/skills.json` | Medical JSON-LD, OpenGraph, rich snippets | AMC, ContentOptimizer                                            |
+| `internal_linking_optimizer`      | `skills/skills.json` | Topic clusters, link equity, orphans      | AMC, TechnicalSEOAuditor                                         |
+| `brand_consistency_engine`        | `skills/skills.json` | Runtime tokens, gradients, motion         | DesignAgent, AMC                                                 |
+| `accessibility_enforcement`       | `skills/skills.json` | WCAG AAA validation and ARIA enforcement  | AMC, DesignAgent, ReviewerAgent                                  |
+| `analytics_feedback_intelligence` | `skills/skills.json` | Heatmaps, replay, drop-off insights       | AMC, PerformanceAgent, MonitorAgent                              |
+| `deployment_release_intelligence` | `skills/skills.json` | Canary, rollback, flags, regressions      | AMC, PerformanceAgent, MonitorAgent                              |
+| `reputation_trust_signal`         | `skills/skills.json` | Testimonials, trust badges, review schema | AMC, ContentWriter, MedicalAgent, ResearcherAgent, ReviewerAgent |
+| `final_polish_orchestration`      | `skills/skills.json` | Post-validation premium polish meta-layer | AMC, DesignAgent, ReviewerAgent                                  |
 
 ### Sub-Agent Registry (LangChain Orchestrator)
 
-The following sub-agents are registered in `AMC_LangChain.py` → `_register_default_subagents()` and mirrored in `AGENTS.md`:
+`main.py` is the canonical repository entrypoint for this orchestration contract. It delegates standalone runtime execution to `AMC_LangChain.py`, while editor agents consume the mirrored policy through `.github/copilot-instructions.md` and the synced Kilocode rules.
+
+The following sub-agents are registered in `AMC_LangChain.py` → `_register_default_subagents()` and mirrored in `AGENTS.md`.
+
+Orchestrator capabilities:
+
+- **Risk-aware orchestration**: `assign_sub_agents()` reads per-skill risk levels from `skill_risk_map` propagated by the skill registry instead of defaulting to LOW
+- **100% embedding coverage**: All 33 skills in `skills/skills.json` have deterministic 32-dim embedding vectors for stable semantic routing
+- **Compliance guard**: PII scrubbing (12+ medical PII fields including PESEL, diagnosis, insurance_id), secret redaction, dangerous command blocking
+- **Structured logging**: `OperationLog` schema 1.1 with `actor` and `compliance_class` (standard / hipaa / gdpr) for HIPAA/GDPR audit trail compliance
+- **Allowed commands**: `skills/allowed_commands.json` terminal sandbox (24 commands with risk levels and timeouts)
 
 | Agent                         | Max Concurrent | Primary Skills                                       |
 | ----------------------------- | -------------- | ---------------------------------------------------- |

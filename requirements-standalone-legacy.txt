@@ -1,0 +1,4 @@
+langchain==0.0.353
+chromadb==0.4.24
+openai==0.28.1
+tiktoken==0.5.2

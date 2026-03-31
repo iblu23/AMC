@@ -28,6 +28,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
+from core.design_token_registry import load_design_token_registry
+
 logger = logging.getLogger("polish.brand_consistency")
 
 # ---------------------------------------------------------------------------
@@ -68,70 +70,18 @@ GLASS_LAYER_RE = re.compile(
 )
 """Detects GlassPanel usage or manual glass-layer references."""
 
+_DESIGN_TOKEN_REGISTRY = load_design_token_registry()
+DESIGN_TOKEN_SOURCE = "DESIGN.md#canonical-token-registry"
+REFERENCE_COMPONENTS: List[str] = _DESIGN_TOKEN_REGISTRY["REFERENCE_COMPONENTS"]
+RUNTIME_COMPONENT_ALIASES: Dict[str, str] = _DESIGN_TOKEN_REGISTRY["RUNTIME_COMPONENT_ALIASES"]
+
 
 # ---------------------------------------------------------------------------
 # System 16 — Design Token Library
 # ---------------------------------------------------------------------------
 
-# -- Colour tokens (AMC palette from DESIGN.md) --
-AMC_BRAND_COLOURS: Dict[str, str] = {
-    # ── Plum Scale ──
-    "brand-plum-deep": "#775262",
-    "brand-plum-dark": "#5B3B4A",
-    "brand-plum-darker": "#3F212E",
-    "brand-plum-light": "#977C89",
-    "brand-plum-soft": "#AE919D",
-    "brand-plum-mid-dark": "#866877",
-    # ── Surface Warm Scale ──
-    "surface-warm-1": "#FFFDFA",
-    "surface-warm-2": "#FCF8F2",
-    "surface-warm-3": "#FAF5EE",
-    # ── Champagne / Gold Accent ──
-    "brand-champagne": "#CEA378",
-    "brand-champagne-dark": "#B8845A",
-    "brand-champagne-light": "#C9935A",
-    # ── Text Tokens ──
-    "text-primary": "#2E192B",
-    "text-secondary": "rgba(46,25,43,0.82)",
-    "text-muted": "rgba(46,25,43,0.55)",
-    "text-description": "rgba(46,25,43,0.96)",
-    "text-headline-line2": "rgba(46,25,43,0.52)",
-    "text-wordmark": "rgba(46,25,43,0.82)",
-    "text-cta-primary": "rgba(46,25,43,0.80)",
-    "text-cta-secondary": "rgba(46,25,43,0.55)",
-    # ── Glass / Transparency ──
-    "glass-white-10": "rgba(255,255,255,0.1)",
-    "glass-white-20": "rgba(255,255,255,0.2)",
-    "glass-white-42": "rgba(255,255,255,0.42)",
-    "glass-white-48": "rgba(255,255,255,0.48)",
-    "glass-white-92": "rgba(255,255,255,0.92)",
-    "border-glass": "rgba(206,163,120,0.18)",
-    "border-glass-strong": "rgba(206,163,120,0.38)",
-    "border-cta-secondary": "rgba(93,58,93,0.28)",
-    # ── Decorative Dot ──
-    "decorative-dot": "rgba(119,82,98,0.42)",
-    # ── Panel Background Gradients (opaque warm beige) ──
-    "panel-bg-start": "rgba(255,253,250,0.76)",
-    "panel-bg-mid": "rgba(252,248,242,0.72)",
-    "panel-bg-end": "rgba(250,245,238,0.68)",
-    "panel-bg-fallback-start": "rgba(255,253,250,0.94)",
-    "panel-bg-fallback-mid": "rgba(252,248,242,0.92)",
-    "panel-bg-fallback-end": "rgba(250,245,238,0.90)",
-    # ── Logo Container ──
-    "logo-bg": "rgba(255,255,255,0.82)",
-    "logo-border": "rgba(206,163,120,0.22)",
-    # ── CTA Primary Button ──
-    "cta-primary-bg": "rgba(255,252,248,0.88)",
-    "cta-primary-shadow": "0 2px 12px rgba(46,25,43,0.07), 0 1px 0 rgba(255,255,255,0.9) inset",
-    "cta-primary-shadow-hover": "0 4px 18px rgba(93,58,93,0.14), 0 1px 0 rgba(255,255,255,0.9) inset",
-    "cta-primary-border-hover": "rgba(93,58,93,0.32)",
-    # ── CTA Secondary Button ──
-    "cta-secondary-bg-hover": "rgba(93,58,93,0.05)",
-    "cta-secondary-border-hover": "rgba(93,58,93,0.45)",
-    # ── Panel Shadow ──
-    "panel-shadow": "0 1px 0 rgba(255,255,255,0.92) inset, 0 8px 32px rgba(0,0,0,0.05)",
-    "logo-shadow": "0 2px 12px rgba(46,25,43,0.06), 0 1px 0 rgba(255,255,255,0.9) inset",
-}
+# -- Canonical tokens loaded from DESIGN.md --
+AMC_BRAND_COLOURS: Dict[str, str] = _DESIGN_TOKEN_REGISTRY["AMC_BRAND_COLOURS"]
 
 # -- Typography scale (rem-based, matching tailwind config) --
 TYPOGRAPHY_SCALE: Dict[str, float] = {
@@ -150,160 +100,13 @@ TYPOGRAPHY_SCALE: Dict[str, float] = {
     "text-9xl": 8.0,
 }
 
-# -- Hero-specific typography tokens --
-HERO_TYPOGRAPHY: Dict[str, Any] = {
-    "headline": {
-        "font-family": "var(--font-heading, serif)",
-        "font-weight": "normal",
-        "sizes": {
-            "default": "text-5xl",
-            "sm": "text-6xl",
-            "md": "text-7xl",
-            "lg": "text-8xl",
-        },
-        "line-height": "1.24",
-        "letter-spacing": "tight",
-        "color": "rgb(119, 82, 98)",
-    },
-    "headline-line2": {
-        "font-family": "var(--font-heading, serif)",
-        "font-weight": "light",
-        "sizes": {
-            "default": "text-4xl",
-            "sm": "text-5xl",
-            "md": "text-6xl",
-        },
-        "letter-spacing": "wide",
-        "color": "rgba(46,25,43,0.52)",
-    },
-    "wordmark": {
-        "font-family": "var(--font-body, sans-serif)",
-        "font-weight": "medium",
-        "size": "text-xs",
-        "letter-spacing": "0.22em",
-        "text-transform": "uppercase",
-        "color": "rgba(46,25,43,0.82)",
-    },
-    "description": {
-        "font-family": "var(--font-body, sans-serif)",
-        "font-weight": "medium",
-        "sizes": {
-            "default": "text-base",
-            "sm": "text-lg",
-            "md": "text-xl",
-        },
-        "line-height": "relaxed",
-        "letter-spacing": "wide",
-        "color": "rgba(46,25,43,0.96)",
-    },
-    "cta": {
-        "font-family": "var(--font-body, sans-serif)",
-        "font-weight": "medium",
-        "size": "text-sm",
-        "letter-spacing": "0.14em",
-        "text-transform": "uppercase",
-    },
-}
+HERO_TYPOGRAPHY: Dict[str, Any] = _DESIGN_TOKEN_REGISTRY["HERO_TYPOGRAPHY"]
 
-# -- Gradient definitions --
-GRADIENT_DEFINITIONS: Dict[str, str] = {
-    "decorative-line": (
-        "linear-gradient(90deg, "
-        "transparent 0%, rgba(174,145,157,0.5) 12%, rgba(174,145,159,0.5) 24%, "
-        "rgba(151,124,137,0.5) 36%, rgba(143,116,129,0.5) 48%, rgba(134,104,119,0.5) 60%, "
-        "rgba(119,82,98,0.5) 72%, rgba(91,59,74,0.5) 84%, rgba(63,33,46,0.5) 92%, "
-        "transparent 100%)"
-    ),
-    "border-stroke": (
-        "linear-gradient(148deg, "
-        "rgba(91,59,74,0.75) 0%, rgba(119,82,98,0.75) 18%, rgba(151,124,137,0.75) 38%, "
-        "rgba(174,145,157,0.75) 50%, rgba(151,124,137,0.75) 62%, rgba(134,104,119,0.75) 82%, "
-        "rgba(63,33,46,0.75) 100%)"
-    ),
-    "panel-background": (
-        "linear-gradient(160deg, "
-        "rgba(255,253,250,0.76) 0%, rgba(252,248,242,0.72) 45%, "
-        "rgba(250,245,238,0.68) 100%)"
-    ),
-    "panel-background-fallback": (
-        "linear-gradient(160deg, "
-        "rgba(255,253,250,0.94) 0%, rgba(252,248,242,0.92) 45%, "
-        "rgba(250,245,238,0.90) 100%)"
-    ),
-    "glass-shimmer": (
-        "linear-gradient(120deg, "
-        "transparent 20%, rgba(206,163,120,0.4) 36%, rgba(255,253,250,0.6) 42%, "
-        "rgba(206,163,120,0.4) 48%, transparent 64%)"
-    ),
-    "hero-background-top": (
-        "radial-gradient(ellipse at top right, "
-        "rgba(243,232,255,0.40) 0%, transparent 70%)"
-    ),
-    "hero-background-bottom": (
-        "radial-gradient(ellipse at bottom left, "
-        "rgba(255,248,235,0.50) 0%, transparent 70%)"
-    ),
-    "hero-vignette": (
-        "linear-gradient(to bottom, "
-        "rgba(255,255,255,0.42) 0%, transparent 50%, rgba(255,255,255,0.48) 100%)"
-    ),
-    "hero-mask": (
-        "linear-gradient(to bottom, "
-        "black 85%, transparent 100%)"
-    ),
-    "page-intro-mask": (
-        "linear-gradient(to bottom, "
-        "black 70%, transparent 100%)"
-    ),
-}
+GRADIENT_DEFINITIONS: Dict[str, str] = _DESIGN_TOKEN_REGISTRY["GRADIENT_DEFINITIONS"]
 
-# -- Animation / easing tokens --
-ANIMATION_TOKENS: Dict[str, Any] = {
-    "hero-ease": [0.22, 0.61, 0.36, 1],
-    "glass-shimmer-keyframes": {
-        "0%, 100%": "background-position: 200% center",
-        "50%": "background-position: -200% center",
-    },
-    "glass-shimmer-duration": "6s",
-    "glass-shimmer-timing": "ease-in-out infinite",
-    "glass-shimmer-bg-size": "200% 100%",
-    "glass-shimmer-opacity": "0.035",
-    "panel-mount-duration": "700ms",
-    "panel-mount-ease": "cubic-bezier(.22,.61,.36,1)",
-    "reveal-stagger": "0.08",
-    "reveal-stagger-tablet": "0.1",
-    "reveal-duration-scale-tablet": "0.8",
-}
+ANIMATION_TOKENS: Dict[str, Any] = _DESIGN_TOKEN_REGISTRY["ANIMATION_TOKENS"]
 
-# -- Layout tokens --
-LAYOUT_TOKENS: Dict[str, Any] = {
-    "panel-border-radius": "2rem",
-    "panel-border": "1px solid rgba(206,163,120,0.18)",
-    "panel-padding-x": {
-        "default": "px-6",
-        "sm": "sm:px-10",
-    },
-    "panel-padding-y": {
-        "default": "py-12",
-        "sm": "sm:py-16",
-        "md": "md:py-20",
-    },
-    "logo-size": {
-        "default": "w-16 h-16",
-        "sm": "sm:w-20 sm:h-20",
-    },
-    "logo-border-radius": "rounded-2xl",
-    "cta-padding": "px-9 py-3.5",
-    "cta-border-radius": "rounded-full",
-    "decorative-line-width": "w-8",
-    "decorative-line-width-diamond": "w-10",
-    "diamond-size": "w-1 h-1",
-    "diamond-rotation": "rotate-45",
-    "page-intro-height": "70vh",
-    "hero-mask-height": "100%",
-    "backdrop-filter": "blur(24px) saturate(1.45) brightness(1.01)",
-    "backdrop-filter-section": "blur(32px) saturate(1.6) brightness(1.02)",
-}
+LAYOUT_TOKENS: Dict[str, Any] = _DESIGN_TOKEN_REGISTRY["LAYOUT_TOKENS"]
 
 # -- Valid border radius tokens --
 VALID_BORDER_RADII_PX: Set[int] = {0, 2, 4, 6, 8, 12, 16, 24, 9999}
@@ -1209,10 +1012,8 @@ the AMC design system token library.
 Capabilities:
   - Colour token compliance: detect hard-coded hex values outside the
     brand palette and suggest the closest token replacement.
-    Brand palette: #775262 (plum-deep), #5B3B4A (plum-dark), #3F212E (plum-darker),
-    #977C89 (plum-light), #AE919D (plum-soft), #866877 (plum-mid-dark),
-    #FFFDFA (surface-warm-1), #FCF8F2 (surface-warm-2), #FAF5EE (surface-warm-3),
-    #CEA378 (champagne), #B8845A (champagne-dark), #C9935A (champagne-light).
+        The canonical registry lives in DESIGN.md; implementation references stay
+        aligned through the hero/intro component aliases defined there.
   - WCAG AA contrast ratio validation for text-on-background pairs.
   - Typographic hierarchy adherence: verify scale usage and heading
     order (no h1→h3 skips).
@@ -1222,9 +1023,10 @@ Capabilities:
   - GlassPanel layer-model integrity (L0–L5).
   - Microinteraction presence (transition / duration classes).
   - Gradient compliance: verify decorative-line, border-stroke,
-    panel-background, glass-shimmer gradients use token library.
-  - Animation compliance: hero-ease [0.22,0.61,0.36,1],
-    glass-shimmer 6s ease-in-out infinite, panel-mount 700ms.
+        panel-background, panel-background-fallback, and glass-shimmer gradients use
+        the canonical DESIGN.md registry.
+    - Animation compliance: hero-ease, glass-shimmer, and panel-mount tokens use
+        the canonical DESIGN.md registry.
   - Auto-correction preset suggestions.
 """
 
@@ -1244,36 +1046,14 @@ _BRAND_CONSISTENCY_OUTPUT_SCHEMA: Dict[str, Any] = {
         "animation_compliance": 0,
     },
     "design_tokens": {
-        "colours": {
-            "plum-deep": "#775262",
-            "plum-dark": "#5B3B4A",
-            "plum-darker": "#3F212E",
-            "champagne": "#CEA378",
-            "surface-warm-1": "#FFFDFA",
-            "text-primary": "#2E192B",
-        },
-        "typography": {
-            "headline": "font-heading, text-5xl→text-8xl, line-height 1.24",
-            "wordmark": "font-body, text-xs, letter-spacing 0.22em, uppercase",
-            "description": "font-body, text-base→text-xl, line-height relaxed",
-            "cta": "font-body, text-sm, letter-spacing 0.14em, uppercase",
-        },
-        "gradients": {
-            "decorative-line": "linear-gradient(90deg, transparent→plum scale→transparent)",
-            "border-stroke": "linear-gradient(148deg, plum-dark→plum-light→plum-darker)",
-            "panel-background": "linear-gradient(160deg, warm-1→warm-2→warm-3)",
-            "glass-shimmer": "linear-gradient(120deg, transparent→champagne→white→champagne→transparent)",
-        },
-        "layout": {
-            "panel-border-radius": "2rem",
-            "cta-border-radius": "rounded-full",
-            "backdrop-filter": "blur(24px) saturate(1.45) brightness(1.01)",
-        },
-        "animation": {
-            "hero-ease": "[0.22, 0.61, 0.36, 1]",
-            "glass-shimmer": "6s ease-in-out infinite",
-            "panel-mount": "700ms cubic-bezier(.22,.61,.36,1)",
-        },
+        "source": DESIGN_TOKEN_SOURCE,
+        "colours": dict(AMC_BRAND_COLOURS),
+        "typography": dict(HERO_TYPOGRAPHY),
+        "gradients": dict(GRADIENT_DEFINITIONS),
+        "layout": dict(LAYOUT_TOKENS),
+        "animation": dict(ANIMATION_TOKENS),
+        "reference_components": list(REFERENCE_COMPONENTS),
+        "runtime_component_aliases": dict(RUNTIME_COMPONENT_ALIASES),
     },
     "corrections_applied": [
         "Replace rgba(206,163,120,0.24) with brand-champagne",

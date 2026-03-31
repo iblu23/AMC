@@ -29,35 +29,45 @@ minimizing friction, and reinforcing exclusivity and discretion across
 the consultation journey.
 
 Focus Areas:
-  - Confidence drop-off diagnosis (not just friction).
-  - Primary consultation pathway clarity with concierge-style CTAs.
-  - Emotional assurance and outcome-oriented messaging.
-  - Subtle, trust-led experimentation (not aggressive CRO tactics).
-  - Alignment with high-net-worth patient expectations.
+    - Confidence drop-off diagnosis across procedure, physician, pricing,
+        and consultation surfaces.
+    - Primary private-consultation pathway clarity with concierge-style CTAs
+        and privacy-led reassurance.
+    - Emotional assurance, surgeon-led authority cues, and expectation-safe
+        outcome framing.
+    - Subtle, trust-led experimentation for premium medical decision journeys,
+        never aggressive consumer CRO patterns.
+    - Alignment with affluent domestic and international patient expectations,
+        including discretion and travel-planning confidence.
 """
 
 _CRO_OUTPUT_SCHEMA: Dict[str, Any] = {
-    "surface": "/treatment-page",
+    "surface": "/zabiegi/rhinoplasty/szczecin",
     "primary_goal": "private_consultation_request",
     "funnel_findings": [
-        "Confidence drop-off between hero section and surgeon credibility proof",
-        "Primary CTA lacks exclusivity and feels transactional",
-        "Too many competing actions reduce perceived premium experience",
+        "Confidence drops between the hero promise and visible surgeon-proof content",
+        "The primary CTA feels book-now transactional instead of private-consultation led",
+        "Competing actions dilute the discreet, premium decision pathway",
     ],
     "cta_recommendations": [
         "Replace generic CTAs with 'Request a Private Consultation'",
-        "Introduce concierge-style microcopy reinforcing discretion",
-        "Limit above-the-fold actions to a single, high-confidence pathway",
+        "Introduce concierge-style microcopy reinforcing discretion and expert guidance",
+        "Limit above-the-fold actions to a single high-confidence consultation pathway",
     ],
     "copy_experiments": [
-        "Test surgeon-led reassurance messaging in hero section",
-        "Test outcome-focused phrasing vs procedure-focused phrasing",
-        "Test discreet luxury tone vs clinical tone in CTA language",
+        "Test surgeon-led reassurance messaging in the hero before pricing cues",
+        "Test recovery-clarity phrasing versus procedure-only framing",
+        "Test discreet private-consultation language versus generic booking language",
     ],
     "experiment_hypotheses": [
         "Introducing a named surgeon in the hero increases consultation intent",
         "Soft, privacy-led CTA language improves high-value lead quality",
-        "Reducing visible friction (form steps, fields) increases completion rates",
+        "Reducing visible friction while preserving trust signals increases completion rates",
+    ],
+    "luxury_positioning_checks": [
+        "Avoid price-first messaging above the fold",
+        "Keep consultation actions framed around discretion and expertise",
+        "Present travel support as reassurance, not discount-driven urgency",
     ],
     "sub_agent_results": [],
 }
@@ -78,33 +88,43 @@ Strengthen perceived medical authority, discretion, and elite positioning
 through surgeon-led credibility signals and high-trust content structures.
 
 Focus Areas:
-  - Surgeon authority prominence (credentials, experience, recognition).
-  - Evidence-backed outcomes and procedural transparency.
-  - Depth of recovery, safety, and expectation-setting content.
-  - Removal of generic or commoditized content patterns.
-  - Reinforcement of exclusivity, privacy, and patient care standards.
+    - Surgeon authority prominence with credentials, experience, recognition,
+        clinic standards, and visible medical review ownership.
+    - Evidence-backed outcomes, medically safe claims, and procedural
+        transparency without guarantees.
+    - Depth of recovery, safety, aftercare, and expectation-setting content,
+        especially for premium and international patients.
+    - Removal of generic, commoditized, or SEO-obvious content patterns that
+        undermine trust.
+    - Reinforcement of exclusivity, privacy, follow-up care, and patient
+        support standards expected from a luxury clinic.
 """
 
 _EEAT_OUTPUT_SCHEMA: Dict[str, Any] = {
-    "content_scope": "/treatment-page",
+    "content_scope": "/zabiegi/rhinoplasty/szczecin",
     "eeat_score": 93,
     "author_signal_findings": [
-        "Surgeon credentials not consistently reinforced throughout page",
-        "Lack of visible medical review or accreditation signals",
+        "Surgeon credentials are introduced once but not reinforced near key decision points",
+        "Medical review ownership and accreditation signals remain too implicit",
     ],
     "topical_gaps": [
-        "Recovery experience lacks sensory and lifestyle detail expected by premium patients",
-        "Limited emphasis on personalized treatment planning",
+        "Recovery guidance lacks lifestyle, travel, and aftercare detail expected by premium patients",
+        "Personalized treatment-planning depth is weaker than the clinic's luxury positioning",
     ],
     "trust_signal_recommendations": [
         "Integrate surgeon credentials inline with key decision points",
         "Add discreet patient outcome narratives (case-based, not testimonial-heavy)",
         "Highlight clinic standards, certifications, and surgical environment quality",
-        "Introduce 'what to expect' journey with clarity and reassurance",
+        "Introduce a 'what to expect' journey with clarity, variability, and reassurance",
     ],
     "content_pruning_flags": [
         "Generic FAQ sections dilute premium positioning",
         "Overly SEO-driven sections reduce perceived authority",
+    ],
+    "medical_safety_checks": [
+        "Avoid absolute outcome language and guarantees",
+        "Acknowledge variability in recovery and suitability",
+        "Direct treatment decisions toward consultation with the surgeon",
     ],
     "sub_agent_results": [],
 }

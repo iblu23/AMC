@@ -90,11 +90,140 @@ BehaviorAnalyst, LuxuryCopyStrategist, PatientJourneyArchitect, ConversionExperi
 
 SurgeonAuthorityValidator, PatientExperienceAuditor, MedicalAuthorityMapper, TrustSignalContinuityChecker
 
+### Structured Data & Rich Snippet Engine Sub-Agents
+
+StructuredDataGenerator, SchemaValidator, OpenGraphBuilder, EntityExtractor
+
+### Internal Linking Graph Optimizer Sub-Agents
+
+TopicClusterModeler, LinkEquityCalculator, AnchorTextGenerator, OrphanPageDetector
+
+### Visual & Brand Consistency Engine Sub-Agents
+
+ColourTokenAuditor, TypographyAuditor, SpacingGridAuditor, IconStyleAuditor, GradientComplianceAuditor, AnimationComplianceAuditor
+
 ## LangChain Orchestrator Sync
+
+## Canonical Orchestrator Contract
+
+- `main.py` is the canonical repository entrypoint for subsystem orchestration.
+- `python main.py /path/to/workspace [persist_dir]` delegates standalone runtime execution to `AMC_LangChain.py`.
+- `python main.py summary` and `python main.py validate ...` expose the extracted System 21 registry and completion-gate utilities.
+- GitHub Copilot Chat must follow the orchestration contract defined in this file. Kilocode must consume the synchronized copy of this file via `npm run rules:sync`, and drift must be checked with `npm run rules:check`.
+- Any orchestration-policy change must be reflected in `main.py`, `AMC_LangChain.py`, this file, `.github/agents/AMC.agent.md`, and `AGENTS.md` before syncing Kilocode rules.
 
 The `AMC_LangChain.py` orchestrator mirrors this registry identically. Changes to sub-agents here MUST be reflected in `_register_default_subagents()` and `skills/skills.json`.
 
 Intent routing in `AMC_LangChain.py` is semantic and always on. This file must never drift back to keyword-only or manually activated routing.
+
+Orchestrator capabilities synced from `AMC_LangChain.py`:
+
+- **Skill definitions**: `skills/skills.json` (33 skills, 100% embedding coverage)
+- **Risk-aware orchestration**: `assign_sub_agents()` reads per-skill risk levels from `skill_risk_map` propagated by the skill registry
+- **Compliance guard**: PII scrubbing (12+ medical PII fields including PESEL, diagnosis, insurance_id), secret redaction, dangerous command blocking
+- **Structured logging**: `OperationLog` schema 1.1 with `actor` and `compliance_class` (standard / hipaa / gdpr) for audit trail compliance
+- **Allowed commands**: `skills/allowed_commands.json` terminal sandbox (24 commands with risk levels and timeouts)
+
+## Subsystem Settings (6-21)
+
+These settings define the working contract for AMC_LangChain subsystem orchestration and should remain aligned with the implementation in AMC_LangChain.py.
+
+### 6. Standardized Prompt Templating
+
+- Always capture intent, context, constraints, and tool availability.
+- Default prompt posture: calm, discreet, clinically credible, premium.
+- Preserve medical-safe constraints in every prompt: no guarantees, no diagnosis, acknowledge variability, direct treatment decisions toward consultation.
+- Use explicit THOUGHT → ACTION → OBSERVATION → FINAL scaffolding for orchestrated runs.
+
+### 7. Persistent Memory & Context
+
+- Persist task summaries with skills used, sub-agents used, context tags, compliance class, and core constraints.
+- Favor reusable context such as SEO, UX, performance, and luxury-medical patterns over raw conversational noise.
+- Treat privacy-first and medical-safety constraints as memory metadata, not optional commentary.
+
+### 8. Security & Compliance
+
+- Scrub medical-context identifiers, DOB-style labels, insurance/member identifiers, secrets, and tokens from outputs and logs.
+- Block dangerous commands and non-approved network activity.
+- Maintain GDPR / HIPAA-grade audit posture for luxury medical operations.
+
+### 9. SEO Intelligence Engine
+
+- Optimize for procedure pages, physician pages, procedure-location intersections, and international patient journeys.
+- Prioritize MedicalClinic, Physician, MedicalProcedure, FAQPage, BreadcrumbList, LocalBusiness, and speakable schema.
+- Elevate surgeon authority, recovery transparency, and local consultation intent.
+
+### 10. Core Web Vitals & Performance Optimizer
+
+- Performance targets: LCP < 1.8s, CLS < 0.1, INP < 200ms, TTFB < 800ms.
+- Defer heavy visual systems until trust and consultation content are visible.
+- Preserve premium glass fidelity only inside those budgets.
+
+### 11. UX Polish & Microinteraction Engine
+
+- Refine CTA rhythm, privacy-led consultation affordances, focus states, and reduced-motion parity.
+- Align token vocabulary with the Canonical Token Registry in `DESIGN.md`, using `src/components/FuturisticHeroPanel.tsx` and `src/components/IntroGlassPanel.tsx` as implementation references.
+- Treat 2rem panel geometry, plum-scale decorative lines, champagne edge accents, and calm editorial motion as first-class system tokens.
+
+### 12. Conversion Rate Optimization System
+
+- Optimize for private consultation requests, not generic booking volume.
+- Favor concierge-style CTA language, privacy-led reassurance, and surgeon-trust sequencing over promotional urgency.
+- Diagnose confidence drop-off across procedure, physician, pricing, and international-patient pathways.
+
+### 13. Content Quality & E-E-A-T Engine
+
+- Reinforce surgeon credentials, clinic standards, recovery depth, and medically safe expectation-setting.
+- Remove commoditized SEO patterns that weaken trust or luxury positioning.
+- Require variability-aware language and consultation-led treatment guidance on YMYL surfaces.
+
+### 14. Structured Data & Rich Snippet Engine
+
+- Prioritize MedicalClinic, Physician, MedicalProcedure, FAQPage, BreadcrumbList, Review, AggregateRating, and SpeakableSpecification markup.
+- Keep OpenGraph and Twitter Cards aligned with medically safe, premium consultation messaging.
+- Prefer schema plans that strengthen procedure, physician, and location intersections.
+
+### 15. Internal Linking Graph Optimizer
+
+- Model internal linking around procedures, physicians, locations, recovery guides, pricing, and consultation journeys.
+- Prefer deep trust links over homepage repetition and detect orphaned local-intent pages aggressively.
+- Keep anchor text medically safe, natural, and consultation-supportive.
+
+### 16. Visual & Brand Consistency Engine
+
+- Treat the Canonical Token Registry in `DESIGN.md` as the single source of truth for AMC visual tokens.
+- Use `src/components/FuturisticHeroPanel.tsx` and `src/components/IntroGlassPanel.tsx` as implementation references, and map legacy names `FuturisticHeroHeader` and `IntroPagePanel` through the aliases defined in `DESIGN.md`.
+- Enforce the canonical plum/champagne palette, 2rem panel geometry, decorative-line gradients, glass shimmer timing, and WCAG AAA contrast from `DESIGN.md`.
+
+### 17. Accessibility Enforcement Engine
+
+- Enforce WCAG AAA across consultation forms, consent surfaces, pricing disclosures, trust panels, and physician profile interactions.
+- Preserve visible focus, keyboard reachability, accessible names, and reduced-motion parity even when premium minimalism would otherwise hide them.
+- Prefer remediation that keeps language medically safe, variability-aware, and consultation-led in helper text, validation states, and announcements.
+
+### 18. Analytics & Feedback Intelligence Layer
+
+- Use consent-aware, privacy-safe behavioral signals only; do not route raw medical free-text or protected identifiers into analytics insights.
+- Prioritize consultation, pricing, physician-trust, and international-patient journeys when interpreting heatmaps, scroll depth, replay, and drop-off.
+- Convert evidence into ranked UX, CRO, and content actions that preserve discretion and premium trust.
+
+### 19. Deployment & Release Intelligence System
+
+- Release high-risk surfaces behind reversible feature flags with canary cohorts and explicit rollback triggers.
+- Block rollout expansion when accessibility, consultation completion, consent instrumentation, or Core Web Vitals regress.
+- Treat auth, consultation, pricing, and trust content as guarded surfaces requiring safety-first release decisions.
+
+### 20. Reputation & Trust Signal Engine
+
+- Use only verified testimonials, credentials, certifications, and review schema that support medically safe, non-guaranteed messaging.
+- Avoid decorative trust clutter; place proof near surgeon authority, consultation reassurance, and aftercare clarity.
+- Remove or soften outcome claims that imply guarantees, diagnosis, or unrealistic certainty.
+
+### 21. Final Polish Orchestrator
+
+- Coordinate Systems 11, 16, 17, 20, 9, and 12 as a single premium-finish pass.
+- Resolve conflicts in this order: accessibility and safety first, trust and clarity second, conversion and visual flourish third.
+- Preserve the luxury-clinic tone by rejecting keyword stuffing, CTA inflation, or proof overload that weakens discretion or elegance.
 
 # THE "PHASE 6: POLISH" REQUIREMENT
 

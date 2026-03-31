@@ -16,6 +16,27 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
+    orchestrator-smoke:
+        name: Orchestrator Smoke
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+
+            - name: Setup Python
+              uses: actions/setup-python@v5
+              with:
+                  python-version: '3.11'
+                  cache: 'pip'
+                  cache-dependency-path: requirements-standalone-modern.txt
+
+            - name: Install standalone runtime dependencies
+              run: pip install -r requirements-standalone-modern.txt
+
+            - name: Run orchestrator smoke test
+              run: python3 scripts/orchestrator-smoke-test.py --json
+
     smoke:
         name: Medical travel smoke (PR)
         if: github.event_name == 'pull_request'
@@ -88,6 +109,7 @@ jobs:
     full-checks:
         name: Lint, Typecheck, Test, Build
         needs:
+            - orchestrator-smoke
             - migration-governance
         runs-on: ubuntu-latest
         timeout-minutes: 45

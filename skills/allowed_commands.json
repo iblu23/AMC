@@ -82,6 +82,30 @@
             "timeout_seconds": 30,
             "max_output_bytes": 16384
         },
+        "npm run test": {
+            "description": "Run test suite (alternative)",
+            "risk_level": "low",
+            "timeout_seconds": 180,
+            "max_output_bytes": 131072
+        },
+        "npm install": {
+            "description": "Install dependencies",
+            "risk_level": "medium",
+            "timeout_seconds": 180,
+            "max_output_bytes": 65536
+        },
+        "npm ci": {
+            "description": "Clean install dependencies",
+            "risk_level": "medium",
+            "timeout_seconds": 180,
+            "max_output_bytes": 65536
+        },
+        "npx tsx": {
+            "description": "Execute TypeScript scripts via tsx",
+            "risk_level": "medium",
+            "timeout_seconds": 120,
+            "max_output_bytes": 65536
+        },
         "cat": {
             "description": "Display file contents",
             "risk_level": "low",

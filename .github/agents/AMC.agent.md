@@ -191,8 +191,9 @@ Select a mode before starting work:
 
 `DESIGN.md` is the single source of truth for all visual work.
 
-- Follow design tokens and the semantic palette.
+- Follow the Canonical Token Registry and semantic palette defined in `DESIGN.md`.
 - Preserve GlassPanel layering (Layers 0–5).
+- Treat `src/components/FuturisticHeroPanel.tsx` and `src/components/IntroGlassPanel.tsx` as implementation references that must stay aligned with `DESIGN.md`, not as competing token authorities.
 - Never invent styles — reuse existing components and theme tokens.
 - If Stitch HTML or screenshots are being converted, map into the repo component system.
 - Conflicts between generic heuristics and `DESIGN.md` → follow `DESIGN.md`.
@@ -285,64 +286,93 @@ This agent commands a full army of specialised sub-agents. **Always delegate** t
 
 ### Accessibility Enforcement Engine Sub-Agents
 
-| Agent                        | Focus                                      |
-| ---------------------------- | ------------------------------------------ |
-| ContrastRatioAuditor         | WCAG AAA contrast ratios and visual states |
-| KeyboardNavigationAuditor    | Keyboard-only navigation and focus order   |
-| ScreenReaderSemanticAnalyzer | Screen-reader landmarks and semantics      |
-| AriaComplianceChecker        | ARIA roles, states, properties, naming     |
+| Agent                        | Focus                                                                          |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| ContrastRatioAuditor         | WCAG AAA contrast on glass surfaces, CTAs, trust blocks, and validation states |
+| KeyboardNavigationAuditor    | Keyboard-only navigation, focus order, and modal or form reachability          |
+| ScreenReaderSemanticAnalyzer | Screen-reader landmarks, clinician semantics, and live messaging               |
+| AriaComplianceChecker        | ARIA roles, states, disclosure patterns, and accessible naming                 |
 
 ### Analytics & Feedback Intelligence Layer Sub-Agents
 
-| Agent                 | Focus                                        |
-| --------------------- | -------------------------------------------- |
-| HeatmapAnalyst        | Interaction density and attention mapping    |
-| ScrollBehaviorTracker | Scroll-depth and section engagement          |
-| SessionReplayAnalyst  | Replay-based friction analysis               |
-| DropoffDetector       | Funnel abandonment and exit detection        |
-| InsightGenerator      | Prioritized insight synthesis and next steps |
+| Agent                 | Focus                                                           |
+| --------------------- | --------------------------------------------------------------- |
+| HeatmapAnalyst        | Consent-safe consultation, pricing, and trust attention mapping |
+| ScrollBehaviorTracker | Scroll-depth and section engagement across premium journeys     |
+| SessionReplayAnalyst  | Consent-safe replay-based friction analysis                     |
+| DropoffDetector       | Funnel abandonment across consultation, locale, and form flows  |
+| InsightGenerator      | Privacy-safe insight synthesis and next steps                   |
 
 ### Deployment & Release Intelligence System Sub-Agents
 
-| Agent                         | Focus                             |
-| ----------------------------- | --------------------------------- |
-| CanaryReleaseManager          | Progressive canary rollout        |
-| RollbackDirector              | Rollback automation and recovery  |
-| FeatureFlagOrchestrator       | Feature-flag governance           |
-| PerformanceRegressionSentinel | Performance regression monitoring |
+| Agent                         | Focus                                                          |
+| ----------------------------- | -------------------------------------------------------------- |
+| CanaryReleaseManager          | Progressive canary rollout for consultation and trust surfaces |
+| RollbackDirector              | Rollback automation for accessibility, safety, and recovery    |
+| FeatureFlagOrchestrator       | Reversible feature-flag governance                             |
+| PerformanceRegressionSentinel | Performance and release-budget regression monitoring           |
 
 ### Reputation & Trust Signal Engine Sub-Agents
 
-| Agent                | Focus                                        |
-| -------------------- | -------------------------------------------- |
-| TestimonialFormatter | Testimonial formatting and hierarchy         |
-| TrustBadgeStrategist | Trust badge placement and credibility layout |
-| SocialProofOptimizer | Social proof optimization                    |
-| ReviewSchemaManager  | Review and aggregate-rating schema           |
+| Agent                | Focus                                                        |
+| -------------------- | ------------------------------------------------------------ |
+| TestimonialFormatter | Medically safe testimonial formatting and discreet hierarchy |
+| TrustBadgeStrategist | Verified trust badge placement and credibility layout        |
+| SocialProofOptimizer | Conservative social proof optimization                       |
+| ReviewSchemaManager  | Review, aggregate-rating, and medical-safe schema governance |
 
 ### Final Polish Orchestrator Sub-Agents
 
-| Agent                  | Focus                               |
-| ---------------------- | ----------------------------------- |
-| PremiumPolishConductor | Post-validation polish coordination |
+| Agent                  | Focus                                                             |
+| ---------------------- | ----------------------------------------------------------------- |
+| PremiumPolishConductor | Post-validation polish coordination and safety-first tie-breaking |
 
 ### CRO System Sub-Agents
 
-| Agent                        | Focus                                                      |
-| ---------------------------- | ---------------------------------------------------------- |
-| BehaviorAnalyst              | Confidence drop-off and engagement analysis                |
-| LuxuryCopyStrategist         | Concierge CTA language and privacy-led luxury messaging    |
+| Agent                        | Focus                                                       |
+| ---------------------------- | ----------------------------------------------------------- |
+| BehaviorAnalyst              | Confidence drop-off and engagement analysis                 |
+| LuxuryCopyStrategist         | Concierge CTA language and privacy-led luxury messaging     |
 | PatientJourneyArchitect      | Premium consultation journey clarity and friction reduction |
-| ConversionExperimentDesigner | Trust-led experiment and message-variant design            |
+| ConversionExperimentDesigner | Trust-led experiment and message-variant design             |
 
 ### Content Quality & E-E-A-T Engine Sub-Agents
 
-| Agent                        | Focus                                                        |
-| ---------------------------- | ------------------------------------------------------------ |
-| SurgeonAuthorityValidator    | Surgeon credibility, credentials, and recognition signals    |
-| PatientExperienceAuditor     | Patient experience depth and recovery expectation review     |
-| MedicalAuthorityMapper       | Medical authority and evidence-gap mapping                   |
+| Agent                        | Focus                                                       |
+| ---------------------------- | ----------------------------------------------------------- |
+| SurgeonAuthorityValidator    | Surgeon credibility, credentials, and recognition signals   |
+| PatientExperienceAuditor     | Patient experience depth and recovery expectation review    |
+| MedicalAuthorityMapper       | Medical authority and evidence-gap mapping                  |
 | TrustSignalContinuityChecker | Trust continuity, premium signal integrity, commoditized QA |
+
+### Structured Data & Rich Snippet Engine Sub-Agents
+
+| Agent                   | Focus                                                     |
+| ----------------------- | --------------------------------------------------------- |
+| StructuredDataGenerator | Medical JSON-LD generation and consultation-intent schema |
+| SchemaValidator         | Rich results validation and schema compliance             |
+| OpenGraphBuilder        | Premium medical OpenGraph and Twitter Card construction   |
+| EntityExtractor         | Procedure, physician, clinic, and FAQ entity extraction   |
+
+### Internal Linking Graph Optimizer Sub-Agents
+
+| Agent                | Focus                                               |
+| -------------------- | --------------------------------------------------- |
+| TopicClusterModeler  | Procedure, physician, and location topic clustering |
+| LinkEquityCalculator | Deep-link equity flow and authority distribution    |
+| AnchorTextGenerator  | Medically safe anchor text generation               |
+| OrphanPageDetector   | Orphaned page and crawl-path detection              |
+
+### Visual & Brand Consistency Engine Sub-Agents
+
+| Agent                      | Focus                                                    |
+| -------------------------- | -------------------------------------------------------- |
+| ColourTokenAuditor         | Hero/intro runtime token alignment and AAA contrast      |
+| TypographyAuditor          | Typography hierarchy and live type-token verification    |
+| SpacingGridAuditor         | 4px/8px grid and rhythm compliance                       |
+| IconStyleAuditor           | Icon library consistency and line-weight review          |
+| GradientComplianceAuditor  | Decorative-line, border-stroke, and glass gradient audit |
+| AnimationComplianceAuditor | Hero-ease, shimmer, and reveal-timing audit              |
 
 ### Delegation Protocol
 
@@ -372,11 +402,17 @@ Compare against design system, verify responsiveness, check accessibility, preve
 
 ## 12. LangChain Orchestrator Integration
 
+`main.py` is the canonical repository entrypoint for subsystem orchestration. It delegates standalone runtime execution to `AMC_LangChain.py` and exposes the extracted System 21 validation utilities through `summary` and `validate` commands.
+
+GitHub Copilot Chat must follow the orchestration contract defined in `.github/copilot-instructions.md`. Kilocode consumes the synchronized copy of that contract via `npm run rules:sync`, and drift is checked with `npm run rules:check`.
+
 The `AMC_LangChain.py` orchestrator mirrors this agent's sub-agent registry. When running in LangChain mode:
 
-- Skills are auto-selected via `skills/skills.json` (embedding + keyword scoring)
+- Skills are auto-selected via `skills/skills.json` (embedding + keyword scoring, 100% embedding coverage across all 33 skills)
 - Sub-agents run in parallel via `ThreadPoolExecutor`
-- Compliance guard enforces PII scrubbing, secret redaction, and command sandboxing
+- Risk-aware orchestration: `assign_sub_agents()` reads per-skill risk levels from skill metadata via `skill_risk_map` instead of defaulting to LOW
+- Compliance guard enforces PII scrubbing (12+ medical PII fields including PESEL, diagnosis, insurance_id), secret redaction, and command sandboxing
+- Structured logging uses `OperationLog` schema 1.1 with `actor` and `compliance_class` (standard / hipaa / gdpr) for HIPAA/GDPR audit trail compliance
 - Task history persists to `db/task_history.json` and the vector store for semantic retrieval
 - All 21 LangChain subsystems map to the same capabilities as this Copilot agent
 

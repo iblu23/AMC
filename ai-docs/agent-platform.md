@@ -91,3 +91,10 @@ External systems are integrated through a mixed connector model so the platform 
 - Shared AMC logging for all orchestration runs
 - Runtime memory persistence with optional vector sync when endpoints are configured
 - Recent run history retained in runtime memory for admin review
+
+## Standalone Runtime Profiles
+
+- Modern compatibility profile: install `requirements-standalone-modern.txt` to run `main.py` and `AMC_LangChain.py` against LangChain 1.2.13 with the split provider packages.
+- Legacy compatibility profile: install `requirements-standalone-legacy.txt` to reproduce the older monolithic LangChain API shape that the original runtime targeted.
+- Local bootstrap helper: run `python3 scripts/bootstrap-standalone-runtime.py --profile modern` to create a local venv and install the selected profile automatically.
+- CI smoke tests use the modern profile and validate semantic routing plus the `main.py` handoff into `AMC_LangChain.py` without requiring LLM credentials.

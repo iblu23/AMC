@@ -105,37 +105,44 @@ Dominate SERP real estate through automated, validated structured data
 injection that maximises rich result eligibility.
 
 Capabilities:
-  - Automatic JSON-LD generation for FAQPage, BreadcrumbList, Product,
-    Review, MedicalWebPage, Physician, and LocalBusiness schemas.
-  - OpenGraph and Twitter Card meta-tag generation for social sharing.
-  - Content entity/relationship parsing to dynamically construct the
-    most appropriate schema.org markup per page.
+    - Automatic JSON-LD generation for MedicalClinic, Physician,
+        MedicalProcedure, FAQPage, BreadcrumbList, Review, AggregateRating,
+        MedicalWebPage, LocalBusiness, and SpeakableSpecification.
+    - OpenGraph and Twitter Card meta-tag generation for premium medical
+        social sharing surfaces.
+    - Content entity and relationship parsing to dynamically construct the
+        most appropriate schema.org markup per procedure, physician, location,
+        and patient-education page.
   - Google Rich Results Test compliance validation.
   - Fallback system that emits basic OpenGraph tags when structured
     data parsing fails or no entity type is detected.
-  - Speakable property injection for voice-search eligibility.
+    - Speakable property injection for voice-search eligibility on FAQ and
+        consultation-intent surfaces.
 """
 
 _STRUCTURED_DATA_OUTPUT_SCHEMA: Dict[str, Any] = {
-    "page": "/zabiegi/liposukcja",
+    "page": "/zabiegi/rhinoplasty/szczecin",
     "schemas_generated": [
+        {"type": "MedicalProcedure", "valid": True},
+        {"type": "Physician", "valid": True},
+        {"type": "MedicalClinic", "valid": True},
         {"type": "FAQPage", "question_count": 6, "valid": True},
         {"type": "BreadcrumbList", "items": 3, "valid": True},
-        {"type": "MedicalWebPage", "valid": True},
     ],
     "opengraph": {
-        "og:title": "Liposukcja — AMC",
+        "og:title": "Rhinoplasty in Szczecin | AMC",
         "og:type": "website",
-        "og:image": "/images/og-liposukcja.jpg",
-        "og:description": "Discover premium liposuction at AMC.",
-        "og:url": "https://example.com/zabiegi/liposukcja",
+        "og:image": "/images/og-rhinoplasty-szczecin.jpg",
+        "og:description": "Explore surgeon-led rhinoplasty consultations in Szczecin with premium planning, safety, and aftercare guidance.",
+        "og:url": "https://example.com/zabiegi/rhinoplasty/szczecin",
     },
     "twitter_card": {
         "twitter:card": "summary_large_image",
-        "twitter:title": "Liposukcja — AMC",
-        "twitter:description": "Discover premium liposuction at AMC.",
-        "twitter:image": "/images/og-liposukcja.jpg",
+        "twitter:title": "Rhinoplasty in Szczecin | AMC",
+        "twitter:description": "Private rhinoplasty consultation pathways, surgeon expertise, and recovery clarity.",
+        "twitter:image": "/images/og-rhinoplasty-szczecin.jpg",
     },
+    "speakable_sections": ["hero-summary", "faq-summary", "consultation-guidance"],
     "validation_errors": [],
     "fallback_used": False,
     "sub_agent_results": [],
@@ -836,39 +843,48 @@ Strategically distribute SEO authority across the site through an
 intelligent internal linking graph.
 
 Capabilities:
-  - Dynamic topic cluster model that identifies pillar pages and
-    supporting content.
-  - PageRank-inspired algorithm for calculating link equity flow.
-  - Optimal internal link suggestions with semantically relevant,
-    varied anchor text.
-  - Hub-and-spoke architecture reporting.
-  - Orphaned page detection and flagging.
-  - Automatic contextual internal link insertion during content
-    generation or revision.
-  - Prioritisation of deep links over homepage links.
+    - Dynamic topic cluster modeling across procedures, physicians,
+        locations, recovery guides, pricing, and consultation pathways.
+    - PageRank-inspired link equity flow tuned for local-intent and
+        surgeon-authority pages.
+    - Optimal internal link suggestions with semantically relevant,
+        medically safe, and conversion-supportive anchor text.
+    - Hub-and-spoke reporting for procedure clusters, physician hubs,
+        and international patient journeys.
+    - Orphaned page detection and crawl-path strengthening.
+    - Automatic contextual internal link insertion during content
+        generation or revision with preference for deep trust surfaces.
+    - Prioritisation of deep links over homepage links.
 """
 
 _INTERNAL_LINKING_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "scope": "site-wide",
     "total_pages": 45,
-    "pillar_pages": ["/zabiegi", "/cennik", "/lekarze"],
+    "pillar_pages": ["/zabiegi", "/zespol", "/cennik", "/dla-pacjenta"],
     "orphaned_pages": ["/zabiegi/stary-zabieg"],
     "link_equity_distribution": {
         "/zabiegi": 0.18,
+        "/zespol": 0.15,
         "/cennik": 0.14,
-        "/lekarze": 0.12,
+        "/dla-pacjenta": 0.11,
     },
     "suggested_links": [
         {
-            "from": "/zabiegi/liposukcja",
-            "to": "/lekarze/dr-kowalski",
-            "anchor_text": "Dr Kowalski, specjalista chirurgii plastycznej",
+            "from": "/zabiegi/rhinoplasty/szczecin",
+            "to": "/zespol/dr-kowalski",
+            "anchor_text": "poznaj chirurga prowadzącego konsultację rhinoplastyki",
             "relevance_score": 0.92,
         },
     ],
     "hub_spoke_report": {
-        "hubs": 3,
+        "hubs": 4,
         "spokes_per_hub_avg": 8.3,
     },
+    "consultation_pathways": [
+        "procedure -> surgeon profile -> consultation CTA",
+        "procedure -> recovery guide -> consultation CTA",
+        "location page -> physician page -> pricing context",
+    ],
     "sub_agent_results": [],
 }
 

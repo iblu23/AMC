@@ -641,9 +641,12 @@ Each system maps to a specific file in the target directory structure.
 
 ### Orchestrator & Entry Point
 
-| System | Name                      | File Path |
-| ------ | ------------------------- | --------- |
-| 21     | Final Polish Orchestrator | `main.py` |
+`main.py` is the canonical repository entrypoint for the extracted subsystem mesh. It exposes System 21 summary and validation utilities directly, and delegates standalone multi-agent runtime execution to `AMC_LangChain.py`.
+
+| System | Name                            | File Path          |
+| ------ | ------------------------------- | ------------------ |
+| 21     | Final Polish Orchestrator       | `main.py`          |
+| —      | Standalone Runtime Orchestrator | `AMC_LangChain.py` |
 
 ### `/core` — The Cognitive Engine (Systems 1, 2, 3, 6, 7)
 
@@ -699,9 +702,10 @@ Each system maps to a specific file in the target directory structure.
 
 ### Source Traceability
 
-All systems originate from `AMC_LangChain.py`. Phase 2 extracts Systems 14,
-15, and 20 first. Remaining systems follow the same isolation pattern in
-subsequent phases.
+All systems originate from `AMC_LangChain.py`. `main.py` is the canonical repo
+entrypoint that binds the extracted System 21 validation layer back to the
+standalone runtime. Phase 2 extracts Systems 14, 15, and 20 first. Remaining
+systems follow the same isolation pattern in subsequent phases.
 
 | Monolith Section (Line Range) | Target Module          |
 | ----------------------------- | ---------------------- |

@@ -15,11 +15,11 @@ Subsystems:
   9. SEO Intelligence Engine       — keyword clustering, content optimization, technical SEO, backlinks
   10. Core Web Vitals & Perf Optimizer — LCP/CLS/INP/TTFB, critical CSS, asset compression, caching
   11. UX Polish & Microinteraction Engine — premium interaction polish, CTA rhythm, WCAG AAA refinement
-  12. Conversion Rate Optimization System — funnels, CTA optimization, experiments, conversion copy
-  13. Content Quality & E-E-A-T Engine — expertise, authority, trust, depth, content quality
-  14. Structured Data & Rich Snippet Engine — JSON-LD, Schema.org, OpenGraph, Twitter Cards
-  15. Internal Linking Graph Optimizer — PageRank link equity, topic clusters, orphan detection
-  16. Visual & Brand Consistency Engine — design token audit, contrast, typography, icon consistency
+    12. Conversion Rate Optimization System — private-consultation funnels, concierge CTAs, trust-led experiments
+    13. Content Quality & E-E-A-T Engine — surgeon authority, recovery depth, trust continuity, medical credibility
+    14. Structured Data & Rich Snippet Engine — medical JSON-LD, Schema.org, OpenGraph, Twitter Cards, speakable markup
+    15. Internal Linking Graph Optimizer — procedure/physician/location clusters, PageRank equity, orphan detection
+    16. Visual & Brand Consistency Engine — DESIGN.md token audit, gradients, motion, typography, WCAG AAA contrast
     17. Accessibility Enforcement Engine — strict WCAG AAA validation for contrast, keyboard, semantics, ARIA
     18. Analytics & Feedback Intelligence Layer — heatmaps, scroll depth, session replay, drop-off intelligence
     19. Deployment & Release Intelligence System — canary rollout, rollback, feature flags, regression alerts
@@ -29,7 +29,7 @@ Subsystems:
 Pipeline:
     Analyze -> Prune -> Upgrade -> Optimize -> Validate -> Polish -> Growth
 
-Usage:
+Usage:  
   python AMC_LangChain.py /path/to/your/medical_saas [persist_dir]
 
 Notes:
@@ -40,6 +40,8 @@ Notes:
         using their own extension-managed model/runtime.
 """
 
+# pyright: reportMissingImports=false
+
 from __future__ import annotations
 
 import hashlib
@@ -47,6 +49,7 @@ import json
 import logging
 import math
 import os
+import fnmatch
 import re
 import shutil
 import subprocess
@@ -60,23 +63,47 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from core.design_token_registry import load_design_token_registry
+
 try:
-    from langchain.agents import AgentType, Tool, initialize_agent
-    from langchain.chains import RetrievalQA
+    from langchain_core.tools import Tool
+except Exception:  # pragma: no cover - environment compatibility guard
+    Tool = Any  # type: ignore[assignment]
+
+_LANGCHAIN_RUNTIME_PROFILE = "missing"
+_LANGCHAIN_IMPORT_ERROR: Optional[Exception] = None
+
+try:
+    from langchain.agents import AgentType, initialize_agent
+    from langchain.chat_models import ChatOpenAI as LegacyChatOpenAI
     from langchain.embeddings.openai import OpenAIEmbeddings
-    from langchain.llms import OpenAI
     from langchain.text_splitter import RecursiveCharacterTextSplitter
     from langchain.vectorstores import Chroma
-    _LANGCHAIN_IMPORT_ERROR: Optional[Exception] = None
-except Exception as exc:  # pragma: no cover - environment compatibility guard
+    create_agent = None  # type: ignore[assignment]
+    _LANGCHAIN_RUNTIME_PROFILE = "legacy"
+except Exception as legacy_exc:  # pragma: no cover - environment compatibility guard
     AgentType = Any  # type: ignore[assignment]
-    Tool = Any  # type: ignore[assignment]
-    RetrievalQA = Any  # type: ignore[assignment]
+    initialize_agent = None  # type: ignore[assignment]
+    LegacyChatOpenAI = None  # type: ignore[assignment]
     OpenAIEmbeddings = None  # type: ignore[assignment]
-    OpenAI = None  # type: ignore[assignment]
     RecursiveCharacterTextSplitter = None  # type: ignore[assignment]
     Chroma = Any  # type: ignore[assignment]
-    _LANGCHAIN_IMPORT_ERROR = exc
+    try:
+        from langchain.agents import create_agent
+        from langchain_chroma import Chroma
+        from langchain_openai import OpenAIEmbeddings
+        from langchain_text_splitters import RecursiveCharacterTextSplitter
+        _LANGCHAIN_RUNTIME_PROFILE = "modern"
+    except Exception as modern_exc:
+        create_agent = None  # type: ignore[assignment]
+        OpenAIEmbeddings = None  # type: ignore[assignment]
+        RecursiveCharacterTextSplitter = None  # type: ignore[assignment]
+        Chroma = Any  # type: ignore[assignment]
+        _LANGCHAIN_IMPORT_ERROR = modern_exc
+    else:
+        _LANGCHAIN_IMPORT_ERROR = None
+else:
+    _LANGCHAIN_IMPORT_ERROR = None
 
 # ---------------------------------------------------------------------------
 # Logging with correlation IDs
@@ -132,6 +159,44 @@ _KEYWORD_BOOST_WEIGHT = 0.3
 _MAX_SKILL_RESULTS = 6
 _SEMANTIC_MIN_SCORE = 0.11
 _SKILL_EMBEDDING_DIMENSIONS = 32
+_VECTORSTORE_EMBEDDING_DIMENSIONS = 256
+_VECTORSTORE_COLLECTION_NAME = "amc-codebase-local"
+_VECTORSTORE_PERSIST_SUBDIR = "vectorstore-local"
+_VECTORSTORE_EXCLUDED_DIR_NAMES = {
+    ".git",
+    ".hg",
+    ".idea",
+    ".kilocode",
+    ".next",
+    ".pytest_cache",
+    ".turbo",
+    ".venv",
+    ".venv-standalone-legacy",
+    ".venv-standalone-modern",
+    "__pycache__",
+    "build",
+    "coverage",
+    "dist",
+    "node_modules",
+    "playwright-report",
+    "test-results",
+    "venv",
+}
+_VECTORSTORE_INDEXABLE_SUFFIXES = {
+    ".css",
+    ".html",
+    ".js",
+    ".json",
+    ".jsx",
+    ".md",
+    ".py",
+    ".sql",
+    ".toml",
+    ".ts",
+    ".tsx",
+    ".yaml",
+    ".yml",
+}
 
 
 def stable_text_embedding(text: str, dimensions: int = _SKILL_EMBEDDING_DIMENSIONS) -> List[float]:
@@ -165,72 +230,230 @@ def stable_text_embedding(text: str, dimensions: int = _SKILL_EMBEDDING_DIMENSIO
     return [round(value / magnitude, 6) for value in vector]
 
 
+class _DeterministicEmbeddings:
+    """Local deterministic embeddings for standalone retrieval without OpenAI."""
+
+    def __init__(self, dimensions: int = _VECTORSTORE_EMBEDDING_DIMENSIONS) -> None:
+        self._dimensions = dimensions
+
+    def embed_documents(self, texts: List[str]) -> List[List[float]]:
+        return [stable_text_embedding(text, self._dimensions) for text in texts]
+
+    def embed_query(self, text: str) -> List[float]:
+        return stable_text_embedding(text, self._dimensions)
+
+
+def _load_copilotignore_patterns(base_path: Path) -> List[str]:
+    ignore_file = base_path / ".copilotignore"
+    if not ignore_file.is_file():
+        return []
+
+    try:
+        lines = ignore_file.read_text(encoding="utf-8", errors="ignore").splitlines()
+    except OSError as exc:
+        logger.warning("Unable to read %s: %s", ignore_file, exc)
+        return []
+
+    patterns: List[str] = []
+    for raw_line in lines:
+        line = raw_line.strip()
+        if not line or line.startswith("#") or line.startswith("!"):
+            continue
+        patterns.append(line.lstrip("/"))
+    return patterns
+
+
+def _matches_ignore_pattern(relative_path: str, pattern: str) -> bool:
+    normalized_path = relative_path.strip("/")
+    normalized_pattern = pattern.strip().lstrip("/")
+    if not normalized_pattern:
+        return False
+
+    if normalized_pattern.endswith("/"):
+        prefix = normalized_pattern.rstrip("/")
+        return normalized_path == prefix or normalized_path.startswith(f"{prefix}/")
+
+    if "/" in normalized_pattern:
+        return fnmatch.fnmatch(normalized_path, normalized_pattern)
+
+    path_parts = normalized_path.split("/")
+    return any(fnmatch.fnmatch(part, normalized_pattern) for part in path_parts)
+
+
+def _should_skip_vector_path(relative_path: str, ignore_patterns: List[str]) -> bool:
+    parts = [part for part in relative_path.split("/") if part and part != "."]
+    if any(part in _VECTORSTORE_EXCLUDED_DIR_NAMES for part in parts):
+        return True
+    return any(_matches_ignore_pattern(relative_path, pattern) for pattern in ignore_patterns)
+
+
+def _iter_indexable_files(base_path: Path) -> Tuple[List[Path], Dict[str, int]]:
+    ignore_patterns = _load_copilotignore_patterns(base_path)
+    stats = {
+        "indexed": 0,
+        "skipped_dirs": 0,
+        "skipped_files": 0,
+        "empty_files": 0,
+    }
+    files_to_index: List[Path] = []
+
+    for root, dirs, files in os.walk(base_path, topdown=True):
+        root_path = Path(root)
+        kept_dirs: List[str] = []
+        for dir_name in dirs:
+            dir_path = root_path / dir_name
+            relative_dir = dir_path.relative_to(base_path).as_posix()
+            if _should_skip_vector_path(relative_dir, ignore_patterns):
+                stats["skipped_dirs"] += 1
+                continue
+            kept_dirs.append(dir_name)
+        dirs[:] = kept_dirs
+
+        for file_name in files:
+            file_path = root_path / file_name
+            relative_path = file_path.relative_to(base_path).as_posix()
+            if _should_skip_vector_path(relative_path, ignore_patterns):
+                stats["skipped_files"] += 1
+                continue
+            if file_path.suffix.lower() not in _VECTORSTORE_INDEXABLE_SUFFIXES:
+                stats["skipped_files"] += 1
+                continue
+            try:
+                if file_path.stat().st_size > _MAX_FILE_SIZE_BYTES:
+                    stats["skipped_files"] += 1
+                    continue
+            except OSError:
+                stats["skipped_files"] += 1
+                continue
+            files_to_index.append(file_path)
+
+    stats["indexed"] = len(files_to_index)
+    return files_to_index, stats
+
+
+def _extract_prompt_intent(prompt: str) -> str:
+    match = re.search(r"## Intent\s*(.+?)(?:\n##\s|\Z)", prompt, flags=re.DOTALL)
+    if match:
+        return match.group(1).strip()
+    return prompt.strip()
+
+
+def _resolve_standalone_runtime_provider() -> str:
+    provider = os.environ.get("AMC_STANDALONE_LLM_PROVIDER", "local").strip().lower()
+    if provider in {"", "auto", "local"}:
+        return "local"
+    if provider == "openai":
+        return "openai"
+    raise ValueError(
+        "Unsupported AMC_STANDALONE_LLM_PROVIDER. Expected 'local' or 'openai'."
+    )
+
+
 def _require_langchain_runtime() -> None:
     if _LANGCHAIN_IMPORT_ERROR is None:
         return
     raise RuntimeError(
         "LangChain runtime imports are unavailable in this environment. "
         "Routing utilities can still run, but standalone AMC_LangChain.py "
-        "agent/vector-store execution requires compatible langchain packages. "
+        "agent/vector-store execution requires either the pinned modern profile "
+        "from requirements-standalone-modern.txt or the legacy profile from "
+        "requirements-standalone-legacy.txt. "
         "This does not apply to Copilot VS Code or Kilocode extension usage "
         "when those tools are using their own managed LLM/runtime."
     ) from _LANGCHAIN_IMPORT_ERROR
+
+
+_DESIGN_TOKEN_REGISTRY = load_design_token_registry()
+_DESIGN_TOKEN_SOURCE = "DESIGN.md#canonical-token-registry"
+_AMC_BRAND_COLOURS: Dict[str, str] = _DESIGN_TOKEN_REGISTRY["AMC_BRAND_COLOURS"]
+_HERO_TYPOGRAPHY: Dict[str, Any] = _DESIGN_TOKEN_REGISTRY["HERO_TYPOGRAPHY"]
+_GRADIENT_DEFINITIONS: Dict[str, str] = _DESIGN_TOKEN_REGISTRY["GRADIENT_DEFINITIONS"]
+_ANIMATION_TOKENS: Dict[str, Any] = _DESIGN_TOKEN_REGISTRY["ANIMATION_TOKENS"]
+_LAYOUT_TOKENS: Dict[str, Any] = _DESIGN_TOKEN_REGISTRY["LAYOUT_TOKENS"]
+_REFERENCE_COMPONENTS: List[str] = _DESIGN_TOKEN_REGISTRY["REFERENCE_COMPONENTS"]
+_RUNTIME_COMPONENT_ALIASES: Dict[str, str] = _DESIGN_TOKEN_REGISTRY["RUNTIME_COMPONENT_ALIASES"]
 
 # ---------------------------------------------------------------------------
 # 9. SEO Intelligence Engine (CRITICAL)
 # ---------------------------------------------------------------------------
 
 _SEO_ENGINE_DESCRIPTION = """\
-Transform the site into a search-dominating authority through comprehensive,
-intent-driven optimization.
+Transform AMC into a search-dominating luxury medical authority through
+procedure-led, physician-led, and location-aware optimization.
 
 Capabilities:
-  - Advanced keyword clustering by search intent (informational, commercial,
-    transactional, navigational) and semantic relevance.
-  - Automated, scalable programmatic SEO page generation with dynamic content
-    templates.
-  - Intelligent internal linking optimizer that maps link equity flow and
-    identifies orphaned pages.
-  - Strict semantic HTML enforcement for improved accessibility and crawler
-    comprehension.
-  - Dynamic Schema.org auto-injection (FAQ, Article, Product, HowTo,
-    VideoObject, etc.) based on page content analysis.
-  - SERP feature targeting and optimization (featured snippets, PAA,
-    knowledge panels).
-  - Competitor content and backlink gap analysis.
+    - Advanced keyword clustering by search intent (informational, commercial,
+        consultation-intent, and local intent) for procedures, surgeons, and
+        destination-care journeys.
+    - Programmatic SEO guidance for procedure-location pages, doctor profiles,
+        international patient pages, and recovery / safety education content.
+    - Intelligent internal linking that strengthens procedure, physician,
+        pricing, recovery, and consultation pathways while identifying orphaned
+        pages.
+    - Strict semantic HTML enforcement for improved accessibility and crawler
+        comprehension.
+    - Dynamic Schema.org planning for MedicalClinic, Physician,
+        MedicalProcedure, FAQPage, BreadcrumbList, LocalBusiness, and speakable
+        markup.
+    - SERP feature targeting for local pack, featured snippets, PAA, and
+        medically safe rich-result opportunities.
+    - Competitor content and backlink gap analysis with E-E-A-T emphasis on
+        surgeon authority, recovery transparency, and patient-travel support.
 """
 
 _SEO_OUTPUT_SCHEMA: Dict[str, Any] = {
-    "page": "/feature-x",
-    "primary_intent": "commercial",
+        "page": "/zabiegi/rhinoplasty/szczecin",
+        "primary_intent": "commercial_local",
     "target_keyword_clusters": [
         {
-            "head_term": "best project management software",
-            "related_terms": [],
-            "search_volume": 12000,
+                        "head_term": "rhinoplasty szczecin",
+                        "related_terms": [
+                                "nose surgery szczecin",
+                                "private rhinoplasty consultation poland",
+                        ],
+                        "search_volume": 1900,
         },
         {
-            "head_term": "agile tool comparison",
-            "related_terms": [],
-            "search_volume": 8500,
+                        "head_term": "rhinoplasty poland consultation",
+                        "related_terms": [
+                                "rhinoplasty recovery poland",
+                                "surgeon rhinoplasty consultation europe",
+                        ],
+                        "search_volume": 880,
         },
     ],
     "missing_semantic_entities": [
-        "Gantt chart",
-        "Kanban board",
-        "resource allocation",
+                "surgeon credentials",
+                "consultation timeline",
+                "recovery expectations",
     ],
-    "content_optimization_score": 88,
+        "content_optimization_score": 91,
     "internal_links_added": 12,
     "internal_links_suggested": 5,
-    "schema_applied": ["FAQPage", "SoftwareApplication"],
+        "schema_applied": [
+                "MedicalProcedure",
+                "Physician",
+                "MedicalClinic",
+                "FAQPage",
+                "BreadcrumbList",
+                "SpeakableSpecification",
+        ],
     "serp_feature_opportunities": [
-        "Featured Snippet for 'how to choose project management tool'",
+                "Featured Snippet for 'how long is rhinoplasty recovery'",
+                "Local Pack for 'chirurg plastyczny szczecin'",
     ],
     "competitor_gap_topics": [
-        "ROI calculation templates",
-        "client onboarding workflows",
+                "Surgeon credential detail",
+                "International patient travel planning",
     ],
+        "medical_authority_gaps": [
+                "Missing visible surgeon accreditation near consultation CTA",
+                "Limited discussion of recovery variability and follow-up care",
+        ],
+        "local_seo_actions": [
+                "Strengthen procedure-to-location internal links for Szczecin and Germany corridors",
+                "Add physician and clinic schema to consultation-focused landing pages",
+        ],
 }
 
 _SEO_SUB_AGENTS = [
@@ -249,41 +472,51 @@ Achieve elite loading speed, visual stability, and interactivity for superior
 UX and SEO ranking advantage.
 
 Focus Metrics:
-  - LCP (Largest Contentful Paint): Target < 2.5s
+  - LCP (Largest Contentful Paint): Target < 1.8s (luxury medical standard)
   - CLS (Cumulative Layout Shift): Target < 0.1
   - INP (Interaction to Next Paint): Target < 200ms
   - TTFB (Time to First Byte): Target < 800ms
 
 Actions & Optimizations:
   - Inline and defer critical CSS; remove unused CSS.
-  - Defer non-critical JavaScript; implement code splitting.
-  - Next-gen image conversion (WebP/AVIF) with responsive srcset and sizes.
-  - Font loading strategy: font-display swap, preload, and subset.
-  - Preconnect to required origins; preload key resources.
-  - Implement efficient cache-control headers and service worker for
-    offline/static asset caching.
-  - Layout shift prevention: explicit image/video dimensions, reserved ad
-    slots, stable dynamic content injection.
+    - Defer non-critical JavaScript and stage Three.js / glass effects after the
+        primary trust and consultation content is visible.
+    - Optimize hero and intro glass surfaces so blur, shimmer, and border layers
+        preserve premium feel without breaking mobile performance budgets.
+    - Use next-gen image conversion (WebP/AVIF) with responsive srcset and sizes.
+    - Apply luxury-safe font loading: preload, subset, and fallback tuning for
+        editorial headings and calm body copy.
+    - Preconnect only required origins and preload key hero resources.
+    - Implement efficient cache-control headers and asset caching.
+    - Prevent layout shift with explicit media dimensions, stable CTA containers,
+        and reserved glass-panel geometry.
 """
 
 _CWV_OUTPUT_SCHEMA: Dict[str, Any] = {
-    "url": "/feature-x",
-    "performance_score": 95,
+        "url": "/",
+        "performance_score": 96,
     "core_web_vitals_assessment": {
         "LCP": {"value": "1.8s", "status": "Good"},
         "CLS": {"value": "0.02", "status": "Good"},
         "INP": {"value": "120ms", "status": "Good"},
+                "TTFB": {"value": "620ms", "status": "Good"},
     },
     "optimizations_applied": [
         "Critical CSS inlined (14KB)",
-        "JavaScript deferred for 8 scripts",
+                "Three.js and post-idle glass effects deferred until trust content is visible",
         "12 images converted to WebP (saving 65% bandwidth)",
         "Fonts preloaded with `font-display: swap`",
+                "Hero glass panel blur budget capped to preserve mobile frame stability",
     ],
     "estimated_savings": {
         "total_byte_savings": "1.2MB",
         "potential_lcp_improvement": "0.7s",
     },
+        "experience_guardrails": {
+            "hero_glass_panel_filter": _LAYOUT_TOKENS["panel-backdrop-filter"],
+            "section_panel_filter": _LAYOUT_TOKENS["section-backdrop-filter"],
+                "motion_fallback": "remove shimmer and staged reveals when reduced motion is requested",
+        },
 }
 
 _CWV_SUB_AGENTS = [
@@ -303,27 +536,48 @@ visual rhythm, CTA clarity, and accessibility polish.
 
 Focus Areas:
   - Hover, focus, pressed, and loading-state refinement.
-  - Spacing, typography, and color consistency checks.
-  - CTA prominence, hierarchy, and click confidence.
+  - Spacing, typography, and color consistency checks across AMC glass surfaces.
+  - CTA prominence, hierarchy, privacy-led consultation wording, and click
+    confidence.
   - Accessibility polishing for WCAG AAA-aligned interaction detail.
-  - Detection of uncanny UI gaps, rhythm breaks, and weak affordances.
+  - Detection of uncanny UI gaps, rhythm breaks, weak affordances, or motion
+    that undermines a calm luxury-clinic experience.
+    - Token alignment with the canonical registry in DESIGN.md, using the hero
+        and intro glass components as implementation references.
 """
 
 _UX_POLISH_OUTPUT_SCHEMA: Dict[str, Any] = {
     "surface": "/feature-x",
-    "visual_rhythm_score": 92,
-    "cta_clarity_score": 90,
+    "visual_rhythm_score": 94,
+    "cta_clarity_score": 92,
     "microinteraction_issues": [
-        "Primary button hover state lacks contrast shift",
-        "Card stagger animation timing is inconsistent between rows",
+        "Secondary CTA hover state needs a clearer plum-to-champagne refinement cue",
+        "Section reveal cadence should match hero-ease timing for calmer continuity",
     ],
     "spacing_fixes": [
         "Normalized vertical spacing to 8px rhythm",
         "Aligned section paddings to shared scale",
+        "Preserved 2rem glass-panel geometry between hero and intro panels",
+    ],
+    "cta_language_adjustments": [
+        "Prefer private consultation wording over transactional booking language",
+        "Keep reassurance focused on expertise, discretion, and next-step clarity",
     ],
     "accessibility_adjustments": [
         "Improved focus ring contrast",
         "Reduced motion fallback added for entrance sequence",
+    ],
+    "token_alignment": {
+        "design_source": _DESIGN_TOKEN_SOURCE,
+        "reference_components": _REFERENCE_COMPONENTS,
+        "runtime_component_aliases": _RUNTIME_COMPONENT_ALIASES,
+        "panel_radius": _LAYOUT_TOKENS["panel-border-radius"],
+        "hero_surface": _GRADIENT_DEFINITIONS["panel-background"],
+        "decorative_line": _GRADIENT_DEFINITIONS["decorative-line"],
+    },
+    "motion_guardrails": [
+        f"Use hero-ease {_ANIMATION_TOKENS['hero-ease']} for premium reveal timing",
+        f"Keep glass shimmer at {_ANIMATION_TOKENS['glass-shimmer-duration']} and remove it under reduced motion",
     ],
     "sub_agent_results": [],
 }
@@ -345,35 +599,45 @@ minimizing friction, and reinforcing exclusivity and discretion across
 the consultation journey.
 
 Focus Areas:
-  - Confidence drop-off diagnosis (not just friction).
-  - Primary consultation pathway clarity with concierge-style CTAs.
-  - Emotional assurance and outcome-oriented messaging.
-  - Subtle, trust-led experimentation (not aggressive CRO tactics).
-  - Alignment with high-net-worth patient expectations.
+    - Confidence drop-off diagnosis across procedure, physician, pricing,
+        and consultation surfaces.
+    - Primary private-consultation pathway clarity with concierge-style CTAs
+        and privacy-led reassurance.
+    - Emotional assurance, surgeon-led authority cues, and expectation-safe
+        outcome framing.
+    - Subtle, trust-led experimentation for premium medical decision journeys,
+        never aggressive consumer CRO patterns.
+    - Alignment with affluent domestic and international patient expectations,
+        including discretion and travel-planning confidence.
 """
 
 _CRO_OUTPUT_SCHEMA: Dict[str, Any] = {
-    "surface": "/treatment-page",
+    "surface": "/zabiegi/rhinoplasty/szczecin",
     "primary_goal": "private_consultation_request",
     "funnel_findings": [
-        "Confidence drop-off between hero section and surgeon credibility proof",
-        "Primary CTA lacks exclusivity and feels transactional",
-        "Too many competing actions reduce perceived premium experience",
+        "Confidence drops between the hero promise and visible surgeon-proof content",
+        "The primary CTA feels book-now transactional instead of private-consultation led",
+        "Competing actions dilute the discreet, premium decision pathway",
     ],
     "cta_recommendations": [
         "Replace generic CTAs with 'Request a Private Consultation'",
-        "Introduce concierge-style microcopy reinforcing discretion",
-        "Limit above-the-fold actions to a single, high-confidence pathway",
+        "Introduce concierge-style microcopy reinforcing discretion and expert guidance",
+        "Limit above-the-fold actions to a single high-confidence consultation pathway",
     ],
     "copy_experiments": [
-        "Test surgeon-led reassurance messaging in hero section",
-        "Test outcome-focused phrasing vs procedure-focused phrasing",
-        "Test discreet luxury tone vs clinical tone in CTA language",
+        "Test surgeon-led reassurance messaging in the hero before pricing cues",
+        "Test recovery-clarity phrasing versus procedure-only framing",
+        "Test discreet private-consultation language versus generic booking language",
     ],
     "experiment_hypotheses": [
         "Introducing a named surgeon in the hero increases consultation intent",
         "Soft, privacy-led CTA language improves high-value lead quality",
-        "Reducing visible friction (form steps, fields) increases completion rates",
+        "Reducing visible friction while preserving trust signals increases completion rates",
+    ],
+    "luxury_positioning_checks": [
+        "Avoid price-first messaging above the fold",
+        "Keep consultation actions framed around discretion and expertise",
+        "Present travel support as reassurance, not discount-driven urgency",
     ],
     "sub_agent_results": [],
 }
@@ -394,33 +658,43 @@ Strengthen perceived medical authority, discretion, and elite positioning
 through surgeon-led credibility signals and high-trust content structures.
 
 Focus Areas:
-  - Surgeon authority prominence (credentials, experience, recognition).
-  - Evidence-backed outcomes and procedural transparency.
-  - Depth of recovery, safety, and expectation-setting content.
-  - Removal of generic or commoditized content patterns.
-  - Reinforcement of exclusivity, privacy, and patient care standards.
+    - Surgeon authority prominence with credentials, experience, recognition,
+        clinic standards, and visible medical review ownership.
+    - Evidence-backed outcomes, medically safe claims, and procedural
+        transparency without guarantees.
+    - Depth of recovery, safety, aftercare, and expectation-setting content,
+        especially for premium and international patients.
+    - Removal of generic, commoditized, or SEO-obvious content patterns that
+        undermine trust.
+    - Reinforcement of exclusivity, privacy, follow-up care, and patient
+        support standards expected from a luxury clinic.
 """
 
 _EEAT_OUTPUT_SCHEMA: Dict[str, Any] = {
-    "content_scope": "/treatment-page",
+    "content_scope": "/zabiegi/rhinoplasty/szczecin",
     "eeat_score": 93,
     "author_signal_findings": [
-        "Surgeon credentials not consistently reinforced throughout page",
-        "Lack of visible medical review or accreditation signals",
+        "Surgeon credentials are introduced once but not reinforced near key decision points",
+        "Medical review ownership and accreditation signals remain too implicit",
     ],
     "topical_gaps": [
-        "Recovery experience lacks sensory and lifestyle detail expected by premium patients",
-        "Limited emphasis on personalized treatment planning",
+        "Recovery guidance lacks lifestyle, travel, and aftercare detail expected by premium patients",
+        "Personalized treatment-planning depth is weaker than the clinic's luxury positioning",
     ],
     "trust_signal_recommendations": [
         "Integrate surgeon credentials inline with key decision points",
         "Add discreet patient outcome narratives (case-based, not testimonial-heavy)",
         "Highlight clinic standards, certifications, and surgical environment quality",
-        "Introduce 'what to expect' journey with clarity and reassurance",
+        "Introduce a 'what to expect' journey with clarity, variability, and reassurance",
     ],
     "content_pruning_flags": [
         "Generic FAQ sections dilute premium positioning",
         "Overly SEO-driven sections reduce perceived authority",
+    ],
+    "medical_safety_checks": [
+        "Avoid absolute outcome language and guarantees",
+        "Acknowledge variability in recovery and suitability",
+        "Direct treatment decisions toward consultation with the surgeon",
     ],
     "sub_agent_results": [],
 }
@@ -441,37 +715,44 @@ Dominate SERP real estate through automated, validated structured data
 injection that maximises rich result eligibility.
 
 Capabilities:
-  - Automatic JSON-LD generation for FAQPage, BreadcrumbList, Product,
-    Review, MedicalWebPage, Physician, and LocalBusiness schemas.
-  - OpenGraph and Twitter Card meta-tag generation for social sharing.
-  - Content entity/relationship parsing to dynamically construct the
-    most appropriate schema.org markup per page.
+    - Automatic JSON-LD generation for MedicalClinic, Physician,
+        MedicalProcedure, FAQPage, BreadcrumbList, Review, AggregateRating,
+        MedicalWebPage, LocalBusiness, and SpeakableSpecification.
+    - OpenGraph and Twitter Card meta-tag generation for premium medical
+        social sharing surfaces.
+    - Content entity and relationship parsing to dynamically construct the
+        most appropriate schema.org markup per procedure, physician, location,
+        and patient-education page.
   - Google Rich Results Test compliance validation.
   - Fallback system that emits basic OpenGraph tags when structured
     data parsing fails or no entity type is detected.
-  - Speakable property injection for voice-search eligibility.
+    - Speakable property injection for voice-search eligibility on FAQ and
+        consultation-intent surfaces.
 """
 
 _STRUCTURED_DATA_OUTPUT_SCHEMA: Dict[str, Any] = {
-    "page": "/zabiegi/liposukcja",
+    "page": "/zabiegi/rhinoplasty/szczecin",
     "schemas_generated": [
+        {"type": "MedicalProcedure", "valid": True},
+        {"type": "Physician", "valid": True},
+        {"type": "MedicalClinic", "valid": True},
         {"type": "FAQPage", "question_count": 6, "valid": True},
         {"type": "BreadcrumbList", "items": 3, "valid": True},
-        {"type": "MedicalWebPage", "valid": True},
     ],
     "opengraph": {
-        "og:title": "Liposukcja — AMC",
+        "og:title": "Rhinoplasty in Szczecin | AMC",
         "og:type": "website",
-        "og:image": "/images/og-liposukcja.jpg",
-        "og:description": "Discover premium liposuction at AMC.",
-        "og:url": "https://example.com/zabiegi/liposukcja",
+        "og:image": "/images/og-rhinoplasty-szczecin.jpg",
+        "og:description": "Explore surgeon-led rhinoplasty consultations in Szczecin with premium planning, safety, and aftercare guidance.",
+        "og:url": "https://example.com/zabiegi/rhinoplasty/szczecin",
     },
     "twitter_card": {
         "twitter:card": "summary_large_image",
-        "twitter:title": "Liposukcja — AMC",
-        "twitter:description": "Discover premium liposuction at AMC.",
-        "twitter:image": "/images/og-liposukcja.jpg",
+        "twitter:title": "Rhinoplasty in Szczecin | AMC",
+        "twitter:description": "Private rhinoplasty consultation pathways, surgeon expertise, and recovery clarity.",
+        "twitter:image": "/images/og-rhinoplasty-szczecin.jpg",
     },
+    "speakable_sections": ["hero-summary", "faq-summary", "consultation-guidance"],
     "validation_errors": [],
     "fallback_used": False,
     "sub_agent_results": [],
@@ -493,39 +774,48 @@ Strategically distribute SEO authority across the site through an
 intelligent internal linking graph.
 
 Capabilities:
-  - Dynamic topic cluster model that identifies pillar pages and
-    supporting content.
-  - PageRank-inspired algorithm for calculating link equity flow.
-  - Optimal internal link suggestions with semantically relevant,
-    varied anchor text.
-  - Hub-and-spoke architecture reporting.
-  - Orphaned page detection and flagging.
-  - Automatic contextual internal link insertion during content
-    generation or revision.
-  - Prioritisation of deep links over homepage links.
+    - Dynamic topic cluster modeling across procedures, physicians,
+        locations, recovery guides, pricing, and consultation pathways.
+    - PageRank-inspired link equity flow tuned for local-intent and
+        surgeon-authority pages.
+    - Optimal internal link suggestions with semantically relevant,
+        medically safe, and conversion-supportive anchor text.
+    - Hub-and-spoke reporting for procedure clusters, physician hubs,
+        and international patient journeys.
+    - Orphaned page detection and crawl-path strengthening.
+    - Automatic contextual internal link insertion during content
+        generation or revision with preference for deep trust surfaces.
+    - Prioritisation of deep links over homepage links.
 """
 
 _INTERNAL_LINKING_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "scope": "site-wide",
     "total_pages": 45,
-    "pillar_pages": ["/zabiegi", "/cennik", "/lekarze"],
+    "pillar_pages": ["/zabiegi", "/zespol", "/cennik", "/dla-pacjenta"],
     "orphaned_pages": ["/zabiegi/stary-zabieg"],
     "link_equity_distribution": {
         "/zabiegi": 0.18,
+        "/zespol": 0.15,
         "/cennik": 0.14,
-        "/lekarze": 0.12,
+        "/dla-pacjenta": 0.11,
     },
     "suggested_links": [
         {
-            "from": "/zabiegi/liposukcja",
-            "to": "/lekarze/dr-kowalski",
-            "anchor_text": "Dr Kowalski, specjalista chirurgii plastycznej",
+            "from": "/zabiegi/rhinoplasty/szczecin",
+            "to": "/zespol/dr-kowalski",
+            "anchor_text": "poznaj chirurga prowadzącego konsultację rhinoplastyki",
             "relevance_score": 0.92,
         },
     ],
     "hub_spoke_report": {
-        "hubs": 3,
+        "hubs": 4,
         "spokes_per_hub_avg": 8.3,
     },
+    "consultation_pathways": [
+        "procedure -> surgeon profile -> consultation CTA",
+        "procedure -> recovery guide -> consultation CTA",
+        "location page -> physician page -> pricing context",
+    ],
     "sub_agent_results": [],
 }
 
@@ -547,11 +837,9 @@ the AMC design system token library.
 Capabilities:
   - Colour token compliance: detect hard-coded hex values outside the
     brand palette and suggest the closest token replacement.
-    Brand palette: #775262 (plum-deep), #5B3B4A (plum-dark), #3F212E (plum-darker),
-    #977C89 (plum-light), #AE919D (plum-soft), #866877 (plum-mid-dark),
-    #FFFDFA (surface-warm-1), #FCF8F2 (surface-warm-2), #FAF5EE (surface-warm-3),
-    #CEA378 (champagne), #B8845A (champagne-dark), #C9935A (champagne-light).
-  - WCAG AA contrast ratio validation for text-on-background pairs.
+        The canonical registry lives in DESIGN.md; hero and intro components are
+        implementation references kept in sync through the registry aliases.
+    - WCAG AAA contrast ratio validation for text-on-background pairs.
   - Typographic hierarchy adherence: verify scale usage and heading
     order (no h1→h3 skips).
   - Spacing system compliance (4px/8px grid).
@@ -559,14 +847,16 @@ Capabilities:
   - Icon library consistency: flag mixed icon library imports.
   - GlassPanel layer-model integrity (L0–L5).
   - Microinteraction presence (transition / duration classes).
-  - Gradient compliance: verify decorative-line, border-stroke,
-    panel-background, glass-shimmer gradients use token library.
-  - Animation compliance: hero-ease [0.22,0.61,0.36,1],
-    glass-shimmer 6s ease-in-out infinite, panel-mount 700ms.
+        - Gradient compliance: verify decorative-line, border-stroke,
+                panel background, fallback panel background, and glass-shimmer gradients
+                use the canonical DESIGN.md token registry.
+        - Animation compliance: hero-ease, glass-shimmer, and staged reveal timing
+                use the canonical DESIGN.md token registry.
   - Auto-correction preset suggestions.
 """
 
 _BRAND_CONSISTENCY_OUTPUT_SCHEMA: Dict[str, Any] = {
+    "scope": "site-wide",
     "passed": False,
     "total_violations": 12,
     "categories": {
@@ -582,36 +872,14 @@ _BRAND_CONSISTENCY_OUTPUT_SCHEMA: Dict[str, Any] = {
         "animation_compliance": 0,
     },
     "design_tokens": {
-        "colours": {
-            "plum-deep": "#775262",
-            "plum-dark": "#5B3B4A",
-            "plum-darker": "#3F212E",
-            "champagne": "#CEA378",
-            "surface-warm-1": "#FFFDFA",
-            "text-primary": "#2E192B",
-        },
-        "typography": {
-            "headline": "font-heading, text-5xl→text-8xl, line-height 1.24",
-            "wordmark": "font-body, text-xs, letter-spacing 0.22em, uppercase",
-            "description": "font-body, text-base→text-xl, line-height relaxed",
-            "cta": "font-body, text-sm, letter-spacing 0.14em, uppercase",
-        },
-        "gradients": {
-            "decorative-line": "linear-gradient(90deg, transparent→plum scale→transparent)",
-            "border-stroke": "linear-gradient(148deg, plum-dark→plum-light→plum-darker)",
-            "panel-background": "linear-gradient(160deg, warm-1→warm-2→warm-3)",
-            "glass-shimmer": "linear-gradient(120deg, transparent→champagne→white→champagne→transparent)",
-        },
-        "layout": {
-            "panel-border-radius": "2rem",
-            "cta-border-radius": "rounded-full",
-            "backdrop-filter": "blur(24px) saturate(1.45) brightness(1.01)",
-        },
-        "animation": {
-            "hero-ease": "[0.22, 0.61, 0.36, 1]",
-            "glass-shimmer": "6s ease-in-out infinite",
-            "panel-mount": "700ms cubic-bezier(.22,.61,.36,1)",
-        },
+        "source": _DESIGN_TOKEN_SOURCE,
+        "colours": dict(_AMC_BRAND_COLOURS),
+        "runtime_component_aliases": dict(_RUNTIME_COMPONENT_ALIASES),
+        "typography": dict(_HERO_TYPOGRAPHY),
+        "gradients": dict(_GRADIENT_DEFINITIONS),
+        "layout": dict(_LAYOUT_TOKENS),
+        "animation": dict(_ANIMATION_TOKENS),
+        "reference_components": list(_REFERENCE_COMPONENTS),
     },
     "corrections_applied": [
         "Replaced bg-[#c0a060] with bg-brand-gold",
@@ -645,11 +913,20 @@ Capabilities:
     descriptions, and announcement quality.
   - ARIA role/state/property validation with duplicate-ID and naming checks.
   - Premium fallback guidance for reduced motion and assistive-tech parity.
+    - Luxury-clinic pathway review for consultation forms, consent surfaces,
+        trust badges, physician credentials, and pricing disclosures.
+    - Safety-first remediation that preserves calm premium presentation without
+        weakening usable focus states, names, or medical expectation-setting.
 """
 
 _ACCESSIBILITY_ENFORCEMENT_OUTPUT_SCHEMA: Dict[str, Any] = {
     "scope": "/feature-x",
     "wcag_target": "AAA",
+        "luxury_clinic_surface_checks": [
+                "private consultation form",
+                "trust and accreditation panel",
+                "pricing disclosure section",
+        ],
     "overall_status": "attention_required",
     "contrast_findings": [
         {
@@ -667,6 +944,10 @@ _ACCESSIBILITY_ENFORCEMENT_OUTPUT_SCHEMA: Dict[str, Any] = {
     ],
     "aria_findings": [
         "aria-expanded present without controlled region id",
+    ],
+    "medical_content_accessibility_notes": [
+        "Keep surgeon credential labels explicit for screen readers",
+        "Preserve variability and consultation guidance in error and helper text",
     ],
     "remediation_priority": "high",
     "sub_agent_results": [],
@@ -689,17 +970,26 @@ heatmaps, scroll depth, session replay, drop-off detection, and synthesized
 growth insights.
 
 Capabilities:
-  - Heatmap-informed interaction density analysis.
-  - Scroll-depth and section-attention mapping.
-  - Session replay triage for hesitation, rage clicks, and friction patterns.
-  - Funnel and form drop-off detection with prioritized intervention zones.
+    - Consent-aware heatmap-informed interaction density analysis.
+    - Scroll-depth and section-attention mapping across consultation, pricing,
+        physician, and trust pathways.
+    - Session replay triage for hesitation, rage clicks, and friction patterns.
+    - Funnel and form drop-off detection with prioritized intervention zones.
   - Insight Generator synthesis that converts signals into ranked product,
     UX, CRO, and content recommendations.
+    - Privacy-safe instrumentation guidance for first-party analytics,
+        dashboard reporting, and premium patient-journey evidence.
 """
 
 _ANALYTICS_FEEDBACK_OUTPUT_SCHEMA: Dict[str, Any] = {
     "scope": "/feature-x",
     "insight_cycle": "continuous",
+        "consent_profile": "analytics_storage=granted_only",
+        "data_sources": [
+                "first_party_visit_tracking",
+                "dashboard_analytics_aggregates",
+                "consented_replay_or_heatmap_provider",
+        ],
     "heatmap_hotspots": [
         "Hero media attracts attention but underperforms CTA engagement",
     ],
@@ -715,6 +1005,10 @@ _ANALYTICS_FEEDBACK_OUTPUT_SCHEMA: Dict[str, Any] = {
     ],
     "generated_insights": [
         "Move trust evidence higher to support consultation intent",
+    ],
+    "privacy_guardrails": [
+        "Do not ingest raw medical free-text or protected identifiers",
+        "Aggregate insights before routing them into optimization recommendations",
     ],
     "sub_agent_results": [],
 }
@@ -741,6 +1035,10 @@ Capabilities:
   - Feature-flag lifecycle orchestration for guarded launches.
   - Performance regression alerting against agreed budgets and SLOs.
   - Premium-release readiness reporting before production promotion.
+  - Safety gates for consultation, authentication, analytics-consent, and
+    physician-trust surfaces before widening rollout.
+  - Release tie-break rules that prioritize accessibility, medical-safe copy,
+    and platform stability ahead of aggressive experimentation.
 """
 
 _DEPLOYMENT_RELEASE_OUTPUT_SCHEMA: Dict[str, Any] = {
@@ -748,17 +1046,27 @@ _DEPLOYMENT_RELEASE_OUTPUT_SCHEMA: Dict[str, Any] = {
     "canary_plan": {
         "enabled": True,
         "traffic_percent": 10,
-        "segments": ["internal", "beta_patients"],
+        "segments": ["internal", "staff", "low_risk_locales"],
     },
     "rollback_plan": {
         "automated": True,
-        "trigger_conditions": ["error_rate_spike", "lcp_budget_breach"],
+        "trigger_conditions": [
+            "error_rate_spike",
+            "lcp_budget_breach",
+            "accessibility_regression",
+            "consultation_funnel_failure",
+        ],
     },
     "feature_flags": [
         {"flag": "homepage_refresh", "status": "gated"},
     ],
     "performance_alerts": [
         "Alert if LCP regresses by more than 150ms",
+    ],
+    "release_guardrails": [
+        "Require accessibility and medical-copy review before expanding rollout",
+        "Keep trust, pricing, and consultation experiments behind reversible flags",
+        "Do not widen rollout when consent instrumentation or analytics are degraded",
     ],
     "release_readiness": "guarded",
     "sub_agent_results": [],
@@ -780,11 +1088,13 @@ Increase credibility and conversion confidence by optimizing testimonials,
 trust badges, social proof placement, and review schema markup.
 
 Capabilities:
-  - Testimonial formatting and hierarchy tuning for readability and trust.
-  - Trust badge placement strategy without cluttering premium layouts.
-  - Social proof optimization across hero, proof, and conversion surfaces.
+    - Testimonial formatting and hierarchy tuning for readability and trust.
+    - Trust badge placement strategy without cluttering premium layouts.
+    - Social proof optimization across hero, proof, and conversion surfaces.
   - Review and testimonial schema markup planning for rich-result support.
   - Medical-safe reputation framing that avoids overclaiming.
+    - Verification guidance so surgeon credentials, certifications, and patient
+        proof remain authentic, discreet, and consultation-supportive.
 """
 
 _REPUTATION_TRUST_SIGNAL_OUTPUT_SCHEMA: Dict[str, Any] = {
@@ -802,6 +1112,11 @@ _REPUTATION_TRUST_SIGNAL_OUTPUT_SCHEMA: Dict[str, Any] = {
         "enabled": True,
         "types": ["Review", "AggregateRating"],
     },
+    "medical_safety_review": [
+        "Remove guarantee-like phrasing from patient proof",
+        "Require verifiable credential evidence before adding trust badges",
+        "Keep outcome framing variability-aware and consultation-led",
+    ],
     "trust_readiness_score": 91,
     "sub_agent_results": [],
 }
@@ -825,10 +1140,16 @@ high-trust, and premium.
 Capabilities:
   - Orchestrate UX Polish Engine, SEO Engine, CRO System, and Brand
     Consistency Engine as a single coordinated pass.
-  - Detect cross-engine conflicts such as conversion gains that weaken brand,
-    or SEO changes that compromise layout rhythm.
+    - Fold Accessibility Enforcement, Reputation & Trust Signals, and
+        consultation-safe medical framing into the same premium-finish layer.
+    - Detect cross-engine conflicts such as conversion gains that weaken brand,
+        SEO changes that compromise layout rhythm, or trust additions that erode
+        clarity and accessibility.
   - Produce a premium-finish readiness score and prioritized final actions.
   - Serve as the dedicated phase-6 meta-layer in the seven-phase pipeline.
+    - Resolve conflicts with a fixed luxury-medical order of precedence:
+        safety and accessibility first, trust and clarity second, conversion and
+        aesthetic flourish third.
 """
 
 _FINAL_POLISH_OUTPUT_SCHEMA: Dict[str, Any] = {
@@ -839,8 +1160,20 @@ _FINAL_POLISH_OUTPUT_SCHEMA: Dict[str, Any] = {
         "SEOEngine",
         "CROSystem",
         "BrandConsistencyEngine",
+                "AccessibilityEnforcementEngine",
+                "ReputationTrustSignalEngine",
     ],
-    "cross_engine_conflicts": [],
+        "cross_engine_conflicts": [
+                {
+                        "type": "cta_vs_trust_density",
+                        "resolution": "preserve consultation clarity and verified proof over additional promotional emphasis",
+                },
+        ],
+        "tie_breaker_policy": [
+                "Accessibility and medical-safe clarity override decorative motion or density preferences",
+                "Verified trust signals override unverified social proof expansion",
+                "Premium restraint overrides keyword or CTA inflation when they conflict",
+        ],
     "priority_fixes": [
         "Unify CTA emphasis with trust evidence hierarchy",
     ],
@@ -926,10 +1259,12 @@ class OperationLog:
     tool_calls (with parameters, stdout/stderr), timestamps, duration.
     """
 
-    def __init__(self, task_id: str, intent: str = ""):
+    def __init__(self, task_id: str, intent: str = "", *, actor: str = "agent", compliance_class: str = "standard"):
         self.task_id = task_id
         self.correlation_id = _get_correlation_id()
         self.intent = intent
+        self.actor = actor
+        self.compliance_class = compliance_class  # standard | hipaa | gdpr
         self.skills_used: List[Tuple[str, float]] = []
         self.subagent_assignments: List[SubAgentAssignmentRecord] = []
         self.tool_calls: List[ToolCallRecord] = []
@@ -1001,10 +1336,12 @@ class OperationLog:
         elapsed = (self.finished_at or time.time()) - self.started_at
         with self._lock:
             return {
-                "schema_version": "1.0",
+                "schema_version": "1.1",
                 "task_id": self.task_id,
                 "correlation_id": self.correlation_id,
                 "intent": self.intent,
+                "actor": self.actor,
+                "compliance_class": self.compliance_class,
                 "started_at": self._started_iso,
                 "finished_at": self._finished_iso or _iso_now(),
                 "duration_seconds": round(elapsed, 3),
@@ -1129,8 +1466,18 @@ def _truncate(s: str, max_len: int) -> str:
 
 
 def _sanitize_params(params: Dict[str, Any]) -> Dict[str, Any]:
-    """Redact potentially sensitive values from logged parameters."""
-    sensitive_keys = {"password", "secret", "token", "api_key", "apikey", "key"}
+    """Redact potentially sensitive values from logged parameters.
+
+    Covers generic secrets and medical-specific PII fields required for
+    HIPAA/GDPR audit trail compliance in a luxury medical platform.
+    """
+    sensitive_keys = {
+        "password", "secret", "token", "api_key", "apikey", "key",
+        # Medical PII – HIPAA / GDPR
+        "patient_id", "pesel", "diagnosis", "nip", "medical_record",
+        "ssn", "insurance_id", "health_id", "date_of_birth", "dob",
+        "credit_card", "card_number", "bank_account",
+    }
     out: Dict[str, Any] = {}
     for k, v in params.items():
         if any(sk in k.lower() for sk in sensitive_keys):
@@ -1791,6 +2138,10 @@ class SkillRegistry:
             "config_health": self._config.health(),
         }
 
+    def risk_map(self) -> Dict[str, RiskLevel]:
+        """Return a {skill_id: RiskLevel} mapping for propagation to assign_sub_agents."""
+        return {sid: entry.risk_level for sid, entry in self._entries().items()}
+
 
 # ---------------------------------------------------------------------------
 # 3. Sub-Agent Orchestration Engine
@@ -1849,16 +2200,19 @@ class SubAgentRegistry:
 def assign_sub_agents(
     skill_list: List[Tuple[str, float]],
     registry: SubAgentRegistry,
+    *,
+    skill_risk_map: Optional[Dict[str, RiskLevel]] = None,
 ) -> List[Tuple[SubAgentEntry, WorkItem]]:
     """
     Match skills to capable agents, validate availability, assign priority
-    based on skill risk levels.
+    based on skill risk levels read from ``skill_risk_map``.
 
     Returns ordered list of (agent, work_item) tuples sorted by risk priority
     (high risk first).
     """
     cid = _get_correlation_id()
     assignments: List[Tuple[SubAgentEntry, WorkItem, int]] = []
+    risk_lookup = skill_risk_map or {}
 
     for skill_id, confidence in skill_list:
         candidates = registry.find_for_skill(skill_id)
@@ -1870,11 +2224,15 @@ def assign_sub_agents(
 
         # Pick agent with fewest active tasks
         agent = min(available, key=lambda a: a.active_tasks)
+
+        # Read risk_level from skill metadata propagated by the caller
+        skill_risk = risk_lookup.get(skill_id, RiskLevel.LOW)
+
         work = WorkItem(
             task_id=f"{skill_id}_{uuid.uuid4().hex[:8]}",
             description=f"Execute skill '{skill_id}' (confidence={confidence})",
             skill_ids=[skill_id],
-            risk_level=RiskLevel.LOW,  # will be overridden by skill metadata if available
+            risk_level=skill_risk,
         )
         # Priority from risk (higher risk = higher priority number)
         priority = work.risk_level.priority
@@ -2095,7 +2453,7 @@ class Orchestrator:
 _VALIDATION_COMMANDS: List[Tuple[str, str]] = [
     ("npm run typecheck", "typecheck"),
     ("npm run lint", "lint"),
-    ("npm run test", "test"),
+    ("npm test", "test"),
     ("npm run build", "build"),
 ]
 
@@ -2307,6 +2665,10 @@ class PromptTemplate:
     constraints: List[str] = field(default_factory=list)
     tool_descriptions: Dict[str, str] = field(default_factory=dict)
     output_format: str = "markdown"  # "markdown" | "json" | "both"
+    brand_profile: str = (
+        "AMC luxury medical clinic: calm, discreet, clinically credible, and "
+        "premium without hype"
+    )
 
     # CoT / ReACT section markers
     _SECTION_MARKERS = ("THOUGHT", "ACTION", "OBSERVATION", "FINAL")
@@ -2332,6 +2694,13 @@ class PromptTemplate:
             sections.append("\n## Constraints")
             for i, c in enumerate(self.constraints, 1):
                 sections.append(f"  {i}. {c}")
+
+        sections.append("\n## Brand & Care Profile")
+        sections.append(self.brand_profile)
+        sections.append("  - Protect privacy and discretion in every response.")
+        sections.append("  - Never guarantee outcomes or diagnose patients.")
+        sections.append("  - Acknowledge variability and direct treatment decisions toward consultation.")
+        sections.append("  - Preserve premium restraint over aggressive sales language.")
 
         # Tool descriptions
         if self.tool_descriptions:
@@ -2378,6 +2747,7 @@ class PromptTemplate:
             "constraints": self.constraints,
             "tool_count": len(self.tool_descriptions),
             "output_format": self.output_format,
+            "brand_profile": self.brand_profile,
         }
 
 
@@ -2386,7 +2756,7 @@ def build_prompt_template(
     *,
     context: str = "",
     constraints: Optional[List[str]] = None,
-    tools: Optional[List[Tool]] = None,
+    tools: Optional[List[Any]] = None,
     output_format: str = "markdown",
 ) -> PromptTemplate:
     """
@@ -2424,11 +2794,15 @@ class TaskHistoryEntry:
     intent: str
     summary: str
     skills_used: List[str]
+    subagents_used: List[str]
+    context_tags: List[str]
+    constraints_applied: List[str]
     tool_calls_count: int
     success: bool
     timestamp: str
     duration_seconds: float
     correlation_id: str = ""
+    compliance_class: str = "standard"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -2436,11 +2810,15 @@ class TaskHistoryEntry:
             "intent": self.intent,
             "summary": self.summary,
             "skills_used": self.skills_used,
+            "subagents_used": self.subagents_used,
+            "context_tags": self.context_tags,
+            "constraints_applied": self.constraints_applied,
             "tool_calls_count": self.tool_calls_count,
             "success": self.success,
             "timestamp": self.timestamp,
             "duration_seconds": round(self.duration_seconds, 3),
             "correlation_id": self.correlation_id,
+            "compliance_class": self.compliance_class,
         }
 
 
@@ -2455,7 +2833,7 @@ class TaskHistory:
     def __init__(
         self,
         path: Path = _TASK_HISTORY_PATH,
-        vectorstore: Optional[Chroma] = None,
+        vectorstore: Optional[Any] = None,
         max_entries: int = _MAX_HISTORY_ENTRIES,
     ) -> None:
         self._path = path
@@ -2478,11 +2856,15 @@ class TaskHistory:
                     intent=item.get("intent", ""),
                     summary=item.get("summary", ""),
                     skills_used=item.get("skills_used", []),
+                    subagents_used=item.get("subagents_used", []),
+                    context_tags=item.get("context_tags", []),
+                    constraints_applied=item.get("constraints_applied", []),
                     tool_calls_count=item.get("tool_calls_count", 0),
                     success=item.get("success", False),
                     timestamp=item.get("timestamp", ""),
                     duration_seconds=item.get("duration_seconds", 0),
                     correlation_id=item.get("correlation_id", ""),
+                    compliance_class=item.get("compliance_class", "standard"),
                 ))
             logger.info("Loaded %d task history entries", len(self._entries))
         except (json.JSONDecodeError, OSError) as exc:
@@ -2492,7 +2874,7 @@ class TaskHistory:
         """Persist history to disk (already under lock)."""
         self._path.parent.mkdir(parents=True, exist_ok=True)
         data = {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "entries": [e.to_dict() for e in self._entries],
         }
         tmp = self._path.with_suffix(".tmp")
@@ -2516,6 +2898,10 @@ class TaskHistory:
                     f"Task: {entry.intent}\n"
                     f"Summary: {entry.summary}\n"
                     f"Skills: {', '.join(entry.skills_used)}\n"
+                    f"Sub-agents: {', '.join(entry.subagents_used)}\n"
+                    f"Tags: {', '.join(entry.context_tags)}\n"
+                    f"Constraints: {', '.join(entry.constraints_applied)}\n"
+                    f"Compliance: {entry.compliance_class}\n"
                     f"Success: {entry.success}"
                 )
                 self._vectorstore.add_texts(
@@ -2539,7 +2925,12 @@ class TaskHistory:
 
         with self._lock:
             for entry in self._entries:
-                text = f"{entry.intent} {entry.summary}".lower()
+                text = (
+                    f"{entry.intent} {entry.summary} "
+                    f"{' '.join(entry.skills_used)} {' '.join(entry.subagents_used)} "
+                    f"{' '.join(entry.context_tags)} {' '.join(entry.constraints_applied)} "
+                    f"{entry.compliance_class}"
+                ).lower()
                 text_words = set(re.findall(r"[a-z0-9]+", text))
                 overlap = len(query_words & text_words)
                 if overlap > 0:
@@ -2563,7 +2954,7 @@ def task_history_retriever(
     history: TaskHistory,
     intent: str,
     *,
-    vectorstore: Optional[Chroma] = None,
+    vectorstore: Optional[Any] = None,
     top_k: int = 5,
 ) -> List[Dict[str, Any]]:
     """
@@ -2610,23 +3001,46 @@ def task_summary(oplog: OperationLog) -> TaskHistoryEntry:
     summary_parts.append(f"{ok}/{ok + fail} tool calls succeeded")
 
     subagents = j.get("subagent_assignments", [])
+    subagent_names = [sa.get("agent_name", "") for sa in subagents if sa.get("agent_name")]
     if subagents:
         completed = sum(1 for sa in subagents if sa.get("status") == "completed")
         summary_parts.append(f"{completed}/{len(subagents)} subagent tasks completed")
 
     skills = j.get("skills_used", [])
     skill_ids = [s.get("skill_id", "") for s in skills if s.get("skill_id")]
+    combined_text = " ".join(
+        part for part in [j.get("intent", ""), *skill_ids, *subagent_names] if part
+    ).lower()
+    context_tags: List[str] = []
+    if re.search(r"seo|schema|local|serp|keyword", combined_text):
+        context_tags.append("seo")
+    if re.search(r"performance|lcp|inp|cls|ttfb|cache", combined_text):
+        context_tags.append("performance")
+    if re.search(r"ux|design|glass|cta|accessibility|motion", combined_text):
+        context_tags.append("ux")
+    if re.search(r"medical|patient|consultation|surgeon|clinic|privacy", combined_text):
+        context_tags.append("luxury_medical")
+
+    constraints_applied = [
+        "no outcome guarantees",
+        "no diagnosis",
+        "privacy-first",
+    ]
 
     return TaskHistoryEntry(
         task_id=j.get("task_id", ""),
         intent=_truncate(j.get("intent", ""), 300),
         summary="; ".join(summary_parts),
         skills_used=skill_ids,
+        subagents_used=subagent_names,
+        context_tags=context_tags,
+        constraints_applied=constraints_applied,
         tool_calls_count=len(tool_calls),
         success=fail == 0,
         timestamp=j.get("finished_at", _iso_now()),
         duration_seconds=j.get("duration_seconds", 0),
         correlation_id=j.get("correlation_id", ""),
+        compliance_class=j.get("compliance_class", "standard"),
     )
 
 
@@ -2636,7 +3050,8 @@ def task_summary(oplog: OperationLog) -> TaskHistoryEntry:
 
 # --- PII Scrubbing ---
 
-# Patterns for common PII types (emails, phone numbers, SSN-like, credit cards)
+# Patterns for common PII types (emails, phone numbers, SSN-like, credit cards,
+# and medical-context identifiers used in clinic workflows)
 _PII_PATTERNS: List[Tuple[str, str]] = [
     # Email addresses
     (r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b", "[EMAIL_REDACTED]"),
@@ -2648,6 +3063,10 @@ _PII_PATTERNS: List[Tuple[str, str]] = [
     (r"\b(?:\d{4}[-\s]?){3}\d{4}\b", "[CARD_REDACTED]"),
     # Polish PESEL (11 digits)
     (r"\b\d{11}\b", "[PESEL_REDACTED]"),
+    # Date of birth labels
+    (r"(?i)\b(?:dob|date of birth)\s*[:=]?\s*(?:\d{4}-\d{2}-\d{2}|\d{2}[/-]\d{2}[/-]\d{4})\b", "[DOB_REDACTED]"),
+    # Medical record / insurance / diagnosis labels
+    (r"(?i)\b(?:medical record(?: number)?|mrn|insurance(?:[_\s-]?(?:id|number))|policy(?: number)?|member id|diagnosis)\s*[:=]\s*[^\n;,]{3,}", "[MEDICAL_CONTEXT_REDACTED]"),
     # IP addresses
     (r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", "[IP_REDACTED]"),
 ]
@@ -2909,26 +3328,161 @@ class HealthAggregator:
 
 
 # ---------------------------------------------------------------------------
-# Vector store builder (unchanged)
+# Vector store builder
 # ---------------------------------------------------------------------------
 
-def build_vector_store(base_path: Path, persist_dir: Path) -> Chroma:
+def build_vector_store(base_path: Path, persist_dir: Path) -> Any:
     _require_langchain_runtime()
+    files_to_index, stats = _iter_indexable_files(base_path)
     all_code: List[str] = []
-    for file in base_path.rglob("*.*"):
-        if file.suffix in {".ts", ".js", ".jsx", ".tsx", ".html", ".css", ".md", ".py"}:
-            try:
-                all_code.append(file.read_text(encoding="utf-8", errors="ignore"))
-            except Exception as exc:
-                logger.warning("Skipping %s: %s", file, exc)
+    metadatas: List[Dict[str, str]] = []
+
+    for file_path in files_to_index:
+        try:
+            content = file_path.read_text(encoding="utf-8", errors="ignore")
+        except Exception as exc:
+            logger.warning("Skipping %s: %s", file_path, exc)
+            stats["skipped_files"] += 1
+            continue
+
+        if not content.strip():
+            stats["empty_files"] += 1
+            continue
+
+        relative_source = file_path.relative_to(base_path).as_posix()
+        all_code.append(content)
+        metadatas.append({"source": relative_source})
+
+    logger.info(
+        "Vector store scan for %s indexed=%s skipped_dirs=%s skipped_files=%s empty_files=%s",
+        base_path,
+        len(all_code),
+        stats["skipped_dirs"],
+        stats["skipped_files"],
+        stats["empty_files"],
+    )
+
+    if not all_code:
+        raise RuntimeError(f"No indexable source files found under {base_path}")
 
     text_splitter = RecursiveCharacterTextSplitter(chunk_size=2000, chunk_overlap=100)
-    chunks = text_splitter.split_text("\n".join(all_code))
+    documents = text_splitter.create_documents(all_code, metadatas=metadatas)
 
-    embeddings = OpenAIEmbeddings()
-    vectorstore = Chroma.from_texts(chunks, embeddings, persist_directory=str(persist_dir))
-    vectorstore.persist()
+    vectorstore_dir = persist_dir / _VECTORSTORE_PERSIST_SUBDIR
+    if vectorstore_dir.exists():
+        shutil.rmtree(vectorstore_dir, ignore_errors=True)
+    vectorstore_dir.mkdir(parents=True, exist_ok=True)
+
+    embeddings = _DeterministicEmbeddings()
+    vectorstore = Chroma.from_documents(
+        documents,
+        embeddings,
+        collection_name=_VECTORSTORE_COLLECTION_NAME,
+        persist_directory=str(vectorstore_dir),
+    )
+    persist = getattr(vectorstore, "persist", None)
+    if callable(persist):
+        persist()
     return vectorstore
+
+
+def _query_vector_store(vectorstore: Any, query: str, *, limit: int = 4) -> str:
+    """Return relevant codebase snippets for a natural-language query."""
+    documents = vectorstore.similarity_search(query, k=limit)
+    if not documents:
+        return "No relevant codebase context found."
+
+    snippets: List[str] = []
+    for index, document in enumerate(documents, start=1):
+        metadata = getattr(document, "metadata", {}) or {}
+        source = metadata.get("source", f"chunk-{index}")
+        content = getattr(document, "page_content", "").strip()
+        snippets.append(f"[{index}] {source}\n{content[:1200]}")
+    return "\n\n".join(snippets)
+
+
+class _ModernAgentAdapter:
+    """Provide the legacy agent.run(prompt) contract on top of create_agent()."""
+
+    def __init__(self, graph: Any) -> None:
+        self._graph = graph
+
+    def run(self, prompt: str) -> str:
+        result = self._graph.invoke({"messages": [{"role": "user", "content": prompt}]})
+        if isinstance(result, dict):
+            messages = result.get("messages")
+            if isinstance(messages, list) and messages:
+                last_message = messages[-1]
+                content = getattr(last_message, "content", None)
+                if isinstance(content, str):
+                    return content
+                if isinstance(content, list):
+                    parts = [
+                        item.get("text", "")
+                        for item in content
+                        if isinstance(item, dict) and item.get("type") == "text"
+                    ]
+                    if parts:
+                        return "\n".join(part for part in parts if part)
+            output = result.get("output")
+            if isinstance(output, str):
+                return output
+        return str(result)
+
+
+class _LocalOrchestratorAgent:
+    """Standalone fallback that keeps orchestration local and deterministic."""
+
+    def __init__(
+        self,
+        *,
+        knowledge_base_query: Callable[[str], str],
+        delegate_handler: Callable[[str], str],
+        skill_select_handler: Callable[[str], str],
+        history_handler: Callable[[str], str],
+        validate_handler: Callable[[Path], str],
+        sandbox: Path,
+    ) -> None:
+        self._knowledge_base_query = knowledge_base_query
+        self._delegate_handler = delegate_handler
+        self._skill_select_handler = skill_select_handler
+        self._history_handler = history_handler
+        self._validate_handler = validate_handler
+        self._sandbox = sandbox
+
+    def run(self, prompt: str) -> str:
+        intent = _extract_prompt_intent(prompt)
+        lowered_intent = intent.lower()
+        sections = [
+            "## Runtime",
+            (
+                "AMC standalone orchestration is running in local deterministic mode. "
+                "This path does not call OpenAI and does not directly reuse the VS Code "
+                "Copilot or KiloCode extension sessions; it preserves local routing, "
+                "delegation, retrieval, and compliance behavior inside Python."
+            ),
+            "",
+            "## Intent",
+            intent,
+            "",
+            "## Skill Routing",
+            self._skill_select_handler(intent),
+            "",
+            "## Sub-Agent Delegation",
+            self._delegate_handler(intent),
+            "",
+            "## Codebase Context",
+            self._knowledge_base_query(intent),
+        ]
+
+        history_report = self._history_handler(intent)
+        if history_report != "No relevant past tasks found.":
+            sections.extend(["", "## Related History", history_report])
+
+        if any(keyword in lowered_intent for keyword in ("validate", "typecheck", "lint", "build", "test")):
+            sections.extend(["", "## Validation", self._validate_handler(self._sandbox)])
+
+        return "\n".join(sections)
 
 
 # ---------------------------------------------------------------------------
@@ -2936,7 +3490,7 @@ def build_vector_store(base_path: Path, persist_dir: Path) -> Chroma:
 # ---------------------------------------------------------------------------
 
 def make_amc_agent(
-    vectorstore: Chroma,
+    vectorstore: Any,
     sandbox: Path,
     cmd_config: HotConfig,
     terminal_circuit: CircuitBreaker,
@@ -2947,12 +3501,10 @@ def make_amc_agent(
     task_history: Optional[TaskHistory] = None,
 ) -> Any:
     _require_langchain_runtime()
-    llm = OpenAI(model_name="gpt-4o", temperature=0)
-    qa_chain = RetrievalQA.from_chain_type(
-        llm=llm,
-        retriever=vectorstore.as_retriever(),
-        chain_type="map_reduce",
-    )
+    runtime_provider = _resolve_standalone_runtime_provider()
+
+    def knowledge_base_query(query: str) -> str:
+        return _query_vector_store(vectorstore, query)
 
     def _file_edit_handler(x: str) -> str:
         parts = x.split("|||", 1)
@@ -2979,7 +3531,10 @@ def make_amc_agent(
             oplog.record_skills(skills)
         if not skills:
             return "No matching skills found for this task."
-        assignments = assign_sub_agents(skills, subagent_registry)
+        assignments = assign_sub_agents(
+            skills, subagent_registry,
+            skill_risk_map=skill_registry.risk_map(),
+        )
         if not assignments:
             return "No available sub-agents for the matched skills."
 
@@ -3151,7 +3706,7 @@ def make_amc_agent(
 
         report: Dict[str, Any] = {
             "page": page_path,
-            "primary_intent": "commercial",
+            "primary_intent": "commercial_local",
             "target_keyword_clusters": [],
             "missing_semantic_entities": [],
             "content_optimization_score": 0,
@@ -3160,6 +3715,8 @@ def make_amc_agent(
             "schema_applied": [],
             "serp_feature_opportunities": [],
             "competitor_gap_topics": [],
+            "medical_authority_gaps": [],
+            "local_seo_actions": [],
             "sub_agent_results": [
                 {
                     "agent": r.agent_name,
@@ -3220,11 +3777,17 @@ def make_amc_agent(
                 "LCP": {"value": "", "status": "Pending"},
                 "CLS": {"value": "", "status": "Pending"},
                 "INP": {"value": "", "status": "Pending"},
+                "TTFB": {"value": "", "status": "Pending"},
             },
             "optimizations_applied": [],
             "estimated_savings": {
                 "total_byte_savings": "",
                 "potential_lcp_improvement": "",
+            },
+            "experience_guardrails": {
+                "hero_glass_panel_filter": "",
+                "intro_panel_filter": "",
+                "motion_fallback": "",
             },
             "sub_agent_results": [
                 {
@@ -3341,6 +3904,7 @@ def make_amc_agent(
             ("orphan_page_detection", 1.0),
         ]
         report = dict(_INTERNAL_LINKING_OUTPUT_SCHEMA)
+        report["scope"] = scope
         return _run_specialized_engine(
             engine_name="Internal Linking Graph Optimizer",
             target=scope,
@@ -3357,7 +3921,8 @@ def make_amc_agent(
         for *scope* (a component, page, or site-wide).
 
         Dispatches work to ColourTokenAuditor, TypographyAuditor,
-        SpacingGridAuditor, and IconStyleAuditor in parallel.
+        SpacingGridAuditor, IconStyleAuditor, GradientComplianceAuditor,
+        and AnimationComplianceAuditor in parallel.
         Returns a structured JSON report following _BRAND_CONSISTENCY_OUTPUT_SCHEMA.
         """
         brand_skills: List[Tuple[str, float]] = [
@@ -3365,8 +3930,11 @@ def make_amc_agent(
             ("typography_hierarchy_audit", 1.0),
             ("spacing_grid_audit", 1.0),
             ("icon_style_audit", 1.0),
+            ("gradient_token_audit", 1.0),
+            ("animation_token_audit", 1.0),
         ]
         report = dict(_BRAND_CONSISTENCY_OUTPUT_SCHEMA)
+        report["scope"] = scope
         return _run_specialized_engine(
             engine_name="Visual & Brand Consistency Engine",
             target=scope,
@@ -3621,17 +4189,17 @@ def make_amc_agent(
     tools = [
         Tool(
             name="Copilot",
-            func=qa_chain.run,
+            func=knowledge_base_query,
             description="Core Copilot-style codebase assistant for reasoning and code analysis.",
         ),
         Tool(
             name="KiloCode",
-            func=qa_chain.run,
+            func=knowledge_base_query,
             description="KiloCode-compatible codebase assistant alias.",
         ),
         Tool(
             name="CodeQA",
-            func=qa_chain.run,
+            func=knowledge_base_query,
             description="Query the codebase or docs for detailed explanations.",
         ),
         Tool(
@@ -3651,7 +4219,7 @@ def make_amc_agent(
         ),
         Tool(
             name="Search",
-            func=lambda q: qa_chain.run(f"Search query: {q}"),
+            func=knowledge_base_query,
             description="Search for keywords, functions, or references in the codebase.",
         ),
         Tool(
@@ -3695,10 +4263,10 @@ def make_amc_agent(
             description=(
                 "SEO Intelligence Engine — orchestrate keyword clustering, content "
                 "optimization, technical SEO auditing, and backlink analysis for a "
-                "given page path. Input is the page path (e.g. '/feature-x'). "
-                "Returns structured JSON with keyword clusters, missing entities, "
-                "Schema.org recommendations, SERP feature opportunities, and "
-                "competitor gap topics. "
+                "given AMC page path. Input is the page path (e.g. '/zabiegi/rhinoplasty/szczecin'). "
+                "Returns structured JSON with keyword clusters, medical authority gaps, "
+                "local SEO actions, Schema.org recommendations, SERP feature opportunities, "
+                "and competitor gap topics. "
                 "Sub-agents: KeywordStrategist, ContentOptimizer, "
                 "TechnicalSEOAuditor, BacklinkAnalyst."
             ),
@@ -3712,7 +4280,7 @@ def make_amc_agent(
                 "strategy optimization for a given URL path. Input is the URL path "
                 "(e.g. '/feature-x'). Returns structured JSON with LCP/CLS/INP "
                 "assessment, applied optimizations, and estimated savings. "
-                "Targets: LCP < 2.5s, CLS < 0.1, INP < 200ms, TTFB < 800ms. "
+                "Targets: LCP < 1.8s, CLS < 0.1, INP < 200ms, TTFB < 800ms, while preserving AMC DESIGN.md token fidelity. "
                 "Sub-agents: CriticalRenderPathAnalyzer, AssetCompressor, "
                 "LazyLoadController, CacheStrategyManager."
             ),
@@ -3724,8 +4292,8 @@ def make_amc_agent(
                 "UX Polish & Microinteraction Engine — refine premium interaction "
                 "quality, spacing, typography, CTA clarity, and accessibility for "
                 "a given page or surface path. Input is a route or component path. "
-                "Returns structured JSON with rhythm issues, CTA refinements, and "
-                "accessibility polish actions. Sub-agents: MicrointeractionOptimizer, "
+                "Returns structured JSON with rhythm issues, CTA refinements, token "
+                "alignment against the DESIGN.md canonical token registry, with hero and intro components treated as implementation references, and accessibility polish actions. Sub-agents: MicrointeractionOptimizer, "
                 "VisualRhythmAuditor, CTAInteractionDesigner, AccessibilityPolisher."
             ),
         ),
@@ -3734,10 +4302,11 @@ def make_amc_agent(
             func=_cro_system_handler,
             description=(
                 "Conversion Rate Optimization System — analyze confidence drop-off, "
-                "concierge-style consultation pathways, privacy-led CTA language, and "
-                "trust-led experiment hypotheses for a given page or flow path. Input is "
-                "a route or flow label. Returns structured JSON with funnel findings, CTA "
-                "recommendations, and experiment ideas. Sub-agents: BehaviorAnalyst, "
+                "concierge-style consultation pathways, privacy-led CTA language, "
+                "surgeon-trust positioning, and trust-led experiment hypotheses for a "
+                "given page or flow path. Input is a route or flow label. Returns "
+                "structured JSON with funnel findings, CTA recommendations, luxury "
+                "positioning checks, and experiment ideas. Sub-agents: BehaviorAnalyst, "
                 "LuxuryCopyStrategist, PatientJourneyArchitect, ConversionExperimentDesigner."
             ),
         ),
@@ -3749,7 +4318,7 @@ def make_amc_agent(
                 "experience depth, medical credibility, trust continuity, and premium "
                 "content structure for a page, content type, or corpus scope. Returns "
                 "structured JSON with author-signal findings, topical gaps, trust "
-                "recommendations, and pruning flags. Sub-agents: SurgeonAuthorityValidator, "
+                "recommendations, medical-safety checks, and pruning flags. Sub-agents: SurgeonAuthorityValidator, "
                 "PatientExperienceAuditor, MedicalAuthorityMapper, TrustSignalContinuityChecker."
             ),
         ),
@@ -3758,9 +4327,10 @@ def make_amc_agent(
             func=_structured_data_engine_handler,
             description=(
                 "Structured Data & Rich Snippet Engine — automatically generate, "
-                "validate, and inject JSON-LD markup for FAQPage, BreadcrumbList, "
-                "OpenGraph, Twitter Card, Product, Review, and MedicalWebPage schemas. "
-                "Parses content to identify entities and constructs schema.org markup. "
+                "validate, and inject JSON-LD markup for MedicalClinic, Physician, "
+                "MedicalProcedure, FAQPage, BreadcrumbList, OpenGraph, Twitter Card, "
+                "Review, and SpeakableSpecification surfaces. Parses content to identify "
+                "entities and constructs medically appropriate schema.org markup. "
                 "Includes OpenGraph fallback when structured data parsing fails. "
                 "Input is a page path (e.g. '/zabiegi/liposukcja'). "
                 "Sub-agents: StructuredDataGenerator, SchemaValidator, "
@@ -3774,7 +4344,8 @@ def make_amc_agent(
                 "Internal Linking Graph Optimizer — constructs a dynamic topic cluster "
                 "model, calculates PageRank-inspired link equity flow, suggests optimal "
                 "internal links with varied anchor text, detects orphaned pages, and "
-                "generates hub-and-spoke architecture reports. Prioritises deep links "
+                "generates hub-and-spoke architecture reports for procedures, physicians, "
+                "locations, pricing, and recovery surfaces. Prioritises deep links "
                 "over homepage links. Input is a scope label (e.g. 'site-wide' or "
                 "'/zabiegi'). Sub-agents: TopicClusterModeler, LinkEquityCalculator, "
                 "AnchorTextGenerator, OrphanPageDetector."
@@ -3785,13 +4356,15 @@ def make_amc_agent(
             func=_brand_consistency_handler,
             description=(
                 "Visual & Brand Consistency Engine — audits generated or managed assets "
-                "against the AMC design system token library. Checks colour contrast "
-                "(WCAG AA), typographic hierarchy, 4px/8px spacing grid, border-radius "
-                "tokens, icon library consistency, and GlassPanel layer integrity. "
-                "Flags deviations and suggests corrections or auto-applies brand presets. "
+                "against the AMC design system token library. Checks the canonical "
+                "DESIGN.md token registry, using FuturisticHeroPanel and IntroGlassPanel as implementation references, "
+                "WCAG AAA contrast, typographic hierarchy, 4px/8px spacing grid, "
+                "border-radius tokens, icon library consistency, gradient fidelity, "
+                "animation tokens, and GlassPanel layer integrity. Flags deviations and "
+                "suggests corrections or auto-applies brand presets. "
                 "Input is a scope identifier (e.g. 'site-wide' or '/components/hero'). "
                 "Sub-agents: ColourTokenAuditor, TypographyAuditor, SpacingGridAuditor, "
-                "IconStyleAuditor."
+                "IconStyleAuditor, GradientComplianceAuditor, AnimationComplianceAuditor."
             ),
         ),
         Tool(
@@ -3800,9 +4373,10 @@ def make_amc_agent(
             description=(
                 "Accessibility Enforcement Engine — strictly validate WCAG AAA readiness "
                 "for contrast ratios, keyboard navigation, screen-reader semantics, and "
-                "ARIA correctness. Input is a route, component path, or scope label. "
-                "Returns structured JSON with remediation priorities and accessibility "
-                "findings. Sub-agents: ContrastRatioAuditor, KeyboardNavigationAuditor, "
+                "ARIA correctness across consultation, trust, consent, and pricing "
+                "surfaces. Input is a route, component path, or scope label. Returns "
+                "structured JSON with remediation priorities and accessibility findings. "
+                "Sub-agents: ContrastRatioAuditor, KeyboardNavigationAuditor, "
                 "ScreenReaderSemanticAnalyzer, AriaComplianceChecker."
             ),
         ),
@@ -3811,10 +4385,11 @@ def make_amc_agent(
             func=_analytics_feedback_intelligence_handler,
             description=(
                 "Analytics & Feedback Intelligence Layer — synthesize heatmaps, scroll "
-                "tracking, session replay, and drop-off detection into prioritized "
-                "improvement insights for a given scope. Input is a route, funnel, or "
-                "scope label. Sub-agents: HeatmapAnalyst, ScrollBehaviorTracker, "
-                "SessionReplayAnalyst, DropoffDetector, InsightGenerator."
+                "tracking, session replay, and drop-off detection into prioritized, "
+                "privacy-safe insights for consultation, trust, and content journeys. "
+                "Input is a route, funnel, or scope label. Sub-agents: HeatmapAnalyst, "
+                "ScrollBehaviorTracker, SessionReplayAnalyst, DropoffDetector, "
+                "InsightGenerator."
             ),
         ),
         Tool(
@@ -3823,7 +4398,8 @@ def make_amc_agent(
             description=(
                 "Deployment & Release Intelligence System — plan canary releases, rollback "
                 "automation, feature flag guardrails, and performance regression alerts for "
-                "a release scope. Input is a release label or target surface. Sub-agents: "
+                "a release scope while protecting consultation, accessibility, and trust "
+                "surfaces. Input is a release label or target surface. Sub-agents: "
                 "CanaryReleaseManager, RollbackDirector, FeatureFlagOrchestrator, "
                 "PerformanceRegressionSentinel."
             ),
@@ -3834,9 +4410,10 @@ def make_amc_agent(
             description=(
                 "Reputation & Trust Signal Engine — optimize testimonials formatting, trust "
                 "badge placement, social proof hierarchy, and review schema markup for a "
-                "given surface. Input is a route, component path, or scope label. "
-                "Sub-agents: TestimonialFormatter, TrustBadgeStrategist, "
-                "SocialProofOptimizer, ReviewSchemaManager."
+                "given surface while preserving verified, medically safe credibility. "
+                "Input is a route, component path, or scope label. Sub-agents: "
+                "TestimonialFormatter, TrustBadgeStrategist, SocialProofOptimizer, "
+                "ReviewSchemaManager."
             ),
         ),
         Tool(
@@ -3844,9 +4421,10 @@ def make_amc_agent(
             func=_final_polish_orchestrator_handler,
             description=(
                 "Final Polish Orchestrator — run the post-validation premium finish layer "
-                "that coordinates UXPolishEngine, SEOEngine, CROSystem, and "
-                "BrandConsistencyEngine into one structured report. Input is a route, "
-                "component, or scope label."
+                "that coordinates UXPolishEngine, SEOEngine, CROSystem, "
+                "BrandConsistencyEngine, AccessibilityEnforcementEngine, and "
+                "ReputationTrustSignalEngine into one structured report with safety-first "
+                "tie-breaking. Input is a route, component, or scope label."
             ),
         ),
         Tool(
@@ -3861,6 +4439,39 @@ def make_amc_agent(
         ),
     ]
 
+    if runtime_provider == "local":
+        return _LocalOrchestratorAgent(
+            knowledge_base_query=knowledge_base_query,
+            delegate_handler=_delegate_handler,
+            skill_select_handler=_skill_select_handler,
+            history_handler=_history_handler,
+            validate_handler=_validate_handler,
+            sandbox=sandbox,
+        )
+
+    openai_key = os.environ.get("OPENAI_API_KEY")
+    if not openai_key:
+        raise RuntimeError(
+            "AMC_STANDALONE_LLM_PROVIDER=openai requires OPENAI_API_KEY. "
+            "Use the default local provider to run the standalone orchestrator "
+            "without external model credentials."
+        )
+
+    if _LANGCHAIN_RUNTIME_PROFILE == "modern":
+        graph = create_agent(
+            model="openai:gpt-4o",
+            tools=tools,
+            system_prompt=(
+                "You are the AMC standalone orchestrator. Use available tools when they "
+                "improve accuracy, preserve medical-safety constraints, and keep outputs "
+                "structured and concise."
+            ),
+            debug=True,
+            name="AMCStandaloneRuntime",
+        )
+        return _ModernAgentAdapter(graph)
+
+    llm = LegacyChatOpenAI(model_name="gpt-4o", temperature=0)
     return initialize_agent(
         tools,
         llm,
@@ -3881,7 +4492,7 @@ def run_amc_task(
     context: str = "",
     constraints: Optional[List[str]] = None,
     output_format: str = "markdown",
-    tools: Optional[List[Tool]] = None,
+    tools: Optional[List[Any]] = None,
     compliance: Optional[ComplianceGuard] = None,
     task_history: Optional[TaskHistory] = None,
 ) -> str:
@@ -4008,6 +4619,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="MedicalAgent",
         capabilities=[
             "amc_medical", "faq_generator", "safety_validator", "eeat_engine",
+            "reputation_trust_signal",
         ],
         max_concurrent=4,
     ))
@@ -4077,6 +4689,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "safety_validator", "security_audit", "code_analysis",
             "accessibility_enforcement", "reputation_trust_signal",
+            "final_polish_orchestration",
         ],
         max_concurrent=2,
     ))
@@ -4099,7 +4712,8 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="KeywordStrategist",
         capabilities=[
             "seo_optimization", "keyword_clustering", "intent_mapping",
-            "serp_analysis", "competitor_gap_analysis",
+            "serp_analysis", "competitor_gap_analysis", "medical_local_seo",
+            "procedure_location_seo",
         ],
         max_concurrent=4,
     ))
@@ -4108,6 +4722,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "seo_optimization", "content_optimization", "entity_enrichment",
             "semantic_html", "schema_injection", "structured_data",
+            "physician_schema", "medical_eeat_alignment",
         ],
         max_concurrent=4,
     ))
@@ -4115,7 +4730,8 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="TechnicalSEOAuditor",
         capabilities=[
             "seo_optimization", "technical_seo_audit", "crawl_budget_management",
-            "internal_linking", "programmatic_seo",
+            "internal_linking", "programmatic_seo", "speakable_markup",
+            "medical_serp_compliance",
         ],
         max_concurrent=4,
     ))
@@ -4123,7 +4739,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="BacklinkAnalyst",
         capabilities=[
             "seo_optimization", "backlink_analysis", "competitor_gap_analysis",
-            "link_equity_mapping",
+            "link_equity_mapping", "authority_gap_analysis",
         ],
         max_concurrent=4,
     ))
@@ -4133,7 +4749,8 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="CriticalRenderPathAnalyzer",
         capabilities=[
             "performance_optimization", "critical_css", "render_path_analysis",
-            "javascript_deferral", "code_splitting",
+            "javascript_deferral", "code_splitting", "hero_glass_budgeting",
+            "threejs_deferral",
         ],
         max_concurrent=4,
     ))
@@ -4141,7 +4758,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="AssetCompressor",
         capabilities=[
             "performance_optimization", "image_optimization", "webp_avif_conversion",
-            "cdn_configuration", "font_optimization",
+            "cdn_configuration", "font_optimization", "editorial_font_preload",
         ],
         max_concurrent=4,
     ))
@@ -4149,7 +4766,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="LazyLoadController",
         capabilities=[
             "performance_optimization", "lazy_loading", "priority_hints",
-            "layout_shift_prevention", "responsive_images",
+            "layout_shift_prevention", "responsive_images", "cta_container_stability",
         ],
         max_concurrent=4,
     ))
@@ -4157,7 +4774,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="CacheStrategyManager",
         capabilities=[
             "performance_optimization", "cache_control", "service_worker",
-            "preconnect", "resource_preloading",
+            "preconnect", "resource_preloading", "trust_surface_caching",
         ],
         max_concurrent=4,
     ))
@@ -4167,7 +4784,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="MicrointeractionOptimizer",
         capabilities=[
             "ux_polish", "microinteraction_refinement", "transition_tuning",
-            "loading_sequence_polish",
+            "loading_sequence_polish", "glass_panel_polish",
         ],
         max_concurrent=4,
     ))
@@ -4175,7 +4792,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="VisualRhythmAuditor",
         capabilities=[
             "ux_polish", "visual_rhythm_audit", "spacing_consistency",
-            "hierarchy_refinement",
+            "hierarchy_refinement", "luxury_spacing_rhythm",
         ],
         max_concurrent=4,
     ))
@@ -4183,7 +4800,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="CTAInteractionDesigner",
         capabilities=[
             "ux_polish", "cta_clarity_optimization", "cta_prominence",
-            "interaction_affordance",
+            "interaction_affordance", "privacy_led_cta",
         ],
         max_concurrent=4,
     ))
@@ -4191,7 +4808,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="AccessibilityPolisher",
         capabilities=[
             "ux_polish", "accessibility_polish", "wcag_aaa_refinement",
-            "focus_state_tuning",
+            "focus_state_tuning", "reduced_motion_parity",
         ],
         max_concurrent=4,
     ))
@@ -4338,7 +4955,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         name="ColourTokenAuditor",
         capabilities=[
             "brand_consistency", "colour_token_audit", "contrast_validation",
-            "wcag_aa_contrast", "palette_compliance",
+            "wcag_aaa_contrast", "palette_compliance", "hero_intro_token_alignment",
         ],
         max_concurrent=4,
     ))
@@ -4366,6 +4983,22 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         ],
         max_concurrent=4,
     ))
+    registry.register(SubAgentEntry(
+        name="GradientComplianceAuditor",
+        capabilities=[
+            "brand_consistency", "gradient_token_audit", "decorative_line_validation",
+            "glass_gradient_compliance",
+        ],
+        max_concurrent=4,
+    ))
+    registry.register(SubAgentEntry(
+        name="AnimationComplianceAuditor",
+        capabilities=[
+            "brand_consistency", "animation_token_audit", "hero_ease_validation",
+            "glass_shimmer_timing_review",
+        ],
+        max_concurrent=4,
+    ))
 
     # --- 17. Accessibility Enforcement Engine sub-agents ---
     registry.register(SubAgentEntry(
@@ -4373,6 +5006,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "accessibility_enforcement", "contrast_ratio_validation",
             "wcag_aaa_contrast", "contrast_token_audit",
+            "luxury_surface_state_contrast", "trust_signal_contrast_review",
         ],
         max_concurrent=4,
     ))
@@ -4381,6 +5015,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "accessibility_enforcement", "keyboard_navigation_audit",
             "focus_order_validation", "tab_sequence_review",
+            "consultation_funnel_keyboard_flow", "consent_modal_navigation",
         ],
         max_concurrent=4,
     ))
@@ -4389,6 +5024,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "accessibility_enforcement", "screen_reader_semantics",
             "semantic_landmark_analysis", "screen_reader_announcement_review",
+            "trust_landmark_review", "medical_content_name_review",
         ],
         max_concurrent=4,
     ))
@@ -4397,6 +5033,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "accessibility_enforcement", "aria_correctness_validation",
             "aria_pattern_audit", "accessible_name_validation",
+            "accordion_disclosure_validation", "form_status_announcement_review",
         ],
         max_concurrent=4,
     ))
@@ -4407,6 +5044,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "analytics_feedback_intelligence", "heatmap_analysis",
             "attention_mapping", "interaction_density_analysis",
+            "consent_aware_behavior_analysis", "consultation_surface_attention_mapping",
         ],
         max_concurrent=4,
     ))
@@ -4415,6 +5053,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "analytics_feedback_intelligence", "scroll_tracking_analysis",
             "scroll_depth_analysis", "engagement_curve_analysis",
+            "trust_block_engagement_analysis", "consultation_journey_scroll_mapping",
         ],
         max_concurrent=4,
     ))
@@ -4423,6 +5062,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "analytics_feedback_intelligence", "session_replay_analysis",
             "friction_replay_review", "rage_click_detection",
+            "consent_safe_replay_triage", "high_intent_form_friction_review",
         ],
         max_concurrent=4,
     ))
@@ -4431,6 +5071,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "analytics_feedback_intelligence", "dropoff_detection",
             "journey_abandonment_analysis", "form_exit_detection",
+            "consultation_pathway_dropout_analysis", "pricing_section_exit_detection",
         ],
         max_concurrent=4,
     ))
@@ -4439,6 +5080,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "analytics_feedback_intelligence", "insight_generation",
             "continuous_improvement_loop", "prioritized_growth_recommendations",
+            "privacy_safe_signal_synthesis", "luxury_patient_journey_recommendations",
         ],
         max_concurrent=4,
     ))
@@ -4449,6 +5091,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "deployment_release_intelligence", "canary_release_management",
             "progressive_rollout", "release_segmentation",
+            "consultation_flow_release_guardrails", "localized_market_rollout_planning",
         ],
         max_concurrent=4,
     ))
@@ -4457,6 +5100,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "deployment_release_intelligence", "rollback_automation",
             "blast_radius_control", "release_recovery",
+            "accessibility_release_gate", "trust_surface_failure_recovery",
         ],
         max_concurrent=4,
     ))
@@ -4465,6 +5109,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "deployment_release_intelligence", "feature_flag_orchestration",
             "release_guardrails", "flag_lifecycle_management",
+            "feature_flag_risk_segmentation", "experiment_reversibility_planning",
         ],
         max_concurrent=4,
     ))
@@ -4473,6 +5118,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "deployment_release_intelligence", "performance_regression_alerting",
             "lighthouse_regression_monitoring", "slo_breach_detection",
+            "consultation_funnel_regression_monitoring", "release_budget_enforcement",
         ],
         max_concurrent=4,
     ))
@@ -4483,6 +5129,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "reputation_trust_signal", "testimonial_formatting",
             "proof_excerpt_structuring", "medical_testimonial_safety",
+            "outcome_claim_softening", "discreet_patient_proof_structuring",
         ],
         max_concurrent=4,
     ))
@@ -4491,6 +5138,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "reputation_trust_signal", "trust_badge_placement",
             "credential_signal_placement", "assurance_hierarchy_design",
+            "credential_badge_validation", "luxury_surface_trust_placement",
         ],
         max_concurrent=4,
     ))
@@ -4499,6 +5147,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "reputation_trust_signal", "social_proof_optimization",
             "review_highlight_selection", "credibility_signal_balancing",
+            "medical_social_proof_safety", "discretion_preserving_proof_hierarchy",
         ],
         max_concurrent=4,
     ))
@@ -4507,6 +5156,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "reputation_trust_signal", "review_schema_markup",
             "aggregate_rating_schema", "testimonial_schema_governance",
+            "medical_review_schema_governance", "credential_evidence_schema_alignment",
         ],
         max_concurrent=4,
     ))
@@ -4517,6 +5167,7 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         capabilities=[
             "final_polish_orchestration", "polish_phase_coordination",
             "premium_finish_scoring", "cross_engine_refinement",
+            "cross_system_tie_breaking", "luxury_medical_premium_finish",
         ],
         max_concurrent=2,
     ))
@@ -4536,12 +5187,13 @@ def main() -> None:
     persist_dir = Path(sys.argv[2] if len(sys.argv) > 2 else "db").expanduser().resolve()
     persist_dir.mkdir(parents=True, exist_ok=True)
 
-    openai_key = os.environ.get("OPENAI_API_KEY")
-    if not openai_key:
+    runtime_provider = _resolve_standalone_runtime_provider()
+    logger.info("Standalone runtime provider: %s", runtime_provider)
+    if runtime_provider == "openai" and not os.environ.get("OPENAI_API_KEY"):
         raise SystemExit(
-            "Missing OPENAI_API_KEY for standalone AMC_LangChain.py execution. "
-            "If you are using GitHub Copilot Chat in VS Code or Kilocode with "
-            "their own configured model/runtime, this standalone requirement does not apply."
+            "AMC_STANDALONE_LLM_PROVIDER=openai requires OPENAI_API_KEY. "
+            "Omit the variable or set AMC_STANDALONE_LLM_PROVIDER=local to run "
+            "the standalone orchestrator without external model credentials."
         )
 
     # --- Bootstrap subsystems ---
