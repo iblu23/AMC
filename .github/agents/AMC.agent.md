@@ -328,21 +328,21 @@ This agent commands a full army of specialised sub-agents. **Always delegate** t
 
 ### CRO System Sub-Agents
 
-| Agent            | Focus                                      |
-| ---------------- | ------------------------------------------ |
-| BehaviorAnalyst  | Funnel drop-off and engagement analysis    |
-| CopyOptimizer    | Conversion copy and CTA message testing    |
-| FunnelArchitect  | Funnel simplification and form flow design |
-| ConversionTester | A/B and multivariate hypothesis design     |
+| Agent                        | Focus                                                      |
+| ---------------------------- | ---------------------------------------------------------- |
+| BehaviorAnalyst              | Confidence drop-off and engagement analysis                |
+| LuxuryCopyStrategist         | Concierge CTA language and privacy-led luxury messaging    |
+| PatientJourneyArchitect      | Premium consultation journey clarity and friction reduction |
+| ConversionExperimentDesigner | Trust-led experiment and message-variant design            |
 
 ### Content Quality & E-E-A-T Engine Sub-Agents
 
-| Agent                  | Focus                                         |
-| ---------------------- | --------------------------------------------- |
-| ExpertiseValidator     | Author credibility and expertise signals      |
-| ExperienceAuditor      | Experience signals and content depth          |
-| AuthorityMapper        | Topical authority and content gap mapping     |
-| TrustworthinessChecker | Trust signals, duplicate, and thin-content QA |
+| Agent                        | Focus                                                        |
+| ---------------------------- | ------------------------------------------------------------ |
+| SurgeonAuthorityValidator    | Surgeon credibility, credentials, and recognition signals    |
+| PatientExperienceAuditor     | Patient experience depth and recovery expectation review     |
+| MedicalAuthorityMapper       | Medical authority and evidence-gap mapping                   |
+| TrustSignalContinuityChecker | Trust continuity, premium signal integrity, commoditized QA |
 
 ### Delegation Protocol
 

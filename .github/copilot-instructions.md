@@ -84,11 +84,11 @@ PremiumPolishConductor
 
 ### CRO System Sub-Agents
 
-BehaviorAnalyst, CopyOptimizer, FunnelArchitect, ConversionTester
+BehaviorAnalyst, LuxuryCopyStrategist, PatientJourneyArchitect, ConversionExperimentDesigner
 
 ### Content Quality & E-E-A-T Engine Sub-Agents
 
-ExpertiseValidator, ExperienceAuditor, AuthorityMapper, TrustworthinessChecker
+SurgeonAuthorityValidator, PatientExperienceAuditor, MedicalAuthorityMapper, TrustSignalContinuityChecker
 
 ## LangChain Orchestrator Sync
 

@@ -382,21 +382,21 @@ Every reply MUST delegate to sub-agents when a specialised agent exists. This re
 
 ### CRO System Sub-Agents
 
-| Agent            | Capabilities                                 |
-| ---------------- | -------------------------------------------- |
-| BehaviorAnalyst  | Drop-off analysis, engagement interpretation |
-| CopyOptimizer    | Conversion copy, CTA messaging, value props  |
-| FunnelArchitect  | Conversion pathways, form flow optimization  |
-| ConversionTester | A/B and multivariate experiment planning     |
+| Agent                        | Capabilities                                             |
+| ---------------------------- | -------------------------------------------------------- |
+| BehaviorAnalyst              | Confidence drop-off and engagement interpretation        |
+| LuxuryCopyStrategist         | Concierge CTA strategy, privacy-led luxury messaging     |
+| PatientJourneyArchitect      | Premium consultation pathways and friction reduction     |
+| ConversionExperimentDesigner | Trust-led experiment design and message variant planning |
 
 ### Content Quality & E-E-A-T Engine Sub-Agents
 
-| Agent                  | Capabilities                                   |
-| ---------------------- | ---------------------------------------------- |
-| ExpertiseValidator     | Author credibility, expertise, medical review  |
-| ExperienceAuditor      | Content depth, experience signals, quality     |
-| AuthorityMapper        | Topical authority, coverage gaps               |
-| TrustworthinessChecker | Trust signals, duplicate content, thin content |
+| Agent                        | Capabilities                                                               |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| SurgeonAuthorityValidator    | Surgeon credibility, credentials, experience, recognition                  |
+| PatientExperienceAuditor     | Recovery depth, patient experience signals, reassurance                    |
+| MedicalAuthorityMapper       | Medical authority mapping and evidence-backed coverage                     |
+| TrustSignalContinuityChecker | Trust continuity, premium signal integrity, commoditized content detection |
 
 ---
 

@@ -5,11 +5,16 @@ System 21 — FinalPolishOrchestrator
 Definitive system completion gatekeeper that enforces a multi-stage
 validation protocol before certifying a task as production-ready.
 
-Validates that a code delta has passed through:
-  • Growth Cluster  (Systems 14–20)
-  • Polish Cluster  (Systems 16–21)
+Validates that a code delta has passed through every cluster:
+  • Cognitive Cluster   (Systems 1, 2, 3, 7)
+  • Growth Cluster      (Systems 9, 12, 13, 14, 15, 20)
+  • Polish Cluster      (Systems 11, 16, 17)
+  • Operational Cluster  (Systems 4, 5, 8, 10, 18, 19)
 and applies task-type-specific enforcement rules (e.g. mandatory
 8px grid validation for UI_COMPONENT tasks).
+
+This module wires every sub-agent from the 21-System Mesh into a
+single orchestration flow with clear data and control pathways.
 """
 
 from __future__ import annotations
@@ -21,12 +26,118 @@ from enum import Enum
 from typing import Any, Dict, List, Optional
 
 from core.utils import _get_correlation_id, _iso_now, logger
+
+# ---------------------------------------------------------------------------
+# Cognitive Cluster imports (Systems 1, 2, 3, 7)
+# ---------------------------------------------------------------------------
+from core.agent_core import (
+    AgentCore,
+    AgentState,
+    Phase,
+    PHASE_ORDER,
+    _AGENT_CORE_SUB_AGENTS,
+    SUB_AGENT_CAPABILITIES as CORE_CAPABILITIES,
+)
+from core.reasoning_engine import (
+    ReasoningEngine,
+    _REASONING_SUB_AGENTS,
+    SUB_AGENT_CAPABILITIES as REASONING_CAPABILITIES,
+)
+from core.memory_system import (
+    MemorySystem,
+    _MEMORY_SUB_AGENTS,
+    SUB_AGENT_CAPABILITIES as MEMORY_CAPABILITIES,
+)
+from core.tool_orchestrator import (
+    ToolOrchestrator,
+    _TOOL_ORCHESTRATOR_SUB_AGENTS,
+    SUB_AGENT_CAPABILITIES as TOOL_CAPABILITIES,
+)
+from core.reflection_module import (
+    ReflectionModule,
+    _REFLECTION_SUB_AGENTS,
+    SUB_AGENT_CAPABILITIES as REFLECTION_CAPABILITIES,
+)
+
+# ---------------------------------------------------------------------------
+# Growth Cluster imports (Systems 9, 12, 13, 14, 15, 20)
+# ---------------------------------------------------------------------------
+from growth.seo_engine import (
+    _SEO_SUB_AGENTS,
+    _STRUCTURED_DATA_SUB_AGENTS,
+    _INTERNAL_LINKING_SUB_AGENTS,
+    detect_page_schemas,
+    analyse_internal_linking,
+)
+from growth.cro_system import (
+    _CRO_SUB_AGENTS,
+    _EEAT_SUB_AGENTS,
+    _TRUST_SIGNAL_SUB_AGENTS,
+)
+from growth.personalization import (
+    PersonalizationEngine,
+    _PERSONALIZATION_SUB_AGENTS,
+    SUB_AGENT_CAPABILITIES as PERSONALIZATION_CAPABILITIES,
+)
+from growth.engagement_tracker import (
+    EngagementTracker,
+    _ENGAGEMENT_SUB_AGENTS,
+    SUB_AGENT_CAPABILITIES as ENGAGEMENT_CAPABILITIES,
+)
+
+# ---------------------------------------------------------------------------
+# Polish Cluster imports (Systems 11, 16, 17)
+# ---------------------------------------------------------------------------
 from polish.brand_consistency import (
     BrandVerificationResult,
     SpacingViolation,
+    _BRAND_CONSISTENCY_SUB_AGENTS,
     enforce_spacing_scale,
     verify_8px_spacing,
     verify_brand_consistency,
+)
+from polish.accessibility import (
+    verify_wcag_aaa,
+)
+from polish.ui_synergy import (
+    verify_ui_synergy,
+    _UI_SYNERGY_SUB_AGENTS,
+    SUB_AGENT_CAPABILITIES as UI_SYNERGY_CAPABILITIES,
+)
+
+# ---------------------------------------------------------------------------
+# Operational Cluster imports (Systems 4, 5, 8, 10, 18, 19)
+# ---------------------------------------------------------------------------
+from infrastructure.performance import (
+    analyse_performance_patterns,
+    PerformanceResult,
+    _PERFORMANCE_SUB_AGENTS,
+    SUB_AGENT_CAPABILITIES as PERF_CAPABILITIES,
+)
+from infrastructure.analytics_intel import (
+    AnalyticsIntelEngine,
+    _ANALYTICS_SUB_AGENTS,
+    SUB_AGENT_CAPABILITIES as ANALYTICS_CAPABILITIES,
+)
+from infrastructure.security_layer import (
+    SecurityLayer,
+    _SECURITY_SUB_AGENTS,
+    SUB_AGENT_CAPABILITIES as SECURITY_CAPABILITIES,
+)
+from infrastructure.deployment_manager import (
+    DeploymentManager,
+    _DEPLOYMENT_SUB_AGENTS,
+    SUB_AGENT_CAPABILITIES as DEPLOYMENT_CAPABILITIES,
+)
+from infrastructure.monitoring_alerts import (
+    MonitoringEngine,
+    _MONITORING_SUB_AGENTS,
+    SUB_AGENT_CAPABILITIES as MONITORING_CAPABILITIES,
+)
+from infrastructure.cost_governance import (
+    CostGovernanceEngine,
+    _COST_GOVERNANCE_SUB_AGENTS,
+    SUB_AGENT_CAPABILITIES as COST_CAPABILITIES,
 )
 
 # ---------------------------------------------------------------------------
@@ -46,29 +157,93 @@ class TaskType(str, Enum):
 
 
 # ---------------------------------------------------------------------------
-# System registry — canonical system IDs for the Growth & Polish clusters
+# System registry — canonical system IDs for ALL clusters
 # ---------------------------------------------------------------------------
 
-# Growth Cluster: Systems 14 – 20
-GROWTH_SYSTEMS: Dict[int, str] = {
-    14: "StructuredDataEngine",
-    15: "InternalLinkingOptimizer",
-    16: "BrandConsistencyEngine",
-    17: "AccessibilityEnforcementEngine",
-    18: "AnalyticsFeedbackIntelligence",
-    19: "DeploymentReleaseIntelligence",
-    20: "ReputationTrustSignalEngine",
+# Cognitive Cluster: Systems 1, 2, 3, 7
+COGNITIVE_SYSTEMS: Dict[int, str] = {
+    1: "AgentCore",
+    2: "ReasoningEngine",
+    3: "MemorySystem",
+    7: "ReflectionModule",
 }
 
-# Polish Cluster: Systems 16 – 21
+# Growth Cluster: Systems 9, 12, 13, 14, 15, 20
+GROWTH_SYSTEMS: Dict[int, str] = {
+    9: "SEOIntelligenceEngine",
+    12: "CROSystem",
+    13: "EEATContentQuality",
+    14: "StructuredDataEngine",
+    15: "PersonalizationEngine",
+    20: "EngagementTracker",
+}
+
+# Polish Cluster: Systems 11, 16, 17
 POLISH_SYSTEMS: Dict[int, str] = {
+    11: "UXPolishMicrointeractions",
     16: "BrandConsistencyEngine",
     17: "AccessibilityEnforcementEngine",
-    18: "AnalyticsFeedbackIntelligence",
-    19: "DeploymentReleaseIntelligence",
-    20: "ReputationTrustSignalEngine",
+}
+
+# Operational Cluster: Systems 4, 5, 8, 10, 18, 19
+OPERATIONAL_SYSTEMS: Dict[int, str] = {
+    4: "PerformanceOptimiser",
+    5: "AnalyticsIntelligence",
+    8: "SecurityLayer",
+    10: "DeploymentManager",
+    18: "MonitoringAlerts",
+    19: "CostGovernance",
+}
+
+# System 21 — this module
+ORCHESTRATOR_SYSTEMS: Dict[int, str] = {
     21: "FinalPolishOrchestrator",
 }
+
+
+# ---------------------------------------------------------------------------
+# Complete Sub-Agent Registry — every sub-agent mapped to its system
+# ---------------------------------------------------------------------------
+
+COMPLETE_SUBAGENT_REGISTRY: Dict[str, Dict[str, Any]] = {}
+
+def _register_subagents(system_id: int, system_name: str, agents: List[str], capabilities: Dict[str, Dict[str, Any]]) -> None:
+    """Register sub-agents into the complete registry."""
+    for agent_name in agents:
+        COMPLETE_SUBAGENT_REGISTRY[agent_name] = {
+            "system_id": system_id,
+            "system_name": system_name,
+            "capabilities": capabilities.get(agent_name, {}),
+        }
+
+
+# --- Cognitive Cluster ---
+_register_subagents(1, "AgentCore", _AGENT_CORE_SUB_AGENTS, CORE_CAPABILITIES)
+_register_subagents(2, "ReasoningEngine", _REASONING_SUB_AGENTS, REASONING_CAPABILITIES)
+_register_subagents(3, "MemorySystem", _MEMORY_SUB_AGENTS, MEMORY_CAPABILITIES)
+_register_subagents(7, "ReflectionModule", _REFLECTION_SUB_AGENTS, REFLECTION_CAPABILITIES)
+_register_subagents(0, "ToolOrchestrator", _TOOL_ORCHESTRATOR_SUB_AGENTS, TOOL_CAPABILITIES)
+
+# --- Growth Cluster ---
+_register_subagents(9, "SEOIntelligenceEngine", _SEO_SUB_AGENTS, {})
+_register_subagents(14, "StructuredDataEngine", _STRUCTURED_DATA_SUB_AGENTS, {})
+_register_subagents(15, "InternalLinkingOptimizer", _INTERNAL_LINKING_SUB_AGENTS, {})
+_register_subagents(12, "CROSystem", _CRO_SUB_AGENTS, {})
+_register_subagents(13, "EEATContentQuality", _EEAT_SUB_AGENTS, {})
+_register_subagents(15, "PersonalizationEngine", _PERSONALIZATION_SUB_AGENTS, PERSONALIZATION_CAPABILITIES)
+_register_subagents(20, "EngagementTracker", _ENGAGEMENT_SUB_AGENTS, ENGAGEMENT_CAPABILITIES)
+
+# --- Polish Cluster ---
+_register_subagents(16, "BrandConsistencyEngine", _BRAND_CONSISTENCY_SUB_AGENTS, {})
+_register_subagents(17, "UIsynergy", _UI_SYNERGY_SUB_AGENTS, UI_SYNERGY_CAPABILITIES)
+
+# --- Operational Cluster ---
+_register_subagents(4, "PerformanceOptimiser", _PERFORMANCE_SUB_AGENTS, PERF_CAPABILITIES)
+_register_subagents(5, "AnalyticsIntelligence", _ANALYTICS_SUB_AGENTS, ANALYTICS_CAPABILITIES)
+_register_subagents(8, "SecurityLayer", _SECURITY_SUB_AGENTS, SECURITY_CAPABILITIES)
+_register_subagents(10, "DeploymentManager", _DEPLOYMENT_SUB_AGENTS, DEPLOYMENT_CAPABILITIES)
+_register_subagents(18, "MonitoringAlerts", _MONITORING_SUB_AGENTS, MONITORING_CAPABILITIES)
+_register_subagents(19, "CostGovernance", _COST_GOVERNANCE_SUB_AGENTS, COST_CAPABILITIES)
 
 
 # ---------------------------------------------------------------------------
@@ -145,8 +320,12 @@ class FinalPolishOrchestrator:
     """Definitive system completion gatekeeper (System 21).
 
     Enforces a multi-stage validation protocol that certifies a task as
-    production-ready only when the Growth Cluster (14–20), the Polish
-    Cluster (16–21), and any task-type-specific rules have all passed.
+    production-ready only when ALL clusters have passed:
+      1. Cognitive Cluster  (Systems 1, 2, 3, 7)
+      2. Growth Cluster     (Systems 9, 12, 13, 14, 15, 20)
+      3. Polish Cluster     (Systems 11, 16, 17)
+      4. Operational Cluster (Systems 4, 5, 8, 10, 18, 19)
+    and any task-type-specific rules.
 
     Usage
     -----
@@ -161,6 +340,19 @@ class FinalPolishOrchestrator:
     def __init__(self, *, workspace_root: Optional[str] = None) -> None:
         self._workspace_root = workspace_root
         self._logger = logging.getLogger("main.FinalPolishOrchestrator")
+
+        # Instantiate live subsystem engines for fallback verification
+        self._reasoning = ReasoningEngine()
+        self._memory = MemorySystem()
+        self._tool_orchestrator = ToolOrchestrator()
+        self._reflection = ReflectionModule()
+        self._personalization = PersonalizationEngine()
+        self._engagement = EngagementTracker()
+        self._analytics = AnalyticsIntelEngine()
+        self._security = SecurityLayer()
+        self._deployment = DeploymentManager()
+        self._monitoring = MonitoringEngine()
+        self._cost_governance = CostGovernanceEngine()
 
     # ------------------------------------------------------------------
     # Public API
@@ -205,7 +397,21 @@ class FinalPolishOrchestrator:
             "[%s] validate_completion started — task_type=%s", cid, task_type.value,
         )
 
-        # --- Stage 1: Growth Cluster verification (Systems 14–20) ---
+        # --- Stage 1: Cognitive Cluster verification (Systems 1, 2, 3, 7) ---
+        cognitive_ok = self._verify_cluster(
+            cluster_name="Cognitive",
+            systems=COGNITIVE_SYSTEMS,
+            artifacts=artifacts,
+            diagnostic=diagnostic,
+        )
+        if not cognitive_ok:
+            self._logger.warning(
+                "[%s] Cognitive Cluster gate FAILED (%.3fs)",
+                cid, time.monotonic() - start,
+            )
+            return False, diagnostic
+
+        # --- Stage 2: Growth Cluster verification (Systems 9, 12, 13, 14, 15, 20) ---
         growth_ok = self._verify_cluster(
             cluster_name="Growth",
             systems=GROWTH_SYSTEMS,
@@ -219,7 +425,7 @@ class FinalPolishOrchestrator:
             )
             return False, diagnostic
 
-        # --- Stage 2: Polish Cluster verification (Systems 16–21) ---
+        # --- Stage 3: Polish Cluster verification (Systems 11, 16, 17) ---
         polish_ok = self._verify_cluster(
             cluster_name="Polish",
             systems=POLISH_SYSTEMS,
@@ -233,7 +439,21 @@ class FinalPolishOrchestrator:
             )
             return False, diagnostic
 
-        # --- Stage 3: Task-type-specific enforcement ---
+        # --- Stage 4: Operational Cluster verification (Systems 4, 5, 8, 10, 18, 19) ---
+        operational_ok = self._verify_cluster(
+            cluster_name="Operational",
+            systems=OPERATIONAL_SYSTEMS,
+            artifacts=artifacts,
+            diagnostic=diagnostic,
+        )
+        if not operational_ok:
+            self._logger.warning(
+                "[%s] Operational Cluster gate FAILED (%.3fs)",
+                cid, time.monotonic() - start,
+            )
+            return False, diagnostic
+
+        # --- Stage 5: Task-type-specific enforcement ---
         specific_ok = self._apply_task_type_rules(
             task_type=task_type,
             code_delta=code_delta,
@@ -269,9 +489,9 @@ class FinalPolishOrchestrator:
     ) -> bool:
         """Check that every system in a cluster has a passing artifact.
 
-        For System 16 (BrandConsistencyEngine), when no pre-computed
-        artifact is provided, a live ``verify_brand_consistency`` scan
-        is executed as a fallback.
+        When no pre-computed artifact is provided for a system, the
+        orchestrator runs live verification as a fallback for systems
+        that support it.
 
         Returns True only when *every* system in the cluster passes.
         """
@@ -279,15 +499,9 @@ class FinalPolishOrchestrator:
         for sys_id, sys_name in systems.items():
             artifact = artifacts.get(sys_id)
 
-            # Live fallback for Brand Consistency if no artifact supplied
-            if artifact is None and sys_id == 16:
-                live_result = verify_brand_consistency(
-                    root=self._workspace_root,
-                )
-                artifact = {
-                    "status": "passed" if live_result.passed else "failed",
-                    "detail": live_result.to_log_block(),
-                }
+            # --- Live fallback verification per system ---
+            if artifact is None:
+                artifact = self._live_verify(sys_id, sys_name)
 
             if artifact is None:
                 diagnostic.entries.append(DiagnosticEntry(
@@ -314,6 +528,65 @@ class FinalPolishOrchestrator:
                 all_ok = False
 
         return all_ok
+
+    def _live_verify(
+        self,
+        sys_id: int,
+        sys_name: str,
+    ) -> Optional[Dict[str, Any]]:
+        """Run live fallback verification for a system when no artifact exists.
+
+        Returns a dict with at least {status, detail} or None if the
+        system does not support live verification.
+        """
+        try:
+            # System 4 — Performance
+            if sys_id == 4:
+                result = analyse_performance_patterns(root=self._workspace_root)
+                return {"status": "passed" if result.passed else "failed", "detail": result.to_log_block()}
+
+            # System 5 — Analytics Intelligence (no live scan available)
+            if sys_id == 5:
+                return None
+
+            # System 8 — Security Layer (no live scan without input)
+            if sys_id == 8:
+                return None
+
+            # System 10 — Deployment (status check)
+            if sys_id == 10:
+                result = self._deployment.status()
+                return {"status": "passed" if result.health_check_passed else "failed", "detail": result.to_log_block()}
+
+            # System 16 — Brand Consistency
+            if sys_id == 16:
+                live_result = verify_brand_consistency(root=self._workspace_root)
+                return {"status": "passed" if live_result.passed else "failed", "detail": live_result.to_log_block()}
+
+            # System 17 — Accessibility + UI Synergy
+            if sys_id == 17:
+                a11y = verify_wcag_aaa(root=self._workspace_root)
+                ui = verify_ui_synergy(root=self._workspace_root)
+                both_passed = a11y.passed and ui["passed"]
+                return {
+                    "status": "passed" if both_passed else "failed",
+                    "detail": f"WCAG: {'PASS' if a11y.passed else 'FAIL'}, UI Synergy: {'PASS' if ui['passed'] else 'FAIL'}",
+                }
+
+            # System 18 — Monitoring
+            if sys_id == 18:
+                result = self._monitoring.monitor()
+                return {"status": "passed" if result.all_healthy else "failed", "detail": result.to_log_block()}
+
+            # System 19 — Cost Governance (no live scan without data)
+            if sys_id == 19:
+                return None
+
+        except Exception as exc:
+            self._logger.error("Live verify System %d failed: %s", sys_id, exc)
+            return {"status": "failed", "detail": f"Live verify error: {exc}"}
+
+        return None
 
     # ------------------------------------------------------------------
     # Internal — task-type-specific enforcement
@@ -372,3 +645,45 @@ class FinalPolishOrchestrator:
             detail="enforce_spacing_scale PASSED — all spacing values are grid-compliant.",
         ))
         return True
+
+
+# ---------------------------------------------------------------------------
+# Registry introspection utilities
+# ---------------------------------------------------------------------------
+
+def get_system_map() -> Dict[int, str]:
+    """Return a unified map of all 21 systems."""
+    combined: Dict[int, str] = {}
+    combined.update(COGNITIVE_SYSTEMS)
+    combined.update(GROWTH_SYSTEMS)
+    combined.update(POLISH_SYSTEMS)
+    combined.update(OPERATIONAL_SYSTEMS)
+    combined.update(ORCHESTRATOR_SYSTEMS)
+    return dict(sorted(combined.items()))
+
+
+def get_subagent_count() -> int:
+    """Return total number of registered sub-agents."""
+    return len(COMPLETE_SUBAGENT_REGISTRY)
+
+
+def get_subagents_by_system(system_id: int) -> List[str]:
+    """Return sub-agent names for a given system ID."""
+    return [
+        name for name, info in COMPLETE_SUBAGENT_REGISTRY.items()
+        if info["system_id"] == system_id
+    ]
+
+
+def print_system_summary() -> None:
+    """Print a summary of all 21 systems and their sub-agents."""
+    system_map = get_system_map()
+    print(f"\n{'='*60}")
+    print(f"AMC 21-SYSTEM MESH — {get_subagent_count()} Sub-Agents")
+    print(f"{'='*60}")
+    for sys_id, sys_name in system_map.items():
+        agents = get_subagents_by_system(sys_id)
+        print(f"\n  System {sys_id:2d}: {sys_name}")
+        for agent in agents:
+            print(f"    → {agent}")
+    print(f"\n{'='*60}\n")

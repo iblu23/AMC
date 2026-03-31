@@ -386,63 +386,63 @@ These are the valid skill IDs for routing. Writing skills route through `.github
 
 The following sub-agents are registered in `AMC_LangChain.py` → `_register_default_subagents()` and mirrored in `AGENTS.md`:
 
-| Agent                         | Max Concurrent | Primary Skills                          |
-| ----------------------------- | -------------- | --------------------------------------- |
-| AMC                           | 4              | All engineering + domain skills         |
-| Explore                       | 6              | code_analysis, seo, testing             |
-| ContentWriter                 | 4              | headlines, CTAs, FAQs, safety           |
-| EngineeringAgent              | 4              | engineering, DB, terminal, testing      |
-| DesignAgent                   | 4              | design, glassmorphism, UI-Figma         |
-| MedicalAgent                  | 4              | medical UX, FAQs, safety compliance     |
-| SecurityAgent                 | 4              | WAF, auth, RBAC, audit                  |
-| PerformanceAgent              | 4              | LCP, INP, caching, CDN                  |
-| I18nAgent                     | 4              | next-intl locales                       |
-| UIFigmaAgent                  | 2              | Figma sync, token normalization         |
-| AntigravityOrchestrator       | 2              | Multi-step, visual validation           |
-| PlannerAgent                  | 2              | Task decomposition, workflow graphs     |
-| ResearcherAgent               | 4              | Source validation, best practices       |
-| RAGKnowledgeAgent             | 2              | Memory retrieval, vector-sync           |
-| ReviewerAgent                 | 2              | Quality gates, compliance sign-off      |
-| MemoryAgent                   | 2              | Context persistence, vector payloads    |
-| MonitorAgent                  | 2              | Latency tracking, anomaly detection     |
-| KeywordStrategist             | 4              | SEO keyword clustering, intent mapping  |
-| ContentOptimizer              | 4              | Entity enrichment, semantic HTML        |
-| TechnicalSEOAuditor           | 4              | Crawl budget, internal linking          |
-| BacklinkAnalyst               | 4              | Link equity, competitor gap analysis    |
-| CriticalRenderPathAnalyzer    | 4              | Critical CSS, JS deferral               |
-| AssetCompressor               | 4              | WebP/AVIF, font optimization            |
-| LazyLoadController            | 4              | Priority hints, layout shift prevention |
-| CacheStrategyManager          | 4              | Cache headers, service worker           |
-| MicrointeractionOptimizer     | 4              | Microinteraction refinement             |
-| VisualRhythmAuditor           | 4              | Spacing, typography, hierarchy polish   |
-| CTAInteractionDesigner        | 4              | CTA clarity and interaction polish      |
-| AccessibilityPolisher         | 4              | WCAG AAA interaction refinements        |
-| BehaviorAnalyst               | 4              | Funnel drop-off and behavior analysis   |
-| CopyOptimizer                 | 4              | Conversion copy and CTA messaging       |
-| FunnelArchitect               | 4              | Conversion pathways and form flow       |
-| ConversionTester              | 4              | A/B and multivariate hypotheses         |
-| ExpertiseValidator            | 4              | Expertise and author credibility        |
-| ExperienceAuditor             | 4              | Experience and content depth            |
-| AuthorityMapper               | 4              | Topical authority mapping               |
-| TrustworthinessChecker        | 4              | Trust, duplicate, and thin content      |
-| ContrastRatioAuditor          | 4              | WCAG AAA contrast validation            |
-| KeyboardNavigationAuditor     | 4              | Keyboard navigation and focus flow      |
-| ScreenReaderSemanticAnalyzer  | 4              | Screen-reader semantics and landmarks   |
-| AriaComplianceChecker         | 4              | ARIA roles, states, accessible naming   |
-| HeatmapAnalyst                | 4              | Heatmap analysis and attention mapping  |
-| ScrollBehaviorTracker         | 4              | Scroll depth and engagement analysis    |
-| SessionReplayAnalyst          | 4              | Session replay and friction review      |
-| DropoffDetector               | 4              | Drop-off detection and abandonment      |
-| InsightGenerator              | 4              | Continuous improvement insights         |
-| CanaryReleaseManager          | 4              | Progressive canary rollout              |
-| RollbackDirector              | 4              | Rollback automation                     |
-| FeatureFlagOrchestrator       | 4              | Feature-flag guardrails                 |
-| PerformanceRegressionSentinel | 4              | Regression and SLO alerts               |
-| TestimonialFormatter          | 4              | Testimonials formatting                 |
-| TrustBadgeStrategist          | 4              | Trust badge placement                   |
-| SocialProofOptimizer          | 4              | Social proof optimization               |
-| ReviewSchemaManager           | 4              | Review schema governance                |
-| PremiumPolishConductor        | 2              | Phase-6 premium finish coordination     |
+| Agent                         | Max Concurrent | Primary Skills                                       |
+| ----------------------------- | -------------- | ---------------------------------------------------- |
+| AMC                           | 4              | All engineering + domain skills                      |
+| Explore                       | 6              | code_analysis, seo, testing                          |
+| ContentWriter                 | 4              | headlines, CTAs, FAQs, safety                        |
+| EngineeringAgent              | 4              | engineering, DB, terminal, testing                   |
+| DesignAgent                   | 4              | design, glassmorphism, UI-Figma                      |
+| MedicalAgent                  | 4              | medical UX, FAQs, safety compliance                  |
+| SecurityAgent                 | 4              | WAF, auth, RBAC, audit                               |
+| PerformanceAgent              | 4              | LCP, INP, caching, CDN                               |
+| I18nAgent                     | 4              | next-intl locales                                    |
+| UIFigmaAgent                  | 2              | Figma sync, token normalization                      |
+| AntigravityOrchestrator       | 2              | Multi-step, visual validation                        |
+| PlannerAgent                  | 2              | Task decomposition, workflow graphs                  |
+| ResearcherAgent               | 4              | Source validation, best practices                    |
+| RAGKnowledgeAgent             | 2              | Memory retrieval, vector-sync                        |
+| ReviewerAgent                 | 2              | Quality gates, compliance sign-off                   |
+| MemoryAgent                   | 2              | Context persistence, vector payloads                 |
+| MonitorAgent                  | 2              | Latency tracking, anomaly detection                  |
+| KeywordStrategist             | 4              | SEO keyword clustering, intent mapping               |
+| ContentOptimizer              | 4              | Entity enrichment, semantic HTML                     |
+| TechnicalSEOAuditor           | 4              | Crawl budget, internal linking                       |
+| BacklinkAnalyst               | 4              | Link equity, competitor gap analysis                 |
+| CriticalRenderPathAnalyzer    | 4              | Critical CSS, JS deferral                            |
+| AssetCompressor               | 4              | WebP/AVIF, font optimization                         |
+| LazyLoadController            | 4              | Priority hints, layout shift prevention              |
+| CacheStrategyManager          | 4              | Cache headers, service worker                        |
+| MicrointeractionOptimizer     | 4              | Microinteraction refinement                          |
+| VisualRhythmAuditor           | 4              | Spacing, typography, hierarchy polish                |
+| CTAInteractionDesigner        | 4              | CTA clarity and interaction polish                   |
+| AccessibilityPolisher         | 4              | WCAG AAA interaction refinements                     |
+| BehaviorAnalyst               | 4              | Funnel drop-off and behavior analysis                |
+| LuxuryCopyStrategist          | 4              | Concierge CTA strategy and privacy-led messaging     |
+| PatientJourneyArchitect       | 4              | Premium consultation pathways and friction reduction |
+| ConversionExperimentDesigner  | 4              | Trust-led experiment and message-variant design      |
+| SurgeonAuthorityValidator     | 4              | Surgeon authority, credentials, and recognition      |
+| PatientExperienceAuditor      | 4              | Recovery depth and patient experience review         |
+| MedicalAuthorityMapper        | 4              | Medical authority and evidence-gap mapping           |
+| TrustSignalContinuityChecker  | 4              | Trust continuity and commoditized content detection  |
+| ContrastRatioAuditor          | 4              | WCAG AAA contrast validation                         |
+| KeyboardNavigationAuditor     | 4              | Keyboard navigation and focus flow                   |
+| ScreenReaderSemanticAnalyzer  | 4              | Screen-reader semantics and landmarks                |
+| AriaComplianceChecker         | 4              | ARIA roles, states, accessible naming                |
+| HeatmapAnalyst                | 4              | Heatmap analysis and attention mapping               |
+| ScrollBehaviorTracker         | 4              | Scroll depth and engagement analysis                 |
+| SessionReplayAnalyst          | 4              | Session replay and friction review                   |
+| DropoffDetector               | 4              | Drop-off detection and abandonment                   |
+| InsightGenerator              | 4              | Continuous improvement insights                      |
+| CanaryReleaseManager          | 4              | Progressive canary rollout                           |
+| RollbackDirector              | 4              | Rollback automation                                  |
+| FeatureFlagOrchestrator       | 4              | Feature-flag guardrails                              |
+| PerformanceRegressionSentinel | 4              | Regression and SLO alerts                            |
+| TestimonialFormatter          | 4              | Testimonials formatting                              |
+| TrustBadgeStrategist          | 4              | Trust badge placement                                |
+| SocialProofOptimizer          | 4              | Social proof optimization                            |
+| ReviewSchemaManager           | 4              | Review schema governance                             |
+| PremiumPolishConductor        | 2              | Phase-6 premium finish coordination                  |
 
 Adding new skills requires:
 

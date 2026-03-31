@@ -336,88 +336,100 @@ _UX_POLISH_SUB_AGENTS = [
 ]
 
 # ---------------------------------------------------------------------------
-# 12. Conversion Rate Optimization System
+# 12. Conversion Rate Optimization System — Luxury Medical Adaptation
 # ---------------------------------------------------------------------------
 
 _CRO_ENGINE_DESCRIPTION = """\
-Increase conversion efficiency by improving funnel continuity, CTA placement,
-message clarity, and experiment design.
+Enhance high-value patient conversion by refining confidence pathways,
+minimizing friction, and reinforcing exclusivity and discretion across
+the consultation journey.
 
 Focus Areas:
-  - Funnel drop-off diagnosis and pathway simplification.
-  - CTA placement, priority, and message testing.
-  - Conversion-focused copy refinement.
-  - A/B and multivariate hypothesis generation.
+  - Confidence drop-off diagnosis (not just friction).
+  - Primary consultation pathway clarity with concierge-style CTAs.
+  - Emotional assurance and outcome-oriented messaging.
+  - Subtle, trust-led experimentation (not aggressive CRO tactics).
+  - Alignment with high-net-worth patient expectations.
 """
 
 _CRO_OUTPUT_SCHEMA: Dict[str, Any] = {
-    "surface": "/feature-x",
-    "primary_goal": "consultation_booking",
+    "surface": "/treatment-page",
+    "primary_goal": "private_consultation_request",
     "funnel_findings": [
-        "Drop-off between hero CTA and form start",
-        "Secondary CTA competes with primary booking action",
+        "Confidence drop-off between hero section and surgeon credibility proof",
+        "Primary CTA lacks exclusivity and feels transactional",
+        "Too many competing actions reduce perceived premium experience",
     ],
     "cta_recommendations": [
-        "Reduce CTA variants above the fold to one primary action",
-        "Tighten CTA copy to emphasize consultation outcome",
+        "Replace generic CTAs with 'Request a Private Consultation'",
+        "Introduce concierge-style microcopy reinforcing discretion",
+        "Limit above-the-fold actions to a single, high-confidence pathway",
     ],
     "copy_experiments": [
-        "Test reassurance-led hero subcopy",
-        "Test urgency-neutral consultation CTA wording",
+        "Test surgeon-led reassurance messaging in hero section",
+        "Test outcome-focused phrasing vs procedure-focused phrasing",
+        "Test discreet luxury tone vs clinical tone in CTA language",
     ],
     "experiment_hypotheses": [
-        "Sticky consultation CTA improves mobile form starts",
+        "Introducing a named surgeon in the hero increases consultation intent",
+        "Soft, privacy-led CTA language improves high-value lead quality",
+        "Reducing visible friction (form steps, fields) increases completion rates",
     ],
     "sub_agent_results": [],
 }
 
 _CRO_SUB_AGENTS = [
     "BehaviorAnalyst",
-    "CopyOptimizer",
-    "FunnelArchitect",
-    "ConversionTester",
+    "LuxuryCopyStrategist",
+    "PatientJourneyArchitect",
+    "ConversionExperimentDesigner",
 ]
 
 # ---------------------------------------------------------------------------
-# 13. Content Quality & E-E-A-T Engine
+# 13. Content Quality & E-E-A-T Engine — Luxury Medical Adaptation
 # ---------------------------------------------------------------------------
 
 _EEAT_ENGINE_DESCRIPTION = """\
-Strengthen content quality, trust, and search readiness by auditing signals of
-experience, expertise, authoritativeness, and trustworthiness.
+Strengthen perceived medical authority, discretion, and elite positioning
+through surgeon-led credibility signals and high-trust content structures.
 
 Focus Areas:
-  - Author credibility, bios, and expertise signals.
-  - Topical authority and content-gap coverage.
-  - Content depth compared with leading competitors.
-  - Detection of duplicate, thin, or low-value content.
-  - Trust-signal continuity for medical and YMYL-style content.
+  - Surgeon authority prominence (credentials, experience, recognition).
+  - Evidence-backed outcomes and procedural transparency.
+  - Depth of recovery, safety, and expectation-setting content.
+  - Removal of generic or commoditized content patterns.
+  - Reinforcement of exclusivity, privacy, and patient care standards.
 """
 
 _EEAT_OUTPUT_SCHEMA: Dict[str, Any] = {
-    "content_scope": "/feature-x",
-    "eeat_score": 88,
+    "content_scope": "/treatment-page",
+    "eeat_score": 93,
     "author_signal_findings": [
-        "Author credentials absent from supporting content blocks",
+        "Surgeon credentials not consistently reinforced throughout page",
+        "Lack of visible medical review or accreditation signals",
     ],
     "topical_gaps": [
-        "Recovery timeline detail is thinner than competitor coverage",
+        "Recovery experience lacks sensory and lifestyle detail expected by premium patients",
+        "Limited emphasis on personalized treatment planning",
     ],
     "trust_signal_recommendations": [
-        "Add source-backed medical review metadata",
-        "Strengthen clinic expertise and practitioner signal placement",
+        "Integrate surgeon credentials inline with key decision points",
+        "Add discreet patient outcome narratives (case-based, not testimonial-heavy)",
+        "Highlight clinic standards, certifications, and surgical environment quality",
+        "Introduce 'what to expect' journey with clarity and reassurance",
     ],
     "content_pruning_flags": [
-        "Legacy FAQ variant duplicates core treatment guidance",
+        "Generic FAQ sections dilute premium positioning",
+        "Overly SEO-driven sections reduce perceived authority",
     ],
     "sub_agent_results": [],
 }
 
 _EEAT_SUB_AGENTS = [
-    "ExpertiseValidator",
-    "ExperienceAuditor",
-    "AuthorityMapper",
-    "TrustworthinessChecker",
+    "SurgeonAuthorityValidator",
+    "PatientExperienceAuditor",
+    "MedicalAuthorityMapper",
+    "TrustSignalContinuityChecker",
 ]
 
 # ---------------------------------------------------------------------------
@@ -535,14 +547,22 @@ the AMC design system token library.
 Capabilities:
   - Colour token compliance: detect hard-coded hex values outside the
     brand palette and suggest the closest token replacement.
+    Brand palette: #775262 (plum-deep), #5B3B4A (plum-dark), #3F212E (plum-darker),
+    #977C89 (plum-light), #AE919D (plum-soft), #866877 (plum-mid-dark),
+    #FFFDFA (surface-warm-1), #FCF8F2 (surface-warm-2), #FAF5EE (surface-warm-3),
+    #CEA378 (champagne), #B8845A (champagne-dark), #C9935A (champagne-light).
   - WCAG AA contrast ratio validation for text-on-background pairs.
   - Typographic hierarchy adherence: verify scale usage and heading
     order (no h1→h3 skips).
   - Spacing system compliance (4px/8px grid).
-  - Border-radius token compliance.
+  - Border-radius token compliance (2rem panels, rounded-full CTAs).
   - Icon library consistency: flag mixed icon library imports.
-  - GlassPanel layer-model integrity.
+  - GlassPanel layer-model integrity (L0–L5).
   - Microinteraction presence (transition / duration classes).
+  - Gradient compliance: verify decorative-line, border-stroke,
+    panel-background, glass-shimmer gradients use token library.
+  - Animation compliance: hero-ease [0.22,0.61,0.36,1],
+    glass-shimmer 6s ease-in-out infinite, panel-mount 700ms.
   - Auto-correction preset suggestions.
 """
 
@@ -558,6 +578,40 @@ _BRAND_CONSISTENCY_OUTPUT_SCHEMA: Dict[str, Any] = {
         "icon_consistency": 1,
         "missing_transitions": 2,
         "glass_layer": 0,
+        "gradient_compliance": 0,
+        "animation_compliance": 0,
+    },
+    "design_tokens": {
+        "colours": {
+            "plum-deep": "#775262",
+            "plum-dark": "#5B3B4A",
+            "plum-darker": "#3F212E",
+            "champagne": "#CEA378",
+            "surface-warm-1": "#FFFDFA",
+            "text-primary": "#2E192B",
+        },
+        "typography": {
+            "headline": "font-heading, text-5xl→text-8xl, line-height 1.24",
+            "wordmark": "font-body, text-xs, letter-spacing 0.22em, uppercase",
+            "description": "font-body, text-base→text-xl, line-height relaxed",
+            "cta": "font-body, text-sm, letter-spacing 0.14em, uppercase",
+        },
+        "gradients": {
+            "decorative-line": "linear-gradient(90deg, transparent→plum scale→transparent)",
+            "border-stroke": "linear-gradient(148deg, plum-dark→plum-light→plum-darker)",
+            "panel-background": "linear-gradient(160deg, warm-1→warm-2→warm-3)",
+            "glass-shimmer": "linear-gradient(120deg, transparent→champagne→white→champagne→transparent)",
+        },
+        "layout": {
+            "panel-border-radius": "2rem",
+            "cta-border-radius": "rounded-full",
+            "backdrop-filter": "blur(24px) saturate(1.45) brightness(1.01)",
+        },
+        "animation": {
+            "hero-ease": "[0.22, 0.61, 0.36, 1]",
+            "glass-shimmer": "6s ease-in-out infinite",
+            "panel-mount": "700ms cubic-bezier(.22,.61,.36,1)",
+        },
     },
     "corrections_applied": [
         "Replaced bg-[#c0a060] with bg-brand-gold",
@@ -571,6 +625,8 @@ _BRAND_CONSISTENCY_SUB_AGENTS = [
     "TypographyAuditor",        # Type scale & hierarchy verification
     "SpacingGridAuditor",       # 4px/8px grid compliance
     "IconStyleAuditor",         # Icon library & style consistency
+    "GradientComplianceAuditor", # Gradient token compliance
+    "AnimationComplianceAuditor", # Animation/easing token compliance
 ]
 
 # ---------------------------------------------------------------------------
@@ -3677,22 +3733,24 @@ def make_amc_agent(
             name="CROSystem",
             func=_cro_system_handler,
             description=(
-                "Conversion Rate Optimization System — analyze funnel friction, CTA "
-                "placement, conversion copy, and experiment hypotheses for a given "
-                "page or flow path. Input is a route or flow label. Returns structured "
-                "JSON with funnel findings, CTA recommendations, and experiment ideas. "
-                "Sub-agents: BehaviorAnalyst, CopyOptimizer, FunnelArchitect, ConversionTester."
+                "Conversion Rate Optimization System — analyze confidence drop-off, "
+                "concierge-style consultation pathways, privacy-led CTA language, and "
+                "trust-led experiment hypotheses for a given page or flow path. Input is "
+                "a route or flow label. Returns structured JSON with funnel findings, CTA "
+                "recommendations, and experiment ideas. Sub-agents: BehaviorAnalyst, "
+                "LuxuryCopyStrategist, PatientJourneyArchitect, ConversionExperimentDesigner."
             ),
         ),
         Tool(
             name="EEATEngine",
             func=_eeat_engine_handler,
             description=(
-                "Content Quality & E-E-A-T Engine — audit expertise, experience, "
-                "authority, trust, and content-depth signals for a page, content type, "
-                "or corpus scope. Returns structured JSON with author-signal findings, "
-                "topical gaps, trust recommendations, and pruning flags. Sub-agents: "
-                "ExpertiseValidator, ExperienceAuditor, AuthorityMapper, TrustworthinessChecker."
+                "Content Quality & E-E-A-T Engine — audit surgeon authority, patient "
+                "experience depth, medical credibility, trust continuity, and premium "
+                "content structure for a page, content type, or corpus scope. Returns "
+                "structured JSON with author-signal findings, topical gaps, trust "
+                "recommendations, and pruning flags. Sub-agents: SurgeonAuthorityValidator, "
+                "PatientExperienceAuditor, MedicalAuthorityMapper, TrustSignalContinuityChecker."
             ),
         ),
         Tool(
@@ -4148,60 +4206,60 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
         max_concurrent=4,
     ))
     registry.register(SubAgentEntry(
-        name="CopyOptimizer",
+        name="LuxuryCopyStrategist",
         capabilities=[
-            "cro_system", "conversion_copy_optimization", "cta_messaging",
-            "value_prop_refinement",
+            "cro_system", "luxury_medical_copy", "concierge_cta_strategy",
+            "privacy_led_messaging",
         ],
         max_concurrent=4,
     ))
     registry.register(SubAgentEntry(
-        name="FunnelArchitect",
+        name="PatientJourneyArchitect",
         capabilities=[
-            "cro_system", "funnel_architecture", "pathway_simplification",
-            "form_flow_optimization",
+            "cro_system", "patient_journey_design", "consultation_pathway_clarity",
+            "friction_reduction",
         ],
         max_concurrent=4,
     ))
     registry.register(SubAgentEntry(
-        name="ConversionTester",
+        name="ConversionExperimentDesigner",
         capabilities=[
-            "cro_system", "experiment_design", "ab_test_hypotheses",
-            "multivariate_testing",
+            "cro_system", "trust_led_experiment_design", "cro_hypothesis_design",
+            "message_variant_testing",
         ],
         max_concurrent=4,
     ))
 
     # --- 13. Content Quality & E-E-A-T Engine sub-agents ---
     registry.register(SubAgentEntry(
-        name="ExpertiseValidator",
+        name="SurgeonAuthorityValidator",
         capabilities=[
-            "eeat_engine", "author_credibility_audit", "expertise_signals",
-            "medical_review_audit",
+            "eeat_engine", "surgeon_credential_audit", "authority_signals",
+            "medical_recognition_review",
         ],
         max_concurrent=4,
     ))
     registry.register(SubAgentEntry(
-        name="ExperienceAuditor",
+        name="PatientExperienceAuditor",
         capabilities=[
-            "eeat_engine", "content_depth_analysis", "experience_signal_review",
+            "eeat_engine", "patient_experience_depth", "recovery_expectation_review",
             "content_quality_audit",
         ],
         max_concurrent=4,
     ))
     registry.register(SubAgentEntry(
-        name="AuthorityMapper",
+        name="MedicalAuthorityMapper",
         capabilities=[
-            "eeat_engine", "topical_authority_analysis", "coverage_gap_analysis",
+            "eeat_engine", "medical_authority_analysis", "evidence_gap_analysis",
             "authority_mapping",
         ],
         max_concurrent=4,
     ))
     registry.register(SubAgentEntry(
-        name="TrustworthinessChecker",
+        name="TrustSignalContinuityChecker",
         capabilities=[
-            "eeat_engine", "trust_signal_review", "duplicate_content_detection",
-            "thin_content_detection",
+            "eeat_engine", "trust_signal_continuity", "commoditized_content_detection",
+            "premium_signal_integrity",
         ],
         max_concurrent=4,
     ))

@@ -20,103 +20,116 @@ from core.utils import (
 )
 
 # ---------------------------------------------------------------------------
-# 12. Conversion Rate Optimization System — Description & Schema
+# 12. Conversion Rate Optimization System — Luxury Medical Adaptation
 # ---------------------------------------------------------------------------
 
 _CRO_ENGINE_DESCRIPTION = """\
-Increase conversion efficiency by improving funnel continuity, CTA placement,
-message clarity, and experiment design.
+Enhance high-value patient conversion by refining confidence pathways,
+minimizing friction, and reinforcing exclusivity and discretion across
+the consultation journey.
 
 Focus Areas:
-  - Funnel drop-off diagnosis and pathway simplification.
-  - CTA placement, priority, and message testing.
-  - Conversion-focused copy refinement.
-  - A/B and multivariate hypothesis generation.
+  - Confidence drop-off diagnosis (not just friction).
+  - Primary consultation pathway clarity with concierge-style CTAs.
+  - Emotional assurance and outcome-oriented messaging.
+  - Subtle, trust-led experimentation (not aggressive CRO tactics).
+  - Alignment with high-net-worth patient expectations.
 """
 
 _CRO_OUTPUT_SCHEMA: Dict[str, Any] = {
-    "surface": "/feature-x",
-    "primary_goal": "consultation_booking",
+    "surface": "/treatment-page",
+    "primary_goal": "private_consultation_request",
     "funnel_findings": [
-        "Drop-off between hero CTA and form start",
-        "Secondary CTA competes with primary booking action",
+        "Confidence drop-off between hero section and surgeon credibility proof",
+        "Primary CTA lacks exclusivity and feels transactional",
+        "Too many competing actions reduce perceived premium experience",
     ],
     "cta_recommendations": [
-        "Reduce CTA variants above the fold to one primary action",
-        "Tighten CTA copy to emphasize consultation outcome",
+        "Replace generic CTAs with 'Request a Private Consultation'",
+        "Introduce concierge-style microcopy reinforcing discretion",
+        "Limit above-the-fold actions to a single, high-confidence pathway",
     ],
     "copy_experiments": [
-        "Test reassurance-led hero subcopy",
-        "Test urgency-neutral consultation CTA wording",
+        "Test surgeon-led reassurance messaging in hero section",
+        "Test outcome-focused phrasing vs procedure-focused phrasing",
+        "Test discreet luxury tone vs clinical tone in CTA language",
     ],
     "experiment_hypotheses": [
-        "Sticky consultation CTA improves mobile form starts",
+        "Introducing a named surgeon in the hero increases consultation intent",
+        "Soft, privacy-led CTA language improves high-value lead quality",
+        "Reducing visible friction (form steps, fields) increases completion rates",
     ],
     "sub_agent_results": [],
 }
 
 _CRO_SUB_AGENTS = [
     "BehaviorAnalyst",
-    "CopyOptimizer",
-    "FunnelArchitect",
-    "ConversionTester",
+    "LuxuryCopyStrategist",
+    "PatientJourneyArchitect",
+    "ConversionExperimentDesigner",
 ]
 
 # ---------------------------------------------------------------------------
-# 13. Content Quality & E-E-A-T Engine — Description & Schema
+# 13. Content Quality & E-E-A-T Engine — Luxury Medical Adaptation
 # ---------------------------------------------------------------------------
 
 _EEAT_ENGINE_DESCRIPTION = """\
-Strengthen content quality, trust, and search readiness by auditing signals of
-experience, expertise, authoritativeness, and trustworthiness.
+Strengthen perceived medical authority, discretion, and elite positioning
+through surgeon-led credibility signals and high-trust content structures.
 
 Focus Areas:
-  - Author credibility, bios, and expertise signals.
-  - Topical authority and content-gap coverage.
-  - Content depth compared with leading competitors.
-  - Detection of duplicate, thin, or low-value content.
-  - Trust-signal continuity for medical and YMYL-style content.
+  - Surgeon authority prominence (credentials, experience, recognition).
+  - Evidence-backed outcomes and procedural transparency.
+  - Depth of recovery, safety, and expectation-setting content.
+  - Removal of generic or commoditized content patterns.
+  - Reinforcement of exclusivity, privacy, and patient care standards.
 """
 
 _EEAT_OUTPUT_SCHEMA: Dict[str, Any] = {
-    "content_scope": "/feature-x",
-    "eeat_score": 88,
+    "content_scope": "/treatment-page",
+    "eeat_score": 93,
     "author_signal_findings": [
-        "Author credentials absent from supporting content blocks",
+        "Surgeon credentials not consistently reinforced throughout page",
+        "Lack of visible medical review or accreditation signals",
     ],
     "topical_gaps": [
-        "Recovery timeline detail is thinner than competitor coverage",
+        "Recovery experience lacks sensory and lifestyle detail expected by premium patients",
+        "Limited emphasis on personalized treatment planning",
     ],
     "trust_signal_recommendations": [
-        "Add source-backed medical review metadata",
-        "Strengthen clinic expertise and practitioner signal placement",
+        "Integrate surgeon credentials inline with key decision points",
+        "Add discreet patient outcome narratives (case-based, not testimonial-heavy)",
+        "Highlight clinic standards, certifications, and surgical environment quality",
+        "Introduce 'what to expect' journey with clarity and reassurance",
     ],
     "content_pruning_flags": [
-        "Legacy FAQ variant duplicates core treatment guidance",
+        "Generic FAQ sections dilute premium positioning",
+        "Overly SEO-driven sections reduce perceived authority",
     ],
     "sub_agent_results": [],
 }
 
 _EEAT_SUB_AGENTS = [
-    "ExpertiseValidator",
-    "ExperienceAuditor",
-    "AuthorityMapper",
-    "TrustworthinessChecker",
+    "SurgeonAuthorityValidator",
+    "PatientExperienceAuditor",
+    "MedicalAuthorityMapper",
+    "TrustSignalContinuityChecker",
 ]
 
 # ---------------------------------------------------------------------------
-# 20. Trust Signal Generator — Composite (CRO + E-E-A-T)
+# 20. Trust Signal Generator — Luxury Composite System
 # ---------------------------------------------------------------------------
 
 _TRUST_SIGNAL_DESCRIPTION = """\
-Generate and validate trust signals by combining Conversion Rate Optimization
-funnel data with E-E-A-T content quality audits.
+Design and validate high-trust patient acquisition pathways by combining
+conversion optimization with elite medical credibility frameworks.
 
 Encompasses:
-  - Trust signal continuity across medical/YMYL content.
-  - Author credibility and expertise placement.
-  - CTA confidence and conversion pathway clarity.
-  - Duplicate/thin content detection and remediation.
+  - Confidence-first funnel design for high-value patients.
+  - Surgeon-led authority and expertise positioning.
+  - Discretion, privacy, and exclusivity signaling.
+  - Seamless consultation pathways with concierge-level UX.
+  - Elimination of low-trust, generic, or commoditized signals.
 """
 
 _TRUST_SIGNAL_SUB_AGENTS = _CRO_SUB_AGENTS + _EEAT_SUB_AGENTS
