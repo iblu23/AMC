@@ -6,6 +6,13 @@ import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 
+/* ─── Design tokens aligned with FuturisticHeroPanel / IntroGlassPanel ──── */
+
+const PARTNERS_DECORATIVE_LINE_GRADIENT =
+    'linear-gradient(90deg, transparent 0%, rgba(174, 145, 157, 0.45) 12%, rgba(174, 145, 159, 0.45) 24%, rgba(151, 124, 137, 0.45) 36%, rgba(143, 116, 129, 0.45) 48%, rgba(134, 104, 119, 0.45) 60%, rgba(119, 82, 98, 0.45) 72%, rgba(91, 59, 74, 0.45) 84%, rgba(63, 33, 46, 0.45) 92%, transparent 100%)';
+
+const PARTNERS_DECORATIVE_DOT_COLOR = 'rgba(119, 82, 98, 0.35)';
+
 // Import partner logos
 const partnerLogos = [
     { name: 'EACS', src: '/partners/EACS.jpg', alt: 'European Academy of Cosmetic Surgery' },
@@ -151,7 +158,7 @@ const Partners = () => {
     return (
         <section ref={sectionRef} data-bp="partners" className="py-0 relative overflow-hidden">
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 relative z-10">
-                {/* Premium Header - Hero-style Glass Panel */}
+                {/* Premium Header — Hero-style Glass Panel */}
                 <motion.div
                     initial={shouldReduceAnimations ? false : { opacity: 0, y: 40 }}
                     animate={
@@ -160,98 +167,151 @@ const Partners = () => {
                     transition={
                         shouldReduceAnimations
                             ? undefined
-                            : { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
+                            : { duration: 0.8, ease: [0.22, 0.61, 0.36, 1] }
                     }
                     className="group relative max-w-[800px] mx-auto mb-16"
                 >
-                    {/* Layer 1: Outer glow */}
+                    {/* ═══ BORDER — Mask-based gradient stroke (1/3 of hero = ~5 px) ═══ */}
                     <div
-                        className="absolute -inset-8 rounded-[3rem] blur-3xl group-hover:blur-[4rem] transition-all duration-700"
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0"
                         style={{
-                            background:
-                                'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
-                            opacity: '0.25',
+                            borderRadius: '2rem',
+                            padding: '5px',
+                            background: `linear-gradient(
+                                148deg,
+                                rgba(91, 59, 74, 0.55)     0%,
+                                rgba(119, 82, 98, 0.55)   18%,
+                                rgba(151, 124, 137, 0.55)  38%,
+                                rgba(174, 145, 157, 0.55)  50%,
+                                rgba(151, 124, 137, 0.55)  62%,
+                                rgba(134, 104, 119, 0.55)  82%,
+                                rgba(63, 33, 46, 0.55)    100%
+                            )`,
+                            WebkitMask:
+                                'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                            WebkitMaskComposite: 'xor',
+                            maskComposite: 'exclude',
+                            zIndex: 10,
                         }}
                     />
 
-                    {/* Layer 2: Gradient border */}
-                    <div className="absolute inset-0 rounded-[3rem] -z-10">
-                        <div className="w-full h-full rounded-[3rem] p-px">
-                            <div className="w-full h-full rounded-[3rem] bg-gradient-to-br from-white/35 via-white/12 to-white/25 dark:from-white/2 dark:via-white/08 dark:to-white/15" />
-                        </div>
-                    </div>
+                    {/* ═══ MAIN PANEL — warm off-white beige glass surface ═══ */}
+                    <div
+                        className="relative rounded-[2rem] overflow-hidden"
+                        style={{
+                            background: `linear-gradient(
+                                160deg,
+                                rgba(255, 253, 250, 0.78) 0%,
+                                rgba(252, 248, 242, 0.74) 45%,
+                                rgba(250, 245, 238, 0.70) 100%
+                            )`,
+                            backdropFilter: 'blur(28px) saturate(1.6) brightness(1.02)',
+                            WebkitBackdropFilter: 'blur(28px) saturate(1.6) brightness(1.02)',
+                            border: '1px solid rgba(206, 163, 120, 0.18)',
+                            boxShadow:
+                                '0 1px 0 rgba(255,255,255,0.88) inset, 0 6px 28px rgba(0,0,0,0.05)',
+                            zIndex: 2,
+                        }}
+                    >
+                        {/* Top decorative rule */}
+                        <div
+                            aria-hidden
+                            className="absolute top-0 inset-x-0 h-px pointer-events-none"
+                            style={{ background: PARTNERS_DECORATIVE_LINE_GRADIENT }}
+                        />
+                        {/* Bottom decorative rule */}
+                        <div
+                            aria-hidden
+                            className="absolute bottom-0 inset-x-0 h-px pointer-events-none"
+                            style={{ background: PARTNERS_DECORATIVE_LINE_GRADIENT }}
+                        />
 
-                    {/* Layer 3: Main glass panel */}
-                    <div className="relative rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/05 dark:to-white/08 backdrop-blur-[24px] shadow-2xl border border-white/20 dark:border-white/06 transition-all duration-500 overflow-hidden">
-                        {/* Inner shimmer */}
-                        <div className="absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-transparent opacity-35 pointer-events-none" />
-                        <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-br from-white/12 via-white/06 to-white/10 dark:from-white/04 dark:via-white/02 dark:to-white/03 backdrop-blur-[16px] opacity-45 pointer-events-none" />
-                        <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-tl from-white/10 via-transparent to-transparent opacity-2 pointer-events-none" />
+                        {/* Subtle inner radial highlight */}
+                        <div
+                            aria-hidden
+                            className="absolute inset-0 rounded-[2rem] pointer-events-none"
+                            style={{
+                                background:
+                                    'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.15) 0%, transparent 60%)',
+                            }}
+                        />
 
                         <div className="relative z-10 p-6 md:p-8 lg:p-10">
-                            {/* Top decorative lines */}
-                            <motion.div
-                                className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"
-                                initial={{ scaleX: 0 }}
-                                animate={isInView ? { scaleX: 1 } : {}}
-                                transition={{ duration: 1.2, delay: 0.1 }}
-                            />
-                            <motion.div
-                                className="absolute top-0.5 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/12 to-transparent"
-                                initial={{ scaleX: 0 }}
-                                animate={isInView ? { scaleX: 1 } : {}}
-                                transition={{ duration: 1.5, delay: 0.2 }}
-                            />
-
                             <div className="space-y-6">
-                                {/* Premium label — centered */}
-                                <motion.p
-                                    initial={{ opacity: 0, y: 10 }}
-                                    animate={isInView ? { opacity: 1, y: 0 } : {}}
-                                    transition={{ duration: 0.6, delay: 0.15 }}
-                                    className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center"
-                                >
-                                    {t('partners.label', 'Współpraca')}
-                                </motion.p>
-
-                                {/* Title — centered */}
-                                <motion.h2
-                                    initial={{ opacity: 0, y: 15 }}
+                                {/* Tag with plum decorative lines */}
+                                <motion.div
+                                    initial={{ opacity: 0, y: 8 }}
                                     animate={isInView ? { opacity: 1, y: 0 } : {}}
                                     transition={{
-                                        duration: 0.6,
-                                        delay: 0.25,
-                                        ease: [0.22, 1, 0.36, 1],
+                                        duration: 0.32,
+                                        delay: 0.08,
+                                        ease: [0.22, 0.61, 0.36, 1],
                                     }}
-                                    className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight text-center"
+                                    className="flex items-center justify-center gap-3"
+                                >
+                                    <div
+                                        className="h-px w-8"
+                                        style={{ background: PARTNERS_DECORATIVE_LINE_GRADIENT }}
+                                    />
+                                    <span
+                                        className="font-sans text-xs font-medium uppercase"
+                                        style={{
+                                            letterSpacing: '0.22em',
+                                            color: 'rgba(46, 25, 43, 0.55)',
+                                        }}
+                                    >
+                                        {t('partners.label', 'Współpraca')}
+                                    </span>
+                                    <div
+                                        className="h-px w-8"
+                                        style={{ background: PARTNERS_DECORATIVE_LINE_GRADIENT }}
+                                    />
+                                </motion.div>
+
+                                {/* Title */}
+                                <motion.h2
+                                    initial={{ opacity: 0, y: 14 }}
+                                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                    transition={{
+                                        duration: 0.42,
+                                        delay: 0.16,
+                                        ease: [0.22, 0.61, 0.36, 1],
+                                    }}
+                                    className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight leading-tight text-center"
+                                    style={{ color: 'rgb(119, 82, 98)' }}
                                 >
                                     {t('partners.title', 'Our Partners')}
                                 </motion.h2>
 
-                                {/* Gradient divider */}
+                                {/* Plum decorative divider */}
                                 <motion.div
                                     className="flex justify-center"
                                     initial={{ opacity: 0, scaleX: 0 }}
                                     animate={isInView ? { opacity: 1, scaleX: 1 } : {}}
-                                    transition={{ duration: 0.6, delay: 0.3 }}
+                                    transition={{
+                                        duration: 0.5,
+                                        delay: 0.24,
+                                        ease: [0.22, 0.61, 0.36, 1],
+                                    }}
+                                    style={{ transformOrigin: 'center center' }}
                                 >
-                                    <div className="h-px w-20 relative overflow-hidden">
-                                        <div
-                                            className="absolute inset-0"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.4) 30%, rgba(206, 162, 119, 0.4) 70%, transparent 100%)',
-                                            }}
-                                        />
-                                    </div>
+                                    <div
+                                        className="h-[2px] w-20 rounded-full"
+                                        style={{
+                                            background:
+                                                'linear-gradient(90deg, transparent 0%, rgba(119, 82, 98, 0.5) 25%, rgba(91, 59, 74, 0.7) 50%, rgba(119, 82, 98, 0.5) 75%, transparent 100%)',
+                                        }}
+                                    />
                                 </motion.div>
 
                                 {/* Description */}
                                 <motion.p
                                     initial={{ opacity: 0, y: 10 }}
                                     animate={isInView ? { opacity: 1, y: 0 } : {}}
-                                    transition={{ duration: 0.5, delay: 0.35 }}
-                                    className="text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light text-foreground/70 text-center"
+                                    transition={{ duration: 0.42, delay: 0.32 }}
+                                    className="text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light text-center"
+                                    style={{ color: 'rgba(46, 25, 43, 0.70)' }}
                                 >
                                     {t(
                                         'partners.description',
@@ -259,34 +319,35 @@ const Partners = () => {
                                     )}
                                 </motion.p>
 
-                                {/* Bottom decorative flourish */}
+                                {/* Bottom ornament — diamond dot motif */}
                                 <motion.div
                                     className="flex justify-center"
                                     initial={{ opacity: 0 }}
                                     animate={isInView ? { opacity: 1 } : {}}
-                                    transition={{ duration: 0.4, delay: 0.5 }}
+                                    transition={{ duration: 0.4, delay: 0.4 }}
                                 >
                                     <div className="flex items-center gap-2">
-                                        <div className="h-px w-5 bg-gradient-to-r from-transparent to-primary/30" />
-                                        <div className="w-1 h-1 rounded-full bg-primary/40" />
-                                        <div className="h-px w-5 bg-gradient-to-l from-transparent to-primary/30" />
+                                        <div
+                                            className="h-px w-7"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(to right, transparent, rgba(143, 116, 129, 0.30))',
+                                            }}
+                                        />
+                                        <div
+                                            className="w-1 h-1 rotate-45"
+                                            style={{ background: PARTNERS_DECORATIVE_DOT_COLOR }}
+                                        />
+                                        <div
+                                            className="h-px w-7"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(to left, transparent, rgba(143, 116, 129, 0.30))',
+                                            }}
+                                        />
                                     </div>
                                 </motion.div>
                             </div>
-
-                            {/* Bottom decorative lines */}
-                            <motion.div
-                                className="absolute bottom-0.5 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/12 to-transparent"
-                                initial={{ scaleX: 0 }}
-                                animate={isInView ? { scaleX: 1 } : {}}
-                                transition={{ duration: 1.5, delay: 0.3 }}
-                            />
-                            <motion.div
-                                className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"
-                                initial={{ scaleX: 0 }}
-                                animate={isInView ? { scaleX: 1 } : {}}
-                                transition={{ duration: 1.2, delay: 0.4 }}
-                            />
                         </div>
                     </div>
                 </motion.div>

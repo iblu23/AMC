@@ -6,6 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { TransitionLink } from './TransitionLink';
 
 const premiumUiSansFontFamily = 'var(--font-body, sans-serif)';
+const SERVICES_DECORATIVE_LINE_GRADIENT =
+    'linear-gradient(90deg, transparent 0%, rgba(174, 145, 157, 0.45) 12%, rgba(174, 145, 159, 0.45) 24%, rgba(151, 124, 137, 0.45) 36%, rgba(143, 116, 129, 0.45) 48%, rgba(134, 104, 119, 0.45) 60%, rgba(119, 82, 98, 0.45) 72%, rgba(91, 59, 74, 0.45) 84%, rgba(63, 33, 46, 0.45) 92%, transparent 100%)';
+const SERVICES_DECORATIVE_DOT_COLOR = 'rgba(119, 82, 98, 0.35)';
 
 const Services = memo(() => {
     const { t } = useTranslation();
@@ -29,131 +32,237 @@ const Services = memo(() => {
             <motion.div
                 initial={{ opacity: 0, y: 40 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.8, ease: [0.22, 0.61, 0.36, 1] }}
                 className="relative group max-w-[900px] mx-auto mb-16"
             >
-                {/* Layer 1: Outer glow */}
                 <div
-                    className="absolute -inset-8 rounded-[3rem] blur-3xl group-hover:blur-[4rem] transition-all duration-700 -z-10"
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0"
                     style={{
-                        background:
-                            'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
-                        opacity: '0.25',
+                        borderRadius: '2rem',
+                        padding: '5px',
+                        background: `linear-gradient(
+                            148deg,
+                            rgba(91, 59, 74, 0.55) 0%,
+                            rgba(119, 82, 98, 0.55) 18%,
+                            rgba(151, 124, 137, 0.55) 38%,
+                            rgba(174, 145, 157, 0.55) 50%,
+                            rgba(151, 124, 137, 0.55) 62%,
+                            rgba(134, 104, 119, 0.55) 82%,
+                            rgba(63, 33, 46, 0.55) 100%
+                        )`,
+                        WebkitMask:
+                            'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                        WebkitMaskComposite: 'xor',
+                        maskComposite: 'exclude',
+                        zIndex: 10,
                     }}
                 />
 
-                {/* Layer 2: Gradient border */}
-                <div className="absolute inset-0 rounded-[3rem] -z-10">
-                    <div className="w-full h-full rounded-[3rem] p-px">
-                        <div className="w-full h-full rounded-[3rem] bg-gradient-to-br from-white/35 via-white/12 to-white/25 dark:from-white/2 dark:via-white/08 dark:to-white/15" />
-                    </div>
-                </div>
-
-                {/* Layer 3: Main glass panel */}
-                <div className="relative rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/05 dark:to-white/08 backdrop-blur-[24px] shadow-2xl border border-white/20 dark:border-white/06 transition-all duration-500 overflow-hidden">
-                    {/* Inner shimmer */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-transparent opacity-35 pointer-events-none" />
-                    <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-br from-white/12 via-white/06 to-white/10 dark:from-white/04 dark:via-white/02 dark:to-white/03 backdrop-blur-[16px] opacity-45 pointer-events-none" />
+                <div
+                    className="relative rounded-[2rem] overflow-hidden"
+                    style={{
+                        background: `linear-gradient(
+                            160deg,
+                            rgba(255, 253, 250, 0.78) 0%,
+                            rgba(252, 248, 242, 0.74) 45%,
+                            rgba(250, 245, 238, 0.70) 100%
+                        )`,
+                        backdropFilter: 'blur(28px) saturate(1.6) brightness(1.02)',
+                        WebkitBackdropFilter: 'blur(28px) saturate(1.6) brightness(1.02)',
+                        border: '1px solid rgba(206, 163, 120, 0.18)',
+                        boxShadow:
+                            '0 1px 0 rgba(255,255,255,0.88) inset, 0 6px 28px rgba(0,0,0,0.05)',
+                        zIndex: 2,
+                    }}
+                >
+                    <div
+                        aria-hidden
+                        className="absolute top-0 inset-x-0 h-px pointer-events-none"
+                        style={{ background: SERVICES_DECORATIVE_LINE_GRADIENT }}
+                    />
+                    <div
+                        aria-hidden
+                        className="absolute bottom-0 inset-x-0 h-px pointer-events-none"
+                        style={{ background: SERVICES_DECORATIVE_LINE_GRADIENT }}
+                    />
+                    <div
+                        aria-hidden
+                        className="absolute inset-0 rounded-[2rem] pointer-events-none"
+                        style={{
+                            background:
+                                'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.15) 0%, transparent 60%)',
+                        }}
+                    />
 
                     <div className="relative z-10 px-6 py-12 md:py-14">
-                        {/* Top decorative lines */}
                         <motion.div
-                            className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"
-                            initial={{ scaleX: 0 }}
-                            animate={isInView ? { scaleX: 1 } : {}}
-                            transition={{ duration: 1.2, delay: 0.1 }}
-                        />
-                        <motion.div
-                            className="absolute top-0.5 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/10 to-transparent"
-                            initial={{ scaleX: 0 }}
-                            animate={isInView ? { scaleX: 1 } : {}}
-                            transition={{ duration: 1.5, delay: 0.2 }}
-                        />
-
-                        {/* Premium label */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 10 }}
+                            initial={{ opacity: 0, y: 8 }}
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
-                            transition={{ duration: 0.6, delay: 0.15 }}
+                            transition={{
+                                duration: 0.32,
+                                delay: 0.08,
+                                ease: [0.22, 0.61, 0.36, 1],
+                            }}
                             className="flex items-center justify-center gap-3 mb-5"
                         >
-                            <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/25" />
-                            <span className="text-xs uppercase tracking-[0.25em] text-foreground/35 font-medium">
+                            <div
+                                className="h-px w-8"
+                                style={{ background: SERVICES_DECORATIVE_LINE_GRADIENT }}
+                            />
+                            <span
+                                className="text-xs uppercase font-medium"
+                                style={{
+                                    letterSpacing: '0.22em',
+                                    color: 'rgba(46, 25, 43, 0.55)',
+                                }}
+                            >
                                 {t('services.section.tag')}
                             </span>
-                            <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary/25" />
+                            <div
+                                className="h-px w-8"
+                                style={{ background: SERVICES_DECORATIVE_LINE_GRADIENT }}
+                            />
                         </motion.div>
 
-                        {/* Title */}
                         <motion.h3
-                            initial={{ opacity: 0, y: 15 }}
+                            initial={{ opacity: 0, y: 14 }}
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
-                            transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                            transition={{
+                                duration: 0.42,
+                                delay: 0.16,
+                                ease: [0.22, 0.61, 0.36, 1],
+                            }}
                             className="font-script text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-center mb-8"
+                            style={{ color: 'rgb(119, 82, 98)' }}
                         >
-                            <span className="bg-gradient-to-r from-foreground via-foreground/85 to-foreground bg-clip-text text-transparent">
-                                {t('services.section.title')} {t('services.section.titleHighlight')}
-                            </span>
+                            {t('services.section.title')} {t('services.section.titleHighlight')}
                         </motion.h3>
 
-                        {/* Buttons - Premium style */}
                         <motion.div
-                            initial={{ opacity: 0, y: 15 }}
+                            className="flex justify-center mb-8"
+                            initial={{ opacity: 0, scaleX: 0 }}
+                            animate={isInView ? { opacity: 1, scaleX: 1 } : {}}
+                            transition={{ duration: 0.5, delay: 0.24, ease: [0.22, 0.61, 0.36, 1] }}
+                            style={{ transformOrigin: 'center center' }}
+                        >
+                            <div
+                                className="h-[2px] w-20 rounded-full"
+                                style={{
+                                    background:
+                                        'linear-gradient(90deg, transparent 0%, rgba(119, 82, 98, 0.5) 25%, rgba(91, 59, 74, 0.7) 50%, rgba(119, 82, 98, 0.5) 75%, transparent 100%)',
+                                }}
+                            />
+                        </motion.div>
+
+                        <motion.div
+                            initial={{ opacity: 0, y: 14 }}
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
-                            transition={{ duration: 0.6, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                            transition={{
+                                duration: 0.34,
+                                delay: 0.32,
+                                ease: [0.22, 0.61, 0.36, 1],
+                            }}
                             className="flex flex-wrap items-center justify-center gap-3"
                         >
                             <TransitionLink
                                 to="/cennik"
-                                className="group/btn relative px-8 py-3 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300"
+                                className="group/btn relative px-8 py-3 rounded-full text-sm uppercase transition-all duration-300"
+                                style={{
+                                    background: 'rgba(255, 252, 248, 0.88)',
+                                    backdropFilter: 'blur(12px)',
+                                    WebkitBackdropFilter: 'blur(12px)',
+                                    border: '1px solid rgba(206, 163, 120, 0.32)',
+                                    boxShadow:
+                                        '0 2px 12px rgba(46, 25, 43, 0.06), 0 1px 0 rgba(255,255,255,0.9) inset',
+                                }}
                             >
                                 <span
-                                    className="relative z-10"
-                                    style={{ fontFamily: premiumUiSansFontFamily }}
+                                    className="relative z-10 font-medium"
+                                    style={{
+                                        fontFamily: premiumUiSansFontFamily,
+                                        letterSpacing: '0.14em',
+                                        color: 'rgba(46, 25, 43, 0.75)',
+                                    }}
                                 >
                                     {t('services.section.priceListButton')}
                                 </span>
-                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300" />
                             </TransitionLink>
                             <TransitionLink
                                 to="/galeria"
-                                className="group/btn relative px-8 py-3 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300"
+                                className="group/btn relative px-8 py-3 rounded-full text-sm uppercase transition-all duration-300"
+                                style={{
+                                    background: 'rgba(255, 252, 248, 0.88)',
+                                    backdropFilter: 'blur(12px)',
+                                    WebkitBackdropFilter: 'blur(12px)',
+                                    border: '1px solid rgba(206, 163, 120, 0.32)',
+                                    boxShadow:
+                                        '0 2px 12px rgba(46, 25, 43, 0.06), 0 1px 0 rgba(255,255,255,0.9) inset',
+                                }}
                             >
                                 <span
-                                    className="relative z-10"
-                                    style={{ fontFamily: premiumUiSansFontFamily }}
+                                    className="relative z-10 font-medium"
+                                    style={{
+                                        fontFamily: premiumUiSansFontFamily,
+                                        letterSpacing: '0.14em',
+                                        color: 'rgba(46, 25, 43, 0.75)',
+                                    }}
                                 >
                                     {t('services.section.galleryButton')}
                                 </span>
-                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300" />
                             </TransitionLink>
                             <TransitionLink
                                 to="/zabiegi"
-                                className="group/btn relative px-8 py-3 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300"
+                                className="group/btn relative px-8 py-3 rounded-full text-sm uppercase transition-all duration-300"
+                                style={{
+                                    background: 'rgba(255, 252, 248, 0.88)',
+                                    backdropFilter: 'blur(12px)',
+                                    WebkitBackdropFilter: 'blur(12px)',
+                                    border: '1px solid rgba(206, 163, 120, 0.32)',
+                                    boxShadow:
+                                        '0 2px 12px rgba(46, 25, 43, 0.06), 0 1px 0 rgba(255,255,255,0.9) inset',
+                                }}
                             >
                                 <span
-                                    className="relative z-10"
-                                    style={{ fontFamily: premiumUiSansFontFamily }}
+                                    className="relative z-10 font-medium"
+                                    style={{
+                                        fontFamily: premiumUiSansFontFamily,
+                                        letterSpacing: '0.14em',
+                                        color: 'rgba(46, 25, 43, 0.75)',
+                                    }}
                                 >
                                     {t('services.section.allButton')}
                                 </span>
-                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300" />
                             </TransitionLink>
                         </motion.div>
 
-                        {/* Bottom decorative lines */}
                         <motion.div
-                            className="absolute bottom-0.5 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/10 to-transparent"
-                            initial={{ scaleX: 0 }}
-                            animate={isInView ? { scaleX: 1 } : {}}
-                            transition={{ duration: 1.5, delay: 0.3 }}
-                        />
-                        <motion.div
-                            className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"
-                            initial={{ scaleX: 0 }}
-                            animate={isInView ? { scaleX: 1 } : {}}
-                            transition={{ duration: 1.2, delay: 0.4 }}
-                        />
+                            className="flex justify-center mt-8"
+                            initial={{ opacity: 0 }}
+                            animate={isInView ? { opacity: 1 } : {}}
+                            transition={{ duration: 0.4, delay: 0.4 }}
+                        >
+                            <div className="flex items-center gap-2">
+                                <div
+                                    className="h-px w-7"
+                                    style={{
+                                        background:
+                                            'linear-gradient(to right, transparent, rgba(143, 116, 129, 0.30))',
+                                    }}
+                                />
+                                <div
+                                    className="w-1 h-1 rotate-45"
+                                    style={{ background: SERVICES_DECORATIVE_DOT_COLOR }}
+                                />
+                                <div
+                                    className="h-px w-7"
+                                    style={{
+                                        background:
+                                            'linear-gradient(to left, transparent, rgba(143, 116, 129, 0.30))',
+                                    }}
+                                />
+                            </div>
+                        </motion.div>
                     </div>
                 </div>
             </motion.div>

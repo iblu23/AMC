@@ -10,8 +10,12 @@ import { adminApi, type Procedure } from '../services/adminApi';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { TransitionLink } from './TransitionLink';
 
-const HERO_SECTION_DIVIDER_BACKGROUND =
-    'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.4) 30%, rgba(206, 162, 119, 0.4) 70%, transparent 100%)';
+/* ─── Design tokens aligned with FuturisticHeroPanel / IntroGlassPanel ──── */
+
+const SECTION_DECORATIVE_LINE_GRADIENT =
+    'linear-gradient(90deg, transparent 0%, rgba(174, 145, 157, 0.45) 12%, rgba(174, 145, 159, 0.45) 24%, rgba(151, 124, 137, 0.45) 36%, rgba(143, 116, 129, 0.45) 48%, rgba(134, 104, 119, 0.45) 60%, rgba(119, 82, 98, 0.45) 72%, rgba(91, 59, 74, 0.45) 84%, rgba(63, 33, 46, 0.45) 92%, transparent 100%)';
+
+const SECTION_DECORATIVE_DOT_COLOR = 'rgba(119, 82, 98, 0.35)';
 
 const getItemsPerView = (width: number) => {
     if (width >= 1536) return 4;
@@ -297,62 +301,138 @@ const FeaturedProcedures = () => {
                     transition={
                         prefersReducedMotion
                             ? undefined
-                            : { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
+                            : { duration: 0.8, ease: [0.22, 0.61, 0.36, 1] }
                     }
                 >
+                    {/* ═══ BORDER — Mask-based gradient stroke (1/3 of hero = ~5 px) ═══ */}
                     <div
-                        className="absolute -inset-6 rounded-[3rem] blur-3xl group-hover:blur-[4rem] transition-all duration-700 -z-10"
+                        aria-hidden
+                        className="pointer-events-none absolute inset-0"
                         style={{
-                            background:
-                                'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
-                            opacity: '0.25',
+                            borderRadius: '2rem',
+                            padding: '5px',
+                            background: `linear-gradient(
+                                148deg,
+                                rgba(91, 59, 74, 0.55)     0%,
+                                rgba(119, 82, 98, 0.55)   18%,
+                                rgba(151, 124, 137, 0.55)  38%,
+                                rgba(174, 145, 157, 0.55)  50%,
+                                rgba(151, 124, 137, 0.55)  62%,
+                                rgba(134, 104, 119, 0.55)  82%,
+                                rgba(63, 33, 46, 0.55)    100%
+                            )`,
+                            WebkitMask:
+                                'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                            WebkitMaskComposite: 'xor',
+                            maskComposite: 'exclude',
+                            zIndex: 10,
                         }}
                     />
 
-                    <div className="absolute inset-0 rounded-[3rem] -z-10">
-                        <div className="w-full h-full rounded-[3rem] p-px">
-                            <div className="w-full h-full rounded-[3rem] bg-gradient-to-br from-white/35 via-white/12 to-white/25 dark:from-white/2 dark:via-white/08 dark:to-white/15" />
-                        </div>
-                    </div>
+                    {/* ═══ MAIN PANEL — warm off-white beige glass surface ═══ */}
+                    <div
+                        className="relative overflow-hidden rounded-[2rem]"
+                        style={{
+                            background: `linear-gradient(
+                                160deg,
+                                rgba(255, 253, 250, 0.78) 0%,
+                                rgba(252, 248, 242, 0.74) 45%,
+                                rgba(250, 245, 238, 0.70) 100%
+                            )`,
+                            backdropFilter: 'blur(28px) saturate(1.6) brightness(1.02)',
+                            WebkitBackdropFilter: 'blur(28px) saturate(1.6) brightness(1.02)',
+                            border: '1px solid rgba(206, 163, 120, 0.18)',
+                            boxShadow:
+                                '0 1px 0 rgba(255,255,255,0.88) inset, 0 6px 28px rgba(0,0,0,0.05)',
+                            zIndex: 2,
+                        }}
+                    >
+                        {/* Top decorative rule */}
+                        <div
+                            aria-hidden
+                            className="absolute top-0 inset-x-0 h-px pointer-events-none"
+                            style={{ background: SECTION_DECORATIVE_LINE_GRADIENT }}
+                        />
+                        {/* Bottom decorative rule */}
+                        <div
+                            aria-hidden
+                            className="absolute bottom-0 inset-x-0 h-px pointer-events-none"
+                            style={{ background: SECTION_DECORATIVE_LINE_GRADIENT }}
+                        />
 
-                    <div className="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500">
-                        <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-20 pointer-events-none" />
-                        <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-tl from-white/10 via-transparent to-transparent opacity-15 pointer-events-none" />
+                        {/* Subtle inner radial highlight */}
+                        <div
+                            aria-hidden
+                            className="absolute inset-0 rounded-[2rem] pointer-events-none"
+                            style={{
+                                background:
+                                    'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.15) 0%, transparent 60%)',
+                            }}
+                        />
 
                         <div className="relative z-10 p-6 md:p-8 lg:p-10">
                             <div className="space-y-8">
-                                <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center">
-                                    {t('home.recommended.tag')}
-                                </p>
+                                {/* Tag with plum decorative lines */}
+                                <div className="flex items-center justify-center gap-3">
+                                    <div
+                                        className="h-px w-8"
+                                        style={{ background: SECTION_DECORATIVE_LINE_GRADIENT }}
+                                    />
+                                    <span
+                                        className="font-sans text-xs font-medium uppercase"
+                                        style={{
+                                            letterSpacing: '0.22em',
+                                            color: 'rgba(46, 25, 43, 0.55)',
+                                        }}
+                                    >
+                                        {t('home.recommended.tag')}
+                                    </span>
+                                    <div
+                                        className="h-px w-8"
+                                        style={{ background: SECTION_DECORATIVE_LINE_GRADIENT }}
+                                    />
+                                </div>
 
-                                <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight text-center">
+                                <h3
+                                    className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight leading-tight text-center"
+                                    style={{ color: 'rgb(119, 82, 98)' }}
+                                >
                                     {t('home.recommended.title.regular')}{' '}
-                                    <span className="text-foreground">
+                                    <span style={{ color: 'rgb(119, 82, 98)' }}>
                                         {t('home.recommended.title.highlight')}
                                     </span>
                                 </h3>
 
+                                {/* Plum decorative divider */}
                                 <motion.div
                                     className="flex justify-center"
                                     initial={{ opacity: 0, scaleX: 0 }}
                                     whileInView={{ opacity: 1, scaleX: 1 }}
                                     viewport={{ once: true }}
-                                    transition={{ duration: 0.6, delay: 0.3 }}
+                                    transition={{
+                                        duration: 0.5,
+                                        delay: 0.3,
+                                        ease: [0.22, 0.61, 0.36, 1],
+                                    }}
+                                    style={{ transformOrigin: 'center center' }}
                                 >
-                                    <div className="h-px w-20 relative overflow-hidden">
-                                        <div
-                                            className="absolute inset-0"
-                                            style={{
-                                                background: HERO_SECTION_DIVIDER_BACKGROUND,
-                                            }}
-                                        />
-                                    </div>
+                                    <div
+                                        className="h-[2px] w-20 rounded-full"
+                                        style={{
+                                            background:
+                                                'linear-gradient(90deg, transparent 0%, rgba(119, 82, 98, 0.5) 25%, rgba(91, 59, 74, 0.7) 50%, rgba(119, 82, 98, 0.5) 75%, transparent 100%)',
+                                        }}
+                                    />
                                 </motion.div>
 
-                                <p className="text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light text-foreground/70 text-center">
+                                <p
+                                    className="text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light text-center"
+                                    style={{ color: 'rgba(46, 25, 43, 0.70)' }}
+                                >
                                     {t('home.recommended.subtitle')}
                                 </p>
 
+                                {/* Bottom ornament — diamond dot motif */}
                                 <motion.div
                                     className="flex justify-center pt-2"
                                     initial={{ opacity: 0 }}
@@ -361,9 +441,24 @@ const FeaturedProcedures = () => {
                                     transition={{ duration: 0.4, delay: 0.5 }}
                                 >
                                     <div className="flex items-center gap-2">
-                                        <div className="h-px w-5 bg-gradient-to-r from-transparent to-primary/30" />
-                                        <div className="w-1 h-1 rounded-full bg-primary/40" />
-                                        <div className="h-px w-5 bg-gradient-to-l from-transparent to-primary/30" />
+                                        <div
+                                            className="h-px w-7"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(to right, transparent, rgba(143, 116, 129, 0.30))',
+                                            }}
+                                        />
+                                        <div
+                                            className="w-1 h-1 rotate-45"
+                                            style={{ background: SECTION_DECORATIVE_DOT_COLOR }}
+                                        />
+                                        <div
+                                            className="h-px w-7"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(to left, transparent, rgba(143, 116, 129, 0.30))',
+                                            }}
+                                        />
                                     </div>
                                 </motion.div>
                             </div>

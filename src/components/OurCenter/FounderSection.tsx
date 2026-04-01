@@ -240,116 +240,204 @@ const FounderSection = () => {
 
                     {/* Right Column — Founder Info Glass Panel */}
                     <div className="lg:col-span-5 flex flex-col">
-                        {/* Glass Panel Header — matching video-safety lower header pattern */}
                         <motion.div
                             initial={{ opacity: 0, y: 30 }}
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
                             transition={{
                                 duration: 0.8,
-                                ease: [0.22, 1, 0.36, 1],
+                                ease: [0.22, 0.61, 0.36, 1],
                             }}
                             className="relative group h-full"
                         >
-                            {/* Outer glow */}
+                            {/* ═══ BORDER — Mask-based gradient stroke (1/3 of hero = ~5 px) ═══ */}
                             <div
-                                className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-700 -z-10"
+                                aria-hidden
+                                className="pointer-events-none absolute inset-0"
                                 style={{
-                                    background:
-                                        'linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(206, 162, 119, 0.06) 50%, rgba(255, 255, 255, 0.04) 100%)',
-                                    opacity: '0.2',
+                                    borderRadius: '2rem',
+                                    padding: '5px',
+                                    background: `linear-gradient(
+                                        148deg,
+                                        rgba(91, 59, 74, 0.55)     0%,
+                                        rgba(119, 82, 98, 0.55)   18%,
+                                        rgba(151, 124, 137, 0.55)  38%,
+                                        rgba(174, 145, 157, 0.55)  50%,
+                                        rgba(151, 124, 137, 0.55)  62%,
+                                        rgba(134, 104, 119, 0.55)  82%,
+                                        rgba(63, 33, 46, 0.55)    100%
+                                    )`,
+                                    WebkitMask:
+                                        'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                                    WebkitMaskComposite: 'xor',
+                                    maskComposite: 'exclude',
+                                    zIndex: 10,
                                 }}
                             />
 
-                            {/* Gradient border */}
-                            <div className="absolute inset-0 rounded-[2.5rem] -z-10">
-                                <div className="w-full h-full rounded-[2.5rem] p-px">
-                                    <div className="w-full h-full rounded-[2.5rem] bg-gradient-to-br from-white/30 via-white/10 to-white/20 dark:from-white/15 dark:via-white/05 dark:to-white/10" />
-                                </div>
-                            </div>
+                            {/* ═══ MAIN PANEL — warm off-white beige glass surface ═══ */}
+                            <div
+                                className="relative rounded-[2rem] overflow-hidden h-full"
+                                style={{
+                                    background: `linear-gradient(
+                                        160deg,
+                                        rgba(255, 253, 250, 0.78) 0%,
+                                        rgba(252, 248, 242, 0.74) 45%,
+                                        rgba(250, 245, 238, 0.70) 100%
+                                    )`,
+                                    backdropFilter: 'blur(28px) saturate(1.6) brightness(1.02)',
+                                    WebkitBackdropFilter:
+                                        'blur(28px) saturate(1.6) brightness(1.02)',
+                                    border: '1px solid rgba(206, 163, 120, 0.18)',
+                                    boxShadow:
+                                        '0 1px 0 rgba(255,255,255,0.88) inset, 0 6px 28px rgba(0,0,0,0.05)',
+                                    zIndex: 2,
+                                }}
+                            >
+                                {/* Top decorative rule */}
+                                <div
+                                    aria-hidden
+                                    className="absolute top-0 inset-x-0 h-px pointer-events-none"
+                                    style={{
+                                        background:
+                                            'linear-gradient(90deg, transparent 0%, rgba(174, 145, 157, 0.45) 12%, rgba(151, 124, 137, 0.45) 36%, rgba(119, 82, 98, 0.45) 72%, rgba(63, 33, 46, 0.45) 92%, transparent 100%)',
+                                    }}
+                                />
+                                {/* Bottom decorative rule */}
+                                <div
+                                    aria-hidden
+                                    className="absolute bottom-0 inset-x-0 h-px pointer-events-none"
+                                    style={{
+                                        background:
+                                            'linear-gradient(90deg, transparent 0%, rgba(174, 145, 157, 0.45) 12%, rgba(151, 124, 137, 0.45) 36%, rgba(119, 82, 98, 0.45) 72%, rgba(63, 33, 46, 0.45) 92%, transparent 100%)',
+                                    }}
+                                />
 
-                            {/* Main glass panel */}
-                            <div className="relative rounded-[2.5rem] bg-gradient-to-br from-white/35 via-white/20 to-white/30 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-xl border border-white/15 dark:border-white/05 transition-all duration-500 overflow-hidden h-full">
-                                {/* Inner shimmer */}
-                                <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-20 pointer-events-none" />
+                                {/* Subtle inner radial highlight */}
+                                <div
+                                    aria-hidden
+                                    className="absolute inset-0 rounded-[2rem] pointer-events-none"
+                                    style={{
+                                        background:
+                                            'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.15) 0%, transparent 60%)',
+                                    }}
+                                />
 
                                 {/* Header content */}
                                 <div className="relative z-10 px-6 sm:px-8 py-8 sm:py-10 space-y-5 flex flex-col justify-center h-full">
-                                    {/* Tag line */}
+                                    {/* Tag with plum decorative lines */}
                                     <motion.div
-                                        initial={{ opacity: 0, y: 10 }}
+                                        initial={{ opacity: 0, y: 8 }}
                                         animate={isInView ? { opacity: 1, y: 0 } : {}}
-                                        transition={{ duration: 0.6, delay: 0.15 }}
+                                        transition={{
+                                            duration: 0.32,
+                                            delay: 0.08,
+                                            ease: [0.22, 0.61, 0.36, 1],
+                                        }}
                                         className="flex items-center justify-center gap-3"
                                     >
-                                        <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/20" />
-                                        <span className="text-xs uppercase tracking-[0.2em] text-foreground/40 font-medium text-center">
+                                        <div
+                                            className="h-px w-8"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(to right, transparent, rgba(143, 116, 129, 0.45))',
+                                            }}
+                                        />
+                                        <span
+                                            className="text-xs uppercase font-medium text-center"
+                                            style={{
+                                                letterSpacing: '0.22em',
+                                                color: 'rgba(46, 25, 43, 0.55)',
+                                            }}
+                                        >
                                             Założyciel &amp; Właściciel
                                         </span>
-                                        <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary/20" />
+                                        <div
+                                            className="h-px w-8"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(to left, transparent, rgba(143, 116, 129, 0.45))',
+                                            }}
+                                        />
                                     </motion.div>
 
                                     {/* Title */}
                                     <motion.h3
-                                        initial={{ opacity: 0, y: 15 }}
+                                        initial={{ opacity: 0, y: 14 }}
                                         animate={isInView ? { opacity: 1, y: 0 } : {}}
                                         transition={{
-                                            duration: 0.6,
-                                            delay: 0.25,
-                                            ease: [0.22, 1, 0.36, 1],
+                                            duration: 0.42,
+                                            delay: 0.16,
+                                            ease: [0.22, 0.61, 0.36, 1],
                                         }}
                                         className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center leading-tight"
+                                        style={{ color: 'rgb(119, 82, 98)' }}
                                     >
-                                        <span className="bg-gradient-to-r from-foreground via-foreground/80 to-foreground bg-clip-text text-transparent">
-                                            dr n. med Artur Śliwiński
-                                        </span>
+                                        dr n. med Artur Śliwiński
                                     </motion.h3>
 
-                                    {/* Decorative divider */}
+                                    {/* Plum decorative divider */}
                                     <motion.div
                                         initial={{ scaleX: 0 }}
                                         animate={isInView ? { scaleX: 1 } : {}}
-                                        transition={{ duration: 1.2, delay: 0.35 }}
+                                        transition={{
+                                            duration: 0.5,
+                                            delay: 0.24,
+                                            ease: [0.22, 0.61, 0.36, 1],
+                                        }}
                                         className="flex justify-center"
+                                        style={{ transformOrigin: 'center center' }}
                                     >
                                         <div
                                             className="h-[2px] w-16 rounded-full"
                                             style={{
                                                 background:
-                                                    'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.5) 25%, rgba(139, 92, 246, 0.7) 50%, rgba(139, 92, 246, 0.5) 75%, transparent 100%)',
+                                                    'linear-gradient(90deg, transparent 0%, rgba(119, 82, 98, 0.5) 25%, rgba(91, 59, 74, 0.7) 50%, rgba(119, 82, 98, 0.5) 75%, transparent 100%)',
                                             }}
                                         />
                                     </motion.div>
 
                                     {/* Body text */}
                                     <motion.div
-                                        initial={{ opacity: 0, y: 15 }}
+                                        initial={{ opacity: 0, y: 14 }}
                                         animate={isInView ? { opacity: 1, y: 0 } : {}}
                                         transition={{
-                                            duration: 0.7,
-                                            delay: 0.4,
-                                            ease: [0.22, 1, 0.36, 1],
+                                            duration: 0.42,
+                                            delay: 0.32,
+                                            ease: [0.22, 0.61, 0.36, 1],
                                         }}
                                         className="space-y-4"
                                     >
-                                        <h2 className="text-lg sm:text-xl md:text-2xl leading-snug text-black dark:text-white text-center font-extrabold tracking-tight">
+                                        <h2
+                                            className="text-lg sm:text-xl md:text-2xl leading-snug text-center font-extrabold tracking-tight"
+                                            style={{ color: 'rgba(46, 25, 43, 0.92)' }}
+                                        >
                                             Zapraszamy do AMC Art Medical Center – prywatnego
                                             centrum medycznego, które w całości zostało
                                             zaprojektowane i wygotowane zgodnie z najnowszymi
                                             standardami szpitalnymi oraz międzynarodowymi
                                             standardami bezpieczeństwa.
                                         </h2>
-                                        <p className="text-lg sm:text-xl leading-relaxed text-black dark:text-white text-center font-bold">
+                                        <p
+                                            className="text-lg sm:text-xl leading-relaxed text-center font-bold"
+                                            style={{ color: 'rgba(46, 25, 43, 0.85)' }}
+                                        >
                                             Centrum Chirurgii Plastycznej - AMC ART MEDICAL CENTER w
                                             Szczecinie prowadzona przez dr n. med Artura
                                             Śliwińskiego.
                                         </p>
-                                        <p className="text-lg sm:text-xl leading-relaxed text-black dark:text-white text-center font-bold">
+                                        <p
+                                            className="text-lg sm:text-xl leading-relaxed text-center font-bold"
+                                            style={{ color: 'rgba(46, 25, 43, 0.85)' }}
+                                        >
                                             Konsultant w zakresie chirurgii plastycznej i
                                             rekonstrukcyjnej w Zachodniopomorskim Centrum Onkologii
                                             w Szczecinie gdzie wykonuje głównie zabiegi operacyjne
                                             rekonstrukcji piersi w ramach kontraktu z NFZ.
                                         </p>
-                                        <p className="text-lg sm:text-xl leading-relaxed text-black dark:text-white text-center font-bold">
+                                        <p
+                                            className="text-lg sm:text-xl leading-relaxed text-center font-bold"
+                                            style={{ color: 'rgba(46, 25, 43, 0.85)' }}
+                                        >
                                             Ordynator Oddziału Chirurgii Plastycznej 109 Szpitala
                                             Wojskowego w Szczecinie w latach 2010-2012.
                                         </p>
@@ -360,16 +448,17 @@ const FounderSection = () => {
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={isInView ? { opacity: 1, y: 0 } : {}}
                                         transition={{
-                                            duration: 0.7,
-                                            delay: 0.55,
-                                            ease: [0.22, 1, 0.36, 1],
+                                            duration: 0.42,
+                                            delay: 0.4,
+                                            ease: [0.22, 0.61, 0.36, 1],
                                         }}
                                         className="flex flex-col items-center gap-3 pt-2"
                                     >
-                                        <p className="font-script text-lg sm:text-xl md:text-2xl font-semibold tracking-tight text-center">
-                                            <span className="bg-gradient-to-r from-foreground via-foreground/80 to-foreground bg-clip-text text-transparent">
-                                                Dr n. med. Artur Śliwiński
-                                            </span>
+                                        <p
+                                            className="font-script text-lg sm:text-xl md:text-2xl font-semibold tracking-tight text-center"
+                                            style={{ color: 'rgb(119, 82, 98)' }}
+                                        >
+                                            Dr n. med. Artur Śliwiński
                                         </p>
                                         <div className="relative w-[180px] h-[60px] sm:w-[220px] sm:h-[72px]">
                                             <Image
@@ -382,17 +471,32 @@ const FounderSection = () => {
                                         </div>
                                     </motion.div>
 
-                                    {/* Bottom ornament */}
+                                    {/* Bottom ornament — diamond dot motif */}
                                     <motion.div
                                         initial={{ opacity: 0 }}
                                         animate={isInView ? { opacity: 1 } : {}}
-                                        transition={{ duration: 0.6, delay: 0.55 }}
+                                        transition={{ duration: 0.4, delay: 0.48 }}
                                         className="flex justify-center pt-2"
                                     >
-                                        <div className="flex items-center gap-3">
-                                            <div className="h-px w-7 bg-gradient-to-r from-transparent to-primary/30" />
-                                            <div className="w-1.5 h-1.5 rounded-full bg-primary/40" />
-                                            <div className="h-px w-7 bg-gradient-to-l from-transparent to-primary/30" />
+                                        <div className="flex items-center gap-2">
+                                            <div
+                                                className="h-px w-7"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(to right, transparent, rgba(143, 116, 129, 0.30))',
+                                                }}
+                                            />
+                                            <div
+                                                className="w-1 h-1 rotate-45"
+                                                style={{ background: 'rgba(119, 82, 98, 0.35)' }}
+                                            />
+                                            <div
+                                                className="h-px w-7"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(to left, transparent, rgba(143, 116, 129, 0.30))',
+                                                }}
+                                            />
                                         </div>
                                     </motion.div>
                                 </div>
