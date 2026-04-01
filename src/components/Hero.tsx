@@ -43,12 +43,23 @@ function resolveDeviceMediaClass(): DeviceMediaClass {
     return 'desktop';
 }
 
-const TeamPhotosCarousel = memo(() => {
+/* ─── Team Gallery design tokens (aligned with FuturisticHeroPanel / AboutSection) ─── */
+const TEAM_GALLERY_BORDER_GRAD =
+    'linear-gradient(148deg, rgba(91,59,74,0.5) 0%, rgba(119,82,98,0.5) 18%, rgba(151,124,137,0.5) 38%, rgba(174,145,157,0.5) 52%, rgba(151,124,137,0.5) 66%, rgba(119,82,98,0.5) 82%, rgba(63,33,46,0.5) 100%)';
+const TEAM_GALLERY_LINE_GRAD =
+    'linear-gradient(90deg, transparent 0%, rgba(174,145,157,0.45) 12%, rgba(151,124,137,0.45) 40%, rgba(119,82,98,0.45) 60%, rgba(91,59,74,0.45) 84%, transparent 100%)';
+
+interface TeamPhotosCarouselProps {
+    localizeHref: (href: string) => string;
+}
+
+const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
     const { t } = useTranslation();
     const { photos, loading } = useSectionPhotos('home_team');
     const { shouldReduceAnimations } = usePerformanceMode();
     const [currentIndex, setCurrentIndex] = useState(0);
     const [deviceMediaClass, setDeviceMediaClass] = useState<DeviceMediaClass>('desktop');
+    const [isHovered, setIsHovered] = useState(false);
 
     const showNext = useCallback(() => {
         setCurrentIndex((prev) => (prev + 1) % photos.length);
@@ -61,9 +72,10 @@ const TeamPhotosCarousel = memo(() => {
     useEffect(() => {
         if (shouldReduceAnimations) return;
         if (photos.length <= 1) return;
+        if (isHovered) return;
         const interval = setInterval(showNext, 5000);
         return () => clearInterval(interval);
-    }, [photos.length, shouldReduceAnimations, showNext]);
+    }, [photos.length, shouldReduceAnimations, showNext, isHovered]);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
@@ -97,65 +109,98 @@ const TeamPhotosCarousel = memo(() => {
             transition={
                 shouldReduceAnimations ? undefined : { duration: 0.8, delay: 0.5, ease: 'easeOut' }
             }
-            className="mt-8 sm:mt-10 w-full"
+            className="mt-10 sm:mt-12 w-full"
         >
-            <p className="text-center text-xs uppercase tracking-[0.2em] text-primary font-medium mb-3">
-                {t('home.team.label')}
-            </p>
+            {/* Section label with flanking plum decorative lines */}
+            <div className="flex items-center justify-center gap-3 mb-5 sm:mb-6">
+                <div
+                    className="h-px flex-1 max-w-[72px]"
+                    style={{ background: TEAM_GALLERY_LINE_GRAD }}
+                />
+                <p
+                    className="text-xs uppercase font-medium"
+                    style={{ letterSpacing: '0.22em', color: 'rgba(46, 25, 43, 0.55)' }}
+                >
+                    {t('home.team.label')}
+                </p>
+                <div
+                    className="h-px flex-1 max-w-[72px]"
+                    style={{ background: TEAM_GALLERY_LINE_GRAD }}
+                />
+            </div>
+
+            {/* Outer frame with ambient glow and gradient border */}
             <div
-                className="relative rounded-2xl overflow-hidden shadow-2xl group border border-white/20"
-                style={{ aspectRatio: '16/8.4' }}
+                className="relative"
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
             >
-                {shouldReduceAnimations ? (
-                    <div className="w-full h-full absolute inset-0">
-                        <picture>
-                            <source
-                                type="image/avif"
-                                srcSet={buildOptimizedSrcSet(
-                                    activeSource,
-                                    mediaProfile.widths,
-                                    'avif',
-                                    mediaProfile.quality.avif
-                                )}
-                                sizes={mediaProfile.sizes}
-                            />
-                            <source
-                                type="image/webp"
-                                srcSet={buildOptimizedSrcSet(
-                                    activeSource,
-                                    mediaProfile.widths,
-                                    'webp',
-                                    mediaProfile.quality.webp
-                                )}
-                                sizes={mediaProfile.sizes}
-                            />
-                            <img
-                                src={buildOptimizedImageUrl(
-                                    activeSource,
-                                    1280,
-                                    'jpeg',
-                                    mediaProfile.quality.jpeg
-                                )}
-                                alt={activeAlt}
-                                className="w-full h-full object-cover absolute inset-0"
-                                loading="eager"
-                                fetchPriority="high"
-                                decoding="async"
-                                width={activeWidth}
-                                height={activeHeight}
-                            />
-                        </picture>
+                {/* Layer 0: Ambient glow */}
+                <div
+                    aria-hidden
+                    className="absolute -inset-6 rounded-[3rem] blur-3xl pointer-events-none transition-opacity duration-700"
+                    style={{
+                        background:
+                            'linear-gradient(135deg, rgba(139,92,246,0.1) 0%, rgba(206,162,119,0.08) 50%, rgba(255,255,255,0.05) 100%)',
+                        opacity: isHovered ? 0.45 : 0.2,
+                    }}
+                />
+
+                {/* Layer 1: Gradient border mask frame (2 px) */}
+                <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 z-10"
+                    style={{
+                        borderRadius: '2rem',
+                        padding: '2px',
+                        background: TEAM_GALLERY_BORDER_GRAD,
+                        WebkitMask:
+                            'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                        WebkitMaskComposite: 'xor',
+                        maskComposite: 'exclude',
+                    }}
+                />
+
+                {/* Layer 2: Main image panel — ~30% taller than legacy (16/8.4 → 16/11) */}
+                <div
+                    className="relative rounded-[2rem] overflow-hidden"
+                    style={{
+                        aspectRatio: '16 / 11',
+                        backdropFilter: 'blur(4px)',
+                        WebkitBackdropFilter: 'blur(4px)',
+                        boxShadow: isHovered
+                            ? '0 32px 64px -16px rgba(0,0,0,0.28), 0 16px 32px -8px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.45)'
+                            : '0 20px 48px -12px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.35)',
+                        transition: 'box-shadow 0.5s ease',
+                    }}
+                >
+                    {/* Glass shimmer */}
+                    <div
+                        aria-hidden
+                        className="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[2rem]"
+                    >
+                        <div
+                            className="absolute inset-0 opacity-[0.03]"
+                            style={{
+                                background:
+                                    'linear-gradient(120deg, transparent 20%, rgba(206,163,120,0.4) 36%, rgba(255,253,250,0.6) 42%, rgba(206,163,120,0.4) 48%, transparent 64%)',
+                                backgroundSize: '200% 100%',
+                                animation: shouldReduceAnimations
+                                    ? 'none'
+                                    : 'teamGalleryShimmer 8s ease-in-out infinite',
+                            }}
+                        />
+                        <style>{`
+                            @keyframes teamGalleryShimmer {
+                                0%, 100% { background-position: 200% center; }
+                                50%      { background-position: -200% center; }
+                            }
+                        `}</style>
                     </div>
-                ) : (
-                    <AnimatePresence>
-                        <motion.div
-                            key={currentIndex}
-                            className="w-full h-full absolute inset-0"
-                            initial={{ opacity: 0, scale: 1.05 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.98 }}
-                            transition={{ duration: 0.5, ease: 'easeOut' }}
-                        >
+
+                    {/* Image content */}
+                    {shouldReduceAnimations ? (
+                        <div className="w-full h-full absolute inset-0">
                             <picture>
                                 <source
                                     type="image/avif"
@@ -193,55 +238,142 @@ const TeamPhotosCarousel = memo(() => {
                                     height={activeHeight}
                                 />
                             </picture>
-                        </motion.div>
-                    </AnimatePresence>
-                )}
+                        </div>
+                    ) : (
+                        <AnimatePresence>
+                            <motion.div
+                                key={currentIndex}
+                                className="w-full h-full absolute inset-0"
+                                initial={{ opacity: 0, scale: 1.05 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.98 }}
+                                transition={{ duration: 0.6, ease: 'easeOut' }}
+                            >
+                                <picture>
+                                    <source
+                                        type="image/avif"
+                                        srcSet={buildOptimizedSrcSet(
+                                            activeSource,
+                                            mediaProfile.widths,
+                                            'avif',
+                                            mediaProfile.quality.avif
+                                        )}
+                                        sizes={mediaProfile.sizes}
+                                    />
+                                    <source
+                                        type="image/webp"
+                                        srcSet={buildOptimizedSrcSet(
+                                            activeSource,
+                                            mediaProfile.widths,
+                                            'webp',
+                                            mediaProfile.quality.webp
+                                        )}
+                                        sizes={mediaProfile.sizes}
+                                    />
+                                    <img
+                                        src={buildOptimizedImageUrl(
+                                            activeSource,
+                                            1280,
+                                            'jpeg',
+                                            mediaProfile.quality.jpeg
+                                        )}
+                                        alt={activeAlt}
+                                        className="w-full h-full object-cover absolute inset-0"
+                                        loading="eager"
+                                        fetchPriority="high"
+                                        decoding="async"
+                                        width={activeWidth}
+                                        height={activeHeight}
+                                    />
+                                </picture>
+                            </motion.div>
+                        </AnimatePresence>
+                    )}
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
+                    {/* Bottom gradient scrim */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent pointer-events-none z-10" />
 
-                <div
-                    className="absolute -inset-[1px] rounded-2xl bg-gradient-to-r from-primary/30 via-accent/20 to-warm/30 pointer-events-none"
-                    style={{ zIndex: -1 }}
-                />
+                    {/* Inset border highlight */}
+                    <div
+                        aria-hidden
+                        className="absolute inset-0 rounded-[2rem] pointer-events-none z-30"
+                        style={{ boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.12)' }}
+                    />
 
-                {photos.length > 1 && (
-                    <div className="absolute inset-x-0 bottom-3 flex justify-center gap-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        <button
-                            onClick={showPrev}
-                            className="p-2 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/40 transition-colors hover:scale-110 active:scale-95"
-                            aria-label={t('a11y.previous', 'Poprzednie')}
+                    {/* Navigation — left / right arrows, vertically centred */}
+                    {photos.length > 1 && (
+                        <div className="absolute inset-0 z-40 pointer-events-none">
+                            <div className="absolute left-4 sm:left-5 inset-y-0 flex items-center">
+                                <button
+                                    onClick={showPrev}
+                                    className="pointer-events-auto p-2.5 sm:p-3 rounded-full backdrop-blur-md border border-white/25 text-white transition-all duration-200 hover:bg-white/25 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none active:scale-95"
+                                    style={{ background: 'rgba(0,0,0,0.2)' }}
+                                    aria-label={t('a11y.previous', 'Poprzednie')}
+                                >
+                                    <ChevronLeft size={20} />
+                                </button>
+                            </div>
+                            <div className="absolute right-4 sm:right-5 inset-y-0 flex items-center">
+                                <button
+                                    onClick={showNext}
+                                    className="pointer-events-auto p-2.5 sm:p-3 rounded-full backdrop-blur-md border border-white/25 text-white transition-all duration-200 hover:bg-white/25 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none active:scale-95"
+                                    style={{ background: 'rgba(0,0,0,0.2)' }}
+                                    aria-label={t('a11y.next', 'Następne')}
+                                >
+                                    <ChevronRight size={20} />
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Bottom bar: centred slide indicators + right-aligned CTA */}
+                    <div className="absolute inset-x-0 bottom-0 z-40 px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between">
+                        <div className="w-20 sm:w-28" aria-hidden />
+                        {photos.length > 1 && photos.length <= 10 ? (
+                            <div
+                                className="flex gap-2 px-3 py-1.5 rounded-full"
+                                role="tablist"
+                                aria-label={t('a11y.slideNav', 'Nawigacja slajdów')}
+                                style={{
+                                    background: 'rgba(0,0,0,0.28)',
+                                    backdropFilter: 'blur(8px)',
+                                    WebkitBackdropFilter: 'blur(8px)',
+                                }}
+                            >
+                                {photos.map((_, i) => (
+                                    <button
+                                        key={i}
+                                        role="tab"
+                                        onClick={() => setCurrentIndex(i)}
+                                        aria-selected={i === currentIndex}
+                                        aria-label={t('a11y.slide', {
+                                            defaultValue: 'Slajd {{index}}',
+                                            index: i + 1,
+                                        })}
+                                        className={`rounded-full transition-all duration-300 focus-visible:ring-1 focus-visible:ring-white/60 focus-visible:outline-none ${
+                                            i === currentIndex
+                                                ? 'bg-white w-5 h-2'
+                                                : 'bg-white/45 hover:bg-white/70 w-2 h-2'
+                                        }`}
+                                    />
+                                ))}
+                            </div>
+                        ) : (
+                            <div aria-hidden />
+                        )}
+                        <a
+                            href={localizeHref('/zespol')}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium uppercase backdrop-blur-md border border-white/25 text-white transition-all duration-200 hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
+                            style={{
+                                letterSpacing: '0.12em',
+                                background: 'rgba(0,0,0,0.2)',
+                            }}
                         >
-                            <ChevronLeft size={18} />
-                        </button>
-                        <button
-                            onClick={showNext}
-                            className="p-2 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/40 transition-colors hover:scale-110 active:scale-95"
-                            aria-label={t('a11y.next', 'Następne')}
-                        >
-                            <ChevronRight size={18} />
-                        </button>
+                            {t('home.team.ctaLabel', 'Meet the Team')}
+                            <ChevronRight size={12} />
+                        </a>
                     </div>
-                )}
-
-                {photos.length > 1 && photos.length <= 10 && (
-                    <div className="absolute bottom-3 right-3 flex gap-1.5 z-20">
-                        {photos.map((_, i) => (
-                            <button
-                                key={i}
-                                onClick={() => setCurrentIndex(i)}
-                                className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                                    i === currentIndex
-                                        ? 'bg-white scale-125'
-                                        : 'bg-white/40 hover:bg-white/60'
-                                }`}
-                                aria-label={t('a11y.slide', {
-                                    defaultValue: 'Slajd {{index}}',
-                                    index: i + 1,
-                                })}
-                            />
-                        ))}
-                    </div>
-                )}
+                </div>
             </div>
         </motion.div>
     );
@@ -316,9 +448,11 @@ const Hero = memo(() => {
                     {/* Team Photos Carousel */}
                     <div
                         data-bp="hero-team-carousel"
-                        className="relative z-30 w-full pointer-events-auto mt-12"
+                        className="relative z-30 w-full pointer-events-auto"
                     >
-                        {!isMobile && showTeamCarousel ? <TeamPhotosCarousel /> : null}
+                        {!isMobile && showTeamCarousel ? (
+                            <TeamPhotosCarousel localizeHref={localizeHref} />
+                        ) : null}
                     </div>
                 </div>
             </div>
