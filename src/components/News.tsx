@@ -297,21 +297,45 @@ const News = () => {
                 {/* News Cards Grid */}
                 <LayoutGroup id="news-home-shared-elements">
                     {loading ? (
+                        /* ── AMC-aligned skeleton ── */
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
                             {Array.from({ length: 3 }).map((_, i) => (
                                 <motion.div
                                     key={i}
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: i * 0.1 }}
-                                    className="animate-pulse bg-card rounded-3xl shadow-lg border border-primary/10 overflow-hidden"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ delay: i * 0.12 }}
+                                    className="animate-pulse overflow-hidden rounded-[2rem]"
+                                    style={{
+                                        background:
+                                            'linear-gradient(160deg, rgba(255,253,250,0.88) 0%, rgba(252,248,242,0.84) 45%, rgba(250,245,238,0.80) 100%)',
+                                        border: '1px solid rgba(206,163,120,0.18)',
+                                        boxShadow:
+                                            '0 1px 0 rgba(255,255,255,0.88) inset, 0 4px 24px rgba(0,0,0,0.04)',
+                                    }}
                                 >
-                                    <div className="aspect-[4/3] bg-primary/5" />
-                                    <div className="p-6 space-y-3">
-                                        <div className="h-5 bg-primary/10 rounded w-3/4" />
-                                        <div className="space-y-2">
-                                            <div className="h-3 bg-primary/5 rounded w-full" />
-                                            <div className="h-3 bg-primary/5 rounded w-2/3" />
+                                    <div
+                                        className="aspect-[4/3]"
+                                        style={{ background: 'rgba(174,145,157,0.10)' }}
+                                    />
+                                    <div className="p-7 space-y-4">
+                                        <div
+                                            className="h-4 rounded-full w-3/4"
+                                            style={{ background: 'rgba(119,82,98,0.09)' }}
+                                        />
+                                        <div
+                                            className="h-4 rounded-full w-1/2"
+                                            style={{ background: 'rgba(119,82,98,0.06)' }}
+                                        />
+                                        <div className="space-y-2 pt-1">
+                                            <div
+                                                className="h-3 rounded-full w-full"
+                                                style={{ background: 'rgba(46,25,43,0.05)' }}
+                                            />
+                                            <div
+                                                className="h-3 rounded-full w-2/3"
+                                                style={{ background: 'rgba(46,25,43,0.04)' }}
+                                            />
                                         </div>
                                     </div>
                                 </motion.div>
@@ -319,62 +343,69 @@ const News = () => {
                         </div>
                     ) : articles.length === 0 ? null : (
                         <div className="relative">
-                            {/* Unified ambient glow — always-on, wraps every card as one continuous field */}
-                            <div
-                                className="absolute -inset-x-2 inset-y-0 rounded-[2.5rem] blur-3xl -z-10 pointer-events-none"
-                                style={{
-                                    background:
-                                        'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
-                                    opacity: '0.35',
-                                }}
-                            />
-                            {/* Desktop side navigation */}
+                            {/* Desktop side navigation — AMC glass pill buttons */}
                             {articles.length > itemsPerView && (
                                 <>
-                                    <div className="absolute -left-4 top-1/2 -translate-y-1/2 z-20 hidden md:block">
+                                    <div className="absolute -left-5 top-1/2 -translate-y-1/2 z-20 hidden md:block">
                                         <motion.button
                                             onClick={goPrev}
                                             disabled={maxIndex === 0}
-                                            className="group/nav relative w-12 h-12 rounded-full bg-white/30 dark:bg-white/10 backdrop-blur-md border border-white/40 dark:border-white/20 shadow-lg flex items-center justify-center transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/50 dark:hover:bg-white/20"
-                                            whileHover={{ scale: 1.08 }}
+                                            whileHover={{ scale: 1.06 }}
                                             whileTap={{ scale: 0.95 }}
                                             aria-label={t('a11y.previous', 'Poprzednie')}
+                                            className="flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-30"
+                                            style={{
+                                                background: 'rgba(255,252,248,0.92)',
+                                                backdropFilter: 'blur(12px)',
+                                                WebkitBackdropFilter: 'blur(12px)',
+                                                border: '1px solid rgba(206,163,120,0.32)',
+                                                boxShadow:
+                                                    '0 2px 12px rgba(46,25,43,0.06), 0 1px 0 rgba(255,255,255,0.90) inset',
+                                            }}
                                         >
                                             <ChevronLeft
-                                                size={20}
-                                                className="text-foreground/70 group-hover/nav:text-foreground transition-colors duration-200"
+                                                size={18}
+                                                style={{ color: 'rgba(119,82,98,0.80)' }}
                                             />
-                                            <div className="absolute inset-0 rounded-full opacity-0 group-hover/nav:opacity-100 transition-opacity duration-300 -z-10 blur-md bg-gradient-to-r from-primary/20 to-accent/20" />
                                         </motion.button>
                                     </div>
-                                    <div className="absolute -right-4 top-1/2 -translate-y-1/2 z-20 hidden md:block">
+                                    <div className="absolute -right-5 top-1/2 -translate-y-1/2 z-20 hidden md:block">
                                         <motion.button
                                             onClick={goNext}
                                             disabled={maxIndex === 0}
-                                            className="group/nav relative w-12 h-12 rounded-full bg-white/30 dark:bg-white/10 backdrop-blur-md border border-white/40 dark:border-white/20 shadow-lg flex items-center justify-center transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/50 dark:hover:bg-white/20"
-                                            whileHover={{ scale: 1.08 }}
+                                            whileHover={{ scale: 1.06 }}
                                             whileTap={{ scale: 0.95 }}
                                             aria-label={t('a11y.next', 'Następne')}
+                                            className="flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-30"
+                                            style={{
+                                                background: 'rgba(255,252,248,0.92)',
+                                                backdropFilter: 'blur(12px)',
+                                                WebkitBackdropFilter: 'blur(12px)',
+                                                border: '1px solid rgba(206,163,120,0.32)',
+                                                boxShadow:
+                                                    '0 2px 12px rgba(46,25,43,0.06), 0 1px 0 rgba(255,255,255,0.90) inset',
+                                            }}
                                         >
                                             <ChevronRight
-                                                size={20}
-                                                className="text-foreground/70 group-hover/nav:text-foreground transition-colors duration-200"
+                                                size={18}
+                                                style={{ color: 'rgba(119,82,98,0.80)' }}
                                             />
-                                            <div className="absolute inset-0 rounded-full opacity-0 group-hover/nav:opacity-100 transition-opacity duration-300 -z-10 blur-md bg-gradient-to-r from-primary/20 to-accent/20" />
                                         </motion.button>
                                     </div>
                                 </>
                             )}
+
                             <div className="overflow-hidden">
                                 <motion.div
                                     className="flex"
                                     style={{
                                         transform: `translateX(-${currentIndex * (100 / itemsPerView)}%)`,
+                                        transitionProperty: 'transform',
+                                        transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
                                         transitionDuration: shouldReduceAnimations
                                             ? '0ms'
-                                            : '500ms',
+                                            : '520ms',
                                     }}
-                                    transition={{ ease: [0.22, 1, 0.36, 1] }}
                                 >
                                     {articles.map((article, index) => (
                                         <motion.article
@@ -382,7 +413,7 @@ const News = () => {
                                             initial={
                                                 shouldReduceAnimations
                                                     ? false
-                                                    : { opacity: 0, y: 25 }
+                                                    : { opacity: 0, y: 24 }
                                             }
                                             animate={
                                                 shouldReduceAnimations
@@ -395,47 +426,84 @@ const News = () => {
                                                 shouldReduceAnimations
                                                     ? undefined
                                                     : {
-                                                          duration: 0.6,
+                                                          duration: 0.65,
                                                           delay: 0.4 + index * 0.1,
-                                                          ease: [0.22, 1, 0.36, 1],
+                                                          ease: [0.22, 0.61, 0.36, 1],
                                                       }
                                             }
                                             className="flex-shrink-0 px-3 md:px-4 group relative cursor-pointer"
                                             style={{ width: `${100 / itemsPerView}%` }}
                                             onClick={() => setSelectedItem(article)}
                                         >
-                                            {/* Card Layer 1: Outer glow */}
+                                            {/* Outer ambient glow — plum/champagne colour, appears on hover */}
                                             <div
-                                                className="absolute -inset-5 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500 -z-10"
+                                                aria-hidden
+                                                className="pointer-events-none absolute -inset-4 -z-10 rounded-[2.5rem] blur-3xl opacity-0 transition-opacity duration-700 group-hover:opacity-100"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.04) 100%)',
-                                                    opacity: '0.2',
+                                                        'radial-gradient(ellipse at center, rgba(119,82,98,0.13) 0%, rgba(206,163,120,0.07) 60%, transparent 100%)',
                                                 }}
                                             />
 
-                                            {/* Card Layer 2: Gradient border */}
-                                            <div className="absolute inset-0 rounded-[2.5rem] -z-10">
-                                                <div className="w-full h-full rounded-[2.5rem] p-px">
-                                                    <div className="w-full h-full rounded-[2.5rem] bg-gradient-to-br from-white/30 via-white/10 to-white/20 dark:from-white/12 dark:via-white/05 dark:to-white/08" />
-                                                </div>
-                                            </div>
+                                            {/* Gradient border via mask — mirrors FuturisticHeroPanel technique */}
+                                            <div
+                                                aria-hidden
+                                                className="pointer-events-none absolute inset-0 opacity-60 transition-opacity duration-300 group-hover:opacity-100"
+                                                style={{
+                                                    borderRadius: '2rem',
+                                                    padding: '1px',
+                                                    background:
+                                                        'linear-gradient(148deg, rgba(91,59,74,0.50) 0%, rgba(119,82,98,0.50) 18%, rgba(151,124,137,0.50) 38%, rgba(174,145,157,0.50) 50%, rgba(151,124,137,0.50) 62%, rgba(134,104,119,0.50) 82%, rgba(63,33,46,0.50) 100%)',
+                                                    WebkitMask:
+                                                        'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                                                    WebkitMaskComposite: 'xor',
+                                                    maskComposite: 'exclude',
+                                                }}
+                                            />
 
-                                            {/* Card Layer 3: Main glass panel */}
-                                            <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-lg border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500 h-full">
-                                                {/* Inner shimmer */}
-                                                <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-25 pointer-events-none" />
-                                                <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-tl from-white/08 via-transparent to-transparent opacity-15 pointer-events-none" />
+                                            {/* Main glass panel — warm off-white beige, mirrors FuturisticHeroPanel */}
+                                            <div
+                                                className="relative h-full overflow-hidden rounded-[2rem] transition-shadow duration-500"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(160deg, rgba(255,253,250,0.82) 0%, rgba(252,248,242,0.78) 45%, rgba(250,245,238,0.74) 100%)',
+                                                    backdropFilter:
+                                                        'blur(24px) saturate(1.45) brightness(1.01)',
+                                                    WebkitBackdropFilter:
+                                                        'blur(24px) saturate(1.45) brightness(1.01)',
+                                                    border: '1px solid rgba(206,163,120,0.15)',
+                                                    boxShadow:
+                                                        '0 1px 0 rgba(255,255,255,0.88) inset, 0 4px 24px rgba(0,0,0,0.05)',
+                                                }}
+                                            >
+                                                {/* Top decorative line — mirrors section header */}
+                                                <div
+                                                    aria-hidden
+                                                    className="pointer-events-none absolute inset-x-0 top-0 h-px"
+                                                    style={{
+                                                        background: NEWS_DECORATIVE_LINE_GRADIENT,
+                                                    }}
+                                                />
+
+                                                {/* Inner radial highlight — top bloom */}
+                                                <div
+                                                    aria-hidden
+                                                    className="pointer-events-none absolute inset-0 rounded-[2rem]"
+                                                    style={{
+                                                        background:
+                                                            'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.13) 0%, transparent 55%)',
+                                                    }}
+                                                />
 
                                                 <div className="relative z-10">
-                                                    {/* Image */}
-                                                    <div className="relative overflow-hidden rounded-t-[2.5rem] aspect-[4/3]">
+                                                    {/* Image container */}
+                                                    <div className="relative aspect-[4/3] overflow-hidden rounded-t-[2rem]">
                                                         {article.image_url && (
                                                             <SharedElement
                                                                 layoutId={`news-image-${getNewsLayoutKey(article)}`}
                                                                 className="w-full h-full"
                                                             >
-                                                                <div className="w-full h-full transition-transform duration-500 group-hover:scale-[1.08]">
+                                                                <div className="w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]">
                                                                     <Image
                                                                         src={article.image_url}
                                                                         alt={article.title}
@@ -450,15 +518,47 @@ const News = () => {
                                                                 </div>
                                                             </SharedElement>
                                                         )}
-                                                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
 
-                                                        {/* Date badge */}
-                                                        <div className="absolute bottom-4 left-4 flex items-center gap-2 text-xs font-medium bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/30">
+                                                        {/* Overlay — soft plum vignette instead of flat black */}
+                                                        <div
+                                                            aria-hidden
+                                                            className="pointer-events-none absolute inset-0"
+                                                            style={{
+                                                                background:
+                                                                    'linear-gradient(to top, rgba(46,25,43,0.52) 0%, rgba(46,25,43,0.12) 42%, transparent 100%)',
+                                                            }}
+                                                        />
+
+                                                        {/* Date badge — champagne glass pill */}
+                                                        <div
+                                                            className="absolute bottom-3 left-4 flex items-center gap-1.5"
+                                                            style={{
+                                                                background:
+                                                                    'rgba(255,252,248,0.84)',
+                                                                backdropFilter: 'blur(10px)',
+                                                                WebkitBackdropFilter: 'blur(10px)',
+                                                                border: '1px solid rgba(206,163,120,0.28)',
+                                                                borderRadius: '100px',
+                                                                padding: '4px 10px 4px 8px',
+                                                                boxShadow:
+                                                                    '0 1px 0 rgba(255,255,255,0.85) inset',
+                                                            }}
+                                                        >
                                                             <Calendar
-                                                                size={12}
-                                                                className="text-white/80"
+                                                                size={11}
+                                                                style={{
+                                                                    color: 'rgba(119,82,98,0.72)',
+                                                                }}
                                                             />
-                                                            <span className="text-white/90">
+                                                            <span
+                                                                className="text-xs font-medium tabular-nums"
+                                                                style={{
+                                                                    color: 'rgba(46,25,43,0.70)',
+                                                                    fontFamily:
+                                                                        premiumUiSansFontFamily,
+                                                                    letterSpacing: '0.03em',
+                                                                }}
+                                                            >
                                                                 {article.published_at
                                                                     ? new Date(
                                                                           article.published_at
@@ -476,62 +576,147 @@ const News = () => {
                                                     </div>
 
                                                     {/* Content */}
-                                                    <div className="p-6 md:p-7">
+                                                    <div className="space-y-4 p-6 md:p-7">
                                                         <SharedElement
                                                             layoutId={`news-title-${getNewsLayoutKey(article)}`}
                                                         >
-                                                            <h3 className="text-lg md:text-xl font-medium mb-3 text-foreground group-hover:text-primary transition-colors duration-300 line-clamp-2">
+                                                            <h3
+                                                                className="line-clamp-2 text-lg leading-snug md:text-xl"
+                                                                style={{
+                                                                    fontFamily:
+                                                                        'var(--font-heading, serif)',
+                                                                    fontWeight: 600,
+                                                                    letterSpacing: '-0.01em',
+                                                                    color: 'rgb(119, 82, 98)',
+                                                                }}
+                                                            >
                                                                 {article.title}
                                                             </h3>
                                                         </SharedElement>
-                                                        <p className="text-sm leading-relaxed mb-5 text-foreground/60 line-clamp-3">
+
+                                                        <p
+                                                            className="line-clamp-3 text-sm leading-relaxed"
+                                                            style={{
+                                                                color: 'rgba(46, 25, 43, 0.62)',
+                                                                fontFamily: premiumUiSansFontFamily,
+                                                            }}
+                                                        >
                                                             {article.excerpt}
                                                         </p>
 
-                                                        {/* Read more indicator */}
-                                                        <div className="flex items-center gap-2 text-sm font-medium text-primary">
-                                                            <span className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+                                                        {/* Champagne hairline divider */}
+                                                        <div
+                                                            aria-hidden
+                                                            className="h-px w-full"
+                                                            style={{
+                                                                background:
+                                                                    'linear-gradient(to right, rgba(206,163,120,0.28) 0%, rgba(206,163,120,0.08) 100%)',
+                                                            }}
+                                                        />
+
+                                                        {/* Read more — always visible, refined */}
+                                                        <div className="flex items-center justify-between">
+                                                            <span
+                                                                className="text-xs font-medium uppercase"
+                                                                style={{
+                                                                    letterSpacing: '0.14em',
+                                                                    color: 'rgba(46,25,43,0.42)',
+                                                                    fontFamily:
+                                                                        premiumUiSansFontFamily,
+                                                                }}
+                                                            >
                                                                 {t('news.readMore')}
                                                             </span>
-                                                            <ArrowRight
-                                                                size={16}
-                                                                className="group-hover:translate-x-1 transition-transform duration-300"
-                                                            />
+
+                                                            {/* Champagne arrow circle */}
+                                                            <div
+                                                                className="flex h-7 w-7 items-center justify-center rounded-full transition-transform duration-300 group-hover:translate-x-0.5 group-hover:scale-110"
+                                                                style={{
+                                                                    background:
+                                                                        'rgba(255,252,248,0.90)',
+                                                                    border: '1px solid rgba(206,163,120,0.28)',
+                                                                    boxShadow:
+                                                                        '0 1px 0 rgba(255,255,255,0.85) inset',
+                                                                }}
+                                                            >
+                                                                <ArrowRight
+                                                                    size={13}
+                                                                    style={{
+                                                                        color: 'rgba(119,82,98,0.78)',
+                                                                    }}
+                                                                />
+                                                            </div>
                                                         </div>
                                                     </div>
-                                                </div>
-
-                                                {/* Corner accent */}
-                                                <div className="absolute top-0 right-0 w-20 h-20 overflow-hidden pointer-events-none">
-                                                    <div className="absolute top-1 right-1 w-10 h-10 rotate-45 translate-x-6 -translate-y-6 bg-gradient-to-br from-primary/10 to-transparent" />
                                                 </div>
                                             </div>
                                         </motion.article>
                                     ))}
                                 </motion.div>
                             </div>
+
+                            {/* Mobile pagination — AMC dot indicators */}
                             {articles.length > itemsPerView && (
-                                <div className="mt-4 flex items-center justify-center gap-3 md:hidden">
+                                <div className="mt-8 flex items-center justify-center gap-4 md:hidden">
                                     <button
                                         type="button"
                                         onClick={goPrev}
                                         disabled={maxIndex === 0}
-                                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/25 shadow-sm backdrop-blur-sm transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-25"
+                                        className="flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-25"
+                                        style={{
+                                            background: 'rgba(255,252,248,0.90)',
+                                            border: '1px solid rgba(206,163,120,0.28)',
+                                            boxShadow:
+                                                '0 1px 6px rgba(46,25,43,0.05), 0 1px 0 rgba(255,255,255,0.85) inset',
+                                        }}
                                         aria-label={t('a11y.previous', 'Poprzednie')}
                                     >
-                                        <ChevronLeft size={16} className="text-foreground/60" />
+                                        <ChevronLeft
+                                            size={16}
+                                            style={{ color: 'rgba(119,82,98,0.75)' }}
+                                        />
                                     </button>
-                                    <span className="text-xs tabular-nums text-foreground/40">
-                                        {currentIndex + 1} / {maxIndex + 1}
-                                    </span>
+
+                                    {/* Dot indicators — pill expands on active */}
+                                    <div className="flex items-center gap-1.5" role="tablist">
+                                        {Array.from({ length: maxIndex + 1 }).map((_, i) => (
+                                            <button
+                                                key={i}
+                                                type="button"
+                                                role="tab"
+                                                aria-selected={i === currentIndex}
+                                                aria-label={`Slajd ${i + 1}`}
+                                                onClick={() => goToSlide(i)}
+                                                className="rounded-full transition-all duration-300"
+                                                style={{
+                                                    width: i === currentIndex ? 20 : 6,
+                                                    height: 6,
+                                                    background:
+                                                        i === currentIndex
+                                                            ? 'rgba(119,82,98,0.72)'
+                                                            : 'rgba(119,82,98,0.22)',
+                                                }}
+                                            />
+                                        ))}
+                                    </div>
+
                                     <button
                                         type="button"
                                         onClick={goNext}
                                         disabled={maxIndex === 0}
-                                        className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/25 shadow-sm backdrop-blur-sm transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-25"
+                                        className="flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-25"
+                                        style={{
+                                            background: 'rgba(255,252,248,0.90)',
+                                            border: '1px solid rgba(206,163,120,0.28)',
+                                            boxShadow:
+                                                '0 1px 6px rgba(46,25,43,0.05), 0 1px 0 rgba(255,255,255,0.85) inset',
+                                        }}
                                         aria-label={t('a11y.next', 'Następne')}
                                     >
-                                        <ChevronRight size={16} className="text-foreground/60" />
+                                        <ChevronRight
+                                            size={16}
+                                            style={{ color: 'rgba(119,82,98,0.75)' }}
+                                        />
                                     </button>
                                 </div>
                             )}
