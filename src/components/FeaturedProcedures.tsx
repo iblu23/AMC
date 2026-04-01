@@ -10,7 +10,10 @@ import { adminApi, type Procedure } from '../services/adminApi';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { TransitionLink } from './TransitionLink';
 
-/* ─── Design tokens — canonical FuturisticHeroPanel palette ──────────────── */
+/* ─── Design tokens — canonical FuturisticHeroPanel palette ─────────────────
+   Plum scale: rgb(63,33,46) → rgb(119,82,98) → rgb(174,145,157)
+   Glass surface: rgba(255,253,250,0.78) warm off-white beige
+   ─────────────────────────────────────────────────────────────────────────── */
 
 const HERO_EASE: [number, number, number, number] = [0.22, 0.61, 0.36, 1];
 
@@ -339,9 +342,7 @@ const FeaturedProcedures = () => {
                     whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
                     viewport={prefersReducedMotion ? undefined : { once: true }}
                     transition={
-                        prefersReducedMotion
-                            ? undefined
-                            : { duration: 0.8, ease: HERO_EASE }
+                        prefersReducedMotion ? undefined : { duration: 0.8, ease: HERO_EASE }
                     }
                 >
                     {/* Plum mask-border */}
