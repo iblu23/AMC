@@ -4,10 +4,23 @@ import { useRef, useState, useEffect, useMemo } from 'react';
 import { motion, useInView, AnimatePresence, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
 import { useFounderPhotos } from '../../hooks/useFounderPhotos';
+import { buildOptimizedImageUrl } from '../../utils/responsiveImageUrl';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 const ROTATE_MS = 3500;
 const SEGMENT_COUNT = 3;
+const FOUNDER_SEGMENT_TRANSFORMS = {
+    tall: {
+        width: 960,
+        height: 1440,
+        quality: 76,
+    },
+    square: {
+        width: 840,
+        height: 840,
+        quality: 74,
+    },
+} as const;
 
 function pickRandomSegment(exclude?: number): number {
     let idx: number;
@@ -33,6 +46,8 @@ interface SegmentCellProps {
     imageAlt: string;
     reducedMotion: boolean | null;
     segmentKey: string;
+    imageWidth: number;
+    imageHeight: number;
     className?: string;
     sizes?: string;
 }
@@ -42,6 +57,8 @@ const SegmentCell = ({
     imageAlt,
     reducedMotion,
     segmentKey,
+    imageWidth,
+    imageHeight,
     className = '',
     sizes = '(max-width: 1024px) 50vw, 30vw',
 }: SegmentCellProps) => (
@@ -53,6 +70,10 @@ const SegmentCell = ({
                 fill
                 className="object-cover object-center"
                 sizes={sizes}
+                loading="lazy"
+                decoding="async"
+                width={imageWidth}
+                height={imageHeight}
                 unoptimized
             />
         ) : (
@@ -71,6 +92,10 @@ const SegmentCell = ({
                         fill
                         className="object-cover object-center"
                         sizes={sizes}
+                        loading="lazy"
+                        decoding="async"
+                        width={imageWidth}
+                        height={imageHeight}
                         unoptimized
                     />
                 </motion.div>
@@ -96,9 +121,36 @@ const FounderSection = () => {
         () =>
             photos.map((p) => ({
                 url: resolveMediaUrl(p.url),
+                thumbnailUrl: resolveMediaUrl(p.thumbnail_url || ''),
                 alt: p.alt_text || p.display_name || 'Art Medical Center',
             })),
         [photos]
+    );
+
+    const getSegmentImageSrc = useMemo(
+        () =>
+            (
+                image: { url: string; thumbnailUrl: string; alt: string },
+                variant: keyof typeof FOUNDER_SEGMENT_TRANSFORMS
+            ) => {
+                const transform = FOUNDER_SEGMENT_TRANSFORMS[variant];
+                const source = image.url || image.thumbnailUrl;
+
+                if (!source) {
+                    return '';
+                }
+
+                if (!image.url && image.thumbnailUrl) {
+                    return image.thumbnailUrl;
+                }
+
+                return buildOptimizedImageUrl(image.url, transform.width, 'webp', transform.quality, {
+                    height: transform.height,
+                    fit: 'cover',
+                    position: 'attention',
+                });
+            },
+        []
     );
 
     const count = images.length;
@@ -207,28 +259,55 @@ const FounderSection = () => {
                                     <div className="absolute inset-0 grid grid-cols-[1fr_1fr] grid-rows-[1fr_1fr] gap-[3px] p-[3px]">
                                         {/* Left: tall rectangle spanning 2 rows */}
                                         <SegmentCell
-                                            imageUrl={images[segments[0] % count]?.url ?? ''}
+                                            imageUrl={getSegmentImageSrc(
+                                                images[segments[0] % count] ?? {
+                                                    url: '',
+                                                    thumbnailUrl: '',
+                                                    alt: '',
+                                                },
+                                                'tall'
+                                            )}
                                             imageAlt={images[segments[0] % count]?.alt ?? ''}
                                             reducedMotion={prefersReducedMotion}
                                             segmentKey={`s0-${segmentKeys[0]}`}
+                                            imageWidth={FOUNDER_SEGMENT_TRANSFORMS.tall.width}
+                                            imageHeight={FOUNDER_SEGMENT_TRANSFORMS.tall.height}
                                             className="row-span-2 rounded-l-[2.3rem] rounded-r-md"
                                             sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
                                         />
                                         {/* Top-right: square */}
                                         <SegmentCell
-                                            imageUrl={images[segments[1] % count]?.url ?? ''}
+                                            imageUrl={getSegmentImageSrc(
+                                                images[segments[1] % count] ?? {
+                                                    url: '',
+                                                    thumbnailUrl: '',
+                                                    alt: '',
+                                                },
+                                                'square'
+                                            )}
                                             imageAlt={images[segments[1] % count]?.alt ?? ''}
                                             reducedMotion={prefersReducedMotion}
                                             segmentKey={`s1-${segmentKeys[1]}`}
+                                            imageWidth={FOUNDER_SEGMENT_TRANSFORMS.square.width}
+                                            imageHeight={FOUNDER_SEGMENT_TRANSFORMS.square.height}
                                             className="rounded-tr-[2.3rem] rounded-bl-md rounded-br-md rounded-tl-md"
                                             sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
                                         />
                                         {/* Bottom-right: square */}
                                         <SegmentCell
-                                            imageUrl={images[segments[2] % count]?.url ?? ''}
+                                            imageUrl={getSegmentImageSrc(
+                                                images[segments[2] % count] ?? {
+                                                    url: '',
+                                                    thumbnailUrl: '',
+                                                    alt: '',
+                                                },
+                                                'square'
+                                            )}
                                             imageAlt={images[segments[2] % count]?.alt ?? ''}
                                             reducedMotion={prefersReducedMotion}
                                             segmentKey={`s2-${segmentKeys[2]}`}
+                                            imageWidth={FOUNDER_SEGMENT_TRANSFORMS.square.width}
+                                            imageHeight={FOUNDER_SEGMENT_TRANSFORMS.square.height}
                                             className="rounded-br-[2.3rem] rounded-tl-md rounded-tr-md rounded-bl-md"
                                             sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
                                         />

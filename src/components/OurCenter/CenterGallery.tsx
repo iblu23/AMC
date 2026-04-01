@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useSectionPhotos } from '../../hooks/useGallerySections';
-import { normalizeImageSource } from '../../utils/responsiveImageUrl';
+import { buildOptimizedImageUrl, normalizeImageSource } from '../../utils/responsiveImageUrl';
 
 const ROTATE_MS = 5000;
 const SLOT_COUNT = 4;
@@ -17,6 +17,8 @@ const CenterGallery = () => {
         () =>
             photos.map((p) => ({
                 url: normalizeImageSource(p.url),
+                thumbnailUrl: normalizeImageSource(p.thumbnail_url ?? ''),
+                originalUrl: normalizeImageSource(p.original_url ?? ''),
                 alt: p.alt_text || 'Art Medical Center',
             })),
         [photos]
@@ -90,6 +92,55 @@ const CenterGallery = () => {
         },
     ];
 
+    const getTileSource = useCallback(
+        (
+            image: { url: string; thumbnailUrl: string; originalUrl: string; alt: string },
+            width: number,
+            height: number,
+            quality: number
+        ) => {
+            const source = image.originalUrl || image.url || image.thumbnailUrl;
+            if (!source) {
+                return '';
+            }
+
+            if (!image.originalUrl && image.thumbnailUrl) {
+                return image.thumbnailUrl;
+            }
+
+            return buildOptimizedImageUrl(source, width, 'webp', quality, {
+                height,
+                fit: 'cover',
+                position: 'attention',
+            });
+        },
+        []
+    );
+
+    const getBackdropSource = useCallback(
+        (
+            image: { url: string; thumbnailUrl: string; originalUrl: string; alt: string },
+            width: number,
+            height: number
+        ) => {
+            if (image.thumbnailUrl) {
+                return image.thumbnailUrl;
+            }
+
+            const source = image.originalUrl || image.url;
+            if (!source) {
+                return '';
+            }
+
+            return buildOptimizedImageUrl(source, width, 'webp', 35, {
+                height,
+                fit: 'cover',
+                position: 'attention',
+            });
+        },
+        []
+    );
+
     return (
         <motion.div
             ref={sectionRef}
@@ -153,7 +204,7 @@ const CenterGallery = () => {
                                         aria-hidden="true"
                                         className="absolute inset-0"
                                         style={{
-                                            backgroundImage: `url("${img.url}")`,
+                                            backgroundImage: `url("${getBackdropSource(img, cfg.w, cfg.h)}")`,
                                             backgroundPosition: 'center center',
                                             backgroundRepeat: 'no-repeat',
                                             backgroundSize: 'cover',
@@ -166,12 +217,12 @@ const CenterGallery = () => {
                                     <AnimatePresence mode="wait">
                                         <motion.img
                                             key={imgIdx}
-                                            src={img.url}
+                                            src={getTileSource(img, cfg.w, cfg.h, 74)}
                                             alt={img.alt || cfg.alt}
-                                            className="absolute inset-0 w-full h-full object-contain p-2"
+                                            className="absolute inset-0 w-full h-full object-cover object-center"
                                             width={cfg.w}
                                             height={cfg.h}
-                                            loading={slotIdx === 0 ? 'eager' : 'lazy'}
+                                            loading="lazy"
                                             decoding="async"
                                             initial={{ opacity: 0, scale: 0.98 }}
                                             animate={{ opacity: 1, scale: 1 }}
