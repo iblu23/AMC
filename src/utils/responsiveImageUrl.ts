@@ -1,4 +1,6 @@
 export type OptimizedImageFormat = 'avif' | 'webp' | 'jpeg';
+export type OptimizedImageFit = 'inside' | 'cover';
+export type OptimizedImagePosition = 'center' | 'attention' | 'entropy';
 export type DeviceMediaClass =
     | 'iphone'
     | 'tablet-retina'
@@ -13,6 +15,12 @@ const DEFAULT_QUALITY: Record<OptimizedImageFormat, number> = {
     avif: 60,
     webp: 78,
     jpeg: 86,
+};
+
+type OptimizedImageTransformOptions = {
+    height?: number;
+    fit?: OptimizedImageFit;
+    position?: OptimizedImagePosition;
 };
 
 export function normalizeImageSource(source: string): string {
@@ -42,7 +50,8 @@ export function buildOptimizedImageUrl(
     source: string,
     width: number,
     format: OptimizedImageFormat = 'webp',
-    quality?: number
+    quality?: number,
+    transform?: OptimizedImageTransformOptions
 ): string {
     const normalizedSource = normalizeImageSource(source);
     if (!normalizedSource) return '';
@@ -54,6 +63,18 @@ export function buildOptimizedImageUrl(
         format,
     });
 
+    if (transform?.height && Number.isFinite(transform.height) && transform.height > 0) {
+        params.set('height', String(Math.round(transform.height)));
+    }
+
+    if (transform?.fit && transform.fit !== 'inside') {
+        params.set('fit', transform.fit);
+    }
+
+    if (transform?.position && transform.position !== 'center') {
+        params.set('position', transform.position);
+    }
+
     return `${OPTIMIZE_IMAGE_ROUTE}?${params.toString()}`;
 }
 
@@ -61,14 +82,18 @@ export function buildOptimizedSrcSet(
     source: string,
     widths: number[],
     format: OptimizedImageFormat,
-    quality?: number
+    quality?: number,
+    transform?: OptimizedImageTransformOptions
 ): string {
     const uniqueWidths = Array.from(new Set(widths.filter((width) => width > 0))).sort(
         (a, b) => a - b
     );
 
     return uniqueWidths
-        .map((width) => `${buildOptimizedImageUrl(source, width, format, quality)} ${width}w`)
+        .map(
+            (width) =>
+                `${buildOptimizedImageUrl(source, width, format, quality, transform)} ${width}w`
+        )
         .join(', ');
 }
 

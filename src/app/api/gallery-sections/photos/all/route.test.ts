@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { queryMock, logWarnMock, logErrorMock } = vi.hoisted(() => ({
+const { queryMock, logInfoMock, logWarnMock, logErrorMock } = vi.hoisted(() => ({
     queryMock: vi.fn(),
+    logInfoMock: vi.fn(),
     logWarnMock: vi.fn(),
     logErrorMock: vi.fn(),
 }));
@@ -15,6 +16,7 @@ vi.mock('@/db/drizzle', () => ({
 
 vi.mock('@/lib/logger', () => ({
     log: {
+        info: logInfoMock,
         warn: logWarnMock,
         error: logErrorMock,
     },
@@ -23,6 +25,7 @@ vi.mock('@/lib/logger', () => ({
 describe('GET /api/gallery-sections/photos/all', () => {
     beforeEach(() => {
         queryMock.mockReset();
+        logInfoMock.mockReset();
         logWarnMock.mockReset();
         logErrorMock.mockReset();
     });
@@ -36,6 +39,7 @@ describe('GET /api/gallery-sections/photos/all', () => {
                     filename: 'doctor.webp',
                     original_name: 'doctor.jpg',
                     url: '/images/doctor.webp',
+                    thumbnail_url: '/images/doctor-thumb.webp',
                     alt_text: 'Doctor',
                     order_index: 0,
                     original_url: '/images/doctor.jpg',
@@ -63,6 +67,7 @@ describe('GET /api/gallery-sections/photos/all', () => {
         expect(response.status).toBe(200);
         expect(json.success).toBe(true);
         expect(json.data).toHaveLength(1);
+        expect(json.data[0].thumbnail_url).toBe('/images/doctor-thumb.webp');
         expect(queryMock).toHaveBeenCalledTimes(1);
         expect(queryMock).toHaveBeenCalledWith(
             expect.stringContaining('FROM gallery_section_photos'),

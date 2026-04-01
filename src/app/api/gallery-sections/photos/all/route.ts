@@ -12,6 +12,7 @@ type GalleryPhotoApiRecord = {
     filename: string | null;
     original_name: string | null;
     url: string;
+    thumbnail_url: string | null;
     alt_text: string | null;
     order_index: number;
     original_url: string | null;
@@ -52,6 +53,7 @@ async function GETHandler(request: Request) {
                     COALESCE(gsp.filename, gsp.original_name) AS filename,
                     gsp.original_name,
                     gsp.url,
+                    gsp.thumbnail_url,
                     gsp.alt_text,
                     gsp.order_index,
                     gsp.original_url,

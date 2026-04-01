@@ -106,6 +106,7 @@ type LegacyGalleryPhotoApiRecord = {
     filename: string | null;
     original_name: string | null;
     url: string;
+    thumbnail_url: string | null;
     alt_text: string | null;
     order_index: number;
     original_url: string | null;
@@ -125,6 +126,7 @@ type GalleryPhotoInsertRow = {
     filename?: string | null;
     original_name?: string | null;
     url: string;
+    thumbnail_url?: string | null;
     alt_text: string | null;
     order_index: number;
     original_url?: string | null;
@@ -152,6 +154,7 @@ async function insertSectionPhotoWithCompatibility(input: {
                 filename,
                 original_name,
                 url,
+                thumbnail_url,
                 alt_text,
                 order_index,
                 original_url,
@@ -163,13 +166,14 @@ async function insertSectionPhotoWithCompatibility(input: {
                 width,
                 height
             ) VALUES (
-                $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14
+                $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15
             ) RETURNING
                 id,
                 section_key,
                 filename,
                 original_name,
                 url,
+                thumbnail_url,
                 alt_text,
                 order_index,
                 original_url,
@@ -186,6 +190,7 @@ async function insertSectionPhotoWithCompatibility(input: {
                 input.processed.filename,
                 input.file.name,
                 input.processed.webpUrl,
+                input.processed.thumbnailUrl,
                 input.altText,
                 input.orderIndex,
                 input.processed.originalUrl,
@@ -202,6 +207,7 @@ async function insertSectionPhotoWithCompatibility(input: {
         return result.rows[0];
     } catch (insertError) {
         if (
+            !isMissingColumnError(insertError, 'thumbnail_url') &&
             !isMissingColumnError(insertError, 'filename') &&
             !isMissingColumnError(insertError, 'original_name') &&
             !isMissingColumnError(insertError, 'original_url') &&
@@ -233,6 +239,7 @@ async function insertSectionPhotoWithCompatibility(input: {
                 id,
                 section_key,
                 url,
+                NULL::text AS thumbnail_url,
                 alt_text,
                 order_index,
                 size,
@@ -259,6 +266,7 @@ async function insertSectionPhotoWithCompatibility(input: {
             filename: input.processed.filename,
             original_name: input.file.name,
             url: row.url,
+            thumbnail_url: input.processed.thumbnailUrl,
             alt_text: row.alt_text,
             order_index: row.order_index,
             original_url: input.processed.originalUrl,
@@ -285,6 +293,7 @@ async function fetchLegacySectionPhotos(
                 gsp.original_name AS filename,
                 gsp.original_name,
                 gsp.url,
+                NULL::text AS thumbnail_url,
                 gsp.alt_text,
                 gsp.order_index,
                 gsp.original_url,

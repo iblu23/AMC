@@ -11,10 +11,20 @@ import {
     buildOptimizedSrcSet,
     normalizeImageSource,
 } from '../utils/responsiveImageUrl';
-import { getFeaturedGalleryLayout } from '../utils/galleryImageLayout';
 import { SharedElement } from './motion/SharedElement';
 
 const AUTOPLAY_MS = 5000;
+const FEATURED_GALLERY_FRAME_ASPECT_RATIO = 16 / 11;
+const FEATURED_GALLERY_TRANSFORM = {
+    height: 1100,
+    fit: 'cover' as const,
+    position: 'attention' as const,
+};
+const FEATURED_GALLERY_BACKGROUND_TRANSFORM = {
+    height: 640,
+    fit: 'cover' as const,
+    position: 'attention' as const,
+};
 
 const GalleryModal = dynamic(() => import('./GalleryModal').then((mod) => mod.GalleryModal), {
     ssr: false,
@@ -33,6 +43,7 @@ const FeaturedGallery = () => {
         () =>
             photos.map((p) => ({
                 url: normalizeImageSource(p.url),
+                thumbnailUrl: normalizeImageSource(p.thumbnail_url ?? ''),
                 alt: p.alt_text || 'Art Medical Center',
                 width: p.width ?? 1080,
                 height: p.height ?? 810,
@@ -44,22 +55,30 @@ const FeaturedGallery = () => {
     const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
     const [isHovering, setIsHovering] = useState(false);
     const count = images.length;
-    const currentImage = count > 0 ? images[current] : null;
-    const galleryLayout = useMemo(
-        () => getFeaturedGalleryLayout(currentImage?.width, currentImage?.height),
-        [currentImage?.height, currentImage?.width]
+    const galleryMinHeightClass = 'min-h-[120px] sm:min-h-[180px] lg:min-h-[240px]';
+    const imageViewportPaddingClass = 'p-3 sm:p-4 lg:p-5';
+    const aspectRatioStyle = isDesktop
+        ? undefined
+        : { aspectRatio: FEATURED_GALLERY_FRAME_ASPECT_RATIO.toString() };
+
+    const getMainImageSrc = useCallback(
+        (image: (typeof images)[number]) =>
+            buildOptimizedImageUrl(image.url, 1600, 'jpeg', 82, FEATURED_GALLERY_TRANSFORM),
+        []
     );
-    const previewAspectRatio = galleryLayout.aspectRatio;
-    const galleryMinHeightClass = galleryLayout.isPortrait
-        ? 'min-h-[100px] sm:min-h-[124px] lg:min-h-[150px]'
-        : 'min-h-[90px] sm:min-h-[114px] lg:min-h-[134px]';
-    const imageViewportPaddingClass = galleryLayout.isPortrait
-        ? 'p-3 sm:p-4 lg:p-5'
-        : 'p-3 sm:p-4 lg:p-5';
-    const imageObjectFitClass =
-        galleryLayout.imageFit === 'cover' ? 'object-cover' : 'object-contain';
-    const imageObjectPosition = galleryLayout.isPortrait ? 'center top' : 'center center';
-    const aspectRatioStyle = isDesktop ? undefined : { aspectRatio: previewAspectRatio.toString() };
+
+    const getBackgroundImageSrc = useCallback(
+        (image: (typeof images)[number]) =>
+            image.thumbnailUrl ||
+            buildOptimizedImageUrl(
+                image.url,
+                960,
+                'webp',
+                35,
+                FEATURED_GALLERY_BACKGROUND_TRANSFORM
+            ),
+        []
+    );
 
     const next = useCallback(() => setCurrent((i) => (i + 1) % count), [count]);
     const prev = useCallback(() => setCurrent((i) => (i - 1 + count) % count), [count]);
@@ -131,7 +150,7 @@ const FeaturedGallery = () => {
                                         aria-hidden="true"
                                         className="absolute inset-0 scale-[1.08] opacity-40"
                                         style={{
-                                            backgroundImage: `url("${buildOptimizedImageUrl(images[current].url, 800, 'webp', 35)}")`,
+                                            backgroundImage: `url("${getBackgroundImageSrc(images[current])}")`,
                                             backgroundPosition: 'center center',
                                             backgroundRepeat: 'no-repeat',
                                             backgroundSize: 'cover',
@@ -165,7 +184,9 @@ const FeaturedGallery = () => {
                                                         srcSet={buildOptimizedSrcSet(
                                                             images[current].url,
                                                             [640, 960, 1280, 1600],
-                                                            'avif'
+                                                            'avif',
+                                                            undefined,
+                                                            FEATURED_GALLERY_TRANSFORM
                                                         )}
                                                         sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
                                                     />
@@ -174,26 +195,21 @@ const FeaturedGallery = () => {
                                                         srcSet={buildOptimizedSrcSet(
                                                             images[current].url,
                                                             [640, 960, 1280, 1600],
-                                                            'webp'
+                                                            'webp',
+                                                            undefined,
+                                                            FEATURED_GALLERY_TRANSFORM
                                                         )}
                                                         sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
                                                     />
                                                     <img
-                                                        src={buildOptimizedImageUrl(
-                                                            images[current].url,
-                                                            1280,
-                                                            'jpeg',
-                                                            82
-                                                        )}
+                                                        src={getMainImageSrc(images[current])}
                                                         alt={images[current].alt}
-                                                        className={`h-full w-full ${imageObjectFitClass}`}
+                                                        className="h-full w-full object-cover"
                                                         loading="lazy"
                                                         decoding="async"
                                                         width={images[current].width}
                                                         height={images[current].height}
-                                                        style={{
-                                                            objectPosition: imageObjectPosition,
-                                                        }}
+                                                        style={{ objectPosition: 'center center' }}
                                                     />
                                                 </picture>
                                             </SharedElement>
@@ -214,7 +230,7 @@ const FeaturedGallery = () => {
                                             aria-hidden="true"
                                             className="absolute inset-0 scale-[1.08] opacity-40"
                                             style={{
-                                                backgroundImage: `url("${buildOptimizedImageUrl(images[current].url, 800, 'webp', 35)}")`,
+                                                backgroundImage: `url("${getBackgroundImageSrc(images[current])}")`,
                                                 backgroundPosition: 'center center',
                                                 backgroundRepeat: 'no-repeat',
                                                 backgroundSize: 'cover',
@@ -249,7 +265,9 @@ const FeaturedGallery = () => {
                                                             srcSet={buildOptimizedSrcSet(
                                                                 images[current].url,
                                                                 [640, 960, 1280, 1600],
-                                                                'avif'
+                                                                'avif',
+                                                                undefined,
+                                                                FEATURED_GALLERY_TRANSFORM
                                                             )}
                                                             sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
                                                         />
@@ -258,26 +276,21 @@ const FeaturedGallery = () => {
                                                             srcSet={buildOptimizedSrcSet(
                                                                 images[current].url,
                                                                 [640, 960, 1280, 1600],
-                                                                'webp'
+                                                                'webp',
+                                                                undefined,
+                                                                FEATURED_GALLERY_TRANSFORM
                                                             )}
                                                             sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1400px"
                                                         />
                                                         <img
-                                                            src={buildOptimizedImageUrl(
-                                                                images[current].url,
-                                                                1280,
-                                                                'jpeg',
-                                                                82
-                                                            )}
+                                                            src={getMainImageSrc(images[current])}
                                                             alt={images[current].alt}
-                                                            className={`h-full w-full ${imageObjectFitClass}`}
+                                                            className="h-full w-full object-cover"
                                                             loading="lazy"
                                                             decoding="async"
                                                             width={images[current].width}
                                                             height={images[current].height}
-                                                            style={{
-                                                                objectPosition: imageObjectPosition,
-                                                            }}
+                                                            style={{ objectPosition: 'center center' }}
                                                         />
                                                     </picture>
                                                 </SharedElement>

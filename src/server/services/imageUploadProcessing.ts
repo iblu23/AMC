@@ -14,8 +14,9 @@ const SHARP_SUPPORTED_FORMATS = new Set(['jpeg', 'jpg', 'png', 'webp', 'avif', '
 const DEFAULT_STORAGE_PREFIX = 'uploads/optimized';
 const DEFAULT_MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const MAX_DIMENSION = 2560;
-const THUMBNAIL_WIDTH = 320;
-const THUMBNAIL_QUALITY = 60;
+const THUMBNAIL_WIDTH = 480;
+const THUMBNAIL_HEIGHT = 360;
+const THUMBNAIL_QUALITY = 68;
 const DANGEROUS_FILENAME_PATTERN = /(?:\.\.|[\\/]|%2f|%5c|(?:file|php|data|zip|phar|https?):\/\/)/i;
 
 const ALLOWED_EXTENSIONS_BY_MIME: Record<string, Set<string>> = {
@@ -188,6 +189,60 @@ export type ProcessedImageFiles = {
     storageFolder: string;
 };
 
+export const GALLERY_CAROUSEL_THUMBNAIL = Object.freeze({
+    width: THUMBNAIL_WIDTH,
+    height: THUMBNAIL_HEIGHT,
+    quality: THUMBNAIL_QUALITY,
+});
+
+export function createUniqueImageBaseName(fileName: string): string {
+    const safeBaseName = sanitizeBaseName(fileName);
+    return `${safeBaseName}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+}
+
+export async function createGalleryCarouselThumbnailBuffer(inputBuffer: Buffer): Promise<Buffer> {
+    return sharp(inputBuffer, {
+        limitInputPixels: 40_000_000,
+        sequentialRead: true,
+    })
+        .rotate()
+        .resize({
+            width: THUMBNAIL_WIDTH,
+            height: THUMBNAIL_HEIGHT,
+            fit: 'cover',
+            position: sharp.strategy.attention,
+            withoutEnlargement: true,
+        })
+        .webp({ quality: THUMBNAIL_QUALITY, effort: 3 })
+        .toBuffer();
+}
+
+export async function uploadManagedImageBuffer(input: {
+    filename: string;
+    buffer: Buffer;
+    contentType: string;
+}): Promise<{ publicUrl: string; storageFolder: string; objectKey: string }> {
+    const config = getR2Config();
+    const s3 = getR2Client(config);
+    const objectKey = `${config.keyPrefix}/${input.filename}`;
+
+    await s3.send(
+        new PutObjectCommand({
+            Bucket: config.bucket,
+            Key: objectKey,
+            Body: input.buffer,
+            ContentType: input.contentType,
+            CacheControl: 'public, max-age=31536000, immutable',
+        })
+    );
+
+    return {
+        publicUrl: `${config.publicBaseUrl}/${objectKey}`,
+        storageFolder: `r2://${config.bucket}/${config.keyPrefix}`,
+        objectKey,
+    };
+}
+
 export async function processUploadedImage(file: File): Promise<ProcessedImageFiles> {
     validateIncomingFileName(file);
 
@@ -223,12 +278,8 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
         throw new Error('Unable to read image dimensions from uploaded file');
     }
 
-    const config = getR2Config();
-    const s3 = getR2Client(config);
-
     const sourceExt = extFromMimeType(file.type);
-    const safeBaseName = sanitizeBaseName(file.name);
-    const uniqueBaseName = `${safeBaseName}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
+    const uniqueBaseName = createUniqueImageBaseName(file.name);
 
     const originalFilename = `${uniqueBaseName}.${sourceExt}`;
     const webpFilename = `${uniqueBaseName}.webp`;
@@ -253,70 +304,42 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
     const [webpBuffer, avifBuffer, thumbnailBuffer] = await Promise.all([
         transformBase().webp({ quality: 80, effort: 5 }).toBuffer(),
         transformBase().avif({ quality: 58, effort: 4 }).toBuffer(),
-        sharp(inputBuffer, { limitInputPixels: 40_000_000, sequentialRead: true })
-            .rotate()
-            .resize({ width: THUMBNAIL_WIDTH, fit: 'inside', withoutEnlargement: true })
-            .webp({ quality: THUMBNAIL_QUALITY, effort: 3 })
-            .toBuffer(),
+        createGalleryCarouselThumbnailBuffer(inputBuffer),
     ]);
 
-    const keyPrefix = config.keyPrefix;
-    const originalKey = `${keyPrefix}/${originalFilename}`;
-    const webpKey = `${keyPrefix}/${webpFilename}`;
-    const avifKey = `${keyPrefix}/${avifFilename}`;
-    const thumbnailKey = `${keyPrefix}/${thumbnailFilename}`;
-
-    await Promise.all([
-        s3.send(
-            new PutObjectCommand({
-                Bucket: config.bucket,
-                Key: originalKey,
-                Body: originalBuffer,
-                ContentType: file.type || 'application/octet-stream',
-                CacheControl: 'public, max-age=31536000, immutable',
-            })
-        ),
-        s3.send(
-            new PutObjectCommand({
-                Bucket: config.bucket,
-                Key: webpKey,
-                Body: webpBuffer,
-                ContentType: 'image/webp',
-                CacheControl: 'public, max-age=31536000, immutable',
-            })
-        ),
-        s3.send(
-            new PutObjectCommand({
-                Bucket: config.bucket,
-                Key: avifKey,
-                Body: avifBuffer,
-                ContentType: 'image/avif',
-                CacheControl: 'public, max-age=31536000, immutable',
-            })
-        ),
-        s3.send(
-            new PutObjectCommand({
-                Bucket: config.bucket,
-                Key: thumbnailKey,
-                Body: thumbnailBuffer,
-                ContentType: 'image/webp',
-                CacheControl: 'public, max-age=31536000, immutable',
-            })
-        ),
+    const [originalUpload, webpUpload, avifUpload, thumbnailUpload] = await Promise.all([
+        uploadManagedImageBuffer({
+            filename: originalFilename,
+            buffer: originalBuffer,
+            contentType: file.type || 'application/octet-stream',
+        }),
+        uploadManagedImageBuffer({
+            filename: webpFilename,
+            buffer: webpBuffer,
+            contentType: 'image/webp',
+        }),
+        uploadManagedImageBuffer({
+            filename: avifFilename,
+            buffer: avifBuffer,
+            contentType: 'image/avif',
+        }),
+        uploadManagedImageBuffer({
+            filename: thumbnailFilename,
+            buffer: thumbnailBuffer,
+            contentType: 'image/webp',
+        }),
     ]);
-
-    const publicBasePath = config.publicBaseUrl;
 
     return {
         filename: originalFilename,
-        originalUrl: `${publicBasePath}/${originalKey}`,
-        webpUrl: `${publicBasePath}/${webpKey}`,
-        avifUrl: `${publicBasePath}/${avifKey}`,
-        thumbnailUrl: `${publicBasePath}/${thumbnailKey}`,
+        originalUrl: originalUpload.publicUrl,
+        webpUrl: webpUpload.publicUrl,
+        avifUrl: avifUpload.publicUrl,
+        thumbnailUrl: thumbnailUpload.publicUrl,
         width: metadata.width,
         height: metadata.height,
         size: file.size,
         mimeType: file.type || 'application/octet-stream',
-        storageFolder: `r2://${config.bucket}/${keyPrefix}`,
+        storageFolder: originalUpload.storageFolder,
     };
 }

@@ -7,6 +7,7 @@ const {
     fromMock,
     selectMock,
     queryMock,
+    logInfoMock,
     logWarnMock,
     logErrorMock,
     requireImagesManageMock,
@@ -28,6 +29,7 @@ const {
         fromMock,
         selectMock,
         queryMock: vi.fn(),
+        logInfoMock: vi.fn(),
         logWarnMock: vi.fn(),
         logErrorMock: vi.fn(),
         requireImagesManageMock: vi.fn(),
@@ -47,6 +49,7 @@ vi.mock('@/db/drizzle', () => ({
 
 vi.mock('@/lib/logger', () => ({
     log: {
+        info: logInfoMock,
         warn: logWarnMock,
         error: logErrorMock,
     },
@@ -70,6 +73,7 @@ describe('GET /api/gallery-sections/[sectionKey]/photos', () => {
         fromMock.mockClear();
         selectMock.mockClear();
         queryMock.mockReset();
+        logInfoMock.mockReset();
         logWarnMock.mockReset();
         logErrorMock.mockReset();
         requireImagesManageMock.mockReset();
@@ -92,6 +96,7 @@ describe('GET /api/gallery-sections/[sectionKey]/photos', () => {
                     filename: 'doctor.jpg',
                     original_name: 'doctor.jpg',
                     url: '/images/doctor.jpg',
+                    thumbnail_url: '/images/doctor-thumb.webp',
                     alt_text: 'Doctor portrait',
                     order_index: 0,
                     original_url: '/images/doctor.jpg',
@@ -171,6 +176,7 @@ describe('POST /api/gallery-sections/[sectionKey]/photos', () => {
         fromMock.mockClear();
         selectMock.mockClear();
         queryMock.mockReset();
+        logInfoMock.mockReset();
         logWarnMock.mockReset();
         logErrorMock.mockReset();
         requireImagesManageMock.mockReset();
@@ -192,6 +198,7 @@ describe('POST /api/gallery-sections/[sectionKey]/photos', () => {
             originalUrl: '/images/doctor-original.jpg',
             webpUrl: '/images/doctor-optimized.webp',
             avifUrl: '/images/doctor-optimized.avif',
+            thumbnailUrl: '/images/doctor-thumb.webp',
             storageFolder: 'gallery/home_team',
             size: 120000,
             mimeType: 'image/webp',
@@ -209,6 +216,7 @@ describe('POST /api/gallery-sections/[sectionKey]/photos', () => {
                         id: 17,
                         section_key: 'home_team',
                         url: '/images/doctor-optimized.webp',
+                        thumbnail_url: '/images/doctor-thumb.webp',
                         alt_text: 'Doctor portrait',
                         order_index: 3,
                         size: 120000,
@@ -245,6 +253,7 @@ describe('POST /api/gallery-sections/[sectionKey]/photos', () => {
             filename: 'doctor-optimized.webp',
             original_name: 'doctor.jpg',
             order_index: 3,
+            thumbnail_url: '/images/doctor-thumb.webp',
             webp_url: '/images/doctor-optimized.webp',
             avif_url: '/images/doctor-optimized.avif',
             storage_folder: 'gallery/home_team',

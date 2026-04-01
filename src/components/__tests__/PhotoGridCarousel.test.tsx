@@ -28,13 +28,9 @@ vi.mock('../../utils/fetchWithRetry', () => ({
 }));
 
 vi.mock('../../utils/responsiveImageUrl', () => ({
-    buildOptimizedImageUrl: (src: string) => src,
+    buildOptimizedImageUrl: (src: string) => `${src}?optimized=1`,
     buildOptimizedSrcSet: (src: string) => `${src} 1x`,
     normalizeImageSource: (src: string) => src,
-}));
-
-vi.mock('../../utils/galleryImageLayout', () => ({
-    getContainedTileWidth: () => 180,
 }));
 
 class ResizeObserverMock {
@@ -97,8 +93,19 @@ describe('PhotoGridCarousel', () => {
     beforeEach(() => {
         getAllGallerySectionPhotosMock.mockResolvedValue({
             data: [
-                { url: '/uploads/team-1.jpg', width: 1200, height: 900 },
-                { url: '/uploads/team-2.jpg', width: 1000, height: 1200 },
+                {
+                    url: '/uploads/team-1.jpg',
+                    thumbnail_url: '/uploads/team-1-thumb.webp',
+                    alt_text: 'Lead surgeon portrait',
+                    width: 1200,
+                    height: 900,
+                },
+                {
+                    url: '/uploads/team-2.jpg',
+                    alt_text: 'Clinical staff portrait',
+                    width: 1000,
+                    height: 1200,
+                },
             ],
         });
 
@@ -117,7 +124,7 @@ describe('PhotoGridCarousel', () => {
         vi.clearAllMocks();
     });
 
-    it('renders background images with lazy loading and low fetch priority', async () => {
+    it('renders lazy-loaded gallery images with thumbnail and optimizer fallbacks', async () => {
         const { container } = render(<PhotoGridCarousel />);
 
         await waitFor(() => {
@@ -133,5 +140,12 @@ describe('PhotoGridCarousel', () => {
         expect(images.length).toBeGreaterThan(0);
         expect(images.every((image) => image.getAttribute('loading') === 'lazy')).toBe(true);
         expect(images.every((image) => image.getAttribute('fetchpriority') === 'low')).toBe(true);
+        expect(
+            images.some((image) => image.getAttribute('src')?.includes('team-1-thumb.webp'))
+        ).toBe(true);
+        expect(images.some((image) => image.getAttribute('src')?.includes('optimized=1'))).toBe(
+            true
+        );
+        expect(images.every((image) => Boolean(image.getAttribute('alt')))).toBe(true);
     });
 });

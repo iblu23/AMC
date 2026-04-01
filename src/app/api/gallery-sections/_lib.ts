@@ -23,6 +23,7 @@ export function toGalleryPhotoApiRow(row: GalleryPhotoRow) {
         filename: row.filename ?? row.originalName ?? null,
         original_name: row.originalName,
         url: row.url,
+        thumbnail_url: row.thumbnailUrl,
         alt_text: row.altText,
         order_index: row.orderIndex,
         original_url: row.originalUrl,

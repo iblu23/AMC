@@ -6,7 +6,6 @@ import { adminApi } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { buildOptimizedImageUrl, normalizeImageSource } from '../utils/responsiveImageUrl';
-import { getContainedTileWidth } from '../utils/galleryImageLayout';
 import './PhotoGridCarousel.css';
 
 interface PhotoGridCarouselProps {
@@ -32,12 +31,28 @@ type RowConfig = {
 
 type PhotoGridImage = {
     src: string;
+    thumbnailSrc?: string;
+    alt: string;
     width?: number;
     height?: number;
 };
 
 const PHOTO_GRID_IMAGE_LOADING: NonNullable<React.ImgHTMLAttributes<HTMLImageElement>['loading']> =
     'lazy';
+const PHOTO_GRID_TILE_ASPECT_RATIO = 4 / 3;
+const PHOTO_GRID_TILE_BORDER_RADIUS = 12;
+
+function getCarouselImageSource(image: PhotoGridImage, displayWidth: number, tileHeight: number) {
+    if (image.thumbnailSrc) {
+        return image.thumbnailSrc;
+    }
+
+    return buildOptimizedImageUrl(image.src, displayWidth * 2, 'webp', 68, {
+        height: tileHeight * 2,
+        fit: 'cover',
+        position: 'attention',
+    });
+}
 
 const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCarouselProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -80,12 +95,19 @@ const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCaro
                         (photo: {
                             url?: string;
                             image_url?: string;
+                            thumbnail_url?: string | null;
+                            alt_text?: string | null;
                             width?: number;
                             height?: number;
                         }) => {
                             const url = photo.url ?? photo.image_url ?? '';
+                            const thumbnailUrl = photo.thumbnail_url ?? '';
                             return {
                                 src: normalizeImageSource(url),
+                                thumbnailSrc: normalizeImageSource(thumbnailUrl),
+                                alt:
+                                    (photo.alt_text || '').trim() ||
+                                    'Clinic team gallery photograph',
                                 width: photo.width,
                                 height: photo.height,
                             };
@@ -243,18 +265,11 @@ const PhotoCarouselRow = memo(
         const [entered, setEntered] = useState(false);
 
         const tileMetrics = useMemo(() => {
-            const minWidth = Math.round(tileHeight * 0.72);
-            const maxWidth = Math.round(tileHeight * 1.68);
+            const displayWidth = Math.round(tileHeight * PHOTO_GRID_TILE_ASPECT_RATIO);
 
             return images.map((image) => ({
                 ...image,
-                displayWidth: getContainedTileWidth({
-                    width: image.width,
-                    height: image.height,
-                    rowHeight: tileHeight,
-                    minWidth,
-                    maxWidth,
-                }),
+                displayWidth,
             }));
         }, [images, tileHeight]);
 
@@ -346,15 +361,15 @@ const PhotoCarouselRow = memo(
                         willChange: 'transform',
                     }}
                 >
-                    {tiles.map(({ src, key, displayWidth }) => (
+                    {tiles.map((tile) => (
                         <div
-                            key={key}
+                            key={tile.key}
                             className="photo-tile"
                             style={{
-                                width: displayWidth,
+                                width: tile.displayWidth,
                                 height: tileHeight,
                                 flexShrink: 0,
-                                borderRadius: 8,
+                                borderRadius: PHOTO_GRID_TILE_BORDER_RADIUS,
                                 overflow: 'hidden',
                                 position: 'relative',
                                 display: 'flex',
@@ -382,23 +397,20 @@ const PhotoCarouselRow = memo(
                             <div className="relative z-10 block h-full w-full">
                                 {showImages && (
                                     <Image
-                                        src={buildOptimizedImageUrl(src, 150, 'jpeg', 60)}
-                                        alt=""
-                                        width={200}
-                                        height={150}
+                                        src={getCarouselImageSource(
+                                            tile,
+                                            tile.displayWidth,
+                                            tileHeight
+                                        )}
+                                        alt={tile.alt}
+                                        fill
+                                        sizes={`${tile.displayWidth}px`}
+                                        className="photo-tile-image"
                                         loading={PHOTO_GRID_IMAGE_LOADING}
                                         fetchPriority="low"
                                         decoding="async"
                                         unoptimized
-                                        style={{
-                                            width: '100%',
-                                            height: '100%',
-                                            objectFit: 'contain',
-                                            objectPosition: 'center center',
-                                            display: 'block',
-                                            filter: 'brightness(0.98) contrast(1.02)',
-                                            padding: '6px 8px',
-                                        }}
+                                        style={{ filter: 'brightness(0.98) contrast(1.02)' }}
                                     />
                                 )}
                             </div>

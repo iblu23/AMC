@@ -53,6 +53,7 @@
         "db:validate": "tsx scripts/validate-drizzle-migration.ts",
         "db:migrate:dry-run": "npm run db:migrate && npm run db:validate",
         "db:rollback:rehearse": "tsx scripts/rehearse-migration-rollback.ts && npm run db:migrate && npm run db:validate",
+        "gallery:backfill-thumbnails": "tsx scripts/backfill-gallery-carousel-thumbnails.ts",
         "db:backfill-cost-labels": "node scripts/backfill-additional-cost-labels.js",
         "db:migrate-additional-costs-flags": "node scripts/run-additional-costs-migration.js",
         "db:migrate-additional-costs-range": "node scripts/run-additional-costs-range-migration.js",

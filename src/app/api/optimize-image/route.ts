@@ -21,8 +21,11 @@ const ALLOWED_HOSTS = new Set([
 const querySchema = z.object({
     src: z.string().min(1).max(2048),
     width: z.coerce.number().int().min(16).max(3840).default(1280),
+    height: z.coerce.number().int().min(16).max(3840).optional(),
     quality: z.coerce.number().int().min(30).max(95).default(75),
     format: z.enum(['webp', 'avif', 'jpeg']).default('webp'),
+    fit: z.enum(['inside', 'cover']).default('inside'),
+    position: z.enum(['center', 'attention', 'entropy']).default('center'),
 });
 
 function isAllowedRemote(url: URL): boolean {
@@ -111,27 +114,42 @@ async function GETHandler(request: NextRequest) {
         const parsed = querySchema.safeParse({
             src: request.nextUrl.searchParams.get('src') ?? '',
             width: request.nextUrl.searchParams.get('width') ?? undefined,
+            height: request.nextUrl.searchParams.get('height') ?? undefined,
             quality: request.nextUrl.searchParams.get('quality') ?? undefined,
             format: request.nextUrl.searchParams.get('format') ?? undefined,
+            fit: request.nextUrl.searchParams.get('fit') ?? undefined,
+            position: request.nextUrl.searchParams.get('position') ?? undefined,
         });
 
         if (!parsed.success) {
             return buildError('Invalid query parameters', 400, requestId);
         }
 
-        const { src, width, quality, format } = parsed.data;
+        const { src, width, height, quality, format, fit, position } = parsed.data;
         const sourceBuffer = await loadImageSource(src);
+
+        const resizeOptions: sharp.ResizeOptions = {
+            width,
+            fit,
+            withoutEnlargement: true,
+            position:
+                position === 'attention'
+                    ? sharp.strategy.attention
+                    : position === 'entropy'
+                      ? sharp.strategy.entropy
+                      : 'center',
+        };
+
+        if (height) {
+            resizeOptions.height = height;
+        }
 
         const transformer = sharp(sourceBuffer, {
             limitInputPixels: 20_000_000,
             sequentialRead: true,
         })
             .rotate()
-            .resize({
-                width,
-                fit: 'inside',
-                withoutEnlargement: true,
-            });
+            .resize(resizeOptions);
 
         let optimizedBuffer: Buffer;
         let contentType = 'image/webp';

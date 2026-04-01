@@ -69,8 +69,13 @@ export interface GallerySectionPhoto {
     filename: string;
     original_name: string;
     url: string;
+    thumbnail_url?: string | null;
     alt_text?: string;
     order_index: number;
+    original_url?: string | null;
+    webp_url?: string | null;
+    avif_url?: string | null;
+    storage_folder?: string | null;
     size: number;
     mime_type: string;
     width?: number;
