@@ -8,14 +8,30 @@ import { usePerformanceMode, useBreakpoint, BREAKPOINTS } from '../hooks/useRedu
 import { useContentLang } from '../hooks/useTranslatedContent';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
-const premiumUiSansFontFamily = 'var(--font-body, sans-serif)';
 
-/* ─── Design tokens aligned with FuturisticHeroPanel / IntroGlassPanel ──── */
+/* ─── Canonical design tokens — FuturisticHeroPanel / IntroGlassPanel ─────── */
+const HERO_EASE: [number, number, number, number] = [0.22, 0.61, 0.36, 1];
 
 const TESTIMONIALS_DECORATIVE_LINE_GRADIENT =
     'linear-gradient(90deg, transparent 0%, rgba(174, 145, 157, 0.45) 12%, rgba(174, 145, 159, 0.45) 24%, rgba(151, 124, 137, 0.45) 36%, rgba(143, 116, 129, 0.45) 48%, rgba(134, 104, 119, 0.45) 60%, rgba(119, 82, 98, 0.45) 72%, rgba(91, 59, 74, 0.45) 84%, rgba(63, 33, 46, 0.45) 92%, transparent 100%)';
 
 const TESTIMONIALS_DECORATIVE_DOT_COLOR = 'rgba(119, 82, 98, 0.35)';
+
+const PANEL_BORDER_GRADIENT =
+    'linear-gradient(148deg, rgba(91,59,74,0.55) 0%, rgba(119,82,98,0.55) 18%, rgba(151,124,137,0.55) 38%, rgba(174,145,157,0.55) 50%, rgba(151,124,137,0.55) 62%, rgba(134,104,119,0.55) 82%, rgba(63,33,46,0.55) 100%)';
+
+const PLUM_DEEP = 'rgb(119, 82, 98)';
+const PLUM_TEXT = 'rgba(46, 25, 43, 0.80)';
+const PLUM_MUTED = 'rgba(46, 25, 43, 0.55)';
+const PLUM_FAINT = 'rgba(46, 25, 43, 0.35)';
+const CHAMPAGNE_BORDER = 'rgba(206, 163, 120, 0.22)';
+const CHAMPAGNE_BORDER_HOVER = 'rgba(206, 163, 120, 0.42)';
+
+const premiumUiSansStyle = {
+    fontFamily: 'var(--font-body, sans-serif)',
+    fontKerning: 'none' as const,
+    fontVariantLigatures: 'none' as const,
+} as const;
 
 interface ApiTestimonial {
     id: number;
@@ -423,50 +439,77 @@ const Testimonials = () => {
                     onMouseEnter={() => setIsHoveringNav(true)}
                     onMouseLeave={() => setIsHoveringNav(false)}
                 >
-                    {/* Unified ambient glow — always-on, wraps every card as one continuous field */}
+                    {/* Ambient plum glow — subtle field beneath all cards */}
                     <div
+                        aria-hidden
                         className="absolute -inset-x-2 inset-y-0 rounded-[2.5rem] blur-3xl -z-10 pointer-events-none"
                         style={{
                             background:
-                                'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
-                            opacity: '0.35',
+                                'linear-gradient(135deg, rgba(119,82,98,0.07) 0%, rgba(206,163,120,0.05) 50%, transparent 100%)',
                         }}
                     />
-                    {/* Navigation Arrows - Hero-style */}
-                    <div className="absolute -left-4 top-1/2 -translate-y-1/2 z-20 hidden md:block">
-                        <motion.button
+
+                    {/* Navigation Arrows — hero secondary-button language */}
+                    <div className="absolute -left-5 top-1/2 -translate-y-1/2 z-20 hidden md:block">
+                        <button
                             onClick={goPrev}
                             disabled={maxIndex === 0}
-                            className="group/nav relative w-12 h-12 rounded-full bg-white/30 dark:bg-white/10 backdrop-blur-md border border-white/40 dark:border-white/20 shadow-lg flex items-center justify-center transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/50 dark:hover:bg-white/20"
-                            whileHover={{ scale: 1.08 }}
-                            whileTap={{ scale: 0.95 }}
+                            className="group/nav relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 disabled:opacity-25 disabled:cursor-not-allowed"
+                            style={{
+                                background: 'rgba(255, 253, 250, 0.82)',
+                                border: `1px solid ${CHAMPAGNE_BORDER}`,
+                                boxShadow:
+                                    '0 2px 12px rgba(46,25,43,0.07), 0 1px 0 rgba(255,255,255,0.9) inset',
+                            }}
+                            onMouseEnter={(e) => {
+                                const el = e.currentTarget;
+                                el.style.boxShadow =
+                                    '0 4px 18px rgba(93,58,93,0.13), 0 1px 0 rgba(255,255,255,0.9) inset';
+                                el.style.borderColor = CHAMPAGNE_BORDER_HOVER;
+                                el.style.transform = 'translateY(-1px)';
+                            }}
+                            onMouseLeave={(e) => {
+                                const el = e.currentTarget;
+                                el.style.boxShadow =
+                                    '0 2px 12px rgba(46,25,43,0.07), 0 1px 0 rgba(255,255,255,0.9) inset';
+                                el.style.borderColor = CHAMPAGNE_BORDER;
+                                el.style.transform = 'translateY(0)';
+                            }}
                             aria-label={t('a11y.previous', 'Poprzednie')}
                         >
-                            <ChevronLeft
-                                size={20}
-                                className="text-foreground/70 group-hover/nav:text-foreground transition-colors duration-200"
-                            />
-                            {/* Glow effect on hover */}
-                            <div className="absolute inset-0 rounded-full opacity-0 group-hover/nav:opacity-100 transition-opacity duration-300 -z-10 blur-md bg-gradient-to-r from-primary/20 to-accent/20" />
-                        </motion.button>
+                            <ChevronLeft size={16} style={{ color: PLUM_MUTED }} />
+                        </button>
                     </div>
 
-                    <div className="absolute -right-4 top-1/2 -translate-y-1/2 z-20 hidden md:block">
-                        <motion.button
+                    <div className="absolute -right-5 top-1/2 -translate-y-1/2 z-20 hidden md:block">
+                        <button
                             onClick={goNext}
                             disabled={maxIndex === 0}
-                            className="group/nav relative w-12 h-12 rounded-full bg-white/30 dark:bg-white/10 backdrop-blur-md border border-white/40 dark:border-white/20 shadow-lg flex items-center justify-center transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white/50 dark:hover:bg-white/20"
-                            whileHover={{ scale: 1.08 }}
-                            whileTap={{ scale: 0.95 }}
+                            className="group/nav relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 disabled:opacity-25 disabled:cursor-not-allowed"
+                            style={{
+                                background: 'rgba(255, 253, 250, 0.82)',
+                                border: `1px solid ${CHAMPAGNE_BORDER}`,
+                                boxShadow:
+                                    '0 2px 12px rgba(46,25,43,0.07), 0 1px 0 rgba(255,255,255,0.9) inset',
+                            }}
+                            onMouseEnter={(e) => {
+                                const el = e.currentTarget;
+                                el.style.boxShadow =
+                                    '0 4px 18px rgba(93,58,93,0.13), 0 1px 0 rgba(255,255,255,0.9) inset';
+                                el.style.borderColor = CHAMPAGNE_BORDER_HOVER;
+                                el.style.transform = 'translateY(-1px)';
+                            }}
+                            onMouseLeave={(e) => {
+                                const el = e.currentTarget;
+                                el.style.boxShadow =
+                                    '0 2px 12px rgba(46,25,43,0.07), 0 1px 0 rgba(255,255,255,0.9) inset';
+                                el.style.borderColor = CHAMPAGNE_BORDER;
+                                el.style.transform = 'translateY(0)';
+                            }}
                             aria-label={t('a11y.next', 'Następne')}
                         >
-                            <ChevronRight
-                                size={20}
-                                className="text-foreground/70 group-hover/nav:text-foreground transition-colors duration-200"
-                            />
-                            {/* Glow effect on hover */}
-                            <div className="absolute inset-0 rounded-full opacity-0 group-hover/nav:opacity-100 transition-opacity duration-300 -z-10 blur-md bg-gradient-to-r from-primary/20 to-accent/20" />
-                        </motion.button>
+                            <ChevronRight size={16} style={{ color: PLUM_MUTED }} />
+                        </button>
                     </div>
 
                     {/* Carousel Container */}
@@ -510,91 +553,183 @@ const Testimonials = () => {
                                             transition={{
                                                 duration: 0.5,
                                                 delay: Math.min(index * 0.1, 0.3),
-                                                ease: [0.22, 1, 0.36, 1],
+                                                ease: HERO_EASE,
                                             }}
                                             className="relative group/card h-full"
                                         >
-                                            {/* Card Layer 1: Outer glow */}
+                                            {/* Gradient border mask — mirrors hero panel layer C */}
                                             <div
-                                                className="absolute -inset-5 rounded-[2rem] blur-2xl group-hover/card:blur-3xl transition-all duration-500"
+                                                aria-hidden
+                                                className="pointer-events-none absolute inset-0"
                                                 style={{
-                                                    background:
-                                                        'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
-                                                    opacity: '0.25',
+                                                    borderRadius: '2rem',
+                                                    padding: '1px',
+                                                    background: PANEL_BORDER_GRADIENT,
+                                                    WebkitMask:
+                                                        'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                                                    WebkitMaskComposite: 'xor',
+                                                    maskComposite: 'exclude',
+                                                    zIndex: 10,
+                                                    transition: 'opacity 300ms ease',
                                                 }}
                                             />
 
-                                            {/* Card Layer 2: Gradient border */}
-                                            <div className="absolute inset-0 rounded-[2rem] -z-10">
-                                                <div className="w-full h-full rounded-[2rem] p-px">
-                                                    <div className="w-full h-full rounded-[2rem] bg-gradient-to-br from-white/35 via-white/12 to-white/25 dark:from-white/20 dark:via-white/8 dark:to-white/15" />
-                                                </div>
-                                            </div>
-
-                                            {/* Card Layer 3: Main glass panel */}
-                                            <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/5 dark:to-white/8 backdrop-blur-[20px] shadow-xl border border-white/20 dark:border-white/6 transition-all duration-500 group-hover/card:shadow-2xl h-full">
-                                                {/* Card shimmer */}
-                                                <div className="absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-transparent opacity-30 pointer-events-none" />
-                                                <div className="absolute inset-0 rounded-[2rem] bg-gradient-to-tl from-white/10 via-transparent to-transparent opacity-20 pointer-events-none" />
+                                            {/* Main glass surface — warm off-white, hero panel language */}
+                                            <div
+                                                className="relative overflow-hidden rounded-[2rem] h-full transition-all duration-500"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(160deg, rgba(255,253,250,0.78) 0%, rgba(252,248,242,0.72) 45%, rgba(250,245,238,0.68) 100%)',
+                                                    backdropFilter:
+                                                        'blur(20px) saturate(1.5) brightness(1.01)',
+                                                    WebkitBackdropFilter:
+                                                        'blur(20px) saturate(1.5) brightness(1.01)',
+                                                    border: `1px solid ${CHAMPAGNE_BORDER}`,
+                                                    boxShadow:
+                                                        '0 1px 0 rgba(255,255,255,0.88) inset, 0 4px 24px rgba(0,0,0,0.04)',
+                                                    zIndex: 2,
+                                                }}
+                                                onMouseEnter={(e) => {
+                                                    const el = e.currentTarget;
+                                                    el.style.boxShadow =
+                                                        '0 1px 0 rgba(255,255,255,0.88) inset, 0 8px 32px rgba(46,25,43,0.07)';
+                                                    el.style.borderColor = CHAMPAGNE_BORDER_HOVER;
+                                                }}
+                                                onMouseLeave={(e) => {
+                                                    const el = e.currentTarget;
+                                                    el.style.boxShadow =
+                                                        '0 1px 0 rgba(255,255,255,0.88) inset, 0 4px 24px rgba(0,0,0,0.04)';
+                                                    el.style.borderColor = CHAMPAGNE_BORDER;
+                                                }}
+                                            >
+                                                {/* Top decorative rule */}
+                                                <div
+                                                    aria-hidden
+                                                    className="absolute top-0 inset-x-0 h-px pointer-events-none"
+                                                    style={{
+                                                        background:
+                                                            TESTIMONIALS_DECORATIVE_LINE_GRADIENT,
+                                                    }}
+                                                />
 
                                                 <div className="relative z-10 flex flex-col h-full p-6 md:p-8">
-                                                    {/* Card header with quote mark */}
-                                                    <div className="flex items-start justify-between mb-4">
-                                                        <div className="flex gap-1">
+                                                    {/* Card header — rating + quote mark */}
+                                                    <div className="flex items-start justify-between mb-5">
+                                                        <div className="flex gap-0.5">
                                                             {[...Array(testimonial.rating)].map(
                                                                 (_, i) => (
                                                                     <Star
                                                                         key={i}
-                                                                        className="w-3.5 h-3.5 fill-yellow-400/70 text-yellow-400/70"
+                                                                        className="w-3 h-3"
+                                                                        style={{
+                                                                            fill: 'rgba(206,163,120,0.75)',
+                                                                            color: 'rgba(206,163,120,0.75)',
+                                                                        }}
                                                                     />
                                                                 )
                                                             )}
                                                         </div>
-                                                        <Quote className="w-5 h-5 text-primary/20" />
+                                                        <Quote
+                                                            className="w-4 h-4 flex-shrink-0"
+                                                            style={{
+                                                                color: TESTIMONIALS_DECORATIVE_DOT_COLOR,
+                                                                opacity: 0.6,
+                                                            }}
+                                                        />
                                                     </div>
 
                                                     {/* Testimonial text */}
                                                     <blockquote className="flex-grow mb-6">
-                                                        <p className="text-foreground/70 leading-relaxed text-sm md:text-base font-light line-clamp-5">
+                                                        <p
+                                                            className="leading-relaxed text-sm md:text-base font-light line-clamp-5"
+                                                            style={{
+                                                                color: PLUM_TEXT,
+                                                                ...premiumUiSansStyle,
+                                                            }}
+                                                        >
                                                             &ldquo;{testimonial.text}&rdquo;
                                                         </p>
                                                     </blockquote>
 
-                                                    {/* Author info with elegant separator */}
-                                                    <div className="mt-auto pt-5 border-t border-transparent">
+                                                    {/* Author — elegant separator + plum motif */}
+                                                    <div className="mt-auto pt-4">
+                                                        {/* Hairline rule */}
+                                                        <div
+                                                            className="mb-4 h-px"
+                                                            style={{
+                                                                background:
+                                                                    TESTIMONIALS_DECORATIVE_LINE_GRADIENT,
+                                                            }}
+                                                        />
                                                         <div className="flex items-center gap-3">
-                                                            {/* Avatar placeholder with gradient */}
-                                                            <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 border border-primary/15 flex items-center justify-center flex-shrink-0">
-                                                                <span className="text-sm font-medium text-foreground/60">
+                                                            {/* Initial monogram — champagne ring */}
+                                                            <div
+                                                                className="relative w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0"
+                                                                style={{
+                                                                    background:
+                                                                        'linear-gradient(135deg, rgba(255,253,250,0.9) 0%, rgba(252,248,242,0.85) 100%)',
+                                                                    border: `1px solid ${CHAMPAGNE_BORDER_HOVER}`,
+                                                                    boxShadow:
+                                                                        '0 1px 0 rgba(255,255,255,0.9) inset',
+                                                                }}
+                                                            >
+                                                                <span
+                                                                    className="text-xs font-medium"
+                                                                    style={{
+                                                                        color: PLUM_DEEP,
+                                                                        ...premiumUiSansStyle,
+                                                                    }}
+                                                                >
                                                                     {testimonial.author
                                                                         .charAt(0)
                                                                         .toUpperCase()}
                                                                 </span>
-                                                                <div
-                                                                    className="absolute inset-0 rounded-full -z-10 blur-sm"
-                                                                    style={{
-                                                                        background:
-                                                                            'radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%)',
-                                                                    }}
-                                                                />
                                                             </div>
                                                             <div className="min-w-0">
-                                                                <p className="font-medium text-foreground text-sm truncate">
+                                                                <p
+                                                                    className="font-medium text-sm truncate"
+                                                                    style={{
+                                                                        color: PLUM_TEXT,
+                                                                        ...premiumUiSansStyle,
+                                                                    }}
+                                                                >
                                                                     {testimonial.author}
                                                                 </p>
+                                                                {testimonial.procedure && (
+                                                                    <p
+                                                                        className="text-xs truncate mt-0.5"
+                                                                        style={{
+                                                                            color: PLUM_MUTED,
+                                                                            ...premiumUiSansStyle,
+                                                                        }}
+                                                                    >
+                                                                        {testimonial.procedure}
+                                                                    </p>
+                                                                )}
                                                                 {testimonial.doctor && (
-                                                                    <p className="text-xs text-foreground/50 truncate">
+                                                                    <p
+                                                                        className="text-xs truncate"
+                                                                        style={{
+                                                                            color: PLUM_FAINT,
+                                                                            ...premiumUiSansStyle,
+                                                                        }}
+                                                                    >
                                                                         {testimonial.doctor}
                                                                     </p>
                                                                 )}
-                                                                <p className="text-xs text-primary/70 font-medium truncate">
-                                                                    {testimonial.procedure}
-                                                                </p>
                                                             </div>
                                                         </div>
-                                                        <p className="text-xs text-foreground/35 mt-3">
-                                                            {testimonial.date}
-                                                        </p>
+                                                        {testimonial.date && (
+                                                            <p
+                                                                className="text-xs mt-3"
+                                                                style={{
+                                                                    color: PLUM_FAINT,
+                                                                    ...premiumUiSansStyle,
+                                                                }}
+                                                            >
+                                                                {testimonial.date}
+                                                            </p>
+                                                        )}
                                                     </div>
                                                 </div>
                                             </div>
@@ -605,23 +740,23 @@ const Testimonials = () => {
                         </div>
                     </div>
 
-                    {/* Dot Navigation - Hero-style with glass effect */}
+                    {/* Dot Navigation — plum-scale, hero dot language */}
                     {testimonials.length > itemsPerSlide && (
                         <div className="flex justify-center items-center gap-2 mt-10">
-                            {/* Previous dots button */}
+                            {/* Prev */}
                             <button
                                 onClick={goPrev}
                                 disabled={maxIndex === 0}
-                                className="p-2 rounded-full text-foreground/30 disabled:opacity-20 disabled:cursor-not-allowed hover:text-foreground/60 transition-colors"
+                                className="p-2 rounded-full transition-colors duration-200 disabled:opacity-20 disabled:cursor-not-allowed"
+                                style={{ color: PLUM_FAINT }}
                                 aria-label={t('a11y.previous', 'Poprzednie')}
                             >
-                                <ChevronLeft size={14} />
+                                <ChevronLeft size={13} />
                             </button>
 
                             {/* Dot indicators */}
                             <div className="flex gap-1.5 px-2">
                                 {Array.from({ length: maxIndex + 1 }).map((_, i) => {
-                                    // Show limited dots with ellipsis logic for large number of slides
                                     const showDot =
                                         itemsPerSlide >= testimonials.length
                                             ? true
@@ -635,9 +770,10 @@ const Testimonials = () => {
                                         return (
                                             <span
                                                 key={i}
-                                                className="text-foreground/20 text-xs mx-0.5"
+                                                className="text-xs mx-0.5"
+                                                style={{ color: PLUM_FAINT }}
                                             >
-                                                ...
+                                                ···
                                             </span>
                                         );
 
@@ -645,88 +781,107 @@ const Testimonials = () => {
                                         <button
                                             key={i}
                                             onClick={() => goToSlide(i)}
-                                            className={`relative h-2 rounded-full transition-all duration-300 ${
-                                                i === currentIndex
-                                                    ? 'w-8 bg-gradient-to-r from-primary to-accent'
-                                                    : 'w-2 bg-foreground/20 hover:bg-foreground/40'
-                                            }`}
+                                            className="relative h-1.5 rounded-full transition-all duration-300"
+                                            style={{
+                                                width: i === currentIndex ? '2rem' : '0.375rem',
+                                                background:
+                                                    i === currentIndex
+                                                        ? 'linear-gradient(90deg, rgba(119,82,98,0.7) 0%, rgba(91,59,74,0.85) 50%, rgba(119,82,98,0.7) 100%)'
+                                                        : 'rgba(119,82,98,0.18)',
+                                            }}
                                             aria-label={t('a11y.slide', {
                                                 defaultValue: 'Slajd {{index}}',
                                                 index: i + 1,
                                             })}
-                                        >
-                                            {i === currentIndex && (
-                                                <motion.div
-                                                    className="absolute inset-0 rounded-full bg-white/30"
-                                                    layoutId="activeDot"
-                                                    transition={{
-                                                        type: 'spring',
-                                                        stiffness: 300,
-                                                        damping: 30,
-                                                    }}
-                                                />
-                                            )}
-                                        </button>
+                                        />
                                     );
                                 })}
                             </div>
 
-                            {/* Next dots button */}
+                            {/* Next */}
                             <button
                                 onClick={goNext}
                                 disabled={maxIndex === 0}
-                                className="p-2 rounded-full text-foreground/30 disabled:opacity-20 disabled:cursor-not-allowed hover:text-foreground/60 transition-colors"
+                                className="p-2 rounded-full transition-colors duration-200 disabled:opacity-20 disabled:cursor-not-allowed"
+                                style={{ color: PLUM_FAINT }}
                                 aria-label={t('a11y.next', 'Następne')}
                             >
-                                <ChevronRight size={14} />
+                                <ChevronRight size={13} />
                             </button>
                         </div>
                     )}
 
-                    {/* Progress indicator */}
+                    {/* Progress counter — minimal, editorial */}
                     {testimonials.length > itemsPerSlide && (
                         <motion.div
-                            className="flex justify-center items-center gap-2 mt-4"
+                            className="flex justify-center items-center gap-2 mt-3"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             transition={{ delay: 0.5 }}
                         >
-                            <span className="text-xs text-foreground/30 font-light">
+                            <span
+                                className="text-xs font-light"
+                                style={{ color: PLUM_FAINT, ...premiumUiSansStyle }}
+                            >
                                 {currentIndex + 1}
                             </span>
-                            <div className="h-px w-8 bg-foreground/10" />
-                            <span className="text-xs text-foreground/30 font-light">
+                            <div
+                                className="h-px w-6"
+                                style={{ background: 'rgba(119,82,98,0.15)' }}
+                            />
+                            <span
+                                className="text-xs font-light"
+                                style={{ color: PLUM_FAINT, ...premiumUiSansStyle }}
+                            >
                                 {maxIndex + 1}
                             </span>
                         </motion.div>
                     )}
                 </div>
 
-                {/* CTA Section */}
+                {/* CTA — hero secondary button language */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    transition={{ duration: 0.6, delay: 0.3 }}
+                    transition={{ duration: 0.6, delay: 0.3, ease: HERO_EASE }}
                     className="text-center mt-12"
                 >
                     <a
                         href="https://www.znanylekarz.pl/placowki/amc-art-medical-center"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group/cta inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300 hover:shadow-[0_0_25px_rgba(139,92,246,0.12)]"
+                        className="group/cta inline-flex items-center gap-2.5 px-9 py-3.5 rounded-full transition-all duration-300"
+                        style={{
+                            background: 'transparent',
+                            border: '1px solid rgba(93,58,93,0.28)',
+                        }}
+                        onMouseEnter={(e) => {
+                            const el = e.currentTarget;
+                            el.style.background = 'rgba(93,58,93,0.05)';
+                            el.style.borderColor = 'rgba(93,58,93,0.45)';
+                        }}
+                        onMouseLeave={(e) => {
+                            const el = e.currentTarget;
+                            el.style.background = 'transparent';
+                            el.style.borderColor = 'rgba(93,58,93,0.28)';
+                        }}
                     >
                         <span
-                            className="relative z-10 flex items-center gap-2"
-                            style={{ fontFamily: premiumUiSansFontFamily }}
+                            className="relative z-10 text-sm font-medium uppercase"
+                            style={{
+                                letterSpacing: '0.14em',
+                                color: PLUM_MUTED,
+                                ...premiumUiSansStyle,
+                            }}
                         >
                             {t('testimonials.cta')}
-                            <ChevronRight
-                                size={16}
-                                className="group-hover/cta:translate-x-1 transition-transform duration-300"
-                            />
                         </span>
-                        <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover/cta:opacity-100 transition-opacity duration-300" />
+                        <ChevronRight
+                            size={14}
+                            className="group-hover/cta:translate-x-0.5 transition-transform duration-200"
+                            style={{ color: PLUM_MUTED }}
+                        />
                     </a>
                 </motion.div>
             </div>

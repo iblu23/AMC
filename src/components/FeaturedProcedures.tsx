@@ -10,12 +10,22 @@ import { adminApi, type Procedure } from '../services/adminApi';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { TransitionLink } from './TransitionLink';
 
-/* ─── Design tokens aligned with FuturisticHeroPanel / IntroGlassPanel ──── */
+/* ─── Design tokens — canonical FuturisticHeroPanel palette ──────────────── */
+
+const HERO_EASE: [number, number, number, number] = [0.22, 0.61, 0.36, 1];
 
 const SECTION_DECORATIVE_LINE_GRADIENT =
     'linear-gradient(90deg, transparent 0%, rgba(174, 145, 157, 0.45) 12%, rgba(174, 145, 159, 0.45) 24%, rgba(151, 124, 137, 0.45) 36%, rgba(143, 116, 129, 0.45) 48%, rgba(134, 104, 119, 0.45) 60%, rgba(119, 82, 98, 0.45) 72%, rgba(91, 59, 74, 0.45) 84%, rgba(63, 33, 46, 0.45) 92%, transparent 100%)';
 
-const SECTION_DECORATIVE_DOT_COLOR = 'rgba(119, 82, 98, 0.35)';
+const SECTION_DECORATIVE_DOT_COLOR = 'rgba(119, 82, 98, 0.42)';
+
+/** Plum-scale gradient border — mirrors FuturisticHeroPanel mask-border technique */
+const PLUM_BORDER_GRADIENT =
+    'linear-gradient(148deg, rgba(91, 59, 74, 0.55) 0%, rgba(119, 82, 98, 0.55) 18%, rgba(151, 124, 137, 0.55) 38%, rgba(174, 145, 157, 0.55) 50%, rgba(151, 124, 137, 0.55) 62%, rgba(134, 104, 119, 0.55) 82%, rgba(63, 33, 46, 0.55) 100%)';
+
+/** Warm off-white beige glass — matches FuturisticHeroPanel main surface */
+const WARM_GLASS_BG =
+    'linear-gradient(160deg, rgba(255, 253, 250, 0.78) 0%, rgba(252, 248, 242, 0.74) 45%, rgba(250, 245, 238, 0.70) 100%)';
 
 const getItemsPerView = (width: number) => {
     if (width >= 1536) return 4;
@@ -39,34 +49,57 @@ const setCarouselPosition = (
     container.scrollLeft = left;
 };
 
+/* ─── Mask-based plum gradient border ───────────────────────────────────── */
+
+const PlumBorder = ({
+    opacity,
+    thickness = '1px',
+    radius = '2rem',
+    className = '',
+}: {
+    opacity: number;
+    thickness?: string;
+    radius?: string;
+    className?: string;
+}) => (
+    <div
+        aria-hidden
+        className={`pointer-events-none absolute inset-0 ${className}`}
+        style={{
+            borderRadius: radius,
+            padding: thickness,
+            background: PLUM_BORDER_GRADIENT,
+            WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+            WebkitMaskComposite: 'xor',
+            maskComposite: 'exclude',
+            opacity,
+        }}
+    />
+);
+
+/* ─── Skeleton Card ───────────────────────────────────────────────────────── */
+
 const ProcedureSkeletonCard = () => (
     <div className="relative animate-pulse">
-        <div className="absolute inset-0 rounded-[2rem] p-px">
-            <div
-                className="h-full w-full rounded-[2rem]"
-                style={{
-                    background:
-                        'linear-gradient(135deg, rgba(255,255,255,0.3) 0%, rgba(206,162,119,0.15) 50%, rgba(255,255,255,0.3) 100%)',
-                }}
-            />
-        </div>
+        <PlumBorder opacity={0.3} />
         <div
-            className="relative z-10 overflow-hidden rounded-[2rem]"
+            className="relative overflow-hidden rounded-[2rem]"
             style={{
-                background:
-                    'linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.12) 100%)',
+                background: WARM_GLASS_BG,
                 backdropFilter: 'blur(20px)',
                 WebkitBackdropFilter: 'blur(20px)',
+                border: '1px solid rgba(206, 163, 120, 0.12)',
+                boxShadow: '0 1px 0 rgba(255,255,255,0.85) inset, 0 4px 18px rgba(0,0,0,0.04)',
             }}
         >
-            <div className="h-48 bg-primary/5 sm:h-64" />
-            <div className="space-y-3 p-4 sm:p-6">
-                <div className="h-5 w-3/4 rounded-lg bg-primary/8" />
-                <div className="space-y-2">
+            <div className="h-56 bg-primary/5 sm:h-72" />
+            <div className="space-y-3 p-6 sm:p-7">
+                <div className="h-5 w-3/4 rounded bg-primary/[0.08]" />
+                <div className="space-y-2 pt-1">
                     <div className="h-3 w-full rounded bg-primary/5" />
                     <div className="h-3 w-5/6 rounded bg-primary/5" />
                 </div>
-                <div className="mt-2 h-4 w-1/3 rounded bg-primary/8" />
+                <div className="mt-4 h-3 w-1/4 rounded bg-primary/[0.06]" />
             </div>
         </div>
     </div>
@@ -242,7 +275,7 @@ const FeaturedProcedures = () => {
         return (
             <section className="py-0 bg-transparent relative z-10">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8 mt-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-7 mt-8">
                         {Array.from({ length: 4 }).map((_, i) => (
                             <ProcedureSkeletonCard key={i} />
                         ))}
@@ -256,13 +289,19 @@ const FeaturedProcedures = () => {
         return (
             <section className="py-0 bg-transparent relative z-10">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                    <div className="flex flex-col items-center justify-center py-12 gap-4">
-                        <p className="text-muted-foreground text-sm">
+                    <div className="flex flex-col items-center justify-center py-16 gap-5">
+                        <p className="text-sm" style={{ color: 'rgba(46, 25, 43, 0.45)' }}>
                             {t('errors.loadFailed', 'Nie udało się załadować zabiegów.')}
                         </p>
                         <button
                             onClick={loadFeaturedProcedures}
-                            className="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-primary/90 transition-colors"
+                            className="px-6 py-2.5 text-[11px] font-medium uppercase tracking-[0.14em] rounded-full transition-all duration-300 hover:shadow-md"
+                            style={{
+                                background: WARM_GLASS_BG,
+                                border: '1px solid rgba(119, 82, 98, 0.28)',
+                                color: 'rgb(119, 82, 98)',
+                                backdropFilter: 'blur(12px)',
+                            }}
                         >
                             {t('buttons.retry', 'Spróbuj ponownie')}
                         </button>
@@ -293,34 +332,26 @@ const FeaturedProcedures = () => {
                     }
                 `}</style>
 
+                {/* ── Section header ─────────────────────────────────────── */}
                 <motion.div
-                    className="relative group w-full mb-6 sm:mb-8"
+                    className="relative w-full mb-10 sm:mb-12"
                     initial={prefersReducedMotion ? false : { opacity: 0, y: 30 }}
                     whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
                     viewport={prefersReducedMotion ? undefined : { once: true }}
                     transition={
                         prefersReducedMotion
                             ? undefined
-                            : { duration: 0.8, ease: [0.22, 0.61, 0.36, 1] }
+                            : { duration: 0.8, ease: HERO_EASE }
                     }
                 >
-                    {/* ═══ BORDER — Mask-based gradient stroke (1/3 of hero = ~5 px) ═══ */}
+                    {/* Plum mask-border */}
                     <div
                         aria-hidden
                         className="pointer-events-none absolute inset-0"
                         style={{
                             borderRadius: '2rem',
                             padding: '5px',
-                            background: `linear-gradient(
-                                148deg,
-                                rgba(91, 59, 74, 0.55)     0%,
-                                rgba(119, 82, 98, 0.55)   18%,
-                                rgba(151, 124, 137, 0.55)  38%,
-                                rgba(174, 145, 157, 0.55)  50%,
-                                rgba(151, 124, 137, 0.55)  62%,
-                                rgba(134, 104, 119, 0.55)  82%,
-                                rgba(63, 33, 46, 0.55)    100%
-                            )`,
+                            background: PLUM_BORDER_GRADIENT,
                             WebkitMask:
                                 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
                             WebkitMaskComposite: 'xor',
@@ -329,16 +360,11 @@ const FeaturedProcedures = () => {
                         }}
                     />
 
-                    {/* ═══ MAIN PANEL — warm off-white beige glass surface ═══ */}
+                    {/* Warm glass panel */}
                     <div
                         className="relative overflow-hidden rounded-[2rem]"
                         style={{
-                            background: `linear-gradient(
-                                160deg,
-                                rgba(255, 253, 250, 0.78) 0%,
-                                rgba(252, 248, 242, 0.74) 45%,
-                                rgba(250, 245, 238, 0.70) 100%
-                            )`,
+                            background: WARM_GLASS_BG,
                             backdropFilter: 'blur(28px) saturate(1.6) brightness(1.02)',
                             WebkitBackdropFilter: 'blur(28px) saturate(1.6) brightness(1.02)',
                             border: '1px solid rgba(206, 163, 120, 0.18)',
@@ -347,20 +373,19 @@ const FeaturedProcedures = () => {
                             zIndex: 2,
                         }}
                     >
-                        {/* Top decorative rule */}
+                        {/* Top plum rule */}
                         <div
                             aria-hidden
                             className="absolute top-0 inset-x-0 h-px pointer-events-none"
                             style={{ background: SECTION_DECORATIVE_LINE_GRADIENT }}
                         />
-                        {/* Bottom decorative rule */}
+                        {/* Bottom plum rule */}
                         <div
                             aria-hidden
                             className="absolute bottom-0 inset-x-0 h-px pointer-events-none"
                             style={{ background: SECTION_DECORATIVE_LINE_GRADIENT }}
                         />
-
-                        {/* Subtle inner radial highlight */}
+                        {/* Inner radial highlight */}
                         <div
                             aria-hidden
                             className="absolute inset-0 rounded-[2rem] pointer-events-none"
@@ -370,8 +395,8 @@ const FeaturedProcedures = () => {
                             }}
                         />
 
-                        <div className="relative z-10 p-6 md:p-8 lg:p-10">
-                            <div className="space-y-8">
+                        <div className="relative z-10 p-8 md:p-10 lg:p-12">
+                            <div className="space-y-7">
                                 {/* Tag with plum decorative lines */}
                                 <div className="flex items-center justify-center gap-3">
                                     <div
@@ -393,8 +418,9 @@ const FeaturedProcedures = () => {
                                     />
                                 </div>
 
+                                {/* Title */}
                                 <h3
-                                    className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight leading-tight text-center"
+                                    className="font-script text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-tight text-center"
                                     style={{ color: 'rgb(119, 82, 98)' }}
                                 >
                                     {t('home.recommended.title.regular')}{' '}
@@ -403,7 +429,7 @@ const FeaturedProcedures = () => {
                                     </span>
                                 </h3>
 
-                                {/* Plum decorative divider */}
+                                {/* Plum divider */}
                                 <motion.div
                                     className="flex justify-center"
                                     initial={{ opacity: 0, scaleX: 0 }}
@@ -412,12 +438,12 @@ const FeaturedProcedures = () => {
                                     transition={{
                                         duration: 0.5,
                                         delay: 0.3,
-                                        ease: [0.22, 0.61, 0.36, 1],
+                                        ease: HERO_EASE,
                                     }}
                                     style={{ transformOrigin: 'center center' }}
                                 >
                                     <div
-                                        className="h-[2px] w-20 rounded-full"
+                                        className="h-[1px] w-24 rounded-full"
                                         style={{
                                             background:
                                                 'linear-gradient(90deg, transparent 0%, rgba(119, 82, 98, 0.5) 25%, rgba(91, 59, 74, 0.7) 50%, rgba(119, 82, 98, 0.5) 75%, transparent 100%)',
@@ -425,24 +451,25 @@ const FeaturedProcedures = () => {
                                     />
                                 </motion.div>
 
+                                {/* Subtitle */}
                                 <p
-                                    className="text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light text-center"
+                                    className="text-base sm:text-lg max-w-2xl mx-auto leading-relaxed font-light text-center"
                                     style={{ color: 'rgba(46, 25, 43, 0.70)' }}
                                 >
                                     {t('home.recommended.subtitle')}
                                 </p>
 
-                                {/* Bottom ornament — diamond dot motif */}
+                                {/* Diamond ornament */}
                                 <motion.div
-                                    className="flex justify-center pt-2"
+                                    className="flex justify-center"
                                     initial={{ opacity: 0 }}
                                     whileInView={{ opacity: 1 }}
                                     viewport={{ once: true }}
                                     transition={{ duration: 0.4, delay: 0.5 }}
                                 >
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex items-center gap-2.5">
                                         <div
-                                            className="h-px w-7"
+                                            className="h-px w-8"
                                             style={{
                                                 background:
                                                     'linear-gradient(to right, transparent, rgba(143, 116, 129, 0.30))',
@@ -453,7 +480,7 @@ const FeaturedProcedures = () => {
                                             style={{ background: SECTION_DECORATIVE_DOT_COLOR }}
                                         />
                                         <div
-                                            className="h-px w-7"
+                                            className="h-px w-8"
                                             style={{
                                                 background:
                                                     'linear-gradient(to left, transparent, rgba(143, 116, 129, 0.30))',
@@ -466,93 +493,136 @@ const FeaturedProcedures = () => {
                     </div>
                 </motion.div>
 
-                <p className="mb-4 text-sm text-foreground/50">
-                    {t('home.recommended.count', {
-                        count: procedures.length,
-                        defaultValue: `${procedures.length} polecanych zabiegów`,
-                    })}
-                </p>
-
+                {/* ── Carousel ──────────────────────────────────────────── */}
                 <div className="relative">
-                    {/* Unified ambient glow — always-on, wraps every card as one continuous field */}
+                    {/* Ambient glow — plum palette, no violet */}
                     <div
+                        aria-hidden
                         className="absolute -inset-x-2 inset-y-0 rounded-[2.5rem] blur-3xl -z-10 pointer-events-none"
                         style={{
                             background:
-                                'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
-                            opacity: '0.35',
+                                'linear-gradient(135deg, rgba(119, 82, 98, 0.07) 0%, rgba(206, 162, 119, 0.05) 50%, rgba(255, 253, 250, 0.03) 100%)',
+                            opacity: 0.6,
                         }}
                     />
+
                     {showNavigation && (
                         <>
-                            {/* Glass edge fades */}
+                            {/* Edge fades */}
                             <div
-                                className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-16 sm:block"
+                                className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-12 sm:block"
                                 style={{
                                     background:
-                                        'linear-gradient(to right, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 40%, transparent 100%)',
+                                        'linear-gradient(to right, rgba(255,253,250,0.12) 0%, transparent 100%)',
                                 }}
                             />
                             <div
-                                className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-16 sm:block"
+                                className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-12 sm:block"
                                 style={{
                                     background:
-                                        'linear-gradient(to left, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 40%, transparent 100%)',
+                                        'linear-gradient(to left, rgba(255,253,250,0.12) 0%, transparent 100%)',
                                 }}
                             />
 
-                            {/* Desktop side navigation */}
-                            <div className="absolute -left-4 top-1/2 z-20 hidden -translate-y-1/2 md:block">
+                            {/* Desktop — prev */}
+                            <div className="absolute -left-5 top-1/2 z-20 hidden -translate-y-1/2 md:block">
                                 <button
                                     type="button"
                                     onClick={() =>
                                         scrollToIndex(carouselState.activeIndex - scrollStep)
                                     }
                                     disabled={!carouselState.canScrollPrev}
-                                    className="group/nav relative flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-white/30 shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-white/50 disabled:cursor-not-allowed disabled:opacity-30"
+                                    className="group/nav relative flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-25"
+                                    style={{
+                                        background: WARM_GLASS_BG,
+                                        backdropFilter: 'blur(16px)',
+                                        WebkitBackdropFilter: 'blur(16px)',
+                                        border: '1px solid rgba(206, 163, 120, 0.2)',
+                                        boxShadow:
+                                            '0 2px 12px rgba(46, 25, 43, 0.07), 0 1px 0 rgba(255,255,255,0.9) inset',
+                                    }}
                                     aria-label={t(
                                         'home.recommended.previous',
                                         'Poprzednie polecane zabiegi'
                                     )}
                                     aria-controls="featured-procedures-carousel"
                                 >
-                                    <ChevronLeft
-                                        size={20}
-                                        className="text-foreground/70 transition-colors duration-200 group-hover/nav:text-foreground"
+                                    {/* Plum hover border */}
+                                    <div
+                                        aria-hidden
+                                        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/nav:opacity-100"
+                                        style={{
+                                            borderRadius: '50%',
+                                            padding: '1px',
+                                            background: PLUM_BORDER_GRADIENT,
+                                            WebkitMask:
+                                                'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                                            WebkitMaskComposite: 'xor',
+                                            maskComposite: 'exclude',
+                                        }}
                                     />
-                                    <div className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-primary/20 to-accent/20 opacity-0 blur-md transition-opacity duration-300 group-hover/nav:opacity-100" />
+                                    <ChevronLeft
+                                        size={17}
+                                        strokeWidth={1.5}
+                                        style={{ color: 'rgba(46, 25, 43, 0.5)' }}
+                                        className="transition-colors duration-300 group-hover/nav:text-[rgb(119,82,98)]"
+                                    />
                                 </button>
                             </div>
 
-                            <div className="absolute -right-4 top-1/2 z-20 hidden -translate-y-1/2 md:block">
+                            {/* Desktop — next */}
+                            <div className="absolute -right-5 top-1/2 z-20 hidden -translate-y-1/2 md:block">
                                 <button
                                     type="button"
                                     onClick={() =>
                                         scrollToIndex(carouselState.activeIndex + scrollStep)
                                     }
                                     disabled={!carouselState.canScrollNext}
-                                    className="group/nav relative flex h-12 w-12 items-center justify-center rounded-full border border-white/40 bg-white/30 shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-white/50 disabled:cursor-not-allowed disabled:opacity-30"
+                                    className="group/nav relative flex h-11 w-11 items-center justify-center rounded-full transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-25"
+                                    style={{
+                                        background: WARM_GLASS_BG,
+                                        backdropFilter: 'blur(16px)',
+                                        WebkitBackdropFilter: 'blur(16px)',
+                                        border: '1px solid rgba(206, 163, 120, 0.2)',
+                                        boxShadow:
+                                            '0 2px 12px rgba(46, 25, 43, 0.07), 0 1px 0 rgba(255,255,255,0.9) inset',
+                                    }}
                                     aria-label={t(
                                         'home.recommended.next',
                                         'Następne polecane zabiegi'
                                     )}
                                     aria-controls="featured-procedures-carousel"
                                 >
-                                    <ChevronRight
-                                        size={20}
-                                        className="text-foreground/70 transition-colors duration-200 group-hover/nav:text-foreground"
+                                    <div
+                                        aria-hidden
+                                        className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/nav:opacity-100"
+                                        style={{
+                                            borderRadius: '50%',
+                                            padding: '1px',
+                                            background: PLUM_BORDER_GRADIENT,
+                                            WebkitMask:
+                                                'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                                            WebkitMaskComposite: 'xor',
+                                            maskComposite: 'exclude',
+                                        }}
                                     />
-                                    <div className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-primary/20 to-accent/20 opacity-0 blur-md transition-opacity duration-300 group-hover/nav:opacity-100" />
+                                    <ChevronRight
+                                        size={17}
+                                        strokeWidth={1.5}
+                                        style={{ color: 'rgba(46, 25, 43, 0.5)' }}
+                                        className="transition-colors duration-300 group-hover/nav:text-[rgb(119,82,98)]"
+                                    />
                                 </button>
                             </div>
                         </>
                     )}
 
+                    {/* Scroll track */}
                     <div
                         ref={carouselRef}
                         id="featured-procedures-carousel"
                         data-bp="featured-procedures-carousel"
-                        className="featured-procedures-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 sm:gap-8"
+                        className="featured-procedures-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 sm:gap-7"
                         role="region"
                         aria-label={t(
                             'home.recommended.carouselRegion',
@@ -564,66 +634,73 @@ const FeaturedProcedures = () => {
                             <div
                                 key={procedure.id}
                                 data-featured-procedure-card="true"
-                                className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-1rem)] lg:w-[calc((100%-2rem)/3)] 2xl:w-[calc((100%-6rem)/4)]"
+                                className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-0.875rem)] lg:w-[calc((100%-3.5rem)/3)] 2xl:w-[calc((100%-5.25rem)/4)]"
                             >
                                 <motion.div
                                     initial={{ opacity: 0, y: 20 }}
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true }}
-                                    transition={{ delay: index * 0.08 }}
+                                    transition={{
+                                        delay: index * 0.07,
+                                        duration: 0.55,
+                                        ease: HERO_EASE,
+                                    }}
+                                    className="h-full"
                                 >
                                     <TransitionLink
                                         to={`/zabiegi/${procedure.slug}`}
-                                        className="group relative block h-full transition-transform duration-300 active:scale-[0.98] sm:hover:scale-[1.02]"
+                                        className="group relative block h-full transition-transform duration-500 active:scale-[0.98] sm:hover:scale-[1.02]"
                                     >
-                                        {/* Layer 0: Ambient glow */}
+                                        {/* Plum gradient border — brightens on hover */}
                                         <div
-                                            className="absolute -inset-3 rounded-[2.5rem] blur-2xl opacity-[0.10] transition-all duration-700 group-hover:opacity-[0.22]"
+                                            aria-hidden
+                                            className="pointer-events-none absolute inset-0 opacity-50 transition-opacity duration-500 group-hover:opacity-100"
                                             style={{
-                                                background:
-                                                    'linear-gradient(135deg, var(--beige-iris-hex, #ede8f5) 0%, var(--beige-cashmere-hex, #f0e8ef) 50%, var(--beige-richest-hex, #cea277) 100%)',
+                                                borderRadius: '2rem',
+                                                padding: '1px',
+                                                background: PLUM_BORDER_GRADIENT,
+                                                WebkitMask:
+                                                    'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                                                WebkitMaskComposite: 'xor',
+                                                maskComposite: 'exclude',
+                                                zIndex: 10,
                                             }}
                                         />
-                                        {/* Layer 1: Purple/gold glow */}
+
+                                        {/* Warm glass surface — same as FuturisticHeroPanel */}
                                         <div
-                                            className="absolute -inset-0.5 rounded-[2.1rem] blur-lg opacity-[0.15] transition-all duration-500 group-hover:opacity-[0.4]"
+                                            className="relative z-[2] flex h-full flex-col overflow-hidden rounded-[2rem] transition-shadow duration-700 group-hover:shadow-xl"
                                             style={{
-                                                background:
-                                                    'linear-gradient(135deg, rgba(206, 162, 119, 0.35) 0%, rgba(45, 32, 44, 0.25) 100%)',
-                                            }}
-                                        />
-                                        {/* Layer 2: Gradient border frame */}
-                                        <div className="absolute inset-0 rounded-[2rem] p-px">
-                                            <div
-                                                className="h-full w-full rounded-[2rem] transition-all duration-500"
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(135deg, rgba(255,255,255,0.35) 0%, rgba(206,162,119,0.2) 50%, rgba(255,255,255,0.35) 100%)',
-                                                }}
-                                            />
-                                        </div>
-                                        {/* Layer 3: Main glass panel */}
-                                        <div
-                                            className="relative z-10 h-full overflow-hidden rounded-[2rem] transition-shadow duration-500 group-hover:shadow-2xl"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.22) 100%)',
-                                                backdropFilter: 'blur(20px)',
-                                                WebkitBackdropFilter: 'blur(20px)',
+                                                background: WARM_GLASS_BG,
+                                                backdropFilter:
+                                                    'blur(24px) saturate(1.5) brightness(1.01)',
+                                                WebkitBackdropFilter:
+                                                    'blur(24px) saturate(1.5) brightness(1.01)',
+                                                border: '1px solid rgba(206, 163, 120, 0.14)',
                                                 boxShadow:
-                                                    '0 15px 35px -10px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.35)',
+                                                    '0 1px 0 rgba(255,255,255,0.88) inset, 0 4px 20px rgba(0,0,0,0.04)',
                                             }}
                                         >
-                                            {/* Layer 4: Radial highlights */}
+                                            {/* Top plum rule */}
                                             <div
-                                                className="pointer-events-none absolute inset-0 z-20 rounded-[2rem]"
+                                                aria-hidden
+                                                className="absolute top-0 inset-x-0 h-px pointer-events-none z-10"
                                                 style={{
-                                                    background:
-                                                        'radial-gradient(ellipse at 30% 0%, rgba(255,255,255,0.25) 0%, transparent 50%), radial-gradient(ellipse at 70% 100%, rgba(206, 162, 119, 0.08) 0%, transparent 40%)',
+                                                    background: SECTION_DECORATIVE_LINE_GRADIENT,
                                                 }}
                                             />
+                                            {/* Radial inner highlight */}
+                                            <div
+                                                aria-hidden
+                                                className="pointer-events-none absolute inset-0 z-[9] rounded-[2rem]"
+                                                style={{
+                                                    background:
+                                                        'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.18) 0%, transparent 55%)',
+                                                }}
+                                            />
+
                                             {/* Image */}
-                                            <div className="relative h-48 overflow-hidden sm:h-64">
+                                            <div className="relative h-56 shrink-0 overflow-hidden sm:h-72">
                                                 <OptimizedImage
                                                     src={
                                                         procedure.image_url ||
@@ -634,23 +711,58 @@ const FeaturedProcedures = () => {
                                                     decoding="async"
                                                     width="800"
                                                     height="600"
-                                                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
                                                 />
-                                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-black/15 to-transparent" />
-                                                {/* Shimmer on hover */}
-                                                <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                                                {/* Soft gradient overlay */}
+                                                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent" />
+                                                {/* Subtle shimmer on hover */}
+                                                <div
+                                                    className="absolute inset-0 opacity-0 transition-opacity duration-700 group-hover:opacity-100 pointer-events-none"
+                                                    aria-hidden
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(120deg, transparent 30%, rgba(255,253,250,0.06) 50%, transparent 70%)',
+                                                    }}
+                                                />
                                             </div>
+
                                             {/* Content */}
-                                            <div className="relative z-10 flex h-[calc(100%-12rem)] flex-col p-4 sm:h-[calc(100%-16rem)] sm:p-6">
-                                                <h4 className="mb-2 text-lg leading-tight text-foreground transition-colors duration-300 group-hover:text-primary sm:mb-3 sm:text-xl sm:font-normal">
+                                            <div className="flex flex-1 flex-col p-6 sm:p-7">
+                                                {/* Procedure name */}
+                                                <h4
+                                                    className="mb-3 font-script text-xl leading-snug tracking-tight sm:text-2xl"
+                                                    style={{ color: 'rgba(46, 25, 43, 0.88)' }}
+                                                >
                                                     {procedure.name}
                                                 </h4>
-                                                <p className="mb-3 line-clamp-3 text-sm leading-relaxed text-foreground/60 sm:mb-4">
+
+                                                {/* Expanding plum underline on hover */}
+                                                <div
+                                                    className="mb-4 h-px w-8 transition-all duration-500 group-hover:w-14"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(to right, rgba(119, 82, 98, 0.55), transparent)',
+                                                    }}
+                                                />
+
+                                                {/* Description */}
+                                                <p
+                                                    className="mb-5 line-clamp-2 text-sm leading-relaxed"
+                                                    style={{ color: 'rgba(46, 25, 43, 0.50)' }}
+                                                >
                                                     {procedure.description ||
                                                         t('home.recommended.defaultDescription')}
                                                 </p>
-                                                <div className="mt-auto flex items-center gap-2 text-sm font-medium text-primary transition-all duration-300 group-hover:gap-4">
-                                                    {t('buttons.seeMore')} <ArrowRight size={16} />
+
+                                                {/* CTA */}
+                                                <div
+                                                    className="mt-auto flex items-center gap-1.5 transition-all duration-500 group-hover:gap-3"
+                                                    style={{ color: 'rgb(119, 82, 98)' }}
+                                                >
+                                                    <span className="font-sans text-[11px] font-medium uppercase tracking-[0.14em]">
+                                                        {t('buttons.seeMore')}
+                                                    </span>
+                                                    <ArrowRight size={12} strokeWidth={1.75} />
                                                 </div>
                                             </div>
                                         </div>
@@ -660,37 +772,85 @@ const FeaturedProcedures = () => {
                         ))}
                     </div>
 
-                    {/* Mobile navigation */}
+                    {/* Mobile navigation — dot indicators */}
                     {showNavigation && (
-                        <div className="mt-4 flex items-center justify-center gap-3 md:hidden">
+                        <div className="mt-6 flex items-center justify-center gap-5 md:hidden">
                             <motion.button
                                 type="button"
                                 onClick={() =>
                                     scrollToIndex(carouselState.activeIndex - scrollStep)
                                 }
                                 disabled={!carouselState.canScrollPrev}
-                                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/25 shadow-sm backdrop-blur-sm transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-25"
+                                className="flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-20"
+                                style={{
+                                    background: WARM_GLASS_BG,
+                                    border: '1px solid rgba(206, 163, 120, 0.2)',
+                                    boxShadow: '0 1px 0 rgba(255,255,255,0.85) inset',
+                                }}
                                 whileTap={{ scale: 0.92 }}
                                 aria-label={t('home.recommended.previous', 'Poprzednie')}
                                 aria-controls="featured-procedures-carousel"
                             >
-                                <ChevronLeft size={16} className="text-foreground/60" />
+                                <ChevronLeft
+                                    size={15}
+                                    strokeWidth={1.5}
+                                    style={{ color: 'rgba(46, 25, 43, 0.5)' }}
+                                />
                             </motion.button>
-                            <span className="text-xs tabular-nums text-foreground/40">
-                                {carouselState.activeIndex + 1} / {procedures.length}
-                            </span>
+
+                            {/* Dot indicators */}
+                            <div
+                                role="tablist"
+                                aria-label={t(
+                                    'home.recommended.carouselRegion',
+                                    'Nawigacja karuzeli'
+                                )}
+                                className="flex items-center gap-1.5"
+                            >
+                                {Array.from({
+                                    length: Math.min(procedures.length, 8),
+                                }).map((_, i) => (
+                                    <button
+                                        key={i}
+                                        role="tab"
+                                        aria-selected={i === carouselState.activeIndex}
+                                        aria-label={`${t('home.recommended.procedure', 'Zabieg')} ${i + 1}`}
+                                        onClick={() => scrollToIndex(i)}
+                                        className="transition-all duration-300"
+                                        style={{
+                                            width: i === carouselState.activeIndex ? '20px' : '6px',
+                                            height: '4px',
+                                            borderRadius: '2px',
+                                            background:
+                                                i === carouselState.activeIndex
+                                                    ? 'rgb(119, 82, 98)'
+                                                    : 'rgba(119, 82, 98, 0.22)',
+                                        }}
+                                    />
+                                ))}
+                            </div>
+
                             <motion.button
                                 type="button"
                                 onClick={() =>
                                     scrollToIndex(carouselState.activeIndex + scrollStep)
                                 }
                                 disabled={!carouselState.canScrollNext}
-                                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-white/25 shadow-sm backdrop-blur-sm transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-25"
+                                className="flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-20"
+                                style={{
+                                    background: WARM_GLASS_BG,
+                                    border: '1px solid rgba(206, 163, 120, 0.2)',
+                                    boxShadow: '0 1px 0 rgba(255,255,255,0.85) inset',
+                                }}
                                 whileTap={{ scale: 0.92 }}
                                 aria-label={t('home.recommended.next', 'Następne')}
                                 aria-controls="featured-procedures-carousel"
                             >
-                                <ChevronRight size={16} className="text-foreground/60" />
+                                <ChevronRight
+                                    size={15}
+                                    strokeWidth={1.5}
+                                    style={{ color: 'rgba(46, 25, 43, 0.5)' }}
+                                />
                             </motion.button>
                         </div>
                     )}
