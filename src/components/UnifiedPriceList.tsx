@@ -170,7 +170,7 @@ function DoctorPriceRow({
 
     return (
         <div
-            className="flex items-center justify-between gap-4 py-3.5 px-5 transition-all duration-200 group/drow"
+            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 py-3 sm:py-3.5 px-3 sm:px-5 transition-all duration-200 group/drow"
             style={{ background: 'transparent' }}
         >
             {/* Hover background */}
@@ -181,11 +181,11 @@ function DoctorPriceRow({
                         'linear-gradient(90deg,rgba(240,232,223,0.55) 0%,rgba(245,237,228,0.3) 100%)',
                 }}
             />
-            <div className="relative flex items-center gap-3.5 min-w-0 flex-1">
+            <div className="relative flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
                 <DoctorAvatar name={displayName} imageUrl={doctor?.image_url} size={37} />
                 <div className="min-w-0">
                     <span
-                        className="text-[16px] font-semibold text-[#3F212E] block truncate tracking-[-0.01em]"
+                        className="text-[14px] sm:text-[16px] font-semibold text-[#3F212E] block truncate tracking-[-0.01em]"
                         style={{ fontFamily: procedureDisplayFontFamily }}
                     >
                         {displayName}
@@ -202,9 +202,9 @@ function DoctorPriceRow({
             </div>
             {/* Connector */}
             <div className="amc-connector mx-3 hidden sm:block" />
-            <div className="relative flex items-center gap-2 shrink-0">
+            <div className="relative flex items-center gap-2 shrink-0 pl-[49px] sm:pl-0">
                 <span
-                    className="text-lg font-bold text-[#3F212E] tracking-wide"
+                    className="text-base sm:text-lg font-bold text-[#3F212E] tracking-wide"
                     style={{
                         fontFamily: pricingMonoFontFamily,
                         fontVariantNumeric: 'tabular-nums',
@@ -253,7 +253,7 @@ function DoctorFilterDropdown({
             <button
                 type="button"
                 onClick={() => setOpen((p) => !p)}
-                className="flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-[13px] font-semibold text-[#5B3B4A] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 max-w-[260px] tracking-wide"
+                className="flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-[13px] font-semibold text-[#5B3B4A] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 max-w-full sm:max-w-[260px] tracking-wide min-h-[44px]"
                 style={ctrlBtnInlineStyle}
                 aria-expanded={open}
                 aria-haspopup="listbox"
@@ -274,7 +274,7 @@ function DoctorFilterDropdown({
                         transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                         role="listbox"
                         aria-label={t('pricing.filterByDoctor', 'Filter by doctor')}
-                        className="absolute left-0 top-full z-50 mt-2 w-72 max-h-72 overflow-y-auto rounded-2xl py-1.5 amc-glass amc-scroll"
+                        className="absolute left-0 sm:left-0 right-0 sm:right-auto top-full z-50 mt-2 w-auto sm:w-72 max-h-72 overflow-y-auto rounded-2xl py-1.5 amc-glass amc-scroll"
                         style={{
                             background: 'rgba(250,248,245,0.92)',
                             border: '1px solid rgba(174,145,157,0.3)',
@@ -424,13 +424,13 @@ function ProcedureRow({
             whileHover={animConfig.procedureHover}
         >
             {/* Row container */}
-            <div className="relative flex items-start gap-1.5">
+            <div className="relative flex items-start gap-1 sm:gap-1.5">
                 {/* Expand chevron */}
                 {hasExpandableContent ? (
                     <button
                         type="button"
                         onClick={() => setExpanded((p) => !p)}
-                        className="shrink-0 w-7 h-7 mt-4 flex items-center justify-center rounded-lg transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30"
+                        className="shrink-0 w-8 h-8 sm:w-7 sm:h-7 mt-3.5 sm:mt-4 flex items-center justify-center rounded-lg transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30"
                         style={{ color: expanded ? '#775262' : '#AE919D' }}
                         aria-label={
                             expanded
@@ -447,12 +447,12 @@ function ProcedureRow({
                         </motion.div>
                     </button>
                 ) : (
-                    <div className="shrink-0 w-7 mt-4" aria-hidden />
+                    <div className="shrink-0 w-8 sm:w-7 mt-3.5 sm:mt-4" aria-hidden />
                 )}
 
                 {/* Procedure content */}
                 <div
-                    className="relative flex-1 flex items-start justify-between py-4 px-4 rounded-2xl transition-all duration-300 text-left min-w-0 overflow-hidden"
+                    className="relative flex-1 flex flex-col sm:flex-row sm:items-start justify-between py-3 sm:py-4 px-2 sm:px-4 rounded-2xl transition-all duration-300 text-left min-w-0 overflow-hidden"
                     style={{ background: expanded ? 'rgba(245,237,228,0.45)' : 'transparent' }}
                     aria-label={`${procedure.name} — ${primaryDisplayPrice}`}
                 >
@@ -466,9 +466,9 @@ function ProcedureRow({
                     />
 
                     {/* Left: name + meta */}
-                    <div className="relative z-10 min-w-0 flex-shrink pr-4">
+                    <div className="relative z-10 min-w-0 flex-shrink pr-0 sm:pr-4">
                         <span
-                            className="text-[18px] lg:text-[19px] font-extrabold text-[#3F212E] block leading-snug tracking-[-0.01em]"
+                            className="text-[15px] sm:text-[18px] lg:text-[19px] font-extrabold text-[#3F212E] block leading-snug tracking-[-0.01em]"
                             style={{ fontFamily: procedureDisplayFontFamily }}
                         >
                             {procedure.name}
@@ -563,7 +563,7 @@ function ProcedureRow({
                     />
 
                     {/* Right: price */}
-                    <div className="relative z-10 flex shrink-0 flex-col items-end gap-1 mt-0.5">
+                    <div className="relative z-10 flex shrink-0 flex-col items-start sm:items-end gap-1 mt-1 sm:mt-0.5">
                         <div className="flex items-baseline gap-2">
                             {hasMultipleDoctors && (
                                 <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#AE919D]">
@@ -571,7 +571,7 @@ function ProcedureRow({
                                 </span>
                             )}
                             <span
-                                className="amc-price-shimmer text-xl lg:text-2xl font-black tracking-wide"
+                                className="amc-price-shimmer text-lg sm:text-xl lg:text-2xl font-black tracking-wide"
                                 style={{
                                     fontFamily: pricingMonoFontFamily,
                                     fontVariantNumeric: 'tabular-nums',
@@ -623,7 +623,7 @@ function ProcedureRow({
                         className="overflow-hidden"
                     >
                         <div
-                            className="ml-8 mr-1 mb-4 mt-1 rounded-2xl overflow-hidden amc-glass relative"
+                            className="ml-1 sm:ml-8 mr-1 mb-4 mt-1 rounded-2xl overflow-hidden amc-glass relative"
                             style={{
                                 background:
                                     'linear-gradient(145deg,rgba(250,248,245,0.85) 0%,rgba(245,237,228,0.75) 100%)',
@@ -635,11 +635,11 @@ function ProcedureRow({
                             {/* Description section */}
                             {description && (
                                 <div
-                                    className="px-6 py-5"
+                                    className="px-4 py-4 sm:px-6 sm:py-5"
                                     style={{ borderBottom: '1px solid rgba(174,145,157,0.2)' }}
                                 >
                                     <p
-                                        className="text-[15px] leading-relaxed text-[#5B3B4A] tracking-[0.01em]"
+                                        className="text-[13px] sm:text-[15px] leading-relaxed text-[#5B3B4A] tracking-[0.01em]"
                                         style={{ fontFamily: procedureDisplayFontFamily }}
                                     >
                                         {description}
@@ -651,7 +651,7 @@ function ProcedureRow({
                             {(additionalFieldEntries.length > 0 ||
                                 additionalCostEntries.length > 0) && (
                                 <div
-                                    className="relative px-6 py-5 overflow-hidden"
+                                    className="relative px-4 py-4 sm:px-6 sm:py-5 overflow-hidden"
                                     style={{
                                         borderBottom:
                                             namedDoctors.length > 0
@@ -729,7 +729,7 @@ function ProcedureRow({
                                                             : {}
                                                     }
                                                 >
-                                                    <div className="flex items-center gap-2 min-w-0 shrink-0 max-w-[55%]">
+                                                    <div className="flex items-center gap-2 min-w-0 shrink-0 max-w-[45%] sm:max-w-[55%]">
                                                         <div
                                                             className="w-1.5 h-1.5 rounded-full shrink-0"
                                                             style={{
@@ -845,7 +845,7 @@ function ProcedureRow({
                             {namedDoctors.length > 0 && (
                                 <>
                                     <div
-                                        className="px-5 py-3.5"
+                                        className="px-3 py-3 sm:px-5 sm:py-3.5"
                                         style={{
                                             borderBottom: '1px solid rgba(174,145,157,0.2)',
                                             background: 'rgba(174,145,157,0.07)',
@@ -1008,13 +1008,13 @@ function LazyCategoryCard({
                             setUserToggled(true);
                             setCategoryExpanded((p) => !p);
                         }}
-                        className="w-full flex items-center justify-between px-8 py-7 lg:px-10 lg:py-8 text-left cursor-pointer transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25 rounded-lg"
+                        className="w-full flex items-center justify-between px-4 py-5 sm:px-8 sm:py-7 lg:px-10 lg:py-8 text-left cursor-pointer transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25 rounded-lg min-h-[56px]"
                         aria-expanded={categoryExpanded}
                     >
-                        <div className="flex items-center gap-4 min-w-0 mr-4">
+                        <div className="flex items-center gap-2.5 sm:gap-4 min-w-0 mr-2 sm:mr-4">
                             {cat.iconUrl && (
                                 <div
-                                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
+                                    className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl"
                                     style={{
                                         background:
                                             'linear-gradient(145deg,rgba(255,255,255,0.9) 0%,rgba(240,232,223,0.85) 100%)',
@@ -1028,7 +1028,7 @@ function LazyCategoryCard({
                                         alt=""
                                         width={26}
                                         height={26}
-                                        className="h-6.5 w-6.5 object-contain"
+                                        className="h-5 w-5 sm:h-6.5 sm:w-6.5 object-contain"
                                     />
                                 </div>
                             )}
@@ -1105,10 +1105,12 @@ function LazyCategoryCard({
                             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                             className="overflow-hidden"
                         >
-                            <div className="px-6 pb-6 lg:px-8 lg:pb-8 pt-3">
+                            <div className="px-3 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8 pt-3">
                                 {cat.procedures.map((proc, procIdx) => (
                                     <div key={proc.id}>
-                                        {procIdx > 0 && <div className="amc-sep mx-8 my-0.5" />}
+                                        {procIdx > 0 && (
+                                            <div className="amc-sep mx-2 sm:mx-8 my-0.5" />
+                                        )}
                                         <ProcedureRow
                                             procedure={proc}
                                             allDoctors={pricingDoctors}
@@ -1363,7 +1365,7 @@ export default function UnifiedPriceList() {
                         />
 
                         {/* Search row */}
-                        <div className="px-6 pt-5 pb-4 lg:px-8">
+                        <div className="px-4 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-4 lg:px-8">
                             <ProcedureSearchBar
                                 value={searchQuery}
                                 onChange={setSearchQuery}
@@ -1372,52 +1374,57 @@ export default function UnifiedPriceList() {
                         </div>
 
                         {/* Separator */}
-                        <div className="amc-sep mx-6 lg:mx-8" />
+                        <div className="amc-sep mx-4 sm:mx-6 lg:mx-8" />
 
                         {/* Secondary controls row */}
-                        <div className="px-6 py-4 lg:px-8 flex items-center gap-3 flex-wrap">
-                            {/* Currency selector */}
-                            <div className="relative z-50 min-w-[160px] shrink-0">
-                                <CurrencySelector
-                                    value={selectedCurrency}
-                                    onChange={handleCurrencyChange}
-                                    loading={loading}
-                                    searchable={true}
-                                />
+                        <div className="px-4 py-3 sm:px-6 sm:py-4 lg:px-8 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+                            {/* Top row on mobile: currency + expand/collapse */}
+                            <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+                                {/* Currency selector */}
+                                <div className="relative z-50 min-w-0 flex-1 sm:flex-none sm:min-w-[160px] shrink-0">
+                                    <CurrencySelector
+                                        value={selectedCurrency}
+                                        onChange={handleCurrencyChange}
+                                        loading={loading}
+                                        searchable={true}
+                                    />
+                                </div>
+
+                                {/* Expand/Collapse all */}
+                                <button
+                                    type="button"
+                                    onClick={() => setAllExpanded((p) => !p)}
+                                    className="flex items-center gap-2 rounded-xl px-3 sm:px-4 py-2.5 text-[13px] font-semibold text-[#5B3B4A] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 tracking-wide min-h-[44px] shrink-0"
+                                    style={ctrlBtnInlineStyle}
+                                    aria-label={
+                                        allExpanded
+                                            ? t('pricing.collapseAll', 'Collapse all')
+                                            : t('pricing.expandAll', 'Expand all')
+                                    }
+                                >
+                                    <ListCollapse
+                                        className={`w-4 h-4 text-[#775262] transition-transform duration-200 ${allExpanded ? 'rotate-180' : ''}`}
+                                    />
+                                    <span className="hidden xs:inline sm:inline">
+                                        {allExpanded
+                                            ? t('pricing.collapseAll', 'Collapse all')
+                                            : t('pricing.expandAll', 'Expand all')}
+                                    </span>
+                                </button>
                             </div>
 
-                            {/* Expand/Collapse all */}
-                            <button
-                                type="button"
-                                onClick={() => setAllExpanded((p) => !p)}
-                                className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-semibold text-[#5B3B4A] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 tracking-wide"
-                                style={ctrlBtnInlineStyle}
-                                aria-label={
-                                    allExpanded
-                                        ? t('pricing.collapseAll', 'Collapse all')
-                                        : t('pricing.expandAll', 'Expand all')
-                                }
-                            >
-                                <ListCollapse
-                                    className={`w-4 h-4 text-[#775262] transition-transform duration-200 ${allExpanded ? 'rotate-180' : ''}`}
-                                />
-                                <span>
-                                    {allExpanded
-                                        ? t('pricing.collapseAll', 'Collapse all')
-                                        : t('pricing.expandAll', 'Expand all')}
-                                </span>
-                            </button>
-
-                            {/* Spacer — pushes doctor filter to the right */}
+                            {/* Spacer — pushes doctor filter to the right on desktop */}
                             <div className="flex-1 min-w-0 hidden sm:block" />
 
-                            {/* Doctor filter */}
-                            <DoctorFilterDropdown
-                                doctors={pricingDoctors}
-                                selectedDoctorId={selectedDoctorId}
-                                onSelect={setSelectedDoctorId}
-                                t={t}
-                            />
+                            {/* Doctor filter — full width on mobile */}
+                            <div className="w-full sm:w-auto">
+                                <DoctorFilterDropdown
+                                    doctors={pricingDoctors}
+                                    selectedDoctorId={selectedDoctorId}
+                                    onSelect={setSelectedDoctorId}
+                                    t={t}
+                                />
+                            </div>
                         </div>
 
                         {/* Bottom shimmer line */}
@@ -1548,10 +1555,12 @@ export default function UnifiedPriceList() {
                                         '0 4px 24px -8px rgba(63,33,46,0.10), 0 1px 4px -2px rgba(63,33,46,0.06), inset 0 1px 0 rgba(255,255,255,0.7)',
                                 }}
                             >
-                                <div className="px-6 pb-6 lg:px-8 lg:pb-8 pt-3">
+                                <div className="px-3 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8 pt-3">
                                     {flatSearchResults.map((proc, procIdx) => (
                                         <div key={proc.id}>
-                                            {procIdx > 0 && <div className="amc-sep mx-8 my-0.5" />}
+                                            {procIdx > 0 && (
+                                                <div className="amc-sep mx-2 sm:mx-8 my-0.5" />
+                                            )}
                                             <ProcedureRow
                                                 procedure={proc}
                                                 allDoctors={pricingDoctors}
