@@ -7,24 +7,65 @@ import { buildLocalBusinessSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { serializeJsonLd } from '@/lib/jsonLd';
 
+const PRICE_LIST_METADATA: Record<
+    string,
+    {
+        title: string;
+        description: string;
+        keywords: string[];
+    }
+> = {
+    pl: {
+        title: 'Cennik zabiegów chirurgii plastycznej i medycyny estetycznej',
+        description:
+            'Przejrzysty cennik zabiegów chirurgii plastycznej i medycyny estetycznej w Art Medical Center AMC. Sprawdź ceny konsultacji i procedur bez zmiany backendowych wartości cenowych.',
+        keywords: [
+            'cennik chirurgia plastyczna',
+            'ceny zabiegów medycyna estetyczna',
+            'cennik AMC Szczecin',
+            'cennik konsultacji chirurg plastyczny',
+            'art medical center cennik',
+        ],
+    },
+    en: {
+        title: 'Price List for Plastic Surgery and Aesthetic Procedures',
+        description:
+            'Transparent pricing for plastic surgery and aesthetic medicine procedures at Art Medical Center AMC. Review consultation and treatment information while backend-managed price values remain unchanged.',
+        keywords: [
+            'plastic surgery prices',
+            'aesthetic procedure price list',
+            'rhinoplasty cost',
+            'breast augmentation price',
+            'Art Medical Center price list',
+        ],
+    },
+    de: {
+        title: 'Preisliste für plastische Chirurgie und ästhetische Behandlungen',
+        description:
+            'Transparente Preisliste für plastische Chirurgie und ästhetische Medizin im Art Medical Center AMC. Lesen Sie Beratungs- und Behandlungsinformationen, während backendverwaltete Preiswerte unverändert bleiben.',
+        keywords: [
+            'preisliste plastische chirurgie',
+            'preise ästhetische behandlungen',
+            'nasenkorrektur kosten',
+            'brustvergrößerung preis',
+            'Art Medical Center preisliste',
+        ],
+    },
+};
+
 export async function generateMetadata({
     params,
 }: {
     params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
     const { locale } = await params;
+    const metadata = PRICE_LIST_METADATA[locale] ?? PRICE_LIST_METADATA.en;
+
     return generatePageMetadata({
-        title: 'Price List – Plastic Surgery & Aesthetic Procedures',
-        description:
-            'Transparent pricing for all plastic surgery and aesthetic medicine procedures at Art Medical Center AMC. Rhinoplasty, breast augmentation, facelift, and more.',
+        title: metadata.title,
+        description: metadata.description,
         canonical: '/cennik',
-        keywords: [
-            'plastic surgery prices',
-            'rhinoplasty cost',
-            'breast augmentation price',
-            'cennik chirurgia plastyczna',
-            'ceny zabiegów medycyna estetyczna',
-        ],
+        keywords: metadata.keywords,
         locale,
     });
 }

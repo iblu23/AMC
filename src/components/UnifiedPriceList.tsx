@@ -1121,7 +1121,7 @@ function LazyCategoryCard({
                                         <div className="mt-2 flex flex-wrap items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#866877]">
                                             <span>
                                                 {cat.procedures.length}{' '}
-                                                {t('pricing.proceduresLabel', 'procedures')}
+                                                {t('pricing.proceduresCountLabel', 'procedures')}
                                             </span>
                                             <span className="hidden sm:inline">•</span>
                                             <span>
@@ -1597,7 +1597,7 @@ export default function UnifiedPriceList() {
                                                       'Matching current search'
                                                   )
                                                 : t(
-                                                      'pricing.visibleItems',
+                                                      'pricing.visibleItemsDetail',
                                                       'Currently visible entries'
                                                   )
                                         }

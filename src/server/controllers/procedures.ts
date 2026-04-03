@@ -869,6 +869,7 @@ export async function listProcedurePriceList(request: NextRequest) {
     try {
         const url = new URL(request.url);
         const lang = url.searchParams.get('lang') ?? undefined;
+        const uncategorizedLabel = lang === 'de' ? 'Weitere' : lang === 'en' ? 'Other' : 'Inne';
         const search = normalizeSearchQuery(url.searchParams.get('search'));
         const rawStaffId = url.searchParams.get('staffId') ?? url.searchParams.get('doctorId');
         const parsedStaffId = rawStaffId ? Number.parseInt(rawStaffId, 10) : null;
@@ -1464,7 +1465,7 @@ export async function listProcedurePriceList(request: NextRequest) {
                 continue;
             }
 
-            const category = (effectiveProcedure.category as string) || 'Inne';
+            const category = (effectiveProcedure.category as string) || uncategorizedLabel;
             if (!grouped[category]) grouped[category] = [];
 
             grouped[category].push(priceListItem);
