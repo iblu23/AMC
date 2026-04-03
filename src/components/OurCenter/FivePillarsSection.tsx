@@ -327,90 +327,76 @@ const FivePillarsSection = () => {
             </div>
 
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
-                {/* ── Section Header ── */}
-                <motion.header
-                    initial={{ opacity: 0, y: 28 }}
+                {/* ── Section Header — project premium glass panel ── */}
+                <motion.div
+                    initial={{ opacity: 0, y: 30 }}
                     animate={isInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-                    className="mb-14 text-center"
+                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                    className="relative mb-10 group"
                 >
-                    {/* Overline */}
-                    <div className="flex items-center justify-center gap-4 mb-5">
-                        <div
-                            className="h-px w-20"
-                            style={{
-                                background:
-                                    'linear-gradient(90deg, transparent 0%, rgba(119,82,98,0.5) 100%)',
-                            }}
-                        />
-                        <span
-                            className="text-xs font-semibold tracking-[0.28em] uppercase"
-                            style={{ color: 'rgba(119,82,98,0.72)' }}
-                        >
-                            {t('ourCenter.safety.subtitle')}
-                        </span>
-                        <div
-                            className="h-px w-20"
-                            style={{
-                                background:
-                                    'linear-gradient(90deg, rgba(119,82,98,0.5) 0%, transparent 100%)',
-                            }}
-                        />
+                    {/* Outer glow */}
+                    <div
+                        className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-700 -z-10"
+                        style={{
+                            background:
+                                'linear-gradient(135deg, rgba(139,92,246,0.08) 0%, rgba(206,162,119,0.06) 50%, rgba(255,255,255,0.04) 100%)',
+                            opacity: '0.2',
+                        }}
+                    />
+
+                    {/* Gradient border */}
+                    <div className="absolute inset-0 rounded-[2.5rem] -z-10">
+                        <div className="w-full h-full rounded-[2.5rem] p-px">
+                            <div className="w-full h-full rounded-[2.5rem] bg-gradient-to-br from-white/30 via-white/10 to-white/20 dark:from-white/15 dark:via-white/05 dark:to-white/10" />
+                        </div>
                     </div>
 
-                    {/* Main title */}
-                    <h2
-                        id="pillars-section-heading"
-                        className="font-script text-4xl sm:text-5xl lg:text-6xl font-semibold leading-tight tracking-tight"
-                    >
-                        <span
-                            className="bg-clip-text text-transparent"
-                            style={{
-                                backgroundImage:
-                                    'linear-gradient(135deg, rgb(119,82,98) 0%, rgba(119,82,98,0.7) 45%, rgb(206,162,119) 100%)',
-                            }}
-                        >
-                            {t('ourCenter.safety.title')
-                                .split('\n')
-                                .map((line, i, arr) => (
-                                    <span key={i}>
-                                        {line}
-                                        {i < arr.length - 1 && <br />}
-                                    </span>
-                                ))}
-                        </span>
-                    </h2>
+                    {/* Main glass panel */}
+                    <div className="relative rounded-[2.5rem] bg-gradient-to-br from-white/35 via-white/20 to-white/30 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-xl border border-white/15 dark:border-white/05 transition-all duration-500 overflow-hidden">
+                        {/* Inner shimmer */}
+                        <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-20 pointer-events-none" />
 
-                    {/* Decorative underline */}
-                    <div className="mt-7 flex items-center justify-center gap-3">
-                        <div
-                            className="h-px flex-1 max-w-[140px]"
-                            style={{
-                                background:
-                                    'linear-gradient(90deg, transparent 0%, rgba(206,162,119,0.55) 100%)',
-                            }}
-                        />
-                        <div
-                            className="w-2 h-2 rounded-full"
-                            style={{ background: 'rgba(206,162,119,0.65)' }}
-                        />
-                        <div
-                            className="h-px w-10"
-                            style={{ background: 'rgba(206,162,119,0.35)' }}
-                        />
-                        <div
-                            className="w-1.5 h-1.5 rounded-full"
-                            style={{ background: 'rgba(206,162,119,0.4)' }}
-                        />
-                        <div
-                            className="h-px flex-1 max-w-[140px]"
-                            style={{
-                                background:
-                                    'linear-gradient(90deg, rgba(206,162,119,0.55) 0%, transparent 100%)',
-                            }}
-                        />
+                        <div className="relative z-10 px-6 py-8 space-y-3">
+                            {/* Subtitle overline */}
+                            <motion.div
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                transition={{ duration: 0.6, delay: 0.15 }}
+                                className="flex items-center justify-center gap-3"
+                            >
+                                <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/20" />
+                                <span className="text-xs uppercase tracking-[0.2em] text-foreground/40 font-medium text-center">
+                                    {t('ourCenter.safety.subtitle')}
+                                </span>
+                                <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary/20" />
+                            </motion.div>
+
+                            {/* Main title */}
+                            <motion.h2
+                                id="pillars-section-heading"
+                                initial={{ opacity: 0, y: 15 }}
+                                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                transition={{
+                                    duration: 0.6,
+                                    delay: 0.25,
+                                    ease: [0.22, 1, 0.36, 1],
+                                }}
+                                className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center leading-tight"
+                            >
+                                <span className="bg-gradient-to-r from-foreground via-foreground/80 to-foreground bg-clip-text text-transparent">
+                                    {t('ourCenter.safety.title')
+                                        .split('\n')
+                                        .map((line, i, arr) => (
+                                            <span key={i}>
+                                                {line}
+                                                {i < arr.length - 1 && <br />}
+                                            </span>
+                                        ))}
+                                </span>
+                            </motion.h2>
+                        </div>
                     </div>
-                </motion.header>
+                </motion.div>
 
                 {/* ── Two-column content grid ── */}
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 xl:gap-12 items-stretch">
