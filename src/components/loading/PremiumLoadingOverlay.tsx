@@ -84,6 +84,15 @@ const SHIMMER_RADIUS = 89;
 
 /** Luxury easing: smooth deceleration curve */
 const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const OVERLAY_BACKGROUND =
+    'radial-gradient(circle at top right, rgba(243,232,255,0.5) 0%, transparent 32%), radial-gradient(circle at bottom left, rgba(255,244,230,0.7) 0%, transparent 38%), linear-gradient(145deg, rgba(255,253,250,0.96) 0%, rgba(248,241,236,0.94) 52%, rgba(242,233,240,0.94) 100%)';
+const PANEL_BACKGROUND =
+    'linear-gradient(160deg, rgba(255,253,250,0.84) 0%, rgba(252,248,242,0.78) 46%, rgba(250,245,238,0.72) 100%)';
+const PANEL_BORDER = '1px solid rgba(206,163,120,0.22)';
+const DECORATIVE_LINE =
+    'linear-gradient(90deg, transparent 0%, rgba(174,145,157,0.45) 14%, rgba(151,124,137,0.52) 34%, rgba(119,82,98,0.5) 54%, rgba(91,59,74,0.48) 76%, transparent 100%)';
+const PANEL_SHIMMER =
+    'linear-gradient(120deg, transparent 20%, rgba(206,163,120,0.2) 36%, rgba(255,253,250,0.42) 44%, rgba(206,163,120,0.18) 52%, transparent 68%)';
 
 // =============================================================================
 // ANIMATION VARIANTS
@@ -428,9 +437,7 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
                     tabIndex={-1}
                     className={`navigation-loading-overlay fixed inset-0 z-[2147483647] flex items-center justify-center ${config.blurBackground ? 'backdrop-blur-md' : ''} ${className}`.trim()}
                     style={{
-                        background: config.blurBackground
-                            ? 'linear-gradient(135deg, rgba(var(--background-rgb), 0.82) 0%, rgba(var(--card-rgb), 0.78) 50%, rgba(var(--background-rgb), 0.82) 100%)'
-                            : 'transparent',
+                        background: config.blurBackground ? OVERLAY_BACKGROUND : 'transparent',
                     }}
                     variants={effectiveReducedMotion ? undefined : overlayVariants}
                     initial="hidden"
@@ -439,6 +446,20 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
                     onClick={handleClick}
                     onKeyDown={handleKeyDown}
                 >
+                    <div
+                        className="absolute inset-0 opacity-40 pointer-events-none"
+                        aria-hidden="true"
+                        style={{
+                            backgroundImage:
+                                'linear-gradient(rgba(255,255,255,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px)',
+                            backgroundSize: '72px 72px',
+                            maskImage:
+                                'radial-gradient(circle at center, black 30%, rgba(0,0,0,0.4) 68%, transparent 100%)',
+                            WebkitMaskImage:
+                                'radial-gradient(circle at center, black 30%, rgba(0,0,0,0.4) 68%, transparent 100%)',
+                        }}
+                    />
+
                     {/* ── Ambient glow effects ──────────────────────────────── */}
                     <div
                         className="absolute inset-0 overflow-hidden pointer-events-none"
@@ -447,12 +468,12 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
                         <motion.div
                             className="absolute w-[60%] h-[60%] rounded-full"
                             style={{
-                                top: '5%',
-                                left: '10%',
-                                opacity: 0.25,
+                                top: '4%',
+                                left: '8%',
+                                opacity: 0.28,
                                 background:
-                                    'radial-gradient(circle, rgba(var(--beige-richest-rgb), 0.2) 0%, transparent 70%)',
-                                filter: 'blur(80px)',
+                                    'radial-gradient(circle, rgba(206,163,120,0.2) 0%, transparent 70%)',
+                                filter: 'blur(96px)',
                             }}
                             animate={
                                 effectiveReducedMotion
@@ -469,11 +490,11 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
                             className="absolute w-[50%] h-[50%] rounded-full"
                             style={{
                                 bottom: '5%',
-                                right: '10%',
-                                opacity: 0.15,
+                                right: '8%',
+                                opacity: 0.18,
                                 background:
-                                    'radial-gradient(circle, rgba(var(--accent-rgb), 0.15) 0%, transparent 70%)',
-                                filter: 'blur(60px)',
+                                    'radial-gradient(circle, rgba(119,82,98,0.16) 0%, transparent 70%)',
+                                filter: 'blur(72px)',
                             }}
                             animate={
                                 effectiveReducedMotion
@@ -490,109 +511,248 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
 
                     {/* ── Main content ──────────────────────────────────────── */}
                     <motion.div
-                        className="navigation-loading-overlay__content relative z-10 flex flex-col items-center gap-6 md:gap-8 text-center px-6"
+                        className="navigation-loading-overlay__content relative z-10 w-full max-w-[34rem] px-5 sm:px-6"
                         variants={effectiveReducedMotion ? undefined : contentVariants}
                         initial="hidden"
                         animate="visible"
                         exit="exit"
                     >
-                        {/* Progress ring + centered logo */}
-                        <motion.div
-                            variants={effectiveReducedMotion ? undefined : itemVariants}
-                            className="relative w-40 h-40 sm:w-44 sm:h-44 md:w-52 md:h-52"
+                        <div
+                            className="relative overflow-hidden rounded-[2rem] px-6 py-8 shadow-[0_24px_80px_rgba(46,25,43,0.12)] sm:px-8 sm:py-10"
+                            style={{
+                                background: PANEL_BACKGROUND,
+                                border: PANEL_BORDER,
+                                boxShadow:
+                                    '0 1px 0 rgba(255,255,255,0.94) inset, 0 12px 36px rgba(46,25,43,0.07), 0 32px 90px rgba(46,25,43,0.08)',
+                                backdropFilter: 'blur(24px) saturate(1.4) brightness(1.02)',
+                                WebkitBackdropFilter: 'blur(24px) saturate(1.4) brightness(1.02)',
+                            }}
                         >
-                            {/* Decorative shimmer ring */}
-                            <ShimmerRing shouldReduceMotion={effectiveReducedMotion} />
-
-                            {/* Progress arc around the logo */}
-                            <ProgressRingSVG
-                                progress={progress}
-                                shouldReduceMotion={effectiveReducedMotion}
-                                uniqueId={uniqueId}
+                            <div
+                                className="pointer-events-none absolute inset-0 opacity-[0.85]"
+                                aria-hidden="true"
+                                style={{
+                                    background:
+                                        'radial-gradient(circle at 14% 16%, rgba(255,255,255,0.66) 0%, transparent 24%), radial-gradient(circle at 84% 88%, rgba(206,163,120,0.08) 0%, transparent 26%)',
+                                }}
+                            />
+                            <div
+                                className="pointer-events-none absolute inset-0 opacity-70"
+                                aria-hidden="true"
+                                style={{
+                                    backgroundImage: PANEL_SHIMMER,
+                                    backgroundSize: '200% 100%',
+                                    animation: effectiveReducedMotion
+                                        ? undefined
+                                        : 'amcPremiumLoaderShimmer 6s ease-in-out infinite',
+                                }}
+                            />
+                            <div
+                                className="pointer-events-none absolute inset-x-8 top-0 h-px"
+                                aria-hidden="true"
+                                style={{ background: DECORATIVE_LINE }}
+                            />
+                            <div
+                                className="pointer-events-none absolute inset-x-8 bottom-0 h-px"
+                                aria-hidden="true"
+                                style={{ background: DECORATIVE_LINE }}
                             />
 
-                            {/* Logo at the centre of the ring */}
-                            <div className="absolute inset-0 flex items-center justify-center">
-                                {config.showBranding && (
-                                    <div className="relative">
-                                        {hasLogoError ? (
-                                            <span
-                                                className="text-3xl sm:text-4xl md:text-5xl font-light tracking-[0.15em]"
-                                                style={{
-                                                    fontFamily: 'var(--font-heading, serif)',
-                                                    color: 'rgba(var(--foreground-rgb), 0.85)',
-                                                }}
-                                            >
-                                                AMC
-                                            </span>
-                                        ) : (
-                                            <motion.div
-                                                className="relative w-14 h-14 sm:w-16 sm:h-16 md:w-[4.5rem] md:h-[4.5rem]"
-                                                animate={
-                                                    effectiveReducedMotion
-                                                        ? undefined
-                                                        : {
-                                                              scale: [1, 1.02, 1],
-                                                              opacity: [0.92, 1, 0.92],
-                                                          }
-                                                }
-                                                transition={{
-                                                    duration: 3,
-                                                    repeat: Infinity,
-                                                    ease: 'easeInOut',
-                                                }}
-                                            >
-                                                <Image
-                                                    src="/Kwiatek.png"
-                                                    alt="Art Medical Center"
-                                                    fill
-                                                    className="object-contain drop-shadow-sm"
-                                                    priority
-                                                    onError={() => setHasLogoError(true)}
-                                                />
-                                            </motion.div>
-                                        )}
+                            <div className="relative z-10 flex flex-col items-center gap-8 text-center">
+                                <motion.div
+                                    variants={effectiveReducedMotion ? undefined : itemVariants}
+                                    className="relative flex h-[13.5rem] w-[13.5rem] items-center justify-center sm:h-[15rem] sm:w-[15rem]"
+                                >
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute inset-5 rounded-full blur-3xl"
+                                        style={{
+                                            background:
+                                                'radial-gradient(circle, rgba(206,163,120,0.18) 0%, rgba(119,82,98,0.08) 48%, transparent 76%)',
+                                        }}
+                                    />
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute inset-0 rounded-full border border-white/45"
+                                        style={{
+                                            boxShadow:
+                                                '0 0 0 1px rgba(206,163,120,0.16) inset, 0 0 30px rgba(206,163,120,0.08)',
+                                        }}
+                                    />
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute inset-3 rounded-full border border-[rgba(119,82,98,0.2)]"
+                                    />
 
-                                        {/* Ambient glow behind logo */}
-                                        <div
-                                            className="absolute inset-[-60%] rounded-full -z-10"
+                                    <ShimmerRing shouldReduceMotion={effectiveReducedMotion} />
+                                    <ProgressRingSVG
+                                        progress={progress}
+                                        shouldReduceMotion={effectiveReducedMotion}
+                                        uniqueId={uniqueId}
+                                    />
+
+                                    <motion.div
+                                        className="relative h-[7.4rem] w-[7.4rem] overflow-hidden rounded-[2rem] border border-white/50 sm:h-[8.4rem] sm:w-[8.4rem]"
+                                        animate={
+                                            effectiveReducedMotion
+                                                ? undefined
+                                                : { rotate: [12, 8, 12], y: [0, -10, 0] }
+                                        }
+                                        transition={{
+                                            duration: 4.8,
+                                            repeat: Infinity,
+                                            ease: LUXURY_EASE,
+                                        }}
+                                        style={{
+                                            background:
+                                                'linear-gradient(160deg, rgba(255,255,255,0.78) 0%, rgba(252,248,242,0.42) 48%, rgba(250,245,238,0.68) 100%)',
+                                            boxShadow:
+                                                '0 0 0 1px rgba(206,163,120,0.2) inset, 0 20px 36px rgba(46,25,43,0.12), inset 0 1px 0 rgba(255,255,255,0.9)',
+                                        }}
+                                    >
+                                        <span
+                                            className="absolute inset-[14%] rounded-[1.6rem]"
                                             style={{
-                                                opacity: 0.2,
                                                 background:
-                                                    'radial-gradient(circle, rgba(var(--beige-richest-rgb), 0.35) 0%, transparent 65%)',
-                                                filter: 'blur(16px)',
+                                                    'linear-gradient(145deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.12) 45%, rgba(206,163,120,0.16) 100%)',
+                                                boxShadow: '0 0 0 1px rgba(255,255,255,0.28) inset',
                                             }}
                                         />
+                                        <span
+                                            className="absolute inset-x-[18%] top-[14%] h-[38%] rounded-full"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(180deg, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0.06) 100%)',
+                                                filter: 'blur(1px)',
+                                            }}
+                                        />
+
+                                        {config.showBranding && (
+                                            <div className="absolute inset-0 flex items-center justify-center">
+                                                {hasLogoError ? (
+                                                    <span
+                                                        className="text-3xl sm:text-4xl md:text-5xl font-light tracking-[0.15em]"
+                                                        style={{
+                                                            fontFamily:
+                                                                'var(--font-heading, serif)',
+                                                            color: 'rgba(46,25,43,0.84)',
+                                                        }}
+                                                    >
+                                                        AMC
+                                                    </span>
+                                                ) : (
+                                                    <motion.div
+                                                        className="relative h-14 w-14 sm:h-16 sm:w-16 md:h-[4.5rem] md:w-[4.5rem]"
+                                                        animate={
+                                                            effectiveReducedMotion
+                                                                ? undefined
+                                                                : {
+                                                                      scale: [0.98, 1.02, 0.98],
+                                                                      opacity: [0.9, 1, 0.9],
+                                                                  }
+                                                        }
+                                                        transition={{
+                                                            duration: 3,
+                                                            repeat: Infinity,
+                                                            ease: 'easeInOut',
+                                                        }}
+                                                    >
+                                                        <Image
+                                                            src="/Kwiatek.png"
+                                                            alt="Art Medical Center"
+                                                            fill
+                                                            className="object-contain drop-shadow-sm"
+                                                            priority
+                                                            onError={() => setHasLogoError(true)}
+                                                        />
+                                                    </motion.div>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        <span
+                                            className="absolute bottom-[18%] left-1/2 h-8 w-px -translate-x-1/2"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(206,163,120,0.68) 100%)',
+                                                boxShadow: '0 0 12px rgba(206,163,120,0.36)',
+                                            }}
+                                        />
+                                    </motion.div>
+                                </motion.div>
+
+                                <motion.div
+                                    variants={effectiveReducedMotion ? undefined : itemVariants}
+                                    className="space-y-3"
+                                >
+                                    <p
+                                        className="text-[0.72rem] font-medium uppercase tracking-[0.22em]"
+                                        style={{
+                                            fontFamily: 'var(--font-body, sans-serif)',
+                                            color: 'rgba(46,25,43,0.72)',
+                                        }}
+                                    >
+                                        {config.subText}
+                                    </p>
+                                    <div className="space-y-2">
+                                        <h2
+                                            id={titleId}
+                                            className="text-3xl leading-[1.14] sm:text-[2.35rem]"
+                                            style={{
+                                                fontFamily: 'var(--font-heading, serif)',
+                                                color: 'rgb(119, 82, 98)',
+                                                letterSpacing: '-0.02em',
+                                            }}
+                                        >
+                                            {config.loadingText}
+                                        </h2>
+                                        <p
+                                            id={descriptionId}
+                                            className="mx-auto max-w-md text-sm leading-7 sm:text-[0.98rem]"
+                                            style={{
+                                                fontFamily: 'var(--font-body, sans-serif)',
+                                                color: 'rgba(46,25,43,0.84)',
+                                            }}
+                                        >
+                                            Curating a calm, polished transition with elevated
+                                            detail, fluid motion, and a luxury clinical finish.
+                                        </p>
                                     </div>
-                                )}
+                                </motion.div>
+
+                                <motion.div
+                                    variants={effectiveReducedMotion ? undefined : itemVariants}
+                                    className="flex items-center gap-3"
+                                    aria-hidden="true"
+                                >
+                                    <span
+                                        className="h-2.5 w-2.5 rounded-full"
+                                        style={{
+                                            background: 'rgba(119,82,98,0.88)',
+                                            boxShadow: '0 0 16px rgba(119,82,98,0.22)',
+                                        }}
+                                    />
+                                    <span
+                                        className="h-2.5 w-2.5 rounded-full"
+                                        style={{
+                                            background: 'rgba(206,163,120,0.88)',
+                                            boxShadow: '0 0 16px rgba(206,163,120,0.26)',
+                                        }}
+                                    />
+                                    <span
+                                        className="h-2.5 w-2.5 rounded-full"
+                                        style={{
+                                            background: 'rgba(91,59,74,0.9)',
+                                            boxShadow: '0 0 16px rgba(91,59,74,0.22)',
+                                        }}
+                                    />
+                                </motion.div>
+
+                                <span className="sr-only" role="status">
+                                    {config.loadingText}, {Math.round(progress)}% complete
+                                </span>
                             </div>
-                        </motion.div>
-
-                        {/* Text content */}
-                        <motion.div
-                            variants={effectiveReducedMotion ? undefined : itemVariants}
-                            className="space-y-2"
-                        >
-                            <h2
-                                id={titleId}
-                                className="text-sm sm:text-base md:text-lg font-medium tracking-wide"
-                                style={{ color: 'rgba(var(--foreground-rgb), 0.8)' }}
-                            >
-                                {config.loadingText}
-                            </h2>
-                            <p
-                                id={descriptionId}
-                                className="text-[0.6rem] sm:text-[0.65rem] md:text-xs uppercase tracking-[0.2em] font-light"
-                                style={{ color: 'rgba(var(--muted-foreground-rgb), 0.6)' }}
-                            >
-                                {config.subText}
-                            </p>
-                        </motion.div>
-
-                        {/* Screen reader status */}
-                        <span className="sr-only" role="status">
-                            {config.loadingText}, {Math.round(progress)}% complete
-                        </span>
+                        </div>
                     </motion.div>
 
                     {/* Click blocker */}
@@ -606,6 +766,13 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
                             }}
                         />
                     )}
+
+                    <style>{`
+                        @keyframes amcPremiumLoaderShimmer {
+                            0%, 100% { background-position: 200% center; }
+                            50% { background-position: -200% center; }
+                        }
+                    `}</style>
                 </motion.div>
             )}
         </AnimatePresence>

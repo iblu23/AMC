@@ -21,15 +21,15 @@ export function Providers({ children }: { children: ReactNode }) {
                                 enableOnNavigation={true}
                                 minDisplayDuration={0}
                                 defaultConfig={{
-                                    animationVariant: 'minimal',
+                                    animationVariant: 'orbit',
                                     progressStyle: 'circular',
                                     showBranding: true,
-                                    blurBackground: false,
-                                    fadeDuration: 180,
+                                    blurBackground: true,
+                                    fadeDuration: 320,
                                     timeoutDuration: 30000,
                                     respectReducedMotion: true,
                                     delayThreshold: 0,
-                                    loadingText: 'Opening next page',
+                                    loadingText: 'Preparing your next experience',
                                     subText: 'Art Medical Center',
                                 }}
                             >
