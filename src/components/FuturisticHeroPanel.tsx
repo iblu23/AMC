@@ -398,15 +398,19 @@ export const FuturisticHeroPanel = memo(
                                 delay: revealStagger * 6,
                                 ease: HERO_EASE,
                             }}
-                            className="pt-8 relative z-30 flex flex-col sm:flex-row gap-4 sm:gap-5 justify-center items-center pointer-events-auto text-safe-reveal"
+                            className="pt-8 relative z-30 flex w-full max-w-3xl flex-col items-center gap-3 sm:gap-3.5 mx-auto pointer-events-auto text-safe-reveal"
                             style={compositingStyle}
                         >
-                            {/* Primary */}
                             <Link
                                 href={localizeHref('/konsultacja')}
-                                className="group relative z-30 px-9 py-3.5 rounded-full overflow-hidden pointer-events-auto transition-all duration-300"
+                                className="group relative z-30 flex w-full max-w-[22rem] items-center justify-center overflow-hidden rounded-full px-6 py-4 sm:px-8 sm:py-4 md:px-10 md:py-[1.125rem] pointer-events-auto transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(206,163,120,0.88)] focus-visible:ring-offset-2 focus-visible:ring-offset-[rgba(255,253,250,0.96)] motion-reduce:transform-none"
                                 style={{
-                                    background: 'rgba(255, 252, 248, 0.88)',
+                                    background: `linear-gradient(
+                                        160deg,
+                                        rgba(255, 253, 250, 0.96) 0%,
+                                        rgba(252, 248, 242, 0.92) 55%,
+                                        rgba(250, 245, 238, 0.90) 100%
+                                    )`,
                                     backdropFilter:
                                         allowPostIdleEffects && enableBackdropFilters
                                             ? `blur(${Math.min(12, panelBackdropBlur)}px)`
@@ -417,13 +421,13 @@ export const FuturisticHeroPanel = memo(
                                             : 'none',
                                     border: '1px solid rgba(206,163,120,0.38)',
                                     boxShadow:
-                                        '0 2px 12px rgba(46,25,43,0.07), 0 1px 0 rgba(255,255,255,0.9) inset',
+                                        '0 10px 24px rgba(46,25,43,0.10), 0 1px 0 rgba(255,255,255,0.92) inset',
                                 }}
                                 onMouseEnter={(e) => {
                                     if (!allowHoverEffects) return;
                                     const el = e.currentTarget as HTMLElement;
                                     el.style.boxShadow =
-                                        '0 4px 18px rgba(93,58,93,0.14), 0 1px 0 rgba(255,255,255,0.9) inset';
+                                        '0 14px 30px rgba(46,25,43,0.12), 0 1px 0 rgba(255,255,255,0.96) inset';
                                     el.style.borderColor = 'rgba(93,58,93,0.32)';
                                     el.style.transform = 'translateY(-1px)';
                                 }}
@@ -431,57 +435,87 @@ export const FuturisticHeroPanel = memo(
                                     if (!allowHoverEffects) return;
                                     const el = e.currentTarget as HTMLElement;
                                     el.style.boxShadow =
-                                        '0 2px 12px rgba(46,25,43,0.07), 0 1px 0 rgba(255,255,255,0.9) inset';
+                                        '0 10px 24px rgba(46,25,43,0.10), 0 1px 0 rgba(255,255,255,0.92) inset';
                                     el.style.borderColor = 'rgba(206,163,120,0.38)';
                                     el.style.transform = 'translateY(0)';
                                 }}
                             >
                                 <span
-                                    className="relative z-10 flex items-center gap-2 font-medium text-sm uppercase"
+                                    aria-hidden
+                                    className="absolute inset-0 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+                                    style={{
+                                        background:
+                                            'linear-gradient(120deg, transparent 10%, rgba(255,255,255,0.18) 26%, rgba(206,163,120,0.20) 44%, rgba(255,255,255,0.18) 58%, transparent 82%)',
+                                    }}
+                                />
+                                <span
+                                    className="relative z-10 flex items-center gap-2.5 text-center font-medium text-[0.72rem] uppercase sm:text-sm"
                                     style={{
                                         letterSpacing: '0.14em',
-                                        color: 'rgba(46,25,43,0.80)',
+                                        color: 'rgba(46,25,43,0.88)',
                                         ...premiumUiSansTypographyStyle,
                                     }}
                                 >
                                     {primaryCta}
                                     <ChevronRight
-                                        size={14}
-                                        className="group-hover:translate-x-0.5 transition-transform duration-200"
+                                        size={16}
+                                        className="transition-transform duration-200 ease-out group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transform-none"
+                                        style={{ color: 'rgba(46,25,43,0.88)' }}
                                     />
                                 </span>
                             </Link>
-
-                            {/* Secondary */}
                             <Link
                                 href={localizeHref('/nasze-centrum')}
-                                className="group relative z-30 px-9 py-3.5 rounded-full pointer-events-auto transition-all duration-300"
+                                className="group relative z-30 flex w-full max-w-[22rem] items-center justify-between rounded-full px-5 py-3.5 sm:px-6 sm:py-4 pointer-events-auto transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(93,58,93,0.42)] focus-visible:ring-offset-2 focus-visible:ring-offset-[rgba(255,253,250,0.96)] motion-reduce:transform-none"
                                 style={{
-                                    background: 'transparent',
-                                    border: '1px solid rgba(93,58,93,0.28)',
+                                    background:
+                                        'linear-gradient(135deg, rgba(255,253,250,0.72) 0%, rgba(174,145,157,0.08) 100%)',
+                                    border: '1px solid rgba(93,58,93,0.38)',
+                                    boxShadow:
+                                        '0 1px 0 rgba(255,255,255,0.86) inset, 0 10px 22px rgba(46,25,43,0.08)',
                                 }}
                                 onMouseEnter={(e) => {
                                     if (!allowHoverEffects) return;
                                     const el = e.currentTarget as HTMLElement;
-                                    el.style.background = 'rgba(93,58,93,0.05)';
-                                    el.style.borderColor = 'rgba(93,58,93,0.45)';
+                                    el.style.background =
+                                        'linear-gradient(135deg, rgba(255,253,250,0.84) 0%, rgba(174,145,157,0.12) 100%)';
+                                    el.style.borderColor = 'rgba(93,58,93,0.5)';
+                                    el.style.boxShadow =
+                                        '0 1px 0 rgba(255,255,255,0.92) inset, 0 12px 26px rgba(46,25,43,0.10)';
                                 }}
                                 onMouseLeave={(e) => {
                                     if (!allowHoverEffects) return;
                                     const el = e.currentTarget as HTMLElement;
-                                    el.style.background = 'transparent';
-                                    el.style.borderColor = 'rgba(93,58,93,0.28)';
+                                    el.style.background =
+                                        'linear-gradient(135deg, rgba(255,253,250,0.72) 0%, rgba(174,145,157,0.08) 100%)';
+                                    el.style.borderColor = 'rgba(93,58,93,0.38)';
+                                    el.style.boxShadow =
+                                        '0 1px 0 rgba(255,255,255,0.86) inset, 0 10px 22px rgba(46,25,43,0.08)';
                                 }}
                             >
                                 <span
-                                    className="relative z-10 font-medium text-sm uppercase"
+                                    className="relative z-10 text-left font-medium text-[0.72rem] uppercase sm:text-sm"
                                     style={{
-                                        letterSpacing: '0.14em',
-                                        color: 'rgba(46,25,43,0.55)',
+                                        letterSpacing: '0.12em',
+                                        color: 'rgba(46,25,43,0.82)',
                                         ...premiumUiSansTypographyStyle,
                                     }}
                                 >
                                     {secondaryCta}
+                                </span>
+                                <span
+                                    aria-hidden
+                                    className="relative z-10 flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5 motion-reduce:transform-none"
+                                    style={{
+                                        background: 'rgba(119,82,98,0.08)',
+                                        border: '1px solid rgba(93,58,93,0.16)',
+                                        boxShadow: '0 1px 0 rgba(255,255,255,0.75) inset',
+                                    }}
+                                >
+                                    <ChevronRight
+                                        size={14}
+                                        style={{ color: 'rgba(46,25,43,0.76)' }}
+                                    />
                                 </span>
                             </Link>
                         </motion.div>
