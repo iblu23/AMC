@@ -512,7 +512,7 @@ function ProcedureRow({
                             </span>
 
                             <span
-                                className="mt-3 block text-[1.08rem] font-extrabold leading-snug tracking-[-0.02em] text-[#3F212E] sm:text-[1.2rem] lg:text-[1.32rem]"
+                                className="mt-3 block text-[1.02rem] font-extrabold leading-snug tracking-[-0.02em] text-[#3F212E] min-[390px]:text-[1.08rem] sm:text-[1.2rem] lg:text-[1.32rem]"
                                 style={{ fontFamily: procedureDisplayFontFamily }}
                             >
                                 {procedure.name}
@@ -608,9 +608,9 @@ function ProcedureRow({
                             )}
                         </div>
 
-                        <div className="relative z-10 lg:w-[220px] lg:max-w-[220px]">
+                        <div className="relative z-10 w-full max-w-[172px] justify-self-end min-[390px]:max-w-[188px] sm:max-w-[220px] lg:w-[220px] lg:max-w-[220px]">
                             <div
-                                className="rounded-[1.4rem] px-4 py-4 sm:px-5"
+                                className="rounded-[1.4rem] px-3.5 py-3.5 min-[390px]:px-4 min-[390px]:py-4 sm:px-5"
                                 style={{
                                     background:
                                         'linear-gradient(145deg,rgba(255,253,250,0.96) 0%,rgba(245,237,228,0.82) 100%)',
@@ -626,7 +626,7 @@ function ProcedureRow({
                                 </span>
                                 <div className="mt-2 flex items-end gap-2">
                                     <span
-                                        className="amc-price-shimmer text-xl font-black tracking-wide sm:text-2xl"
+                                        className="amc-price-shimmer text-[1.08rem] font-black tracking-wide min-[390px]:text-xl sm:text-2xl"
                                         style={{
                                             fontFamily: pricingMonoFontFamily,
                                             fontVariantNumeric: 'tabular-nums',
@@ -638,7 +638,7 @@ function ProcedureRow({
                                 </div>
                                 {secondaryPriceLabel && (
                                     <span
-                                        className="mt-2 block text-[11px] text-[#977C89] font-medium"
+                                        className="mt-2 block text-[10px] text-[#977C89] font-medium min-[390px]:text-[11px]"
                                         style={{ fontVariantNumeric: 'tabular-nums' }}
                                     >
                                         {secondaryPriceLabel}
@@ -785,7 +785,7 @@ function ProcedureRow({
                                             {additionalFieldEntries.map(([key, value], idx) => (
                                                 <div
                                                     key={key}
-                                                    className="flex items-center justify-between gap-4 py-2 px-3 rounded-xl transition-all duration-200 group/row"
+                                                    className="flex items-center justify-between gap-4 px-3 py-3 rounded-xl transition-all duration-200 group/row"
                                                     style={
                                                         idx % 2 === 0
                                                             ? {
@@ -1074,12 +1074,12 @@ function LazyCategoryCard({
                             setUserToggled(true);
                             setCategoryExpanded((p) => !p);
                         }}
-                        className="w-full cursor-pointer rounded-lg px-4 py-5 text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25 min-h-[56px] sm:px-8 sm:py-7 lg:px-10 lg:py-8"
+                        className="w-full cursor-pointer rounded-lg px-4 py-5 text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25 min-h-[56px] min-[390px]:px-5 sm:px-8 sm:py-7 lg:px-10 lg:py-8"
                         aria-expanded={categoryExpanded}
                     >
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                             <div className="min-w-0">
-                                <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
+                                <div className="flex min-w-0 items-start gap-2.5 sm:items-center sm:gap-4">
                                     {cat.iconUrl && (
                                         <div
                                             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl"
@@ -1237,7 +1237,7 @@ function SummaryStatCard({
 }) {
     return (
         <div
-            className="relative overflow-hidden rounded-[1.4rem] px-4 py-4 sm:px-[1.125rem]"
+            className="relative min-w-0 overflow-hidden rounded-[1.4rem] px-3.5 py-3.5 min-[390px]:px-4 min-[390px]:py-4 sm:px-[1.125rem]"
             role="group"
             aria-label={`${label}: ${value}. ${detail}`}
             style={{
@@ -1248,23 +1248,23 @@ function SummaryStatCard({
                     'inset 0 1px 0 rgba(255,255,255,0.74), 0 4px 14px -10px rgba(63,33,46,0.12)',
             }}
         >
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-2.5 min-[390px]:gap-3">
                 <div className="min-w-0">
                     <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#866877]">
                         {label}
                     </span>
                     <span
-                        className="mt-2 block text-[1.05rem] font-black leading-none text-[#3F212E] sm:text-[1.2rem]"
+                        className="mt-2 block min-w-0 text-[0.98rem] font-black leading-none text-[#3F212E] min-[390px]:text-[1.05rem] sm:text-[1.2rem]"
                         style={{ fontFamily: pricingMonoFontFamily }}
                     >
                         {value}
                     </span>
-                    <span className="mt-2 block text-[11px] leading-relaxed text-[#5B3B4A]">
+                    <span className="mt-2 block text-[10px] leading-relaxed text-[#5B3B4A] min-[390px]:text-[11px]">
                         {detail}
                     </span>
                 </div>
                 <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-[#775262]"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-[#775262] min-[390px]:h-10 min-[390px]:w-10"
                     style={{
                         background: 'rgba(174,145,157,0.12)',
                         border: '1px solid rgba(119,82,98,0.14)',
@@ -1505,7 +1505,7 @@ export default function UnifiedPriceList() {
                             }}
                         />
 
-                        <div className="px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7">
+                        <div className="px-4 py-5 min-[390px]:px-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7">
                             <div className="grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(360px,0.95fr)] xl:items-end">
                                 <div className="min-w-0">
                                     <span
@@ -1521,7 +1521,7 @@ export default function UnifiedPriceList() {
                                         )}
                                     </span>
                                     <h2
-                                        className="mt-4 text-[1.7rem] font-semibold leading-[1.08] tracking-[-0.03em] text-[#3F212E] sm:text-[2.15rem]"
+                                        className="mt-4 text-[1.48rem] font-semibold leading-[1.08] tracking-[-0.03em] text-[#3F212E] min-[390px]:text-[1.62rem] sm:text-[2.15rem]"
                                         style={{ fontFamily: procedureDisplayFontFamily }}
                                     >
                                         {isSearchActive
@@ -1576,7 +1576,7 @@ export default function UnifiedPriceList() {
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-2">
+                                <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2 xl:grid-cols-2">
                                     <SummaryStatCard
                                         icon={<ListCollapse className="h-4 w-4" />}
                                         label={t('pricing.categoriesLabel', 'Categories')}
@@ -1635,11 +1635,11 @@ export default function UnifiedPriceList() {
 
                         <div className="amc-sep mx-4 sm:mx-6 lg:mx-8" />
 
-                        <div className="grid gap-4 px-4 py-4 sm:px-6 sm:py-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(190px,0.8fr)_minmax(220px,0.95fr)_minmax(190px,0.8fr)] lg:px-8">
+                        <div className="grid grid-cols-1 gap-4 px-4 py-4 min-[390px]:grid-cols-2 min-[390px]:px-5 sm:px-6 sm:py-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(190px,0.8fr)_minmax(220px,0.95fr)_minmax(190px,0.8fr)] lg:px-8">
                             <ProcedureSearchBar
                                 value={searchQuery}
                                 onChange={setSearchQuery}
-                                className="w-full"
+                                className="w-full min-[390px]:col-span-2 lg:col-span-1"
                                 label={t('pricing.searchLabel', 'Search procedures')}
                                 placeholder={t(
                                     'pricing.searchPlaceholderDetailed',
