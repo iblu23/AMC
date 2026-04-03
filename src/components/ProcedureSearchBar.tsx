@@ -11,6 +11,7 @@ interface ProcedureSearchBarProps {
     label?: string;
     placeholder?: string;
     className?: string;
+    fontFamily?: string;
 }
 
 export default function ProcedureSearchBar({
@@ -20,6 +21,7 @@ export default function ProcedureSearchBar({
     label,
     placeholder,
     className = '',
+    fontFamily = 'var(--font-jetbrains-mono), var(--font-body), serif',
 }: ProcedureSearchBarProps) {
     const { t } = useTranslation();
     const inputRef = useRef<HTMLInputElement>(null);
@@ -32,7 +34,7 @@ export default function ProcedureSearchBar({
             <label
                 htmlFor={id}
                 className="block text-[11px] font-bold uppercase tracking-[0.18em] text-[#866877] mb-1.5"
-                style={{ fontFamily: 'var(--font-jetbrains-mono), var(--font-body), serif' }}
+                style={{ fontFamily }}
             >
                 {resolvedLabel}
             </label>
@@ -46,7 +48,7 @@ export default function ProcedureSearchBar({
                     onChange={(e) => onChange(e.target.value)}
                     placeholder={resolvedPlaceholder}
                     className="w-full rounded-xl border border-[rgba(174,145,157,0.2)] bg-white/40 backdrop-blur-xl pl-10 pr-9 py-2.5 text-[14px] text-[#3F212E] placeholder:text-[#AE919D] outline-none transition-all duration-300 focus:border-[rgba(119,82,98,0.3)] focus:bg-white/55 focus:ring-1 focus:ring-[rgba(119,82,98,0.15)] focus:shadow-[0_0_20px_-6px_rgba(119,82,98,0.08)] hover:bg-white/50"
-                    style={{ fontFamily: 'var(--font-jetbrains-mono), var(--font-body), serif' }}
+                    style={{ fontFamily }}
                     autoComplete="off"
                 />
                 {value.length > 0 && (

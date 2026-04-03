@@ -56,7 +56,7 @@ import { findProcedureCategoryVisual } from '@/lib/procedureCategoryVisuals';
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
 
-const procedureDisplayFontFamily = 'var(--font-jetbrains-mono), var(--font-body), serif';
+const procedureDisplayFontFamily = "'Proxima Nova', var(--font-body), sans-serif";
 const pricingMonoFontFamily =
     'var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace';
 
@@ -1484,7 +1484,10 @@ export default function UnifiedPriceList() {
                     />
                 </section>
 
-                <div className={PRICELIST_CONTENT_SHELL_CLASS}>
+                <div
+                    className={PRICELIST_CONTENT_SHELL_CLASS}
+                    style={{ fontFamily: procedureDisplayFontFamily }}
+                >
                     {/* ─── Unified Controls Panel ─── */}
                     <div
                         className="relative z-40 mt-12 mb-8 overflow-visible rounded-[2rem] amc-glass"
@@ -1641,6 +1644,7 @@ export default function UnifiedPriceList() {
                                 onChange={setSearchQuery}
                                 className="w-full min-[390px]:col-span-2 lg:col-span-1"
                                 label={t('pricing.searchLabel', 'Search procedures')}
+                                fontFamily={procedureDisplayFontFamily}
                                 placeholder={t(
                                     'pricing.searchPlaceholderDetailed',
                                     'Procedure, category, or physician...'
