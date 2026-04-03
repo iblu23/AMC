@@ -413,12 +413,12 @@ const FivePillarsSection = () => {
                 </motion.header>
 
                 {/* ── Two-column content grid ── */}
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 xl:gap-12 items-start">
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 xl:gap-12 items-stretch">
                     {/* ── Left: Pillar cards ── */}
                     <div
                         role="list"
                         aria-label="Five pillars of AMC safety"
-                        className="flex flex-col gap-3"
+                        className="flex flex-col gap-4 h-full"
                     >
                         {PILLAR_ROOMS.map((room, idx) => {
                             const isActive = activeRoom === idx;
@@ -426,6 +426,7 @@ const FivePillarsSection = () => {
                                 <motion.div
                                     key={room.pillarKey}
                                     role="listitem"
+                                    className="flex-1"
                                     initial={{ opacity: 0, x: -24 }}
                                     animate={isInView ? { opacity: 1, x: 0 } : {}}
                                     transition={{
@@ -438,7 +439,7 @@ const FivePillarsSection = () => {
                                         onClick={() => setActiveRoom(idx)}
                                         whileHover={{ scale: 1.012, x: 4 }}
                                         whileTap={{ scale: 0.99 }}
-                                        className="group/card relative w-full text-left rounded-[1.25rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(119,82,98)]/50 focus-visible:ring-offset-2"
+                                        className="group/card relative w-full h-full text-left rounded-[1.25rem] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgb(119,82,98)]/50 focus-visible:ring-offset-2"
                                         aria-label={`${t(`ourCenter.safety.pillars.${room.pillarKey}.title`)} — explore in virtual walkthrough`}
                                         aria-pressed={isActive}
                                     >
@@ -461,7 +462,7 @@ const FivePillarsSection = () => {
 
                                         {/* Card surface */}
                                         <div
-                                            className="relative flex items-center gap-4 rounded-[1.25rem] p-4 sm:p-5 overflow-hidden transition-[border-color,box-shadow] duration-300"
+                                            className="relative flex items-center gap-5 rounded-[1.5rem] p-5 sm:p-6 h-full min-h-[96px] overflow-hidden transition-[border-color,box-shadow] duration-300"
                                             style={{
                                                 background: isActive
                                                     ? 'linear-gradient(135deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.55) 100%)'
@@ -487,10 +488,10 @@ const FivePillarsSection = () => {
 
                                             {/* Left active indicator bar */}
                                             <motion.div
-                                                className="absolute left-0 top-1/2 -translate-y-1/2 w-1 rounded-r-full"
+                                                className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 rounded-r-full"
                                                 style={{ background: room.accentColor }}
                                                 animate={{
-                                                    height: isActive ? 36 : 0,
+                                                    height: isActive ? 48 : 0,
                                                     opacity: isActive ? 1 : 0,
                                                 }}
                                                 transition={{ duration: 0.35, ease: 'easeOut' }}
@@ -510,10 +511,10 @@ const FivePillarsSection = () => {
 
                                             {/* Icon shell */}
                                             <div
-                                                className="relative flex-shrink-0 flex items-center justify-center rounded-xl transition-all duration-300"
+                                                className="relative flex-shrink-0 flex items-center justify-center rounded-2xl transition-all duration-300"
                                                 style={{
-                                                    width: 54,
-                                                    height: 54,
+                                                    width: 68,
+                                                    height: 68,
                                                     background: isActive
                                                         ? 'rgba(255,255,255,0.92)'
                                                         : 'rgba(251,247,241,0.8)',
@@ -535,9 +536,9 @@ const FivePillarsSection = () => {
                                                     <Image
                                                         src={room.imageSrc}
                                                         alt={room.imageAlt}
-                                                        width={32}
-                                                        height={32}
-                                                        className="w-8 h-8 object-contain"
+                                                        width={40}
+                                                        height={40}
+                                                        className="w-10 h-10 object-contain"
                                                         unoptimized
                                                     />
                                                 </motion.div>
@@ -546,7 +547,7 @@ const FivePillarsSection = () => {
                                             {/* Text block */}
                                             <div className="flex-1 min-w-0 pr-8">
                                                 <h3
-                                                    className="text-sm sm:text-[15px] font-semibold tracking-tight leading-snug truncate"
+                                                    className="text-base sm:text-[17px] font-semibold tracking-tight leading-snug"
                                                     style={{ color: 'rgb(62,47,37)' }}
                                                 >
                                                     {t(
@@ -554,7 +555,7 @@ const FivePillarsSection = () => {
                                                     )}
                                                 </h3>
                                                 <p
-                                                    className="mt-1 text-xs sm:text-sm leading-relaxed line-clamp-2"
+                                                    className="mt-1.5 text-sm sm:text-[15px] leading-relaxed line-clamp-2"
                                                     style={{ color: 'rgba(111,85,66,0.82)' }}
                                                 >
                                                     {t(
@@ -602,7 +603,7 @@ const FivePillarsSection = () => {
 
                     {/* ── Right: 3D walkthrough panel ── */}
                     <motion.div
-                        className="relative xl:sticky xl:top-24"
+                        className="relative flex flex-col"
                         initial={{ opacity: 0, x: 30 }}
                         animate={isInView ? { opacity: 1, x: 0 } : {}}
                         transition={{ duration: 0.85, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
