@@ -245,10 +245,7 @@
         padding-bottom: var(--fluid-space-lg);
     }
 
-    /* Team carousel: hide on mobile (already handled in component) */
-    [data-bp='hero-team-carousel'] {
-        display: none;
-    }
+    /* Team carousel rendering is managed by Hero intersection + defer logic. */
 
     /* Glass panel border radius reduction on small screens */
     .rounded-\[2\.5rem\] {

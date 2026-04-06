@@ -60,10 +60,10 @@ This is editorial content, not a calculated output.
 
 ## Comparison Pages Under Country Markets
 
-The comparison routes under [src/app/(country-markets)](/home/iblu/AMC/src/app/(country-markets)) use text-based comparison content rather than numeric currency logic.
+The comparison routes under [src/app/(country-markets)](</home/iblu/AMC/src/app/(country-markets)>) use text-based comparison content rather than numeric currency logic.
 
 - [src/lib/geoAuthority.ts](/home/iblu/AMC/src/lib/geoAuthority.ts) defines `COMPARISON_PAGES` copy such as Germany vs Poland and USA vs Europe pages.
-- [src/app/(country-markets)/_shared/ComparisonAuthorityPage.tsx](/home/iblu/AMC/src/app/(country-markets)/_shared/ComparisonAuthorityPage.tsx) renders that content.
+- [src/app/(country-markets)/\_shared/ComparisonAuthorityPage.tsx](</home/iblu/AMC/src/app/(country-markets)/_shared/ComparisonAuthorityPage.tsx>) renders that content.
 
 These pages talk about total pathway cost, recovery burden, and travel planning, but they do not fetch rates, convert values, or compare pricing to stock prices.
 

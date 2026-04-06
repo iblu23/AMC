@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { memo, useState, useEffect, useCallback } from 'react';
+import { memo, useState, useEffect, useCallback, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePathname } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -56,10 +56,10 @@ interface TeamPhotosCarouselProps {
 const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
     const { t } = useTranslation();
     const { photos, loading } = useSectionPhotos('home_team');
-    const { shouldReduceAnimations } = usePerformanceMode();
+    const { shouldReduceAnimations, isMobile, isLowPower } = usePerformanceMode();
     const [currentIndex, setCurrentIndex] = useState(0);
     const [deviceMediaClass, setDeviceMediaClass] = useState<DeviceMediaClass>('desktop');
-    const [isHovered, setIsHovered] = useState(false);
+    const [isInteracting, setIsInteracting] = useState(false);
 
     const showNext = useCallback(() => {
         setCurrentIndex((prev) => (prev + 1) % photos.length);
@@ -71,11 +71,12 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
 
     useEffect(() => {
         if (shouldReduceAnimations) return;
+        if (isLowPower) return;
         if (photos.length <= 1) return;
-        if (isHovered) return;
-        const interval = setInterval(showNext, 5000);
+        if (isInteracting) return;
+        const interval = setInterval(showNext, isMobile ? 6500 : 5000);
         return () => clearInterval(interval);
-    }, [photos.length, shouldReduceAnimations, showNext, isHovered]);
+    }, [photos.length, shouldReduceAnimations, showNext, isInteracting, isMobile, isLowPower]);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
@@ -100,6 +101,9 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
     const activeWidth = activePhoto.width ?? 1200;
     const activeHeight = activePhoto.height ?? 630;
     const mediaProfile = getDeviceMediaProfile(deviceMediaClass);
+    const shouldPrioritizeImage = !isMobile && !isLowPower;
+    const imageLoadingMode: 'eager' | 'lazy' = shouldPrioritizeImage ? 'eager' : 'lazy';
+    const imageFetchPriority: 'high' | 'auto' = shouldPrioritizeImage ? 'high' : 'auto';
 
     return (
         <motion.div
@@ -132,8 +136,12 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
             {/* Outer frame with ambient glow and gradient border */}
             <div
                 className="relative"
-                onMouseEnter={() => setIsHovered(true)}
-                onMouseLeave={() => setIsHovered(false)}
+                onMouseEnter={() => setIsInteracting(true)}
+                onMouseLeave={() => setIsInteracting(false)}
+                onFocusCapture={() => setIsInteracting(true)}
+                onBlurCapture={() => setIsInteracting(false)}
+                onTouchStart={() => setIsInteracting(true)}
+                onTouchEnd={() => setIsInteracting(false)}
             >
                 {/* Layer 0: Ambient glow */}
                 <div
@@ -142,7 +150,7 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                     style={{
                         background:
                             'linear-gradient(135deg, rgba(139,92,246,0.1) 0%, rgba(206,162,119,0.08) 50%, rgba(255,255,255,0.05) 100%)',
-                        opacity: isHovered ? 0.45 : 0.2,
+                        opacity: isInteracting ? 0.45 : 0.2,
                     }}
                 />
 
@@ -168,7 +176,7 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                         aspectRatio: '16 / 11',
                         backdropFilter: 'blur(4px)',
                         WebkitBackdropFilter: 'blur(4px)',
-                        boxShadow: isHovered
+                        boxShadow: isInteracting
                             ? '0 32px 64px -16px rgba(0,0,0,0.28), 0 16px 32px -8px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.45)'
                             : '0 20px 48px -12px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.35)',
                         transition: 'box-shadow 0.5s ease',
@@ -231,8 +239,8 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                                     )}
                                     alt={activeAlt}
                                     className="w-full h-full object-cover absolute inset-0"
-                                    loading="eager"
-                                    fetchPriority="high"
+                                    loading={imageLoadingMode}
+                                    fetchPriority={imageFetchPriority}
                                     decoding="async"
                                     width={activeWidth}
                                     height={activeHeight}
@@ -279,8 +287,8 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                                         )}
                                         alt={activeAlt}
                                         className="w-full h-full object-cover absolute inset-0"
-                                        loading="eager"
-                                        fetchPriority="high"
+                                        loading={imageLoadingMode}
+                                        fetchPriority={imageFetchPriority}
                                         decoding="async"
                                         width={activeWidth}
                                         height={activeHeight}
@@ -396,15 +404,48 @@ const Hero = memo(() => {
     const headlineLine2 = t('hero.headline.line2', '').trim();
     const { isMobile, shouldReduceAnimations } = usePerformanceMode();
     const [showTeamCarousel, setShowTeamCarousel] = useState(false);
+    const [teamCarouselNearViewport, setTeamCarouselNearViewport] = useState(false);
+    const teamCarouselHostRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
-        if (isMobile || shouldReduceAnimations) return;
 
-        // Team carousel loads after photo grid, past LCP window.
-        const timeoutId = globalThis.setTimeout(() => setShowTeamCarousel(true), 2500);
+        const host = teamCarouselHostRef.current;
+        if (!host) return;
+
+        if (!('IntersectionObserver' in window)) {
+            setTeamCarouselNearViewport(true);
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    if (entry.isIntersecting) {
+                        setTeamCarouselNearViewport(true);
+                        observer.disconnect();
+                        return;
+                    }
+                }
+            },
+            {
+                threshold: 0.01,
+                rootMargin: isMobile ? '320px 0px 320px 0px' : '160px 0px 160px 0px',
+            }
+        );
+
+        observer.observe(host);
+        return () => observer.disconnect();
+    }, [isMobile]);
+
+    useEffect(() => {
+        if (!teamCarouselNearViewport) return;
+
+        // Keep the carousel out of the initial LCP window, especially on mobile.
+        const revealDelayMs = isMobile ? 4200 : shouldReduceAnimations ? 1200 : 2500;
+        const timeoutId = globalThis.setTimeout(() => setShowTeamCarousel(true), revealDelayMs);
         return () => globalThis.clearTimeout(timeoutId);
-    }, [isMobile, shouldReduceAnimations]);
+    }, [isMobile, shouldReduceAnimations, teamCarouselNearViewport]);
 
     return (
         <section
@@ -447,10 +488,11 @@ const Hero = memo(() => {
 
                     {/* Team Photos Carousel */}
                     <div
+                        ref={teamCarouselHostRef}
                         data-bp="hero-team-carousel"
                         className="relative z-30 w-full pointer-events-auto"
                     >
-                        {!isMobile && showTeamCarousel ? (
+                        {showTeamCarousel ? (
                             <TeamPhotosCarousel localizeHref={localizeHref} />
                         ) : null}
                     </div>
