@@ -701,7 +701,7 @@ async function validateSecondFactorForUser(input: {
     backupCode?: string;
     context?: LoginContext;
     userRole?: 'superadmin' | 'admin' | 'staff';
-}): Promise<{ usedBackupCode: boolean; staleMfaState?: boolean }> {
+}): Promise<{ usedBackupCode: boolean }> {
     if (input.totpCode) {
         const limiter = checkProgressiveRateLimit({
             key: `mfa-totp:${input.userId}:${input.context?.clientIp ?? 'unknown'}`,
@@ -723,11 +723,6 @@ async function validateSecondFactorForUser(input: {
     try {
         secret = decryptSensitiveValue(input.secretEncrypted);
     } catch {
-        // Stale encrypted MFA state - only allow fallback for superadmin accounts
-        // This allows superadmins with broken/migrated TOTP state to log in
-        if (input.userRole === 'superadmin') {
-            return { usedBackupCode: false, staleMfaState: true };
-        }
         throw new AuthDomainError(
             'Stored two-factor configuration is no longer valid. Reset 2FA for this account and sign in again.',
             409,

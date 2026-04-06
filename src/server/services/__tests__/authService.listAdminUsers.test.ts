@@ -549,7 +549,7 @@ describe('loginInService superadmin bootstrap fallback', () => {
         );
     });
 
-    it('allows superadmin through when encrypted MFA state can no longer be decrypted', async () => {
+    it('rejects login when encrypted MFA state can no longer be decrypted', async () => {
         countAdminUsersMock.mockResolvedValue(1);
         findActiveAdminUserByEmailWithPasswordMock.mockResolvedValue({
             id: 14,
@@ -575,21 +575,24 @@ describe('loginInService superadmin bootstrap fallback', () => {
             throw new Error('Unsupported state or unable to authenticate data');
         });
 
-        const result = await loginInService(
-            {
-                email: 'admin@artmedicalcenter.com',
-                password: 'StrongPassword123!',
-                totpCode: '123456',
-            },
-            'unit-test-secret',
-            {
-                clientIp: '127.0.0.1',
-                userAgent: 'vitest',
-                acceptLanguage: 'pl',
-                requestId: 'req-login-stale-mfa-config',
-            }
-        );
-        expect(result.user.role).toBe('superadmin');
-        expect(result.accessToken).toBeDefined();
+        await expect(
+            loginInService(
+                {
+                    email: 'admin@artmedicalcenter.com',
+                    password: 'StrongPassword123!',
+                    totpCode: '123456',
+                },
+                'unit-test-secret',
+                {
+                    clientIp: '127.0.0.1',
+                    userAgent: 'vitest',
+                    acceptLanguage: 'pl',
+                    requestId: 'req-login-stale-mfa-config',
+                }
+            )
+        ).rejects.toMatchObject({
+            statusCode: 409,
+            code: 'MFA_CONFIGURATION_INVALID',
+        });
     });
 });

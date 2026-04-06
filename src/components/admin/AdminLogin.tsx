@@ -36,6 +36,17 @@ function mapReasonToMessage(reason: string | undefined, t: ReturnType<typeof use
     }
 }
 
+function normalizeTotpCode(value: string): string {
+    return value.replace(/\D+/g, '').slice(0, 6);
+}
+
+function normalizeBackupCode(value: string): string {
+    return value
+        .toUpperCase()
+        .replace(/[^A-Z0-9-]/g, '')
+        .slice(0, 11);
+}
+
 export default function AdminLogin({ reason }: AdminLoginProps) {
     const { t } = useTranslation();
     const [email, setEmail] = useState('');
@@ -113,8 +124,24 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
         checkAuth();
     }, []);
 
+    const hasValidMfaInput =
+        !requiresMfa ||
+        (!useBackupCode ? /^\d{6}$/.test(totpCode) : /^[A-Z0-9]{5}-[A-Z0-9]{5}$/.test(backupCode));
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+
+        if (requiresMfa && !hasValidMfaInput) {
+            setError(
+                useBackupCode
+                    ? t('admin.login.backupCodeInvalid', 'Enter a valid backup code to continue')
+                    : t(
+                          'admin.login.authenticatorCodeInvalid',
+                          'Enter a valid 6-digit code to continue'
+                      )
+            );
+            return;
+        }
 
         setError('');
         setLoading(true);
@@ -279,9 +306,11 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
                                             autoComplete="one-time-code"
                                             value={totpCode}
                                             onChange={(e) =>
-                                                setTotpCode(e.target.value.replace(/\s+/g, ''))
+                                                setTotpCode(normalizeTotpCode(e.target.value))
                                             }
                                             required={requiresMfa && !useBackupCode}
+                                            maxLength={6}
+                                            pattern="[0-9]{6}"
                                             className="w-full px-4 py-3 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394]/20 focus:border-[#1D5394] outline-none text-[#1A2332] placeholder-[#8FA0B4] text-sm"
                                             placeholder={t(
                                                 'admin.login.authenticatorPlaceholder',
@@ -293,9 +322,11 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
                                             type="text"
                                             value={backupCode}
                                             onChange={(e) =>
-                                                setBackupCode(e.target.value.toUpperCase())
+                                                setBackupCode(normalizeBackupCode(e.target.value))
                                             }
                                             required={requiresMfa && useBackupCode}
+                                            maxLength={11}
+                                            pattern="[A-Z0-9]{5}-[A-Z0-9]{5}"
                                             className="w-full px-4 py-3 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394]/20 focus:border-[#1D5394] outline-none text-[#1A2332] placeholder-[#8FA0B4] text-sm"
                                             placeholder={t(
                                                 'admin.login.backupPlaceholder',
@@ -308,7 +339,7 @@ export default function AdminLogin({ reason }: AdminLoginProps) {
 
                             <button
                                 type="submit"
-                                disabled={loading}
+                                disabled={loading || !hasValidMfaInput}
                                 className="w-full py-3 px-4 bg-[#1D5394] text-white text-sm font-semibold rounded-lg hover:bg-[#174680] focus:ring-4 focus:ring-[#1D5394]/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                             >
                                 {loading ? (

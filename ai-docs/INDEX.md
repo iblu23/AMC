@@ -98,10 +98,10 @@
 
 | Layer    | Technology                                                                       |
 | -------- | -------------------------------------------------------------------------------- |
-| Frontend | Next.js 15.5.4 App Router, TypeScript 5.9.3 (strict), TailwindCSS 3.4.19         |
+| Frontend | Next.js 16.2.1 App Router, TypeScript 5.9.3 (strict), TailwindCSS 3.4.19         |
 | Runtime  | React 19.2.4                                                                     |
 | State    | @tanstack/react-query 5.90.20, zustand 5.0.11, Context                           |
-| 3D       | three 0.170.0 + @react-three/fiber 10.0.0-alpha.2 + @react-three/drei 10.7.7     |
+| 3D       | three 0.183.2 + @react-three/fiber 9.5.0 + @react-three/drei 10.7.7              |
 | Backend  | Next route handlers (App Router), `src/server` controllers/services/repositories |
 | Database | PostgreSQL via Neon + pg 8.18.0 + Drizzle ORM 0.45.1                             |
 | i18n     | next-intl 4.8.3 (locales: pl, en, de)                                            |
@@ -110,18 +110,18 @@
 
 ## Agent Mode Selection
 
-| Task Type               | Mode         | Rules File                       |
-| ----------------------- | ------------ | -------------------------------- |
-| Feature development     | Code         | `.kilocode/rules/code.md`        |
-| Bug investigation       | Debug        | `.kilocode/rules/debug.md`       |
-| Architecture planning   | Architect    | `.kilocode/rules/architect.md`   |
-| Code review             | Review       | `.kiloscode/rules/review.md`     |
-| Security fixes          | Security     | `.kilocode/rules/security.md`    |
-| Performance work        | Performance  | `.kilocode/rules/performance.md` |
-| Design/UI work          | Design       | `.kilocode/rules/design.md`      |
-| Analysis only           | Ask          | —                                |
-| Multi-step coordination | Orchestrator | —                                |
-| CI/CD work              | DevOps       | —                                |
+| Task Type               | Mode         | Rules File                                                    |
+| ----------------------- | ------------ | ------------------------------------------------------------- |
+| Feature development     | Code         | `~/.kilocode/rules/code.md` (synced via `npm run rules:sync`) |
+| Bug investigation       | Debug        | `~/.kilocode/rules/debug.md`                                  |
+| Architecture planning   | Architect    | `~/.kilocode/rules/architect.md`                              |
+| Code review             | Review       | `~/.kilocode/rules/review.md`                                 |
+| Security fixes          | Security     | `~/.kilocode/rules/security.md`                               |
+| Performance work        | Performance  | `~/.kilocode/rules/performance.md`                            |
+| Design/UI work          | Design       | `~/.kilocode/rules/design.md`                                 |
+| Analysis only           | Ask          | —                                                             |
+| Multi-step coordination | Orchestrator | —                                                             |
+| CI/CD work              | DevOps       | —                                                             |
 
 ---
 

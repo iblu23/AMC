@@ -144,11 +144,17 @@ const FounderSection = () => {
                     return image.thumbnailUrl;
                 }
 
-                return buildOptimizedImageUrl(image.url, transform.width, 'webp', transform.quality, {
-                    height: transform.height,
-                    fit: 'cover',
-                    position: 'attention',
-                });
+                return buildOptimizedImageUrl(
+                    image.url,
+                    transform.width,
+                    'webp',
+                    transform.quality,
+                    {
+                        height: transform.height,
+                        fit: 'cover',
+                        position: 'attention',
+                    }
+                );
             },
         []
     );
@@ -520,34 +526,6 @@ const FounderSection = () => {
                                             Ordynator Oddziału Chirurgii Plastycznej 109 Szpitala
                                             Wojskowego w Szczecinie w latach 2010-2012.
                                         </p>
-                                    </motion.div>
-
-                                    {/* Premium name & signature */}
-                                    <motion.div
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={isInView ? { opacity: 1, y: 0 } : {}}
-                                        transition={{
-                                            duration: 0.42,
-                                            delay: 0.4,
-                                            ease: [0.22, 0.61, 0.36, 1],
-                                        }}
-                                        className="flex flex-col items-center gap-3 pt-2"
-                                    >
-                                        <p
-                                            className="font-script text-lg sm:text-xl md:text-2xl font-semibold tracking-tight text-center"
-                                            style={{ color: 'rgb(119, 82, 98)' }}
-                                        >
-                                            Dr n. med. Artur Śliwiński
-                                        </p>
-                                        <div className="relative w-[180px] h-[60px] sm:w-[220px] sm:h-[72px]">
-                                            <Image
-                                                src="/signature.png"
-                                                alt="Podpis dr Artura Śliwińskiego"
-                                                fill
-                                                className="object-contain dark:invert"
-                                                sizes="220px"
-                                            />
-                                        </div>
                                     </motion.div>
 
                                     {/* Bottom ornament — diamond dot motif */}

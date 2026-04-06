@@ -164,39 +164,40 @@ class TaskType(str, Enum):
 # System registry — canonical system IDs for ALL clusters
 # ---------------------------------------------------------------------------
 
-# Cognitive Cluster: Systems 1, 2, 3, 7
+# Cognitive Cluster: Systems 1, 2, 3, 6, 7
 COGNITIVE_SYSTEMS: Dict[int, str] = {
-    1: "AgentCore",
-    2: "ReasoningEngine",
-    3: "MemorySystem",
-    7: "ReflectionModule",
+    1: "SecureToolActionWrapping",
+    2: "DynamicSkillRegistry",
+    3: "SubAgentOrchestrationEngine",
+    6: "StandardizedPromptTemplating",
+    7: "PersistentMemoryAndContext",
 }
 
 # Growth Cluster: Systems 9, 12, 13, 14, 15, 20
 GROWTH_SYSTEMS: Dict[int, str] = {
     9: "SEOIntelligenceEngine",
-    12: "CROSystem",
-    13: "EEATContentQuality",
-    14: "StructuredDataEngine",
-    15: "PersonalizationEngine",
-    20: "EngagementTracker",
+    12: "ConversionRateOptimizationSystem",
+    13: "ContentQualityAndEEAT",
+    14: "StructuredDataAndRichSnippetEngine",
+    15: "InternalLinkingGraphOptimizer",
+    20: "ReputationAndTrustSignalEngine",
 }
 
 # Polish Cluster: Systems 11, 16, 17
 POLISH_SYSTEMS: Dict[int, str] = {
-    11: "UXPolishMicrointeractions",
-    16: "BrandConsistencyEngine",
+    11: "UXPolishAndMicrointeractionEngine",
+    16: "VisualAndBrandConsistencyEngine",
     17: "AccessibilityEnforcementEngine",
 }
 
 # Operational Cluster: Systems 4, 5, 8, 10, 18, 19
 OPERATIONAL_SYSTEMS: Dict[int, str] = {
-    4: "PerformanceOptimiser",
-    5: "AnalyticsIntelligence",
-    8: "SecurityLayer",
-    10: "DeploymentManager",
-    18: "MonitoringAlerts",
-    19: "CostGovernance",
+    4: "StructuredOperationLogging",
+    5: "ValidationPipeline",
+    8: "SecurityAndComplianceEnforcement",
+    10: "CoreWebVitalsAndPerformanceOptimizer",
+    18: "AnalyticsAndFeedbackIntelligenceLayer",
+    19: "DeploymentAndReleaseIntelligenceSystem",
 }
 
 # System 21 — this module
@@ -221,33 +222,77 @@ def _register_subagents(system_id: int, system_name: str, agents: List[str], cap
         }
 
 
-# --- Cognitive Cluster ---
-_register_subagents(1, "AgentCore", _AGENT_CORE_SUB_AGENTS, CORE_CAPABILITIES)
-_register_subagents(2, "ReasoningEngine", _REASONING_SUB_AGENTS, REASONING_CAPABILITIES)
-_register_subagents(3, "MemorySystem", _MEMORY_SUB_AGENTS, MEMORY_CAPABILITIES)
-_register_subagents(7, "ReflectionModule", _REFLECTION_SUB_AGENTS, REFLECTION_CAPABILITIES)
-_register_subagents(0, "ToolOrchestrator", _TOOL_ORCHESTRATOR_SUB_AGENTS, TOOL_CAPABILITIES)
+# ---------------------------------------------------------------------------
+# Canonical sub-agent name lists for systems whose Python modules expose only
+# implementation-internal agents. These match the documented AMC 21-system
+# sub-agent identities. Full capability maps for these agents live in
+# AMC_LangChain._register_default_subagents().
+# ---------------------------------------------------------------------------
 
-# --- Growth Cluster ---
-_register_subagents(9, "SEOIntelligenceEngine", _SEO_SUB_AGENTS, {})
-_register_subagents(14, "StructuredDataEngine", _STRUCTURED_DATA_SUB_AGENTS, {})
-_register_subagents(15, "InternalLinkingOptimizer", _INTERNAL_LINKING_SUB_AGENTS, {})
-_register_subagents(12, "CROSystem", _CRO_SUB_AGENTS, {})
-_register_subagents(13, "EEATContentQuality", _EEAT_SUB_AGENTS, {})
-_register_subagents(15, "PersonalizationEngine", _PERSONALIZATION_SUB_AGENTS, PERSONALIZATION_CAPABILITIES)
-_register_subagents(20, "EngagementTracker", _ENGAGEMENT_SUB_AGENTS, ENGAGEMENT_CAPABILITIES)
+_UX_POLISH_SUB_AGENTS: List[str] = [
+    "MicrointeractionOptimizer",
+    "VisualRhythmAuditor",
+    "CTAInteractionDesigner",
+    "AccessibilityPolisher",
+]
 
-# --- Polish Cluster ---
-_register_subagents(16, "BrandConsistencyEngine", _BRAND_CONSISTENCY_SUB_AGENTS, {})
-_register_subagents(17, "UIsynergy", _UI_SYNERGY_SUB_AGENTS, UI_SYNERGY_CAPABILITIES)
+_ACCESSIBILITY_ENFORCEMENT_SUB_AGENTS: List[str] = [
+    "ContrastRatioAuditor",
+    "KeyboardNavigationAuditor",
+    "ScreenReaderSemanticAnalyzer",
+    "AriaComplianceChecker",
+]
 
-# --- Operational Cluster ---
-_register_subagents(4, "PerformanceOptimiser", _PERFORMANCE_SUB_AGENTS, PERF_CAPABILITIES)
-_register_subagents(5, "AnalyticsIntelligence", _ANALYTICS_SUB_AGENTS, ANALYTICS_CAPABILITIES)
-_register_subagents(8, "SecurityLayer", _SECURITY_SUB_AGENTS, SECURITY_CAPABILITIES)
-_register_subagents(10, "DeploymentManager", _DEPLOYMENT_SUB_AGENTS, DEPLOYMENT_CAPABILITIES)
-_register_subagents(18, "MonitoringAlerts", _MONITORING_SUB_AGENTS, MONITORING_CAPABILITIES)
-_register_subagents(19, "CostGovernance", _COST_GOVERNANCE_SUB_AGENTS, COST_CAPABILITIES)
+_ANALYTICS_FEEDBACK_SUB_AGENTS: List[str] = [
+    "HeatmapAnalyst",
+    "ScrollBehaviorTracker",
+    "SessionReplayAnalyst",
+    "DropoffDetector",
+    "InsightGenerator",
+]
+
+_DEPLOYMENT_RELEASE_SUB_AGENTS: List[str] = [
+    "CanaryReleaseManager",
+    "RollbackDirector",
+    "FeatureFlagOrchestrator",
+    "PerformanceRegressionSentinel",
+]
+
+
+# --- Cognitive Cluster (Systems 1, 2, 3, 6, 7) ---
+# System 3 = SubAgentOrchestrationEngine (ToolOrchestrator wired here);
+# System 7 = PersistentMemoryAndContext (MemorySystem module);
+# System 6 = StandardizedPromptTemplating (ReasoningEngine prompt-templating);
+# ToolOrchestrator was previously orphaned at ID 0 — now correctly placed at 3.
+_register_subagents(1, "SecureToolActionWrapping", _AGENT_CORE_SUB_AGENTS, CORE_CAPABILITIES)
+_register_subagents(2, "DynamicSkillRegistry", _REASONING_SUB_AGENTS, REASONING_CAPABILITIES)
+_register_subagents(3, "SubAgentOrchestrationEngine", _TOOL_ORCHESTRATOR_SUB_AGENTS, TOOL_CAPABILITIES)
+_register_subagents(6, "StandardizedPromptTemplating", _REFLECTION_SUB_AGENTS, REFLECTION_CAPABILITIES)
+_register_subagents(7, "PersistentMemoryAndContext", _MEMORY_SUB_AGENTS, MEMORY_CAPABILITIES)
+
+# --- Growth Cluster (Systems 9, 12, 13, 14, 15, 20) ---
+# System 15: single registration — InternalLinkingGraphOptimizer (deduped).
+# System 20: ReputationAndTrustSignalEngine using _TRUST_SIGNAL_SUB_AGENTS
+#             (previously incorrectly wired to _ENGAGEMENT_SUB_AGENTS).
+_register_subagents(9,  "SEOIntelligenceEngine",              _SEO_SUB_AGENTS,            {})
+_register_subagents(12, "ConversionRateOptimizationSystem",   _CRO_SUB_AGENTS,            {})
+_register_subagents(13, "ContentQualityAndEEAT",              _EEAT_SUB_AGENTS,           {})
+_register_subagents(14, "StructuredDataAndRichSnippetEngine", _STRUCTURED_DATA_SUB_AGENTS,{})
+_register_subagents(15, "InternalLinkingGraphOptimizer",      _INTERNAL_LINKING_SUB_AGENTS,{})
+_register_subagents(20, "ReputationAndTrustSignalEngine",     _TRUST_SIGNAL_SUB_AGENTS,   {})
+
+# --- Polish Cluster (Systems 11, 16, 17) ---
+_register_subagents(11, "UXPolishAndMicrointeractionEngine",  _UX_POLISH_SUB_AGENTS,                  {})
+_register_subagents(16, "VisualAndBrandConsistencyEngine",    _BRAND_CONSISTENCY_SUB_AGENTS,          {})
+_register_subagents(17, "AccessibilityEnforcementEngine",     _ACCESSIBILITY_ENFORCEMENT_SUB_AGENTS,  {})
+
+# --- Operational Cluster (Systems 4, 5, 8, 10, 18, 19) ---
+_register_subagents(4,  "StructuredOperationLogging",              _ANALYTICS_SUB_AGENTS,          ANALYTICS_CAPABILITIES)
+_register_subagents(5,  "ValidationPipeline",                      _DEPLOYMENT_SUB_AGENTS,         DEPLOYMENT_CAPABILITIES)
+_register_subagents(8,  "SecurityAndComplianceEnforcement",        _SECURITY_SUB_AGENTS,           SECURITY_CAPABILITIES)
+_register_subagents(10, "CoreWebVitalsAndPerformanceOptimizer",    _PERFORMANCE_SUB_AGENTS,        PERF_CAPABILITIES)
+_register_subagents(18, "AnalyticsAndFeedbackIntelligenceLayer",   _ANALYTICS_FEEDBACK_SUB_AGENTS, {})
+_register_subagents(19, "DeploymentAndReleaseIntelligenceSystem",  _DEPLOYMENT_RELEASE_SUB_AGENTS, {})
 
 
 # ---------------------------------------------------------------------------

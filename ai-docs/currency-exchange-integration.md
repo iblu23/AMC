@@ -1,246 +1,311 @@
-# Currency Exchange Integration
+# Currency Exchange And International Pricing Comparison
 
 ## Overview
 
-The AMC platform includes a comprehensive currency exchange feature that fetches real-time exchange rates from the NBP (National Bank of Poland) API and integrates them with a frontend currency selector component. This enables international patients to view procedure pricing in their preferred currency.
+The repository currently has two separate pricing paths:
 
-## Architecture
+1. International market pages render pre-authored price ranges for each market currency.
+2. Procedure, price-catalog, and admin pricing surfaces can convert PLN amounts at runtime using the exchange-rate service.
 
-### Backend Components
+These paths are related, but they are not wired together.
 
-| Component                    | Location                                            | Purpose                       |
-| ---------------------------- | --------------------------------------------------- | ----------------------------- |
-| NBP Exchange Rate Service    | `src/server/services/exchangeRateService.ts`        | Fetches rates from NBP API    |
-| Exchange Rates Service       | `src/server/services/exchangeRatesService.ts`       | Manages rates with DB caching |
-| Exchange Rate Controllers    | `src/server/controllers/exchangeRates.ts`           | API request handlers          |
-| Currency Preferences Service | `src/server/services/currencyPreferencesService.ts` | User currency preferences     |
+## Current Status Of AMC Entertainment Stock Comparison Logic
 
-### Frontend Components
+There is no implemented comparison between clinic pricing and AMC Entertainment stock prices in the current codebase.
 
-| Component         | Location                              | Purpose                       |
-| ----------------- | ------------------------------------- | ----------------------------- |
-| Currency Selector | `src/components/CurrencySelector.tsx` | Search-enabled dropdown       |
-| Currency Utils    | `src/lib/currency.ts`                 | Formatting and conversion     |
-| API Service       | `src/services/api.ts`                 | Currency preference endpoints |
+Searches across the international pages, shared market components, and pricing libraries found no stock-specific logic, including no references to:
 
-### API Endpoints
+- AMC Entertainment
+- ticker symbols
+- share prices
+- NYSE or market-data APIs
+- stock-to-price ratio calculations
 
-| Endpoint                         | Method | Description                    |
-| -------------------------------- | ------ | ------------------------------ |
-| `/api/exchange-rates`            | GET    | Fetch current exchange rates   |
-| `/api/exchange-rates`            | PUT    | Admin: Update rates manually   |
-| `/api/exchange-rates/settings`   | GET    | Fetch rate margin settings     |
-| `/api/exchange-rates/settings`   | PUT    | Admin: Update margin settings  |
-| `/api/user/preferences/currency` | GET    | Get user's currency preference |
-| `/api/user/preferences/currency` | PUT    | Set user's currency preference |
+That means the current international-market experience compares markets narratively and displays local-currency procedure ranges, but it does not benchmark those values against AMC Entertainment shares.
 
-## NBP API Integration
+## International Market Page Pricing Path
 
-### Endpoint
+### Render Flow
 
+- [src/components/international/SatellitePageClient.tsx](/home/iblu/AMC/src/components/international/SatellitePageClient.tsx) renders the international satellite page sections.
+- [src/components/international/PricingComparison.tsx](/home/iblu/AMC/src/components/international/PricingComparison.tsx) renders the pricing block.
+- [src/components/international/internationalData.ts](/home/iblu/AMC/src/components/international/internationalData.ts) supplies the country config and hard-coded price ranges.
+
+### How Prices Are Selected
+
+Each market picks a currency key from `COUNTRY_CONFIG`:
+
+- Germany uses `priceRangeEUR`
+- United Kingdom uses `priceRangeGBP`
+- United States uses `priceRangeUSD`
+
+Each procedure in `PROCEDURES` stores separate authored ranges:
+
+- `priceRangePLN`
+- `priceRangeEUR`
+- `priceRangeGBP`
+- `priceRangeUSD`
+
+The pricing component reads the market's `priceKey` and displays that array directly. There is no runtime conversion call in this component.
+
+### Savings Messaging
+
+The market pages use static savings copy from `COUNTRY_CONFIG`:
+
+- Germany: `50–70%`
+- United Kingdom: `50–70%`
+- United States: `60–75%`
+
+This is editorial content, not a calculated output.
+
+## Comparison Pages Under Country Markets
+
+The comparison routes under [src/app/(country-markets)](/home/iblu/AMC/src/app/(country-markets)) use text-based comparison content rather than numeric currency logic.
+
+- [src/lib/geoAuthority.ts](/home/iblu/AMC/src/lib/geoAuthority.ts) defines `COMPARISON_PAGES` copy such as Germany vs Poland and USA vs Europe pages.
+- [src/app/(country-markets)/_shared/ComparisonAuthorityPage.tsx](/home/iblu/AMC/src/app/(country-markets)/_shared/ComparisonAuthorityPage.tsx) renders that content.
+
+These pages talk about total pathway cost, recovery burden, and travel planning, but they do not fetch rates, convert values, or compare pricing to stock prices.
+
+## Live Exchange-Rate Conversion Path
+
+### Primary Runtime Service
+
+The live exchange-rate pipeline is implemented in [src/server/services/exchangeRatesService.ts](/home/iblu/AMC/src/server/services/exchangeRatesService.ts).
+
+Key entry points:
+
+- `getCurrentExchangeRates()` returns the latest snapshot.
+- `refreshExchangeRatesFromExternal()` refreshes persisted rates from the external provider.
+- `convertFromPln()` converts a PLN amount into the requested currency using effective rates.
+
+### External Source
+
+Rates come from the National Bank of Poland Table A endpoint:
+
+```text
+https://api.nbp.pl/api/exchangerates/tables/A?format=json
 ```
-GET https://api.nbp.pl/api/exchangerates/tables/A?format=json
-```
 
-Uses Table A (average exchange rates) for EUR and USD conversion.
+The service treats NBP as the authoritative external source.
 
-### Caching Strategy
+### Rate Representation
 
-- **Next.js Data Cache**: 1 hour (`revalidate: 3600`)
-- **Memory Cache**: 5 minutes TTL
-- **Database Fallback**: Stored rates with 12-hour stale threshold
+NBP returns rates as PLN per one foreign currency unit.
 
-### Error Handling
+Example:
 
-1. **API Failure**: Returns fallback rates (hardcoded approximations)
-2. **Rate Limiting**: Falls back to cached/stored rates
-3. **Invalid Response**: Graceful degradation with warning logs
+- NBP says `1 EUR = 4.35 PLN`
 
-### Rate Conversion
+AMC stores the inverse multiplier for PLN conversion:
 
-NBP provides rates as PLN per 1 unit of foreign currency:
+- stored EUR multiplier: `1 / 4.35 = 0.229885...`
 
-- Example: 1 EUR = 4.35 PLN
+Runtime conversion is therefore:
 
-The service converts to multipliers for easy PLN conversion:
+$$
+convertedAmount = amountPln \times invertedRate
+$$
 
-- `EUR rate = 1 / 4.35 = 0.2299`
+Example:
 
-## Supported Currencies
+$$
+1000\ PLN \times 0.229885 \approx 229.89\ EUR
+$$
 
-| Code | Name         | Symbol | Region        |
-| ---- | ------------ | ------ | ------------- |
-| PLN  | Polish Złoty | zł     | Poland        |
-| EUR  | Euro         | €      | Eurozone      |
-| USD  | US Dollar    | $      | United States |
+### Caching And Refresh Rules
 
-## Frontend Currency Selector
+The current implementation uses:
 
-### Features
+- Memory cache TTL: 2 minutes
+- Database stale threshold: 4 hours
+- External refresh cooldown: 15 minutes
+- External request timeout: 7 seconds per attempt
+- External retry count: 2 attempts
+- Retry delay: 1.5 seconds
 
-- **Search functionality**: Filter currencies by code, name, region, or symbol
-- **Visual feedback**: Loading spinners during API calls
-- **Keyboard navigation**: Arrow keys, Enter to select, Escape to close
-- **Persistence**: LocalStorage for immediate availability, API sync for cross-device
-- **Graceful degradation**: Works offline with cached preferences
-- **Glassmorphism design**: Follows platform design system
+If the database snapshot is stale and external refresh is allowed, the service attempts a background refresh from NBP.
 
-### Usage
+### Required And Supported Currencies
+
+The exchange-rate service requires EUR and USD to be present for a fresh snapshot.
+
+The broader formatting and conversion layer in [src/lib/currency.ts](/home/iblu/AMC/src/lib/currency.ts) supports additional ISO 4217 currencies including:
+
+- PLN
+- EUR
+- USD
+- GBP
+- CHF
+- CZK
+- SEK
+- NOK
+- DKK
+- JPY
+- CAD
+- AUD
+- HUF
+- TRY
+- RON
+- BGN
+- ISK
+- BRL
+- MXN
+- SGD
+- HKD
+- NZD
+- KRW
+- CNY
+- INR
+- ZAR
+- ILS
+- THB
+- UAH
+- CLP
+- PHP
+- MYR
+- IDR
+
+## Margin And Rounding Rules
+
+Live converted prices can be modified by per-currency settings stored with the exchange-rate snapshot.
+
+### Margin
+
+`applyMargin()` applies a basis-point reduction to the base rate:
+
+$$
+effectiveRate = baseRate \times \left(1 - \frac{marginBps}{10000}\right)
+$$
+
+Behavior:
+
+- margin is clamped between `0` and `5000` basis points
+- output is rounded to 6 decimal places
+
+### Rounding
+
+`convertFromPln()` applies per-currency rounding after conversion.
+
+Supported rounding modes:
+
+- `HALF_UP`
+- `UP`
+- `DOWN`
+
+Default rounding increment is `0.01` when no currency-specific override exists.
+
+The final converted amount is then normalized to two decimal places.
+
+## Display Formatting Rules
+
+### International Market Pages
+
+The international pricing cards in [src/components/international/PricingComparison.tsx](/home/iblu/AMC/src/components/international/PricingComparison.tsx) use manual symbol concatenation plus `Number.prototype.toLocaleString()`.
+
+Pattern:
 
 ```tsx
-import { CurrencySelector } from '@/components/CurrencySelector';
-import type { DisplayCurrency } from '@/lib/currency';
-
-function PricingPage() {
-    const [currency, setCurrency] = useState<DisplayCurrency>('PLN');
-
-    return (
-        <CurrencySelector
-            value={currency}
-            onChange={setCurrency}
-            label="Select Currency"
-            searchable={true}
-        />
-    );
-}
+{config.currencySymbol}{range[0].toLocaleString()}–{config.currencySymbol}{range[1].toLocaleString()}
 ```
 
-### Hook Usage
+Formatting implications:
 
-```tsx
-import { useCurrencySelector } from '@/components/CurrencySelector';
+- the currency symbol is manually prefixed
+- the numeric part uses `toLocaleString()` with no explicit locale argument
+- decimal precision comes from the authored integer ranges, so values render without fractional digits
+- the range separator is an en dash
 
-function MyComponent() {
-    const { currency, setCurrency, isLoading, error } = useCurrencySelector('PLN');
+Typical output examples:
 
-    if (isLoading) return <Spinner />;
-    if (error) return <ErrorMessage />;
+- `€2,700–€5,000`
+- `£2,300–£4,300`
+- `$2,900–$5,400`
 
-    return <div>Current: {currency}</div>;
-}
+These values are treated as indicative ranges and the component footer explicitly states that final pricing is confirmed during consultation.
+
+### Live Pricing Surfaces Elsewhere In The Platform
+
+The shared formatter in [src/lib/currency.ts](/home/iblu/AMC/src/lib/currency.ts) uses `Intl.NumberFormat` with currency-specific locale defaults.
+
+Examples of the locale map:
+
+- `PLN -> pl-PL`
+- `EUR -> de-DE`
+- `USD -> en-US`
+- `GBP -> en-GB`
+
+`formatCurrencyValue()` rules:
+
+- `style: 'currency'`
+- `minimumFractionDigits: 0`
+- `maximumFractionDigits: 2`
+- fallback to `amount.toFixed(2) + currency` if a code cannot be formatted
+
+### Range Formatting On Shared Pricing Surfaces
+
+The shared range helper in [src/lib/pricing/displayPrice.ts](/home/iblu/AMC/src/lib/pricing/displayPrice.ts):
+
+- validates both ends of the range
+- normalizes order with `Math.min()` and `Math.max()`
+- formats each bound through `formatCurrencyValue()`
+- joins them with an en dash
+
+This produces display strings such as:
+
+```text
+€2,700 – €5,000
 ```
 
-## Currency Conversion
+## Market Metadata And Labeling
 
-### Server-Side Conversion
+[src/lib/internationalMarkets.ts](/home/iblu/AMC/src/lib/internationalMarkets.ts) defines market-level metadata used for country-market landing pages.
 
-```typescript
-import { convertFromPln } from '@/server/services/exchangeRatesService';
+Each market includes:
 
-const priceInEur = convertFromPln(1000, 'EUR', ratesSnapshot);
-// Returns: 229.90 (with rounding)
-```
+- `currency`
+- `pricingLabel`
+- country-specific legal and regulatory descriptors
 
-### Client-Side Formatting
+Examples:
 
-```typescript
-import { formatCurrencyValue } from '@/lib/currency';
+- Poland: `Transparent PLN pricing with domestic follow-up coverage.`
+- USA: `USD-based estimates with travel and stay planning guidance included.`
+- Germany: `EUR pricing overview with treatment pathway and recovery timeline planning.`
+- UK: `GBP-oriented treatment planning with accommodation and transfer guidance.`
 
-const formatted = formatCurrencyValue(1234.56, 'EUR');
-// Returns: €1,234.56 (uses de-DE locale)
-```
+These labels affect content framing and metadata, not the numeric formatting logic in the pricing cards.
 
-## Price Display
+## Where Live Conversion Is Actually Used
 
-### Price List Integration
+The live exchange-rate service is used on pricing-aware server and UI surfaces such as:
 
-The `UnifiedPriceList` component automatically converts prices based on user selection:
+- [src/server/controllers/procedures.ts](/home/iblu/AMC/src/server/controllers/procedures.ts)
+- [src/app/api/price-catalog/[id]/detail/route.ts](/home/iblu/AMC/src/app/api/price-catalog/[id]/detail/route.ts)
+- [src/server/services/priceManagementService.ts](/home/iblu/AMC/src/server/services/priceManagementService.ts)
+- [src/components/UnifiedPriceList.tsx](/home/iblu/AMC/src/components/UnifiedPriceList.tsx)
 
-1. User selects currency from dropdown
-2. Preference saved to localStorage (immediate)
-3. API call syncs preference (best-effort)
-4. Prices re-fetched with new currency parameter
+Those surfaces convert PLN-based values dynamically and then format them through the shared currency utilities.
 
-### Fallback Behavior
+## Key Finding
 
-- **No rates available**: Display in PLN with notice
-- **API failure**: Use cached rates or fallback values
-- **Invalid selection**: Default to PLN
+If the intended requirement is to compare local-currency procedure values to AMC Entertainment stock prices on international market pages, that logic does not exist yet.
 
-## Database Schema
+What exists today is:
 
-### Exchange Rates Table
+- static per-currency international pricing ranges
+- static savings-range copy per market
+- text-only country-vs-country comparison pages
+- a separate live NBP-backed currency conversion system used by procedure and catalog pricing APIs
 
-```sql
-CREATE TABLE exchange_rates (
-    id SERIAL PRIMARY KEY,
-    base_currency VARCHAR(3) DEFAULT 'PLN',
-    target_currency VARCHAR(3) NOT NULL,
-    rate_value DECIMAL(14,6) NOT NULL,
-    source VARCHAR(50),
-    fetched_at TIMESTAMP DEFAULT NOW()
-);
-```
+## Implementation Gap For A Future Stock Benchmark Feature
 
-### Currency Preferences Table
+To support an actual stock-price comparison feature, the platform would need a dedicated implementation for:
 
-```sql
-CREATE TABLE currency_display_preferences (
-    id SERIAL PRIMARY KEY,
-    admin_user_id INTEGER,
-    visitor_token TEXT,
-    preferred_currency VARCHAR(3) DEFAULT 'PLN',
-    created_at TIMESTAMP DEFAULT NOW()
-);
-```
+- an equity-market data source
+- ticker selection and freshness rules
+- currency normalization between the stock quote and the market page currency
+- display rules for shares, fractional shares, and benchmark disclaimers
+- caching and fallback behavior independent from the NBP FX pipeline
 
-## Security Considerations
-
-- **Rate limiting**: Applied to all currency endpoints
-- **Input validation**: Zod schemas for all API payloads
-- **Admin-only writes**: PUT endpoints require admin authentication
-- **PII handling**: Visitor tokens are random UUIDs, not personally identifiable
-
-## Testing
-
-### Unit Tests
-
-| File                                                         | Coverage            |
-| ------------------------------------------------------------ | ------------------- |
-| `src/lib/__tests__/currency.test.ts`                         | Currency utilities  |
-| `src/server/services/__tests__/exchangeRatesService.test.ts` | Rate conversion     |
-| `src/server/services/__tests__/exchangeRateService.test.ts`  | NBP API integration |
-| `src/components/__tests__/CurrencySelector.test.tsx`         | UI component        |
-
-### Running Tests
-
-```bash
-# Run all currency tests
-npm test -- --grep "currency"
-
-# Run NBP API tests
-npm test -- --grep "NBP API"
-
-# Run component tests
-npm test -- --grep "CurrencySelector"
-```
-
-## Environment Variables
-
-| Variable                     | Description          | Default           |
-| ---------------------------- | -------------------- | ----------------- |
-| `EXTERNAL_EXCHANGE_RATE_URL` | Fallback rate API    | `open.er-api.com` |
-| `WAF_MODE`                   | Enable rate limiting | `monitor`         |
-
-## Monitoring
-
-- **Sentry**: Error tracking for API failures
-- **Logs**: Currency conversion events with rate data
-- **Metrics**: Exchange rate staleness indicators
-
-## Troubleshooting
-
-### Common Issues
-
-1. **Stale rates**: Check `fetched_at` in database
-2. **API failures**: Verify NBP API accessibility
-3. **Conversion mismatch**: Confirm rounding settings match display requirements
-
-### Debug Mode
-
-Enable debug logging:
-
-```typescript
-// In development console
-localStorage.setItem('debug', 'currency');
-```
+At present, none of those pieces are in the repository.
