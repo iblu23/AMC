@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -94,13 +94,9 @@ export const GalleryModal = ({
             index: currentIndex + 1,
             defaultValue: `Gallery image ${currentIndex + 1}`,
         });
-    const counterLabel = useMemo(
-        () =>
-            t('gallery.counterLabel', {
-                defaultValue: 'Image',
-            }),
-        [t]
-    );
+    const counterLabel = t('gallery.counterLabel', {
+        defaultValue: 'Image',
+    });
 
     return createPortal(
         <AnimatePresence>
