@@ -1,3 +1,5 @@
+'use client';
+
 import { logger } from '@/lib/client-logger';
 import { useState, useEffect, lazy, Suspense, useCallback } from 'react';
 import dynamic from 'next/dynamic';

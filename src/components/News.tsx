@@ -5,7 +5,7 @@ import {
     normalizeContentImageSources,
     normalizeImageUrl,
     type NewsArticlePublic,
-} from '../hooks/useNews';
+} from '@/lib/newsContent';
 
 type NewsApiPayload = {
     success?: boolean;
@@ -46,9 +46,12 @@ async function getInitialNews(): Promise<NewsArticlePublic[]> {
         const locale = await getLocale();
         const langParam = locale && locale !== 'pl' ? `&lang=${locale}` : '';
         const baseUrl = await resolveBaseUrl();
-        const response = await fetch(`${baseUrl}/api/news?page=1&limit=10&published=true${langParam}`, {
-            next: { revalidate: 300, tags: ['news-public'] },
-        });
+        const response = await fetch(
+            `${baseUrl}/api/news?page=1&limit=10&published=true${langParam}`,
+            {
+                next: { revalidate: 300, tags: ['news-public'] },
+            }
+        );
 
         if (!response.ok) {
             return [];
