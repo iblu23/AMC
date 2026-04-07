@@ -1,0 +1,22 @@
+.CheckboxField {
+  border-radius: var(--panel-border-radius, 2rem);
+  color: var(--color-text-primary, var(--text-primary));
+}
+
+.CheckboxField:focus-visible {
+  outline: 2px solid var(--color-focus-ring, var(--brand-champagne));
+  outline-offset: 2px;
+}
+
+.CheckboxField--disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.CheckboxField--loading {
+  cursor: progress;
+}
+
+.CheckboxField--error {
+  border: 1px solid var(--color-border-default, var(--border-glass));
+}

@@ -1,0 +1,22 @@
+.TextAreaField {
+  border-radius: var(--panel-border-radius, 2rem);
+  color: var(--color-text-primary, var(--text-primary));
+}
+
+.TextAreaField:focus-visible {
+  outline: 2px solid var(--color-focus-ring, var(--brand-champagne));
+  outline-offset: 2px;
+}
+
+.TextAreaField--disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.TextAreaField--loading {
+  cursor: progress;
+}
+
+.TextAreaField--error {
+  border: 1px solid var(--color-border-default, var(--border-glass));
+}

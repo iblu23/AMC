@@ -1,0 +1,61 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$comment": "Step 3 light theme bundle for AMC design-system",
+    "name": "light",
+    "categories": {
+        "spacing": {
+            "space-1": { "value": "0.25rem", "comment": "4px base grid" },
+            "space-2": { "value": "0.5rem", "comment": "8px" },
+            "space-3": { "value": "0.75rem", "comment": "12px" },
+            "space-4": { "value": "1rem", "comment": "16px" },
+            "space-6": { "value": "1.5rem", "comment": "24px" },
+            "space-8": { "value": "2rem", "comment": "32px" }
+        },
+        "colors": {
+            "bg-canvas": { "value": "#FDFAF6", "comment": "Primary page canvas" },
+            "bg-surface": { "value": "#F9F2EE", "comment": "Panel/surface background" },
+            "text-primary": { "value": "#2E192B", "comment": "Main readable text" },
+            "text-secondary": { "value": "#5B3B4A", "comment": "Secondary copy" },
+            "brand-primary": { "value": "#775262", "comment": "Brand plum deep" },
+            "brand-accent": { "value": "#CEA378", "comment": "Brand champagne" },
+            "border-default": { "value": "rgba(119,82,98,0.28)", "comment": "Default border" },
+            "focus-ring": { "value": "#CEA378", "comment": "Focus ring color" }
+        },
+        "typography": {
+            "font-body": { "value": "var(--font-body)", "comment": "Body family" },
+            "font-heading": { "value": "var(--font-heading)", "comment": "Heading family" },
+            "font-size-sm": { "value": "0.875rem", "comment": "14px" },
+            "font-size-base": { "value": "1rem", "comment": "16px" },
+            "font-size-lg": { "value": "1.125rem", "comment": "18px" },
+            "line-height-body": { "value": "1.6", "comment": "Reading comfort" }
+        },
+        "shadows": {
+            "elevation-1": { "value": "0 8px 20px rgba(91,59,74,0.14)", "comment": "Card shadow" },
+            "elevation-2": {
+                "value": "0 16px 36px rgba(91,59,74,0.18)",
+                "comment": "Raised panel"
+            },
+            "elevation-3": {
+                "value": "0 24px 48px rgba(63,33,46,0.24)",
+                "comment": "Floating panel"
+            }
+        },
+        "zIndex": {
+            "z-base": { "value": "1", "comment": "Base content" },
+            "z-sticky": { "value": "40", "comment": "Sticky UI" },
+            "z-overlay": { "value": "50", "comment": "Overlays" },
+            "z-modal": { "value": "60", "comment": "Dialogs/modals" },
+            "z-toast": { "value": "70", "comment": "Toasts" }
+        },
+        "motion": {
+            "duration-fast": { "value": "150ms", "comment": "Micro interactions" },
+            "duration-base": { "value": "250ms", "comment": "Default transitions" },
+            "duration-slow": { "value": "450ms", "comment": "Major entrances" },
+            "ease-standard": {
+                "value": "cubic-bezier(0.22, 0.61, 0.36, 1)",
+                "comment": "Hero ease"
+            },
+            "ease-exit": { "value": "cubic-bezier(0.4, 0, 1, 1)", "comment": "Exit easing" }
+        }
+    }
+}

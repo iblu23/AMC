@@ -23,6 +23,7 @@ const formFactor = args.formFactor || 'desktop';
 const lcpBudget = Number(args.lcp || 1800);
 const inpBudget = Number(args.inp || 150);
 const clsBudget = Number(args.cls || 0.05);
+const ttfbBudget = Number(args.ttfb || 800);
 
 const manifestPath = path.join(dir, 'manifest.json');
 if (!fs.existsSync(manifestPath)) {
@@ -36,19 +37,37 @@ if (!Array.isArray(manifest) || manifest.length === 0) {
     process.exit(1);
 }
 
-const run = manifest[0];
-const lhrPath = run.jsonPath ? path.resolve(run.jsonPath) : null;
-if (!lhrPath || !fs.existsSync(lhrPath)) {
-    console.error('Unable to resolve Lighthouse LHR JSON file from manifest.');
-    process.exit(1);
+let lhr = null;
+for (const run of manifest) {
+    const lhrPath = run.jsonPath ? path.resolve(run.jsonPath) : null;
+    if (!lhrPath || !fs.existsSync(lhrPath)) {
+        continue;
+    }
+
+    const candidate = JSON.parse(fs.readFileSync(lhrPath, 'utf8'));
+    const candidatePath = candidate.finalDisplayedUrl
+        ? new URL(candidate.finalDisplayedUrl).pathname
+        : '/';
+    const candidateFormFactor = candidate.configSettings?.emulatedFormFactor || 'desktop';
+
+    if (candidatePath === route && candidateFormFactor === formFactor) {
+        lhr = candidate;
+        break;
+    }
 }
 
-const lhr = JSON.parse(fs.readFileSync(lhrPath, 'utf8'));
+if (!lhr) {
+    console.error(
+        `Unable to resolve Lighthouse LHR JSON file for route ${route} and formFactor ${formFactor}.`
+    );
+    process.exit(1);
+}
 const audits = lhr.audits || {};
 
 const lcpMs = Number(audits['largest-contentful-paint']?.numericValue ?? Number.NaN);
 const inpMs = Number(audits['interaction-to-next-paint']?.numericValue ?? Number.NaN);
 const cls = Number(audits['cumulative-layout-shift']?.numericValue ?? Number.NaN);
+const ttfbMs = Number(audits['server-response-time']?.numericValue ?? Number.NaN);
 
 const failures = [];
 
@@ -64,13 +83,19 @@ if (!Number.isFinite(cls) || cls > clsBudget) {
     failures.push(`CLS ${Number.isFinite(cls) ? cls.toFixed(4) : 'n/a'} > ${clsBudget}`);
 }
 
+if (!Number.isFinite(ttfbMs) || ttfbMs > ttfbBudget) {
+    failures.push(
+        `TTFB ${Number.isFinite(ttfbMs) ? ttfbMs.toFixed(1) : 'n/a'}ms > ${ttfbBudget}ms`
+    );
+}
+
 console.log(
     JSON.stringify(
         {
             route,
             formFactor,
-            budgets: { lcpMs: lcpBudget, inpMs: inpBudget, cls: clsBudget },
-            actual: { lcpMs, inpMs, cls },
+            budgets: { lcpMs: lcpBudget, inpMs: inpBudget, cls: clsBudget, ttfbMs: ttfbBudget },
+            actual: { lcpMs, inpMs, cls, ttfbMs },
         },
         null,
         2

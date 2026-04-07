@@ -94,3 +94,27 @@ export interface TokenEntry {
 }
 
 export type TokenRecord<K extends string = string> = Record<K, TokenEntry>;
+
+// ─── Step 3 Theme Bundles ───────────────────────────────────────────────────
+
+export type ThemeBundleName = 'light' | 'dark' | 'high-contrast';
+
+export type ThemeTokenCategory =
+    | 'spacing'
+    | 'colors'
+    | 'typography'
+    | 'shadows'
+    | 'zIndex'
+    | 'motion';
+
+export interface ThemeTokenEntry {
+    value: string;
+    comment?: string;
+}
+
+export type ThemeTokenMap = Record<string, ThemeTokenEntry>;
+
+export interface ThemeBundle {
+    name: ThemeBundleName;
+    categories: Record<ThemeTokenCategory, ThemeTokenMap>;
+}

@@ -243,6 +243,34 @@ export default [
         },
     },
 
+    // Design-system anti-drift boundaries for app/feature layers
+    {
+        files: ['src/features/**/*.{ts,tsx,js,jsx}', 'src/app/**/*.{ts,tsx,js,jsx}'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    patterns: [
+                        {
+                            group: [
+                                '@/design-system/components/*',
+                                '@/design-system/components/*/*',
+                                '@/design-system/primitives/*',
+                                '@/design-system/primitives/*/*',
+                                '@/design-system/a11y/*',
+                                '@/design-system/a11y/*/*',
+                                '@/design-system/motion/*',
+                                '@/design-system/motion/*/*',
+                            ],
+                            message:
+                                'Import from @/design-system barrel to prevent primitive drift and deep-coupling.',
+                        },
+                    ],
+                },
+            ],
+        },
+    },
+
     // Server-side files
     {
         files: ['server/**/*.js'],

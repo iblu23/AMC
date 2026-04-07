@@ -1,0 +1,52 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$comment": "Step 3 dark theme bundle for AMC design-system",
+    "name": "dark",
+    "categories": {
+        "spacing": {
+            "space-1": { "value": "0.25rem" },
+            "space-2": { "value": "0.5rem" },
+            "space-3": { "value": "0.75rem" },
+            "space-4": { "value": "1rem" },
+            "space-6": { "value": "1.5rem" },
+            "space-8": { "value": "2rem" }
+        },
+        "colors": {
+            "bg-canvas": { "value": "#1A0F14", "comment": "Dark canvas" },
+            "bg-surface": { "value": "#2A1A22", "comment": "Dark surface" },
+            "text-primary": { "value": "#F4E9E2", "comment": "Primary text on dark" },
+            "text-secondary": { "value": "#D8C4B8", "comment": "Secondary text" },
+            "brand-primary": { "value": "#977C89", "comment": "Raised plum in dark" },
+            "brand-accent": { "value": "#E2C39D", "comment": "Champagne accent" },
+            "border-default": { "value": "rgba(226,195,157,0.28)", "comment": "Default border" },
+            "focus-ring": { "value": "#E2C39D", "comment": "Focus ring color" }
+        },
+        "typography": {
+            "font-body": { "value": "var(--font-body)" },
+            "font-heading": { "value": "var(--font-heading)" },
+            "font-size-sm": { "value": "0.875rem" },
+            "font-size-base": { "value": "1rem" },
+            "font-size-lg": { "value": "1.125rem" },
+            "line-height-body": { "value": "1.6" }
+        },
+        "shadows": {
+            "elevation-1": { "value": "0 8px 24px rgba(0,0,0,0.45)" },
+            "elevation-2": { "value": "0 16px 38px rgba(0,0,0,0.5)" },
+            "elevation-3": { "value": "0 24px 56px rgba(0,0,0,0.6)" }
+        },
+        "zIndex": {
+            "z-base": { "value": "1" },
+            "z-sticky": { "value": "40" },
+            "z-overlay": { "value": "50" },
+            "z-modal": { "value": "60" },
+            "z-toast": { "value": "70" }
+        },
+        "motion": {
+            "duration-fast": { "value": "150ms" },
+            "duration-base": { "value": "250ms" },
+            "duration-slow": { "value": "450ms" },
+            "ease-standard": { "value": "cubic-bezier(0.22, 0.61, 0.36, 1)" },
+            "ease-exit": { "value": "cubic-bezier(0.4, 0, 1, 1)" }
+        }
+    }
+}

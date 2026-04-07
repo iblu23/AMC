@@ -1,0 +1,22 @@
+.RadioGroupField {
+  border-radius: var(--panel-border-radius, 2rem);
+  color: var(--color-text-primary, var(--text-primary));
+}
+
+.RadioGroupField:focus-visible {
+  outline: 2px solid var(--color-focus-ring, var(--brand-champagne));
+  outline-offset: 2px;
+}
+
+.RadioGroupField--disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.RadioGroupField--loading {
+  cursor: progress;
+}
+
+.RadioGroupField--error {
+  border: 1px solid var(--color-border-default, var(--border-glass));
+}

@@ -1,0 +1,22 @@
+.FormField {
+  border-radius: var(--panel-border-radius, 2rem);
+  color: var(--color-text-primary, var(--text-primary));
+}
+
+.FormField:focus-visible {
+  outline: 2px solid var(--color-focus-ring, var(--brand-champagne));
+  outline-offset: 2px;
+}
+
+.FormField--disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.FormField--loading {
+  cursor: progress;
+}
+
+.FormField--error {
+  border: 1px solid var(--color-border-default, var(--border-glass));
+}

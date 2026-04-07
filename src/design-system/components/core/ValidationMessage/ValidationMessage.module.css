@@ -1,0 +1,22 @@
+.ValidationMessage {
+  border-radius: var(--panel-border-radius, 2rem);
+  color: var(--color-text-primary, var(--text-primary));
+}
+
+.ValidationMessage:focus-visible {
+  outline: 2px solid var(--color-focus-ring, var(--brand-champagne));
+  outline-offset: 2px;
+}
+
+.ValidationMessage--disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.ValidationMessage--loading {
+  cursor: progress;
+}
+
+.ValidationMessage--error {
+  border: 1px solid var(--color-border-default, var(--border-glass));
+}

@@ -1,0 +1,55 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$comment": "Step 3 high-contrast accessibility theme bundle",
+    "name": "high-contrast",
+    "categories": {
+        "spacing": {
+            "space-1": { "value": "0.25rem" },
+            "space-2": { "value": "0.5rem" },
+            "space-3": { "value": "0.75rem" },
+            "space-4": { "value": "1rem" },
+            "space-6": { "value": "1.5rem" },
+            "space-8": { "value": "2rem" }
+        },
+        "colors": {
+            "bg-canvas": { "value": "#FFFFFF", "comment": "Maximum readability canvas" },
+            "bg-surface": { "value": "#FFFFFF", "comment": "No translucent glass for HC" },
+            "text-primary": { "value": "#111111", "comment": "AAA foreground" },
+            "text-secondary": { "value": "#1F1F1F", "comment": "High-contrast secondary" },
+            "brand-primary": { "value": "#3F212E", "comment": "Dark plum with high contrast" },
+            "brand-accent": {
+                "value": "#8C5B2B",
+                "comment": "Accessible champagne-adjacent accent"
+            },
+            "border-default": { "value": "#111111", "comment": "Explicit contrast border" },
+            "focus-ring": { "value": "#005FCC", "comment": "WCAG-visible focus ring" }
+        },
+        "typography": {
+            "font-body": { "value": "var(--font-body)" },
+            "font-heading": { "value": "var(--font-heading)" },
+            "font-size-sm": { "value": "0.9375rem", "comment": "15px minimum for readability" },
+            "font-size-base": { "value": "1rem" },
+            "font-size-lg": { "value": "1.125rem" },
+            "line-height-body": { "value": "1.7", "comment": "Higher line-height for readability" }
+        },
+        "shadows": {
+            "elevation-1": { "value": "none", "comment": "Remove fuzzy shadows" },
+            "elevation-2": { "value": "none" },
+            "elevation-3": { "value": "none" }
+        },
+        "zIndex": {
+            "z-base": { "value": "1" },
+            "z-sticky": { "value": "40" },
+            "z-overlay": { "value": "50" },
+            "z-modal": { "value": "60" },
+            "z-toast": { "value": "70" }
+        },
+        "motion": {
+            "duration-fast": { "value": "1ms", "comment": "Reduced motion friendly" },
+            "duration-base": { "value": "1ms" },
+            "duration-slow": { "value": "1ms" },
+            "ease-standard": { "value": "linear" },
+            "ease-exit": { "value": "linear" }
+        }
+    }
+}

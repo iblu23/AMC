@@ -1,0 +1,22 @@
+.DisclosurePanel {
+  border-radius: var(--panel-border-radius, 2rem);
+  color: var(--color-text-primary, var(--text-primary));
+}
+
+.DisclosurePanel:focus-visible {
+  outline: 2px solid var(--color-focus-ring, var(--brand-champagne));
+  outline-offset: 2px;
+}
+
+.DisclosurePanel--disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.DisclosurePanel--loading {
+  cursor: progress;
+}
+
+.DisclosurePanel--error {
+  border: 1px solid var(--color-border-default, var(--border-glass));
+}
