@@ -1,0 +1,51 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$comment": "AMC animation tokens. Source of truth: DESIGN.md ANIMATION_TOKENS block.",
+    "version": "1.0.0",
+    "AMC_ANIMATION": {
+        "hero-ease": {
+            "value": "cubic-bezier(0.22, 0.61, 0.36, 1)",
+            "comment": "Premium hero entrance easing"
+        },
+        "glass-shimmer-duration": { "value": "6s", "comment": "Glass shimmer loop duration" },
+        "glass-shimmer-timing": { "value": "ease-in-out", "comment": "Glass shimmer easing" },
+        "glass-shimmer-iteration": {
+            "value": "infinite",
+            "comment": "Glass shimmer iteration count"
+        },
+        "glass-shimmer-bg-size": {
+            "value": "200% 100%",
+            "comment": "Glass shimmer background-size"
+        },
+        "glass-shimmer-opacity": {
+            "value": "0.035",
+            "comment": "Glass shimmer overlay opacity (subtle)"
+        },
+        "panel-mount": {
+            "value": "700ms cubic-bezier(0.22, 0.61, 0.36, 1)",
+            "comment": "Panel mount transition"
+        },
+        "reveal-stagger": {
+            "value": "0.08s",
+            "comment": "Stagger delay between revealed children"
+        },
+        "reveal-stagger-tablet": {
+            "value": "0.10s",
+            "comment": "Stagger delay on tablet viewports"
+        },
+        "reveal-duration-scale-tablet": {
+            "value": "0.8",
+            "comment": "Duration multiplier on tablet"
+        }
+    },
+    "CSS_MOTION_VARS": {
+        "--motion-duration-micro-fast": "80ms",
+        "--motion-duration-micro": "120ms",
+        "--motion-duration-micro-slow": "200ms",
+        "--motion-duration-reveal-fast": "350ms",
+        "--motion-duration-reveal": "500ms",
+        "--motion-duration-reveal-slow": "700ms",
+        "--motion-ease-standard": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "--motion-ease-entrance": "cubic-bezier(0.22, 0.61, 0.36, 1)"
+    }
+}

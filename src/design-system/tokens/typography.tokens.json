@@ -1,0 +1,37 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$comment": "AMC typography tokens. Source of truth: DESIGN.md HERO_TYPOGRAPHY block.",
+    "version": "1.0.0",
+    "AMC_TYPOGRAPHY": {
+        "font-heading": {
+            "value": "var(--font-heading, serif)",
+            "comment": "Headline serif family; injected via Next.js font variable"
+        },
+        "font-body": {
+            "value": "var(--font-body, sans-serif)",
+            "comment": "Body sans-serif family"
+        },
+        "font-accent": {
+            "value": "var(--font-accent, serif)",
+            "comment": "Accent serif (alternative script)"
+        }
+    },
+    "HERO_SIZES": {
+        "headline-default": { "value": "3rem", "tailwind": "text-5xl", "lineHeight": "1.1" },
+        "headline-sm": { "value": "3.75rem", "tailwind": "text-6xl", "lineHeight": "1.1" },
+        "headline-md": { "value": "4.5rem", "tailwind": "text-7xl", "lineHeight": "1.1" },
+        "headline-lg": { "value": "6rem", "tailwind": "text-8xl", "lineHeight": "1.1" },
+        "headline-line2-default": { "value": "2.25rem", "tailwind": "text-4xl" },
+        "headline-line2-sm": { "value": "3rem", "tailwind": "text-5xl" },
+        "headline-line2-md": { "value": "3.75rem", "tailwind": "text-6xl" }
+    },
+    "LETTER_SPACING": {
+        "tight": { "value": "-0.025em" },
+        "normal": { "value": "0em" },
+        "wide": { "value": "0.025em" },
+        "wider": { "value": "0.05em" },
+        "widest": { "value": "0.1em" },
+        "wordmark": { "value": "0.22em" },
+        "cta": { "value": "0.14em" }
+    }
+}

@@ -1,0 +1,156 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$comment": "AMC brand colour tokens — extracted from DESIGN.md Canonical Token Registry. DESIGN.md is the source of truth; update here FIRST then regenerate CSS vars.",
+    "version": "1.0.0",
+    "AMC_BRAND_COLOURS": {
+        "brand-plum-deep": {
+            "value": "#775262",
+            "comment": "Primary plum; CTAs, headings, brand anchor"
+        },
+        "brand-plum-dark": {
+            "value": "#5B3B4A",
+            "comment": "Deeper plum; hover states, pressed backgrounds"
+        },
+        "brand-plum-darker": {
+            "value": "#3F212E",
+            "comment": "Darkest plum; midnight tones, footer background"
+        },
+        "brand-plum-light": {
+            "value": "#977C89",
+            "comment": "Light plum; secondary text on light surfaces"
+        },
+        "brand-plum-soft": {
+            "value": "#AE919D",
+            "comment": "Soft plum; placeholders, subtle UI chrome"
+        },
+        "brand-plum-mid-dark": {
+            "value": "#866877",
+            "comment": "Mid-dark plum; icon fills, active indicators"
+        },
+        "brand-champagne": {
+            "value": "#CEA378",
+            "comment": "Champagne Veil; signature accent, CTA highlights"
+        },
+        "brand-champagne-dark": {
+            "value": "#B8845A",
+            "comment": "Darker champagne; pressed accent states"
+        },
+        "brand-champagne-light": {
+            "value": "#C9935A",
+            "comment": "Lighter champagne; hover accent states"
+        },
+        "surface-warm-1": {
+            "value": "#FFFDFA",
+            "comment": "Warmest surface; hero/intro backgrounds"
+        },
+        "surface-warm-2": { "value": "#FCF8F2", "comment": "Warm surface 2; section backgrounds" },
+        "surface-warm-3": { "value": "#FAF5EE", "comment": "Warm surface 3; card interiors" }
+    },
+    "AMC_SEMANTIC_COLOURS": {
+        "text-primary": { "value": "#2E192B", "comment": "Soft Plum Ink; base body text" },
+        "text-secondary": {
+            "value": "rgba(46,25,43,0.82)",
+            "comment": "Secondary text; supporting copy"
+        },
+        "text-muted": {
+            "value": "rgba(46,25,43,0.55)",
+            "comment": "Muted text; metadata, captions"
+        },
+        "text-description": {
+            "value": "rgba(46,25,43,0.96)",
+            "comment": "Description text; near-full opacity body"
+        },
+        "text-headline-line2": {
+            "value": "rgba(46,25,43,0.52)",
+            "comment": "Hero headline second line"
+        },
+        "text-wordmark": { "value": "rgba(46,25,43,0.82)", "comment": "Brand wordmark text" },
+        "text-cta-primary": { "value": "rgba(46,25,43,0.80)", "comment": "Primary CTA label" },
+        "text-cta-secondary": { "value": "rgba(46,25,43,0.55)", "comment": "Secondary CTA label" },
+        "glass-white-10": {
+            "value": "rgba(255,255,255,0.10)",
+            "comment": "Glass tint 10%; subtle luminance"
+        },
+        "glass-white-20": {
+            "value": "rgba(255,255,255,0.20)",
+            "comment": "Glass tint 20%; panel body"
+        },
+        "glass-white-42": {
+            "value": "rgba(255,255,255,0.42)",
+            "comment": "Glass tint 42%; panel top-layer"
+        },
+        "glass-white-48": {
+            "value": "rgba(255,255,255,0.48)",
+            "comment": "Glass tint 48%; hover highlight"
+        },
+        "glass-white-92": {
+            "value": "rgba(255,255,255,0.92)",
+            "comment": "Near-opaque glass; modal backdrops"
+        },
+        "border-glass": {
+            "value": "rgba(206,163,120,0.18)",
+            "comment": "Default glass panel border"
+        },
+        "border-glass-strong": {
+            "value": "rgba(206,163,120,0.38)",
+            "comment": "Elevated glass panel border"
+        },
+        "border-cta-secondary": { "value": "rgba(93,58,93,0.28)", "comment": "Ghost CTA border" },
+        "decorative-dot": {
+            "value": "rgba(119,82,98,0.42)",
+            "comment": "Decorative divider elements"
+        },
+        "panel-bg-start": {
+            "value": "rgba(255,253,250,0.76)",
+            "comment": "Glass panel gradient start"
+        },
+        "panel-bg-mid": {
+            "value": "rgba(252,248,242,0.72)",
+            "comment": "Glass panel gradient mid"
+        },
+        "panel-bg-end": {
+            "value": "rgba(250,245,238,0.68)",
+            "comment": "Glass panel gradient end"
+        },
+        "panel-bg-fallback-start": {
+            "value": "rgba(255,253,250,0.94)",
+            "comment": "No-backdrop-blur fallback start"
+        },
+        "panel-bg-fallback-mid": {
+            "value": "rgba(252,248,242,0.92)",
+            "comment": "No-backdrop-blur fallback mid"
+        },
+        "panel-bg-fallback-end": {
+            "value": "rgba(250,245,238,0.90)",
+            "comment": "No-backdrop-blur fallback end"
+        },
+        "logo-bg": { "value": "rgba(255,255,255,0.82)", "comment": "Logo container background" },
+        "logo-border": { "value": "rgba(206,163,120,0.22)", "comment": "Logo container border" },
+        "cta-primary-bg": {
+            "value": "rgba(255,252,248,0.88)",
+            "comment": "Primary CTA background"
+        },
+        "cta-primary-border-hover": {
+            "value": "rgba(93,58,93,0.32)",
+            "comment": "Primary CTA border on hover"
+        },
+        "cta-secondary-bg-hover": {
+            "value": "rgba(93,58,93,0.05)",
+            "comment": "Ghost CTA background on hover"
+        },
+        "cta-secondary-border-hover": {
+            "value": "rgba(93,58,93,0.45)",
+            "comment": "Ghost CTA border on hover"
+        }
+    },
+    "AMC_SHADOW_TOKENS": {
+        "panel-shadow": {
+            "value": "0 1px 0 rgba(255,255,255,0.92) inset, 0 8px 32px rgba(0,0,0,0.05)",
+            "comment": "Default glass panel outer shadow"
+        },
+        "logo-shadow": {
+            "value": "0 2px 12px rgba(46,25,43,0.06), 0 1px 0 rgba(255,255,255,0.9) inset",
+            "comment": "Logo container shadow"
+        }
+    }
+}

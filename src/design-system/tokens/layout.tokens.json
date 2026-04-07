@@ -1,0 +1,56 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$comment": "AMC layout geometry tokens. Source of truth: DESIGN.md LAYOUT_TOKENS block.",
+    "version": "1.0.0",
+    "AMC_LAYOUT": {
+        "panel-border-radius": {
+            "value": "2rem",
+            "tailwind": "rounded-[2rem]",
+            "comment": "Panel / card outer radius per DESIGN.md"
+        },
+        "panel-inner-radius": {
+            "value": "1.25rem",
+            "tailwind": "rounded-[1.25rem]",
+            "comment": "Panel inner content area radius"
+        },
+        "panel-border": {
+            "value": "1px solid rgba(206,163,120,0.18)",
+            "comment": "Default glass panel border"
+        },
+        "panel-backdrop-filter": {
+            "value": "blur(24px) saturate(1.45) brightness(1.01)",
+            "comment": "Standard panel backdrop-filter"
+        },
+        "section-backdrop-filter": {
+            "value": "blur(32px) saturate(1.6) brightness(1.02)",
+            "comment": "Section-level backdrop-filter"
+        },
+        "logo-size-default": { "value": "4rem", "tailwind": "w-16 h-16" },
+        "logo-size-sm": { "value": "5rem", "tailwind": "sm:w-20 sm:h-20" },
+        "logo-border-radius": { "value": "0.75rem", "tailwind": "rounded-xl" },
+        "cta-padding-x": { "value": "2.25rem", "tailwind": "px-9" },
+        "cta-padding-y": { "value": "0.875rem", "tailwind": "py-3.5" },
+        "cta-border-radius": { "value": "9999px", "tailwind": "rounded-full" },
+        "decorative-line-width": { "value": "2rem", "tailwind": "w-8" },
+        "diamond-size": { "value": "0.25rem", "tailwind": "w-1 h-1" },
+        "page-intro-height": { "value": "70vh", "comment": "Intro panel viewport height" }
+    },
+    "SPACING_SCALE": {
+        "_comment": "4px base unit; every spacing value is a multiple of 4px (0.25rem).",
+        "space-0.5": "0.125rem",
+        "space-1": "0.25rem",
+        "space-2": "0.5rem",
+        "space-3": "0.75rem",
+        "space-4": "1rem",
+        "space-6": "1.5rem",
+        "space-8": "2rem",
+        "space-10": "2.5rem",
+        "space-12": "3rem",
+        "space-16": "4rem",
+        "space-20": "5rem",
+        "space-24": "6rem",
+        "space-32": "8rem",
+        "space-40": "10rem",
+        "space-48": "12rem"
+    }
+}

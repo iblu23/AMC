@@ -21,6 +21,8 @@
         "paths": {
             "@/domains/*": ["./src/features/*"],
             "@/features/*": ["./src/features/*"],
+            "@/design-system": ["./src/design-system/index.ts"],
+            "@/design-system/*": ["./src/design-system/*"],
             "@/*": ["./src/*"],
             "react-i18next": ["./src/lib/i18n-compat.ts"]
         }
