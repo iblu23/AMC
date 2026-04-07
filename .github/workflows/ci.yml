@@ -132,6 +132,9 @@ jobs:
             - name: Lint
               run: npm run lint
 
+            - name: Spinner Regression Guard
+              run: npm run ci:guard:no-spinner-hotspots
+
             - name: Typecheck
               run: npm run typecheck
 
