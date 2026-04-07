@@ -1,0 +1,81 @@
+[
+  {
+    "at": "2026-04-07T13:56:29.359Z",
+    "runId": "phase6-reviewer-test",
+    "type": "run_started",
+    "message": "Validation run started"
+  },
+  {
+    "at": "2026-04-07T13:56:29.359Z",
+    "runId": "phase6-reviewer-test",
+    "type": "stage_started",
+    "stage": "performance"
+  },
+  {
+    "at": "2026-04-07T13:56:29.359Z",
+    "runId": "phase6-reviewer-test",
+    "type": "check_finished",
+    "stage": "performance",
+    "check": "performance_lcp_budget",
+    "status": "skipped",
+    "durationMs": 1
+  },
+  {
+    "at": "2026-04-07T13:56:29.360Z",
+    "runId": "phase6-reviewer-test",
+    "type": "stage_finished",
+    "stage": "performance",
+    "status": "skipped"
+  },
+  {
+    "at": "2026-04-07T13:56:29.360Z",
+    "runId": "phase6-reviewer-test",
+    "type": "stage_started",
+    "stage": "accessibility"
+  },
+  {
+    "at": "2026-04-07T13:56:29.360Z",
+    "runId": "phase6-reviewer-test",
+    "type": "check_finished",
+    "stage": "accessibility",
+    "check": "accessibility_contrast_aaa",
+    "status": "skipped",
+    "durationMs": 0
+  },
+  {
+    "at": "2026-04-07T13:56:29.360Z",
+    "runId": "phase6-reviewer-test",
+    "type": "stage_finished",
+    "stage": "accessibility",
+    "status": "skipped"
+  },
+  {
+    "at": "2026-04-07T13:56:29.360Z",
+    "runId": "phase6-reviewer-test",
+    "type": "stage_started",
+    "stage": "compliance"
+  },
+  {
+    "at": "2026-04-07T13:56:29.360Z",
+    "runId": "phase6-reviewer-test",
+    "type": "check_finished",
+    "stage": "compliance",
+    "check": "compliance_pii_redaction",
+    "status": "skipped",
+    "durationMs": 0
+  },
+  {
+    "at": "2026-04-07T13:56:29.360Z",
+    "runId": "phase6-reviewer-test",
+    "type": "stage_finished",
+    "stage": "compliance",
+    "status": "skipped"
+  },
+  {
+    "at": "2026-04-07T13:56:29.360Z",
+    "runId": "phase6-reviewer-test",
+    "type": "run_finished",
+    "status": "pass",
+    "durationMs": 1
+  }
+]

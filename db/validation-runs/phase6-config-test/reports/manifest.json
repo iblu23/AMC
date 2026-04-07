@@ -1,0 +1,91 @@
+{
+  "runId": "phase6-config-test",
+  "summary": {
+    "status": "pass",
+    "totalChecks": 3,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 3,
+    "errored": 0,
+    "startedAt": "2026-04-07T13:56:29.371Z",
+    "endedAt": "2026-04-07T13:56:29.371Z",
+    "durationMs": 0
+  },
+  "stageResults": [
+    {
+      "stage": "performance",
+      "startedAt": "2026-04-07T13:56:29.371Z",
+      "endedAt": "2026-04-07T13:56:29.371Z",
+      "durationMs": 0,
+      "status": "skipped",
+      "checks": [
+        {
+          "check_name": "performance_lcp_budget",
+          "domain": "performance",
+          "version": "1.0.0",
+          "status": "skipped",
+          "details": "Dry-run mode: LCP check not executed",
+          "metrics": {
+            "dry_run": 1
+          },
+          "duration_ms": 0,
+          "artifacts": [],
+          "timestamp": "2026-04-07T13:56:29.371Z"
+        }
+      ]
+    },
+    {
+      "stage": "accessibility",
+      "startedAt": "2026-04-07T13:56:29.371Z",
+      "endedAt": "2026-04-07T13:56:29.371Z",
+      "durationMs": 0,
+      "status": "skipped",
+      "checks": [
+        {
+          "check_name": "accessibility_contrast_aaa",
+          "domain": "accessibility",
+          "version": "1.0.0",
+          "status": "skipped",
+          "details": "Dry-run mode: contrast check not executed",
+          "metrics": {
+            "dry_run": 1
+          },
+          "duration_ms": 0,
+          "artifacts": [],
+          "timestamp": "2026-04-07T13:56:29.371Z"
+        }
+      ]
+    },
+    {
+      "stage": "compliance",
+      "startedAt": "2026-04-07T13:56:29.371Z",
+      "endedAt": "2026-04-07T13:56:29.371Z",
+      "durationMs": 0,
+      "status": "skipped",
+      "checks": [
+        {
+          "check_name": "compliance_pii_redaction",
+          "domain": "compliance",
+          "version": "1.0.0",
+          "status": "skipped",
+          "details": "Dry-run mode: compliance check not executed",
+          "metrics": {
+            "dry_run": 1
+          },
+          "duration_ms": 0,
+          "artifacts": [],
+          "timestamp": "2026-04-07T13:56:29.371Z"
+        }
+      ]
+    }
+  ],
+  "configDigest": "886ac5bdbdc9b3388f6a1142ee5aa563b9d0660aee8aae0fd087967bfa62c25d",
+  "stageOrder": [
+    "performance",
+    "accessibility",
+    "compliance"
+  ],
+  "executionAgent": "EngineeringAgent",
+  "reviewerAgent": "ReviewerAgent",
+  "dryRun": true
+}

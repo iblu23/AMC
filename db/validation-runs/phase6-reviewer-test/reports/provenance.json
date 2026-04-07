@@ -1,0 +1,18 @@
+{
+  "runId": "phase6-reviewer-test",
+  "pipelineVersion": "0.1.0",
+  "executionAgent": "EngineeringAgent",
+  "reviewerAgent": "ReviewerAgent",
+  "configDigest": "2613d37425d1f5eee0d5872af16c9b01fa9e5b45d375550348265bc3e7cbd803",
+  "stageOrder": [
+    "performance",
+    "accessibility",
+    "compliance"
+  ],
+  "environment": "development",
+  "startedAt": "2026-04-07T13:56:29.359Z",
+  "endedAt": "2026-04-07T13:56:29.360Z",
+  "chainHash": "9643c64153f9577a5b77637d099532db327496bd00128e02e92873a1d538855b",
+  "manifestHash": "6851e5d4120277f28824d21250f3642280ff39fdaafc5c12a1d984a019665d7d",
+  "signature": "7019c8957f216cd81cfc7af4ccbb6dc5ec64fdd1ed70d0fe5cde363316e5bb73"
+}

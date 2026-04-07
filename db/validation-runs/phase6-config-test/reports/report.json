@@ -1,0 +1,111 @@
+{
+  "summary": {
+    "status": "pass",
+    "totalChecks": 3,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 3,
+    "errored": 0,
+    "startedAt": "2026-04-07T13:56:29.371Z",
+    "endedAt": "2026-04-07T13:56:29.371Z",
+    "durationMs": 0
+  },
+  "stages": [
+    {
+      "stage": "performance",
+      "startedAt": "2026-04-07T13:56:29.371Z",
+      "endedAt": "2026-04-07T13:56:29.371Z",
+      "durationMs": 0,
+      "status": "skipped",
+      "checks": [
+        {
+          "check_name": "performance_lcp_budget",
+          "domain": "performance",
+          "version": "1.0.0",
+          "status": "skipped",
+          "details": "Dry-run mode: LCP check not executed",
+          "metrics": {
+            "dry_run": 1
+          },
+          "duration_ms": 0,
+          "artifacts": [],
+          "timestamp": "2026-04-07T13:56:29.371Z"
+        }
+      ]
+    },
+    {
+      "stage": "accessibility",
+      "startedAt": "2026-04-07T13:56:29.371Z",
+      "endedAt": "2026-04-07T13:56:29.371Z",
+      "durationMs": 0,
+      "status": "skipped",
+      "checks": [
+        {
+          "check_name": "accessibility_contrast_aaa",
+          "domain": "accessibility",
+          "version": "1.0.0",
+          "status": "skipped",
+          "details": "Dry-run mode: contrast check not executed",
+          "metrics": {
+            "dry_run": 1
+          },
+          "duration_ms": 0,
+          "artifacts": [],
+          "timestamp": "2026-04-07T13:56:29.371Z"
+        }
+      ]
+    },
+    {
+      "stage": "compliance",
+      "startedAt": "2026-04-07T13:56:29.371Z",
+      "endedAt": "2026-04-07T13:56:29.371Z",
+      "durationMs": 0,
+      "status": "skipped",
+      "checks": [
+        {
+          "check_name": "compliance_pii_redaction",
+          "domain": "compliance",
+          "version": "1.0.0",
+          "status": "skipped",
+          "details": "Dry-run mode: compliance check not executed",
+          "metrics": {
+            "dry_run": 1
+          },
+          "duration_ms": 0,
+          "artifacts": [],
+          "timestamp": "2026-04-07T13:56:29.371Z"
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "runId": "phase6-config-test",
+    "pipelineVersion": "0.1.0",
+    "executionAgent": "EngineeringAgent",
+    "reviewerAgent": "ReviewerAgent",
+    "configDigest": "886ac5bdbdc9b3388f6a1142ee5aa563b9d0660aee8aae0fd087967bfa62c25d",
+    "stageOrder": [
+      "performance",
+      "accessibility",
+      "compliance"
+    ],
+    "environment": "staging",
+    "startedAt": "2026-04-07T13:56:29.371Z",
+    "endedAt": "2026-04-07T13:56:29.371Z",
+    "chainHash": "5f1490f6442ef475d2fc99ed0664a98e8191fe3bd8001631535e31ab5ca75b28",
+    "manifestHash": "8b3ba76f2146df105f94767b4417bfca0b2053295c501c3ab6e5d2dd2098a178",
+    "signature": "68c6f7c819060fd8813b417e5bf3b399a6287c3bfc230473335c24d28e988126"
+  },
+  "reviewerCertificate": {
+    "reviewer": "ReviewerAgent",
+    "accepted": true,
+    "reason": "Reviewer independence constraint satisfied",
+    "artifactDigest": "8b3ba76f2146df105f94767b4417bfca0b2053295c501c3ab6e5d2dd2098a178",
+    "signature": "8ad0a1984e5368527ee3ee5d5175de740469a7d25963fc2e60c2f8804b718458",
+    "issuedAt": "2026-04-07T13:56:29.371Z"
+  },
+  "reports": {
+    "machinePath": "/home/iblu/AMC/db/validation-runs/phase6-config-test/reports/report.json",
+    "humanPath": "/home/iblu/AMC/db/validation-runs/phase6-config-test/reports/report.md"
+  }
+}

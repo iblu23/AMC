@@ -1,0 +1,11 @@
+{
+  "status": "pass",
+  "totalChecks": 3,
+  "passed": 0,
+  "failed": 0,
+  "skipped": 3,
+  "errored": 0,
+  "startedAt": "2026-04-07T13:56:29.359Z",
+  "endedAt": "2026-04-07T13:56:29.360Z",
+  "durationMs": 1
+}

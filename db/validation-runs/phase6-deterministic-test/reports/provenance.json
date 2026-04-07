@@ -1,0 +1,18 @@
+{
+  "runId": "phase6-deterministic-test",
+  "pipelineVersion": "0.1.0",
+  "executionAgent": "EngineeringAgent",
+  "reviewerAgent": "ReviewerAgent",
+  "configDigest": "2613d37425d1f5eee0d5872af16c9b01fa9e5b45d375550348265bc3e7cbd803",
+  "stageOrder": [
+    "performance",
+    "accessibility",
+    "compliance"
+  ],
+  "environment": "development",
+  "startedAt": "2026-04-07T13:56:29.339Z",
+  "endedAt": "2026-04-07T13:56:29.340Z",
+  "chainHash": "362f16ee3121647bb6cbe8a13c4edfcb388c70c3bd14b34859d5ef8d88e2a88d",
+  "manifestHash": "ffb2ac9cecc4ac4422a05c0dd9fe9110077c2cc98ba1a27b9401c9b942ed9aad",
+  "signature": "da7ab6c5474b9d23f83de85d8e33731cfcb14c696519239553ca7792f4c12e85"
+}
