@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import Image from 'next/image';
 import { SharedElement } from './motion/SharedElement';
+import SmartImage from '@/components/images/SmartImage';
 
 interface StaffMember {
     id?: number;
@@ -144,16 +144,18 @@ const PortraitCard = ({
                             layoutId={`staff-image-${getStaffLayoutKey(member)}`}
                             className="w-full h-full"
                         >
-                            <Image
+                            <SmartImage
                                 src={member.image}
+                                fallbackSrc="/images/logo/logo.webp"
                                 alt={member.name}
                                 className="w-full h-full object-cover transition-transform duration-700"
                                 fill
+                                sizes="(max-width: 768px) 92vw, (max-width: 1200px) 44vw, 28vw"
+                                criticalVisual
                                 style={{
                                     transform: isHovered ? 'scale(1.05)' : 'scale(1)',
                                     objectPosition: '50% 15%',
                                 }}
-                                unoptimized
                             />
                         </SharedElement>
 

@@ -3,8 +3,8 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import Image from 'next/image';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
+import SmartImage from '@/components/images/SmartImage';
 
 /* ─── Design tokens aligned with FuturisticHeroPanel / IntroGlassPanel ──── */
 
@@ -113,14 +113,14 @@ const PartnerLogo = ({ partner, index }: PartnerLogoProps) => {
                 <div className="relative z-10 flex items-center justify-center p-8 min-h-[120px]">
                     {/* Logo with premium CSS hover effect */}
                     <div className="relative group-hover/logo:scale-105 transition-transform duration-300">
-                        <Image
+                        <SmartImage
                             src={partner.src}
                             alt={partner.alt}
                             className="max-h-14 w-auto object-contain filter grayscale opacity-70 group-hover/logo:grayscale-0 group-hover/logo:opacity-100 transition-all duration-500"
                             width={140}
                             height={56}
-                            loading="lazy"
-                            unoptimized
+                            sizes="140px"
+                            criticalVisual
                         />
                         {/* Subtle glow on hover */}
                         <div

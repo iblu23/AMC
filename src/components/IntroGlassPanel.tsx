@@ -2,8 +2,8 @@
 
 import { type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import Image from 'next/image';
 import { useIntroAnimations } from '@/hooks/useIntroAnimations';
+import SmartImage from '@/components/images/SmartImage';
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -83,12 +83,13 @@ const IntroGlassPanel = ({ title, subtitle, titleHtml, className = '' }: IntroGl
                                     {...anim.scaleEntrance(0.15)}
                                 >
                                     <div className="relative w-11 h-11 md:w-13 md:h-13">
-                                        <Image
+                                        <SmartImage
                                             src="/Kwiatek.png"
                                             alt="Art Medical Center"
                                             fill
                                             className="object-contain p-0.5"
                                             sizes="(max-width: 768px) 44px, 52px"
+                                            criticalVisual
                                         />
                                         <div
                                             className="absolute inset-0 -z-10 w-full h-full rounded-full blur-xl"

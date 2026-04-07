@@ -27,6 +27,19 @@ const ALLOWED_EXTENSIONS_BY_MIME: Record<string, Set<string>> = {
     'image/tiff': new Set(['tif', 'tiff']),
 };
 
+const ALLOWED_INPUT_EXTENSIONS = new Set(
+    Object.values(ALLOWED_EXTENSIONS_BY_MIME).flatMap((extensions) => Array.from(extensions))
+);
+
+const MIME_TYPE_BY_SHARP_FORMAT: Record<string, string> = {
+    jpeg: 'image/jpeg',
+    jpg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp',
+    avif: 'image/avif',
+    tiff: 'image/tiff',
+};
+
 type R2Config = {
     accountId: string;
     accessKeyId: string;
@@ -154,12 +167,15 @@ function validateIncomingFileName(file: File): void {
         throw new ImageUploadValidationError('Upload filename must include an image extension.');
     }
 
-    const allowedExtensions = ALLOWED_EXTENSIONS_BY_MIME[file.type];
-    if (allowedExtensions && !allowedExtensions.has(extension)) {
+    if (!ALLOWED_INPUT_EXTENSIONS.has(extension)) {
         throw new ImageUploadValidationError(
-            'Filename extension does not match declared image type.'
+            'Upload filename must use a supported image extension.'
         );
     }
+}
+
+function mimeTypeFromSharpFormat(format: string): string | null {
+    return MIME_TYPE_BY_SHARP_FORMAT[format.toLowerCase()] ?? null;
 }
 
 export class UnsupportedImageFormatError extends Error {
@@ -274,11 +290,18 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
         );
     }
 
+    const sourceMimeType = mimeTypeFromSharpFormat(sourceFormat);
+    if (!sourceMimeType) {
+        throw new UnsupportedImageFormatError(
+            `Unsupported source image format: ${sourceFormat || 'unknown'}.`
+        );
+    }
+
     if (!metadata.width || !metadata.height) {
         throw new Error('Unable to read image dimensions from uploaded file');
     }
 
-    const sourceExt = extFromMimeType(file.type);
+    const sourceExt = extFromMimeType(sourceMimeType);
     const uniqueBaseName = createUniqueImageBaseName(file.name);
 
     const originalFilename = `${uniqueBaseName}.${sourceExt}`;
@@ -311,7 +334,7 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
         uploadManagedImageBuffer({
             filename: originalFilename,
             buffer: originalBuffer,
-            contentType: file.type || 'application/octet-stream',
+            contentType: sourceMimeType,
         }),
         uploadManagedImageBuffer({
             filename: webpFilename,
@@ -339,7 +362,7 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
         width: metadata.width,
         height: metadata.height,
         size: file.size,
-        mimeType: file.type || 'application/octet-stream',
+        mimeType: sourceMimeType,
         storageFolder: originalUpload.storageFolder,
     };
 }

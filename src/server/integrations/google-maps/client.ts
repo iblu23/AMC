@@ -42,6 +42,98 @@ export interface GoogleMapsStreetViewImage {
     bytes: Buffer;
 }
 
+const IMAGE_CONTENT_TYPE_SIGNATURES = {
+    jpeg: 'image/jpeg',
+    png: 'image/png',
+    webp: 'image/webp',
+    gif: 'image/gif',
+    avif: 'image/avif',
+} as const;
+
+function normalizeImageContentType(contentType: string | null): string | null {
+    if (!contentType) {
+        return null;
+    }
+
+    const normalized = contentType.split(';', 1)[0]?.trim().toLowerCase() ?? '';
+    return normalized.startsWith('image/') ? normalized : null;
+}
+
+function detectImageContentTypeFromBytes(bytes: Buffer): string | null {
+    if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+        return IMAGE_CONTENT_TYPE_SIGNATURES.jpeg;
+    }
+
+    if (
+        bytes.length >= 8 &&
+        bytes[0] === 0x89 &&
+        bytes[1] === 0x50 &&
+        bytes[2] === 0x4e &&
+        bytes[3] === 0x47 &&
+        bytes[4] === 0x0d &&
+        bytes[5] === 0x0a &&
+        bytes[6] === 0x1a &&
+        bytes[7] === 0x0a
+    ) {
+        return IMAGE_CONTENT_TYPE_SIGNATURES.png;
+    }
+
+    if (
+        bytes.length >= 12 &&
+        bytes.subarray(0, 4).toString('ascii') === 'RIFF' &&
+        bytes.subarray(8, 12).toString('ascii') === 'WEBP'
+    ) {
+        return IMAGE_CONTENT_TYPE_SIGNATURES.webp;
+    }
+
+    if (bytes.length >= 6) {
+        const gifHeader = bytes.subarray(0, 6).toString('ascii');
+        if (gifHeader === 'GIF87a' || gifHeader === 'GIF89a') {
+            return IMAGE_CONTENT_TYPE_SIGNATURES.gif;
+        }
+    }
+
+    if (
+        bytes.length >= 12 &&
+        bytes.subarray(4, 8).toString('ascii') === 'ftyp' &&
+        ['avif', 'avis'].includes(bytes.subarray(8, 12).toString('ascii'))
+    ) {
+        return IMAGE_CONTENT_TYPE_SIGNATURES.avif;
+    }
+
+    return null;
+}
+
+function resolveFetchedImageContentType(
+    headerContentType: string | null,
+    bytes: Buffer,
+    fallbackContentType: string,
+    requestId?: string
+): string {
+    const normalizedHeader = normalizeImageContentType(headerContentType);
+    const detectedContentType = detectImageContentTypeFromBytes(bytes);
+
+    if (detectedContentType && normalizedHeader && detectedContentType !== normalizedHeader) {
+        log.warn('Google Maps image content-type mismatch detected', {
+            route: '/server/integrations/google-maps/client',
+            requestId,
+            reportedContentType: normalizedHeader,
+            detectedContentType,
+        });
+        return detectedContentType;
+    }
+
+    if (detectedContentType) {
+        return detectedContentType;
+    }
+
+    if (normalizedHeader) {
+        return normalizedHeader;
+    }
+
+    return fallbackContentType;
+}
+
 export function isGoogleMapsConfigured(): boolean {
     return Boolean(process.env.GOOGLE_MAPS_API_KEY?.trim());
 }
@@ -174,8 +266,13 @@ export async function fetchGoogleMapsStreetViewImage(
         throw new Error('Failed to fetch Street View image from Google Maps');
     }
 
-    const contentType = response.headers.get('content-type') ?? 'image/jpeg';
     const bytes = Buffer.from(await response.arrayBuffer());
+    const contentType = resolveFetchedImageContentType(
+        response.headers.get('content-type'),
+        bytes,
+        'image/jpeg',
+        requestId
+    );
 
     return {
         contentType,
@@ -342,8 +439,13 @@ export async function fetchGoogleMapsStaticRouteImage(
         throw new Error('Failed to fetch static route map from Google Maps');
     }
 
-    const contentType = response.headers.get('content-type') ?? 'image/png';
     const bytes = Buffer.from(await response.arrayBuffer());
+    const contentType = resolveFetchedImageContentType(
+        response.headers.get('content-type'),
+        bytes,
+        'image/png',
+        requestId
+    );
 
     return { contentType, bytes };
 }

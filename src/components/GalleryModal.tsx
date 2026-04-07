@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Image from 'next/image';
+import SmartImage from '@/components/images/SmartImage';
 import { useGalleryNavigation } from '../hooks/useGalleryNavigation';
 import { SharedElement } from './motion/SharedElement';
 
@@ -370,8 +370,9 @@ export const GalleryModal = ({
                                                                 layoutId={`${sharedLayoutPrefix}-${currentIndex}`}
                                                                 className="block"
                                                             >
-                                                                <Image
+                                                                <SmartImage
                                                                     src={currentImage}
+                                                                    fallbackSrc="/images/procedures/general.webp"
                                                                     alt={currentAlt}
                                                                     className="relative z-20 mx-auto max-h-[66vh] w-auto max-w-full rounded-[1.6rem] object-contain shadow-[0_36px_80px_rgba(46,25,43,0.24)]"
                                                                     style={{
@@ -379,13 +380,15 @@ export const GalleryModal = ({
                                                                     }}
                                                                     width={1200}
                                                                     height={900}
+                                                                    sizes="(max-width: 768px) 100vw, 1200px"
                                                                     priority
-                                                                    unoptimized
+                                                                    criticalVisual
                                                                 />
                                                             </SharedElement>
                                                         ) : (
-                                                            <Image
+                                                            <SmartImage
                                                                 src={currentImage}
+                                                                fallbackSrc="/images/procedures/general.webp"
                                                                 alt={currentAlt}
                                                                 className="relative z-20 mx-auto max-h-[66vh] w-auto max-w-full rounded-[1.6rem] object-contain shadow-[0_36px_80px_rgba(46,25,43,0.24)]"
                                                                 style={{
@@ -393,8 +396,9 @@ export const GalleryModal = ({
                                                                 }}
                                                                 width={1200}
                                                                 height={900}
+                                                                sizes="(max-width: 768px) 100vw, 1200px"
                                                                 priority
-                                                                unoptimized
+                                                                criticalVisual
                                                             />
                                                         )}
 

@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import Image from 'next/image';
 import { SharedElement } from './motion/SharedElement';
+import SmartImage from '@/components/images/SmartImage';
 
 interface ProcedureCardProps {
     categoryKey: string;
@@ -55,13 +55,15 @@ const ProcedureCard = ({
             >
                 {/* Image */}
                 <SharedElement layoutId={`procedure-image-${itemKey}`} className="w-full h-full">
-                    <Image
+                    <SmartImage
                         src={image || '/images/procedures/default.png'}
+                        fallbackSrc="/images/procedures/general.webp"
                         alt={displayName}
+                        fill
+                        wrapperClassName="h-full w-full"
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        blurSeed={displayName}
                         className="w-full h-full object-cover transition-all duration-700 group-hover/grid:scale-110 group-hover/grid:brightness-105"
-                        width={400}
-                        height={530}
-                        unoptimized
                     />
                 </SharedElement>
 

@@ -15,7 +15,7 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Image from 'next/image';
+import SmartImage from '@/components/images/SmartImage';
 import { RotatingImages } from './RotatingImages';
 import { CertificationsModal } from './CertificationsModal';
 import { SharedElement } from './motion/SharedElement';
@@ -449,6 +449,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                         alt={selectedItem.name}
                                                         interval={4000}
                                                         className="object-cover"
+                                                        fallbackSrc="/images/logo/logo.webp"
                                                     />
                                                 </SharedElement>
                                             ) : selectedItem.image ? (
@@ -456,14 +457,15 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                                     layoutId={`staff-image-${staffLayoutKey}`}
                                                     className="w-full h-full"
                                                 >
-                                                    <Image
+                                                    <SmartImage
                                                         src={selectedItem.image}
+                                                        fallbackSrc="/images/logo/logo.webp"
                                                         alt={selectedItem.name}
                                                         className="object-cover"
                                                         fill
                                                         sizes="(max-width: 768px) 100vw, 35vw"
                                                         style={{ objectPosition: '50% 15%' }}
-                                                        unoptimized
+                                                        criticalVisual
                                                     />
                                                 </SharedElement>
                                             ) : null}

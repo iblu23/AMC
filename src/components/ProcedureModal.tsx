@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X, Clock, ClipboardList, Users, Layers, Info, AlertTriangle, Shield } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Image from 'next/image';
+import SmartImage from '@/components/images/SmartImage';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { SharedElement } from './motion/SharedElement';
 import { type Staff, type ProcedureStep } from '../services/adminApi';
@@ -196,13 +196,14 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                     layoutId={`procedure-image-${procedureLayoutKey}`}
                                     className="w-full h-full"
                                 >
-                                    <Image
+                                    <SmartImage
                                         src={selectedItem.image}
+                                        fallbackSrc="/images/procedures/general.webp"
                                         alt={selectedItem.title}
                                         className="w-full h-full object-cover"
                                         fill
-                                        sizes="100vw"
-                                        unoptimized
+                                        sizes="(max-width: 768px) 100vw, 80vw"
+                                        criticalVisual
                                     />
                                 </SharedElement>
                             </div>
@@ -261,8 +262,9 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                                     <div className="absolute left-9 top-16 bottom-6 hidden w-px bg-gradient-to-b from-[#b88b56]/65 to-transparent md:block dark:from-[#b88b56]/55" />
                                                     {step.image_url && (
                                                         <div className="relative w-full md:w-[35%] aspect-[4/3] md:aspect-square flex-shrink-0 overflow-hidden rounded-2xl border border-[#ceb08a]/65 dark:border-[#8a653e]/60 shadow-[0_10px_28px_rgba(88,56,28,0.2)]">
-                                                            <Image
+                                                            <SmartImage
                                                                 src={step.image_url}
+                                                                fallbackSrc="/images/procedures/general.webp"
                                                                 alt={
                                                                     step.title ||
                                                                     t('procedureModal.stepFallback')
@@ -270,7 +272,6 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                                                 className="w-full h-full object-cover"
                                                                 fill
                                                                 sizes="(max-width: 768px) 100vw, 33vw"
-                                                                unoptimized
                                                             />
                                                         </div>
                                                     )}
@@ -329,16 +330,16 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                                         className="group flex items-center gap-3 rounded-xl border border-[#ddc8aa]/65 dark:border-[#7f5a35]/50 bg-white/65 dark:bg-[#2c211c]/75 p-3 transition-colors duration-300 hover:bg-white/90 dark:hover:bg-[#332621]"
                                                     >
                                                         <div className="relative w-12 h-12 overflow-hidden rounded-full border border-[#ceb08a]/75 dark:border-[#8e6841]/65">
-                                                            <Image
+                                                            <SmartImage
                                                                 src={
                                                                     staff.image_url ||
-                                                                    '/images/staff/default.png'
+                                                                    '/images/logo/logo.webp'
                                                                 }
+                                                                fallbackSrc="/images/logo/logo.webp"
                                                                 alt={staff.name}
                                                                 className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"
                                                                 fill
                                                                 sizes="48px"
-                                                                unoptimized
                                                             />
                                                         </div>
                                                         <div>

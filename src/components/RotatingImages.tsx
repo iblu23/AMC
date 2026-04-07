@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Image from 'next/image';
+import SmartImage from '@/components/images/SmartImage';
 
 interface RotatingImagesProps {
     images: string[];
     alt: string;
     interval?: number;
     className?: string;
+    fallbackSrc?: string;
 }
 
 export const RotatingImages = ({
@@ -14,8 +15,9 @@ export const RotatingImages = ({
     alt,
     interval = 3000,
     className = '',
+    fallbackSrc = '/images/logo/logo.webp',
 }: RotatingImagesProps) => {
-    const MotionImage = motion(Image);
+    const MotionImage = motion(SmartImage);
     const [currentIndex, setCurrentIndex] = useState(0);
 
     useEffect(() => {
@@ -32,13 +34,13 @@ export const RotatingImages = ({
     if (images.length === 1) {
         return (
             <div className="relative w-full h-full">
-                <Image
+                <SmartImage
                     src={images[0]}
+                    fallbackSrc={fallbackSrc}
                     alt={alt}
                     className={`${className || 'object-cover'}`}
                     fill
-                    sizes="100vw"
-                    unoptimized
+                    sizes="(max-width: 768px) 100vw, 50vw"
                 />
             </div>
         );
@@ -50,11 +52,11 @@ export const RotatingImages = ({
                 <MotionImage
                     key={currentIndex}
                     src={images[currentIndex]}
+                    fallbackSrc={fallbackSrc}
                     alt={`${alt} - Image ${currentIndex + 1}`}
                     className={`w-full h-full ${className || 'object-contain'}`}
                     fill
-                    sizes="100vw"
-                    unoptimized
+                    sizes="(max-width: 768px) 100vw, 50vw"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}

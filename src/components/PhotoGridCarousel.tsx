@@ -1,11 +1,11 @@
 'use client';
 
 import { useRef, useState, useEffect, useMemo, memo } from 'react';
-import Image from 'next/image';
 import { adminApi } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { buildOptimizedImageUrl, normalizeImageSource } from '../utils/responsiveImageUrl';
+import SmartImage from '@/components/images/SmartImage';
 import './PhotoGridCarousel.css';
 
 interface PhotoGridCarouselProps {
@@ -396,20 +396,21 @@ const PhotoCarouselRow = memo(
                             />
                             <div className="relative z-10 block h-full w-full">
                                 {showImages && (
-                                    <Image
+                                    <SmartImage
                                         src={getCarouselImageSource(
                                             tile,
                                             tile.displayWidth,
                                             tileHeight
                                         )}
-                                        alt={tile.alt}
+                                        fallbackSrc={tile.src || '/images/procedures/general.webp'}
+                                        alt=""
+                                        decorative
                                         fill
                                         sizes={`${tile.displayWidth}px`}
                                         className="photo-tile-image"
                                         loading={PHOTO_GRID_IMAGE_LOADING}
                                         fetchPriority="low"
                                         decoding="async"
-                                        unoptimized
                                         style={{ filter: 'brightness(0.98) contrast(1.02)' }}
                                     />
                                 )}

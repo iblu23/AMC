@@ -94,10 +94,10 @@ const nextConfig: NextConfig = {
                 hostname: 'www.artmedicalcenter.com',
             },
         ],
-        deviceSizes: [360, 640, 750, 828, 1080, 1200, 1440, 1920, 2048, 2560],
-        imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-        qualities: [40, 50, 60, 75, 85, 90],
-        minimumCacheTTL: 60 * 60 * 24 * 30, // 30 days
+        deviceSizes: [360, 414, 640, 750, 828, 1080, 1200, 1440, 1536, 1920, 2048, 2560],
+        imageSizes: [16, 24, 32, 40, 48, 56, 64, 72, 96, 128, 160, 256, 384, 512],
+        qualities: [45, 60, 75, 85, 90],
+        minimumCacheTTL: 60 * 60 * 24 * 90, // 90 days
     },
 
     async headers() {

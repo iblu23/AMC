@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect, memo, type CSSProperties } from 'react';
 import { motion } from 'framer-motion';
-import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
+import SmartImage from '@/components/images/SmartImage';
 import {
     getGlassEffectCaps,
     isAndroid,
@@ -263,13 +263,15 @@ export const FuturisticHeroPanel = memo(
                                         '0 2px 12px rgba(46,25,43,0.06), 0 1px 0 rgba(255,255,255,0.9) inset',
                                 }}
                             >
-                                <Image
+                                <SmartImage
                                     src="/Kwiatek.png"
                                     alt="Art Medical Center"
                                     width={56}
                                     height={56}
+                                    sizes="56px"
                                     className="object-contain p-1"
                                     priority
+                                    criticalVisual
                                 />
                             </div>
                         </motion.div>

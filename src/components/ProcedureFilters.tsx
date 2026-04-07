@@ -2,8 +2,8 @@ import { memo, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
-import Image from 'next/image';
 import ProcedureCard from './ProcedureCard';
+import SmartImage from '@/components/images/SmartImage';
 
 interface ProcedureCategory {
     key: string;
@@ -192,15 +192,18 @@ const CategorySection = memo(
                         {/* Background Image */}
                         {categoryImage && (
                             <div className="absolute inset-0">
-                                <Image
+                                <SmartImage
                                     src={categoryImage}
                                     alt=""
+                                    decorative
+                                    fill
+                                    wrapperClassName="absolute inset-0"
+                                    sizes="(max-width: 640px) 100vw, 1200px"
+                                    blurSeed={category.key}
                                     className={`
                                     w-full h-full object-cover transition-all duration-700
                                     ${isExpanded ? 'scale-105 brightness-[1.02]' : 'scale-100 group-hover:scale-105 brightness-[0.96] group-hover:brightness-[1.04]'}
                                 `}
-                                    width={1200}
-                                    height={200}
                                 />
                                 <div
                                     className={`absolute inset-0 bg-gradient-to-r ${categoryAccent} mix-blend-multiply`}
@@ -219,12 +222,15 @@ const CategorySection = memo(
                             <div className="flex items-center gap-4">
                                 {category.iconUrl && (
                                     <div className="p-3 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60">
-                                        <Image
+                                        <SmartImage
                                             src={category.iconUrl}
                                             alt=""
+                                            decorative
                                             className="w-7 h-7 object-contain"
                                             width={28}
                                             height={28}
+                                            sizes="28px"
+                                            criticalVisual
                                         />
                                     </div>
                                 )}

@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Calendar, X } from 'lucide-react';
-import Image from 'next/image';
+import SmartImage from '@/components/images/SmartImage';
 import { useTranslation } from 'react-i18next';
 import { sanitizeHtml } from '../utils/sanitize';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -171,27 +171,29 @@ export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps)
                                             layoutId={`news-image-${sharedLayoutKey}`}
                                             className="w-full h-full"
                                         >
-                                            <Image
+                                            <SmartImage
                                                 src={article.image_url}
+                                                fallbackSrc="/images/news/basic_1459_pl-9839.webp"
                                                 alt={article.image_alt || article.title}
                                                 className="w-full h-full object-cover"
                                                 fill
                                                 priority
                                                 sizes="(max-width: 768px) 100vw, 1024px"
                                                 quality={92}
-                                                unoptimized
+                                                criticalVisual
                                             />
                                         </SharedElement>
                                     ) : (
-                                        <Image
+                                        <SmartImage
                                             src={article.image_url}
+                                            fallbackSrc="/images/news/basic_1459_pl-9839.webp"
                                             alt={article.image_alt || article.title}
                                             className="w-full h-full object-cover"
                                             fill
                                             priority
                                             sizes="(max-width: 768px) 100vw, 1024px"
                                             quality={92}
-                                            unoptimized
+                                            criticalVisual
                                         />
                                     )}
                                     <div className="absolute inset-0 bg-gradient-to-t from-white/80 via-transparent to-transparent" />
