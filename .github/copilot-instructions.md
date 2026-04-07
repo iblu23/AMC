@@ -109,6 +109,12 @@ ColourTokenAuditor, TypographyAuditor, SpacingGridAuditor, IconStyleAuditor, Gra
 
 ## Canonical Orchestrator Contract
 
+## Authority And Precedence
+
+- `.AMCrules` is the workspace-wide governance layer for every agent, sub-agent, and orchestrator in this repository.
+- This file is the source-of-truth orchestration contract for GitHub Copilot Chat and the file synced into Kilocode.
+- When both apply, satisfy `.AMCrules` for global safety, phase, and state-machine requirements, then use this file for Copilot/Kilocode-specific routing, sync, and packaging details.
+
 - `main.py` is the canonical repository entrypoint for subsystem orchestration.
 - `python main.py /path/to/workspace [persist_dir]` delegates standalone runtime execution to `AMC_LangChain.py`.
 - `python main.py summary` and `python main.py validate ...` expose the extracted System 21 registry and completion-gate utilities.

@@ -4,6 +4,13 @@ All notable changes to the AMC luxury medical platform are documented here.
 
 ## [Unreleased]
 
+### Orchestrator & Agent Runtime (2026-04-06)
+
+- Removed the executable EEC Claude hook bridge from `.claude/settings.json`; AMC now relies on the in-repo 21-mesh Python orchestrator only.
+- Added AMC runtime inventory helpers and startup logging for skill count, EEC-hook status, and orchestrator discovery without changing the skill registry.
+- Extended orchestrator smoke coverage to assert skill-count stability, EEC hook removal, dynamic skill loading, and single-orchestrator topology.
+- Marked `AMC_AGENT.md` as a legacy compatibility file; maintain new agent behavior only in `.github/agents/AMC.agent.md`, `.github/copilot-instructions.md`, and `AGENTS.md`.
+
 ### Pricing & Currency System (2026-03-12)
 
 #### Price Catalog Database

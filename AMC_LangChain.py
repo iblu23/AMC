@@ -29,8 +29,10 @@ Subsystems:
 Pipeline:
     Analyze -> Prune -> Upgrade -> Optimize -> Validate -> Polish -> Growth
 
-Usage:  
-  python AMC_LangChain.py /path/to/your/medical_saas [persist_dir]
+Usage:
+    python AMC_LangChain.py /path/to/your/medical_saas --task "Describe the task"
+    python AMC_LangChain.py /path/to/your/medical_saas --task-file /path/to/task.txt
+    cat task.txt | python AMC_LangChain.py /path/to/your/medical_saas --stdin
 
 Notes:
     - This standalone Python launcher requires the LangChain-compatible runtime
@@ -66,7 +68,15 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from cli.standalone import build_parser, resolve_task_text
 from core.design_token_registry import load_design_token_registry
+from core.engine_outputs import clone_schema, validate_engine_output
+from infrastructure.compliance import ComplianceGuard as TieredComplianceGuard, allows_vectorstore_indexing
+from infrastructure.safe_tools import SafeToolError as ExtractedSafeToolError, safe_file_edit as extracted_safe_file_edit
+from infrastructure.vector_index import (
+    build_vector_store as incremental_build_vector_store,
+    query_vector_store as incremental_query_vector_store,
+)
 
 try:
     from langchain_core.tools import Tool
@@ -154,6 +164,7 @@ logger.addHandler(_handler)
 
 _SKILLS_PATH = Path(__file__).parent / "skills" / "skills.json"
 _ALLOWED_COMMANDS_PATH = Path(__file__).parent / "skills" / "allowed_commands.json"
+_CLAUDE_SETTINGS_PATH = Path(__file__).parent / ".claude" / "settings.json"
 
 _ALLOWED_FILE_EXTENSIONS = {
     ".ts", ".tsx", ".js", ".jsx", ".json", ".css", ".html", ".md",
@@ -252,6 +263,115 @@ def stable_text_embedding(text: str, dimensions: int = _SKILL_EMBEDDING_DIMENSIO
     if magnitude == 0:
         return vector
     return [round(value / magnitude, 6) for value in vector]
+
+
+def build_skill_inventory(
+    raw_skills: Optional[Dict[str, Any]] = None,
+    *,
+    skills_path: Path = _SKILLS_PATH,
+) -> Dict[str, Any]:
+    """Return a lightweight inventory snapshot for the active skill registry."""
+    raw = raw_skills
+    if raw is None:
+        raw = json.loads(skills_path.read_text(encoding="utf-8"))
+
+    entries = {
+        skill_id: blob
+        for skill_id, blob in raw.items()
+        if not skill_id.startswith("_") and isinstance(blob, dict)
+    }
+    return {
+        "path": str(skills_path),
+        "total_skills": len(entries),
+        "skill_ids": sorted(entries.keys()),
+        "embeddings_populated": sum(
+            1 for blob in entries.values() if blob.get("embedding_vector")
+        ),
+    }
+
+
+def inspect_eec_hook(
+    settings_path: Path = _CLAUDE_SETTINGS_PATH,
+) -> Dict[str, Any]:
+    """Inspect the local Claude settings file for the deprecated EEC hook wiring."""
+    if not settings_path.exists():
+        return {
+            "settings_path": str(settings_path),
+            "settings_exists": False,
+            "plugin_root": None,
+            "hook_commands": [],
+            "hook_count": 0,
+            "eec_hook_removed": True,
+        }
+
+    raw = json.loads(settings_path.read_text(encoding="utf-8"))
+    env = raw.get("env", {}) if isinstance(raw, dict) else {}
+    hooks_root = raw.get("hooks", {}) if isinstance(raw, dict) else {}
+    plugin_root = env.get("CLAUDE_PLUGIN_ROOT") if isinstance(env, dict) else None
+
+    hook_commands: List[str] = []
+    if isinstance(hooks_root, dict):
+        for event_hooks in hooks_root.values():
+            if not isinstance(event_hooks, list):
+                continue
+            for event_hook in event_hooks:
+                if not isinstance(event_hook, dict):
+                    continue
+                for hook in event_hook.get("hooks", []):
+                    if isinstance(hook, dict) and isinstance(hook.get("command"), str):
+                        command = hook["command"]
+                        if (
+                            "${CLAUDE_PLUGIN_ROOT}" in command
+                            or "everything-claude-code" in command
+                            or "run-with-flags.js" in command
+                        ):
+                            hook_commands.append(command)
+
+    return {
+        "settings_path": str(settings_path),
+        "settings_exists": True,
+        "plugin_root": plugin_root,
+        "hook_commands": hook_commands,
+        "hook_count": len(hook_commands),
+        "eec_hook_removed": plugin_root is None and not hook_commands,
+    }
+
+
+def discover_python_orchestrators(workspace_root: Path) -> Dict[str, Any]:
+    """Classify Python orchestrator files so drift can be detected explicitly."""
+    root = workspace_root.resolve()
+    authoritative = [
+        root / "main.py",
+        root / "AMC_LangChain.py",
+    ]
+    supporting = [
+        root / "scripts" / "orchestrator-smoke-test.py",
+    ]
+    subsystem_modules = [
+        root / "core" / "tool_orchestrator.py",
+    ]
+
+    discovered = set(authoritative + supporting + subsystem_modules)
+    discovered.update(root.rglob("*orchestrator*.py"))
+
+    def _relative(paths: List[Path]) -> List[str]:
+        return sorted(str(path.resolve().relative_to(root)) for path in paths if path.exists())
+
+    unexpected = [
+        path for path in discovered
+        if path.exists()
+        and path not in authoritative
+        and path not in supporting
+        and path not in subsystem_modules
+    ]
+
+    return {
+        "workspace_root": str(root),
+        "authoritative": _relative(authoritative),
+        "supporting": _relative(supporting),
+        "subsystem_modules": _relative(subsystem_modules),
+        "unexpected": _relative(unexpected),
+    }
 
 
 class _DeterministicEmbeddings:
@@ -1687,7 +1807,7 @@ class HotConfig:
 # 1. Secure Tool Action Wrapping
 # ---------------------------------------------------------------------------
 
-class SafeToolError(Exception):
+class SafeToolError(ExtractedSafeToolError):
     pass
 
 
@@ -1715,79 +1835,36 @@ def safe_file_edit(path: str, patch: str, *, sandbox: Path) -> str:
     start_ms = time.monotonic() * 1000
     oplog = _get_current_oplog()
 
-    target = _resolve_sandbox(path, sandbox)
-
-    # Extension check
-    if target.suffix not in _ALLOWED_FILE_EXTENSIONS:
-        _record_tool_call_if_active(
-            oplog, "FileEdit", {"path": path},
-            success=False, error=f"File type not allowed: {target.suffix}",
-            duration_ms=time.monotonic() * 1000 - start_ms,
-        )
-        raise SafeToolError(f"File type not allowed: {target.suffix}")
-
-    # Patch validation
-    if not patch or not patch.strip():
-        _record_tool_call_if_active(
-            oplog, "FileEdit", {"path": path},
-            success=False, error="Patch content is empty",
-            duration_ms=time.monotonic() * 1000 - start_ms,
-        )
-        raise SafeToolError("Patch content is empty")
     try:
-        patch.encode("utf-8")
-    except UnicodeEncodeError as exc:
+        result = extracted_safe_file_edit(
+            path,
+            patch,
+            sandbox=sandbox,
+            allowed_extensions=_ALLOWED_FILE_EXTENSIONS,
+            max_file_size_bytes=_MAX_FILE_SIZE_BYTES,
+            backup_dir_name=_BACKUP_DIR_NAME,
+            logger=logger,
+        )
+    except SafeToolError as exc:
         _record_tool_call_if_active(
-            oplog, "FileEdit", {"path": path},
-            success=False, error=str(exc),
+            oplog,
+            "FileEdit",
+            {"path": path},
+            success=False,
+            error=str(exc),
             duration_ms=time.monotonic() * 1000 - start_ms,
         )
-        raise SafeToolError(f"Patch is not valid UTF-8: {exc}") from exc
+        raise
 
-    # Size check (existing file)
-    if target.exists():
-        size = target.stat().st_size
-        if size > _MAX_FILE_SIZE_BYTES:
-            _record_tool_call_if_active(
-                oplog, "FileEdit", {"path": path, "file_size": size},
-                success=False, error=f"File too large ({size} bytes)",
-                duration_ms=time.monotonic() * 1000 - start_ms,
-            )
-            raise SafeToolError(
-                f"File too large ({size} bytes, max {_MAX_FILE_SIZE_BYTES})"
-            )
-
-        # Backup
-        backup_dir = sandbox / _BACKUP_DIR_NAME
-        backup_dir.mkdir(parents=True, exist_ok=True)
-        ts = time.strftime("%Y%m%d%H%M%S")
-        h = hashlib.sha256(target.read_bytes()).hexdigest()[:8]
-        backup_name = f"{target.stem}_{ts}_{h}{target.suffix}"
-        shutil.copy2(target, backup_dir / backup_name)
-        logger.info("[%s] Backup created: %s", cid, backup_name)
-
-    # Size check (patch itself)
-    if len(patch.encode("utf-8")) > _MAX_FILE_SIZE_BYTES:
-        _record_tool_call_if_active(
-            oplog, "FileEdit", {"path": path},
-            success=False, error="Patch content exceeds maximum file size",
-            duration_ms=time.monotonic() * 1000 - start_ms,
-        )
-        raise SafeToolError("Patch content exceeds maximum file size")
-
-    # Apply
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(patch, encoding="utf-8")
     elapsed_ms = time.monotonic() * 1000 - start_ms
-    logger.info("[%s] File written: %s", cid, target)
-
     _record_tool_call_if_active(
-        oplog, "FileEdit",
-        {"path": path, "patch_length": len(patch)},
-        stdout=f"OK: {target.relative_to(sandbox)}",
+        oplog,
+        "FileEdit",
+        {"path": path, "mode": result["mode"], "patch_length": len(patch)},
+        stdout=result["message"],
         duration_ms=elapsed_ms,
     )
-    return f"OK: {target.relative_to(sandbox)}"
+    return result["message"]
 
 
 def safe_terminal(
@@ -1940,8 +2017,7 @@ def safe_delegate(sub_agent: str, work_item: WorkItem, *, registry: "SubAgentReg
                 f"Agent '{sub_agent}' lacks capability for skill '{sid}'"
             )
 
-    agent_entry.active_tasks += 1
-    logger.info("[%s] Delegated to %s (active=%d)", cid, sub_agent, agent_entry.active_tasks)
+    logger.info("[%s] Guarded delegation prepared for %s", cid, sub_agent)
 
     oplog = _get_current_oplog()
     if oplog is not None:
@@ -2186,15 +2262,28 @@ class SubAgentEntry:
     max_concurrent: int = 4
     active_tasks: int = 0
     handler: Optional[Callable[[WorkItem], str]] = None
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
+
+    def try_acquire_slot(self) -> bool:
+        with self._lock:
+            if self.active_tasks >= self.max_concurrent:
+                return False
+            self.active_tasks += 1
+            return True
+
+    def release_slot(self) -> None:
+        with self._lock:
+            self.active_tasks = max(0, self.active_tasks - 1)
 
     def health(self) -> Dict[str, Any]:
-        return {
-            "name": self.name,
-            "capabilities": self.capabilities,
-            "active_tasks": self.active_tasks,
-            "max_concurrent": self.max_concurrent,
-            "available": self.active_tasks < self.max_concurrent,
-        }
+        with self._lock:
+            return {
+                "name": self.name,
+                "capabilities": self.capabilities,
+                "active_tasks": self.active_tasks,
+                "max_concurrent": self.max_concurrent,
+                "available": self.active_tasks < self.max_concurrent,
+            }
 
 
 class SubAgentRegistry:
@@ -2295,64 +2384,61 @@ def _run_subagent_task(
     """Execute a single sub-agent task with exponential backoff retry."""
     cid = _get_correlation_id()
     retries = 0
+    try:
+        while retries <= max_retries:
+            start = time.monotonic()
+            try:
+                if agent.handler is not None:
+                    output = agent.handler(work)
+                else:
+                    output = f"[dry-run] {agent.name} handled {work.task_id}: {work.description}"
 
-    while retries <= max_retries:
-        start = time.monotonic()
-        try:
-            if agent.handler is not None:
-                output = agent.handler(work)
-            else:
-                output = f"[dry-run] {agent.name} handled {work.task_id}: {work.description}"
-
-            elapsed = time.monotonic() - start
-            agent.active_tasks = max(0, agent.active_tasks - 1)
-            logger.info(
-                "[%s] Agent %s completed %s in %.2fs",
-                cid, agent.name, work.task_id, elapsed,
-            )
-            return SubAgentResult(
-                agent_name=agent.name,
-                task_id=work.task_id,
-                success=True,
-                output=output,
-                elapsed_seconds=round(elapsed, 3),
-                retries=retries,
-            )
-        except Exception as exc:
-            elapsed = time.monotonic() - start
-            retries += 1
-            if retries > max_retries:
-                agent.active_tasks = max(0, agent.active_tasks - 1)
-                logger.error(
-                    "[%s] Agent %s failed %s after %d retries: %s",
-                    cid, agent.name, work.task_id, retries, exc,
+                elapsed = time.monotonic() - start
+                logger.info(
+                    "[%s] Agent %s completed %s in %.2fs",
+                    cid, agent.name, work.task_id, elapsed,
                 )
                 return SubAgentResult(
                     agent_name=agent.name,
                     task_id=work.task_id,
-                    success=False,
-                    output=str(exc),
+                    success=True,
+                    output=output,
                     elapsed_seconds=round(elapsed, 3),
                     retries=retries,
                 )
-            # Exponential backoff: 1s, 2s, 4s
-            delay = 2 ** (retries - 1)
-            logger.warning(
-                "[%s] Agent %s retry %d/%d for %s (backoff=%.1fs): %s",
-                cid, agent.name, retries, max_retries, work.task_id, delay, exc,
-            )
-            time.sleep(delay)
+            except Exception as exc:
+                elapsed = time.monotonic() - start
+                retries += 1
+                if retries > max_retries:
+                    logger.error(
+                        "[%s] Agent %s failed %s after %d retries: %s",
+                        cid, agent.name, work.task_id, retries, exc,
+                    )
+                    return SubAgentResult(
+                        agent_name=agent.name,
+                        task_id=work.task_id,
+                        success=False,
+                        output=str(exc),
+                        elapsed_seconds=round(elapsed, 3),
+                        retries=retries,
+                    )
+                delay = 2 ** (retries - 1)
+                logger.warning(
+                    "[%s] Agent %s retry %d/%d for %s (backoff=%.1fs): %s",
+                    cid, agent.name, retries, max_retries, work.task_id, delay, exc,
+                )
+                time.sleep(delay)
 
-    # Unreachable, satisfies type checker
-    agent.active_tasks = max(0, agent.active_tasks - 1)
-    return SubAgentResult(
-        agent_name=agent.name,
-        task_id=work.task_id,
-        success=False,
-        output="Max retries exceeded",
-        elapsed_seconds=0,
-        retries=retries,
-    )
+        return SubAgentResult(
+            agent_name=agent.name,
+            task_id=work.task_id,
+            success=False,
+            output="Max retries exceeded",
+            elapsed_seconds=0,
+            retries=retries,
+        )
+    finally:
+        agent.release_slot()
 
 
 class Orchestrator:
@@ -2412,6 +2498,23 @@ class Orchestrator:
             futures: Dict[Future[SubAgentResult], str] = {}
 
             for agent, work in all_tasks:
+                if not agent.try_acquire_slot():
+                    results.append(
+                        SubAgentResult(
+                            agent_name=agent.name,
+                            task_id=work.task_id,
+                            success=False,
+                            output=(
+                                f"Agent '{agent.name}' at capacity "
+                                f"({agent.max_concurrent} tasks)"
+                            ),
+                            elapsed_seconds=0,
+                        )
+                    )
+                    with self._lock:
+                        self._progress[work.task_id] = "rejected"
+                    continue
+
                 with self._lock:
                     self._progress[work.task_id] = "queued"
 
@@ -2924,7 +3027,7 @@ class TaskHistory:
             self._save()
 
         # Also index in vector store for semantic retrieval
-        if self._vectorstore is not None:
+        if self._vectorstore is not None and allows_vectorstore_indexing(entry.compliance_class):
             try:
                 doc_text = (
                     f"Task: {entry.intent}\n"
@@ -2943,6 +3046,8 @@ class TaskHistory:
                 logger.info("[%s] Indexed task %s in vector store", cid, entry.task_id)
             except Exception as exc:
                 logger.warning("[%s] Vector store indexing failed: %s", cid, exc)
+        elif self._vectorstore is not None:
+            logger.info("[%s] Skipped vector indexing for %s compliance tier", cid, entry.compliance_class)
 
     def get_recent(self, n: int = 10) -> List[TaskHistoryEntry]:
         """Return the *n* most recent entries."""
@@ -3335,6 +3440,9 @@ class ComplianceGuard:
             }
 
 
+ComplianceGuard = TieredComplianceGuard
+
+
 # ---------------------------------------------------------------------------
 # Health-check aggregator
 # ---------------------------------------------------------------------------
@@ -3365,72 +3473,18 @@ class HealthAggregator:
 
 def build_vector_store(base_path: Path, persist_dir: Path) -> Any:
     _require_langchain_runtime()
-    files_to_index, stats = _iter_indexable_files(base_path)
-    all_code: List[str] = []
-    metadatas: List[Dict[str, str]] = []
-
-    for file_path in files_to_index:
-        try:
-            content = file_path.read_text(encoding="utf-8", errors="ignore")
-        except Exception as exc:
-            logger.warning("Skipping %s: %s", file_path, exc)
-            stats["skipped_files"] += 1
-            continue
-
-        if not content.strip():
-            stats["empty_files"] += 1
-            continue
-
-        relative_source = file_path.relative_to(base_path).as_posix()
-        all_code.append(content)
-        metadatas.append({"source": relative_source})
-
-    logger.info(
-        "Vector store scan for %s indexed=%s skipped_dirs=%s skipped_files=%s empty_files=%s",
-        base_path,
-        len(all_code),
-        stats["skipped_dirs"],
-        stats["skipped_files"],
-        stats["empty_files"],
+    return incremental_build_vector_store(
+        base_path=base_path,
+        persist_dir=persist_dir,
+        chroma_cls=Chroma,
+        text_splitter_cls=RecursiveCharacterTextSplitter,
+        logger=logger,
     )
-
-    if not all_code:
-        raise RuntimeError(f"No indexable source files found under {base_path}")
-
-    text_splitter = RecursiveCharacterTextSplitter(chunk_size=2000, chunk_overlap=100)
-    documents = text_splitter.create_documents(all_code, metadatas=metadatas)
-
-    vectorstore_dir = persist_dir / _VECTORSTORE_PERSIST_SUBDIR
-    if vectorstore_dir.exists():
-        shutil.rmtree(vectorstore_dir, ignore_errors=True)
-    vectorstore_dir.mkdir(parents=True, exist_ok=True)
-
-    embeddings = _DeterministicEmbeddings()
-    vectorstore = Chroma.from_documents(
-        documents,
-        embeddings,
-        collection_name=_VECTORSTORE_COLLECTION_NAME,
-        persist_directory=str(vectorstore_dir),
-    )
-    persist = getattr(vectorstore, "persist", None)
-    if callable(persist):
-        persist()
-    return vectorstore
 
 
 def _query_vector_store(vectorstore: Any, query: str, *, limit: int = 4) -> str:
     """Return relevant codebase snippets for a natural-language query."""
-    documents = vectorstore.similarity_search(query, k=limit)
-    if not documents:
-        return "No relevant codebase context found."
-
-    snippets: List[str] = []
-    for index, document in enumerate(documents, start=1):
-        metadata = getattr(document, "metadata", {}) or {}
-        source = metadata.get("source", f"chunk-{index}")
-        content = getattr(document, "page_content", "").strip()
-        snippets.append(f"[{index}] {source}\n{content[:1200]}")
-    return "\n\n".join(snippets)
+    return incremental_query_vector_store(vectorstore, query, limit=limit)
 
 
 class _ModernAgentAdapter:
@@ -3570,15 +3624,8 @@ def make_amc_agent(
         if not assignments:
             return "No available sub-agents for the matched skills."
 
-        # Pre-register sub-agent assignments in the operation log
-        if oplog is not None:
-            for agent_entry, work in assignments:
-                oplog.record_subagent(SubAgentAssignmentRecord(
-                    agent_name=agent_entry.name,
-                    task_id=work.task_id,
-                    skill_ids=list(work.skill_ids),
-                    status="running",
-                ))
+        for agent_entry, work in assignments:
+            safe_delegate(agent_entry.name, work, registry=subagent_registry)
 
         results = orchestrator.parallelize(assignments)
         summary = "\n".join(
@@ -3661,6 +3708,7 @@ def make_amc_agent(
         target: str,
         skills: List[Tuple[str, float]],
         base_report: Dict[str, Any],
+        schema_example: Dict[str, Any],
         unavailable_message: str,
     ) -> str:
         cid = _get_correlation_id()
@@ -3674,14 +3722,8 @@ def make_amc_agent(
         if not assignments:
             return json.dumps({"error": unavailable_message}, indent=2)
 
-        if oplog is not None:
-            for agent_entry, work in assignments:
-                oplog.record_subagent(SubAgentAssignmentRecord(
-                    agent_name=agent_entry.name,
-                    task_id=work.task_id,
-                    skill_ids=list(work.skill_ids),
-                    status="running",
-                ))
+        for agent_entry, work in assignments:
+            safe_delegate(agent_entry.name, work, registry=subagent_registry)
 
         results = orchestrator.parallelize(assignments)
         report = dict(base_report)
@@ -3695,7 +3737,8 @@ def make_amc_agent(
             }
             for r in results
         ]
-        return json.dumps(report, indent=2)
+        validated = validate_engine_output(engine_name, clone_schema(schema_example), report)
+        return json.dumps(validated, indent=2)
 
     # --- 9. SEO Intelligence Engine handler ---
 
@@ -3725,14 +3768,8 @@ def make_amc_agent(
         if not assignments:
             return json.dumps({"error": "No available SEO sub-agents"})
 
-        if oplog is not None:
-            for agent_entry, work in assignments:
-                oplog.record_subagent(SubAgentAssignmentRecord(
-                    agent_name=agent_entry.name,
-                    task_id=work.task_id,
-                    skill_ids=list(work.skill_ids),
-                    status="running",
-                ))
+        for agent_entry, work in assignments:
+            safe_delegate(agent_entry.name, work, registry=subagent_registry)
 
         results = orchestrator.parallelize(assignments)
 
@@ -3760,7 +3797,8 @@ def make_amc_agent(
                 for r in results
             ],
         }
-        return json.dumps(report, indent=2)
+        validated = validate_engine_output("SEOEngine", clone_schema(_SEO_OUTPUT_SCHEMA), report)
+        return json.dumps(validated, indent=2)
 
     # --- 10. Core Web Vitals & Performance Optimizer handler ---
 
@@ -3791,14 +3829,8 @@ def make_amc_agent(
         if not assignments:
             return json.dumps({"error": "No available CWV sub-agents"})
 
-        if oplog is not None:
-            for agent_entry, work in assignments:
-                oplog.record_subagent(SubAgentAssignmentRecord(
-                    agent_name=agent_entry.name,
-                    task_id=work.task_id,
-                    skill_ids=list(work.skill_ids),
-                    status="running",
-                ))
+        for agent_entry, work in assignments:
+            safe_delegate(agent_entry.name, work, registry=subagent_registry)
 
         results = orchestrator.parallelize(assignments)
 
@@ -3832,7 +3864,8 @@ def make_amc_agent(
                 for r in results
             ],
         }
-        return json.dumps(report, indent=2)
+        validated = validate_engine_output("CWVOptimizer", clone_schema(_CWV_OUTPUT_SCHEMA), report)
+        return json.dumps(validated, indent=2)
 
     # --- 11. UX Polish & Microinteraction Engine handler ---
 
@@ -3850,6 +3883,7 @@ def make_amc_agent(
             target=surface_path,
             skills=ux_skills,
             base_report=report,
+            schema_example=_UX_POLISH_OUTPUT_SCHEMA,
             unavailable_message="No available UX polish sub-agents",
         )
 
@@ -3869,6 +3903,7 @@ def make_amc_agent(
             target=surface_path,
             skills=cro_skills,
             base_report=report,
+            schema_example=_CRO_OUTPUT_SCHEMA,
             unavailable_message="No available CRO sub-agents",
         )
 
@@ -3888,6 +3923,7 @@ def make_amc_agent(
             target=content_scope,
             skills=eeat_skills,
             base_report=report,
+            schema_example=_EEAT_OUTPUT_SCHEMA,
             unavailable_message="No available E-E-A-T sub-agents",
         )
 
@@ -3915,6 +3951,7 @@ def make_amc_agent(
             target=page_path,
             skills=structured_data_skills,
             base_report=report,
+            schema_example=_STRUCTURED_DATA_OUTPUT_SCHEMA,
             unavailable_message="No available Structured Data sub-agents",
         )
 
@@ -3942,6 +3979,7 @@ def make_amc_agent(
             target=scope,
             skills=linking_skills,
             base_report=report,
+            schema_example=_INTERNAL_LINKING_OUTPUT_SCHEMA,
             unavailable_message="No available Internal Linking sub-agents",
         )
 
@@ -3972,6 +4010,7 @@ def make_amc_agent(
             target=scope,
             skills=brand_skills,
             base_report=report,
+            schema_example=_BRAND_CONSISTENCY_OUTPUT_SCHEMA,
             unavailable_message="No available Brand Consistency sub-agents",
         )
 
@@ -3991,6 +4030,7 @@ def make_amc_agent(
             target=scope,
             skills=accessibility_skills,
             base_report=report,
+            schema_example=_ACCESSIBILITY_ENFORCEMENT_OUTPUT_SCHEMA,
             unavailable_message="No available accessibility enforcement sub-agents",
         )
 
@@ -4011,6 +4051,7 @@ def make_amc_agent(
             target=scope,
             skills=analytics_skills,
             base_report=report,
+            schema_example=_ANALYTICS_FEEDBACK_OUTPUT_SCHEMA,
             unavailable_message="No available analytics intelligence sub-agents",
         )
 
@@ -4030,6 +4071,7 @@ def make_amc_agent(
             target=release_scope,
             skills=deployment_skills,
             base_report=report,
+            schema_example=_DEPLOYMENT_RELEASE_OUTPUT_SCHEMA,
             unavailable_message="No available deployment intelligence sub-agents",
         )
 
@@ -4049,6 +4091,7 @@ def make_amc_agent(
             target=scope,
             skills=trust_skills,
             base_report=report,
+            schema_example=_REPUTATION_TRUST_SIGNAL_OUTPUT_SCHEMA,
             unavailable_message="No available reputation and trust sub-agents",
         )
 
@@ -4066,6 +4109,7 @@ def make_amc_agent(
                 target=scope,
                 skills=conductor_skills,
                 base_report=report,
+                schema_example=_FINAL_POLISH_OUTPUT_SCHEMA,
                 unavailable_message="No available final polish orchestration sub-agents",
             )
         )
@@ -4081,7 +4125,12 @@ def make_amc_agent(
         )
         coordinator_report["coordinated_engines"] = list(engine_reports.keys())
         coordinator_report["engine_reports"] = engine_reports
-        return json.dumps(coordinator_report, indent=2)
+        validated = validate_engine_output(
+            "FinalPolishOrchestrator",
+            clone_schema(_FINAL_POLISH_OUTPUT_SCHEMA),
+            coordinator_report,
+        )
+        return json.dumps(validated, indent=2)
 
     def _maxed_out_pipeline_handler(target: str) -> str:
         pipeline_target = target.strip() or "site-wide"
@@ -4527,13 +4576,21 @@ def run_amc_task(
     tools: Optional[List[Any]] = None,
     compliance: Optional[ComplianceGuard] = None,
     task_history: Optional[TaskHistory] = None,
+    compliance_class: str = "standard",
 ) -> str:
     agent_tag = "Copilot" if copilot_mode else "AMC"
     cid = uuid.uuid4().hex[:12]
     set_correlation_id(cid)
 
     task_id = f"{agent_tag.lower()}_{cid}"
-    oplog = OperationLog(task_id=task_id, intent=task_description)
+    resolved_compliance_class = (
+        compliance.compliance_class if compliance is not None else compliance_class
+    )
+    oplog = OperationLog(
+        task_id=task_id,
+        intent=task_description,
+        compliance_class=resolved_compliance_class,
+    )
     _set_current_oplog(oplog)
 
     # Retrieve relevant past context (subsystem 7)
@@ -5206,18 +5263,23 @@ def _register_default_subagents(registry: SubAgentRegistry) -> None:
 
 
 def main() -> None:
-    if len(sys.argv) < 2:
-        print("Usage: python AMC_LangChain.py /path/to/your/medical_saas [persist_dir]")
-        sys.exit(1)
+    parser = build_parser()
+    args = parser.parse_args()
 
     _require_langchain_runtime()
 
-    code_path = Path(sys.argv[1]).expanduser().resolve()
+    code_path = Path(args.workspace).expanduser().resolve()
     if not code_path.is_dir():
         raise SystemExit(f"Path does not exist or is not a directory: {code_path}")
 
-    persist_dir = Path(sys.argv[2] if len(sys.argv) > 2 else "db").expanduser().resolve()
+    persist_dir = Path(args.persist_dir).expanduser().resolve()
     persist_dir.mkdir(parents=True, exist_ok=True)
+
+    task_text = resolve_task_text(
+        explicit_task=args.task,
+        task_file=args.task_file,
+        use_stdin=args.stdin,
+    )
 
     runtime_provider = _resolve_standalone_runtime_provider()
     logger.info("Standalone runtime provider: %s", runtime_provider)
@@ -5244,14 +5306,26 @@ def main() -> None:
         config=skills_config,
         embeddings_fn=stable_text_embedding,
     )
+    skill_inventory = build_skill_inventory(skills_config.data)
 
     # Sub-agent registry & orchestrator
     subagent_registry = SubAgentRegistry()
     _register_default_subagents(subagent_registry)
     orchestrator = Orchestrator(max_parallel=4, max_retries=3)
+    hook_status = inspect_eec_hook()
+    orchestrator_inventory = discover_python_orchestrators(Path(__file__).parent)
+    logger.info(
+        "AMC mesh boot inventory: skills=%d embeddings=%d subagents=%d eec_hook_removed=%s hook_count=%d unexpected_orchestrators=%d",
+        skill_inventory["total_skills"],
+        skill_inventory["embeddings_populated"],
+        subagent_registry.health()["total"],
+        hook_status["eec_hook_removed"],
+        hook_status["hook_count"],
+        len(orchestrator_inventory["unexpected"]),
+    )
 
     # Compliance guard (subsystem 8)
-    compliance_guard = ComplianceGuard()
+    compliance_guard = ComplianceGuard(args.compliance_class, logger=logger)
 
     # Task history (subsystem 7)
     history_path = persist_dir / "task_history.json"
@@ -5268,43 +5342,45 @@ def main() -> None:
     health.register("commands_config", cmd_config.health)
     health.register("compliance", compliance_guard.health)
     health.register("task_history", task_hist.health)
+    health.register("runtime_inventory", lambda: {
+        "skills": build_skill_inventory(skills_config.data),
+        "eec_hook": inspect_eec_hook(),
+        "orchestrators": discover_python_orchestrators(Path(__file__).parent),
+    })
 
     logger.info("Health check: %s", json.dumps(health.check_all(), indent=2))
 
-    # --- Build agent ---
-    vectorstore = build_vector_store(code_path, persist_dir)
+    try:
+        # --- Build agent ---
+        vectorstore = build_vector_store(code_path, persist_dir)
 
-    # Now wire vectorstore into task history for semantic retrieval
-    task_hist._vectorstore = vectorstore
+        # Now wire vectorstore into task history for semantic retrieval
+        task_hist._vectorstore = vectorstore
 
-    amc_agent = make_amc_agent(
-        vectorstore=vectorstore,
-        sandbox=code_path,
-        cmd_config=cmd_config,
-        terminal_circuit=terminal_circuit,
-        skill_registry=skill_registry,
-        subagent_registry=subagent_registry,
-        orchestrator=orchestrator,
-        compliance=compliance_guard,
-        task_history=task_hist,
-    )
+        amc_agent = make_amc_agent(
+            vectorstore=vectorstore,
+            sandbox=code_path,
+            cmd_config=cmd_config,
+            terminal_circuit=terminal_circuit,
+            skill_registry=skill_registry,
+            subagent_registry=subagent_registry,
+            orchestrator=orchestrator,
+            compliance=compliance_guard,
+            task_history=task_hist,
+        )
 
-    example_task = (
-        "Polish the homepage UI with React, TailwindCSS, Three.js animations, "
-        "and ensure accessibility & responsiveness."
-    )
-    output = run_amc_task(
-        amc_agent, example_task,
-        compliance=compliance_guard,
-        task_history=task_hist,
-    )
+        output = run_amc_task(
+            amc_agent, task_text,
+            compliance=compliance_guard,
+            task_history=task_hist,
+            compliance_class=args.compliance_class,
+        )
 
-    print("=== AMC Task Output ===")
-    print(output)
-
-    # Cleanup
-    skills_config.stop()
-    cmd_config.stop()
+        print("=== AMC Task Output ===")
+        print(output)
+    finally:
+        skills_config.stop()
+        cmd_config.stop()
 
 
 if __name__ == "__main__":

@@ -18,6 +18,11 @@
 
 # ANY agent that reads this workspace MUST honour these rules.
 
+RELATIONSHIP_TO_COPILOT_INSTRUCTIONS:
+governance_owner: .AMCrules
+orchestration_contract: .github/copilot-instructions.md
+precedence: Apply .AMCrules first for workspace-wide governance, then apply Copilot/Kilocode-specific packaging and sync rules from .github/copilot-instructions.md.
+
 # ═══════════════════════════════════════════════════════════════════════════════
 
 # ─────────────────────────────────────────────────────────────────────────────

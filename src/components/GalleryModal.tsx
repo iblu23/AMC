@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -26,7 +26,6 @@ export const GalleryModal = ({
 }: GalleryModalProps) => {
     const { t } = useTranslation();
     const prefersReducedMotion = useReducedMotion();
-    const [mounted, setMounted] = useState(false);
     const modalRef = useRef<HTMLDivElement>(null);
     const previousFocusRef = useRef<Element | null>(null);
     const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -39,7 +38,6 @@ export const GalleryModal = ({
     });
 
     useEffect(() => {
-        setMounted(true);
         if (isOpen) {
             previousFocusRef.current = document.activeElement;
             setTimeout(() => closeButtonRef.current?.focus(), 100);
@@ -84,7 +82,7 @@ export const GalleryModal = ({
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, onClose, showNext, showPrev]);
 
-    if (!isOpen || !mounted) return null;
+    if (!isOpen || typeof document === 'undefined') return null;
 
     const canNavigate = images.length > 1;
     const currentImage = images[currentIndex];

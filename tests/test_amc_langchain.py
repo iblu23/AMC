@@ -47,10 +47,13 @@ from AMC_LangChain import (
     _resolve_sandbox,
     _set_current_oplog,
     assign_sub_agents,
+    build_skill_inventory,
     build_prompt_template,
     check_dangerous_command,
     check_network_restriction,
     check_secret_exfiltration,
+    discover_python_orchestrators,
+    inspect_eec_hook,
     safe_delegate,
     safe_file_edit,
     safe_terminal,
@@ -349,6 +352,115 @@ class TestSkillRegistry:
     def test_health_check(self, skill_registry: SkillRegistry):
         h = skill_registry.health()
         assert h["total_skills"] == 3
+
+    def test_hot_reload_uses_new_skill(self, tmp_path: Path):
+        cfg_path = tmp_path / "skills.json"
+        cfg_path.write_text(
+            json.dumps(
+                {
+                    "code_analysis": {
+                        "name": "Code Analysis",
+                        "description": "Analyze code structure",
+                        "keywords": ["code", "analysis"],
+                        "risk_level": "low",
+                        "dependencies": [],
+                        "embedding_vector": [],
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+        config = HotConfig(cfg_path, poll_interval=0.01)
+        registry = SkillRegistry(config=config)
+        try:
+            assert registry.health()["total_skills"] == 1
+
+            cfg_path.write_text(
+                json.dumps(
+                    {
+                        "code_analysis": {
+                            "name": "Code Analysis",
+                            "description": "Analyze code structure",
+                            "keywords": ["code", "analysis"],
+                            "risk_level": "low",
+                            "dependencies": [],
+                            "embedding_vector": [],
+                        },
+                        "mesh_runtime_probe": {
+                            "name": "Mesh Runtime Probe",
+                            "description": "Verify the mesh can load and route a newly added skill",
+                            "keywords": ["mesh", "runtime", "probe"],
+                            "risk_level": "low",
+                            "dependencies": [],
+                            "embedding_vector": [],
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            for _ in range(50):
+                if registry.health()["total_skills"] == 2:
+                    break
+                time.sleep(0.02)
+
+            assert registry.health()["total_skills"] == 2
+            subagents = SubAgentRegistry()
+            subagents.register(
+                SubAgentEntry(
+                    name="DynamicSkillProbe",
+                    capabilities=["mesh_runtime_probe"],
+                    max_concurrent=1,
+                )
+            )
+            selected = registry.select_skills("run a mesh runtime probe", top_k=4)
+            assert any(skill_id == "mesh_runtime_probe" for skill_id, _ in selected)
+
+            assignments = assign_sub_agents(selected, subagents)
+            assert any(
+                agent.name == "DynamicSkillProbe" and "mesh_runtime_probe" in work.skill_ids
+                for agent, work in assignments
+            )
+        finally:
+            config.stop()
+
+
+class TestRuntimeInventory:
+    def test_build_skill_inventory_counts_entries(self, skills_config: HotConfig):
+        inventory = build_skill_inventory(skills_config.data, skills_path=Path("skills.json"))
+        assert inventory["total_skills"] == 3
+        assert inventory["embeddings_populated"] == 0
+        assert inventory["skill_ids"] == ["code_analysis", "file_editing", "testing"]
+
+    def test_inspect_eec_hook_detects_removed_hook(self, tmp_path: Path):
+        settings_path = tmp_path / "settings.json"
+        settings_path.write_text(
+            json.dumps(
+                {
+                    "$schema": "https://json.schemastore.org/claude-code-settings.json",
+                    "hooks": {},
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        status = inspect_eec_hook(settings_path)
+        assert status["settings_exists"] is True
+        assert status["hook_count"] == 0
+        assert status["eec_hook_removed"] is True
+
+    def test_discover_python_orchestrators_flags_unexpected_files(self, tmp_path: Path):
+        (tmp_path / "main.py").write_text("", encoding="utf-8")
+        (tmp_path / "AMC_LangChain.py").write_text("", encoding="utf-8")
+        scripts_dir = tmp_path / "scripts"
+        scripts_dir.mkdir()
+        (scripts_dir / "orchestrator-smoke-test.py").write_text("", encoding="utf-8")
+        (tmp_path / "rogue_orchestrator.py").write_text("", encoding="utf-8")
+
+        inventory = discover_python_orchestrators(tmp_path)
+        assert inventory["authoritative"] == ["AMC_LangChain.py", "main.py"]
+        assert inventory["supporting"] == ["scripts/orchestrator-smoke-test.py"]
+        assert inventory["unexpected"] == ["rogue_orchestrator.py"]
 
 
 # ---------------------------------------------------------------------------
