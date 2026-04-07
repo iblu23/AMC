@@ -1,0 +1,392 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://artmedicalcenter.com/schemas/unified-telemetry-event.schema.json",
+    "title": "UnifiedTelemetryEvent",
+    "description": "Canonical schema for AMC unified performance telemetry events.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "schemaVersion",
+        "eventType",
+        "timestampUnixMs",
+        "trace",
+        "context",
+        "measurements"
+    ],
+    "properties": {
+        "schemaVersion": {
+            "type": "string",
+            "const": "1.0.0"
+        },
+        "eventType": {
+            "type": "string",
+            "enum": [
+                "web_vital",
+                "react_commit",
+                "gpu_frame",
+                "backend_span",
+                "session_score",
+                "baseline_snapshot"
+            ]
+        },
+        "timestampUnixMs": {
+            "type": "integer",
+            "minimum": 0
+        },
+        "trace": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["traceId"],
+            "properties": {
+                "traceId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{32}$"
+                },
+                "spanId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{16}$"
+                },
+                "parentSpanId": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{16}$"
+                },
+                "sampled": {
+                    "type": "boolean"
+                },
+                "navigationId": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 128
+                },
+                "sessionId": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 128
+                },
+                "baselineRunId": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 128
+                }
+            }
+        },
+        "context": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["routeName", "routePath", "deviceType", "connectionType", "environment"],
+            "properties": {
+                "routeName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                },
+                "routePath": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                },
+                "deviceType": {
+                    "type": "string",
+                    "enum": ["mobile", "tablet", "desktop", "bot", "unknown"]
+                },
+                "connectionType": {
+                    "type": "string",
+                    "maxLength": 32
+                },
+                "navigationType": {
+                    "type": "string",
+                    "enum": ["hard", "soft", "back_forward", "prerender", "unknown"]
+                },
+                "locale": {
+                    "type": "string",
+                    "maxLength": 16
+                },
+                "environment": {
+                    "type": "string",
+                    "enum": ["development", "test", "staging", "production"]
+                },
+                "serviceName": {
+                    "type": "string",
+                    "maxLength": 128
+                },
+                "serviceVersion": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "release": {
+                    "type": "string",
+                    "maxLength": 128
+                },
+                "userCohort": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "masked": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "measurements": {
+            "oneOf": [
+                { "$ref": "#/$defs/webVitalMeasurements" },
+                { "$ref": "#/$defs/reactCommitMeasurements" },
+                { "$ref": "#/$defs/gpuFrameMeasurements" },
+                { "$ref": "#/$defs/backendSpanMeasurements" },
+                { "$ref": "#/$defs/sessionScoreMeasurements" },
+                { "$ref": "#/$defs/baselineSnapshotMeasurements" }
+            ]
+        },
+        "tags": {
+            "type": "object",
+            "additionalProperties": {
+                "type": ["string", "number", "boolean", "null"]
+            }
+        }
+    },
+    "$defs": {
+        "baseObject": {
+            "type": "object",
+            "additionalProperties": false
+        },
+        "webVitalMeasurements": {
+            "allOf": [
+                { "$ref": "#/$defs/baseObject" },
+                {
+                    "required": ["metricName", "metricValue", "unit", "rating"],
+                    "properties": {
+                        "metricName": {
+                            "type": "string",
+                            "enum": ["LCP", "INP", "CLS", "TTFB", "FCP"]
+                        },
+                        "metricValue": {
+                            "type": "number",
+                            "minimum": 0
+                        },
+                        "unit": {
+                            "type": "string",
+                            "enum": ["ms", "score"]
+                        },
+                        "rating": {
+                            "type": "string",
+                            "enum": ["good", "needs-improvement", "poor"]
+                        },
+                        "delta": {
+                            "type": "number",
+                            "minimum": 0
+                        },
+                        "pageLoadId": {
+                            "type": "string",
+                            "maxLength": 128
+                        }
+                    }
+                }
+            ]
+        },
+        "reactCommitMeasurements": {
+            "allOf": [
+                { "$ref": "#/$defs/baseObject" },
+                {
+                    "required": [
+                        "componentName",
+                        "phase",
+                        "actualDurationMs",
+                        "baseDurationMs",
+                        "commitTimeMs"
+                    ],
+                    "properties": {
+                        "componentName": {
+                            "type": "string",
+                            "maxLength": 256
+                        },
+                        "phase": {
+                            "type": "string",
+                            "enum": ["mount", "update", "nested-update"]
+                        },
+                        "actualDurationMs": {
+                            "type": "number",
+                            "minimum": 0
+                        },
+                        "baseDurationMs": {
+                            "type": "number",
+                            "minimum": 0
+                        },
+                        "startTimeMs": {
+                            "type": "number",
+                            "minimum": 0
+                        },
+                        "commitTimeMs": {
+                            "type": "number",
+                            "minimum": 0
+                        },
+                        "renderCount": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "causeTags": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "enum": ["state", "props", "context", "parent", "unknown"]
+                            },
+                            "maxItems": 8
+                        }
+                    }
+                }
+            ]
+        },
+        "gpuFrameMeasurements": {
+            "allOf": [
+                { "$ref": "#/$defs/baseObject" },
+                {
+                    "required": ["sceneId", "fpsAvg", "frameTimeP95Ms", "qualityMode"],
+                    "properties": {
+                        "sceneId": {
+                            "type": "string",
+                            "maxLength": 128
+                        },
+                        "cameraMode": {
+                            "type": "string",
+                            "maxLength": 64
+                        },
+                        "fpsAvg": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 240
+                        },
+                        "fpsP05": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 240
+                        },
+                        "frameTimeP95Ms": {
+                            "type": "number",
+                            "minimum": 0
+                        },
+                        "drawCallsAvg": {
+                            "type": "number",
+                            "minimum": 0
+                        },
+                        "trianglesAvg": {
+                            "type": "number",
+                            "minimum": 0
+                        },
+                        "textureCountAvg": {
+                            "type": "number",
+                            "minimum": 0
+                        },
+                        "gpuMemoryMb": {
+                            "type": "number",
+                            "minimum": 0
+                        },
+                        "qualityMode": {
+                            "type": "string",
+                            "enum": ["premium", "balanced", "efficient", "survival", "unknown"]
+                        }
+                    }
+                }
+            ]
+        },
+        "backendSpanMeasurements": {
+            "allOf": [
+                { "$ref": "#/$defs/baseObject" },
+                {
+                    "required": ["spanName", "spanKind", "durationMs"],
+                    "properties": {
+                        "spanName": {
+                            "type": "string",
+                            "maxLength": 256
+                        },
+                        "spanKind": {
+                            "type": "string",
+                            "enum": ["internal", "server", "client", "producer", "consumer"]
+                        },
+                        "durationMs": {
+                            "type": "number",
+                            "minimum": 0
+                        },
+                        "endpointName": {
+                            "type": "string",
+                            "maxLength": 256
+                        },
+                        "queryType": {
+                            "type": "string",
+                            "enum": ["read", "write", "external", "none"]
+                        },
+                        "dbEntity": {
+                            "type": "string",
+                            "maxLength": 128
+                        },
+                        "statusCode": {
+                            "type": "integer",
+                            "minimum": 100,
+                            "maximum": 599
+                        }
+                    }
+                }
+            ]
+        },
+        "sessionScoreMeasurements": {
+            "allOf": [
+                { "$ref": "#/$defs/baseObject" },
+                {
+                    "required": ["score", "fpsScore", "inpScore", "stabilityScore"],
+                    "properties": {
+                        "score": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                        },
+                        "fpsScore": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                        },
+                        "inpScore": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                        },
+                        "stabilityScore": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                        },
+                        "sessionDurationS": {
+                            "type": "number",
+                            "minimum": 0
+                        }
+                    }
+                }
+            ]
+        },
+        "baselineSnapshotMeasurements": {
+            "allOf": [
+                { "$ref": "#/$defs/baseObject" },
+                {
+                    "required": ["route", "metricSet", "iterations"],
+                    "properties": {
+                        "route": {
+                            "type": "string",
+                            "maxLength": 256
+                        },
+                        "metricSet": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "number"
+                            }
+                        },
+                        "iterations": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        },
+                        "devicePreset": {
+                            "type": "string",
+                            "enum": ["desktop", "mobile", "tablet"]
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

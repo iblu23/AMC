@@ -12,6 +12,7 @@ import {
     scheduleOnFirstInteraction,
 } from '@/lib/analytics/runtime';
 import { startLongTaskObserver } from '@/lib/performance/longTaskObserver';
+import { reportEvent } from '@/lib/observability';
 
 type AnalyticsTrackerProps = {
     cspNonce?: string;
@@ -466,6 +467,26 @@ export function AnalyticsTracker({
                 })
             );
 
+            // Report via unified observability system
+            reportEvent('session_start', {
+                visitorId,
+                sessionId,
+                path: pagePath,
+                fullPath,
+                landingPath,
+                referrerDomain,
+                source: classifyTrafficSource(),
+                utmSource: attribution.utmSource,
+                utmMedium: attribution.utmMedium,
+                utmCampaign: attribution.utmCampaign,
+                utmTerm: attribution.utmTerm || null,
+                utmContent: attribution.utmContent || null,
+                deviceType: getDeviceType(),
+                browser: stableContext.browser,
+                os: stableContext.operatingSystem,
+                isConversion: isConversionPath(fullPath),
+            });
+
             void fetch('/api/visits', {
                 method: 'POST',
                 headers: {
@@ -537,6 +558,17 @@ export function AnalyticsTracker({
             flushIntervalMs: 20000,
             onFlush: (summary) => {
                 const stableContext = getStableClientContext();
+
+                // Report via unified observability system
+                reportEvent('long_task_summary', {
+                    count: summary.count,
+                    totalDurationMs: Math.round(summary.totalDurationMs),
+                    maxDurationMs: Math.round(summary.maxDurationMs),
+                    path: pagePath,
+                    browser: stableContext.browser,
+                    os: stableContext.operatingSystem,
+                });
+
                 const payload = {
                     path: pagePath,
                     fullPath: `${pagePath}${window.location.search || ''}`,

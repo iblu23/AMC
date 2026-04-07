@@ -9,6 +9,7 @@ import {
     getClientSessionContext,
     errorFingerprint,
 } from '@/lib/errorDeduplication';
+import { getTraceContext } from '@/lib/observability';
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
@@ -27,6 +28,24 @@ if (dsn) {
             // PII: strip IP address
             if (event.user) {
                 delete event.user.ip_address;
+            }
+
+            // --- Trace context enrichment ---
+            const traceContext = getTraceContext();
+            if (traceContext.traceId) {
+                event.contexts = {
+                    ...event.contexts,
+                    trace: {
+                        trace_id: traceContext.traceId,
+                        span_id: traceContext.spanId,
+                    },
+                };
+                event.tags = {
+                    ...event.tags,
+                    trace_id: traceContext.traceId,
+                    session_id: traceContext.sessionId,
+                    navigation_id: traceContext.navigationId,
+                };
             }
 
             // --- Error deduplication ---

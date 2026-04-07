@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import * as Sentry from '@sentry/nextjs';
+import { reportWebVital } from '@/lib/observability';
 
 interface WebVitalsMetric {
     name: 'LCP' | 'FID' | 'CLS' | 'FCP' | 'TTFB' | 'INP';
@@ -274,6 +275,7 @@ function getConnectionSpeed(): string {
  * using raw PerformanceObserver API. Zero external dependencies beyond Sentry.
  *
  * Sends geo-segmented metrics to Sentry for RUM dashboarding.
+ * Reports metrics via unified observability reporter.
  */
 export function WebVitalsMonitor({ onMetric, reportEndpoint }: WebVitalsMonitorProps) {
     const cleanupRef = useRef<(() => void) | null>(null);
@@ -290,7 +292,12 @@ export function WebVitalsMonitor({ onMetric, reportEndpoint }: WebVitalsMonitorP
                 onMetric(metric);
             }
 
-            // Send to Sentry as custom measurement with geo/device segmentation
+            // Report via unified observability system
+            if (metric.name !== 'FID') {
+                reportWebVital(metric.name, metric.value, metric.rating);
+            }
+
+            // Also send to Sentry for RUM dashboarding
             Sentry.setMeasurement(
                 `web_vital.${metric.name}`,
                 metric.value,

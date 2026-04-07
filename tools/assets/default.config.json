@@ -1,0 +1,106 @@
+{
+    "schemaVersion": "1.0.0",
+    "input": ["public"],
+    "output": "public/_optimized",
+    "cacheDir": ".asset-cas",
+    "manifests": {
+        "assets": "manifests/assets-manifest.json",
+        "deleteList": "manifests/delete-list.json",
+        "audit": "manifests/asset-audit.json",
+        "provenanceDir": "manifests/provenance"
+    },
+    "parallelism": 4,
+    "hashAlgorithm": "sha256",
+    "logLevel": "info",
+    "jsonLogs": false,
+    "metadataPolicy": {
+        "strip": true,
+        "keepCopyright": false
+    },
+    "colorPolicy": {
+        "targetColorSpace": "srgb",
+        "preserveIcc": true
+    },
+    "quality": {
+        "image": {
+            "avif": 48,
+            "webp": 74,
+            "effort": 6,
+            "thresholds": {
+                "hero": {
+                    "ssim": 0.985,
+                    "psnr": 40
+                },
+                "content": {
+                    "ssim": 0.975,
+                    "psnr": 36
+                }
+            }
+        },
+        "gltf": {
+            "draco": true,
+            "simplifyRatio": 0.6,
+            "maxRmsError": 0.002,
+            "maxError": 0.008
+        },
+        "texture": {
+            "mobileMax": 1024,
+            "tabletMax": 2048,
+            "desktopMax": 4096,
+            "thresholds": {
+                "albedoSsim": 0.96,
+                "normalSsim": 0.98
+            }
+        },
+        "font": {
+            "display": "swap"
+        }
+    },
+    "profiles": {
+        "imageWidths": [640, 1280, 1920],
+        "imageScales": ["1x", "2x", "3x"],
+        "textureTiers": ["mobile", "tablet", "desktop"],
+        "gltfLods": [1.0, 0.6, 0.35]
+    },
+    "budgets": {
+        "mobile": {
+            "imageMax": 358400,
+            "gltfMax": 1258291,
+            "textureMax": 1048576,
+            "fontMax": 122880
+        },
+        "tablet": {
+            "imageMax": 563200,
+            "gltfMax": 2097152,
+            "textureMax": 1887437,
+            "fontMax": 163840
+        },
+        "desktop": {
+            "imageMax": 921600,
+            "gltfMax": 3145728,
+            "textureMax": 2936013,
+            "fontMax": 225280
+        }
+    },
+    "tools": {
+        "image": {
+            "useSquoosh": false
+        },
+        "gltf": {
+            "command": "npx @gltf-transform/cli"
+        },
+        "texture": {
+            "toktx": "toktx",
+            "basisu": "basisu"
+        },
+        "font": {
+            "pyftsubset": "pyftsubset"
+        }
+    },
+    "workers": {
+        "imageExtensions": [".png", ".jpg", ".jpeg", ".webp", ".avif"],
+        "gltfExtensions": [".gltf", ".glb"],
+        "textureExtensions": [".ktx2", ".basis", ".png", ".jpg", ".jpeg", ".webp"],
+        "fontExtensions": [".ttf", ".otf", ".woff", ".woff2"]
+    }
+}

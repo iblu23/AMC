@@ -1,0 +1,19 @@
+{
+    "schemaVersion": "1.0.0",
+    "generatedAt": "2026-04-07T20:00:00.000Z",
+    "deleteCandidates": [
+        {
+            "path": "public/_optimized/image/00/00old.avif",
+            "reason": "orphaned_variant",
+            "warning": "No longer present in current asset manifest output.",
+            "safeAfterDays": 14
+        }
+    ],
+    "rewriteHints": [
+        {
+            "from": "images/hero/clinic.jpg",
+            "to": "public/_optimized/image/ab/ab...avif",
+            "strategy": "manifest-resolver"
+        }
+    ]
+}

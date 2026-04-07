@@ -126,8 +126,17 @@ jobs:
                   node-version: 20
                   cache: npm
 
+            - name: Install asset optimization binaries
+              run: bash scripts/ci/install-asset-binaries.sh
+
             - name: Install dependencies
               run: npm ci
+
+            - name: Asset audit
+              run: npm run assets:audit
+
+            - name: Asset CI gate
+              run: npm run assets:ci
 
             - name: Lint
               run: npm run lint

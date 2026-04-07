@@ -1,0 +1,237 @@
+{
+    "annotations": {
+        "list": [
+            {
+                "builtIn": 1,
+                "datasource": {
+                    "type": "grafana",
+                    "uid": "-- Grafana --"
+                },
+                "enable": true,
+                "hide": true,
+                "iconColor": "rgba(0, 211, 255, 1)",
+                "name": "Annotations & Alerts",
+                "type": "dashboard"
+            }
+        ]
+    },
+    "editable": true,
+    "fiscalYearStartMonth": 0,
+    "graphTooltip": 1,
+    "links": [],
+    "panels": [
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${metrics_ds}"
+            },
+            "fieldConfig": {
+                "defaults": {
+                    "unit": "ms"
+                },
+                "overrides": []
+            },
+            "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+            "id": 1,
+            "options": { "legend": { "displayMode": "table", "placement": "bottom" } },
+            "targets": [
+                {
+                    "expr": "histogram_quantile(0.75, sum by (le, route_name) (rate(amc_web_vital_lcp_ms_bucket{route_name=~\"$route\",device_type=~\"$device\",connection_type=~\"$connection\"}[5m])))",
+                    "legendFormat": "{{route_name}}"
+                }
+            ],
+            "title": "LCP p75 By Route",
+            "type": "timeseries"
+        },
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${metrics_ds}"
+            },
+            "fieldConfig": {
+                "defaults": { "unit": "ms" },
+                "overrides": []
+            },
+            "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+            "id": 2,
+            "targets": [
+                {
+                    "expr": "histogram_quantile(0.75, sum by (le, route_name) (rate(amc_web_vital_inp_ms_bucket{route_name=~\"$route\",device_type=~\"$device\",connection_type=~\"$connection\"}[5m])))",
+                    "legendFormat": "{{route_name}}"
+                }
+            ],
+            "title": "INP p75 By Route",
+            "type": "timeseries"
+        },
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${metrics_ds}"
+            },
+            "fieldConfig": {
+                "defaults": { "unit": "short" },
+                "overrides": []
+            },
+            "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+            "id": 3,
+            "targets": [
+                {
+                    "expr": "histogram_quantile(0.95, sum by (le, component_name) (rate(amc_react_commit_duration_ms_bucket{route_name=~\"$route\"}[5m])))",
+                    "legendFormat": "{{component_name}}"
+                }
+            ],
+            "title": "React Commit p95",
+            "type": "timeseries"
+        },
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${metrics_ds}"
+            },
+            "fieldConfig": {
+                "defaults": { "unit": "fps" },
+                "overrides": []
+            },
+            "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+            "id": 4,
+            "targets": [
+                {
+                    "expr": "avg by (scene_id) (avg_over_time(amc_gpu_fps_avg{route_name=~\"$route\"}[5m]))",
+                    "legendFormat": "{{scene_id}}"
+                }
+            ],
+            "title": "GPU FPS Average",
+            "type": "timeseries"
+        },
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${metrics_ds}"
+            },
+            "fieldConfig": {
+                "defaults": { "unit": "ms" },
+                "overrides": []
+            },
+            "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+            "id": 5,
+            "targets": [
+                {
+                    "expr": "histogram_quantile(0.95, sum by (le, endpoint_name) (rate(amc_backend_span_duration_ms_bucket{route_name=~\"$route\"}[5m])))",
+                    "legendFormat": "{{endpoint_name}}"
+                }
+            ],
+            "title": "Backend Span p95",
+            "type": "timeseries"
+        },
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${metrics_ds}"
+            },
+            "fieldConfig": {
+                "defaults": { "unit": "percentunit" },
+                "overrides": []
+            },
+            "gridPos": { "h": 7, "w": 8, "x": 0, "y": 16 },
+            "id": 6,
+            "targets": [
+                {
+                    "expr": "sum(rate(amc_baseline_regression_total{route_name=~\"$route\"}[15m]))",
+                    "legendFormat": "regressions"
+                }
+            ],
+            "title": "Regression Signals",
+            "type": "stat"
+        },
+        {
+            "datasource": {
+                "type": "prometheus",
+                "uid": "${metrics_ds}"
+            },
+            "fieldConfig": {
+                "defaults": { "unit": "percent" },
+                "overrides": []
+            },
+            "gridPos": { "h": 7, "w": 8, "x": 8, "y": 16 },
+            "id": 7,
+            "targets": [
+                {
+                    "expr": "avg(amc_session_score{route_name=~\"$route\",device_type=~\"$device\"})",
+                    "legendFormat": "session score"
+                }
+            ],
+            "title": "Session Score",
+            "type": "stat"
+        },
+        {
+            "datasource": {
+                "type": "tempo",
+                "uid": "${traces_ds}"
+            },
+            "gridPos": { "h": 7, "w": 8, "x": 16, "y": 16 },
+            "id": 8,
+            "options": {
+                "query": "{ resource.service.name = \"amc-web\" } | duration > 250ms",
+                "tableType": "traces"
+            },
+            "title": "Slow Sample Traces",
+            "type": "traces"
+        }
+    ],
+    "refresh": "30s",
+    "schemaVersion": 39,
+    "style": "dark",
+    "tags": ["performance", "observability", "amc"],
+    "templating": {
+        "list": [
+            {
+                "current": { "selected": true, "text": ".*", "value": ".*" },
+                "label": "Route",
+                "name": "route",
+                "options": [],
+                "query": ".*",
+                "type": "textbox"
+            },
+            {
+                "current": { "selected": true, "text": ".*", "value": ".*" },
+                "label": "Device",
+                "name": "device",
+                "options": [],
+                "query": ".*",
+                "type": "textbox"
+            },
+            {
+                "current": { "selected": true, "text": ".*", "value": ".*" },
+                "label": "Connection",
+                "name": "connection",
+                "options": [],
+                "query": ".*",
+                "type": "textbox"
+            },
+            {
+                "current": { "selected": true, "text": "Prometheus", "value": "prometheus" },
+                "label": "Metrics DS",
+                "name": "metrics_ds",
+                "options": [],
+                "query": "prometheus",
+                "type": "textbox"
+            },
+            {
+                "current": { "selected": true, "text": "Tempo", "value": "tempo" },
+                "label": "Traces DS",
+                "name": "traces_ds",
+                "options": [],
+                "query": "tempo",
+                "type": "textbox"
+            }
+        ]
+    },
+    "time": {
+        "from": "now-6h",
+        "to": "now"
+    },
+    "title": "AMC Unified Performance Overview",
+    "uid": "amc-unified-performance",
+    "version": 1,
+    "weekStart": ""
+}

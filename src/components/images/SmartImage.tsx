@@ -3,6 +3,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import Image, { type ImageProps } from 'next/image';
 import { getBlurDataURL } from '@/lib/images/blurPlaceholders';
+import {
+    loadAssetManifest,
+    resolveImageFromManifest,
+    type AssetManifest,
+} from '@/lib/images/assetManifestResolver';
+
+let cachedAssetManifest: AssetManifest | null = null;
+let cachedAssetManifestPromise: Promise<AssetManifest | null> | null = null;
 
 type SmartImageSource = ImageProps['src'];
 
@@ -16,6 +24,8 @@ export interface SmartImageProps extends Omit<ImageProps, 'alt' | 'blurDataURL' 
     criticalVisual?: boolean;
     decorative?: boolean;
     fallbackSrc?: SmartImageSource;
+    assetManifest?: AssetManifest | null;
+    manifestProfile?: string;
 }
 
 function resolveSourceKey(src: SmartImageSource): string {
@@ -54,6 +64,8 @@ export function SmartImage({
     criticalVisual = false,
     decorative = false,
     fallbackSrc,
+    assetManifest,
+    manifestProfile,
     sizes,
     fill,
     priority,
@@ -62,20 +74,58 @@ export function SmartImage({
     ...props
 }: SmartImageProps) {
     const [currentSrc, setCurrentSrc] = useState<SmartImageSource>(src as SmartImageSource);
+    const [runtimeManifest, setRuntimeManifest] = useState<AssetManifest | null>(
+        () => assetManifest ?? cachedAssetManifest
+    );
 
     useEffect(() => {
         setCurrentSrc(src as SmartImageSource);
     }, [src]);
 
-    const sourceKey = resolveSourceKey(currentSrc);
+    useEffect(() => {
+        if (assetManifest) {
+            cachedAssetManifest = assetManifest;
+            setRuntimeManifest(assetManifest);
+            return;
+        }
+
+        if (runtimeManifest || typeof window === 'undefined') {
+            return;
+        }
+
+        if (!cachedAssetManifestPromise) {
+            cachedAssetManifestPromise = loadAssetManifest().then((manifest) => {
+                cachedAssetManifest = manifest;
+                return manifest;
+            });
+        }
+
+        void cachedAssetManifestPromise.then((manifest) => {
+            setRuntimeManifest(manifest);
+        });
+    }, [assetManifest, runtimeManifest]);
+
+    const resolvedManifestSource = useMemo(() => {
+        const currentSourceValue = resolveSourceKey(currentSrc);
+        if (!runtimeManifest || !currentSourceValue || !currentSourceValue.startsWith('/')) {
+            return null;
+        }
+
+        return resolveImageFromManifest(runtimeManifest, currentSourceValue, {
+            profile: manifestProfile,
+        });
+    }, [runtimeManifest, currentSrc, manifestProfile]);
+
+    const imageSource = resolvedManifestSource ?? currentSrc;
+    const sourceKey = resolveSourceKey(imageSource);
     const shouldUseBlur = !criticalVisual && !decorative && !isVectorAsset(sourceKey);
     const resolvedBlurDataURL = useMemo(() => {
         if (!shouldUseBlur) {
             return undefined;
         }
 
-        return blurDataURL ?? getBlurDataURL(resolveSourceKey(currentSrc), blurSeed);
-    }, [blurDataURL, blurSeed, currentSrc, shouldUseBlur]);
+        return blurDataURL ?? getBlurDataURL(resolveSourceKey(imageSource), blurSeed);
+    }, [blurDataURL, blurSeed, imageSource, shouldUseBlur]);
 
     const resolvedAspectRatio = normalizeAspectRatio(aspectRatio);
     const needsWrapper = Boolean(fill || wrapperClassName || wrapperStyle || resolvedAspectRatio);
@@ -83,7 +133,7 @@ export function SmartImage({
     const imageElement = (
         <Image
             {...props}
-            src={currentSrc}
+            src={imageSource}
             alt={decorative ? '' : alt}
             aria-hidden={decorative || undefined}
             className={className}

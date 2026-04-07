@@ -1,0 +1,75 @@
+{
+    "schemaVersion": "1.0.0",
+    "generatedAt": "2026-04-07T20:00:00.000Z",
+    "pipeline": {
+        "runId": "2026-04-07T20-00-00-000Z-1000",
+        "configHash": "b1f04f...",
+        "toolchainFingerprint": "node:v20.19.0|gltf:4.2.1|toktx:4.3.2|basisu:1.16.4|pyftsubset:4.59.2",
+        "dryRun": false
+    },
+    "summary": {
+        "assetsScanned": 120,
+        "assetsOptimized": 95,
+        "duplicatesDetected": 8,
+        "unusedDetected": 17,
+        "oversizedDetected": 5,
+        "originalBytes": 245000000,
+        "optimizedBytes": 83400000,
+        "savingsPct": 65.96
+    },
+    "assets": [
+        {
+            "id": "sha256:9b6d...",
+            "type": "image",
+            "sourcePath": "images/hero/clinic.jpg",
+            "sourceHash": "sha256:9b6d...",
+            "originalSize": 3840291,
+            "variants": [
+                {
+                    "profile": "responsive-1x",
+                    "format": "avif",
+                    "outputPath": "public/_optimized/image/ab/ab...avif",
+                    "outputHash": "sha256:42fa...",
+                    "optimizedSize": 194200,
+                    "qualityIndicators": {
+                        "quality": 48,
+                        "effort": 6,
+                        "hasAlpha": false,
+                        "colorSpace": "srgb",
+                        "iccPreserved": true,
+                        "savingsPct": 94.94
+                    },
+                    "metrics": {
+                        "ssim": 0.98812,
+                        "psnr": 41.224
+                    }
+                },
+                {
+                    "profile": "blur",
+                    "format": "avif",
+                    "outputPath": "public/_optimized/image/ef/ef...avif",
+                    "outputHash": "sha256:7e12...",
+                    "optimizedSize": 324,
+                    "qualityIndicators": {
+                        "placeholder": true,
+                        "base64": "AAA...",
+                        "savingsPct": 99.99
+                    },
+                    "metrics": {
+                        "ssim": null,
+                        "psnr": null
+                    }
+                }
+            ],
+            "provenanceRef": "manifests/provenance/9b6d....json",
+            "sourceMeta": {
+                "width": 2400,
+                "height": 1600,
+                "colorSpace": "srgb",
+                "hasAlpha": false,
+                "metadataPolicy": "strip",
+                "iccPolicy": "preserve"
+            }
+        }
+    ]
+}

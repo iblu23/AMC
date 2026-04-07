@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, type ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/lib/queryClient';
 import { PerformanceProvider } from '@/lib/performance/PerformanceContext';
@@ -7,9 +8,32 @@ import { ThemeConfigProvider } from '@/contexts/ThemeConfigContext';
 import { LocaleProvider } from '@/contexts/LocaleContext';
 import { LoadingOverlayProvider } from '@/contexts/LoadingOverlayContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import type { ReactNode } from 'react';
+import {
+    useUnifiedWebVitals,
+    useNavigationTracking,
+    useLongTaskObservability,
+    initializeObservability,
+} from '@/lib/observability';
 
-export function Providers({ children }: { children: ReactNode }) {
+/**
+ * Root provider component that wires all application contexts and observability.
+ * This component is mounted once at the root of the app tree.
+ */
+function ProvidersContent({ children }: { children: ReactNode }) {
+    // Initialize observability hooks
+    useEffect(() => {
+        initializeObservability();
+    }, []);
+
+    // Activate Web Vitals tracking
+    useUnifiedWebVitals();
+
+    // Track route changes and navigation
+    useNavigationTracking();
+
+    // Monitor long tasks (optional, configurable via env var)
+    useLongTaskObservability();
+
     return (
         <ErrorBoundary>
             <QueryClientProvider client={queryClient}>
@@ -41,4 +65,8 @@ export function Providers({ children }: { children: ReactNode }) {
             </QueryClientProvider>
         </ErrorBoundary>
     );
+}
+
+export function Providers({ children }: { children: ReactNode }) {
+    return <ProvidersContent>{children}</ProvidersContent>;
 }
