@@ -1,121 +1,73 @@
-'use client';
-
-import { useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
+import { Suspense } from 'react';
 import { ScrollNarrativeSection } from '@/components/motion/ScrollNarrativeSection';
+import FeaturedProcedures from '@/components/FeaturedProcedures';
+import News from '@/components/News';
+import Testimonials from '@/components/Testimonials';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 
-const FeaturedProcedures = dynamic(() => import('@/components/FeaturedProcedures'), {
-    ssr: false,
-    loading: () => null,
-});
-
-const News = dynamic(() => import('@/components/News'), {
-    ssr: false,
-    loading: () => null,
-});
-
-const Testimonials = dynamic(() => import('@/components/Testimonials'), {
-    ssr: false,
-    loading: () => null,
-});
+function SectionFallback({ label }: { label: string }) {
+    return (
+        <section
+            className="relative z-10 py-14"
+            aria-label={label}
+            aria-live="polite"
+            aria-busy="true"
+        >
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
+                    <div className="min-h-[180px] rounded-3xl bg-gradient-to-br from-white/35 via-white/24 to-white/32 border border-white/25 animate-pulse" />
+                </div>
+            </div>
+        </section>
+    );
+}
 
 export default function DeferredHomeSections() {
-    const proceduresRef = useRef<HTMLDivElement>(null);
-    const newsRef = useRef<HTMLDivElement>(null);
-    const testimonialsRef = useRef<HTMLDivElement>(null);
-
-    const [showProcedures, setShowProcedures] = useState(false);
-    const [showNews, setShowNews] = useState(false);
-    const [showTestimonials, setShowTestimonials] = useState(false);
-
-    useEffect(() => {
-        if (typeof window === 'undefined') return;
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                for (const entry of entries) {
-                    if (!entry.isIntersecting) continue;
-
-                    if (entry.target === proceduresRef.current) {
-                        setShowProcedures(true);
-                    }
-
-                    if (entry.target === newsRef.current) {
-                        setShowNews(true);
-                    }
-
-                    if (entry.target === testimonialsRef.current) {
-                        setShowTestimonials(true);
-                    }
-
-                    observer.unobserve(entry.target);
-                }
-            },
-            { rootMargin: '300px 0px 300px 0px', threshold: 0.01 }
-        );
-
-        if (proceduresRef.current) observer.observe(proceduresRef.current);
-        if (newsRef.current) observer.observe(newsRef.current);
-        if (testimonialsRef.current) observer.observe(testimonialsRef.current);
-
-        const fallbackId = globalThis.setTimeout(() => {
-            setShowProcedures(true);
-            setShowNews(true);
-            setShowTestimonials(true);
-        }, 5000);
-
-        return () => {
-            observer.disconnect();
-            globalThis.clearTimeout(fallbackId);
-        };
-    }, []);
-
     return (
         <>
             <div
-                ref={proceduresRef}
                 data-bp="featured-procedures"
                 className="content-defer"
                 style={{ paddingBottom: 0 }}
             >
-                {showProcedures ? (
-                    <ScrollNarrativeSection
-                        narrativeId="featured-procedures"
-                        pin
-                        depthPlane="foreground"
-                    >
-                        <FeaturedProcedures />
-                    </ScrollNarrativeSection>
-                ) : null}
+                <ScrollNarrativeSection
+                    narrativeId="featured-procedures"
+                    pin
+                    depthPlane="foreground"
+                >
+                    <FeaturedProcedures />
+                </ScrollNarrativeSection>
             </div>
 
-            <div
-                ref={newsRef}
-                data-bp="news"
-                className="content-defer"
-                style={{ paddingBottom: 0 }}
-            >
-                {showNews ? (
-                    <ScrollNarrativeSection
-                        narrativeId="news-narrative"
-                        depthPlane="midground"
-                        revealOffset={32}
-                    >
-                        <News />
-                    </ScrollNarrativeSection>
-                ) : null}
+            <div data-bp="news" className="content-defer" style={{ paddingBottom: 0 }}>
+                <ErrorBoundary fallback={<SectionFallback label="Unable to load news section" />}>
+                    <Suspense fallback={<SectionFallback label="Loading news" />}>
+                        <ScrollNarrativeSection
+                            narrativeId="news-narrative"
+                            depthPlane="midground"
+                            revealOffset={32}
+                        >
+                            <News />
+                        </ScrollNarrativeSection>
+                    </Suspense>
+                </ErrorBoundary>
             </div>
 
-            <div ref={testimonialsRef} className="content-defer">
-                {showTestimonials ? (
-                    <ScrollNarrativeSection
-                        narrativeId="testimonials-narrative"
-                        depthPlane="background"
-                        revealOffset={28}
-                    >
-                        <Testimonials />
-                    </ScrollNarrativeSection>
-                ) : null}
+            <div className="content-defer">
+                <ErrorBoundary
+                    fallback={<SectionFallback label="Unable to load testimonials section" />}
+                >
+                    <Suspense fallback={<SectionFallback label="Loading testimonials" />}>
+                        <ScrollNarrativeSection
+                            narrativeId="testimonials-narrative"
+                            depthPlane="background"
+                            revealOffset={28}
+                        >
+                            <Testimonials />
+                        </ScrollNarrativeSection>
+                    </Suspense>
+                </ErrorBoundary>
             </div>
         </>
     );

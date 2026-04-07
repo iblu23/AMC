@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import {
     apiService,
     type ContactFormData,
@@ -172,6 +172,38 @@ export function usePriceList(currency?: DisplayCurrency, staffId?: number, searc
         meta: (query.data?.meta as PriceListMeta | undefined) ?? null,
         loading: query.isLoading || query.isFetching,
         error: errorMessage,
+        refetch,
+    };
+}
+
+export function useSuspensePriceList(
+    currency?: DisplayCurrency,
+    staffId?: number,
+    search?: string
+) {
+    const { i18n } = useTranslation();
+    const lang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+
+    const query = useSuspenseQuery({
+        queryKey: ['price-list', lang, currency ?? 'PLN', staffId ?? null, search ?? ''],
+        queryFn: () => getPriceList(lang, currency, staffId, search),
+        staleTime: STALE.list,
+        refetchOnWindowFocus: false,
+    });
+
+    const refetch = useCallback(async () => {
+        const result = await query.refetch();
+        if (result.error) {
+            throw result.error;
+        }
+
+        return result.data;
+    }, [query]);
+
+    return {
+        data: (query.data?.data as PriceCategory[] | undefined) ?? [],
+        meta: (query.data?.meta as PriceListMeta | undefined) ?? null,
+        isFetching: query.isFetching,
         refetch,
     };
 }

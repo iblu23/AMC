@@ -12,6 +12,7 @@ import {
     normalizeImageSource,
 } from '../utils/responsiveImageUrl';
 import { SharedElement } from './motion/SharedElement';
+import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/perceivedTimingMarks';
 
 const AUTOPLAY_MS = 5600;
 const DRAG_THRESHOLD = 52;
@@ -128,6 +129,15 @@ const FeaturedGallery = () => {
         return () => clearInterval(id);
     }, [count, next, isInteracting, shouldReduceAnimations]);
 
+    useEffect(() => {
+        if (loading) {
+            markComponentSkeleton('featured-gallery');
+            return;
+        }
+
+        markComponentReveal('featured-gallery');
+    }, [loading]);
+
     return (
         <LayoutGroup id="featured-gallery-shared-elements">
             <motion.div
@@ -207,8 +217,14 @@ const FeaturedGallery = () => {
                     <div className="absolute inset-0 rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] bg-gradient-to-tr from-white/20 via-transparent to-white/5 pointer-events-none z-10" />
 
                     {loading && (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                        <div
+                            className="absolute inset-0 flex items-center justify-center px-4 sm:px-6"
+                            aria-live="polite"
+                            aria-busy="true"
+                        >
+                            <div className="w-full h-full max-h-[74vh] p-3 sm:p-4 lg:p-5">
+                                <div className="h-full w-full rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem] bg-gradient-to-br from-white/30 via-white/18 to-black/10 animate-pulse border border-white/20" />
+                            </div>
                         </div>
                     )}
 

@@ -50,7 +50,7 @@ export default function NewsPageClient() {
 
                 {loading ? (
                     <div className="flex justify-center py-12">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                        <div className="h-14 w-full max-w-md rounded-2xl bg-white/30 animate-pulse border border-white/20" />
                     </div>
                 ) : articles.length === 0 ? (
                     <div className="text-center py-12 text-slate-500">

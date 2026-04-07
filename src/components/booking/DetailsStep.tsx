@@ -179,7 +179,7 @@ export default function DetailsStep({
                     "
                 >
                     {submitting ? (
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <div className="w-5 h-5 rounded-full bg-white/70 animate-pulse" />
                     ) : (
                         <>
                             <CreditCard size={17} /> Przejdź do płatności

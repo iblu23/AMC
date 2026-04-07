@@ -1,10 +1,8 @@
-'use client';
-
-import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
-export function TermsOfUseContent() {
-    const t = useTranslations('termsOfUse');
+export async function TermsOfUseContent() {
+    const t = await getTranslations('termsOfUse');
 
     return (
         <article className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">

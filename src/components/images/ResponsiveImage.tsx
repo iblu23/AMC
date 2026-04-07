@@ -263,7 +263,7 @@ export const ResponsiveImage: React.FC<ResponsiveImageProps> = ({
                     className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-800"
                     aria-label={t('a11y.loadingImage', 'Ładowanie obrazu')}
                 >
-                    <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                    <div className="w-12 h-12 rounded-xl bg-gray-300/70 dark:bg-gray-700/70 animate-pulse" />
                 </div>
             )}
 

@@ -176,7 +176,7 @@ export default function InternationalGalleryGridCarousel({
                         <div className="relative rounded-2xl overflow-hidden border border-[rgba(206,162,119,0.16)] min-h-[260px] sm:min-h-[360px]">
                             {loading && (
                                 <div className="absolute inset-0 flex items-center justify-center bg-white/25">
-                                    <div className="h-8 w-8 rounded-full border-2 border-[#cea277] border-t-transparent animate-spin" />
+                                    <div className="h-20 w-20 rounded-2xl bg-white/60 animate-pulse" />
                                 </div>
                             )}
 

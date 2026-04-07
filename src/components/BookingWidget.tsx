@@ -4,6 +4,8 @@ import { logger } from '@/lib/client-logger';
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { adminApi, type Service, type TimeSlot } from '../services/adminApi';
 import { Check } from 'lucide-react';
+import { SkeletonBox } from '@/components/SkeletonLoader';
+import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/perceivedTimingMarks';
 import {
     STEP_ORDER,
     INITIAL_BOOKING_DATA,
@@ -24,11 +26,16 @@ const STEP_LABELS: Record<BookingStep, string> = {
     confirmation: 'Gotowe',
 };
 
-const StepSpinner = () => (
-    <div className="flex justify-center py-12">
-        <div className="relative w-10 h-10">
-            <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[hsl(var(--primary))] animate-spin" />
-            <div className="absolute inset-1 rounded-full border border-[hsl(var(--border))]" />
+const StepSkeleton = () => (
+    <div className="py-8" aria-live="polite" aria-label="Loading booking step" aria-busy="true">
+        <div className="space-y-4">
+            <SkeletonBox className="h-5 w-40 rounded-full" />
+            <SkeletonBox className="h-12 w-full rounded-2xl" />
+            <SkeletonBox className="h-12 w-full rounded-2xl" />
+            <div className="grid grid-cols-2 gap-3 pt-2">
+                <SkeletonBox className="h-10 w-full rounded-xl" />
+                <SkeletonBox className="h-10 w-full rounded-xl" />
+            </div>
         </div>
     </div>
 );
@@ -53,6 +60,15 @@ export default function BookingWidget() {
             loadAvailableSlots();
         }
     }, [bookingData.service_id, bookingData.booking_date]);
+
+    useEffect(() => {
+        if (loading && step === 'service') {
+            markComponentSkeleton('booking-widget');
+            return;
+        }
+
+        markComponentReveal('booking-widget');
+    }, [loading, step]);
 
     const loadServices = async () => {
         setError('');
@@ -83,8 +99,8 @@ export default function BookingWidget() {
 
     if (loading && step === 'service') {
         return (
-            <div className="flex justify-center py-16">
-                <StepSpinner />
+            <div className="py-10" aria-busy="true">
+                <StepSkeleton />
             </div>
         );
     }
@@ -212,7 +228,7 @@ export default function BookingWidget() {
                         </div>
                     )}
 
-                    <Suspense fallback={<StepSpinner />}>
+                    <Suspense fallback={<StepSkeleton />}>
                         {step === 'service' && <ServiceStep {...sharedProps} services={services} />}
 
                         {step === 'datetime' && (

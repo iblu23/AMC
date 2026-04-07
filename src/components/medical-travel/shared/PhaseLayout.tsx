@@ -143,7 +143,7 @@ export function PhaseLayout({
                                         whileTap={isValid ? { scale: 0.98 } : {}}
                                     >
                                         {isSubmitting ? (
-                                            <Loader2 className="w-4 h-4 animate-spin" />
+                                            <span className="inline-block w-4 h-4 rounded-full bg-white/70 animate-pulse" />
                                         ) : null}
                                         {nextLabel ?? t('medicalTravel.wizard.continue')}
                                         {!isSubmitting && (

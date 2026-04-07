@@ -196,11 +196,26 @@ export const CertificationsModal: React.FC<CertificationsModalProps> = ({
                     {/* Content */}
                     <div className="overflow-y-auto max-h-[calc(90vh-80px)] p-6">
                         {loading ? (
-                            <div className="text-center py-12">
-                                <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-                                <p className="mt-4 text-muted-foreground">
-                                    Loading certifications...
-                                </p>
+                            <div className="space-y-6 py-3" aria-live="polite" aria-busy="true">
+                                {Array.from({ length: 2 }).map((_, idx) => (
+                                    <div
+                                        key={idx}
+                                        className="bg-background border border-border rounded-xl p-6 space-y-4 animate-pulse"
+                                    >
+                                        <div className="space-y-2">
+                                            <div className="h-6 w-52 rounded bg-muted/60" />
+                                            <div className="h-4 w-32 rounded bg-muted/40" />
+                                        </div>
+                                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                            {Array.from({ length: 4 }).map((__, imageIdx) => (
+                                                <div
+                                                    key={`${idx}-${imageIdx}`}
+                                                    className="aspect-[3/4] rounded-lg bg-muted/50"
+                                                />
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         ) : certifications.length === 0 ? (
                             <div className="text-center py-12">

@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, ChevronDown, Loader2, AlertCircle, Check, RefreshCw } from 'lucide-react';
+import { Search, ChevronDown, AlertCircle, Check, RefreshCw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { apiService } from '@/services/api';
 import {
@@ -12,6 +12,7 @@ import {
 } from '@/lib/currency';
 import { logger } from '@/lib/client-logger';
 import { useExchangeRates, getCurrencyOption } from '@/hooks/useExchangeRates';
+import { SkeletonTextLine } from '@/components/SkeletonLoader';
 
 const CURRENCY_STORAGE_KEY = 'amc-preferred-currency';
 
@@ -285,6 +286,7 @@ export function CurrencySelector({
                 style={createCurrencyPillStyle(isOpen)}
                 aria-haspopup="listbox"
                 aria-expanded={isOpen}
+                aria-busy={isLoading || isUpdating}
                 aria-label={`Select currency, currently ${selectedOption.code}`}
             >
                 <motion.span
@@ -310,7 +312,9 @@ export function CurrencySelector({
                 </span>
 
                 {isLoading || isUpdating ? (
-                    <Loader2 className="relative z-10 w-4 h-4 animate-spin text-foreground/60" />
+                    <span className="relative z-10 inline-flex" aria-hidden="true">
+                        <SkeletonTextLine className="h-3 w-8 rounded-full" />
+                    </span>
                 ) : (
                     <ChevronDown
                         className={`relative z-10 w-4 h-4 transition-all duration-400 ${isOpen ? 'rotate-180 text-beige-plum' : 'text-beige-plum/70'}`}

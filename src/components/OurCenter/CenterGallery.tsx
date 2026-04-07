@@ -174,7 +174,7 @@ const CenterGallery = () => {
 
                 {loading ? (
                     <div className="relative z-10 flex min-h-[552px] items-center justify-center">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                        <div className="h-[420px] w-full rounded-[2.2rem] bg-white/30 animate-pulse border border-white/20" />
                     </div>
                 ) : count === 0 ? (
                     <div className="relative z-10 flex min-h-[552px] items-center justify-center">

@@ -1,11 +1,14 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
+import { Suspense } from 'react';
 import UnifiedPriceList from '@/components/UnifiedPriceList';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { buildLocalBusinessSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { serializeJsonLd } from '@/lib/jsonLd';
+import { SkeletonBox } from '@/components/SkeletonLoader';
+import PerceivedRouteMark from '@/components/performance/PerceivedRouteMark';
 
 const PRICE_LIST_METADATA: Record<
     string,
@@ -84,7 +87,26 @@ export default async function PriceListPage() {
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
             />
             <PageIntroBackground />
-            <UnifiedPriceList />
+            <Suspense
+                fallback={
+                    <section
+                        className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 py-12"
+                        aria-busy="true"
+                        aria-live="polite"
+                    >
+                        <div className="mx-auto w-full max-w-[1120px] space-y-4">
+                            <PerceivedRouteMark routeId="price-list" event="start" />
+                            <SkeletonBox className="h-14 w-[46%] rounded-2xl" />
+                            <SkeletonBox className="h-16 w-full rounded-2xl" />
+                            <SkeletonBox className="h-16 w-full rounded-2xl" />
+                            <SkeletonBox className="h-16 w-full rounded-2xl" />
+                            <PerceivedRouteMark routeId="price-list" event="first-skeleton" />
+                        </div>
+                    </section>
+                }
+            >
+                <UnifiedPriceList />
+            </Suspense>
         </div>
     );
 }

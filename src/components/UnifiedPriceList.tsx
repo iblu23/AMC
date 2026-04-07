@@ -12,8 +12,8 @@ import {
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { usePriceList } from '../hooks/useApi';
-import { usePricingDoctors } from '../hooks/useDoctorPricing';
+import { useSuspensePriceList } from '../hooks/useApi';
+import { useSuspensePricingDoctors } from '../hooks/useDoctorPricing';
 import { apiService, type PricingDoctor } from '@/services/api';
 import { adminApi, type ProcedureCategory as DbProcedureCategory } from '@/services/adminApi';
 import { logger } from '@/lib/client-logger';
@@ -39,6 +39,8 @@ import {
     type PricelistAnimationConfig,
 } from '@/hooks/usePricelistAnimations';
 import { findProcedureCategoryVisual } from '@/lib/procedureCategoryVisuals';
+import { SkeletonBox } from '@/components/SkeletonLoader';
+import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/perceivedTimingMarks';
 
 // ─────────────────────────────────────────────
 // Design tokens (project palette)
@@ -106,9 +108,6 @@ function injectStyles() {
         .amc-cat-band { background:linear-gradient(135deg,rgba(63,33,46,0.04) 0%,rgba(119,82,98,0.06) 40%,rgba(174,145,157,0.08) 100%); }
         /* Scrollbar */
         .amc-scroll::-webkit-scrollbar{width:4px} .amc-scroll::-webkit-scrollbar-track{background:transparent} .amc-scroll::-webkit-scrollbar-thumb{background:rgba(119,82,98,0.3);border-radius:99px}
-        /* Spinner reverse */
-        @keyframes spinner-reverse { from{transform:rotate(360deg)} to{transform:rotate(0deg)} }
-        .animate-spinner-reverse { animation:spinner-reverse 1.2s linear infinite; }
     `;
     document.head.appendChild(el);
 }
@@ -1297,10 +1296,9 @@ export default function UnifiedPriceList() {
     const {
         data: prices,
         meta: priceListMeta,
-        loading,
-        error,
-    } = usePriceList(selectedCurrency, undefined, deferredSearchQuery.trim() || undefined);
-    const { doctors: pricingDoctors, loading: doctorsLoading } = usePricingDoctors();
+        isFetching: priceListFetching,
+    } = useSuspensePriceList(selectedCurrency, undefined, deferredSearchQuery.trim() || undefined);
+    const { doctors: pricingDoctors, isFetching: doctorsFetching } = useSuspensePricingDoctors();
 
     useEffect(() => {
         setHasHydrated(true);
@@ -1422,6 +1420,8 @@ export default function UnifiedPriceList() {
         return `${priceListMeta.rateSource}${dateSuffix}`;
     }, [selectedCurrency, priceListMeta, t]);
 
+    const error = null;
+
     useEffect(() => {
         if (error)
             logger.error('Unified price list request failed', {
@@ -1430,8 +1430,16 @@ export default function UnifiedPriceList() {
                 activeLang,
             });
     }, [error, selectedCurrency, activeLang]);
+    const isLoading = priceListFetching || doctorsFetching;
 
-    const isLoading = loading || doctorsLoading;
+    useEffect(() => {
+        if (isLoading) {
+            markComponentSkeleton('unified-price-list');
+            return;
+        }
+
+        markComponentReveal('unified-price-list');
+    }, [isLoading]);
     const clearInteractiveFilters = useCallback(() => {
         setSearchQuery('');
         setSelectedDoctorId(null);
@@ -1446,21 +1454,18 @@ export default function UnifiedPriceList() {
         return (
             <section id="unified-price-list" className="py-6 bg-transparent relative" aria-busy>
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
-                    <div className="text-center py-16">
-                        <div className="inline-flex items-center justify-center">
-                            <div className="relative">
-                                <div
-                                    className="w-12 h-12 border-2 rounded-full animate-spin"
-                                    style={{
-                                        borderColor: 'rgba(119,82,98,0.15)',
-                                        borderTopColor: 'rgba(119,82,98,0.6)',
-                                    }}
-                                />
-                                <div
-                                    className="absolute inset-0 w-12 h-12 border-2 border-transparent rounded-full animate-spinner-reverse"
-                                    style={{ borderTopColor: 'rgba(174,145,157,0.25)' }}
-                                />
-                            </div>
+                    <div className="py-12 space-y-6" aria-live="polite">
+                        <SkeletonBox className="h-12 w-[44%] rounded-2xl" />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <SkeletonBox className="h-12 w-full rounded-xl" />
+                            <SkeletonBox className="h-12 w-full rounded-xl" />
+                            <SkeletonBox className="h-12 w-full rounded-xl" />
+                            <SkeletonBox className="h-12 w-full rounded-xl" />
+                        </div>
+                        <div className="space-y-3">
+                            <SkeletonBox className="h-16 w-full rounded-2xl" />
+                            <SkeletonBox className="h-16 w-full rounded-2xl" />
+                            <SkeletonBox className="h-16 w-full rounded-2xl" />
                         </div>
                     </div>
                 </div>
@@ -1661,7 +1666,7 @@ export default function UnifiedPriceList() {
                                 <CurrencySelector
                                     value={selectedCurrency}
                                     onChange={handleCurrencyChange}
-                                    loading={loading}
+                                    loading={priceListFetching}
                                     searchable={true}
                                 />
                             </div>
@@ -1783,26 +1788,17 @@ export default function UnifiedPriceList() {
 
                     {/* Loading */}
                     {isLoading && (
-                        <div className="py-16 text-center">
+                        <div className="py-10" aria-live="polite" aria-busy="true">
                             <motion.div
-                                className="inline-flex items-center justify-center"
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 0.5 }}
+                                initial={{ opacity: 0.35 }}
+                                animate={{ opacity: 1 }}
+                                transition={{ duration: 0.3 }}
+                                className="space-y-3"
                             >
-                                <div className="relative">
-                                    <div
-                                        className="h-12 w-12 animate-spin rounded-full border-2"
-                                        style={{
-                                            borderColor: 'rgba(174,145,157,0.2)',
-                                            borderTopColor: 'rgba(119,82,98,0.65)',
-                                        }}
-                                    />
-                                    <div
-                                        className="absolute inset-0 h-12 w-12 animate-spinner-reverse rounded-full border-2 border-transparent"
-                                        style={{ borderTopColor: 'rgba(174,145,157,0.3)' }}
-                                    />
-                                </div>
+                                <SkeletonBox className="h-16 w-full rounded-2xl" />
+                                <SkeletonBox className="h-16 w-full rounded-2xl" />
+                                <SkeletonBox className="h-16 w-full rounded-2xl" />
+                                <SkeletonBox className="h-16 w-full rounded-2xl" />
                             </motion.div>
                         </div>
                     )}

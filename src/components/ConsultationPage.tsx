@@ -17,7 +17,7 @@ const BookingCalendar = dynamic(() => import('./booking/BookingCalendar'), {
     ssr: false,
     loading: () => (
         <div className="flex justify-center items-center h-96">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+            <div className="h-56 w-full max-w-xl rounded-3xl bg-white/30 animate-pulse border border-white/20" />
         </div>
     ),
 });
@@ -400,10 +400,7 @@ export default function Consultation() {
                                         <div className="space-y-3">
                                             {loadingStaff ? (
                                                 <div className="flex justify-center py-12">
-                                                    <div className="relative w-10 h-10">
-                                                        <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[hsl(var(--primary))] animate-spin" />
-                                                        <div className="absolute inset-1 rounded-full border border-[hsl(var(--border))]" />
-                                                    </div>
+                                                    <div className="h-16 w-full max-w-md rounded-2xl bg-[hsl(var(--secondary)/0.35)] animate-pulse" />
                                                 </div>
                                             ) : availableStaff.length === 0 ? (
                                                 <p className="text-[hsl(var(--error,0_84%_60%))] text-sm tracking-wide">
@@ -541,10 +538,7 @@ export default function Consultation() {
 
                                         {loadingDates ? (
                                             <div className="flex justify-center py-12">
-                                                <div className="relative w-10 h-10">
-                                                    <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[hsl(var(--primary))] animate-spin" />
-                                                    <div className="absolute inset-1 rounded-full border border-[hsl(var(--border))]" />
-                                                </div>
+                                                <div className="h-72 w-full rounded-3xl bg-[hsl(var(--secondary)/0.35)] animate-pulse" />
                                             </div>
                                         ) : (
                                             <BookingCalendar
@@ -724,7 +718,7 @@ export default function Consultation() {
                                     "
                                             >
                                                 {loading ? (
-                                                    <div className="w-5 h-5 border-2 border-[hsl(var(--primary-foreground))] border-t-transparent rounded-full animate-spin" />
+                                                    <div className="w-5 h-5 rounded-full bg-[hsl(var(--primary-foreground)/0.8)] animate-pulse" />
                                                 ) : (
                                                     <>
                                                         {t('consultation.form.confirmBooking')}

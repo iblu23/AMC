@@ -249,7 +249,7 @@ const FounderSection = () => {
 
                                 {loading && (
                                     <div className="absolute inset-0 flex items-center justify-center">
-                                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                                        <div className="h-[72%] w-[72%] rounded-[2rem] bg-white/25 animate-pulse" />
                                     </div>
                                 )}
 

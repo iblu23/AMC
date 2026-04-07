@@ -7,11 +7,25 @@ import { memo } from 'react';
  */
 
 const shimmerClass =
-    'relative overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_1.5s_infinite] before:bg-gradient-to-r before:from-transparent before:via-white/40 before:to-transparent';
+    'relative overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_1.5s_infinite] before:bg-gradient-to-r before:from-transparent before:via-white/40 before:to-transparent motion-reduce:before:animate-none';
 
 const Block = ({ className = '' }: { className?: string }) => (
     <div className={`rounded-xl bg-slate-200/60 ${shimmerClass} ${className}`} />
 );
+
+/** Primitive for geometry-matched loading placeholders */
+export const SkeletonBox = memo(({ className = '' }: { className?: string }) => (
+    <Block className={className} />
+));
+SkeletonBox.displayName = 'SkeletonBox';
+
+/** Primitive for inline text placeholders inside controls */
+export const SkeletonTextLine = memo(
+    ({ className = 'h-4 w-24 rounded-full' }: { className?: string }) => (
+        <Block className={className} />
+    )
+);
+SkeletonTextLine.displayName = 'SkeletonTextLine';
 
 /** Full-page skeleton matching a typical content page */
 export const PageSkeleton = memo(() => (

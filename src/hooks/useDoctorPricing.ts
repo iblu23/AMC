@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery, useSuspenseQuery } from '@tanstack/react-query';
 import { apiService, type PricingDoctor, type PriceCategory, type PriceItem } from '@/services/api';
 import type { DisplayCurrency } from '@/lib/currency';
 import { STALE } from '@/lib/queryClient';
@@ -77,6 +77,23 @@ export function usePricingDoctors(): UsePricingDoctorsResult {
         doctors: query.data ?? [],
         loading: query.isLoading,
         error: query.error instanceof Error ? query.error.message : null,
+    };
+}
+
+export function useSuspensePricingDoctors(): { doctors: PricingDoctor[]; isFetching: boolean } {
+    const query = useSuspenseQuery({
+        queryKey: ['pricing-doctors'],
+        queryFn: async () => {
+            const response = await apiService.getPricingDoctors();
+            return response.data ?? [];
+        },
+        staleTime: STALE.content,
+        refetchOnWindowFocus: false,
+    });
+
+    return {
+        doctors: query.data ?? [],
+        isFetching: query.isFetching,
     };
 }
 

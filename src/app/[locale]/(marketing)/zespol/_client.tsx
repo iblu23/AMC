@@ -167,7 +167,7 @@ export default function StaffPageClient() {
                 <LayoutGroup id="staff-shared-elements">
                     {loading ? (
                         <div className="flex justify-center py-16">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                            <div className="h-16 w-full max-w-lg rounded-2xl bg-white/30 animate-pulse border border-white/20" />
                         </div>
                     ) : loadError ? (
                         <div className="flex flex-col items-center justify-center py-16 gap-4">

@@ -13,7 +13,7 @@
  *   });
  */
 
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useTransition } from 'react';
 
 export interface UseOptimisticMutationOptions<TData, TVariables> {
     /** The async function that performs the real mutation */
@@ -31,6 +31,7 @@ export interface UseOptimisticMutationOptions<TData, TVariables> {
 export interface UseOptimisticMutationResult<TData, TVariables> {
     mutate: (current: TData, variables: TVariables) => void;
     isPending: boolean;
+    isTransitionPending: boolean;
     error: unknown | null;
     reset: () => void;
 }
@@ -41,6 +42,7 @@ export function useOptimisticMutation<TData, TVariables>(
     const { mutationFn, optimisticUpdate, onSettled, onError, onSuccess } = options;
     const [isPending, setIsPending] = useState(false);
     const [error, setError] = useState<unknown>(null);
+    const [isTransitionPending, startTransition] = useTransition();
 
     // Track the latest in-flight request so stale responses are discarded
     const requestRef = useRef<symbol | null>(null);
@@ -55,13 +57,17 @@ export function useOptimisticMutation<TData, TVariables>(
 
             // Apply optimistic update immediately — zero perceived latency
             const optimistic = optimisticUpdate(current, variables);
-            onSettled(optimistic);
+            startTransition(() => {
+                onSettled(optimistic);
+            });
 
             mutationFn(variables)
                 .then((serverData) => {
                     if (requestRef.current !== requestId) return; // stale — discard
                     setIsPending(false);
-                    onSettled(serverData);
+                    startTransition(() => {
+                        onSettled(serverData);
+                    });
                     onSuccess?.(serverData);
                 })
                 .catch((err: unknown) => {
@@ -69,11 +75,13 @@ export function useOptimisticMutation<TData, TVariables>(
                     setIsPending(false);
                     setError(err);
                     // Roll back to the pre-optimistic snapshot
-                    onSettled(current);
+                    startTransition(() => {
+                        onSettled(current);
+                    });
                     onError?.(err);
                 });
         },
-        [mutationFn, optimisticUpdate, onSettled, onError, onSuccess]
+        [mutationFn, optimisticUpdate, onSettled, onError, onSuccess, startTransition]
     );
 
     const reset = useCallback(() => {
@@ -81,5 +89,5 @@ export function useOptimisticMutation<TData, TVariables>(
         setIsPending(false);
     }, []);
 
-    return { mutate, isPending, error, reset };
+    return { mutate, isPending, isTransitionPending, error, reset };
 }

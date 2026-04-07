@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { FileText, Download, Loader2, AlertCircle } from 'lucide-react';
+import { FileText, Download, AlertCircle } from 'lucide-react';
 
 interface PDFViewerProps {
     src: string;
@@ -129,7 +129,7 @@ export function PDFViewer({
                 {state === 'loading' && (
                     <>
                         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gray-50 z-10">
-                            <Loader2 size={32} className="text-gray-400 animate-spin" />
+                            <div className="h-8 w-8 rounded-full bg-gray-300/70 animate-pulse" />
                             <span className="text-sm text-gray-500">Ładowanie dokumentu…</span>
                         </div>
                         <iframe
