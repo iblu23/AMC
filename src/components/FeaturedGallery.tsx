@@ -11,23 +11,18 @@ import {
     buildOptimizedSrcSet,
     normalizeImageSource,
 } from '../utils/responsiveImageUrl';
+import {
+    FEATURED_GALLERY_BACKGROUND_TRANSFORM,
+    FEATURED_GALLERY_FRAME_ASPECT_RATIO,
+    FEATURED_GALLERY_IMAGE_SIZES,
+    FEATURED_GALLERY_IMAGE_WIDTHS,
+    FEATURED_GALLERY_TRANSFORM,
+} from '../utils/featuredGallerySettings';
 import { SharedElement } from './motion/SharedElement';
 import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/perceivedTimingMarks';
 
 const AUTOPLAY_MS = 5600;
 const DRAG_THRESHOLD = 52;
-const IMAGE_SIZES = '(max-width: 767px) 100vw, (max-width: 1279px) 92vw, 1320px';
-const FEATURED_GALLERY_FRAME_ASPECT_RATIO = 16 / 11;
-const FEATURED_GALLERY_TRANSFORM = {
-    height: 1100,
-    fit: 'cover' as const,
-    position: 'attention' as const,
-};
-const FEATURED_GALLERY_BACKGROUND_TRANSFORM = {
-    height: 640,
-    fit: 'cover' as const,
-    position: 'attention' as const,
-};
 
 const GalleryModal = dynamic(() => import('./GalleryModal').then((mod) => mod.GalleryModal), {
     ssr: false,
@@ -308,23 +303,23 @@ const FeaturedGallery = () => {
                                                         type="image/avif"
                                                         srcSet={buildOptimizedSrcSet(
                                                             images[current].url,
-                                                            [640, 960, 1280, 1600],
+                                                            [...FEATURED_GALLERY_IMAGE_WIDTHS],
                                                             'avif',
                                                             undefined,
                                                             FEATURED_GALLERY_TRANSFORM
                                                         )}
-                                                        sizes={IMAGE_SIZES}
+                                                        sizes={FEATURED_GALLERY_IMAGE_SIZES}
                                                     />
                                                     <source
                                                         type="image/webp"
                                                         srcSet={buildOptimizedSrcSet(
                                                             images[current].url,
-                                                            [640, 960, 1280, 1600],
+                                                            [...FEATURED_GALLERY_IMAGE_WIDTHS],
                                                             'webp',
                                                             undefined,
                                                             FEATURED_GALLERY_TRANSFORM
                                                         )}
-                                                        sizes={IMAGE_SIZES}
+                                                        sizes={FEATURED_GALLERY_IMAGE_SIZES}
                                                     />
                                                     <img
                                                         src={getMainImageSrc(images[current])}

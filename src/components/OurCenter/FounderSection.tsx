@@ -9,6 +9,8 @@ import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 const ROTATE_MS = 3500;
 const SEGMENT_COUNT = 3;
+const FOUNDER_GALLERY_BORDER_GRAD =
+    'linear-gradient(148deg, rgba(91,59,74,0.5) 0%, rgba(119,82,98,0.5) 18%, rgba(151,124,137,0.5) 38%, rgba(174,145,157,0.5) 52%, rgba(151,124,137,0.5) 66%, rgba(119,82,98,0.5) 82%, rgba(63,33,46,0.5) 100%)';
 const FOUNDER_SEGMENT_TRANSFORMS = {
     tall: {
         width: 960,
@@ -210,7 +212,7 @@ const FounderSection = () => {
         >
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
-                    {/* Left Column — Featured Gallery Placeholder */}
+                    {/* Left Column — Founder Gallery */}
                     <div className="lg:col-span-7 flex flex-col">
                         <motion.div
                             initial={{ opacity: 0, y: 30 }}
@@ -221,35 +223,69 @@ const FounderSection = () => {
                             }}
                             className="relative group h-full"
                         >
-                            {/* Outer glow */}
+                            {/* Layer 0: Ambient halo */}
                             <div
-                                className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-700 -z-10"
+                                className="absolute -inset-8 rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] blur-3xl group-hover:blur-[3.6rem] transition-all duration-700 pointer-events-none"
                                 style={{
                                     background:
-                                        'linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(206, 162, 119, 0.06) 50%, rgba(255, 255, 255, 0.04) 100%)',
-                                    opacity: '0.2',
+                                        'radial-gradient(120% 95% at 6% 12%, rgba(174,145,157,0.24) 0%, rgba(206,163,120,0.14) 44%, rgba(255,255,255,0.06) 100%)',
+                                    opacity: isHovering ? 0.52 : 0.4,
                                 }}
                             />
 
-                            {/* Gradient border */}
-                            <div className="absolute inset-0 rounded-[2.5rem] -z-10">
-                                <div className="w-full h-full rounded-[2.5rem] p-px">
-                                    <div className="w-full h-full rounded-[2.5rem] bg-gradient-to-br from-white/30 via-white/10 to-white/20 dark:from-white/15 dark:via-white/05 dark:to-white/10" />
+                            {/* Layer 1: Brand border stroke */}
+                            <div className="absolute inset-0 rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] -z-10 pointer-events-none">
+                                <div className="w-full h-full rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] p-px">
+                                    <div
+                                        className="w-full h-full rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem]"
+                                        style={{ background: FOUNDER_GALLERY_BORDER_GRAD }}
+                                    />
                                 </div>
                             </div>
 
-                            {/* Main glass panel */}
+                            {/* Layer 2: Main glass panel */}
                             <div
-                                className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-white/35 via-white/20 to-white/30 dark:from-white/06 dark:via-white/03 dark:to-white/05 backdrop-blur-[20px] shadow-xl border border-white/15 dark:border-white/04 transition-all duration-500 h-full min-h-[480px] lg:min-h-[540px]"
+                                className="relative overflow-hidden rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] bg-[linear-gradient(160deg,rgba(255,253,250,0.78)_0%,rgba(252,248,242,0.72)_45%,rgba(250,245,238,0.66)_100%)] backdrop-blur-[22px] border border-[rgba(206,163,120,0.24)] shadow-[0_24px_72px_rgba(46,25,43,0.16)] transition-all duration-500 h-full min-h-[480px] lg:min-h-[540px]"
+                                style={{
+                                    boxShadow: isHovering
+                                        ? '0 28px 86px rgba(46,25,43,0.22)'
+                                        : '0 24px 72px rgba(46,25,43,0.16)',
+                                }}
                                 onMouseEnter={() => setIsHovering(true)}
                                 onMouseLeave={() => setIsHovering(false)}
                             >
-                                {/* Inner shimmer */}
-                                <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-15 pointer-events-none z-10" />
+                                {/* Glass shimmer */}
+                                <div
+                                    aria-hidden
+                                    className="absolute inset-0 pointer-events-none z-20 overflow-hidden rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem]"
+                                >
+                                    <div
+                                        className="absolute inset-0 opacity-[0.03]"
+                                        style={{
+                                            background:
+                                                'linear-gradient(120deg, transparent 20%, rgba(206,163,120,0.2) 38%, rgba(255,253,250,0.44) 44%, rgba(206,163,120,0.24) 50%, transparent 64%)',
+                                            backgroundSize: '200% 100%',
+                                            opacity: 0.28,
+                                            animation: prefersReducedMotion
+                                                ? 'none'
+                                                : 'founderGalleryShimmer 7s ease-in-out infinite',
+                                        }}
+                                    />
+                                    <style>{`
+                                        @keyframes founderGalleryShimmer {
+                                            0%, 100% { background-position: 200% center; }
+                                            50%      { background-position: -200% center; }
+                                        }
+                                    `}</style>
+                                </div>
+                                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/28 pointer-events-none z-10" />
+                                <div className="absolute inset-0 rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] bg-gradient-to-tr from-white/20 via-transparent to-white/5 pointer-events-none z-10" />
 
                                 {loading && (
-                                    <div className="absolute inset-0 flex items-center justify-center">
-                                        <div className="h-[72%] w-[72%] rounded-[2rem] bg-white/25 animate-pulse" />
+                                    <div className="absolute inset-0 flex items-center justify-center px-4 sm:px-6">
+                                        <div className="w-full h-full p-3 sm:p-4 lg:p-5">
+                                            <div className="h-full w-full rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem] bg-gradient-to-br from-white/30 via-white/18 to-black/10 animate-pulse border border-white/20" />
+                                        </div>
                                     </div>
                                 )}
 
@@ -262,61 +298,92 @@ const FounderSection = () => {
                                 )}
 
                                 {!loading && count > 0 && (
-                                    <div className="absolute inset-0 grid grid-cols-[1fr_1fr] grid-rows-[1fr_1fr] gap-[3px] p-[3px]">
-                                        {/* Left: tall rectangle spanning 2 rows */}
-                                        <SegmentCell
-                                            imageUrl={getSegmentImageSrc(
-                                                images[segments[0] % count] ?? {
-                                                    url: '',
-                                                    thumbnailUrl: '',
-                                                    alt: '',
-                                                },
-                                                'tall'
-                                            )}
-                                            imageAlt={images[segments[0] % count]?.alt ?? ''}
-                                            reducedMotion={prefersReducedMotion}
-                                            segmentKey={`s0-${segmentKeys[0]}`}
-                                            imageWidth={FOUNDER_SEGMENT_TRANSFORMS.tall.width}
-                                            imageHeight={FOUNDER_SEGMENT_TRANSFORMS.tall.height}
-                                            className="row-span-2 rounded-l-[2.3rem] rounded-r-md"
-                                            sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
-                                        />
-                                        {/* Top-right: square */}
-                                        <SegmentCell
-                                            imageUrl={getSegmentImageSrc(
-                                                images[segments[1] % count] ?? {
-                                                    url: '',
-                                                    thumbnailUrl: '',
-                                                    alt: '',
-                                                },
-                                                'square'
-                                            )}
-                                            imageAlt={images[segments[1] % count]?.alt ?? ''}
-                                            reducedMotion={prefersReducedMotion}
-                                            segmentKey={`s1-${segmentKeys[1]}`}
-                                            imageWidth={FOUNDER_SEGMENT_TRANSFORMS.square.width}
-                                            imageHeight={FOUNDER_SEGMENT_TRANSFORMS.square.height}
-                                            className="rounded-tr-[2.3rem] rounded-bl-md rounded-br-md rounded-tl-md"
-                                            sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
-                                        />
-                                        {/* Bottom-right: square */}
-                                        <SegmentCell
-                                            imageUrl={getSegmentImageSrc(
-                                                images[segments[2] % count] ?? {
-                                                    url: '',
-                                                    thumbnailUrl: '',
-                                                    alt: '',
-                                                },
-                                                'square'
-                                            )}
-                                            imageAlt={images[segments[2] % count]?.alt ?? ''}
-                                            reducedMotion={prefersReducedMotion}
-                                            segmentKey={`s2-${segmentKeys[2]}`}
-                                            imageWidth={FOUNDER_SEGMENT_TRANSFORMS.square.width}
-                                            imageHeight={FOUNDER_SEGMENT_TRANSFORMS.square.height}
-                                            className="rounded-br-[2.3rem] rounded-tl-md rounded-tr-md rounded-bl-md"
-                                            sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
-                                        />
+                                    <div className="absolute inset-0 z-[1] flex items-center justify-center p-2.5 sm:p-3.5 lg:p-4">
+                                        <div className="relative h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem] border border-white/25 bg-gradient-to-br from-white/20 via-white/10 to-black/12 shadow-[0_28px_80px_rgba(46,25,43,0.22)]">
+                                            <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-transparent via-transparent to-black/24" />
+                                            <div className="absolute inset-0 grid grid-cols-[1fr_1fr] grid-rows-[1fr_1fr] gap-[3px] p-[3px]">
+                                                {/* Left: tall rectangle spanning 2 rows */}
+                                                <SegmentCell
+                                                    imageUrl={getSegmentImageSrc(
+                                                        images[segments[0] % count] ?? {
+                                                            url: '',
+                                                            thumbnailUrl: '',
+                                                            alt: '',
+                                                        },
+                                                        'tall'
+                                                    )}
+                                                    imageAlt={
+                                                        images[segments[0] % count]?.alt ?? ''
+                                                    }
+                                                    reducedMotion={prefersReducedMotion}
+                                                    segmentKey={`s0-${segmentKeys[0]}`}
+                                                    imageWidth={
+                                                        FOUNDER_SEGMENT_TRANSFORMS.tall.width
+                                                    }
+                                                    imageHeight={
+                                                        FOUNDER_SEGMENT_TRANSFORMS.tall.height
+                                                    }
+                                                    className="row-span-2 rounded-l-[1.7rem] sm:rounded-l-[1.9rem] lg:rounded-l-[2.1rem] rounded-r-md"
+                                                    sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
+                                                />
+                                                {/* Top-right: square */}
+                                                <SegmentCell
+                                                    imageUrl={getSegmentImageSrc(
+                                                        images[segments[1] % count] ?? {
+                                                            url: '',
+                                                            thumbnailUrl: '',
+                                                            alt: '',
+                                                        },
+                                                        'square'
+                                                    )}
+                                                    imageAlt={
+                                                        images[segments[1] % count]?.alt ?? ''
+                                                    }
+                                                    reducedMotion={prefersReducedMotion}
+                                                    segmentKey={`s1-${segmentKeys[1]}`}
+                                                    imageWidth={
+                                                        FOUNDER_SEGMENT_TRANSFORMS.square.width
+                                                    }
+                                                    imageHeight={
+                                                        FOUNDER_SEGMENT_TRANSFORMS.square.height
+                                                    }
+                                                    className="rounded-tr-[1.7rem] sm:rounded-tr-[1.9rem] lg:rounded-tr-[2.1rem] rounded-bl-md rounded-br-md rounded-tl-md"
+                                                    sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
+                                                />
+                                                {/* Bottom-right: square */}
+                                                <SegmentCell
+                                                    imageUrl={getSegmentImageSrc(
+                                                        images[segments[2] % count] ?? {
+                                                            url: '',
+                                                            thumbnailUrl: '',
+                                                            alt: '',
+                                                        },
+                                                        'square'
+                                                    )}
+                                                    imageAlt={
+                                                        images[segments[2] % count]?.alt ?? ''
+                                                    }
+                                                    reducedMotion={prefersReducedMotion}
+                                                    segmentKey={`s2-${segmentKeys[2]}`}
+                                                    imageWidth={
+                                                        FOUNDER_SEGMENT_TRANSFORMS.square.width
+                                                    }
+                                                    imageHeight={
+                                                        FOUNDER_SEGMENT_TRANSFORMS.square.height
+                                                    }
+                                                    className="rounded-br-[1.7rem] sm:rounded-br-[1.9rem] lg:rounded-br-[2.1rem] rounded-tl-md rounded-tr-md rounded-bl-md"
+                                                    sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
+                                                />
+                                            </div>
+                                            <div
+                                                aria-hidden
+                                                className="absolute inset-0 rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem] pointer-events-none z-[2]"
+                                                style={{
+                                                    boxShadow:
+                                                        'inset 0 0 0 1px rgba(255,255,255,0.12)',
+                                                }}
+                                            />
+                                        </div>
                                     </div>
                                 )}
                             </div>

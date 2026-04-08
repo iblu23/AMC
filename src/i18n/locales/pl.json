@@ -81,6 +81,11 @@
             }
         }
     },
+    "partners": {
+        "label": "Zaufane Partnerstwa",
+        "title": "Uznane Relacje Profesjonalne",
+        "description": "Współpracujemy z cenionymi towarzystwami medycznymi i instytucjami partnerskimi, które wspierają wysokie standardy opieki, edukacji oraz rozwoju zawodowego."
+    },
     "footer": {
         "description": "Tworzymy piękno w oparciu o bezpieczeństwo i zaufanie. Nowoczesna klinika w sercu Szczecina, oferująca światowe standardy medyczne.",
         "navigationTitle": "Nawigacja",

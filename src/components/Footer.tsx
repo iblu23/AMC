@@ -249,205 +249,206 @@ const Footer = memo(({ year }: FooterProps) => {
 
                 {/* ── Content (padded) ─────────────────────────────────── */}
                 <div className="relative z-10 px-6 sm:px-8 md:px-12 lg:px-16 xl:px-20 2xl:px-28">
-                {/* ── Five-column grid ────────────────────────── */}
-                <motion.div
-                    className="relative z-10 max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_1fr] gap-8 lg:gap-10 mb-12 lg:mb-14"
-                    {...stagger}
-                >
-                    {/* Brand */}
-                    <motion.div {...anim}>
-                        <TransitionLink to="/" className="inline-flex items-center mb-5">
-                            <SharedElement layoutId="brand-mark-footer">
-                                <Image
-                                    src="/Kwiatek.png"
-                                    alt="Art Medical Center"
-                                    width={100}
-                                    height={30}
-                                    className="h-7 w-auto"
-                                    loading="lazy"
-                                />
-                            </SharedElement>
-                        </TransitionLink>
-                        <p className="text-slate-500 dark:text-slate-400 text-[13px] leading-relaxed tracking-wide">
-                            {t('footer.description')}
-                        </p>
-                    </motion.div>
+                    {/* ── Five-column grid ────────────────────────── */}
+                    <motion.div
+                        className="relative z-10 max-w-[1600px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_1fr] gap-8 lg:gap-10 mb-12 lg:mb-14"
+                        {...stagger}
+                    >
+                        {/* Brand */}
+                        <motion.div {...anim}>
+                            <TransitionLink to="/" className="inline-flex items-center mb-5">
+                                <SharedElement layoutId="brand-mark-footer">
+                                    <Image
+                                        src="/Kwiatek.png"
+                                        alt="Art Medical Center"
+                                        width={100}
+                                        height={30}
+                                        className="h-7 w-auto"
+                                        loading="lazy"
+                                    />
+                                </SharedElement>
+                            </TransitionLink>
+                            <p className="text-slate-500 dark:text-slate-400 text-[13px] leading-relaxed tracking-wide">
+                                {t('footer.description')}
+                            </p>
+                        </motion.div>
 
-                    {/* Navigation */}
-                    <motion.div {...anim}>
-                        <FooterHeading>{t('footer.navigationTitle')}</FooterHeading>
-                        <ul className="space-y-2.5">
-                            {navigationLinks.map((item) => (
-                                <FooterLink key={item.to} to={item.to}>
-                                    {t(item.labelKey)}
-                                </FooterLink>
-                            ))}
-                        </ul>
-                    </motion.div>
+                        {/* Navigation */}
+                        <motion.div {...anim}>
+                            <FooterHeading>{t('footer.navigationTitle')}</FooterHeading>
+                            <ul className="space-y-2.5">
+                                {navigationLinks.map((item) => (
+                                    <FooterLink key={item.to} to={item.to}>
+                                        {t(item.labelKey)}
+                                    </FooterLink>
+                                ))}
+                            </ul>
+                        </motion.div>
 
-                    {/* Procedures */}
-                    <motion.div {...anim}>
-                        <FooterHeading>{t('footer.proceduresTitle')}</FooterHeading>
-                        <ul className="space-y-2.5">
-                            {popularProcedures.map((key) => (
-                                <FooterLink key={key} to="/zabiegi">
-                                    {t(`home.recommended.procedures.${key}.title`)}
-                                </FooterLink>
-                            ))}
-                        </ul>
-                    </motion.div>
+                        {/* Procedures */}
+                        <motion.div {...anim}>
+                            <FooterHeading>{t('footer.proceduresTitle')}</FooterHeading>
+                            <ul className="space-y-2.5">
+                                {popularProcedures.map((key) => (
+                                    <FooterLink key={key} to="/zabiegi">
+                                        {t(`home.recommended.procedures.${key}.title`)}
+                                    </FooterLink>
+                                ))}
+                            </ul>
+                        </motion.div>
 
-                    {/* Contact */}
-                    <motion.div {...anim}>
-                        <FooterHeading>{t('footer.contactTitle')}</FooterHeading>
-                        <ul className="space-y-3.5">
-                            <li className="flex items-start gap-3">
-                                <MapPin
-                                    size={15}
-                                    className="text-[var(--beige-richest-hex,#cea277)] mt-0.5 shrink-0"
-                                />
-                                <span className="text-slate-500 dark:text-slate-400 text-[13px] leading-relaxed whitespace-pre-line">
-                                    {t('footer.address')}
-                                </span>
-                            </li>
-                            <li className="flex items-center gap-3">
-                                <Phone
-                                    size={15}
-                                    className="text-[var(--beige-richest-hex,#cea277)] shrink-0"
-                                />
-                                <a
-                                    href={`tel:${t('footer.phone').replace(/\s/g, '')}`}
-                                    className="text-slate-500 dark:text-slate-400 text-[13px] hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white transition-colors duration-300"
+                        {/* Contact */}
+                        <motion.div {...anim}>
+                            <FooterHeading>{t('footer.contactTitle')}</FooterHeading>
+                            <ul className="space-y-3.5">
+                                <li className="flex items-start gap-3">
+                                    <MapPin
+                                        size={15}
+                                        className="text-[var(--beige-richest-hex,#cea277)] mt-0.5 shrink-0"
+                                    />
+                                    <span className="text-slate-500 dark:text-slate-400 text-[13px] leading-relaxed whitespace-pre-line">
+                                        {t('footer.address')}
+                                    </span>
+                                </li>
+                                <li className="flex items-center gap-3">
+                                    <Phone
+                                        size={15}
+                                        className="text-[var(--beige-richest-hex,#cea277)] shrink-0"
+                                    />
+                                    <a
+                                        href={`tel:${t('footer.phone').replace(/\s/g, '')}`}
+                                        className="text-slate-500 dark:text-slate-400 text-[13px] hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white transition-colors duration-300"
+                                    >
+                                        {t('footer.phone')}
+                                    </a>
+                                </li>
+                                <li className="flex items-center gap-3">
+                                    <Smartphone
+                                        size={15}
+                                        className="text-[var(--beige-richest-hex,#cea277)] shrink-0"
+                                    />
+                                    <a
+                                        href={`tel:${t('footer.phone2').replace(/\s/g, '')}`}
+                                        className="text-slate-500 dark:text-slate-400 text-[13px] hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white transition-colors duration-300"
+                                    >
+                                        {t('footer.phone2')}
+                                    </a>
+                                </li>
+                                <li className="flex items-center gap-3">
+                                    <Mail
+                                        size={15}
+                                        className="text-[var(--beige-richest-hex,#cea277)] shrink-0"
+                                    />
+                                    <a
+                                        href={`mailto:${t('footer.email')}`}
+                                        className="text-slate-500 dark:text-slate-400 text-[13px] hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white transition-colors duration-300"
+                                    >
+                                        {t('footer.email')}
+                                    </a>
+                                </li>
+                            </ul>
+                        </motion.div>
+
+                        {/* Hours & Social */}
+                        <motion.div {...anim}>
+                            <FooterHeading>{t('footer.hoursTitle')}</FooterHeading>
+                            <ul className="space-y-2.5 mb-6">
+                                <li className="flex items-center gap-3">
+                                    <Clock
+                                        size={15}
+                                        className="text-[var(--beige-richest-hex,#cea277)] shrink-0"
+                                    />
+                                    <span className="text-slate-500 dark:text-slate-400 text-[13px]">
+                                        {t('footer.hoursWeekdays')}
+                                    </span>
+                                </li>
+                                <li className="flex items-center gap-3">
+                                    <Clock
+                                        size={15}
+                                        className="text-[var(--beige-richest-hex,#cea277)] shrink-0"
+                                    />
+                                    <span className="text-slate-500 dark:text-slate-400 text-[13px]">
+                                        {t('footer.hoursSaturday')}
+                                    </span>
+                                </li>
+                            </ul>
+
+                            <div className="flex items-center gap-2.5">
+                                <SocialIcon
+                                    href="https://www.facebook.com/AmcArtMedicalCenter"
+                                    label="Facebook"
                                 >
-                                    {t('footer.phone')}
-                                </a>
-                            </li>
-                            <li className="flex items-center gap-3">
-                                <Smartphone
-                                    size={15}
-                                    className="text-[var(--beige-richest-hex,#cea277)] shrink-0"
-                                />
-                                <a
-                                    href={`tel:${t('footer.phone2').replace(/\s/g, '')}`}
-                                    className="text-slate-500 dark:text-slate-400 text-[13px] hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white transition-colors duration-300"
+                                    <Facebook size={15} />
+                                </SocialIcon>
+                                <SocialIcon
+                                    href="https://www.instagram.com/amcartmedicalcenter"
+                                    label="Instagram"
                                 >
-                                    {t('footer.phone2')}
-                                </a>
-                            </li>
-                            <li className="flex items-center gap-3">
-                                <Mail
-                                    size={15}
-                                    className="text-[var(--beige-richest-hex,#cea277)] shrink-0"
-                                />
-                                <a
-                                    href={`mailto:${t('footer.email')}`}
-                                    className="text-slate-500 dark:text-slate-400 text-[13px] hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white transition-colors duration-300"
-                                >
-                                    {t('footer.email')}
-                                </a>
-                            </li>
-                        </ul>
+                                    <Instagram size={15} />
+                                </SocialIcon>
+                            </div>
+                        </motion.div>
                     </motion.div>
 
-                    {/* Hours & Social */}
-                    <motion.div {...anim}>
-                        <FooterHeading>{t('footer.hoursTitle')}</FooterHeading>
-                        <ul className="space-y-2.5 mb-6">
-                            <li className="flex items-center gap-3">
-                                <Clock
-                                    size={15}
-                                    className="text-[var(--beige-richest-hex,#cea277)] shrink-0"
-                                />
-                                <span className="text-slate-500 dark:text-slate-400 text-[13px]">
-                                    {t('footer.hoursWeekdays')}
-                                </span>
-                            </li>
-                            <li className="flex items-center gap-3">
-                                <Clock
-                                    size={15}
-                                    className="text-[var(--beige-richest-hex,#cea277)] shrink-0"
-                                />
-                                <span className="text-slate-500 dark:text-slate-400 text-[13px]">
-                                    {t('footer.hoursSaturday')}
-                                </span>
-                            </li>
-                        </ul>
-
-                        <div className="flex items-center gap-2.5">
-                            <SocialIcon
-                                href="https://www.facebook.com/AmcArtMedicalCenter"
-                                label="Facebook"
+                    {/* ── Bottom bar ──────────────────────────────── */}
+                    <div className="relative z-10 max-w-[1600px] mx-auto">
+                        {/* Premium frosted divider */}
+                        <div
+                            aria-hidden="true"
+                            className="h-px mb-6"
+                            style={{
+                                background:
+                                    'linear-gradient(90deg, transparent 0%, rgba(206,162,119,0.30) 25%, rgba(206,162,119,0.50) 50%, rgba(206,162,119,0.30) 75%, transparent 100%)',
+                                boxShadow: '0 1px 0 rgba(255,255,255,0.40)',
+                            }}
+                        />
+                        <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+                            <p className="text-slate-400 dark:text-slate-500 text-xs tracking-wide">
+                                {t('footer.copyright', { year: currentYear })}
+                            </p>
+                            <nav
+                                aria-label={t('footer.legalLinksLabel')}
+                                className="flex flex-wrap items-center gap-5"
                             >
-                                <Facebook size={15} />
-                            </SocialIcon>
-                            <SocialIcon
-                                href="https://www.instagram.com/amcartmedicalcenter"
-                                label="Instagram"
-                            >
-                                <Instagram size={15} />
-                            </SocialIcon>
+                                <TransitionLink
+                                    to="/polityka-prywatnosci"
+                                    className="text-slate-400 dark:text-slate-500 hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--beige-richest-hex,#cea277)]/50"
+                                >
+                                    {t('footer.privacyPolicy')}
+                                </TransitionLink>
+                                <span
+                                    aria-hidden="true"
+                                    className="w-px h-3"
+                                    style={{
+                                        background:
+                                            'linear-gradient(to bottom, transparent, rgba(206,162,119,0.35), transparent)',
+                                    }}
+                                />
+                                <TransitionLink
+                                    to="/polityka-cookies"
+                                    className="text-slate-400 dark:text-slate-500 hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--beige-richest-hex,#cea277)]/50"
+                                >
+                                    {t('footer.cookiePolicy')}
+                                </TransitionLink>
+                                <span
+                                    aria-hidden="true"
+                                    className="w-px h-3"
+                                    style={{
+                                        background:
+                                            'linear-gradient(to bottom, transparent, rgba(206,162,119,0.35), transparent)',
+                                    }}
+                                />
+                                <TransitionLink
+                                    to="/regulamin"
+                                    className="text-slate-400 dark:text-slate-500 hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--beige-richest-hex,#cea277)]/50"
+                                >
+                                    {t('footer.terms')}
+                                </TransitionLink>
+                            </nav>
                         </div>
-                    </motion.div>
-                </motion.div>
-
-                {/* ── Bottom bar ──────────────────────────────── */}
-                <div className="relative z-10 max-w-[1600px] mx-auto">
-                    {/* Premium frosted divider */}
-                    <div
-                        aria-hidden="true"
-                        className="h-px mb-6"
-                        style={{
-                            background:
-                                'linear-gradient(90deg, transparent 0%, rgba(206,162,119,0.30) 25%, rgba(206,162,119,0.50) 50%, rgba(206,162,119,0.30) 75%, transparent 100%)',
-                            boxShadow: '0 1px 0 rgba(255,255,255,0.40)',
-                        }}
-                    />
-                    <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-                        <p className="text-slate-400 dark:text-slate-500 text-xs tracking-wide">
-                            {t('footer.copyright', { year: currentYear })}
-                        </p>
-                        <nav
-                            aria-label={t('footer.legalLinksLabel')}
-                            className="flex flex-wrap items-center gap-5"
-                        >
-                            <TransitionLink
-                                to="/polityka-prywatnosci"
-                                className="text-slate-400 dark:text-slate-500 hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--beige-richest-hex,#cea277)]/50"
-                            >
-                                {t('footer.privacyPolicy')}
-                            </TransitionLink>
-                            <span
-                                aria-hidden="true"
-                                className="w-px h-3"
-                                style={{
-                                    background:
-                                        'linear-gradient(to bottom, transparent, rgba(206,162,119,0.35), transparent)',
-                                }}
-                            />
-                            <TransitionLink
-                                to="/polityka-cookies"
-                                className="text-slate-400 dark:text-slate-500 hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--beige-richest-hex,#cea277)]/50"
-                            >
-                                {t('footer.cookiePolicy')}
-                            </TransitionLink>
-                            <span
-                                aria-hidden="true"
-                                className="w-px h-3"
-                                style={{
-                                    background:
-                                        'linear-gradient(to bottom, transparent, rgba(206,162,119,0.35), transparent)',
-                                }}
-                            />
-                            <TransitionLink
-                                to="/regulamin"
-                                className="text-slate-400 dark:text-slate-500 hover:text-[var(--beige-richest-hex,#cea277)] dark:hover:text-white text-xs font-medium uppercase tracking-[0.18em] transition-colors duration-300 focus-visible:outline-none focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-[var(--beige-richest-hex,#cea277)]/50"
-                            >
-                                {t('footer.terms')}
-                            </TransitionLink>
-                        </nav>
                     </div>
                 </div>
-                </div>{/* ── /Content (padded) ── */}
+                {/* ── /Content (padded) ── */}
             </div>
         </footer>
     );

@@ -3,8 +3,25 @@ const nodeEnv = process.env.NODE_ENV || 'development';
 export const isProd = nodeEnv === 'production';
 export const isDev = !isProd;
 
+/* On the server, fetch() requires an absolute URL — derive one from PORT or
+   NEXTAUTH_URL so SSR calls to /api/* don't throw "Failed to parse URL". */
+const _isServer = typeof window === 'undefined';
+function resolveApiUrl(): string {
+    const explicit = process.env.NEXT_PUBLIC_API_URL || process.env.VITE_API_URL;
+    if (explicit) return explicit;
+    if (_isServer) {
+        const port = process.env.PORT || '3000';
+        const base =
+            process.env.NEXTAUTH_URL ||
+            process.env.NEXT_PUBLIC_SITE_URL ||
+            `http://localhost:${port}`;
+        return `${base.replace(/\/$/, '')}/api`;
+    }
+    return '/api';
+}
+
 export const runtimeEnv = {
-    apiUrl: process.env.NEXT_PUBLIC_API_URL || process.env.VITE_API_URL || '/api',
+    apiUrl: resolveApiUrl(),
     siteUrl:
         process.env.NEXT_PUBLIC_SITE_URL ||
         process.env.VITE_SITE_URL ||

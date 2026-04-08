@@ -84,6 +84,11 @@
             }
         }
     },
+    "partners": {
+        "label": "Trusted Associations",
+        "title": "Respected Professional Partnerships",
+        "description": "Our clinic collaborates with recognized medical societies and partner institutions that support high standards of care, education, and professional development."
+    },
     "footer": {
         "description": "We create beauty based on safety and trust. A modern clinic in the heart of Szczecin offering world-class medical standards.",
         "navigationTitle": "Navigation",
@@ -227,6 +232,15 @@
                     "desc": "Private apartment with garage for patients and accompanying persons."
                 }
             }
+        },
+        "founder": {
+            "galleryPlaceholder": "Photo Gallery",
+            "tag": "Founder & Owner",
+            "name": "dr n. med. Artur Sliwinski",
+            "introduction": "Welcome to AMC Art Medical Center, a private medical center designed and built in line with modern hospital requirements and international safety standards.",
+            "clinicDescription": "AMC Art Medical Center in Szczecin is a plastic surgery center led by Dr. Artur Sliwinski.",
+            "consultantRole": "Consultant in plastic and reconstructive surgery at the West Pomeranian Oncology Center in Szczecin, where he primarily performs breast reconstruction procedures within the public health system.",
+            "departmentHead": "Head of the Plastic Surgery Department at the 109th Military Hospital in Szczecin from 2010 to 2012."
         }
     },
     "services": {

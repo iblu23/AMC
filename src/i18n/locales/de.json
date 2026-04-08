@@ -81,6 +81,11 @@
             }
         }
     },
+    "partners": {
+        "label": "Vertrauensvolle Partnerschaften",
+        "title": "Anerkannte Fachliche Zusammenarbeit",
+        "description": "Wir arbeiten mit anerkannten medizinischen Fachgesellschaften und Partnereinrichtungen zusammen, die hohe Standards in Versorgung, Weiterbildung und fachlicher Entwicklung unterstützen."
+    },
     "footer": {
         "description": "Wir schaffen Schönheit auf Basis von Sicherheit und Vertrauen. Eine moderne Klinik im Herzen von Stettin, die medizinische Standards auf Weltniveau bietet.",
         "navigationTitle": "Navigation",

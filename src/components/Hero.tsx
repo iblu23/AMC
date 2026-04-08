@@ -12,36 +12,15 @@ import FuturisticHeroPanel from './FuturisticHeroPanel';
 import {
     buildOptimizedImageUrl,
     buildOptimizedSrcSet,
-    getDeviceMediaProfile,
-    type DeviceMediaClass,
     normalizeImageSource,
 } from '../utils/responsiveImageUrl';
 import {
-    isAndroid,
-    isIOS,
-    isTablet,
-    isIPad,
-    isHighDPI,
-    TABLET_BREAKPOINT,
-    BREAKPOINTS,
-} from '@/utils/browserDetection';
-
-function resolveDeviceMediaClass(): DeviceMediaClass {
-    if (typeof window === 'undefined') return 'desktop';
-
-    const tablet = isTablet() || isIPad();
-    const retina = isHighDPI();
-    const ios = isIOS();
-    const android = isAndroid();
-    const width = window.innerWidth;
-
-    if (ios && width <= BREAKPOINTS.MD) return 'iphone';
-    if (tablet && retina) return 'tablet-retina';
-    if (tablet || (width >= TABLET_BREAKPOINT && width <= BREAKPOINTS.XL)) return 'tablet';
-    if (android && retina && width >= BREAKPOINTS.MD) return 'android-flagship';
-    if (android) return 'android-mid';
-    return 'desktop';
-}
+    FEATURED_GALLERY_BACKGROUND_TRANSFORM,
+    FEATURED_GALLERY_FRAME_ASPECT_RATIO,
+    FEATURED_GALLERY_IMAGE_SIZES,
+    FEATURED_GALLERY_IMAGE_WIDTHS,
+    FEATURED_GALLERY_TRANSFORM,
+} from '../utils/featuredGallerySettings';
 
 /* ─── Team Gallery design tokens (aligned with FuturisticHeroPanel / AboutSection) ─── */
 const TEAM_GALLERY_BORDER_GRAD =
@@ -58,7 +37,6 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
     const { photos, loading } = useSectionPhotos('home_team');
     const { shouldReduceAnimations, isMobile, isLowPower } = usePerformanceMode();
     const [currentIndex, setCurrentIndex] = useState(0);
-    const [deviceMediaClass, setDeviceMediaClass] = useState<DeviceMediaClass>('desktop');
     const [isInteracting, setIsInteracting] = useState(false);
 
     const showNext = useCallback(() => {
@@ -78,21 +56,6 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
         return () => clearInterval(interval);
     }, [photos.length, shouldReduceAnimations, showNext, isInteracting, isMobile, isLowPower]);
 
-    useEffect(() => {
-        if (typeof window === 'undefined') return;
-
-        const refresh = () => setDeviceMediaClass(resolveDeviceMediaClass());
-        refresh();
-
-        window.addEventListener('resize', refresh, { passive: true });
-        window.addEventListener('orientationchange', refresh, { passive: true });
-
-        return () => {
-            window.removeEventListener('resize', refresh);
-            window.removeEventListener('orientationchange', refresh);
-        };
-    }, []);
-
     if (loading || photos.length === 0) return null;
 
     const activePhoto = photos[currentIndex];
@@ -100,10 +63,17 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
     const activeAlt = activePhoto.alt_text || t('home.team.altText');
     const activeWidth = activePhoto.width ?? 1200;
     const activeHeight = activePhoto.height ?? 630;
-    const mediaProfile = getDeviceMediaProfile(deviceMediaClass);
     const shouldPrioritizeImage = !isMobile && !isLowPower;
     const imageLoadingMode: 'eager' | 'lazy' = shouldPrioritizeImage ? 'eager' : 'lazy';
     const imageFetchPriority: 'high' | 'auto' = shouldPrioritizeImage ? 'high' : 'auto';
+    const galleryImageWidths = [...FEATURED_GALLERY_IMAGE_WIDTHS];
+    const backgroundImageSrc = buildOptimizedImageUrl(
+        activeSource,
+        960,
+        'webp',
+        35,
+        FEATURED_GALLERY_BACKGROUND_TRANSFORM
+    );
 
     return (
         <motion.div
@@ -143,45 +113,52 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                 onTouchStart={() => setIsInteracting(true)}
                 onTouchEnd={() => setIsInteracting(false)}
             >
-                {/* Layer 0: Ambient glow */}
+                {/* Layer 0: Ambient halo */}
                 <div
                     aria-hidden
-                    className="absolute -inset-6 rounded-[3rem] blur-3xl pointer-events-none transition-opacity duration-700"
+                    className="absolute -inset-8 rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] blur-3xl pointer-events-none transition-all duration-700"
                     style={{
                         background:
-                            'linear-gradient(135deg, rgba(139,92,246,0.1) 0%, rgba(206,162,119,0.08) 50%, rgba(255,255,255,0.05) 100%)',
-                        opacity: isInteracting ? 0.45 : 0.2,
+                            'radial-gradient(120% 95% at 6% 12%, rgba(174,145,157,0.24) 0%, rgba(206,163,120,0.14) 44%, rgba(255,255,255,0.06) 100%)',
+                        opacity: isInteracting ? 0.52 : 0.4,
                     }}
                 />
 
-                {/* Layer 1: Gradient border mask frame (2 px) */}
+                {/* Layer 1: Brand border stroke */}
                 <div
                     aria-hidden
-                    className="pointer-events-none absolute inset-0 z-10"
-                    style={{
-                        borderRadius: '2rem',
-                        padding: '2px',
-                        background: TEAM_GALLERY_BORDER_GRAD,
-                        WebkitMask:
-                            'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                        WebkitMaskComposite: 'xor',
-                        maskComposite: 'exclude',
-                    }}
+                    className="absolute inset-0 rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] -z-10 pointer-events-none"
                 />
+                <div className="absolute inset-0 rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] -z-10 pointer-events-none p-px">
+                    <div
+                        className="h-full w-full rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem]"
+                        style={{ background: TEAM_GALLERY_BORDER_GRAD }}
+                    />
+                </div>
 
-                {/* Layer 2: Main image panel — ~30% taller than legacy (16/8.4 → 16/11) */}
+                {/* Layer 2: Main glass panel */}
                 <div
-                    className="relative rounded-[2rem] overflow-hidden"
+                    className="relative w-full overflow-hidden rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] bg-[linear-gradient(160deg,rgba(255,253,250,0.78)_0%,rgba(252,248,242,0.72)_45%,rgba(250,245,238,0.66)_100%)] backdrop-blur-[22px] shadow-[0_24px_72px_rgba(46,25,43,0.16)] border border-[rgba(206,163,120,0.24)] transition-all duration-500"
                     style={{
-                        aspectRatio: '16 / 11',
-                        backdropFilter: 'blur(4px)',
-                        WebkitBackdropFilter: 'blur(4px)',
+                        aspectRatio: FEATURED_GALLERY_FRAME_ASPECT_RATIO.toString(),
                         boxShadow: isInteracting
-                            ? '0 32px 64px -16px rgba(0,0,0,0.28), 0 16px 32px -8px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.45)'
-                            : '0 20px 48px -12px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.35)',
+                            ? '0 28px 86px rgba(46,25,43,0.22)'
+                            : '0 24px 72px rgba(46,25,43,0.16)',
                         transition: 'box-shadow 0.5s ease',
                     }}
                 >
+                    <div
+                        aria-hidden="true"
+                        className="absolute inset-0 scale-[1.08] opacity-45"
+                        style={{
+                            backgroundImage: `url("${backgroundImageSrc}")`,
+                            backgroundPosition: 'center center',
+                            backgroundRepeat: 'no-repeat',
+                            backgroundSize: 'cover',
+                            filter: 'blur(26px)',
+                        }}
+                    />
+
                     {/* Glass shimmer */}
                     <div
                         aria-hidden
@@ -191,11 +168,12 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                             className="absolute inset-0 opacity-[0.03]"
                             style={{
                                 background:
-                                    'linear-gradient(120deg, transparent 20%, rgba(206,163,120,0.4) 36%, rgba(255,253,250,0.6) 42%, rgba(206,163,120,0.4) 48%, transparent 64%)',
+                                    'linear-gradient(120deg, transparent 20%, rgba(206,163,120,0.2) 38%, rgba(255,253,250,0.44) 44%, rgba(206,163,120,0.24) 50%, transparent 64%)',
                                 backgroundSize: '200% 100%',
+                                opacity: 0.28,
                                 animation: shouldReduceAnimations
                                     ? 'none'
-                                    : 'teamGalleryShimmer 8s ease-in-out infinite',
+                                    : 'teamGalleryShimmer 7s ease-in-out infinite',
                             }}
                         />
                         <style>{`
@@ -206,107 +184,119 @@ const TeamPhotosCarousel = memo(({ localizeHref }: TeamPhotosCarouselProps) => {
                         `}</style>
                     </div>
 
+                    <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/28 pointer-events-none z-10" />
+                    <div className="absolute inset-0 rounded-[2rem] sm:rounded-[2.4rem] lg:rounded-[2.8rem] bg-gradient-to-tr from-white/20 via-transparent to-white/5 pointer-events-none z-10" />
+
                     {/* Image content */}
-                    {shouldReduceAnimations ? (
-                        <div className="w-full h-full absolute inset-0">
-                            <picture>
-                                <source
-                                    type="image/avif"
-                                    srcSet={buildOptimizedSrcSet(
-                                        activeSource,
-                                        mediaProfile.widths,
-                                        'avif',
-                                        mediaProfile.quality.avif
-                                    )}
-                                    sizes={mediaProfile.sizes}
-                                />
-                                <source
-                                    type="image/webp"
-                                    srcSet={buildOptimizedSrcSet(
-                                        activeSource,
-                                        mediaProfile.widths,
-                                        'webp',
-                                        mediaProfile.quality.webp
-                                    )}
-                                    sizes={mediaProfile.sizes}
-                                />
-                                <img
-                                    src={buildOptimizedImageUrl(
-                                        activeSource,
-                                        1280,
-                                        'jpeg',
-                                        mediaProfile.quality.jpeg
-                                    )}
-                                    alt={activeAlt}
-                                    className="w-full h-full object-cover absolute inset-0"
-                                    loading={imageLoadingMode}
-                                    fetchPriority={imageFetchPriority}
-                                    decoding="async"
-                                    width={activeWidth}
-                                    height={activeHeight}
-                                />
-                            </picture>
+                    <div className="absolute inset-0 z-[1] flex items-center justify-center p-2.5 sm:p-3.5 lg:p-4">
+                        <div className="relative h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem] border border-white/25 bg-gradient-to-br from-white/20 via-white/10 to-black/12 text-left shadow-[0_28px_80px_rgba(46,25,43,0.22)] transition-transform duration-300">
+                            <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-transparent via-transparent to-black/24" />
+                            {shouldReduceAnimations ? (
+                                <div className="w-full h-full absolute inset-0">
+                                    <picture className="block h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem]">
+                                        <source
+                                            type="image/avif"
+                                            srcSet={buildOptimizedSrcSet(
+                                                activeSource,
+                                                galleryImageWidths,
+                                                'avif',
+                                                undefined,
+                                                FEATURED_GALLERY_TRANSFORM
+                                            )}
+                                            sizes={FEATURED_GALLERY_IMAGE_SIZES}
+                                        />
+                                        <source
+                                            type="image/webp"
+                                            srcSet={buildOptimizedSrcSet(
+                                                activeSource,
+                                                galleryImageWidths,
+                                                'webp',
+                                                undefined,
+                                                FEATURED_GALLERY_TRANSFORM
+                                            )}
+                                            sizes={FEATURED_GALLERY_IMAGE_SIZES}
+                                        />
+                                        <img
+                                            src={buildOptimizedImageUrl(
+                                                activeSource,
+                                                1600,
+                                                'jpeg',
+                                                82,
+                                                FEATURED_GALLERY_TRANSFORM
+                                            )}
+                                            alt={activeAlt}
+                                            className="w-full h-full object-cover absolute inset-0"
+                                            loading={imageLoadingMode}
+                                            fetchPriority={imageFetchPriority}
+                                            decoding="async"
+                                            width={activeWidth}
+                                            height={activeHeight}
+                                            style={{ objectPosition: 'center center' }}
+                                        />
+                                    </picture>
+                                </div>
+                            ) : (
+                                <AnimatePresence>
+                                    <motion.div
+                                        key={currentIndex}
+                                        className="w-full h-full absolute inset-0"
+                                        initial={{ opacity: 0, scale: 1.02 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.985 }}
+                                        transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+                                    >
+                                        <picture className="block h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem]">
+                                            <source
+                                                type="image/avif"
+                                                srcSet={buildOptimizedSrcSet(
+                                                    activeSource,
+                                                    galleryImageWidths,
+                                                    'avif',
+                                                    undefined,
+                                                    FEATURED_GALLERY_TRANSFORM
+                                                )}
+                                                sizes={FEATURED_GALLERY_IMAGE_SIZES}
+                                            />
+                                            <source
+                                                type="image/webp"
+                                                srcSet={buildOptimizedSrcSet(
+                                                    activeSource,
+                                                    galleryImageWidths,
+                                                    'webp',
+                                                    undefined,
+                                                    FEATURED_GALLERY_TRANSFORM
+                                                )}
+                                                sizes={FEATURED_GALLERY_IMAGE_SIZES}
+                                            />
+                                            <img
+                                                src={buildOptimizedImageUrl(
+                                                    activeSource,
+                                                    1600,
+                                                    'jpeg',
+                                                    82,
+                                                    FEATURED_GALLERY_TRANSFORM
+                                                )}
+                                                alt={activeAlt}
+                                                className="w-full h-full object-cover absolute inset-0"
+                                                loading={imageLoadingMode}
+                                                fetchPriority={imageFetchPriority}
+                                                decoding="async"
+                                                width={activeWidth}
+                                                height={activeHeight}
+                                                style={{ objectPosition: 'center center' }}
+                                            />
+                                        </picture>
+                                    </motion.div>
+                                </AnimatePresence>
+                            )}
+
+                            <div
+                                aria-hidden
+                                className="absolute inset-0 rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem] pointer-events-none z-[2]"
+                                style={{ boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.12)' }}
+                            />
                         </div>
-                    ) : (
-                        <AnimatePresence>
-                            <motion.div
-                                key={currentIndex}
-                                className="w-full h-full absolute inset-0"
-                                initial={{ opacity: 0, scale: 1.05 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0, scale: 0.98 }}
-                                transition={{ duration: 0.6, ease: 'easeOut' }}
-                            >
-                                <picture>
-                                    <source
-                                        type="image/avif"
-                                        srcSet={buildOptimizedSrcSet(
-                                            activeSource,
-                                            mediaProfile.widths,
-                                            'avif',
-                                            mediaProfile.quality.avif
-                                        )}
-                                        sizes={mediaProfile.sizes}
-                                    />
-                                    <source
-                                        type="image/webp"
-                                        srcSet={buildOptimizedSrcSet(
-                                            activeSource,
-                                            mediaProfile.widths,
-                                            'webp',
-                                            mediaProfile.quality.webp
-                                        )}
-                                        sizes={mediaProfile.sizes}
-                                    />
-                                    <img
-                                        src={buildOptimizedImageUrl(
-                                            activeSource,
-                                            1280,
-                                            'jpeg',
-                                            mediaProfile.quality.jpeg
-                                        )}
-                                        alt={activeAlt}
-                                        className="w-full h-full object-cover absolute inset-0"
-                                        loading={imageLoadingMode}
-                                        fetchPriority={imageFetchPriority}
-                                        decoding="async"
-                                        width={activeWidth}
-                                        height={activeHeight}
-                                    />
-                                </picture>
-                            </motion.div>
-                        </AnimatePresence>
-                    )}
-
-                    {/* Bottom gradient scrim */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent pointer-events-none z-10" />
-
-                    {/* Inset border highlight */}
-                    <div
-                        aria-hidden
-                        className="absolute inset-0 rounded-[2rem] pointer-events-none z-30"
-                        style={{ boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.12)' }}
-                    />
+                    </div>
 
                     {/* Navigation — left / right arrows, vertically centred */}
                     {photos.length > 1 && (
