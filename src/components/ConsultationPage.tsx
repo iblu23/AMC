@@ -59,10 +59,7 @@ export default function Consultation() {
         if (bookingWindow) {
             bookingWindow.opener = null;
             bookingWindow.focus();
-            return;
         }
-
-        window.location.assign(EXTERNAL_BOOKING_URL);
     };
 
     return (
