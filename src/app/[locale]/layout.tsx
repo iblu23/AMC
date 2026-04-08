@@ -6,17 +6,7 @@ import { routing } from '../i18n/routing';
 import { Providers } from '../providers';
 import { CookieConsentWrapper } from '../components/CookieConsentWrapper';
 import { WebVitalsMonitorLoader } from '@/components/performance/WebVitalsMonitorLoader';
-
-function resolveCspNonce(reqHeaders: Headers): string | undefined {
-    const nonceCandidate =
-        reqHeaders.get('x-csp-nonce') ?? reqHeaders.get('x-middleware-request-x-csp-nonce');
-
-    if (!nonceCandidate || nonceCandidate.trim().length === 0) {
-        return undefined;
-    }
-
-    return nonceCandidate;
-}
+import { resolveCspNonceFromHeaders } from '@/lib/security/cspNonce';
 
 export default async function LocaleLayout({
     children,
@@ -46,7 +36,7 @@ export default async function LocaleLayout({
     const messages = await getMessages();
     const reqHeaders = await headers();
     const geoCountry = reqHeaders.get('x-geo-country') ?? undefined;
-    const cspNonce = resolveCspNonce(reqHeaders);
+    const cspNonce = resolveCspNonceFromHeaders(reqHeaders);
 
     return (
         <NextIntlClientProvider messages={messages}>

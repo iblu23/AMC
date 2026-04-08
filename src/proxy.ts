@@ -95,6 +95,7 @@ function appendRequestOverrideHeaders(
 
     overrideSet.add('x-request-id');
     overrideSet.add('x-geo-country');
+    overrideSet.add('x-nonce');
     overrideSet.add('x-csp-nonce');
     overrideSet.add(EDGE_HEADER_DEVICE_TIER);
     overrideSet.add(EDGE_HEADER_NETWORK_SPEED);
@@ -102,6 +103,8 @@ function appendRequestOverrideHeaders(
     response.headers.set('x-middleware-override-headers', Array.from(overrideSet).join(','));
     response.headers.set('x-middleware-request-x-request-id', requestId);
     response.headers.set('x-request-id', requestId);
+    response.headers.set('x-middleware-request-x-nonce', cspNonce);
+    response.headers.set('x-nonce', cspNonce);
     response.headers.set('x-middleware-request-x-csp-nonce', cspNonce);
     response.headers.set('x-csp-nonce', cspNonce);
     if (response.headers.has('x-geo-country')) {
@@ -499,15 +502,20 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
         request.headers.get('sec-fetch-purpose') === 'prefetch';
 
     if (isPrefetch) {
+        const prefetchRequestHeaders = new Headers(request.headers);
+        prefetchRequestHeaders.set('x-request-id', requestId);
+        prefetchRequestHeaders.set('x-nonce', cspNonce);
+        prefetchRequestHeaders.set('x-csp-nonce', cspNonce);
+
         const prefetchResponse = NextResponse.next({
-            request: { headers: new Headers(request.headers) },
+            request: { headers: prefetchRequestHeaders },
         });
-        prefetchResponse.headers.set('x-request-id', requestId);
-        return prefetchResponse;
+        return finalizeResponse(prefetchResponse, request, requestId, startedAt, cspNonce);
     }
 
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set('x-request-id', requestId);
+    requestHeaders.set('x-nonce', cspNonce);
     requestHeaders.set('x-csp-nonce', cspNonce);
 
     const geoCountry = detectGeoCountry(request);

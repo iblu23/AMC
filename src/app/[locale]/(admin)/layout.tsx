@@ -2,6 +2,7 @@ import { buildAdminSeoSchema } from '@/lib/adminSeoSchema';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { headers } from 'next/headers';
 import AdminSessionManager from '@/components/admin/AdminSessionManager';
+import { resolveCspNonceFromHeaders } from '@/lib/security/cspNonce';
 
 export default async function AdminLayout({
     children,
@@ -11,7 +12,7 @@ export default async function AdminLayout({
     params: Promise<{ locale: string }>;
 }) {
     const { locale } = await params;
-    const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
+    const cspNonce = resolveCspNonceFromHeaders(await headers());
     const schema = buildAdminSeoSchema({
         locale,
         pagePath: '/admin',
