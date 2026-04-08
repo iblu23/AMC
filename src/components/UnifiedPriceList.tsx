@@ -1073,70 +1073,72 @@ function LazyCategoryCard({
                             setUserToggled(true);
                             setCategoryExpanded((p) => !p);
                         }}
-                        className="w-full cursor-pointer rounded-lg px-4 py-5 text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25 min-h-[56px] min-[390px]:px-5 sm:px-8 sm:py-7 lg:px-10 lg:py-8"
+                        className="w-full cursor-pointer rounded-lg px-4 py-4 text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25 min-h-[56px] sm:px-6 sm:py-5 lg:px-8 lg:py-6"
                         aria-expanded={categoryExpanded}
                     >
-                        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                            <div className="min-w-0">
-                                <div className="flex min-w-0 items-start gap-2.5 sm:items-center sm:gap-4">
-                                    {cat.iconUrl && (
-                                        <div
-                                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(145deg,rgba(255,255,255,0.9) 0%,rgba(240,232,223,0.85) 100%)',
-                                                border: '1px solid rgba(174,145,157,0.3)',
-                                                boxShadow:
-                                                    '0 2px 8px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.8)',
-                                            }}
-                                        >
-                                            <Image
-                                                src={cat.iconUrl}
-                                                alt=""
-                                                width={26}
-                                                height={26}
-                                                className="h-5 w-5 object-contain sm:h-6.5 sm:w-6.5"
-                                            />
-                                        </div>
-                                    )}
-                                    <motion.div
-                                        animate={{ rotate: categoryExpanded ? 90 : 0 }}
-                                        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                                        className="shrink-0"
-                                    >
-                                        <ChevronRight className="w-5 h-5 text-[#AE919D]" />
-                                    </motion.div>
-                                    <div className="min-w-0">
-                                        <h3
-                                            className="font-bold tracking-tight leading-none"
-                                            style={{
-                                                fontFamily: procedureDisplayFontFamily,
-                                                fontSize: 'clamp(1.5rem, 3vw, 2.25rem)',
-                                                color: '#3F212E',
-                                            }}
-                                        >
-                                            {cat.category}
-                                        </h3>
-                                        <div className="mt-2 flex flex-wrap items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#866877]">
-                                            <span>
-                                                {cat.procedures.length}{' '}
-                                                {t('pricing.proceduresCountLabel', 'procedures')}
-                                            </span>
-                                            <span className="hidden sm:inline">•</span>
-                                            <span>
-                                                {categoryExpanded
-                                                    ? t('pricing.sectionOpen', 'Section open')
-                                                    : t('pricing.tapToExpand', 'Tap to expand')}
-                                            </span>
-                                        </div>
-                                    </div>
+                        <div className="flex items-center gap-3 sm:gap-4">
+                            {/* Icon */}
+                            {cat.iconUrl && (
+                                <div
+                                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 sm:rounded-2xl"
+                                    style={{
+                                        background:
+                                            'linear-gradient(145deg,rgba(255,255,255,0.9) 0%,rgba(240,232,223,0.85) 100%)',
+                                        border: '1px solid rgba(174,145,157,0.3)',
+                                        boxShadow:
+                                            '0 2px 8px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.8)',
+                                    }}
+                                >
+                                    <Image
+                                        src={cat.iconUrl}
+                                        alt=""
+                                        width={26}
+                                        height={26}
+                                        className="h-5 w-5 object-contain"
+                                    />
+                                </div>
+                            )}
+
+                            {/* Chevron */}
+                            <motion.div
+                                animate={{ rotate: categoryExpanded ? 90 : 0 }}
+                                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                                className="shrink-0"
+                            >
+                                <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-[#AE919D]" />
+                            </motion.div>
+
+                            {/* Title + meta — expands to fill available space */}
+                            <div className="min-w-0 flex-1">
+                                <h3
+                                    className="font-bold tracking-tight leading-tight"
+                                    style={{
+                                        fontFamily: procedureDisplayFontFamily,
+                                        fontSize: 'clamp(1rem, 2.4vw, 1.5rem)',
+                                        color: '#3F212E',
+                                    }}
+                                >
+                                    {cat.category}
+                                </h3>
+                                <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-[#866877]">
+                                    <span>
+                                        {cat.procedures.length}{' '}
+                                        {t('pricing.proceduresCountLabel', 'procedures')}
+                                    </span>
+                                    <span>•</span>
+                                    <span>
+                                        {categoryExpanded
+                                            ? t('pricing.sectionOpen', 'Section open')
+                                            : t('pricing.tapToExpand', 'Tap to expand')}
+                                    </span>
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-3 lg:min-w-[220px] lg:justify-end">
+                            {/* Right: decorative line + count badge + indicator dot */}
+                            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                                 {animConfig.showDecorativeLines && (
                                     <div
-                                        className="hidden h-px flex-1 lg:block"
+                                        className="hidden h-px w-10 sm:block sm:w-14 lg:w-24"
                                         style={{
                                             background:
                                                 'linear-gradient(90deg,rgba(119,82,98,0.25) 0%,rgba(174,145,157,0.15) 100%)',
@@ -1144,7 +1146,7 @@ function LazyCategoryCard({
                                     />
                                 )}
                                 <span
-                                    className="rounded-full px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em]"
+                                    className="rounded-full px-3 py-0.5 text-[10px] sm:px-3.5 sm:py-1 sm:text-[11px] font-bold uppercase tracking-[0.18em]"
                                     style={{
                                         background:
                                             'linear-gradient(135deg,rgba(174,145,157,0.2) 0%,rgba(119,82,98,0.15) 100%)',
