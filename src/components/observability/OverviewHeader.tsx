@@ -12,11 +12,15 @@ export const OverviewHeader = memo(function OverviewHeader({
     totalEvents,
     live,
     onToggleLive,
+    onGenerateAiSummary,
+    aiSummaryLoading,
     session,
 }: {
     totalEvents: number;
     live: boolean;
     onToggleLive: () => void;
+    onGenerateAiSummary: () => void;
+    aiSummaryLoading: boolean;
     session?: SessionInfo | null;
 }) {
     return (
@@ -30,15 +34,28 @@ export const OverviewHeader = memo(function OverviewHeader({
                         Session events: {totalEvents}
                     </p>
                 </div>
-                <button
-                    type="button"
-                    onClick={onToggleLive}
-                    className="rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/80 px-3 py-1.5 text-sm text-[#2E192B] transition-colors duration-200 ease-in-out hover:bg-[rgba(206,163,120,0.12)]"
-                    aria-pressed={live}
-                    aria-label={live ? 'Pause live data collection' : 'Resume live data collection'}
-                >
-                    {live ? 'Pause Live' : 'Resume Live'}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={onGenerateAiSummary}
+                        disabled={aiSummaryLoading}
+                        className="rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/80 px-3 py-1.5 text-sm text-[#2E192B] transition-colors duration-200 ease-in-out hover:bg-[rgba(206,163,120,0.12)] disabled:cursor-not-allowed disabled:opacity-60"
+                        aria-label="Generate AI summary report"
+                    >
+                        {aiSummaryLoading ? 'Generating...' : 'AI Summary'}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onToggleLive}
+                        className="rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/80 px-3 py-1.5 text-sm text-[#2E192B] transition-colors duration-200 ease-in-out hover:bg-[rgba(206,163,120,0.12)]"
+                        aria-pressed={live}
+                        aria-label={
+                            live ? 'Pause live data collection' : 'Resume live data collection'
+                        }
+                    >
+                        {live ? 'Pause Live' : 'Resume Live'}
+                    </button>
+                </div>
             </div>
 
             {session && (
