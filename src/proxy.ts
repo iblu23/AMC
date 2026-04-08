@@ -382,6 +382,8 @@ function finalizeResponse(
     applyNetworkAwarePrefetchHeaders(response, request);
     applySecurityHeaders(response, cspNonce);
     response.headers.set('x-request-id', requestId);
+    response.headers.set('x-amc-cache-policy', response.headers.get('cache-control') ?? 'unset');
+    response.headers.set('x-amc-edge-runtime-ms', String(Date.now() - startedAt));
 
     if (WAF_AUDIT_LOG_HEADERS && request.nextUrl.pathname.startsWith('/api')) {
         log.info('Security audit trail', {

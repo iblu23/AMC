@@ -1,5 +1,3 @@
-'use client';
-
 interface PageIntroBackgroundProps {
     className?: string;
 }

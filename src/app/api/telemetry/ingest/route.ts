@@ -38,6 +38,11 @@ interface IngestResponse {
     errors?: Array<{ index: number; message: string }>;
 }
 
+const CACHE_STATUS_VALUES = new Set(['hit', 'miss', 'stale', 'unknown']);
+const HYDRATION_PHASE_VALUES = new Set(['server', 'selective', 'complete']);
+const TRANSITION_TYPE_VALUES = new Set(['route', 'tab', 'modal', 'navigation', 'unknown']);
+const PREFETCH_MODE_VALUES = new Set(['constrained', 'standard', 'aggressive', 'none']);
+
 /**
  * Validate a single unified event against basic schema constraints.
  */
@@ -63,7 +68,74 @@ function validateEvent(event: unknown, index: number): { valid: boolean; error?:
         return { valid: false, error: `Event ${index}: timestampUnixMs must be a number` };
     }
 
+    const measurements = e.measurements;
+    if (measurements !== undefined) {
+        if (!measurements || typeof measurements !== 'object' || Array.isArray(measurements)) {
+            return { valid: false, error: `Event ${index}: measurements must be an object` };
+        }
+
+        const m = measurements as Record<string, unknown>;
+
+        if (m.cacheStatus !== undefined) {
+            if (typeof m.cacheStatus !== 'string' || !CACHE_STATUS_VALUES.has(m.cacheStatus)) {
+                return {
+                    valid: false,
+                    error: `Event ${index}: cacheStatus must be one of hit|miss|stale|unknown`,
+                };
+            }
+        }
+
+        if (m.hydrationPhase !== undefined) {
+            if (
+                typeof m.hydrationPhase !== 'string' ||
+                !HYDRATION_PHASE_VALUES.has(m.hydrationPhase)
+            ) {
+                return {
+                    valid: false,
+                    error: `Event ${index}: hydrationPhase must be one of server|selective|complete`,
+                };
+            }
+        }
+
+        if (m.transitionType !== undefined) {
+            if (
+                typeof m.transitionType !== 'string' ||
+                !TRANSITION_TYPE_VALUES.has(m.transitionType)
+            ) {
+                return {
+                    valid: false,
+                    error: `Event ${index}: transitionType must be one of route|tab|modal|navigation|unknown`,
+                };
+            }
+        }
+
+        if (m.transitionMs !== undefined && m.transitionMs !== null) {
+            if (typeof m.transitionMs !== 'number' || !Number.isFinite(m.transitionMs)) {
+                return {
+                    valid: false,
+                    error: `Event ${index}: transitionMs must be a finite number`,
+                };
+            }
+        }
+
+        if (m.prefetchMode !== undefined) {
+            if (typeof m.prefetchMode !== 'string' || !PREFETCH_MODE_VALUES.has(m.prefetchMode)) {
+                return {
+                    valid: false,
+                    error: `Event ${index}: prefetchMode must be one of constrained|standard|aggressive|none`,
+                };
+            }
+        }
+    }
+
     return { valid: true };
+}
+
+function percentile(values: number[], p: number): number {
+    if (values.length === 0) return 0;
+    const sorted = [...values].sort((a, b) => a - b);
+    const index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(p * sorted.length) - 1));
+    return sorted[index] ?? 0;
 }
 
 /**
@@ -98,20 +170,6 @@ function enrichServerContext(request: NextRequest) {
 }
 
 /**
- * Mask IP address to the first 2 octets (privacy).
- */
-function maskIp(ip: string): string {
-    if (ip.includes(':')) {
-        // IPv6: mask to first 2 groups
-        const parts = ip.split(':');
-        return parts.slice(0, 2).join(':') + ':***';
-    }
-    // IPv4: mask to first 2 octets
-    const parts = ip.split('.');
-    return parts.slice(0, 2).join('.') + '.*.*';
-}
-
-/**
  * Rate limit by session ID (default 120 events per minute).
  */
 async function checkSessionRateLimit(sessionId: string | undefined): Promise<boolean> {
@@ -130,11 +188,45 @@ async function routeEventsToBackends(
     events: UnifiedEvent[],
     serverContext: Record<string, unknown>
 ) {
-    // TODO: Wire to OpenTelemetry collector, Sentry ingest, or custom backend
-    // For now, just log for development
-    log.debug('Received telemetry events', {
-        count: events.length,
+    const sampled = events.filter((event) => {
+        if (event.eventType === 'web_vital' || event.eventType === 'long_task') {
+            return true;
+        }
+
+        // Keep low-priority events sampled at 20%.
+        return Math.random() < 0.2;
+    });
+
+    const cacheStatuses = sampled
+        .map((event) => event.measurements?.cacheStatus)
+        .filter(
+            (value): value is 'hit' | 'miss' | 'stale' | 'unknown' =>
+                typeof value === 'string' && CACHE_STATUS_VALUES.has(value)
+        );
+
+    const cacheHitCount = cacheStatuses.filter((value) => value === 'hit').length;
+    const cacheKnownCount = cacheStatuses.filter((value) => value !== 'unknown').length;
+
+    const transitionDurations = sampled
+        .map((event) => event.measurements?.transitionMs)
+        .filter((value): value is number => typeof value === 'number' && Number.isFinite(value));
+
+    log.info('Telemetry batch processed', {
+        count: sampled.length,
+        dropped: events.length - sampled.length,
         serverContext,
+        eventTypes: [...new Set(sampled.map((event) => event.eventType))],
+        cacheSummary: {
+            samples: cacheStatuses.length,
+            knownSamples: cacheKnownCount,
+            hits: cacheHitCount,
+            hitRatio: cacheKnownCount > 0 ? cacheHitCount / cacheKnownCount : 0,
+        },
+        transitionSummary: {
+            samples: transitionDurations.length,
+            p75Ms: percentile(transitionDurations, 0.75),
+            p95Ms: percentile(transitionDurations, 0.95),
+        },
     });
 }
 

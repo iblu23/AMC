@@ -1,6 +1,3 @@
-'use client';
-
-import React from 'react';
 import { CheckCircle, AlertCircle, XCircle } from 'lucide-react';
 import type { SeoScore } from '@/domains/news/types';
 

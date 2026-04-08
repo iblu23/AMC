@@ -1,0 +1,42 @@
+{
+    "version": "2026-04-08",
+    "updatedAt": "2026-04-08T00:13:45.555Z",
+    "bundle": {
+        "initialGzipKb": 300,
+        "totalGzipKb": 700
+    },
+    "webVitals": {
+        "lcpMs": 2500,
+        "inpMs": 200,
+        "cls": 0.1,
+        "fcpMs": 1800,
+        "ttfbMs": 800
+    },
+    "LCP": {
+        "avg": 2500,
+        "p75": 2500
+    },
+    "INP": {
+        "avg": 200,
+        "p75": 200
+    },
+    "CLS": {
+        "avg": 0.1,
+        "p75": 0.1
+    },
+    "FCP": {
+        "avg": 1800,
+        "p75": 1800
+    },
+    "TTFB": {
+        "avg": 800,
+        "p75": 800
+    },
+    "gpu": {
+        "memoryMb": 200,
+        "fps": 60
+    },
+    "regression": {
+        "maxIncreasePercent": 10
+    }
+}

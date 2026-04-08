@@ -1,9 +1,11 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { headers } from 'next/headers';
 import OurCenterContent from '@/components/OurCenterContent';
 import PageIntroBackground from '@/components/PageIntroBackground';
+import { SectionSkeleton } from '@/components/SkeletonLoader';
 import StructuredData from '@/components/StructuredData';
 import { buildMedicalClinicSchema, buildOrganizationSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
@@ -48,9 +50,15 @@ export default async function OurCenterPage() {
             <div className="mb-10">
                 <OurCenterContent cspNonce={cspNonce} />
             </div>
-            <Services />
-            <Testimonials />
-            <News />
+            <Suspense fallback={<SectionSkeleton rows={4} />}>
+                <Services />
+            </Suspense>
+            <Suspense fallback={<SectionSkeleton rows={4} />}>
+                <Testimonials />
+            </Suspense>
+            <Suspense fallback={<SectionSkeleton rows={4} />}>
+                <News />
+            </Suspense>
         </div>
     );
 }

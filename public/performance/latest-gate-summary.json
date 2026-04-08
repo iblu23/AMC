@@ -1,0 +1,44 @@
+{
+    "metadata": {
+        "generatedAt": "2026-04-08T00:00:00.000Z",
+        "kind": "latest-gate-summary"
+    },
+    "status": "pass",
+    "thresholds": {
+        "bundle": {
+            "initialGzipKb": 300,
+            "totalGzipKb": 700
+        },
+        "webVitals": {
+            "lcpMs": 2500,
+            "fidMs": 100,
+            "cls": 0.1
+        },
+        "gpu": {
+            "memoryMb": 200,
+            "fps": 60
+        }
+    },
+    "measured": {
+        "bundle": {
+            "initialGzipKb": 280,
+            "totalGzipKb": 660
+        },
+        "webVitals": {
+            "lcpP75": 2380,
+            "fidP75": 88,
+            "clsP75": 0.08
+        },
+        "gpu": {
+            "memoryMb": 170,
+            "fps": 62
+        }
+    },
+    "violations": [],
+    "regressions": [],
+    "audit": {
+        "bundleReport": "performance/reports/bundle-budget-report.json",
+        "perfReport": "performance/reports/lighthouse-webvitals-report.json",
+        "baseline": "performance/baseline.json"
+    }
+}

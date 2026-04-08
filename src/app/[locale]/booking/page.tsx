@@ -1,8 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import BookingWidget from '@/components/BookingWidget';
 import SectionIntroBackground from '@/components/SectionIntroBackground';
 import PageIntroBackground from '@/components/PageIntroBackground';
+import { SectionSkeleton } from '@/components/SkeletonLoader';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 
 export async function generateMetadata({
@@ -45,7 +47,9 @@ export default function BookingPage() {
                     </div>
                 </section>
 
-                <BookingWidget />
+                <Suspense fallback={<SectionSkeleton rows={6} />}>
+                    <BookingWidget />
+                </Suspense>
             </div>
         </div>
     );

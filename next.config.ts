@@ -5,6 +5,8 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const withNextIntl = createNextIntlPlugin('./src/app/i18n/request.ts');
+const analyzeReportsDir = process.env.ANALYZE_REPORT_DIR || '.next/analyze';
+const enableDeepAnalyzeSourceMaps = process.env.ANALYZE_DEEP === 'true';
 
 /* Optional bundle analyzer — activated via ANALYZE=true */
 type NextConfigEnhancer = (config: NextConfig) => NextConfig;
@@ -17,8 +19,20 @@ const withBundleAnalyzer: NextConfigEnhancer = (() => {
     try {
         const analyzerFactory = require('@next/bundle-analyzer') as (options: {
             enabled: boolean;
+            analyzerMode?: 'server' | 'static' | 'json' | 'disabled';
+            openAnalyzer?: boolean;
+            reportFilename?: string;
+            generateStatsFile?: boolean;
+            statsFilename?: string;
         }) => NextConfigEnhancer;
-        return analyzerFactory({ enabled: true });
+        return analyzerFactory({
+            enabled: true,
+            analyzerMode: 'static',
+            openAnalyzer: false,
+            reportFilename: `${analyzeReportsDir}/bundle-treemap.html`,
+            generateStatsFile: true,
+            statsFilename: `${analyzeReportsDir}/bundle-stats.json`,
+        });
     } catch {
         return (config: NextConfig) => config;
     }
@@ -34,12 +48,13 @@ export const ROUTE_PERFORMANCE_BUDGETS = {
     '/services': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
     '/contact': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
     '/konsultacja': { lcpMs: 1800, inpMs: 150, cls: 0.05 },
+    '/admin/observability/overview': { lcpMs: 2200, inpMs: 200, cls: 0.08 },
 } as const;
 
 const nextConfig: NextConfig = {
     poweredByHeader: false,
     reactStrictMode: true,
-    productionBrowserSourceMaps: false,
+    productionBrowserSourceMaps: enableDeepAnalyzeSourceMaps,
     turbopack: {
         resolveAlias: {
             'react-i18next': './src/lib/i18n-compat.ts',
@@ -241,6 +256,15 @@ const nextConfig: NextConfig = {
                     {
                         key: 'Cache-Control',
                         value: 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
+                    },
+                ],
+            },
+            {
+                source: '/performance/:path*',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: 'public, max-age=60, s-maxage=300, stale-while-revalidate=600',
                     },
                 ],
             },

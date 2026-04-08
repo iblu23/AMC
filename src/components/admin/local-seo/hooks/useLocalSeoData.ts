@@ -12,19 +12,28 @@ import {
 } from '@/services/adminApi';
 import type { SeoSentinelReport } from '@/lib/seoSentinel';
 import { validateLocalSeoSchema } from '../seoScoringAdapter';
-import { INITIAL_LOCATION_FORM, ITEMS_PER_PAGE, type DevicePreview, type ViewMode } from '../types';
+import { INITIAL_LOCATION_FORM, ITEMS_PER_PAGE, type DevicePreview } from '../types';
+import { useLocalSeoFiltersState } from './useLocalSeoFiltersState';
+import { useLocalSeoDerivedMetrics } from './useLocalSeoDerivedMetrics';
 
 export function useLocalSeoData() {
     const [items, setItems] = useState<ContentLocationItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [total, setTotal] = useState(0);
-    const [page, setPage] = useState(0);
-
-    const [searchQuery, setSearchQuery] = useState('');
-    const [filterEntityType, setFilterEntityType] = useState('');
-    const [filterAiStatus, setFilterAiStatus] = useState('');
-    const [filterPublished, setFilterPublished] = useState<boolean | null>(null);
-    const [viewMode, setViewMode] = useState<ViewMode>('grid');
+    const {
+        page,
+        setPage,
+        searchQuery,
+        setSearchQuery,
+        filterEntityType,
+        setFilterEntityType,
+        filterAiStatus,
+        setFilterAiStatus,
+        filterPublished,
+        setFilterPublished,
+        viewMode,
+        setViewMode,
+    } = useLocalSeoFiltersState();
 
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [bulkLoading, setBulkLoading] = useState(false);
@@ -201,22 +210,8 @@ export function useLocalSeoData() {
         return () => clearTimeout(timer);
     }, [saveStatus]);
 
-    const allSelected = useMemo(
-        () => items.length > 0 && items.every((item) => selectedIds.has(item.id)),
-        [items, selectedIds]
-    );
-
-    const totalPages = useMemo(() => Math.ceil(total / ITEMS_PER_PAGE), [total]);
-
-    const publishedCount = useMemo(() => items.filter((item) => item.isPublished).length, [items]);
-    const pendingReviewCount = useMemo(
-        () => items.filter((item) => item.aiContentStatus === 'review_required').length,
-        [items]
-    );
-    const totalPageViews = useMemo(
-        () => items.reduce((sum, item) => sum + (item.pageViews ?? 0), 0),
-        [items]
-    );
+    const { allSelected, totalPages, publishedCount, pendingReviewCount, totalPageViews } =
+        useLocalSeoDerivedMetrics(items, total, selectedIds);
 
     return {
         items,

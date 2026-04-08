@@ -7,6 +7,19 @@
 
 import { getTraceContext } from './trace-context';
 
+export type CacheStatus = 'hit' | 'miss' | 'stale' | 'unknown';
+export type HydrationPhase = 'server' | 'selective' | 'complete';
+export type TransitionType = 'route' | 'tab' | 'modal' | 'navigation' | 'unknown';
+export type PrefetchMode = 'constrained' | 'standard' | 'aggressive' | 'none';
+
+export interface PerformanceExperienceFields {
+    cacheStatus: CacheStatus;
+    hydrationPhase: HydrationPhase;
+    transitionType: TransitionType;
+    transitionMs: number | null;
+    prefetchMode: PrefetchMode;
+}
+
 export interface UnifiedEvent {
     schemaVersion: '1.0.0';
     eventType: string;
@@ -40,6 +53,33 @@ const QUEUE_FLUSH_INTERVAL_MS = 5000;
 // eslint-disable-next-line prefer-const
 let eventQueue: UnifiedEvent[] = [];
 let flushTimer: NodeJS.Timeout | null = null;
+
+function defaultHydrationPhase(): HydrationPhase {
+    if (typeof document === 'undefined') {
+        return 'server';
+    }
+
+    if (document.readyState === 'complete') {
+        return 'complete';
+    }
+
+    return 'selective';
+}
+
+function normalizePerformanceExperience(
+    value?: Partial<PerformanceExperienceFields>
+): PerformanceExperienceFields {
+    return {
+        cacheStatus: value?.cacheStatus ?? 'unknown',
+        hydrationPhase: value?.hydrationPhase ?? defaultHydrationPhase(),
+        transitionType: value?.transitionType ?? 'unknown',
+        transitionMs:
+            typeof value?.transitionMs === 'number' && Number.isFinite(value.transitionMs)
+                ? Math.max(0, value.transitionMs)
+                : null,
+        prefetchMode: value?.prefetchMode ?? 'none',
+    };
+}
 
 /**
  * Determine device type from viewport width and user agent.
@@ -185,11 +225,14 @@ export function reportEvent(
     options?: {
         pathname?: string;
         tags?: Record<string, string | number | boolean | null>;
+        performanceExperience?: Partial<PerformanceExperienceFields>;
     }
 ): void {
     if (typeof window === 'undefined') {
         return;
     }
+
+    const performanceExperience = normalizePerformanceExperience(options?.performanceExperience);
 
     const trace = getTraceContext();
     const event: UnifiedEvent = {
@@ -197,7 +240,10 @@ export function reportEvent(
         eventType,
         trace,
         context: buildClientContext(options?.pathname),
-        measurements,
+        measurements: {
+            ...performanceExperience,
+            ...measurements,
+        },
         tags: options?.tags,
         timestampUnixMs: Date.now(),
     };
@@ -283,6 +329,30 @@ export function reportSessionScore(
 }
 
 /**
+ * Convenience: report route/tab/modal transition timing.
+ */
+export function reportNavigationTransition(
+    transitionType: TransitionType,
+    transitionMs: number,
+    performanceExperience?: Partial<PerformanceExperienceFields>
+): void {
+    reportEvent(
+        'navigation_transition',
+        {
+            transitionType,
+            transitionMs: Math.max(0, transitionMs),
+        },
+        {
+            performanceExperience: {
+                ...performanceExperience,
+                transitionType,
+                transitionMs,
+            },
+        }
+    );
+}
+
+/**
  * Type exports for convenience in external code.
  */
 export type WebVitalRating = 'good' | 'needs-improvement' | 'poor';
@@ -291,6 +361,7 @@ export type UnifiedEventType =
     | 'react_commit'
     | 'gpu_frame'
     | 'session_score'
+    | 'navigation_transition'
     | 'long_task'
     | 'backend_span'
     | string; // Allows custom event types

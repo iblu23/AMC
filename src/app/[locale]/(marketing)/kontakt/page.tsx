@@ -2,10 +2,10 @@
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import { headers } from 'next/headers';
+import PageIntroBackground from '@/components/PageIntroBackground';
 import { buildMedicalClinicSchema, buildLocalBusinessSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 
-const PageIntroBackground = dynamic(() => import('@/components/PageIntroBackground'));
 const ContactComponent = dynamic(() => import('@/components/Contact'));
 
 export async function generateMetadata({

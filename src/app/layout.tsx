@@ -12,6 +12,7 @@ import {
     procedureDisplayFont,
     pricingMonoFont,
 } from '@/lib/fonts';
+import { ObservabilityBootstrap } from '@/components/observability/ObservabilityBootstrap';
 
 const ROOT_SOCIAL_IMAGE = {
     url: '/og-logo-card.png',
@@ -278,7 +279,9 @@ export default async function RootLayout({
                 data-font-body="Lato"
                 data-font-accent="Cormorant"
             >
-                <ErrorBoundary>{children}</ErrorBoundary>
+                <ObservabilityBootstrap>
+                    <ErrorBoundary>{children}</ErrorBoundary>
+                </ObservabilityBootstrap>
             </body>
         </html>
     );

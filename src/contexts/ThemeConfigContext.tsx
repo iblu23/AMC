@@ -1,5 +1,5 @@
 import { logger } from '@/lib/client-logger';
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { ThemeConfig } from '@/types/theme';
 import { themePresets, getDefaultTheme } from '@/data/themePresets';
 import { hslToCssVar, hslToHex, hslToRgb } from '@/utils/themeContrast';
@@ -487,10 +487,13 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
         saveThemeToStorage(theme, activePresetId);
     }, [theme, activePresetId]);
 
-    const value: ThemeConfigContextValue = {
-        theme,
-        activePresetId,
-    };
+    const value: ThemeConfigContextValue = useMemo(
+        () => ({
+            theme,
+            activePresetId,
+        }),
+        [theme, activePresetId]
+    );
 
     return <ThemeConfigContext.Provider value={value}>{children}</ThemeConfigContext.Provider>;
 }

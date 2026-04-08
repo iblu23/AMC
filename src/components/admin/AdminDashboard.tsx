@@ -289,6 +289,19 @@ interface DashboardStats {
     };
 }
 
+function LazyTabFallback() {
+    return (
+        <div
+            className="flex flex-col items-center justify-center py-12"
+            role="status"
+            aria-live="polite"
+        >
+            <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]" />
+            <p className="mt-3 text-sm text-[#5A6A7E]">Loading section...</p>
+        </div>
+    );
+}
+
 export default function AdminDashboard() {
     const { t, i18n } = useTranslation();
     const router = useRouter();
@@ -333,6 +346,29 @@ export default function AdminDashboard() {
         }, 10000);
 
         return () => clearTimeout(timeoutId);
+    }, []);
+
+    useEffect(() => {
+        const prefetchTabs = () => {
+            void import('./WebAnalyticsDashboard');
+            void import('./PatientsManager');
+            void import('./LocalSeoManager');
+            void import('./NewsManager');
+        };
+
+        if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+            const callback = window.requestIdleCallback(() => {
+                prefetchTabs();
+            });
+            return () => {
+                if (typeof window.cancelIdleCallback === 'function') {
+                    window.cancelIdleCallback(callback);
+                }
+            };
+        }
+
+        const timeoutId = window.setTimeout(prefetchTabs, 1500);
+        return () => window.clearTimeout(timeoutId);
     }, []);
 
     useEffect(() => {
@@ -783,13 +819,7 @@ export default function AdminDashboard() {
 
                 {/* Main Content */}
                 <main className="w-full lg:ml-64 lg:w-[calc(100%-16rem)] min-w-0 px-4 pt-2 pb-8 lg:px-8 lg:pt-4 lg:pb-16 overflow-auto mt-16 lg:mt-0">
-                    <Suspense
-                        fallback={
-                            <div className="flex justify-center py-12">
-                                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]" />
-                            </div>
-                        }
-                    >
+                    <Suspense fallback={<LazyTabFallback />}>
                         {activeTab === 'dashboard' && (
                             <Dashboard stats={stats} revenueReport={revenueReport} />
                         )}

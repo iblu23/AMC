@@ -64,6 +64,24 @@ export const CardSkeleton = memo(() => (
 ));
 CardSkeleton.displayName = 'CardSkeleton';
 
+/** Section skeleton for streamed/lazy page blocks. */
+export const SectionSkeleton = memo(
+    ({ rows = 3, className = '' }: { rows?: number; className?: string }) => (
+        <section
+            role="status"
+            aria-live="polite"
+            aria-busy="true"
+            className={`rounded-2xl bg-white/60 backdrop-blur-sm border border-white/40 shadow-lg p-6 space-y-3 ${className}`}
+        >
+            <Block className="h-6 w-1/3" />
+            {Array.from({ length: rows }).map((_, i) => (
+                <Block key={i} className="h-4 w-full" />
+            ))}
+        </section>
+    )
+);
+SectionSkeleton.displayName = 'SectionSkeleton';
+
 /** Gallery page skeleton */
 export const GallerySkeleton = memo(() => (
     <div className="min-h-screen pt-24 pb-16 px-4 sm:px-6 md:px-8 lg:px-12">

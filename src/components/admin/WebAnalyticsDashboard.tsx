@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import {
     Activity,
     AlertCircle,
@@ -19,6 +19,31 @@ import { useTranslation } from 'react-i18next';
 import { adminApi, type AnalyticsAiReport, type WebAnalyticsData } from '@/services/adminApi';
 
 type RetentionPeriodKey = 'daily' | 'weekly' | 'monthly';
+
+interface AnalyticsViewState {
+    data: WebAnalyticsData | null;
+    loading: boolean;
+    refreshing: boolean;
+    error: string | null;
+}
+
+interface AiViewState {
+    loading: boolean;
+    error: string | null;
+    report: AnalyticsAiReport | null;
+    generatedAt: string | null;
+}
+
+function getDefaultStartDate(): string {
+    const end = new Date();
+    const start = new Date();
+    start.setDate(end.getDate() - 29);
+    return start.toISOString().split('T')[0];
+}
+
+function getDefaultEndDate(): string {
+    return new Date().toISOString().split('T')[0];
+}
 
 function formatDuration(totalSeconds: number): string {
     const minutes = Math.floor(totalSeconds / 60);
@@ -637,55 +662,84 @@ function DataQualityCard({
     );
 }
 
+const MemoOverviewCard = memo(OverviewCard);
+const MemoLineChart = memo(LineChart);
+const MemoBarChart = memo(BarChart);
+const MemoDonutChart = memo(DonutChart);
+const MemoAdvancedListCard = memo(AdvancedListCard);
+const MemoOrganicTrafficChart = memo(OrganicTrafficChart);
+const MemoBounceRateTrendChart = memo(BounceRateTrendChart);
+const MemoSessionDurationTrendChart = memo(SessionDurationTrendChart);
+const MemoGeographicGrowthChart = memo(GeographicGrowthChart);
+const MemoDataQualityCard = memo(DataQualityCard);
+
 export default function WebAnalyticsDashboard() {
     const { t } = useTranslation();
-    const [analytics, setAnalytics] = useState<WebAnalyticsData | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [refreshing, setRefreshing] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const [retentionPeriod, setRetentionPeriod] = useState<RetentionPeriodKey>('weekly');
-    const [aiLoading, setAiLoading] = useState(false);
-    const [aiError, setAiError] = useState<string | null>(null);
-    const [aiReport, setAiReport] = useState<AnalyticsAiReport | null>(null);
-    const [aiGeneratedAt, setAiGeneratedAt] = useState<string | null>(null);
-    const [startDate, setStartDate] = useState<string>(() => {
-        const end = new Date();
-        const start = new Date();
-        start.setDate(end.getDate() - 29);
-        return start.toISOString().split('T')[0];
+    const [analyticsState, setAnalyticsState] = useState<AnalyticsViewState>({
+        data: null,
+        loading: true,
+        refreshing: false,
+        error: null,
     });
-    const [endDate, setEndDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+    const [retentionPeriod, setRetentionPeriod] = useState<RetentionPeriodKey>('weekly');
+    const [aiState, setAiState] = useState<AiViewState>({
+        loading: false,
+        error: null,
+        report: null,
+        generatedAt: null,
+    });
+    const [startDate, setStartDate] = useState<string>(() => getDefaultStartDate());
+    const [endDate, setEndDate] = useState<string>(() => getDefaultEndDate());
 
-    const loadAnalytics = async (isBackgroundRefresh = false) => {
-        try {
-            setError(null);
-            if (isBackgroundRefresh) {
-                setRefreshing(true);
-            } else {
-                setLoading(true);
-            }
+    const analytics = analyticsState.data;
+    const loading = analyticsState.loading;
+    const refreshing = analyticsState.refreshing;
+    const error = analyticsState.error;
+    const aiLoading = aiState.loading;
+    const aiError = aiState.error;
+    const aiReport = aiState.report;
+    const aiGeneratedAt = aiState.generatedAt;
 
-            const response = await adminApi.getWebAnalytics({
-                startDate,
-                endDate,
-                bypassCache: isBackgroundRefresh,
-            });
-            if (response.data) {
-                setAnalytics(response.data);
+    const loadAnalytics = useCallback(
+        async (isBackgroundRefresh = false) => {
+            try {
+                setAnalyticsState((prev) => ({
+                    ...prev,
+                    error: null,
+                    loading: isBackgroundRefresh ? prev.loading : true,
+                    refreshing: isBackgroundRefresh,
+                }));
+
+                const response = await adminApi.getWebAnalytics({
+                    startDate,
+                    endDate,
+                    bypassCache: isBackgroundRefresh,
+                });
+                const analyticsData = response.data;
+                if (analyticsData) {
+                    setAnalyticsState((prev) => ({
+                        ...prev,
+                        data: analyticsData,
+                    }));
+                }
+            } catch (loadError) {
+                const message =
+                    loadError instanceof Error ? loadError.message : 'Failed to load analytics';
+                setAnalyticsState((prev) => ({ ...prev, error: message }));
+            } finally {
+                setAnalyticsState((prev) => ({
+                    ...prev,
+                    loading: false,
+                    refreshing: false,
+                }));
             }
-        } catch (loadError) {
-            const message =
-                loadError instanceof Error ? loadError.message : 'Failed to load analytics';
-            setError(message);
-        } finally {
-            setLoading(false);
-            setRefreshing(false);
-        }
-    };
+        },
+        [endDate, startDate]
+    );
 
     useEffect(() => {
         void loadAnalytics();
-    }, [startDate, endDate]);
+    }, [loadAnalytics]);
 
     useEffect(() => {
         const timer = window.setInterval(() => {
@@ -693,7 +747,7 @@ export default function WebAnalyticsDashboard() {
         }, 30_000);
 
         return () => window.clearInterval(timer);
-    }, [startDate, endDate]);
+    }, [loadAnalytics]);
 
     const retentionRows = useMemo(() => {
         if (!analytics) return [];
@@ -714,20 +768,19 @@ export default function WebAnalyticsDashboard() {
             .slice(0, 5);
     }, [analytics]);
 
-    const onQuickRange = (days: number) => {
+    const onQuickRange = useCallback((days: number) => {
         const end = new Date();
         const start = new Date();
         start.setDate(end.getDate() - (days - 1));
         setStartDate(start.toISOString().split('T')[0]);
         setEndDate(end.toISOString().split('T')[0]);
-    };
+    }, []);
 
-    const generateAiReport = async () => {
+    const generateAiReport = useCallback(async () => {
         if (!analytics) return;
 
         try {
-            setAiError(null);
-            setAiLoading(true);
+            setAiState((prev) => ({ ...prev, error: null, loading: true }));
 
             const response = await adminApi.generateAnalyticsReport({
                 analytics,
@@ -736,51 +789,58 @@ export default function WebAnalyticsDashboard() {
                 lang: 'en',
             });
 
-            if (response.data?.report) {
-                setAiReport(response.data.report);
-                setAiGeneratedAt(response.data.generatedAt ?? new Date().toISOString());
+            const reportPayload = response.data;
+            if (reportPayload?.report) {
+                setAiState((prev) => ({
+                    ...prev,
+                    report: reportPayload.report,
+                    generatedAt: reportPayload.generatedAt ?? new Date().toISOString(),
+                }));
             }
         } catch (error) {
             const message =
                 error instanceof Error ? error.message : 'Failed to generate AI analytics report';
-            setAiError(message);
+            setAiState((prev) => ({ ...prev, error: message }));
         } finally {
-            setAiLoading(false);
+            setAiState((prev) => ({ ...prev, loading: false }));
         }
-    };
+    }, [analytics, endDate, startDate]);
 
-    const buildAiReportText = (report: AnalyticsAiReport) => {
-        return [
-            `AI Analytics Report (${startDate} - ${endDate})`,
-            '',
-            `Summary: ${report.summary}`,
-            '',
-            'Key insights:',
-            ...report.keyInsights.map((item) => `- ${item}`),
-            '',
-            'Anomalies:',
-            ...report.anomalies.map((item) => `- ${item}`),
-            '',
-            'Recommendations:',
-            ...report.recommendations.map((item) => `- ${item}`),
-            '',
-            'Action plan:',
-            ...report.actionPlan.map((item) => `- ${item}`),
-        ].join('\n');
-    };
+    const buildAiReportText = useCallback(
+        (report: AnalyticsAiReport) => {
+            return [
+                `AI Analytics Report (${startDate} - ${endDate})`,
+                '',
+                `Summary: ${report.summary}`,
+                '',
+                'Key insights:',
+                ...report.keyInsights.map((item) => `- ${item}`),
+                '',
+                'Anomalies:',
+                ...report.anomalies.map((item) => `- ${item}`),
+                '',
+                'Recommendations:',
+                ...report.recommendations.map((item) => `- ${item}`),
+                '',
+                'Action plan:',
+                ...report.actionPlan.map((item) => `- ${item}`),
+            ].join('\n');
+        },
+        [endDate, startDate]
+    );
 
-    const copyAiReport = async () => {
+    const copyAiReport = useCallback(async () => {
         if (!aiReport) return;
 
         const text = buildAiReportText(aiReport);
         try {
             await navigator.clipboard.writeText(text);
         } catch {
-            setAiError('Failed to copy AI report to clipboard');
+            setAiState((prev) => ({ ...prev, error: 'Failed to copy AI report to clipboard' }));
         }
-    };
+    }, [aiReport, buildAiReportText]);
 
-    const exportAiReportPdf = () => {
+    const exportAiReportPdf = useCallback(() => {
         if (!aiReport) return;
 
         const win = window.open('', '_blank', 'noopener,noreferrer,width=1024,height=768');
@@ -826,9 +886,9 @@ export default function WebAnalyticsDashboard() {
         win.document.close();
         win.focus();
         win.print();
-    };
+    }, [aiGeneratedAt, aiReport, endDate, startDate]);
 
-    const exportCsv = () => {
+    const exportCsv = useCallback(() => {
         if (!analytics) return;
 
         const rows: string[] = [];
@@ -896,9 +956,9 @@ export default function WebAnalyticsDashboard() {
         link.download = `analytics-${startDate}-${endDate}.csv`;
         link.click();
         URL.revokeObjectURL(url);
-    };
+    }, [analytics, endDate, startDate]);
 
-    const exportPdf = () => {
+    const exportPdf = useCallback(() => {
         if (!analytics) return;
         const win = window.open('', '_blank', 'noopener,noreferrer,width=1024,height=768');
         if (!win) return;
@@ -936,7 +996,7 @@ export default function WebAnalyticsDashboard() {
         win.document.close();
         win.focus();
         win.print();
-    };
+    }, [analytics, endDate, startDate]);
 
     if (loading) {
         return (
@@ -1053,21 +1113,21 @@ export default function WebAnalyticsDashboard() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-                <OverviewCard
+                <MemoOverviewCard
                     label={t('admin.analytics.totalVisitors', { defaultValue: 'People Reached' })}
                     value={Number(analytics.overview.totalVisitors ?? 0).toLocaleString()}
                     description="How many unique people visited your website."
                     icon={Users}
                     accent="#1D5394"
                 />
-                <OverviewCard
+                <MemoOverviewCard
                     label={t('admin.analytics.pageViews', { defaultValue: 'Pages Explored' })}
                     value={Number(analytics.overview.pageViews ?? 0).toLocaleString()}
                     description="Total number of pages your visitors browsed."
                     icon={Eye}
                     accent="#CEA277"
                 />
-                <OverviewCard
+                <MemoOverviewCard
                     label={t('admin.analytics.avgSession', {
                         defaultValue: 'Time Per Visit',
                     })}
@@ -1076,7 +1136,7 @@ export default function WebAnalyticsDashboard() {
                     icon={Timer}
                     accent="#10B981"
                 />
-                <OverviewCard
+                <MemoOverviewCard
                     label={t('admin.analytics.bounceRate', { defaultValue: 'Quick Exits' })}
                     value={`${analytics.overview.bounceRate}%`}
                     description="Visitors who left after viewing just one page."
@@ -1162,7 +1222,7 @@ export default function WebAnalyticsDashboard() {
                         {t('admin.analytics.trends', { defaultValue: 'Growth Over Time' })}
                     </h3>
                     <SectionNote text="See how your daily visitor count and page views are trending." />
-                    <LineChart data={analytics.trends} />
+                    <MemoLineChart data={analytics.trends} />
                 </div>
                 <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
                     <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide mb-1">
@@ -1201,7 +1261,7 @@ export default function WebAnalyticsDashboard() {
                         </h3>
                     </div>
                     <SectionNote text="Visitors who found you through search engines like Google." />
-                    <OrganicTrafficChart data={analytics.organicTraffic} />
+                    <MemoOrganicTrafficChart data={analytics.organicTraffic} />
                 </div>
                 <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
                     <div className="flex items-center gap-2 mb-1">
@@ -1211,7 +1271,7 @@ export default function WebAnalyticsDashboard() {
                         </h3>
                     </div>
                     <SectionNote text="How often visitors leave after viewing only one page. Lower is better." />
-                    <BounceRateTrendChart data={analytics.bounceRateTrend} />
+                    <MemoBounceRateTrendChart data={analytics.bounceRateTrend} />
                 </div>
             </div>
 
@@ -1224,7 +1284,7 @@ export default function WebAnalyticsDashboard() {
                         </h3>
                     </div>
                     <SectionNote text="How long visitors stay on your site over time." />
-                    <SessionDurationTrendChart data={analytics.sessionDurationTrend} />
+                    <MemoSessionDurationTrendChart data={analytics.sessionDurationTrend} />
                 </div>
                 <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
                     <div className="flex items-center gap-2 mb-1">
@@ -1234,7 +1294,7 @@ export default function WebAnalyticsDashboard() {
                         </h3>
                     </div>
                     <SectionNote text="Where your visitors are located around the world." />
-                    <GeographicGrowthChart
+                    <MemoGeographicGrowthChart
                         data={analytics.geographicGrowth}
                         topCountries={topCountries}
                     />
@@ -1249,7 +1309,7 @@ export default function WebAnalyticsDashboard() {
                         })}
                     </h3>
                     <SectionNote text="Which channels bring the most visitors and convert best." />
-                    <BarChart data={analytics.trafficSources} />
+                    <MemoBarChart data={analytics.trafficSources} />
                 </div>
                 <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
                     <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide mb-1">
@@ -1277,7 +1337,7 @@ export default function WebAnalyticsDashboard() {
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-                <DonutChart
+                <MemoDonutChart
                     title={t('admin.analytics.browserBreakdown', {
                         defaultValue: 'Browsers Used',
                     })}
@@ -1286,7 +1346,7 @@ export default function WebAnalyticsDashboard() {
                         percentage: item.percentage,
                     }))}
                 />
-                <DonutChart
+                <MemoDonutChart
                     title={t('admin.analytics.deviceBreakdown', {
                         defaultValue: 'Devices Used',
                     })}
@@ -1405,19 +1465,19 @@ export default function WebAnalyticsDashboard() {
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-                <AdvancedListCard
+                <MemoAdvancedListCard
                     title={t('admin.analytics.utmSources', { defaultValue: 'Campaign Sources' })}
                     description="Which marketing sources drive the most traffic."
                     data={analytics.advanced.attribution.utmSources}
                 />
-                <AdvancedListCard
+                <MemoAdvancedListCard
                     title={t('admin.analytics.utmCampaigns', {
                         defaultValue: 'Marketing Campaigns',
                     })}
                     description="How individual campaigns perform and compare."
                     data={analytics.advanced.attribution.utmCampaigns}
                 />
-                <AdvancedListCard
+                <MemoAdvancedListCard
                     title={t('admin.analytics.landingPages', {
                         defaultValue: 'First Pages Visited',
                     })}
@@ -1427,26 +1487,26 @@ export default function WebAnalyticsDashboard() {
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-                <AdvancedListCard
+                <MemoAdvancedListCard
                     title={t('admin.analytics.referrerDomains', {
                         defaultValue: 'Referring Websites',
                     })}
                     description="Other websites that send visitors to you."
                     data={analytics.advanced.attribution.referrerDomains}
                 />
-                <AdvancedListCard
+                <MemoAdvancedListCard
                     title={t('admin.analytics.languages', { defaultValue: 'Visitor Languages' })}
                     description="Languages your visitors speak, useful for content planning."
                     data={analytics.advanced.audience.languages}
                 />
-                <AdvancedListCard
+                <MemoAdvancedListCard
                     title={t('admin.analytics.timezones', { defaultValue: 'Visitor Time Zones' })}
                     description="When your visitors are most likely online based on their location."
                     data={analytics.advanced.audience.timezones}
                 />
             </div>
 
-            <DataQualityCard data={analytics.dataQuality} />
+            <MemoDataQualityCard data={analytics.dataQuality} />
         </div>
     );
 }

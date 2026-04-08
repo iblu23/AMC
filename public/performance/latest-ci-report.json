@@ -1,0 +1,105 @@
+{
+    "metadata": {
+        "generatedAt": "2026-04-08T12:00:00.000Z",
+        "mode": "ci"
+    },
+    "summary": {
+        "status": "fail"
+    },
+    "latest": {
+        "bundle": {
+            "firstLoadKB": 512.4,
+            "totalClientKB": 2488.6,
+            "maxChunkKB": 236.9
+        },
+        "vitals": {
+            "lcpMs": 1910,
+            "inpMs": 143,
+            "cls": 0.061,
+            "ttfbMs": 790,
+            "fcpMs": 1620
+        }
+    },
+    "history": [
+        {
+            "timestamp": "2026-04-01T12:00:00.000Z",
+            "status": "pass",
+            "bundle": {
+                "firstLoadKB": 462.1,
+                "totalClientKB": 2324.2,
+                "maxChunkKB": 214.3
+            },
+            "vitals": {
+                "lcpMs": 1680,
+                "inpMs": 130,
+                "cls": 0.041,
+                "ttfbMs": 710,
+                "fcpMs": 1480
+            }
+        },
+        {
+            "timestamp": "2026-04-03T12:00:00.000Z",
+            "status": "pass",
+            "bundle": {
+                "firstLoadKB": 471.9,
+                "totalClientKB": 2368.8,
+                "maxChunkKB": 218.9
+            },
+            "vitals": {
+                "lcpMs": 1740,
+                "inpMs": 138,
+                "cls": 0.045,
+                "ttfbMs": 735,
+                "fcpMs": 1510
+            }
+        },
+        {
+            "timestamp": "2026-04-05T12:00:00.000Z",
+            "status": "pass",
+            "bundle": {
+                "firstLoadKB": 486.2,
+                "totalClientKB": 2410.5,
+                "maxChunkKB": 226.1
+            },
+            "vitals": {
+                "lcpMs": 1795,
+                "inpMs": 141,
+                "cls": 0.049,
+                "ttfbMs": 760,
+                "fcpMs": 1550
+            }
+        },
+        {
+            "timestamp": "2026-04-07T12:00:00.000Z",
+            "status": "pass",
+            "bundle": {
+                "firstLoadKB": 498.7,
+                "totalClientKB": 2455.4,
+                "maxChunkKB": 229.4
+            },
+            "vitals": {
+                "lcpMs": 1842,
+                "inpMs": 147,
+                "cls": 0.053,
+                "ttfbMs": 778,
+                "fcpMs": 1598
+            }
+        },
+        {
+            "timestamp": "2026-04-08T12:00:00.000Z",
+            "status": "fail",
+            "bundle": {
+                "firstLoadKB": 512.4,
+                "totalClientKB": 2488.6,
+                "maxChunkKB": 236.9
+            },
+            "vitals": {
+                "lcpMs": 1910,
+                "inpMs": 143,
+                "cls": 0.061,
+                "ttfbMs": 790,
+                "fcpMs": 1620
+            }
+        }
+    ]
+}

@@ -1,5 +1,5 @@
 import { logger } from '@/lib/client-logger';
-import { useState, useEffect, useDeferredValue } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import {
     adminApi,
     type Patient,
@@ -80,11 +80,7 @@ export default function PatientsManager() {
     } | null>(null);
     const [loadingDetails, setLoadingDetails] = useState(false);
 
-    useEffect(() => {
-        loadData();
-    }, []);
-
-    const loadData = async () => {
+    const loadData = useCallback(async () => {
         try {
             const PAGE_SIZE = 50;
             const [allPatients, staffRes, proceduresRes] = await Promise.all([
@@ -102,9 +98,13 @@ export default function PatientsManager() {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
-    const handleEdit = (patient: Patient) => {
+    useEffect(() => {
+        void loadData();
+    }, [loadData]);
+
+    const handleEdit = useCallback((patient: Patient) => {
         setEditingPatient(patient);
         setFormData({
             first_name: patient.first_name,
@@ -117,9 +117,9 @@ export default function PatientsManager() {
             notes: patient.notes || '',
         });
         setShowForm(true);
-    };
+    }, []);
 
-    const handleNew = () => {
+    const handleNew = useCallback(() => {
         setEditingPatient(null);
         setFormData({
             first_name: '',
@@ -132,9 +132,9 @@ export default function PatientsManager() {
             notes: '',
         });
         setShowForm(true);
-    };
+    }, []);
 
-    const handleViewDetails = async (patient: Patient) => {
+    const handleViewDetails = useCallback(async (patient: Patient) => {
         setSelectedPatient(patient);
         setActiveTab('bookings');
         // Show the panel immediately — patient header renders from the already-
@@ -153,52 +153,64 @@ export default function PatientsManager() {
         } finally {
             setLoadingDetails(false);
         }
-    };
+    }, []);
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setSaving(true);
+    const handleSubmit = useCallback(
+        async (e: React.FormEvent) => {
+            e.preventDefault();
+            setSaving(true);
 
-        try {
-            if (editingPatient) {
-                await adminApi.updatePatient(editingPatient.id, formData);
-            } else {
-                await adminApi.createPatient(formData);
+            try {
+                if (editingPatient) {
+                    await adminApi.updatePatient(editingPatient.id, formData);
+                } else {
+                    await adminApi.createPatient(formData);
+                }
+
+                setShowForm(false);
+                await loadData();
+                setSaveStatus({
+                    type: 'success',
+                    message: editingPatient
+                        ? t('admin.patients.status.patientUpdated')
+                        : t('admin.patients.status.patientCreated'),
+                });
+                setTimeout(() => setSaveStatus(null), 4000);
+            } catch (error) {
+                logger.error('Failed to save patient:', { error: error });
+                setSaveStatus({
+                    type: 'error',
+                    message: t('admin.patients.status.patientSaveFailed'),
+                });
+            } finally {
+                setSaving(false);
             }
+        },
+        [editingPatient, formData, loadData, t]
+    );
 
-            setShowForm(false);
-            loadData();
-            setSaveStatus({
-                type: 'success',
-                message: editingPatient
-                    ? t('admin.patients.status.patientUpdated')
-                    : t('admin.patients.status.patientCreated'),
-            });
-            setTimeout(() => setSaveStatus(null), 4000);
-        } catch (error) {
-            logger.error('Failed to save patient:', { error: error });
-            setSaveStatus({ type: 'error', message: t('admin.patients.status.patientSaveFailed') });
-        } finally {
-            setSaving(false);
-        }
-    };
+    const handleDelete = useCallback(
+        async (id: number) => {
+            if (!confirm(t('admin.patients.confirmDelete'))) return;
 
-    const handleDelete = async (id: number) => {
-        if (!confirm(t('admin.patients.confirmDelete'))) return;
-
-        try {
-            await adminApi.deletePatient(id);
-            loadData();
-            setSaveStatus({ type: 'success', message: t('admin.patients.status.patientDeleted') });
-            setTimeout(() => setSaveStatus(null), 4000);
-        } catch (error) {
-            logger.error('Failed to delete patient:', { error: error });
-            setSaveStatus({
-                type: 'error',
-                message: t('admin.patients.status.patientDeleteFailed'),
-            });
-        }
-    };
+            try {
+                await adminApi.deletePatient(id);
+                await loadData();
+                setSaveStatus({
+                    type: 'success',
+                    message: t('admin.patients.status.patientDeleted'),
+                });
+                setTimeout(() => setSaveStatus(null), 4000);
+            } catch (error) {
+                logger.error('Failed to delete patient:', { error: error });
+                setSaveStatus({
+                    type: 'error',
+                    message: t('admin.patients.status.patientDeleteFailed'),
+                });
+            }
+        },
+        [loadData, t]
+    );
 
     const handleCreateBooking = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -331,16 +343,18 @@ export default function PatientsManager() {
         }
     };
 
-    const filteredPatients = patients.filter((p) => {
-        if (!deferredSearchQuery) return true;
+    const filteredPatients = useMemo(() => {
+        if (!deferredSearchQuery) return patients;
         const query = deferredSearchQuery.toLowerCase();
-        return (
-            p.first_name.toLowerCase().includes(query) ||
-            p.last_name.toLowerCase().includes(query) ||
-            p.email?.toLowerCase().includes(query) ||
-            p.phone?.includes(query)
-        );
-    });
+        return patients.filter((p) => {
+            return (
+                p.first_name.toLowerCase().includes(query) ||
+                p.last_name.toLowerCase().includes(query) ||
+                p.email?.toLowerCase().includes(query) ||
+                p.phone?.includes(query)
+            );
+        });
+    }, [deferredSearchQuery, patients]);
 
     const getStatusColor = (status: string) => {
         switch (status) {

@@ -14,31 +14,28 @@ import { reportEvent } from './reporter';
 
 /**
  * Enrich Sentry events with trace context from the unified observability system.
- * Call once during app initialization.
+ * Call once during app initialization. Uses addEventProcessor — never re-calls Sentry.init().
  */
 export function initSentryTraceEnrichment() {
     if (typeof window === 'undefined') return;
 
-    // Initialize Sentry with trace context enrichment in beforeSend
-    Sentry.init({
-        beforeSend(event, _hint) {
-            const traceContext = getTraceContext();
-            if (traceContext.traceId) {
-                event.contexts = {
-                    ...event.contexts,
-                    trace: {
-                        trace_id: traceContext.traceId,
-                        span_id: traceContext.spanId,
-                    },
-                };
-                event.tags = {
-                    ...event.tags,
-                    session_id: traceContext.sessionId,
-                    navigation_id: traceContext.navigationId,
-                };
-            }
-            return event;
-        },
+    Sentry.addEventProcessor((event) => {
+        const traceContext = getTraceContext();
+        if (traceContext.traceId) {
+            event.contexts = {
+                ...event.contexts,
+                trace: {
+                    trace_id: traceContext.traceId,
+                    span_id: traceContext.spanId,
+                },
+            };
+            event.tags = {
+                ...event.tags,
+                session_id: traceContext.sessionId,
+                navigation_id: traceContext.navigationId,
+            };
+        }
+        return event;
     });
 }
 

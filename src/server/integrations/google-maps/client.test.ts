@@ -32,7 +32,7 @@ describe('Google Maps image MIME detection', () => {
 
     it('prefers JPEG bytes over an incorrect PNG header for static route images', async () => {
         vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-            new Response(createJpegBytes(), {
+            new Response(Buffer.from(createJpegBytes()), {
                 status: 200,
                 headers: { 'content-type': 'image/png' },
             })
@@ -45,7 +45,7 @@ describe('Google Maps image MIME detection', () => {
 
     it('detects JPEG bytes when the street view response omits content-type', async () => {
         vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-            new Response(createJpegBytes(), {
+            new Response(Buffer.from(createJpegBytes()), {
                 status: 200,
             })
         );
@@ -57,7 +57,7 @@ describe('Google Maps image MIME detection', () => {
 
     it('preserves PNG content when the bytes and header agree', async () => {
         vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-            new Response(createPngBytes(), {
+            new Response(Buffer.from(createPngBytes()), {
                 status: 200,
                 headers: { 'content-type': 'image/png; charset=binary' },
             })

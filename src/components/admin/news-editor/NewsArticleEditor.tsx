@@ -255,18 +255,18 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
     }, [existingArticle, reset]);
 
     const watchAll = watch();
-    const title = watch('title');
-    const slug = watch('slug');
-    const content = watch('content');
-    const focusKeyword = watch('seo.focusKeyword');
-    const seoTitle = watch('seo.seoTitle');
-    const metaDescription = watch('seo.metaDescription');
-    const excerpt = watch('excerpt');
-    const imageUrl = watch('imageUrl');
-    const imageAlt = watch('imageAlt');
-    const ogTitle = watch('seo.ogTitle');
-    const ogDescription = watch('seo.ogDescription');
-    const ogImageUrl = watch('seo.ogImageUrl');
+    const title = watchAll.title ?? '';
+    const slug = watchAll.slug ?? '';
+    const content = watchAll.content ?? '';
+    const focusKeyword = watchAll.seo?.focusKeyword ?? '';
+    const seoTitle = watchAll.seo?.seoTitle ?? '';
+    const metaDescription = watchAll.seo?.metaDescription ?? '';
+    const excerpt = watchAll.excerpt ?? '';
+    const imageUrl = watchAll.imageUrl ?? '';
+    const imageAlt = watchAll.imageAlt ?? '';
+    const ogTitle = watchAll.seo?.ogTitle ?? '';
+    const ogDescription = watchAll.seo?.ogDescription ?? '';
+    const ogImageUrl = watchAll.seo?.ogImageUrl ?? '';
 
     useEffect(() => {
         if (title && !slugEdited && !focusKeyword?.trim()) {
