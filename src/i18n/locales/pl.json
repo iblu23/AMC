@@ -779,11 +779,19 @@
         },
         "specialist": {
             "title": "Wybierz specjalistę AMC",
-            "subtitle": "Wybierz lekarza, z którym chcesz się skonsultować",
+            "subtitle": "Wybierz lekarza, a następnie przejdź do zewnętrznego kalendarza rezerwacji AMC.",
             "loading": "Ładowanie specjalistów...",
             "noAvailable": "Brak dostępnych specjalistów. Prosimy spróbować później.",
-            "continue": "Dalej - Wybierz datę",
-            "selectPrompt": "Wybierz specjalistę aby kontynuować"
+            "continue": "Kontynuuj do kalendarza rezerwacji",
+            "selectPrompt": "Wybierz specjalistę aby kontynuować",
+            "eyebrow": "Krok 1",
+            "redirectLabel": "Przekierowanie",
+            "redirectNote": "Po kliknięciu kontynuuj profil placówki AMC w ZnanyLekarz otworzy się w nowej karcie.",
+            "selectedLabel": "Wybrany specjalista",
+            "noneSelected": "Nie wybrano jeszcze lekarza",
+            "selectionHint": "Po wyborze lekarza przycisk kontynuacji aktywuje przekierowanie do zewnętrznego terminarza AMC.",
+            "listAriaLabel": "Lista dostępnych specjalistów",
+            "selectDoctorAria": "Wybierz lekarza {doctor}"
         },
         "time": {
             "changeDate": "Zmień datę",

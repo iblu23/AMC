@@ -14,10 +14,8 @@ import {
     Users,
     Newspaper,
     Image,
-    Settings,
     DollarSign,
     Stethoscope,
-    UserCheck,
     Lock,
     Menu,
     X,
@@ -26,7 +24,6 @@ import {
     BarChart3,
     FileText,
     Globe,
-    ScrollText,
     Shield,
     Mail,
 } from 'lucide-react';
@@ -41,19 +38,8 @@ const StaffManager = lazy(() => import('./StaffManager'));
 const NewsManager = lazy(() => import('./NewsManager'));
 const ImageManager = lazy(() => import('./ImageManager'));
 const ClientMessagesManager = lazy(() => import('./ClientMessagesManager'));
-const ServiceManager = lazy(() => import('./ServiceManager'));
 const PriceManager = lazy(() => import('./PriceManagerUnified'));
 const ProceduresManager = lazy(() => import('./ProceduresManager'));
-const PatientsManager = dynamic(() => import('./PatientsManager'), {
-    ssr: false,
-    loading: () => (
-        <div className="space-y-4" aria-busy="true">
-            <div className="h-12 rounded-xl animate-pulse bg-[#EAF1FB]/60" />
-            <div className="h-40 rounded-xl animate-pulse bg-[#F7F9FB]" />
-            <div className="h-40 rounded-xl animate-pulse bg-[#F7F9FB]" />
-        </div>
-    ),
-});
 const GallerySectionsManager = lazy(() => import('./GallerySectionsManager'));
 const AccountSettings = lazy(() => import('./AccountSettings'));
 const AdminUsersManager = lazy(() => import('./AdminUsersManager'));
@@ -62,9 +48,6 @@ const AgentPlatformManager = lazy(() => import('./AgentPlatformManager'));
 const TestimonialsManager = lazy(() => import('./TestimonialsManager'));
 const PatientContentManager = lazy(() => import('./PatientContentManager'));
 const LocalSeoManager = lazy(() => import('./LocalSeoManager'));
-const MedievalTravelAdminClient = lazy(
-    () => import('@/app/admin/medieval-travel/MedievalTravelAdminClient')
-);
 
 type TabType =
     | 'dashboard'
@@ -73,13 +56,10 @@ type TabType =
     | 'news'
     | 'images'
     | 'client-messages'
-    | 'services'
     | 'prices'
     | 'procedures'
-    | 'patients'
     | 'patient-content'
     | 'local-seo'
-    | 'medieval-travel'
     | 'gallery-sections'
     | 'admin-users'
     | 'chatbot'
@@ -94,13 +74,10 @@ const VALID_TABS: readonly TabType[] = [
     'news',
     'images',
     'client-messages',
-    'services',
     'prices',
     'procedures',
-    'patients',
     'patient-content',
     'local-seo',
-    'medieval-travel',
     'gallery-sections',
     'admin-users',
     'chatbot',
@@ -156,11 +133,6 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
         description: 'Client contact submissions inbox with moderation and export controls.',
         seoFocus: false,
     },
-    services: {
-        name: 'Service Management',
-        description: 'Service definitions and catalog configuration module.',
-        seoFocus: false,
-    },
     prices: {
         name: 'Pricing Management',
         description: 'Pricing and offer configuration module.',
@@ -171,11 +143,6 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
         description: 'Medical procedures and SEO metadata implementation module.',
         seoFocus: true,
     },
-    patients: {
-        name: 'Patients Management',
-        description: 'Patient records and care workflow module.',
-        seoFocus: false,
-    },
     'patient-content': {
         name: 'Patient Content',
         description: 'Patient-focused content management with localized SEO variants.',
@@ -185,12 +152,6 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
         name: 'Local SEO',
         description: 'Local SEO implementation settings, schema markup and QA dashboard.',
         seoFocus: true,
-    },
-    'medieval-travel': {
-        name: 'Medieval Travel',
-        description:
-            'Medieval travel orchestration entities, dashboards, and immutable audit trail.',
-        seoFocus: false,
     },
     'gallery-sections': {
         name: 'Gallery Sections',
@@ -300,7 +261,6 @@ export default function AdminDashboard() {
     useEffect(() => {
         const prefetchTabs = () => {
             void import('./WebAnalyticsDashboard');
-            void import('./PatientsManager');
             void import('./LocalSeoManager');
             void import('./NewsManager');
         };
@@ -519,11 +479,9 @@ export default function AdminDashboard() {
             label: t('admin.nav.clientMessages', { defaultValue: 'Wiadomości klientów' }),
             icon: Mail,
         },
-        { id: 'patients' as TabType, label: t('admin.nav.patients'), icon: UserCheck },
         { id: 'staff' as TabType, label: t('admin.nav.staff'), icon: Users },
         { id: 'procedures' as TabType, label: t('admin.nav.procedures'), icon: Stethoscope },
         { id: 'prices' as TabType, label: t('admin.nav.prices'), icon: DollarSign },
-        { id: 'services' as TabType, label: t('admin.nav.services'), icon: Settings },
         { id: 'news' as TabType, label: t('admin.nav.news'), icon: Newspaper },
         { id: 'images' as TabType, label: t('admin.nav.gallery'), icon: Image },
         {
@@ -552,11 +510,6 @@ export default function AdminDashboard() {
             id: 'local-seo' as TabType,
             label: t('admin.nav.localSeo', { defaultValue: 'Local SEO' }),
             icon: Globe,
-        },
-        {
-            id: 'medieval-travel' as TabType,
-            label: t('admin.nav.medievalTravel', { defaultValue: 'Medieval Travel' }),
-            icon: ScrollText,
         },
         { id: 'settings' as TabType, label: t('admin.nav.account'), icon: Lock },
     ];
@@ -763,10 +716,8 @@ export default function AdminDashboard() {
                                 onUnreadCountChange={setClientMessagesUnreadCount}
                             />
                         )}
-                        {activeTab === 'services' && <ServiceManager />}
                         {activeTab === 'prices' && <PriceManager userRole={user?.role ?? null} />}
                         {activeTab === 'procedures' && <ProceduresManager />}
-                        {activeTab === 'patients' && <PatientsManager />}
                         {activeTab === 'gallery-sections' && <GallerySectionsManager />}
                         {activeTab === 'admin-users' && <AdminUsersManager />}
                         {activeTab === 'chatbot' && <ChatbotManager />}
@@ -776,7 +727,6 @@ export default function AdminDashboard() {
                         {activeTab === 'local-seo' && (
                             <LocalSeoManager userRole={user?.role ?? null} />
                         )}
-                        {activeTab === 'medieval-travel' && <MedievalTravelAdminClient />}
                         {activeTab === 'settings' && <AccountSettings />}
                     </Suspense>
                 </main>

@@ -1,6 +1,6 @@
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, DollarSign, Stethoscope, UserCheck, BarChart3, Eye } from 'lucide-react';
+import { ArrowRight, DollarSign, Stethoscope, BarChart3, Eye } from 'lucide-react';
 
 interface DashboardStats {
     revenue: {
@@ -37,15 +37,6 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
     const { t } = useTranslation();
 
     const statCards = [
-        {
-            id: 'patients',
-            title: t('admin.nav.patients'),
-            value: stats.counts.patients,
-            subtitle: t('admin.dashboard.registered'),
-            color: 'blue',
-            icon: UserCheck,
-            route: '/admin#patients',
-        },
         {
             id: 'procedures',
             title: t('admin.nav.procedures'),
@@ -136,20 +127,6 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                     {t('admin.dashboard.quickActions')}
                 </h3>
                 <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
-                    <button
-                        onClick={() => handleCardClick('/admin#patients')}
-                        className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-[#DDE2E8] rounded-lg hover:border-[#1D5394] hover:bg-[#EAF1FB] text-left"
-                    >
-                        <UserCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#1D5394] flex-shrink-0" />
-                        <div className="min-w-0">
-                            <p className="font-medium text-[#1A2332] text-sm sm:text-base">
-                                {t('admin.dashboard.patient')}
-                            </p>
-                            <p className="text-xs sm:text-sm text-[#8FA0B4] truncate">
-                                {t('admin.dashboard.addNew')}
-                            </p>
-                        </div>
-                    </button>
                     <button
                         onClick={() => handleCardClick('/admin#procedures')}
                         className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-[#DDE2E8] rounded-lg hover:border-[#1D5394] hover:bg-[#EAF1FB] text-left"

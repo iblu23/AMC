@@ -788,11 +788,19 @@
         },
         "specialist": {
             "title": "Choose an AMC Specialist",
-            "subtitle": "Choose the doctor you want to consult with",
+            "subtitle": "Choose your doctor, then continue to AMC's external booking calendar.",
             "loading": "Loading specialists...",
             "noAvailable": "No specialists are currently available. Please try again later.",
-            "continue": "Next - Choose date",
-            "selectPrompt": "Choose a specialist to continue"
+            "continue": "Continue to booking calendar",
+            "selectPrompt": "Choose a specialist to continue",
+            "eyebrow": "Step 1",
+            "redirectLabel": "Redirect",
+            "redirectNote": "After you continue, AMC's clinic profile on ZnanyLekarz will open in a new tab.",
+            "selectedLabel": "Selected specialist",
+            "noneSelected": "No doctor selected yet",
+            "selectionHint": "Once you choose a doctor, the continue button will redirect you to AMC's external scheduling page.",
+            "listAriaLabel": "Available specialists list",
+            "selectDoctorAria": "Select doctor {doctor}"
         },
         "time": {
             "changeDate": "Change date",

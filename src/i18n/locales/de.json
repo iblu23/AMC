@@ -779,11 +779,19 @@
         },
         "specialist": {
             "title": "Wählen Sie einen AMC-Spezialisten",
-            "subtitle": "Wählen Sie den Arzt, mit dem Sie sich beraten möchten",
+            "subtitle": "Wählen Sie Ihren Arzt und wechseln Sie dann zum externen Buchungskalender von AMC.",
             "loading": "Spezialisten werden geladen...",
             "noAvailable": "Derzeit sind keine Spezialisten verfügbar. Bitte versuchen Sie es später erneut.",
-            "continue": "Weiter - Datum wählen",
-            "selectPrompt": "Wählen Sie einen Spezialisten, um fortzufahren"
+            "continue": "Weiter zum Buchungskalender",
+            "selectPrompt": "Wählen Sie einen Spezialisten, um fortzufahren",
+            "eyebrow": "Schritt 1",
+            "redirectLabel": "Weiterleitung",
+            "redirectNote": "Nach dem Fortfahren wird das AMC-Klinikprofil auf ZnanyLekarz in einem neuen Tab geöffnet.",
+            "selectedLabel": "Gewählter Spezialist",
+            "noneSelected": "Noch kein Arzt ausgewählt",
+            "selectionHint": "Sobald Sie einen Arzt wählen, leitet die Schaltfläche zur externen AMC-Terminseite weiter.",
+            "listAriaLabel": "Liste verfügbarer Spezialisten",
+            "selectDoctorAria": "Arzt {doctor} auswählen"
         },
         "time": {
             "changeDate": "Datum ändern",
