@@ -57,23 +57,23 @@ const FilterBar = memo(function FilterBar({
     onSort: (value: SortMode) => void;
 }) {
     return (
-        <section className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
+        <section className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-                <label className="text-xs text-[#5A6A7E]">
+                <label className="text-xs text-[rgba(46,25,43,0.72)]">
                     Search
                     <input
                         value={search}
                         onChange={(event) => onSearch(event.target.value)}
                         placeholder="Path, format, variant"
-                        className="mt-1 w-full rounded-lg border border-[#D9D2CE] bg-white px-2 py-1.5 text-sm"
+                        className="mt-1 w-full rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/90 px-2 py-1.5 text-sm text-[#2E192B]"
                     />
                 </label>
-                <label className="text-xs text-[#5A6A7E]">
+                <label className="text-xs text-[rgba(46,25,43,0.72)]">
                     Group
                     <select
                         value={group}
                         onChange={(event) => onGroup(event.target.value as AssetGroup | 'all')}
-                        className="mt-1 w-full rounded-lg border border-[#D9D2CE] bg-white px-2 py-1.5 text-sm"
+                        className="mt-1 w-full rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/90 px-2 py-1.5 text-sm text-[#2E192B]"
                     >
                         <option value="all">All</option>
                         <option value="images">Images</option>
@@ -82,7 +82,7 @@ const FilterBar = memo(function FilterBar({
                         <option value="fonts">Fonts</option>
                     </select>
                 </label>
-                <label className="text-xs text-[#5A6A7E]">
+                <label className="text-xs text-[rgba(46,25,43,0.72)]">
                     Highlight
                     <select
                         value={flag}
@@ -91,7 +91,7 @@ const FilterBar = memo(function FilterBar({
                                 event.target.value as 'all' | 'oversized' | 'duplicates' | 'unused'
                             )
                         }
-                        className="mt-1 w-full rounded-lg border border-[#D9D2CE] bg-white px-2 py-1.5 text-sm"
+                        className="mt-1 w-full rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/90 px-2 py-1.5 text-sm text-[#2E192B]"
                     >
                         <option value="all">All assets</option>
                         <option value="oversized">Oversized</option>
@@ -99,12 +99,12 @@ const FilterBar = memo(function FilterBar({
                         <option value="unused">Unused</option>
                     </select>
                 </label>
-                <label className="text-xs text-[#5A6A7E]">
+                <label className="text-xs text-[rgba(46,25,43,0.72)]">
                     Sort
                     <select
                         value={sort}
                         onChange={(event) => onSort(event.target.value as SortMode)}
-                        className="mt-1 w-full rounded-lg border border-[#D9D2CE] bg-white px-2 py-1.5 text-sm"
+                        className="mt-1 w-full rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/90 px-2 py-1.5 text-sm text-[#2E192B]"
                     >
                         <option value="savings">Savings %</option>
                         <option value="original">Original size</option>
@@ -118,14 +118,16 @@ const FilterBar = memo(function FilterBar({
 
 const AssetTable = memo(function AssetTable({ rows }: { rows: AssetDashboardRow[] }) {
     if (rows.length === 0) {
-        return <p className="text-sm text-[#8FA0B4]">No assets match current filters.</p>;
+        return (
+            <p className="text-sm text-[rgba(46,25,43,0.55)]">No assets match current filters.</p>
+        );
     }
 
     return (
         <div className="max-h-[60vh] overflow-auto">
             <table className="min-w-full text-left text-xs">
                 <thead>
-                    <tr className="sticky top-0 border-b border-[#EEE8E4] bg-white text-[#5A6A7E]">
+                    <tr className="sticky top-0 border-b border-[#EEE8E4] bg-white/95 text-[rgba(46,25,43,0.72)]">
                         <th className="px-2 py-2">Asset</th>
                         <th className="px-2 py-2">Group</th>
                         <th className="px-2 py-2">Original</th>
@@ -149,26 +151,28 @@ const AssetTable = memo(function AssetTable({ rows }: { rows: AssetDashboardRow[
                                 key={row.id}
                                 className={`border-b border-[#F3EFEC] ${flags.length ? 'bg-red-50/30' : ''}`}
                             >
-                                <td className="max-w-[420px] truncate px-2 py-2 font-medium text-[#2D202C]">
+                                <td className="max-w-[420px] truncate px-2 py-2 font-medium text-[#2E192B]">
                                     {row.sourcePath}
                                 </td>
-                                <td className="px-2 py-2 text-[#5A6A7E]">{row.group}</td>
-                                <td className="px-2 py-2 text-[#5A6A7E]">
+                                <td className="px-2 py-2 text-[rgba(46,25,43,0.72)]">
+                                    {row.group}
+                                </td>
+                                <td className="px-2 py-2 text-[rgba(46,25,43,0.72)]">
                                     {formatBytes(row.originalSize)}
                                 </td>
-                                <td className="px-2 py-2 text-[#5A6A7E]">
+                                <td className="px-2 py-2 text-[rgba(46,25,43,0.72)]">
                                     {formatBytes(row.optimizedSize)}
                                 </td>
-                                <td className="px-2 py-2 text-[#2D202C]">
+                                <td className="px-2 py-2 text-[#2E192B]">
                                     {row.savingsPct.toFixed(1)}%
                                 </td>
-                                <td className="px-2 py-2 text-[#5A6A7E]">
+                                <td className="px-2 py-2 text-[rgba(46,25,43,0.72)]">
                                     {row.formats.join(', ') || '—'}
                                 </td>
-                                <td className="px-2 py-2 text-[#5A6A7E]">
+                                <td className="px-2 py-2 text-[rgba(46,25,43,0.72)]">
                                     {row.dprVariants.join(', ') || '—'}
                                 </td>
-                                <td className="px-2 py-2 text-[#5A6A7E]">
+                                <td className="px-2 py-2 text-[rgba(46,25,43,0.72)]">
                                     {flags.join(', ') || 'ok'}
                                 </td>
                             </tr>
@@ -256,20 +260,20 @@ export default function ObservabilityAssetsDashboard() {
 
     return (
         <main className="space-y-6 p-4 md:p-6" aria-label="Assets observability dashboard">
-            <header className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-                <h1 className="text-lg font-semibold text-[#2D202C]">Observability Assets</h1>
-                <p className="mt-1 text-xs text-[#8FA0B4]">
+            <header className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
+                <h1 className="text-lg font-semibold text-[#2E192B]">Observability Assets</h1>
+                <p className="mt-1 text-xs text-[rgba(46,25,43,0.55)]">
                     Manifest: /manifests/assets-manifest.json{' '}
                     {generatedAt ? `· ${generatedAt}` : ''}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2 text-xs">
-                    <span className="rounded-md border border-[#D9D2CE] bg-[#F8F5F3] px-2 py-1 text-[#5A6A7E]">
+                    <span className="rounded-md border border-[rgba(206,163,120,0.28)] bg-[rgba(206,163,120,0.12)] px-2 py-1 text-[rgba(46,25,43,0.72)]">
                         Oversized: {summary.oversized}
                     </span>
-                    <span className="rounded-md border border-[#D9D2CE] bg-[#F8F5F3] px-2 py-1 text-[#5A6A7E]">
+                    <span className="rounded-md border border-[rgba(206,163,120,0.28)] bg-[rgba(206,163,120,0.12)] px-2 py-1 text-[rgba(46,25,43,0.72)]">
                         Duplicates: {summary.duplicates}
                     </span>
-                    <span className="rounded-md border border-[#D9D2CE] bg-[#F8F5F3] px-2 py-1 text-[#5A6A7E]">
+                    <span className="rounded-md border border-[rgba(206,163,120,0.28)] bg-[rgba(206,163,120,0.12)] px-2 py-1 text-[rgba(46,25,43,0.72)]">
                         Unused: {summary.unused}
                     </span>
                 </div>
@@ -292,9 +296,9 @@ export default function ObservabilityAssetsDashboard() {
                 onSort={setSort}
             />
 
-            <section className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
+            <section className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
                 <AssetTable rows={pageRows} />
-                <div className="mt-4 flex items-center justify-between text-xs text-[#5A6A7E]">
+                <div className="mt-4 flex items-center justify-between text-xs text-[rgba(46,25,43,0.72)]">
                     <span>
                         Showing {(page - 1) * PAGE_SIZE + (pageRows.length ? 1 : 0)}-
                         {(page - 1) * PAGE_SIZE + pageRows.length} of {filtered.length}
@@ -303,7 +307,7 @@ export default function ObservabilityAssetsDashboard() {
                         <button
                             type="button"
                             onClick={() => setPage((value) => Math.max(1, value - 1))}
-                            className="rounded border border-[#D9D2CE] px-2 py-1"
+                            className="rounded border border-[rgba(206,163,120,0.28)] bg-white/80 px-2 py-1"
                             disabled={page <= 1}
                         >
                             Prev
@@ -314,7 +318,7 @@ export default function ObservabilityAssetsDashboard() {
                         <button
                             type="button"
                             onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
-                            className="rounded border border-[#D9D2CE] px-2 py-1"
+                            className="rounded border border-[rgba(206,163,120,0.28)] bg-white/80 px-2 py-1"
                             disabled={page >= totalPages}
                         >
                             Next

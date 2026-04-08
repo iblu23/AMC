@@ -14,10 +14,10 @@ import {
 } from '@/lib/observability/performanceBudgetLogic';
 
 function statusTone(status: 'pass' | 'warn' | 'near' | 'fail'): string {
-    if (status === 'fail') return 'text-red-700 bg-red-50 border-red-200';
+    if (status === 'fail') return 'text-[#8A1F1F] bg-[#FFF4F4] border-[#F2C6C6]';
     if (status === 'warn' || status === 'near')
-        return 'text-amber-700 bg-amber-50 border-amber-200';
-    return 'text-emerald-700 bg-emerald-50 border-emerald-200';
+        return 'text-[#7A4A12] bg-[#FFF8F0] border-[#EBCFA8]';
+    return 'text-[#1E5A3C] bg-[#F3FBF6] border-[#BFDCCF]';
 }
 
 const BudgetRow = memo(function BudgetRow({
@@ -32,10 +32,10 @@ const BudgetRow = memo(function BudgetRow({
     status: 'pass' | 'warn' | 'near' | 'fail';
 }) {
     return (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E7E1DD] bg-white p-3">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-[rgba(206,163,120,0.18)] bg-white/85 p-3">
             <div>
-                <p className="text-sm font-semibold text-[#2D202C]">{label}</p>
-                <p className="text-xs text-[#8FA0B4]">
+                <p className="text-sm font-semibold text-[#2E192B]">{label}</p>
+                <p className="text-xs text-[rgba(46,25,43,0.55)]">
                     Actual: {actual} · Budget: {budget}
                 </p>
             </div>
@@ -100,7 +100,7 @@ export default function ObservabilityBudgetsDashboard() {
     if (!baseline || !report || !comparison) {
         return (
             <main className="p-4 md:p-6">
-                <section className="rounded-2xl border border-[#E7E1DD] bg-white p-6 text-sm text-[#8FA0B4]">
+                <section className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-white/80 p-6 text-sm text-[rgba(46,25,43,0.55)]">
                     Loading performance budgets...
                 </section>
             </main>
@@ -109,16 +109,16 @@ export default function ObservabilityBudgetsDashboard() {
 
     return (
         <main className="space-y-6 p-4 md:p-6" aria-label="Performance budget dashboard">
-            <header className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
+            <header className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-lg font-semibold text-[#2D202C]">
+                    <h1 className="text-lg font-semibold text-[#2E192B]">
                         Observability Performance Budgets
                     </h1>
                     <span
                         className={`rounded-md border px-2 py-1 text-xs font-semibold ${
                             comparison.overall === 'pass'
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                : 'border-red-200 bg-red-50 text-red-700'
+                                ? 'border-[#BFDCCF] bg-[#F3FBF6] text-[#1E5A3C]'
+                                : 'border-[#F2C6C6] bg-[#FFF4F4] text-[#8A1F1F]'
                         }`}
                     >
                         {comparison.overall}
@@ -131,7 +131,7 @@ export default function ObservabilityBudgetsDashboard() {
                             const nextBaseline = buildBaselineFromLatest(report);
                             downloadJson('baseline.json', nextBaseline);
                         }}
-                        className="rounded-lg border border-[#D9D2CE] px-3 py-1.5 text-sm text-[#2D202C] transition-colors duration-200 ease-in-out hover:bg-[#F8F5F3]"
+                        className="rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/80 px-3 py-1.5 text-sm text-[#2E192B] transition-colors duration-200 ease-in-out hover:bg-[rgba(206,163,120,0.12)]"
                     >
                         Manual Baseline Update
                     </button>
@@ -139,8 +139,8 @@ export default function ObservabilityBudgetsDashboard() {
             </header>
 
             <section className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-                <div className="space-y-3 rounded-2xl border border-[#E7E1DD] bg-[#FCFBFA] p-4">
-                    <h2 className="text-sm font-semibold text-[#2D202C]">Bundle vs Budget</h2>
+                <div className="space-y-3 rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-white/80 p-4">
+                    <h2 className="text-sm font-semibold text-[#2E192B]">Bundle vs Budget</h2>
                     <BudgetRow
                         label="First-load JS"
                         actual={`${report.latest.bundle.firstLoadKB} KB`}
@@ -161,8 +161,8 @@ export default function ObservabilityBudgetsDashboard() {
                     />
                 </div>
 
-                <div className="space-y-3 rounded-2xl border border-[#E7E1DD] bg-[#FCFBFA] p-4">
-                    <h2 className="text-sm font-semibold text-[#2D202C]">
+                <div className="space-y-3 rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-white/80 p-4">
+                    <h2 className="text-sm font-semibold text-[#2E192B]">
                         Web Vitals vs Thresholds
                     </h2>
                     <BudgetRow
@@ -195,8 +195,8 @@ export default function ObservabilityBudgetsDashboard() {
             <BudgetTrendCharts history={report.history} />
 
             <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                <article className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-                    <h3 className="text-sm font-semibold text-[#2D202C]">Regressions</h3>
+                <article className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
+                    <h3 className="text-sm font-semibold text-[#2E192B]">Regressions</h3>
                     {comparison.regressions.length ? (
                         <ul className="mt-3 space-y-1 text-sm text-red-700">
                             {comparison.regressions.map((item) => (
@@ -204,12 +204,14 @@ export default function ObservabilityBudgetsDashboard() {
                             ))}
                         </ul>
                     ) : (
-                        <p className="mt-3 text-sm text-[#8FA0B4]">No regressions detected.</p>
+                        <p className="mt-3 text-sm text-[rgba(46,25,43,0.55)]">
+                            No regressions detected.
+                        </p>
                     )}
                 </article>
 
-                <article className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-                    <h3 className="text-sm font-semibold text-[#2D202C]">Budget Violations</h3>
+                <article className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
+                    <h3 className="text-sm font-semibold text-[#2E192B]">Budget Violations</h3>
                     {comparison.violations.length ? (
                         <ul className="mt-3 space-y-1 text-sm text-red-700">
                             {comparison.violations.map((item) => (
@@ -217,7 +219,9 @@ export default function ObservabilityBudgetsDashboard() {
                             ))}
                         </ul>
                     ) : (
-                        <p className="mt-3 text-sm text-[#8FA0B4]">No budget violations.</p>
+                        <p className="mt-3 text-sm text-[rgba(46,25,43,0.55)]">
+                            No budget violations.
+                        </p>
                     )}
                 </article>
             </section>

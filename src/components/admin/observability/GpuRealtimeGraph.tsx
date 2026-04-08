@@ -61,7 +61,9 @@ export const GpuRealtimeGraph = memo(function GpuRealtimeGraph({
     }, [points]);
 
     if (points.length === 0) {
-        return <p className="text-sm text-[#8FA0B4]">No GPU time series data available.</p>;
+        return (
+            <p className="text-sm text-[rgba(46,25,43,0.55)]">No GPU time series data available.</p>
+        );
     }
 
     const fpsPath = buildPath(
@@ -89,7 +91,7 @@ export const GpuRealtimeGraph = memo(function GpuRealtimeGraph({
                 <path d={fpsPath} fill="none" stroke="#1D5394" strokeWidth="2.4" />
                 <path d={framePath} fill="none" stroke="#CEA277" strokeWidth="2.4" />
             </svg>
-            <div className="mt-2 flex items-center gap-4 text-xs text-[#5A6A7E]">
+            <div className="mt-2 flex items-center gap-4 text-xs text-[rgba(46,25,43,0.72)]">
                 <span className="inline-flex items-center gap-1">
                     <span className="h-[2px] w-3 rounded bg-[#1D5394]" /> FPS
                 </span>

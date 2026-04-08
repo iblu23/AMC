@@ -30,9 +30,9 @@ const TrendCard = memo(function TrendCard({
 }) {
     if (values.length === 0) {
         return (
-            <article className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-                <h3 className="text-sm font-semibold text-[#2D202C]">{title}</h3>
-                <p className="mt-2 text-sm text-[#8FA0B4]">No trend data.</p>
+            <article className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
+                <h3 className="text-sm font-semibold text-[#2E192B]">{title}</h3>
+                <p className="mt-2 text-sm text-[rgba(46,25,43,0.55)]">No trend data.</p>
             </article>
         );
     }
@@ -43,8 +43,8 @@ const TrendCard = memo(function TrendCard({
     const path = linePath(values, width, height, pad);
 
     return (
-        <article className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-            <h3 className="text-sm font-semibold text-[#2D202C]">{title}</h3>
+        <article className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
+            <h3 className="text-sm font-semibold text-[#2E192B]">{title}</h3>
             <svg viewBox={`0 0 ${width} ${height}`} className="mt-3 h-40 w-full">
                 <path d={path} fill="none" stroke={stroke} strokeWidth="2.5" />
             </svg>

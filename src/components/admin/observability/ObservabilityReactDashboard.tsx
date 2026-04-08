@@ -101,14 +101,14 @@ function sortRows(rows: RowStats[], key: SortKey, direction: SortDirection): Row
 
 const FlamegraphBars = memo(function FlamegraphBars({ rows }: { rows: RowStats[] }) {
     if (rows.length === 0) {
-        return <p className="text-sm text-[#8FA0B4]">No profiler data yet.</p>;
+        return <p className="text-sm text-[rgba(46,25,43,0.55)]">No profiler data yet.</p>;
     }
 
     const worst = Math.max(1, ...rows.map((row) => row.worst));
 
     return (
-        <section className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-            <h3 className="mb-3 text-sm font-semibold text-[#2D202C]">
+        <section className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
+            <h3 className="mb-3 text-sm font-semibold text-[#2E192B]">
                 Flamegraph (Top 10 Worst Components)
             </h3>
             <div className="space-y-2">
@@ -122,10 +122,10 @@ const FlamegraphBars = memo(function FlamegraphBars({ rows }: { rows: RowStats[]
                     return (
                         <div key={`${row.component}-${row.route}`} className="space-y-1">
                             <div className="flex items-center justify-between text-xs">
-                                <span className="truncate font-medium text-[#2D202C]">
+                                <span className="truncate font-medium text-[#2E192B]">
                                     {row.component}
                                 </span>
-                                <span className="text-[#5A6A7E]">{row.worst} ms</span>
+                                <span className="text-[rgba(46,25,43,0.72)]">{row.worst} ms</span>
                             </div>
                             <div className="h-4 rounded bg-[#F3F1EF]">
                                 <div
@@ -152,9 +152,9 @@ const StatsHeader = memo(function StatsHeader({
 }) {
     return (
         <section className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <article className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-                <p className="text-xs text-[#5A6A7E]">Components Tracked</p>
-                <p className="mt-1 text-xl font-bold text-[#2D202C]">{total}</p>
+            <article className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-white/85 p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_30px_rgba(46,25,43,0.06)]">
+                <p className="text-xs text-[rgba(46,25,43,0.72)]">Components Tracked</p>
+                <p className="mt-1 text-xl font-bold text-[#2E192B]">{total}</p>
             </article>
             <article className="rounded-2xl border border-red-200 bg-red-50 p-4 shadow-sm">
                 <p className="text-xs text-red-700">Renders &gt; 16ms</p>
@@ -238,17 +238,17 @@ export default function ObservabilityReactDashboard() {
 
     return (
         <main className="space-y-6 p-4 md:p-6" aria-label="React performance dashboard">
-            <header className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-                <h1 className="text-lg font-semibold text-[#2D202C]">
+            <header className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
+                <h1 className="text-lg font-semibold text-[#2E192B]">
                     Observability React Performance
                 </h1>
                 <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <label className="text-xs text-[#5A6A7E]">
+                    <label className="text-xs text-[rgba(46,25,43,0.72)]">
                         Route Filter
                         <select
                             value={selectedRoute}
                             onChange={(event) => setSelectedRoute(event.target.value)}
-                            className="mt-1 w-full rounded-lg border border-[#D9D2CE] bg-white px-2 py-1.5 text-sm"
+                            className="mt-1 w-full rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/90 px-2 py-1.5 text-sm text-[#2E192B]"
                         >
                             <option value="all">All routes</option>
                             {routeOptions.map((route) => (
@@ -258,13 +258,13 @@ export default function ObservabilityReactDashboard() {
                             ))}
                         </select>
                     </label>
-                    <label className="text-xs text-[#5A6A7E]">
+                    <label className="text-xs text-[rgba(46,25,43,0.72)]">
                         Component Search
                         <input
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
                             placeholder="Search component"
-                            className="mt-1 w-full rounded-lg border border-[#D9D2CE] bg-white px-2 py-1.5 text-sm"
+                            className="mt-1 w-full rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/90 px-2 py-1.5 text-sm text-[#2E192B]"
                         />
                     </label>
                 </div>
@@ -274,12 +274,14 @@ export default function ObservabilityReactDashboard() {
 
             <FlamegraphBars rows={worstTop10} />
 
-            <section className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-                <h3 className="mb-3 text-sm font-semibold text-[#2D202C]">
+            <section className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
+                <h3 className="mb-3 text-sm font-semibold text-[#2E192B]">
                     Component Render Table
                 </h3>
                 {rows.length === 0 ? (
-                    <p className="text-sm text-[#8FA0B4]">No React profiler samples available.</p>
+                    <p className="text-sm text-[rgba(46,25,43,0.55)]">
+                        No React profiler samples available.
+                    </p>
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="min-w-full text-left text-xs">

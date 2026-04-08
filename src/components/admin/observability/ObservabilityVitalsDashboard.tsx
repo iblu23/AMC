@@ -29,10 +29,10 @@ interface MetricStats {
 const VITALS: VitalName[] = ['LCP', 'INP', 'CLS', 'FCP', 'TTFB'];
 
 const STATUS_STYLES: Record<MetricStats['status'], string> = {
-    improved: 'text-emerald-700 bg-emerald-50 border-emerald-200',
-    regressed: 'text-red-700 bg-red-50 border-red-200',
-    stable: 'text-amber-700 bg-amber-50 border-amber-200',
-    'no-baseline': 'text-slate-700 bg-slate-50 border-slate-200',
+    improved: 'text-[#1E5A3C] bg-[#F3FBF6] border-[#BFDCCF]',
+    regressed: 'text-[#8A1F1F] bg-[#FFF4F4] border-[#F2C6C6]',
+    stable: 'text-[#7A4A12] bg-[#FFF8F0] border-[#EBCFA8]',
+    'no-baseline': 'text-[rgba(46,25,43,0.72)] bg-[#F8F5F3] border-[rgba(206,163,120,0.28)]',
 };
 
 function formatMetric(name: VitalName, value: number | null): string {
@@ -132,35 +132,35 @@ export const MetricCard = memo(function MetricCard({ stat }: { stat: MetricStats
             : `${stat.delta > 0 ? '+' : ''}${stat.name === 'CLS' ? stat.delta.toFixed(3) : Math.round(stat.delta)}${stat.name === 'CLS' ? '' : ' ms'}`;
 
     return (
-        <article className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
+        <article className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
             <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-[#2D202C]">{stat.name}</h3>
+                <h3 className="text-sm font-semibold text-[#2E192B]">{stat.name}</h3>
                 <span
                     className={`rounded-md border px-2 py-1 text-[11px] font-semibold ${statusClass}`}
                 >
                     {stat.status}
                 </span>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-[#5A6A7E]">
+            <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-[rgba(46,25,43,0.72)]">
                 <div>
                     <p>Current session</p>
-                    <p className="mt-1 text-base font-bold text-[#2D202C]">
+                    <p className="mt-1 text-base font-bold text-[#2E192B]">
                         {formatMetric(stat.name, stat.current)}
                     </p>
                 </div>
                 <div>
                     <p>Delta vs baseline p75</p>
-                    <p className="mt-1 text-base font-bold text-[#2D202C]">{deltaText}</p>
+                    <p className="mt-1 text-base font-bold text-[#2E192B]">{deltaText}</p>
                 </div>
                 <div>
                     <p>Average</p>
-                    <p className="mt-1 text-base font-bold text-[#2D202C]">
+                    <p className="mt-1 text-base font-bold text-[#2E192B]">
                         {formatMetric(stat.name, stat.avg)}
                     </p>
                 </div>
                 <div>
                     <p>P75</p>
-                    <p className="mt-1 text-base font-bold text-[#2D202C]">
+                    <p className="mt-1 text-base font-bold text-[#2E192B]">
                         {formatMetric(stat.name, stat.p75)}
                     </p>
                 </div>
@@ -181,7 +181,7 @@ export const MetricsGrid = memo(function MetricsGrid({ stats }: { stats: MetricS
 
 function TimeSeriesChart({ points }: { points: Array<{ time: number; value: number }> }) {
     if (points.length === 0) {
-        return <p className="text-sm text-[#8FA0B4]">No time series data.</p>;
+        return <p className="text-sm text-[rgba(46,25,43,0.55)]">No time series data.</p>;
     }
 
     const width = 720;
@@ -210,7 +210,7 @@ function TimeSeriesChart({ points }: { points: Array<{ time: number; value: numb
 
 function HistogramChart({ bars }: { bars: Array<{ label: string; count: number }> }) {
     if (bars.length === 0) {
-        return <p className="text-sm text-[#8FA0B4]">No distribution data.</p>;
+        return <p className="text-sm text-[rgba(46,25,43,0.55)]">No distribution data.</p>;
     }
 
     const maxCount = Math.max(1, ...bars.map((bar) => bar.count));
@@ -251,8 +251,8 @@ export const VitalsChart = memo(function VitalsChart({
     );
 
     return (
-        <section className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-            <h4 className="mb-3 text-sm font-semibold text-[#2D202C]">
+        <section className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
+            <h4 className="mb-3 text-sm font-semibold text-[#2E192B]">
                 {metric} Trend and Distribution
             </h4>
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -390,24 +390,24 @@ export default function ObservabilityVitalsDashboard() {
 
     return (
         <main className="space-y-6 p-4 md:p-6" aria-label="Web vitals dashboard">
-            <header className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
+            <header className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-lg font-semibold text-[#2D202C]">
+                    <h1 className="text-lg font-semibold text-[#2E192B]">
                         Observability Web Vitals
                     </h1>
                     <button
                         type="button"
                         onClick={() => setPaused((value) => !value)}
-                        className="rounded-lg border border-[#D9D2CE] px-3 py-1.5 text-sm font-medium text-[#2D202C] transition-colors duration-200 ease-in-out hover:bg-[#F8F5F3]"
+                        className="rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/80 px-3 py-1.5 text-sm font-medium text-[#2E192B] transition-colors duration-200 ease-in-out hover:bg-[rgba(206,163,120,0.12)]"
                     >
                         {paused ? 'Resume Live' : 'Pause Live'}
                     </button>
                 </div>
                 <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-                    <label className="text-xs text-[#5A6A7E]">
+                    <label className="text-xs text-[rgba(46,25,43,0.72)]">
                         Route
                         <select
-                            className="mt-1 w-full rounded-lg border border-[#D9D2CE] bg-white px-2 py-1.5 text-sm"
+                            className="mt-1 w-full rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/90 px-2 py-1.5 text-sm text-[#2E192B]"
                             value={selectedRoute}
                             onChange={(event) => setSelectedRoute(event.target.value)}
                         >
@@ -419,10 +419,10 @@ export default function ObservabilityVitalsDashboard() {
                             ))}
                         </select>
                     </label>
-                    <label className="text-xs text-[#5A6A7E]">
+                    <label className="text-xs text-[rgba(46,25,43,0.72)]">
                         Device Type
                         <select
-                            className="mt-1 w-full rounded-lg border border-[#D9D2CE] bg-white px-2 py-1.5 text-sm"
+                            className="mt-1 w-full rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/90 px-2 py-1.5 text-sm text-[#2E192B]"
                             value={selectedDevice}
                             onChange={(event) => setSelectedDevice(event.target.value)}
                         >
@@ -434,10 +434,10 @@ export default function ObservabilityVitalsDashboard() {
                             ))}
                         </select>
                     </label>
-                    <label className="text-xs text-[#5A6A7E]">
+                    <label className="text-xs text-[rgba(46,25,43,0.72)]">
                         Connection Type
                         <select
-                            className="mt-1 w-full rounded-lg border border-[#D9D2CE] bg-white px-2 py-1.5 text-sm"
+                            className="mt-1 w-full rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/90 px-2 py-1.5 text-sm text-[#2E192B]"
                             value={selectedConnection}
                             onChange={(event) => setSelectedConnection(event.target.value)}
                         >
@@ -453,7 +453,7 @@ export default function ObservabilityVitalsDashboard() {
             </header>
 
             {stats.length === 0 ? (
-                <section className="rounded-2xl border border-dashed border-[#D9D2CE] bg-white p-8 text-center text-sm text-[#8FA0B4]">
+                <section className="rounded-[2rem] border border-dashed border-[rgba(206,163,120,0.28)] bg-white/80 p-8 text-center text-sm text-[rgba(46,25,43,0.55)]">
                     No vitals data available yet.
                 </section>
             ) : (

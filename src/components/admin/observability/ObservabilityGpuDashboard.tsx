@@ -25,8 +25,8 @@ const AlertChip = memo(function AlertChip({ active, label }: { active: boolean; 
         <span
             className={`rounded-md border px-2 py-1 text-xs font-semibold ${
                 active
-                    ? 'border-red-200 bg-red-50 text-red-700'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    ? 'border-[#F2C6C6] bg-[#FFF4F4] text-[#8A1F1F]'
+                    : 'border-[#BFDCCF] bg-[#F3FBF6] text-[#1E5A3C]'
             }`}
         >
             {label}: {active ? 'alert' : 'ok'}
@@ -115,9 +115,9 @@ export default function ObservabilityGpuDashboard() {
 
     return (
         <main className="space-y-6 p-4 md:p-6" aria-label="GPU observability dashboard">
-            <header className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
+            <header className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h1 className="text-lg font-semibold text-[#2D202C]">
+                    <h1 className="text-lg font-semibold text-[#2E192B]">
                         Observability GPU Performance
                     </h1>
                     <div className="flex items-center gap-2">
@@ -127,7 +127,7 @@ export default function ObservabilityGpuDashboard() {
                             className={`rounded-lg border px-3 py-1.5 text-sm transition-colors duration-200 ease-in-out ${
                                 mode === 'low'
                                     ? 'border-[#1D5394] bg-[#1D5394] text-white'
-                                    : 'border-[#D9D2CE] text-[#2D202C]'
+                                    : 'border-[rgba(206,163,120,0.28)] text-[#2E192B]'
                             }`}
                         >
                             Low Mode
@@ -138,7 +138,7 @@ export default function ObservabilityGpuDashboard() {
                             className={`rounded-lg border px-3 py-1.5 text-sm transition-colors duration-200 ease-in-out ${
                                 mode === 'high'
                                     ? 'border-[#1D5394] bg-[#1D5394] text-white'
-                                    : 'border-[#D9D2CE] text-[#2D202C]'
+                                    : 'border-[rgba(206,163,120,0.28)] text-[#2E192B]'
                             }`}
                         >
                             High Mode
@@ -146,15 +146,15 @@ export default function ObservabilityGpuDashboard() {
                     </div>
                 </div>
                 <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-                    <label className="text-xs text-[#5A6A7E]">
+                    <label className="text-xs text-[rgba(46,25,43,0.72)]">
                         Scene Identifier
                         <input
                             value={sceneId}
                             onChange={(event) => setSceneId(event.target.value || 'unknown-scene')}
-                            className="mt-1 w-full rounded-lg border border-[#D9D2CE] bg-white px-2 py-1.5 text-sm"
+                            className="mt-1 w-full rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/90 px-2 py-1.5 text-sm text-[#2E192B]"
                         />
                     </label>
-                    <label className="flex items-end gap-2 text-xs text-[#5A6A7E]">
+                    <label className="flex items-end gap-2 text-xs text-[rgba(46,25,43,0.72)]">
                         <input
                             type="checkbox"
                             checked={showStatsPanel}
@@ -166,37 +166,39 @@ export default function ObservabilityGpuDashboard() {
             </header>
 
             <section className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-                <article className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-                    <p className="text-xs text-[#5A6A7E]">FPS</p>
-                    <p className="mt-1 text-2xl font-bold text-[#2D202C]">
+                <article className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-white/85 p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_30px_rgba(46,25,43,0.06)]">
+                    <p className="text-xs text-[rgba(46,25,43,0.72)]">FPS</p>
+                    <p className="mt-1 text-2xl font-bold text-[#2E192B]">
                         {latestPayload.fps.toFixed(1)}
                     </p>
-                    <p className="text-xs text-[#8FA0B4]">Rolling: {rolling.fps.toFixed(1)}</p>
+                    <p className="text-xs text-[rgba(46,25,43,0.55)]">
+                        Rolling: {rolling.fps.toFixed(1)}
+                    </p>
                 </article>
-                <article className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-                    <p className="text-xs text-[#5A6A7E]">Frame Time</p>
-                    <p className="mt-1 text-2xl font-bold text-[#2D202C]">
+                <article className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-white/85 p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_30px_rgba(46,25,43,0.06)]">
+                    <p className="text-xs text-[rgba(46,25,43,0.72)]">Frame Time</p>
+                    <p className="mt-1 text-2xl font-bold text-[#2E192B]">
                         {latestPayload.frameTimeMs.toFixed(1)} ms
                     </p>
-                    <p className="text-xs text-[#8FA0B4]">
+                    <p className="text-xs text-[rgba(46,25,43,0.55)]">
                         Rolling: {rolling.frameTime.toFixed(1)} ms
                     </p>
                 </article>
-                <article className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-                    <p className="text-xs text-[#5A6A7E]">Draw Calls</p>
-                    <p className="mt-1 text-2xl font-bold text-[#2D202C]">
+                <article className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-white/85 p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_30px_rgba(46,25,43,0.06)]">
+                    <p className="text-xs text-[rgba(46,25,43,0.72)]">Draw Calls</p>
+                    <p className="mt-1 text-2xl font-bold text-[#2E192B]">
                         {Math.round(latestPayload.drawCalls)}
                     </p>
-                    <p className="text-xs text-[#8FA0B4]">
+                    <p className="text-xs text-[rgba(46,25,43,0.55)]">
                         Rolling: {rolling.drawCalls.toFixed(1)}
                     </p>
                 </article>
-                <article className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-                    <p className="text-xs text-[#5A6A7E]">Memory Usage</p>
-                    <p className="mt-1 text-2xl font-bold text-[#2D202C]">
+                <article className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-white/85 p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_30px_rgba(46,25,43,0.06)]">
+                    <p className="text-xs text-[rgba(46,25,43,0.72)]">Memory Usage</p>
+                    <p className="mt-1 text-2xl font-bold text-[#2E192B]">
                         {latestPayload.memoryMb.toFixed(1)} MB
                     </p>
-                    <p className="text-xs text-[#8FA0B4]">
+                    <p className="text-xs text-[rgba(46,25,43,0.55)]">
                         Rolling: {rolling.memory.toFixed(1)} MB
                     </p>
                 </article>
@@ -205,19 +207,19 @@ export default function ObservabilityGpuDashboard() {
             <section className="flex flex-wrap items-center gap-2">
                 <AlertChip active={alertState.lowFps} label="FPS < 30" />
                 <AlertChip active={alertState.highDrawCalls} label="Draw calls > 300" />
-                <span className="rounded-md border border-[#D9D2CE] bg-white px-2 py-1 text-xs text-[#5A6A7E]">
+                <span className="rounded-md border border-[rgba(206,163,120,0.28)] bg-white/85 px-2 py-1 text-xs text-[rgba(46,25,43,0.72)]">
                     Scene: {latestPayload.sceneIdentifier}
                 </span>
-                <span className="rounded-md border border-[#D9D2CE] bg-white px-2 py-1 text-xs text-[#5A6A7E]">
+                <span className="rounded-md border border-[rgba(206,163,120,0.28)] bg-white/85 px-2 py-1 text-xs text-[rgba(46,25,43,0.72)]">
                     Objects: {latestPayload.objectCount}
                 </span>
-                <span className="rounded-md border border-[#D9D2CE] bg-white px-2 py-1 text-xs text-[#5A6A7E]">
+                <span className="rounded-md border border-[rgba(206,163,120,0.28)] bg-white/85 px-2 py-1 text-xs text-[rgba(46,25,43,0.72)]">
                     Mode: {mode}
                 </span>
             </section>
 
-            <section className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-                <h2 className="mb-3 text-sm font-semibold text-[#2D202C]">Real-Time Graph</h2>
+            <section className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
+                <h2 className="mb-3 text-sm font-semibold text-[#2E192B]">Real-Time Graph</h2>
                 <GpuRealtimeGraph points={points} />
             </section>
         </main>

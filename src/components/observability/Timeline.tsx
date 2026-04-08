@@ -131,20 +131,20 @@ export const Timeline = memo(function Timeline({
 
     if (events.length === 0) {
         return (
-            <section className="rounded-2xl border border-[#E7E1DD] bg-white p-6 text-sm text-[#8FA0B4]">
+            <section className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-white/80 p-6 text-sm text-[rgba(46,25,43,0.55)]">
                 No timeline events yet.
             </section>
         );
     }
 
     return (
-        <section className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
+        <section className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
             <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-[#2D202C]">Timeline</h3>
-                <div className="flex items-center gap-2 text-xs text-[#5A6A7E]">
+                <h3 className="text-sm font-semibold text-[#2E192B]">Timeline</h3>
+                <div className="flex items-center gap-2 text-xs text-[rgba(46,25,43,0.72)]">
                     <button
                         type="button"
-                        className="rounded border border-[#D9D2CE] px-2 py-1"
+                        className="rounded border border-[rgba(206,163,120,0.28)] bg-white/85 px-2 py-1"
                         onClick={() => setZoom((value) => Math.max(1, value * 0.9))}
                     >
                         -
@@ -152,21 +152,21 @@ export const Timeline = memo(function Timeline({
                     <span>{zoom.toFixed(1)}x</span>
                     <button
                         type="button"
-                        className="rounded border border-[#D9D2CE] px-2 py-1"
+                        className="rounded border border-[rgba(206,163,120,0.28)] bg-white/85 px-2 py-1"
                         onClick={() => setZoom((value) => Math.min(8, value * 1.1))}
                     >
                         +
                     </button>
                     <button
                         type="button"
-                        className="rounded border border-[#D9D2CE] px-2 py-1"
+                        className="rounded border border-[rgba(206,163,120,0.28)] bg-white/85 px-2 py-1"
                         onClick={() => setPan((value) => Math.max(0, value - 0.05))}
                     >
                         Pan-
                     </button>
                     <button
                         type="button"
-                        className="rounded border border-[#D9D2CE] px-2 py-1"
+                        className="rounded border border-[rgba(206,163,120,0.28)] bg-white/85 px-2 py-1"
                         onClick={() => setPan((value) => Math.min(1, value + 0.05))}
                     >
                         Pan+
@@ -176,16 +176,26 @@ export const Timeline = memo(function Timeline({
 
             <div
                 ref={containerRef}
-                className="relative h-[190px] overflow-hidden rounded-lg border border-[#EDE7E2] bg-[#FCFBFA]"
+                className="relative h-[190px] overflow-hidden rounded-lg border border-[rgba(206,163,120,0.18)] bg-white/75"
                 onWheel={onWheel}
                 onPointerDown={onPointerDown}
                 onPointerUp={onPointerUp}
             >
-                <div className="absolute left-2 top-2 text-[10px] text-[#8FA0B4]">Vitals</div>
-                <div className="absolute left-2 top-9 text-[10px] text-[#8FA0B4]">React</div>
-                <div className="absolute left-2 top-16 text-[10px] text-[#8FA0B4]">API</div>
-                <div className="absolute left-2 top-23 text-[10px] text-[#8FA0B4]">DB</div>
-                <div className="absolute left-2 top-30 text-[10px] text-[#8FA0B4]">GPU</div>
+                <div className="absolute left-2 top-2 text-[10px] text-[rgba(46,25,43,0.55)]">
+                    Vitals
+                </div>
+                <div className="absolute left-2 top-9 text-[10px] text-[rgba(46,25,43,0.55)]">
+                    React
+                </div>
+                <div className="absolute left-2 top-16 text-[10px] text-[rgba(46,25,43,0.55)]">
+                    API
+                </div>
+                <div className="absolute left-2 top-23 text-[10px] text-[rgba(46,25,43,0.55)]">
+                    DB
+                </div>
+                <div className="absolute left-2 top-30 text-[10px] text-[rgba(46,25,43,0.55)]">
+                    GPU
+                </div>
 
                 {visibleEvents.map((event) => {
                     const perfTime = Number(event.metadata?.perfTime ?? event.timestamp);
@@ -212,7 +222,7 @@ export const Timeline = memo(function Timeline({
 
             {tooltip.event ? (
                 <div
-                    className="pointer-events-none fixed z-[2000] rounded border border-[#D9D2CE] bg-white px-2 py-1 text-xs text-[#2D202C] shadow"
+                    className="pointer-events-none fixed z-[2000] rounded border border-[rgba(206,163,120,0.28)] bg-white/95 px-2 py-1 text-xs text-[#2E192B] shadow"
                     style={{ left: tooltip.x + 12, top: tooltip.y + 12 }}
                 >
                     <div className="font-semibold">{tooltip.event.name}</div>

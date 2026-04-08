@@ -94,14 +94,14 @@ const TraceList = memo(function TraceList({
     onSelect: (traceId: string) => void;
 }) {
     if (rows.length === 0) {
-        return <p className="text-sm text-[#8FA0B4]">No traces available.</p>;
+        return <p className="text-sm text-[rgba(46,25,43,0.55)]">No traces available.</p>;
     }
 
     return (
         <div className="max-h-[420px] overflow-auto">
             <table className="min-w-full text-left text-xs">
                 <thead>
-                    <tr className="border-b border-[#EEE8E4] text-[#5A6A7E]">
+                    <tr className="border-b border-[#EEE8E4] text-[rgba(46,25,43,0.72)]">
                         <th className="px-2 py-2">trace_id</th>
                         <th className="px-2 py-2">route</th>
                         <th className="px-2 py-2">duration</th>
@@ -121,12 +121,14 @@ const TraceList = memo(function TraceList({
                             }`}
                             onClick={() => onSelect(row.traceId)}
                         >
-                            <td className="px-2 py-2 font-medium text-[#2D202C]">{row.traceId}</td>
-                            <td className="px-2 py-2 text-[#5A6A7E]">{row.route}</td>
-                            <td className="px-2 py-2 text-[#5A6A7E]">
+                            <td className="px-2 py-2 font-medium text-[#2E192B]">{row.traceId}</td>
+                            <td className="px-2 py-2 text-[rgba(46,25,43,0.72)]">{row.route}</td>
+                            <td className="px-2 py-2 text-[rgba(46,25,43,0.72)]">
                                 {Math.round(row.duration)} ms
                             </td>
-                            <td className="px-2 py-2 text-[#5A6A7E]">{row.spanCount}</td>
+                            <td className="px-2 py-2 text-[rgba(46,25,43,0.72)]">
+                                {row.spanCount}
+                            </td>
                         </tr>
                     ))}
                 </tbody>
@@ -184,10 +186,10 @@ export default function ObservabilityTracesDashboard() {
 
     return (
         <main className="space-y-6 p-4 md:p-6" aria-label="Tracing dashboard">
-            <header className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-                <h1 className="text-lg font-semibold text-[#2D202C]">Observability Traces</h1>
+            <header className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
+                <h1 className="text-lg font-semibold text-[#2E192B]">Observability Traces</h1>
                 <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <label className="text-xs text-[#5A6A7E]">
+                    <label className="text-xs text-[rgba(46,25,43,0.72)]">
                         Min Duration (ms)
                         <input
                             type="number"
@@ -196,10 +198,10 @@ export default function ObservabilityTracesDashboard() {
                             onChange={(event) =>
                                 setMinDuration(Math.max(0, Number(event.target.value) || 0))
                             }
-                            className="mt-1 w-full rounded-lg border border-[#D9D2CE] bg-white px-2 py-1.5 text-sm"
+                            className="mt-1 w-full rounded-lg border border-[rgba(206,163,120,0.28)] bg-white/90 px-2 py-1.5 text-sm text-[#2E192B]"
                         />
                     </label>
-                    <label className="flex items-end gap-2 text-xs text-[#5A6A7E]">
+                    <label className="flex items-end gap-2 text-xs text-[rgba(46,25,43,0.72)]">
                         <input
                             type="checkbox"
                             checked={errorsOnly}
@@ -210,8 +212,8 @@ export default function ObservabilityTracesDashboard() {
                 </div>
             </header>
 
-            <section className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-                <h2 className="mb-3 text-sm font-semibold text-[#2D202C]">
+            <section className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
+                <h2 className="mb-3 text-sm font-semibold text-[#2E192B]">
                     Trace List (Latest First)
                 </h2>
                 <TraceList

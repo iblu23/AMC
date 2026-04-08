@@ -79,40 +79,40 @@ export const TraceViewer = memo(function TraceViewer({ traceId, traces }: TraceV
 
     if (!traceId) {
         return (
-            <section className="rounded-2xl border border-dashed border-[#D9D2CE] bg-white p-6 text-center text-sm text-[#8FA0B4]">
+            <section className="rounded-[2rem] border border-dashed border-[rgba(206,163,120,0.28)] bg-white/80 p-6 text-center text-sm text-[rgba(46,25,43,0.55)]">
                 Select a trace to view full timeline.
             </section>
         );
     }
 
     return (
-        <section className="space-y-4 rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
+        <section className="space-y-4 rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
             <header className="grid grid-cols-2 gap-3 text-xs md:grid-cols-6">
                 <div>
-                    <p className="text-[#5A6A7E]">Trace ID</p>
-                    <p className="truncate font-semibold text-[#2D202C]">{traceId}</p>
+                    <p className="text-[rgba(46,25,43,0.72)]">Trace ID</p>
+                    <p className="truncate font-semibold text-[#2E192B]">{traceId}</p>
                 </div>
                 <div>
-                    <p className="text-[#5A6A7E]">Total Duration</p>
-                    <p className="font-semibold text-[#2D202C]">
+                    <p className="text-[rgba(46,25,43,0.72)]">Total Duration</p>
+                    <p className="font-semibold text-[#2E192B]">
                         {Math.round(summary.duration)} ms
                     </p>
                 </div>
                 <div>
-                    <p className="text-[#5A6A7E]">Route</p>
-                    <p className="truncate font-semibold text-[#2D202C]">{summary.route}</p>
+                    <p className="text-[rgba(46,25,43,0.72)]">Route</p>
+                    <p className="truncate font-semibold text-[#2E192B]">{summary.route}</p>
                 </div>
                 <div>
-                    <p className="text-[#5A6A7E]">API Calls</p>
-                    <p className="font-semibold text-[#2D202C]">{summary.apiCalls}</p>
+                    <p className="text-[rgba(46,25,43,0.72)]">API Calls</p>
+                    <p className="font-semibold text-[#2E192B]">{summary.apiCalls}</p>
                 </div>
                 <div>
-                    <p className="text-[#5A6A7E]">DB Queries</p>
-                    <p className="font-semibold text-[#2D202C]">{summary.dbQueries}</p>
+                    <p className="text-[rgba(46,25,43,0.72)]">DB Queries</p>
+                    <p className="font-semibold text-[#2E192B]">{summary.dbQueries}</p>
                 </div>
                 <div>
-                    <p className="text-[#5A6A7E]">Slow/Error</p>
-                    <p className="font-semibold text-[#2D202C]">
+                    <p className="text-[rgba(46,25,43,0.72)]">Slow/Error</p>
+                    <p className="font-semibold text-[#2E192B]">
                         {summary.slowCount}/{summary.errorCount}
                     </p>
                 </div>

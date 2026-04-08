@@ -28,14 +28,16 @@ export const DrilldownPanel = memo(function DrilldownPanel({
     }, [graph.edges, graph.nodes, selectedEvent]);
 
     return (
-        <section className="rounded-2xl border border-[#E7E1DD] bg-white p-4 shadow-sm">
-            <h3 className="text-sm font-semibold text-[#2D202C]">Drilldown</h3>
+        <section className="rounded-[2rem] border border-[rgba(206,163,120,0.18)] bg-[linear-gradient(160deg,rgba(255,253,250,0.94)_0%,rgba(252,248,242,0.92)_45%,rgba(250,245,238,0.90)_100%)] p-4 shadow-[0_1px_0_rgba(255,255,255,0.92)_inset,0_12px_40px_rgba(46,25,43,0.08)]">
+            <h3 className="text-sm font-semibold text-[#2E192B]">Drilldown</h3>
             {!selectedEvent ? (
-                <p className="mt-2 text-sm text-[#8FA0B4]">Select an event from timeline.</p>
+                <p className="mt-2 text-sm text-[rgba(46,25,43,0.55)]">
+                    Select an event from timeline.
+                </p>
             ) : (
                 <>
-                    <div className="mt-2 rounded-lg border border-[#EDE7E2] bg-[#FCFBFA] p-3 text-xs text-[#5A6A7E]">
-                        <div className="font-semibold text-[#2D202C]">{selectedEvent.name}</div>
+                    <div className="mt-2 rounded-lg border border-[rgba(206,163,120,0.18)] bg-white/75 p-3 text-xs text-[rgba(46,25,43,0.72)]">
+                        <div className="font-semibold text-[#2E192B]">{selectedEvent.name}</div>
                         <div>Type: {selectedEvent.type}</div>
                         <div>Route: {selectedEvent.route || 'unknown'}</div>
                         <div>Duration: {Math.round(Number(selectedEvent.duration ?? 0))}ms</div>
@@ -45,7 +47,7 @@ export const DrilldownPanel = memo(function DrilldownPanel({
                         {related.map((event) => (
                             <div
                                 key={event.id}
-                                className="rounded border border-[#EDE7E2] bg-white px-2 py-1 text-[#5A6A7E]"
+                                className="rounded border border-[rgba(206,163,120,0.18)] bg-white/85 px-2 py-1 text-[rgba(46,25,43,0.72)]"
                             >
                                 {event.type} · {event.name} ·{' '}
                                 {Math.round(Number(event.duration ?? 0))}ms
