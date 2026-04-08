@@ -14,7 +14,6 @@ import {
     Users,
     Newspaper,
     Image,
-    Calendar,
     Settings,
     DollarSign,
     Stethoscope,
@@ -41,7 +40,6 @@ const WebAnalyticsDashboard = lazy(() => import('./WebAnalyticsDashboard'));
 const StaffManager = lazy(() => import('./StaffManager'));
 const NewsManager = lazy(() => import('./NewsManager'));
 const ImageManager = lazy(() => import('./ImageManager'));
-const BookingManager = lazy(() => import('./BookingManager'));
 const ClientMessagesManager = lazy(() => import('./ClientMessagesManager'));
 const ServiceManager = lazy(() => import('./ServiceManager'));
 const PriceManager = lazy(() => import('./PriceManagerUnified'));
@@ -74,7 +72,6 @@ type TabType =
     | 'staff'
     | 'news'
     | 'images'
-    | 'bookings'
     | 'client-messages'
     | 'services'
     | 'prices'
@@ -96,7 +93,6 @@ const VALID_TABS: readonly TabType[] = [
     'staff',
     'news',
     'images',
-    'bookings',
     'client-messages',
     'services',
     'prices',
@@ -153,11 +149,6 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
     images: {
         name: 'Image Management',
         description: 'Media and gallery asset management module.',
-        seoFocus: false,
-    },
-    bookings: {
-        name: 'Booking Management',
-        description: 'Appointment lifecycle and schedule management module.',
         seoFocus: false,
     },
     'client-messages': {
@@ -234,13 +225,6 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
 };
 
 interface DashboardStats {
-    bookings: {
-        total: number;
-        pending: number;
-        confirmed: number;
-        completed: number;
-        today: number;
-    };
     revenue: {
         total: number;
         last30Days: number;
@@ -253,36 +237,6 @@ interface DashboardStats {
         procedures: number;
         patients: number;
     };
-    patientBookings: {
-        total: number;
-        pending: number;
-        confirmed: number;
-    };
-    recentBookings: Array<{
-        id: number;
-        booking_reference: string;
-        customer_name: string;
-        booking_date: string;
-        booking_time: string;
-        status: string;
-        amount: number;
-        staff_name?: string;
-        service_name?: string;
-    }>;
-    upcomingToday: Array<{
-        id: number;
-        booking_reference: string;
-        customer_name: string;
-        booking_time: string;
-        status: string;
-        staff_name?: string;
-        service_name?: string;
-    }>;
-    bookingsByCategory: Array<{
-        category: string;
-        count: number;
-        revenue: number;
-    }>;
     websiteVisits: {
         total: number;
         today: number;
@@ -318,13 +272,8 @@ export default function AdminDashboard() {
         role: string;
     } | null>(null);
     const [stats, setStats] = useState<DashboardStats>({
-        bookings: { total: 0, pending: 0, confirmed: 0, completed: 0, today: 0 },
         revenue: { total: 0, last30Days: 0, last7Days: 0 },
         counts: { staff: 0, news: 0, services: 0, procedures: 0, patients: 0 },
-        patientBookings: { total: 0, pending: 0, confirmed: 0 },
-        recentBookings: [],
-        upcomingToday: [],
-        bookingsByCategory: [],
         websiteVisits: { total: 0, today: 0 },
     });
     const [loading, setLoading] = useState(true);
@@ -441,19 +390,7 @@ export default function AdminDashboard() {
             }
 
             const dashboardStats = await adminApi.getDashboardStats({
-                fields: [
-                    'bookings',
-                    'revenue',
-                    'counts',
-                    'patientBookings',
-                    'recentBookings',
-                    'upcomingToday',
-                    'bookingsByCategory',
-                    'websiteVisits',
-                ],
-                recentLimit: 5,
-                upcomingLimit: 20,
-                categoriesLimit: 10,
+                fields: ['revenue', 'counts', 'websiteVisits'],
             });
             if (dashboardStats.data) {
                 setStats(dashboardStats.data);
@@ -464,13 +401,8 @@ export default function AdminDashboard() {
             logger.error('Failed to load dashboard:', { error: error });
             // Fallback to default stats instead of redirecting
             setStats({
-                bookings: { total: 0, pending: 0, confirmed: 0, completed: 0, today: 0 },
                 revenue: { total: 0, last30Days: 0, last7Days: 0 },
                 counts: { staff: 0, news: 0, services: 0, procedures: 0, patients: 0 },
-                patientBookings: { total: 0, pending: 0, confirmed: 0 },
-                recentBookings: [],
-                upcomingToday: [],
-                bookingsByCategory: [],
                 websiteVisits: { total: 0, today: 0 },
             });
 
@@ -582,7 +514,6 @@ export default function AdminDashboard() {
             label: t('admin.nav.analytics', { defaultValue: 'Analytics' }),
             icon: BarChart3,
         },
-        { id: 'bookings' as TabType, label: t('admin.nav.bookings'), icon: Calendar },
         {
             id: 'client-messages' as TabType,
             label: t('admin.nav.clientMessages', { defaultValue: 'Wiadomości klientów' }),
@@ -827,7 +758,6 @@ export default function AdminDashboard() {
                         {activeTab === 'staff' && <StaffManager />}
                         {activeTab === 'news' && <NewsManager />}
                         {activeTab === 'images' && <ImageManager />}
-                        {activeTab === 'bookings' && <BookingManager />}
                         {activeTab === 'client-messages' && (
                             <ClientMessagesManager
                                 onUnreadCountChange={setClientMessagesUnreadCount}

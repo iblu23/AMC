@@ -25,6 +25,8 @@ interface ProcedureItemView {
     image?: string;
     name?: string;
     description?: string;
+    duration?: number;
+    price?: number;
 }
 
 interface ProcedureFiltersProps {
@@ -66,29 +68,29 @@ const SubcategorySection = memo(
             <div className="group/sub-section">
                 <button
                     onClick={onToggle}
-                    className="w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--beige-richest-hex,#cea277)]/50 rounded-xl"
+                    className="w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--beige-richest-hex,#cea277)]/55 focus-visible:ring-offset-2 focus-visible:ring-offset-[rgba(255,253,250,0.75)] dark:focus-visible:ring-offset-[rgba(30,18,25,0.75)] rounded-2xl"
                     aria-expanded={isExpanded}
                 >
-                    <div className="flex items-center justify-between p-4 sm:p-5 rounded-xl bg-[color:var(--beige-lightest-hex,#f6ede3)]/80 backdrop-blur-sm border border-[color:var(--beige-medium-hex,#ddcab7)]/70 hover:border-[color:var(--beige-rich-hex,#d6b79a)] hover:bg-[color:var(--beige-pearl-hex,#fbf7f1)] transition-all duration-300 shadow-[0_12px_28px_rgba(133,96,68,0.08)] hover:shadow-[0_16px_36px_rgba(133,96,68,0.12)]">
-                        <div className="flex items-center gap-3">
-                            <div className="w-1.5 h-8 rounded-full bg-gradient-to-b from-[color:var(--beige-richest-hex,#cea277)] to-[color:var(--beige-rich-hex,#d6b79a)]" />
-                            <h4 className="text-lg sm:text-xl font-medium text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight">
+                    <div className="grid grid-cols-[1fr_auto] items-center gap-3 rounded-2xl border border-[color:var(--beige-medium-hex,#ddcab7)]/70 bg-[color:var(--beige-lightest-hex,#f6ede3)]/76 backdrop-blur-[10px] px-3.5 py-3 sm:px-5 sm:py-4 transition-all duration-300 hover:border-[color:var(--beige-rich-hex,#d6b79a)] hover:bg-[color:var(--beige-pearl-hex,#fbf7f1)]/88 shadow-[0_10px_24px_rgba(133,96,68,0.08),inset_0_1px_0_rgba(255,255,255,0.42)] hover:shadow-[0_14px_32px_rgba(133,96,68,0.12)]">
+                        <div className="min-w-0 flex items-center gap-2.5 sm:gap-3">
+                            <div className="w-1.5 h-7 sm:h-8 rounded-full bg-gradient-to-b from-[color:var(--beige-richest-hex,#cea277)] to-[color:var(--beige-rich-hex,#d6b79a)]" />
+                            <h4 className="truncate text-lg sm:text-xl lg:text-[1.375rem] font-medium text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight">
                                 {t(
                                     `proceduresDetailed.categories.${categoryKey}.subcategories.${sub.key}.title`,
                                     { defaultValue: sub.name }
                                 )}
                             </h4>
-                            <span className="text-xs text-[color:var(--beige-dark-hex,#6f5542)]/80 font-medium">
-                                ({sub.items.length})
+                            <span className="shrink-0 rounded-full border border-[color:var(--beige-medium-hex,#ddcab7)]/70 bg-[color:var(--beige-pearl-hex,#fbf7f1)]/72 px-2 py-0.5 text-[13px] sm:text-sm text-[color:var(--beige-dark-hex,#6f5542)]/90 font-semibold">
+                                {sub.items.length}
                             </span>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center justify-center">
                             <motion.div
                                 animate={{ rotate: isExpanded ? 180 : 0 }}
                                 transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-                                className="p-1.5 rounded-full bg-[color:var(--beige-medium-hex,#ddcab7)]/40 group-hover/sub-section:bg-[color:var(--beige-rich-hex,#d6b79a)]/45 transition-colors"
+                                className="p-1.5 sm:p-2 rounded-full bg-[color:var(--beige-medium-hex,#ddcab7)]/42 group-hover/sub-section:bg-[color:var(--beige-rich-hex,#d6b79a)]/50 transition-colors"
                             >
-                                <ChevronDown className="w-4 h-4 text-[color:var(--beige-ebony-hex,#3e2f25)]" />
+                                <ChevronDown className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[color:var(--beige-ebony-hex,#3e2f25)]" />
                             </motion.div>
                         </div>
                     </div>
@@ -103,8 +105,8 @@ const SubcategorySection = memo(
                             transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                             className="overflow-hidden"
                         >
-                            <div className="pt-4 pb-2">
-                                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                            <div className="pt-3 sm:pt-4 pb-2">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-3.5">
                                     {sub.items.map((item, idx) => (
                                         <ProcedureCard
                                             key={item.key}
@@ -113,6 +115,9 @@ const SubcategorySection = memo(
                                             itemKey={item.key}
                                             name={item.name}
                                             image={item.image}
+                                            description={item.description}
+                                            duration={item.duration}
+                                            price={item.price}
                                             index={idx}
                                             onClick={(e) =>
                                                 onProcedureClick(e, categoryKey, sub.key, item.key)
@@ -176,7 +181,7 @@ const CategorySection = memo(
                 {/* Category Header with Image Banner */}
                 <button
                     onClick={() => onCategoryToggle(category.key)}
-                    className="w-full group focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--beige-richest-hex,#cea277)]/50 focus-visible:ring-offset-2 rounded-2xl"
+                    className="w-full group focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--beige-richest-hex,#cea277)]/55 focus-visible:ring-offset-2 focus-visible:ring-offset-[rgba(255,253,250,0.75)] dark:focus-visible:ring-offset-[rgba(30,18,25,0.75)] rounded-2xl"
                     aria-expanded={isExpanded}
                 >
                     <div
@@ -218,10 +223,10 @@ const CategorySection = memo(
                         )}
 
                         {/* Content */}
-                        <div className="relative z-10 flex items-center justify-between p-5 sm:p-7">
-                            <div className="flex items-center gap-4">
+                        <div className="relative z-10 flex items-center justify-between gap-3 p-4 sm:p-6">
+                            <div className="min-w-0 flex items-center gap-3 sm:gap-4">
                                 {category.iconUrl && (
-                                    <div className="p-3 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60">
+                                    <div className="p-2.5 sm:p-3 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60">
                                         <SmartImage
                                             src={category.iconUrl}
                                             alt=""
@@ -234,23 +239,23 @@ const CategorySection = memo(
                                         />
                                     </div>
                                 )}
-                                <div className="text-left">
-                                    <h3 className="text-xl sm:text-2xl md:text-3xl font-semibold text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight">
+                                <div className="min-w-0 text-left">
+                                    <h3 className="truncate text-xl sm:text-[1.625rem] md:text-[2rem] font-semibold text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight">
                                         {t(`proceduresDetailed.categories.${category.key}.title`, {
                                             defaultValue: category.name,
                                         })}
                                     </h3>
-                                    <p className="text-[color:var(--beige-dark-hex,#6f5542)] text-sm mt-0.5 hidden sm:block">
+                                    <p className="text-[color:var(--beige-dark-hex,#6f5542)] text-sm sm:text-base mt-0.5">
                                         {totalItems} {totalItems === 1 ? 'zabieg' : 'zabiegów'}
                                     </p>
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-3">
+                            <div className="shrink-0 flex items-center gap-2 sm:gap-3">
                                 <motion.div
                                     animate={{ rotate: isExpanded ? 180 : 0 }}
                                     transition={{ duration: 0.3, ease: 'easeInOut' }}
-                                    className="p-2 rounded-full bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-sm group-hover:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 border border-[color:var(--beige-medium-hex,#ddcab7)]/65"
+                                    className="p-1.5 sm:p-2 rounded-full bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-sm group-hover:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 border border-[color:var(--beige-medium-hex,#ddcab7)]/65"
                                 >
                                     <ChevronDown className="w-5 h-5 text-[color:var(--beige-ebony-hex,#3e2f25)]" />
                                 </motion.div>
@@ -281,7 +286,7 @@ const CategorySection = memo(
                             transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
                             className="overflow-hidden"
                         >
-                            <div className="pt-6 pb-4 space-y-5">
+                            <div className="pt-4 sm:pt-5 pb-4 space-y-4 sm:space-y-5">
                                 {/* Category description */}
                                 {t(`proceduresDetailed.categories.${category.key}.description`, {
                                     defaultValue: '',
@@ -309,7 +314,7 @@ const CategorySection = memo(
                                         ))}
                                     </div>
                                 ) : (
-                                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-3.5">
                                         {category.items?.map((item, idx) => (
                                             <ProcedureCard
                                                 key={item.key}
@@ -318,6 +323,9 @@ const CategorySection = memo(
                                                 itemKey={item.key}
                                                 name={item.name}
                                                 image={item.image}
+                                                description={item.description}
+                                                duration={item.duration}
+                                                price={item.price}
                                                 index={idx}
                                                 onClick={(e) =>
                                                     onProcedureClick(

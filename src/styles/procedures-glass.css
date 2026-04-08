@@ -1,0 +1,146 @@
+/**
+ * AMC Procedures Glass Design System
+ * Canonical token layer for the premium glassmorphism procedures section.
+ *
+ * Palette root: DESIGN.md § Canonical Token Registry
+ * Elevation model: DESIGN.md § AMC GlassPanel Model (Layers 0-5)
+ * Typography: DESIGN.md § HERO_TYPOGRAPHY
+ *
+ * Light theme: warm frosted silk surfaces over the Cashmere Mist / Iris Haze background wash.
+ * Dark theme:  deep translucent plum-black surfaces with champagne glass-edge accents.
+ *
+ * Glassmorphism spec:
+ *   backdrop-filter blur:  12 px (card rest) → 16 px (card hover) → 20 px (modal)
+ *   surface opacity:       0.70–0.80 (light), 0.76–0.86 (dark)
+ *   inner highlight:       inset 0 1px 0 rgba(255,255,255,0.55) light / 0.08 dark
+ *   soft card shadow:      0 4px 24px rgba(46,25,43,0.06)
+ *   lifted card shadow:    0 16px 48px rgba(46,25,43,0.14)
+ *   modal shadow:          0 40px 100px rgba(14,7,12,0.40)
+ */
+
+/* ─── Card surface tokens ─────────────────────────────────────────────────── */
+:root {
+    /* Rest state */
+    --pg-card-blur: blur(12px) saturate(1.4) brightness(1.01);
+    --pg-card-bg-from: rgba(255, 253, 250, 0.72);
+    --pg-card-bg-to: rgba(250, 245, 238, 0.68);
+    --pg-card-border: rgba(206, 163, 120, 0.18);
+    --pg-card-shadow: 0 4px 24px rgba(46, 25, 43, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    /* Hover state */
+    --pg-card-blur-hover: blur(16px) saturate(1.5) brightness(1.01);
+    --pg-card-bg-from-hover: rgba(255, 253, 250, 0.82);
+    --pg-card-bg-to-hover: rgba(250, 245, 238, 0.78);
+    --pg-card-border-hover: rgba(206, 163, 120, 0.38);
+    --pg-card-shadow-hover:
+        0 16px 48px rgba(46, 25, 43, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    /* Focus ring */
+    --pg-focus-ring: 0 0 0 2px rgba(119, 82, 98, 0.6);
+    /* Image overlay */
+    --pg-image-overlay: linear-gradient(to bottom, transparent 35%, rgba(46, 25, 43, 0.55) 100%);
+    /* Shimmer sweep */
+    --pg-shimmer: linear-gradient(
+        105deg,
+        transparent 35%,
+        rgba(255, 249, 240, 0.55) 50%,
+        transparent 65%
+    );
+    /* Badge tokens */
+    --pg-badge-new-bg: rgba(206, 163, 120, 0.22);
+    --pg-badge-new-border: rgba(206, 163, 120, 0.5);
+    --pg-badge-new-text: #7a4f2a;
+    --pg-badge-popular-bg: rgba(119, 82, 98, 0.16);
+    --pg-badge-popular-border: rgba(119, 82, 98, 0.38);
+    --pg-badge-popular-text: #5b3b4a;
+    --pg-badge-featured-bg: rgba(91, 59, 74, 0.14);
+    --pg-badge-featured-border: rgba(91, 59, 74, 0.4);
+    --pg-badge-featured-text: #3f212e;
+    --pg-badge-available-bg: rgba(180, 210, 190, 0.22);
+    --pg-badge-available-border: rgba(120, 170, 140, 0.4);
+    --pg-badge-available-text: #2d5a3e;
+    /* CTA tokens */
+    --pg-btn-primary-bg: linear-gradient(135deg, #775262 0%, #5b3b4a 100%);
+    --pg-btn-primary-shadow: 0 4px 14px rgba(91, 59, 74, 0.38);
+    --pg-btn-primary-hover-bg: linear-gradient(135deg, #866877 0%, #775262 100%);
+    /* Duration chip */
+    --pg-chip-bg: rgba(255, 253, 250, 0.8);
+    --pg-chip-border: rgba(206, 163, 120, 0.3);
+    --pg-chip-text: rgba(46, 25, 43, 0.72);
+    /* Step dot */
+    --pg-step-dot-active: #775262;
+    --pg-step-dot-inactive: rgba(119, 82, 98, 0.25);
+    /* Modal overlay */
+    --pg-modal-overlay-bg: rgba(18, 9, 16, 0.58);
+    --pg-modal-blur: blur(20px) saturate(1.6);
+    --pg-modal-bg-from: rgba(255, 253, 250, 0.96);
+    --pg-modal-bg-to: rgba(250, 245, 238, 0.93);
+    --pg-modal-border: rgba(206, 163, 120, 0.22);
+    --pg-modal-shadow:
+        0 40px 100px rgba(14, 7, 12, 0.22), 0 12px 40px rgba(46, 25, 43, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    /* Section decorative line (DESIGN.md gradient) */
+    --pg-decorative-line: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(174, 145, 157, 0.5) 12%,
+        rgba(119, 82, 98, 0.5) 72%,
+        rgba(91, 59, 74, 0.5) 84%,
+        transparent 100%
+    );
+}
+
+/* ─── Dark theme overrides ────────────────────────────────────────────────── */
+.dark {
+    --pg-card-blur: blur(12px) saturate(1.35) brightness(1.02);
+    --pg-card-bg-from: rgba(30, 18, 25, 0.78);
+    --pg-card-bg-to: rgba(20, 10, 17, 0.74);
+    --pg-card-border: rgba(119, 82, 98, 0.26);
+    --pg-card-shadow: 0 4px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --pg-card-blur-hover: blur(16px) saturate(1.45) brightness(1.03);
+    --pg-card-bg-from-hover: rgba(42, 24, 34, 0.86);
+    --pg-card-bg-to-hover: rgba(30, 16, 25, 0.82);
+    --pg-card-border-hover: rgba(174, 145, 157, 0.38);
+    --pg-card-shadow-hover: 0 16px 48px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    --pg-focus-ring: 0 0 0 2px rgba(174, 145, 157, 0.65);
+    --pg-badge-new-bg: rgba(206, 163, 120, 0.18);
+    --pg-badge-new-border: rgba(206, 163, 120, 0.35);
+    --pg-badge-new-text: #d4a572;
+    --pg-badge-popular-bg: rgba(174, 145, 157, 0.18);
+    --pg-badge-popular-border: rgba(174, 145, 157, 0.35);
+    --pg-badge-popular-text: #c5a0b0;
+    --pg-badge-featured-bg: rgba(119, 82, 98, 0.22);
+    --pg-badge-featured-border: rgba(119, 82, 98, 0.5);
+    --pg-badge-featured-text: #e0b8c8;
+    --pg-badge-available-bg: rgba(80, 140, 100, 0.18);
+    --pg-badge-available-border: rgba(100, 175, 130, 0.35);
+    --pg-badge-available-text: #7ec8a0;
+    --pg-btn-primary-bg: linear-gradient(135deg, #977c89 0%, #775262 100%);
+    --pg-btn-primary-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    --pg-btn-primary-hover-bg: linear-gradient(135deg, #ae919d 0%, #977c89 100%);
+    --pg-chip-bg: rgba(30, 18, 25, 0.8);
+    --pg-chip-border: rgba(119, 82, 98, 0.35);
+    --pg-chip-text: rgba(243, 232, 225, 0.8);
+    --pg-step-dot-active: #ae919d;
+    --pg-step-dot-inactive: rgba(174, 145, 157, 0.22);
+    --pg-modal-overlay-bg: rgba(8, 4, 7, 0.72);
+    --pg-modal-bg-from: rgba(28, 15, 22, 0.97);
+    --pg-modal-bg-to: rgba(18, 9, 15, 0.95);
+    --pg-modal-border: rgba(119, 82, 98, 0.3);
+    --pg-modal-shadow:
+        0 40px 100px rgba(0, 0, 0, 0.7), 0 12px 40px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ─── Reduced-motion utilities ────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    .pg-card-shimmer,
+    .pg-card-reveal {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ─── Focus-visible utility (supplements Tailwind focus-visible) ─────────── */
+.pg-focus-visible:focus-visible {
+    outline: none;
+    box-shadow: var(--pg-focus-ring), var(--pg-card-shadow);
+}

@@ -125,7 +125,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
         <AnimatePresence>
             <div
                 data-bp="procedure-modal"
-                className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 md:p-8 bg-[rgba(32,22,17,0.62)] backdrop-blur-[6px]"
+                className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 md:p-8 bg-[rgba(18,9,16,0.58)] backdrop-blur-[20px]"
                 onClick={onClose}
                 role="dialog"
                 aria-modal="true"
@@ -143,15 +143,32 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                     }
                     onClick={(e) => e.stopPropagation()}
                     transition={springTransition}
-                    className="relative w-full max-w-6xl max-h-[96vh] overflow-hidden rounded-[2rem] sm:rounded-[2.65rem] border border-[#e2e2e2] dark:border-[#956f47]/45 bg-white dark:bg-[#1b1412] shadow-[0_30px_80px_rgba(15,23,42,0.18)] dark:shadow-[0_36px_86px_rgba(0,0,0,0.65)]"
+                    className="relative w-full max-w-6xl max-h-[96vh] overflow-hidden rounded-[2rem] sm:rounded-[2.65rem] border border-[rgba(206,163,120,0.22)] dark:border-[rgba(119,82,98,0.30)] backdrop-blur-[24px] bg-gradient-to-br from-[rgba(255,253,250,0.96)] via-[rgba(252,248,242,0.93)] to-[rgba(250,245,238,0.91)] dark:from-[rgba(28,15,22,0.97)] dark:via-[rgba(22,11,18,0.95)] dark:to-[rgba(16,8,14,0.93)] shadow-[0_40px_100px_rgba(14,7,12,0.22),0_12px_40px_rgba(46,25,43,0.10),inset_0_1px_0_rgba(255,255,255,0.90)] dark:shadow-[0_40px_100px_rgba(0,0,0,0.72),0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.07)]"
                 >
-                    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(0,0,0,0.03),transparent_45%),radial-gradient(circle_at_85%_15%,rgba(212,163,115,0.18),transparent_38%),radial-gradient(circle_at_30%_100%,rgba(209,180,140,0.1),transparent_52%)] dark:bg-[radial-gradient(circle_at_top_left,rgba(255,240,220,0.05),transparent_45%),radial-gradient(circle_at_85%_15%,rgba(196,145,91,0.14),transparent_35%),radial-gradient(circle_at_30%_100%,rgba(150,96,58,0.1),transparent_52%)]" />
-                    <div className="pointer-events-none absolute inset-[1px] rounded-[2rem] sm:rounded-[2.6rem] border border-white/60 dark:border-white/10" />
+                    {/* Ambient glow layer (DESIGN.md Layer 0) */}
+                    <div
+                        className="pointer-events-none absolute -inset-px rounded-[2rem] sm:rounded-[2.65rem] blur-3xl opacity-60"
+                        style={{
+                            background:
+                                'radial-gradient(ellipse at 80% 10%, rgba(206,163,120,0.22) 0%, rgba(119,82,98,0.10) 45%, transparent 70%)',
+                        }}
+                        aria-hidden="true"
+                    />
+                    {/* Decorative radial overlays */}
+                    <div
+                        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(119,82,98,0.04),transparent_45%),radial-gradient(circle_at_85%_15%,rgba(206,163,120,0.14),transparent_38%),radial-gradient(circle_at_25%_95%,rgba(174,145,157,0.08),transparent_52%)] dark:bg-[radial-gradient(circle_at_top_left,rgba(174,145,157,0.06),transparent_45%),radial-gradient(circle_at_85%_15%,rgba(206,163,120,0.12),transparent_35%),radial-gradient(circle_at_25%_95%,rgba(119,82,98,0.10),transparent_52%)]"
+                        aria-hidden="true"
+                    />
+                    {/* Inner top highlight (DESIGN.md Layer 5) */}
+                    <div
+                        className="pointer-events-none absolute inset-[1px] rounded-[1.95rem] sm:rounded-[2.6rem] border border-[rgba(255,255,255,0.72)] dark:border-[rgba(255,255,255,0.07)]"
+                        aria-hidden="true"
+                    />
 
                     <button
                         ref={closeButtonRef}
                         onClick={onClose}
-                        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-30 p-2.5 rounded-full border border-[#ccb08a]/65 dark:border-[#8d6844]/65 bg-white/75 dark:bg-[#2b211d]/80 text-[#5b3e29] dark:text-[#edd9be] shadow-[0_8px_24px_rgba(120,83,43,0.22)] transition-all duration-300 hover:scale-105 hover:bg-white/95 hover:shadow-[0_10px_30px_rgba(120,83,43,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9f7340] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f8efe1] dark:focus-visible:ring-[#c89a61] dark:focus-visible:ring-offset-[#241b17]"
+                        className="absolute top-4 right-4 sm:top-6 sm:right-6 z-30 p-2.5 rounded-full border border-[rgba(206,163,120,0.40)] dark:border-[rgba(119,82,98,0.45)] backdrop-blur-[12px] bg-[rgba(255,253,250,0.82)] dark:bg-[rgba(30,18,25,0.82)] text-[#5b3b4a] dark:text-[#e0c8d5] shadow-[0_4px_16px_rgba(46,25,43,0.14),inset_0_1px_0_rgba(255,255,255,0.65)] dark:shadow-[0_4px_16px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.07)] transition-all duration-200 hover:scale-105 hover:bg-[rgba(255,253,250,0.95)] dark:hover:bg-[rgba(42,24,34,0.90)] hover:border-[rgba(206,163,120,0.65)] dark:hover:border-[rgba(174,145,157,0.55)] hover:shadow-[0_6px_20px_rgba(46,25,43,0.20)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#775262] focus-visible:ring-offset-2 focus-visible:ring-offset-[rgba(255,253,250,0.80)] dark:focus-visible:ring-[#ae919d] dark:focus-visible:ring-offset-[rgba(28,15,22,0.80)]"
                         aria-label={t('buttons.close')}
                     >
                         <X size={24} aria-hidden="true" />
@@ -172,14 +189,21 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                     {selectedItem.title}
                                 </h2>
                             </SharedElement>
-                            <div className="mt-5 h-px w-28 bg-gradient-to-r from-[#a97a45]/90 via-[#cfab78]/70 to-transparent dark:from-[#d6a46a]/80 dark:via-[#ba8851]/60 dark:to-transparent" />
+                            <div
+                                className="mt-5 h-px w-32"
+                                style={{
+                                    background:
+                                        'linear-gradient(90deg, rgba(119,82,98,0.80) 0%, rgba(174,145,157,0.60) 40%, rgba(206,163,120,0.40) 70%, transparent 100%)',
+                                }}
+                                aria-hidden="true"
+                            />
                         </header>
 
                         <div className="mb-8 flex flex-wrap gap-3 text-sm text-black dark:text-[#e4cfb3]">
                             {selectedItem.duration && (
                                 <motion.div
                                     whileHover={prefersReducedMotion ? undefined : { y: -1.5 }}
-                                    className="flex items-center gap-2 rounded-full border border-[#d1d1d1] bg-white px-3.5 py-1.5"
+                                    className="flex items-center gap-2 rounded-full border border-[rgba(206,163,120,0.32)] dark:border-[rgba(119,82,98,0.38)] backdrop-blur-[8px] bg-[rgba(255,253,250,0.80)] dark:bg-[rgba(30,18,25,0.80)] px-3.5 py-1.5 text-[rgba(46,25,43,0.72)] dark:text-[rgba(243,232,225,0.80)]"
                                 >
                                     <Clock size={16} />
                                     <span>
@@ -211,7 +235,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
 
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
                             <div className="lg:col-span-2 space-y-10 min-w-0">
-                                <section className="rounded-[1.7rem] border border-[#e5e5e5] dark:border-[#89633d]/45 bg-white dark:bg-[#2d221d] px-5 py-6 sm:px-7 sm:py-8">
+                                <section className="rounded-[1.7rem] border border-[rgba(206,163,120,0.20)] dark:border-[rgba(119,82,98,0.28)] backdrop-blur-[8px] bg-gradient-to-br from-[rgba(255,253,250,0.75)] to-[rgba(252,248,242,0.70)] dark:from-[rgba(34,20,28,0.82)] dark:to-[rgba(26,14,22,0.78)] shadow-[0_2px_16px_rgba(46,25,43,0.04),inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[0_2px_16px_rgba(0,0,0,0.30),inset_0_1px_0_rgba(255,255,255,0.05)] px-5 py-6 sm:px-7 sm:py-8">
                                     <div className="mb-4 flex items-center gap-2 text-black dark:text-[#dcbe95] font-semibold text-lg">
                                         <Info size={22} />
                                         <h3>{t('procedureModal.aboutTitle')}</h3>
@@ -257,7 +281,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                                             ? undefined
                                                             : { y: -2, scale: 1.002 }
                                                     }
-                                                    className="relative flex flex-col gap-5 overflow-hidden rounded-[1.5rem] border border-[#e5e5e5] dark:border-[#89633e]/50 bg-white dark:from-[#30231d]/85 dark:via-[#2d211c]/70 dark:to-[#231915]/85 p-5 sm:p-6 md:flex-row sm:gap-6"
+                                                    className="relative flex flex-col gap-5 overflow-hidden rounded-[1.5rem] border border-[rgba(206,163,120,0.18)] dark:border-[rgba(119,82,98,0.28)] backdrop-blur-[8px] bg-gradient-to-br from-[rgba(255,253,250,0.70)] to-[rgba(250,245,238,0.65)] dark:from-[rgba(34,20,28,0.80)] dark:to-[rgba(24,12,20,0.76)] shadow-[0_2px_12px_rgba(46,25,43,0.04),inset_0_1px_0_rgba(255,255,255,0.50)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.04)] p-5 sm:p-6 md:flex-row sm:gap-6"
                                                 >
                                                     <div className="absolute left-9 top-16 bottom-6 hidden w-px bg-gradient-to-b from-[#b88b56]/65 to-transparent md:block dark:from-[#b88b56]/55" />
                                                     {step.image_url && (
@@ -301,7 +325,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                     return (
                                         <div
                                             key={block.key}
-                                            className={`rounded-[1.35rem] p-5 sm:p-6 border bg-white shadow-[0_12px_26px_rgba(15,23,42,0.08)] dark:shadow-[0_10px_24px_rgba(0,0,0,0.35)] ${block.styles}`}
+                                            className={`rounded-[1.35rem] p-5 sm:p-6 border backdrop-blur-[8px] shadow-[0_4px_18px_rgba(46,25,43,0.05),inset_0_1px_0_rgba(255,255,255,0.50)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.30),inset_0_1px_0_rgba(255,255,255,0.04)] ${block.styles}`}
                                         >
                                             <div className="mb-3 flex items-center gap-2 text-black dark:text-[#ddb98e] font-semibold">
                                                 <Icon size={20} />
@@ -318,7 +342,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
 
                                 {selectedItem.assignedStaff &&
                                     selectedItem.assignedStaff.length > 0 && (
-                                        <div className="rounded-[1.5rem] p-6 border border-[#e5e5e5] dark:border-[#876039]/45 bg-white dark:from-[#30231d]/80 dark:via-[#2a1f1a]/70 dark:to-[#221915]/80 shadow-[0_12px_28px_rgba(15,23,42,0.08)] dark:shadow-[0_12px_26px_rgba(0,0,0,0.35)]">
+                                        <div className="rounded-[1.5rem] p-6 border border-[rgba(206,163,120,0.20)] dark:border-[rgba(119,82,98,0.28)] backdrop-blur-[8px] bg-gradient-to-br from-[rgba(255,253,250,0.75)] to-[rgba(252,248,242,0.70)] dark:from-[rgba(34,20,28,0.82)] dark:to-[rgba(26,14,22,0.78)] shadow-[0_4px_18px_rgba(46,25,43,0.05),inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[0_4px_18px_rgba(0,0,0,0.30),inset_0_1px_0_rgba(255,255,255,0.05)]">
                                             <div className="mb-4 flex items-center gap-2 text-black dark:text-[#ddb98e] font-semibold">
                                                 <Users size={22} />
                                                 <h3>{t('procedureModal.specialistsTitle')}</h3>
@@ -327,7 +351,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                                 {selectedItem.assignedStaff.map((staff) => (
                                                     <div
                                                         key={staff.id}
-                                                        className="group flex items-center gap-3 rounded-xl border border-[#ddc8aa]/65 dark:border-[#7f5a35]/50 bg-white/65 dark:bg-[#2c211c]/75 p-3 transition-colors duration-300 hover:bg-white/90 dark:hover:bg-[#332621]"
+                                                        className="group flex items-center gap-3 rounded-xl border border-[rgba(206,163,120,0.25)] dark:border-[rgba(119,82,98,0.30)] backdrop-blur-[6px] bg-[rgba(255,253,250,0.65)] dark:bg-[rgba(30,18,25,0.65)] p-3 transition-all duration-200 hover:bg-[rgba(255,253,250,0.90)] dark:hover:bg-[rgba(42,24,34,0.80)] hover:border-[rgba(206,163,120,0.45)] dark:hover:border-[rgba(174,145,157,0.42)]"
                                                     >
                                                         <div className="relative w-12 h-12 overflow-hidden rounded-full border border-[#ceb08a]/75 dark:border-[#8e6841]/65">
                                                             <SmartImage
@@ -358,14 +382,14 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                             </div>
                         </div>
 
-                        <div className="mt-12 flex justify-end border-t border-transparent pt-7">
+                        <div className="mt-12 flex justify-end border-t border-[rgba(206,163,120,0.18)] dark:border-[rgba(119,82,98,0.20)] pt-7">
                             <motion.button
                                 onClick={onClose}
                                 whileHover={
                                     prefersReducedMotion ? undefined : { y: -1, scale: 1.01 }
                                 }
                                 whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
-                                className="w-full sm:w-auto rounded-full border border-[#b8844f] dark:border-[#c2945c] bg-gradient-to-r from-[#b4814d] via-[#c19360] to-[#9c6f41] px-8 py-3 text-sm font-semibold tracking-[0.02em] text-[#fff7ea] shadow-[0_14px_28px_rgba(125,83,38,0.35)] transition-all duration-300 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9f7340] focus-visible:ring-offset-2 focus-visible:ring-offset-[#f8efe2] dark:focus-visible:ring-[#c89a61] dark:focus-visible:ring-offset-[#241a17]"
+                                className="w-full sm:w-auto rounded-full border border-[rgba(119,82,98,0.45)] dark:border-[rgba(174,145,157,0.40)] bg-gradient-to-r from-[#775262] to-[#5b3b4a] dark:from-[#977c89] dark:to-[#775262] px-8 py-3 text-sm font-semibold tracking-[0.06em] uppercase text-white shadow-[0_8px_24px_rgba(91,59,74,0.38)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.50)] transition-all duration-200 hover:from-[#866877] hover:to-[#775262] dark:hover:from-[#ae919d] dark:hover:to-[#977c89] hover:shadow-[0_12px_32px_rgba(91,59,74,0.50)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#775262] focus-visible:ring-offset-2 focus-visible:ring-offset-[rgba(255,253,250,0.85)] dark:focus-visible:ring-[#ae919d] dark:focus-visible:ring-offset-[rgba(28,15,22,0.85)]"
                             >
                                 {t('buttons.close')}
                             </motion.button>

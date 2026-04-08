@@ -531,7 +531,7 @@ const DetailedProcedures = memo(
                         {/* Procedure Listings */}
                         <div data-bp="procedure-filters">
                             {isSearchActive ? (
-                                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-3.5">
                                     {flatSearchResults.map(
                                         ({ categoryKey, subCategoryKey, item }, idx) => (
                                             <ProcedureCard
@@ -541,6 +541,9 @@ const DetailedProcedures = memo(
                                                 itemKey={item.key}
                                                 name={item.name}
                                                 image={item.image}
+                                                description={item.description}
+                                                duration={item.duration}
+                                                price={item.price}
                                                 index={idx}
                                                 onClick={(e) =>
                                                     handleProcedureClickWithData(

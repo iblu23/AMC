@@ -1,24 +1,8 @@
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import {
-    Calendar,
-    ArrowRight,
-    DollarSign,
-    Stethoscope,
-    UserCheck,
-    TrendingUp,
-    BarChart3,
-    Eye,
-} from 'lucide-react';
+import { ArrowRight, DollarSign, Stethoscope, UserCheck, BarChart3, Eye } from 'lucide-react';
 
 interface DashboardStats {
-    bookings: {
-        total: number;
-        pending: number;
-        confirmed: number;
-        completed: number;
-        today: number;
-    };
     revenue: {
         total: number;
         last30Days: number;
@@ -31,36 +15,6 @@ interface DashboardStats {
         procedures: number;
         patients: number;
     };
-    patientBookings: {
-        total: number;
-        pending: number;
-        confirmed: number;
-    };
-    recentBookings: Array<{
-        id: number;
-        booking_reference: string;
-        customer_name: string;
-        booking_date: string;
-        booking_time: string;
-        status: string;
-        amount: number;
-        staff_name?: string;
-        service_name?: string;
-    }>;
-    upcomingToday: Array<{
-        id: number;
-        booking_reference: string;
-        customer_name: string;
-        booking_time: string;
-        status: string;
-        staff_name?: string;
-        service_name?: string;
-    }>;
-    bookingsByCategory: Array<{
-        category: string;
-        count: number;
-        revenue: number;
-    }>;
     websiteVisits: {
         total: number;
         today: number;
@@ -82,27 +36,7 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
     const router = useRouter();
     const { t } = useTranslation();
 
-    const getBookingStatusLabel = (status: string) => {
-        switch (status) {
-            case 'confirmed':
-                return t('admin.status.confirmedShort');
-            case 'pending':
-                return t('admin.status.pendingShort');
-            default:
-                return status;
-        }
-    };
-
     const statCards = [
-        {
-            id: 'bookings',
-            title: t('admin.nav.bookings'),
-            value: stats.bookings.total,
-            subtitle: t('admin.dashboard.pendingCount', { count: stats.bookings.pending }),
-            color: 'purple',
-            icon: Calendar,
-            route: '/admin#bookings',
-        },
         {
             id: 'patients',
             title: t('admin.nav.patients'),
@@ -166,7 +100,7 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-5 mb-8">
+            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
                 {statCards.map((card) => (
                     <div
                         key={card.id}
@@ -201,23 +135,7 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                 <h3 className="text-sm font-semibold text-[#5A6A7E] uppercase tracking-widest mb-5">
                     {t('admin.dashboard.quickActions')}
                 </h3>
-                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
-                    <button
-                        onClick={() => handleCardClick('/admin#bookings')}
-                        className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-[#DDE2E8] rounded-lg hover:border-[#1D5394] hover:bg-[#EAF1FB] text-left"
-                    >
-                        <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-[#1D5394] flex-shrink-0" />
-                        <div className="min-w-0">
-                            <p className="font-medium text-[#1A2332] text-sm sm:text-base">
-                                {t('admin.nav.bookings')}
-                            </p>
-                            <p className="text-xs sm:text-sm text-[#8FA0B4] truncate">
-                                {t('admin.dashboard.pendingShortCount', {
-                                    count: stats.bookings.pending,
-                                })}
-                            </p>
-                        </div>
-                    </button>
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
                     <button
                         onClick={() => handleCardClick('/admin#patients')}
                         className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-[#DDE2E8] rounded-lg hover:border-[#1D5394] hover:bg-[#EAF1FB] text-left"
@@ -260,166 +178,6 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                             </p>
                         </div>
                     </button>
-                </div>
-            </div>
-
-            {/* Recent Activity */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 mt-5">
-                <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4 sm:p-6">
-                    <h3 className="text-xs font-semibold text-[#5A6A7E] uppercase tracking-widest mb-4">
-                        {t('admin.dashboard.todayVisits')}
-                    </h3>
-                    <div className="space-y-2">
-                        {stats.upcomingToday.length === 0 ? (
-                            <div className="text-center py-8 text-[#8FA0B4]">
-                                <Calendar className="mx-auto h-10 w-10 text-[#DDE2E8] mb-3" />
-                                <p className="text-sm">{t('admin.dashboard.noVisitsToday')}</p>
-                                <p className="text-xs mt-1">
-                                    {t('admin.dashboard.visitsWillAppear')}
-                                </p>
-                            </div>
-                        ) : (
-                            stats.upcomingToday.map((booking) => (
-                                <div
-                                    key={booking.id}
-                                    className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-lg"
-                                >
-                                    <div>
-                                        <p className="font-medium text-[#1A2332] text-sm">
-                                            {booking.customer_name}
-                                        </p>
-                                        <p className="text-xs text-[#5A6A7E]">
-                                            {booking.service_name ||
-                                                t('admin.dashboard.consultation')}
-                                        </p>
-                                        {booking.staff_name && (
-                                            <p className="text-xs text-[#8FA0B4]">
-                                                {booking.staff_name}
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div className="text-right">
-                                        <p className="text-sm font-semibold text-[#1D5394]">
-                                            {booking.booking_time}
-                                        </p>
-                                        <span
-                                            className={`px-2 py-0.5 text-xs rounded-full font-medium ${
-                                                booking.status === 'confirmed'
-                                                    ? 'bg-[#EAF6EF] text-[#0F7A52]'
-                                                    : 'bg-[#FBF3EA] text-[#A0620D]'
-                                            }`}
-                                        >
-                                            {getBookingStatusLabel(booking.status)}
-                                        </span>
-                                    </div>
-                                </div>
-                            ))
-                        )}
-                    </div>
-                </div>
-
-                <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4 sm:p-6">
-                    <h3 className="text-xs font-semibold text-[#5A6A7E] uppercase tracking-widest mb-4">
-                        {t('admin.dashboard.recentBookings')}
-                    </h3>
-                    <div className="space-y-2">
-                        {stats.recentBookings.length === 0 ? (
-                            <div className="text-center py-8 text-[#8FA0B4]">
-                                <Calendar className="mx-auto h-10 w-10 text-[#DDE2E8] mb-3" />
-                                <p className="text-sm">{t('admin.dashboard.noBookings')}</p>
-                                <p className="text-xs mt-1">
-                                    {t('admin.dashboard.newBookingsWillAppear')}
-                                </p>
-                            </div>
-                        ) : (
-                            stats.recentBookings.slice(0, 5).map((booking) => (
-                                <div
-                                    key={booking.id}
-                                    className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-lg"
-                                >
-                                    <div>
-                                        <p className="font-medium text-[#1A2332] text-sm">
-                                            {booking.customer_name}
-                                        </p>
-                                        <p className="text-xs text-[#5A6A7E]">
-                                            {booking.service_name ||
-                                                t('admin.dashboard.consultation')}
-                                        </p>
-                                        <p className="text-xs text-[#8FA0B4]">
-                                            {new Date(booking.booking_date).toLocaleDateString(
-                                                'pl-PL'
-                                            )}{' '}
-                                            &bull; {booking.booking_time}
-                                        </p>
-                                    </div>
-                                    <div className="text-right">
-                                        <p className="text-sm font-semibold text-[#1D5394]">
-                                            {booking.amount.toFixed(2)} PLN
-                                        </p>
-                                        <span
-                                            className={`px-2 py-0.5 text-xs rounded-full font-medium ${
-                                                booking.status === 'confirmed'
-                                                    ? 'bg-[#EAF6EF] text-[#0F7A52]'
-                                                    : booking.status === 'pending'
-                                                      ? 'bg-[#FBF3EA] text-[#A0620D]'
-                                                      : 'bg-[#F0F4F8] text-[#6B7C93]'
-                                            }`}
-                                        >
-                                            {booking.status === 'confirmed' ||
-                                            booking.status === 'pending'
-                                                ? getBookingStatusLabel(booking.status)
-                                                : booking.status}
-                                        </span>
-                                    </div>
-                                </div>
-                            ))
-                        )}
-                    </div>
-                </div>
-
-                <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4 sm:p-6">
-                    <h3 className="text-xs font-semibold text-[#5A6A7E] uppercase tracking-widest mb-4">
-                        {t('admin.dashboard.popularCategories')}
-                    </h3>
-                    <div className="space-y-2">
-                        {stats.bookingsByCategory.length === 0 ? (
-                            <div className="text-center py-8 text-[#8FA0B4]">
-                                <TrendingUp className="mx-auto h-10 w-10 text-[#DDE2E8] mb-3" />
-                                <p className="text-sm">{t('admin.dashboard.noData')}</p>
-                                <p className="text-xs mt-1">
-                                    {t('admin.dashboard.statsWillAppear')}
-                                </p>
-                            </div>
-                        ) : (
-                            stats.bookingsByCategory.slice(0, 5).map((category, index) => (
-                                <div
-                                    key={category.category}
-                                    className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-lg"
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-7 h-7 rounded-full bg-[#EAF1FB] flex items-center justify-center text-[#1D5394] font-bold text-xs">
-                                            {index + 1}
-                                        </div>
-                                        <div>
-                                            <p className="font-medium text-[#1A2332] text-sm">
-                                                {category.category}
-                                            </p>
-                                            <p className="text-xs text-[#5A6A7E]">
-                                                {t('admin.dashboard.visitsCount', {
-                                                    count: category.count,
-                                                })}
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div className="text-right">
-                                        <p className="text-sm font-semibold text-[#1D5394]">
-                                            {(category.revenue / 1000).toFixed(1)}k PLN
-                                        </p>
-                                    </div>
-                                </div>
-                            ))
-                        )}
-                    </div>
                 </div>
             </div>
 
