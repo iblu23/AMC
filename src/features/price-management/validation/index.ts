@@ -66,6 +66,7 @@ export const priceUpdateSchema = z
         procedure_name: z.string().trim().max(500).nullish(),
         name: z.string().trim().min(1).max(500).optional(),
         subcategory: z.string().trim().max(200).nullish(),
+        subcategory_id: z.coerce.number().int().positive().nullish(),
         short_description: z.string().trim().max(1000).nullish(),
         description: z.string().trim().max(5000).nullish(),
         additional_fields: additionalFieldsSchema.optional(),
@@ -91,6 +92,7 @@ export const priceUpdateSchema = z
             value.is_active !== undefined ||
             value.category !== undefined ||
             value.subcategory !== undefined ||
+            value.subcategory_id !== undefined ||
             value.short_description !== undefined ||
             value.description !== undefined ||
             value.additional_fields !== undefined ||
@@ -182,6 +184,7 @@ export const priceCreateRequestSchema = z
         slug: z.string().trim().max(200).optional(),
         category: z.string().trim().max(200).optional().nullable(),
         subcategory: z.string().trim().max(200).optional().nullable(),
+        subcategory_id: z.coerce.number().int().positive().optional().nullable(),
         short_description: z.string().trim().max(1000).optional().nullable(),
         description: z.string().trim().max(5000).optional().nullable(),
         additional_fields: additionalFieldsSchema.optional(),

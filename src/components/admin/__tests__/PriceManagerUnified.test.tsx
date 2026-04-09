@@ -164,6 +164,30 @@ describe('PriceManagerUnified', () => {
                                 },
                             ],
                             additionalCostLabels: ['Znieczulenie'],
+                            subcategories: [
+                                {
+                                    id: 1,
+                                    name: 'Twarz',
+                                    slug: 'twarz',
+                                    description: null,
+                                    order_index: 0,
+                                    is_visible: true,
+                                    is_deleted: false,
+                                    created_at: '2026-03-12T10:00:00.000Z',
+                                    updated_at: '2026-03-12T10:00:00.000Z',
+                                },
+                                {
+                                    id: 2,
+                                    name: 'Konsultacje',
+                                    slug: 'konsultacje',
+                                    description: null,
+                                    order_index: 1,
+                                    is_visible: true,
+                                    is_deleted: false,
+                                    created_at: '2026-03-12T10:00:00.000Z',
+                                    updated_at: '2026-03-12T10:00:00.000Z',
+                                },
+                            ],
                         },
                     });
                 }
@@ -210,6 +234,36 @@ describe('PriceManagerUnified', () => {
                                 id: 1,
                                 name: 'Znieczulenie',
                                 order_index: 0,
+                            },
+                        ],
+                    });
+                }
+
+                if (url.includes('/api/price-management?action=manage-subcategories')) {
+                    return jsonResponse({
+                        success: true,
+                        data: [
+                            {
+                                id: 1,
+                                name: 'Twarz',
+                                slug: 'twarz',
+                                description: null,
+                                order_index: 0,
+                                is_visible: true,
+                                is_deleted: false,
+                                created_at: '2026-03-12T10:00:00.000Z',
+                                updated_at: '2026-03-12T10:00:00.000Z',
+                            },
+                            {
+                                id: 2,
+                                name: 'Konsultacje',
+                                slug: 'konsultacje',
+                                description: null,
+                                order_index: 1,
+                                is_visible: true,
+                                is_deleted: false,
+                                created_at: '2026-03-12T10:00:00.000Z',
+                                updated_at: '2026-03-12T10:00:00.000Z',
                             },
                         ],
                     });

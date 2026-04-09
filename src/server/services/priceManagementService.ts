@@ -49,10 +49,15 @@ import {
     createPriceManagerAdditionalCostLabel as repoCreateCostLabel,
     updatePriceManagerAdditionalCostLabel as repoUpdateCostLabel,
     deletePriceManagerAdditionalCostLabel as repoDeleteCostLabel,
+    listPriceManagerSubcategories as repoListSubcategories,
+    createPriceManagerSubcategory as repoCreateSubcategory,
+    updatePriceManagerSubcategory as repoUpdateSubcategory,
+    deletePriceManagerSubcategory as repoDeleteSubcategory,
     upsertPriceManagerProcedureNameOption,
     type PriceManagerCategoryOption,
     type PriceManagerProcedureNameOption,
     type PriceManagerAdditionalCostLabelOption,
+    type PriceManagerSubcategoryOption,
 } from '@/server/repositories/priceCatalog.repository';
 import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 
@@ -351,6 +356,7 @@ type PriceCatalogBaseRow = {
     slug: string | null;
     category: string | null;
     subcategory: string | null;
+    subcategory_id: number | null;
     short_description: string | null;
     description: string | null;
     additional_fields: unknown;
@@ -540,6 +546,7 @@ async function enrichPriceEntries(rows: PriceCatalogBaseRow[]): Promise<PriceEnt
         slug: row.slug ?? generateSeoSlug(row.name),
         category: row.category,
         subcategory: row.subcategory,
+        subcategory_id: row.subcategory_id,
         short_description: row.short_description,
         description: row.description,
         additional_fields:
@@ -638,6 +645,7 @@ export async function listPriceEntries(
             slug: priceCatalogEntries.slug,
             category: priceCatalogEntries.category,
             subcategory: priceCatalogEntries.subcategory,
+            subcategory_id: priceCatalogEntries.subcategoryId,
             short_description: priceCatalogEntries.shortDescription,
             description: priceCatalogEntries.description,
             additional_fields: priceCatalogEntries.additionalFields,
@@ -840,6 +848,14 @@ export async function listPriceDropdownOptions(): Promise<{
         is_active: boolean;
     }>;
     additionalCostLabels: string[];
+    subcategories: Array<{
+        id: number;
+        name: string;
+        slug: string;
+        description: string | null;
+        order_index: number;
+        is_visible: boolean;
+    }>;
 }> {
     return listPriceManagerDropdownOptions();
 }
@@ -854,6 +870,7 @@ export async function createPriceEntry(
         slug?: string;
         category?: string | null;
         subcategory?: string | null;
+        subcategory_id?: number | null;
         short_description?: string | null;
         description?: string | null;
         additional_fields?: Record<string, string> | null;
@@ -878,6 +895,7 @@ export async function createPriceEntry(
         linkedProcedure?.name ?? input.procedure_name?.trim() ?? resolvedName;
     const resolvedCategory = input.category ?? linkedProcedure?.category ?? null;
     const resolvedSubcategory = input.subcategory ?? linkedProcedure?.subcategory ?? null;
+    const resolvedSubcategoryId = input.subcategory_id ?? null;
     const resolvedDescription = input.description ?? linkedProcedure?.description ?? null;
     const resolvedDurationMinutes =
         input.duration_minutes ?? linkedProcedure?.duration_minutes ?? 60;
@@ -909,6 +927,7 @@ export async function createPriceEntry(
             slug,
             category: resolvedCategory,
             subcategory: resolvedSubcategory,
+            subcategoryId: resolvedSubcategoryId,
             shortDescription: input.short_description ?? null,
             description: resolvedDescription,
             additionalFields: normalizedAdditionalFields,
@@ -985,6 +1004,7 @@ export async function updatePriceEntry(
         is_active?: boolean;
         category?: string | null;
         subcategory?: string | null;
+        subcategory_id?: number | null;
         short_description?: string | null;
         description?: string | null;
         additional_fields?: Record<string, string> | null;
@@ -1011,6 +1031,7 @@ export async function updatePriceEntry(
             is_active: priceCatalogEntries.isActive,
             category: priceCatalogEntries.category,
             subcategory: priceCatalogEntries.subcategory,
+            subcategory_id: priceCatalogEntries.subcategoryId,
             short_description: priceCatalogEntries.shortDescription,
             description: priceCatalogEntries.description,
             additional_fields: priceCatalogEntries.additionalFields,
@@ -1037,6 +1058,8 @@ export async function updatePriceEntry(
     const oldIsActive = Number(current[0].is_active) === 1;
     const oldCategory = current[0].category ?? null;
     const oldSubcategory = current[0].subcategory ?? null;
+    const oldSubcategoryId =
+        current[0].subcategory_id != null ? Number(current[0].subcategory_id) || null : null;
     const oldShortDescription = current[0].short_description ?? null;
     const oldDescription = current[0].description ?? null;
     const oldAdditionalFields = normalizeAdditionalFields(current[0].additional_fields);
@@ -1092,6 +1115,8 @@ export async function updatePriceEntry(
         updates.subcategory !== undefined
             ? updates.subcategory?.trim() || null
             : (linkedProcedure?.subcategory ?? oldSubcategory);
+    const nextSubcategoryId =
+        updates.subcategory_id !== undefined ? updates.subcategory_id ?? null : oldSubcategoryId;
     const nextShortDescription =
         updates.short_description !== undefined
             ? updates.short_description?.trim() || null
@@ -1118,6 +1143,7 @@ export async function updatePriceEntry(
     const categoryChanged = nextCategory !== oldCategory;
     const detailFieldsChanged =
         nextSubcategory !== oldSubcategory ||
+        nextSubcategoryId !== oldSubcategoryId ||
         nextShortDescription !== oldShortDescription ||
         nextDescription !== oldDescription ||
         !areJsonValuesEqual(nextAdditionalFields ?? null, oldAdditionalFields ?? null) ||
@@ -1150,6 +1176,7 @@ export async function updatePriceEntry(
             isActive: nextIsActive ? 1 : 0,
             category: nextCategory,
             subcategory: nextSubcategory,
+            subcategoryId: nextSubcategoryId,
             shortDescription: nextShortDescription,
             description: nextDescription,
             additionalFields: nextAdditionalFields ?? null,
@@ -1910,6 +1937,7 @@ export async function managedDeleteProcedureName(id: number): Promise<void> {
 // ─── Additional Cost Label Management CRUD ─────────────
 
 export type { PriceManagerAdditionalCostLabelOption };
+export type { PriceManagerSubcategoryOption };
 
 export async function managedListAdditionalCostLabels(): Promise<
     PriceManagerAdditionalCostLabelOption[]
@@ -1932,4 +1960,32 @@ export async function managedUpdateAdditionalCostLabel(
 
 export async function managedDeleteAdditionalCostLabel(id: number): Promise<void> {
     return withManagedOptionError(() => repoDeleteCostLabel(id));
+}
+
+// ─── Subcategory Management CRUD ─────────────
+
+export async function managedListSubcategories(): Promise<PriceManagerSubcategoryOption[]> {
+    return withManagedOptionError(() => repoListSubcategories());
+}
+
+export async function managedCreateSubcategory(input: {
+    name: string;
+    description?: string | null;
+    isVisible?: boolean;
+}): Promise<PriceManagerSubcategoryOption> {
+    return withManagedOptionError(() => repoCreateSubcategory(input));
+}
+
+export async function managedUpdateSubcategory(
+    id: number,
+    input: { name: string; description?: string | null; isVisible?: boolean }
+): Promise<PriceManagerSubcategoryOption> {
+    return withManagedOptionError(() => repoUpdateSubcategory(id, input));
+}
+
+export async function managedDeleteSubcategory(input: {
+    id: number;
+    replacementSubcategoryId?: number | null;
+}): Promise<void> {
+    return withManagedOptionError(() => repoDeleteSubcategory(input));
 }

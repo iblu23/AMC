@@ -20,6 +20,7 @@ import {
     type Staff,
     type ManagedCategoryOption,
     type ManagedProcedureNameOption,
+    type ManagedSubcategoryOption,
     type ManagedAdditionalCostLabelOption,
     type PriceDropdownProcedureOption,
 } from '@/services/adminApi';
@@ -220,6 +221,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const [pricingDoctors, setPricingDoctors] = useState<Staff[]>([]);
     const [managedCategories, setManagedCategories] = useState<ManagedCategoryOption[]>([]);
     const [managedProcNames, setManagedProcNames] = useState<ManagedProcedureNameOption[]>([]);
+    const [managedSubcategories, setManagedSubcategories] = useState<ManagedSubcategoryOption[]>([]);
     const [managedAdditionalCostLabels, setManagedAdditionalCostLabels] = useState<
         ManagedAdditionalCostLabelOption[]
     >([]);
@@ -466,15 +468,19 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const loadManagedData = useCallback(async () => {
         if (!canManage) return;
         try {
-            const [catRes, procRes, costRes] = await Promise.allSettled([
+            const [catRes, procRes, costRes, subRes] = await Promise.allSettled([
                 adminApi.getManagedCategories(),
                 adminApi.getManagedProcedureNames(),
                 adminApi.getManagedAdditionalCostLabels(),
+                adminApi.getManagedSubcategories(),
             ]);
             if (catRes.status === 'fulfilled') setManagedCategories(catRes.value.data || []);
             if (procRes.status === 'fulfilled') setManagedProcNames(procRes.value.data || []);
             if (costRes.status === 'fulfilled') {
                 setManagedAdditionalCostLabels(costRes.value.data || []);
+            }
+            if (subRes.status === 'fulfilled') {
+                setManagedSubcategories(subRes.value.data || []);
             }
         } catch (error) {
             logger.error('Failed to load managed data:', { error });
@@ -608,6 +614,15 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         [loadManagedData]
     );
 
+    const handleCreateSubcategory = useCallback(
+        async (input: { name: string; description?: string | null; is_visible?: boolean }) => {
+            await adminApi.createManagedSubcategory(input);
+            await loadManagedData();
+            await loadData();
+        },
+        [loadData, loadManagedData]
+    );
+
     const handleCreateAdditionalCostLabel = useCallback(
         async (name: string) => {
             await adminApi.createManagedAdditionalCostLabel(name);
@@ -649,6 +664,28 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const handleDeleteProcedureName = useCallback(
         async (id: number) => {
             await adminApi.deleteManagedProcedureName(id);
+            await loadManagedData();
+            await loadData();
+        },
+        [loadData, loadManagedData]
+    );
+
+    const handleUpdateSubcategory = useCallback(
+        async (
+            id: number,
+            input: { name: string; description?: string | null; is_visible?: boolean }
+        ) => {
+            const result = await adminApi.updateManagedSubcategory(id, input);
+            await loadManagedData();
+            await loadData();
+            return result.data;
+        },
+        [loadData, loadManagedData]
+    );
+
+    const handleDeleteSubcategory = useCallback(
+        async (id: number, replacementSubcategoryId?: number | null) => {
+            await adminApi.deleteManagedSubcategory(id, replacementSubcategoryId);
             await loadManagedData();
             await loadData();
         },
@@ -788,6 +825,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     procedure_name: form.name.trim(),
                     category: form.category.trim() || null,
                     subcategory: form.subcategory.trim() || null,
+                    subcategory_id: form.subcategoryId,
                     short_description: form.shortDescription.trim() || null,
                     description: form.description.trim() || null,
                     additional_fields: additionalFields,
@@ -822,6 +860,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     is_active: !form.isHidden,
                     category: form.category.trim() || null,
                     subcategory: form.subcategory.trim() || null,
+                    subcategory_id: form.subcategoryId,
                     short_description: form.shortDescription.trim() || null,
                     description: form.description.trim() || null,
                     additional_fields: additionalFields,
@@ -1090,6 +1129,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         additionalCostLabels={allAdditionalCostLabels}
                         managedCategories={managedCategories}
                         managedProcedureNames={managedProcNames}
+                        managedSubcategories={managedSubcategories}
                         managedAdditionalCostLabels={managedAdditionalCostLabels}
                         availableDoctors={pricingDoctors}
                         exchangeRates={exchangeRates}
@@ -1099,11 +1139,14 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         onCancel={handleCloseEditor}
                         onCreateCategory={handleCreateCategory}
                         onCreateProcedureName={handleCreateProcedureName}
+                        onCreateSubcategory={handleCreateSubcategory}
                         onCreateAdditionalCostLabel={handleCreateAdditionalCostLabel}
                         onUpdateCategory={handleUpdateCategory}
                         onDeleteCategory={handleDeleteCategory}
                         onUpdateProcedureName={handleUpdateProcedureName}
                         onDeleteProcedureName={handleDeleteProcedureName}
+                        onUpdateSubcategory={handleUpdateSubcategory}
+                        onDeleteSubcategory={handleDeleteSubcategory}
                         onUpdateAdditionalCostLabel={handleUpdateAdditionalCostLabel}
                         onDeleteAdditionalCostLabel={handleDeleteAdditionalCostLabel}
                         onMoveCategoryUp={() => void handleMoveSelectedCategory('up')}

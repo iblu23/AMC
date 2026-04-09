@@ -10,6 +10,7 @@ const {
     createPriceEntryMock,
     managedCreateCategoryMock,
     managedCreateProcedureNameMock,
+    managedCreateSubcategoryMock,
     MockPriceManagementError,
 } = vi.hoisted(() => ({
     requirePriceManageMock: vi.fn(),
@@ -20,6 +21,7 @@ const {
     createPriceEntryMock: vi.fn(),
     managedCreateCategoryMock: vi.fn(),
     managedCreateProcedureNameMock: vi.fn(),
+    managedCreateSubcategoryMock: vi.fn(),
     MockPriceManagementError: class PriceManagementError extends Error {
         statusCode: number;
 
@@ -43,6 +45,10 @@ vi.mock('@/server/services/priceManagementService', () => ({
     createPriceEntry: createPriceEntryMock,
     managedCreateCategory: managedCreateCategoryMock,
     managedCreateProcedureName: managedCreateProcedureNameMock,
+    managedListSubcategories: vi.fn(),
+    managedCreateSubcategory: managedCreateSubcategoryMock,
+    managedUpdateSubcategory: vi.fn(),
+    managedDeleteSubcategory: vi.fn(),
 }));
 
 vi.mock('@/domains/price-management/validation', () => ({
@@ -91,6 +97,16 @@ describe('GET /api/price-management', () => {
                 },
             ],
             additionalCostLabels: ['Znieczulenie'],
+            subcategories: [
+                {
+                    id: 1,
+                    name: 'Twarz',
+                    slug: 'twarz',
+                    description: null,
+                    order_index: 0,
+                    is_visible: true,
+                },
+            ],
         });
 
         const request = new NextRequest(
@@ -121,6 +137,16 @@ describe('GET /api/price-management', () => {
                     },
                 ],
                 additionalCostLabels: ['Znieczulenie'],
+                subcategories: [
+                    {
+                        id: 1,
+                        name: 'Twarz',
+                        slug: 'twarz',
+                        description: null,
+                        order_index: 0,
+                        is_visible: true,
+                    },
+                ],
             },
         });
         expect(listPriceDropdownOptionsMock).toHaveBeenCalledTimes(1);

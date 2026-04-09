@@ -95,6 +95,7 @@ export interface PriceEntry {
     slug: string;
     category: string | null;
     subcategory: string | null;
+    subcategory_id?: number | null;
     short_description: string | null;
     description: string | null;
     additional_fields: Record<string, string> | null;
@@ -211,6 +212,7 @@ export interface PriceCreateRequest {
     slug?: string;
     category?: string | null;
     subcategory?: string | null;
+    subcategory_id?: number | null;
     short_description?: string | null;
     description?: string | null;
     additional_fields?: Record<string, string> | null;

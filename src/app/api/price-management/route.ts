@@ -25,6 +25,10 @@ import {
     managedCreateAdditionalCostLabel,
     managedUpdateAdditionalCostLabel,
     managedDeleteAdditionalCostLabel,
+    managedListSubcategories,
+    managedCreateSubcategory,
+    managedUpdateSubcategory,
+    managedDeleteSubcategory,
 } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { invalidateProceduresContent } from '@/lib/cache';
@@ -51,6 +55,21 @@ const managedProcedureNameCreateSchema = managedNameSchema.extend({
 
 const managedReorderSchema = z.object({
     ids: z.array(z.number().int().positive()).min(1).max(500),
+});
+
+const managedSubcategoryCreateSchema = z.object({
+    name: z.string().trim().min(1).max(160),
+    description: z.string().trim().max(500).optional().nullable(),
+    is_visible: z.boolean().optional(),
+});
+
+const managedSubcategoryUpdateSchema = managedSubcategoryCreateSchema.extend({
+    id: z.number().int().positive(),
+});
+
+const managedSubcategoryDeleteSchema = z.object({
+    id: z.number().int().positive(),
+    replacement_subcategory_id: z.number().int().positive().optional().nullable(),
 });
 
 function toErrorResponse(error: unknown, fallbackMessage: string) {
@@ -105,6 +124,11 @@ async function GETHandler(request: NextRequest) {
         if (action === 'manage-additional-cost-labels') {
             const labels = await managedListAdditionalCostLabels();
             return NextResponse.json({ success: true, data: labels });
+        }
+
+        if (action === 'manage-subcategories') {
+            const subcategories = await managedListSubcategories();
+            return NextResponse.json({ success: true, data: subcategories });
         }
 
         // Default: list price entries with filters
@@ -202,6 +226,35 @@ async function POSTHandler(request: NextRequest) {
         if (action === 'delete-additional-cost-label') {
             const { id } = managedIdSchema.parse(body);
             await managedDeleteAdditionalCostLabel(id);
+            return NextResponse.json({ success: true });
+        }
+
+        if (action === 'create-subcategory') {
+            const parsed = managedSubcategoryCreateSchema.parse(body);
+            const result = await managedCreateSubcategory({
+                name: parsed.name,
+                description: parsed.description ?? null,
+                isVisible: parsed.is_visible ?? true,
+            });
+            return NextResponse.json({ success: true, data: result }, { status: 201 });
+        }
+
+        if (action === 'update-subcategory') {
+            const parsed = managedSubcategoryUpdateSchema.parse(body);
+            const result = await managedUpdateSubcategory(parsed.id, {
+                name: parsed.name,
+                description: parsed.description ?? null,
+                isVisible: parsed.is_visible ?? true,
+            });
+            return NextResponse.json({ success: true, data: result });
+        }
+
+        if (action === 'delete-subcategory') {
+            const parsed = managedSubcategoryDeleteSchema.parse(body);
+            await managedDeleteSubcategory({
+                id: parsed.id,
+                replacementSubcategoryId: parsed.replacement_subcategory_id ?? null,
+            });
             return NextResponse.json({ success: true });
         }
 

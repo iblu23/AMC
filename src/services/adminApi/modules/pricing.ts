@@ -18,6 +18,7 @@ import type {
     ManagedCategoryOption,
     ManagedProcedureNameOption,
     ManagedAdditionalCostLabelOption,
+    ManagedSubcategoryOption,
 } from '../types';
 
 export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request'>) => ({
@@ -206,6 +207,7 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         slug?: string;
         category?: string | null;
         subcategory?: string | null;
+        subcategory_id?: number | null;
         short_description?: string | null;
         description?: string | null;
         additional_fields?: Record<string, string> | null;
@@ -245,6 +247,7 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
             is_active?: boolean;
             category?: string | null;
             subcategory?: string | null;
+            subcategory_id?: number | null;
             short_description?: string | null;
             description?: string | null;
             additional_fields?: Record<string, string> | null;
@@ -454,6 +457,46 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         return client.request<void>('/price-management', {
             method: 'POST',
             body: JSON.stringify({ action: 'delete-additional-cost-label', id }),
+        });
+    },
+
+    // ─── Managed Subcategory CRUD ─────────────
+
+    getManagedSubcategories() {
+        return client.request<ManagedSubcategoryOption[]>(
+            '/price-management?action=manage-subcategories'
+        );
+    },
+
+    createManagedSubcategory(payload: {
+        name: string;
+        description?: string | null;
+        is_visible?: boolean;
+    }) {
+        return client.request<ManagedSubcategoryOption>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'create-subcategory', ...payload }),
+        });
+    },
+
+    updateManagedSubcategory(
+        id: number,
+        payload: { name: string; description?: string | null; is_visible?: boolean }
+    ) {
+        return client.request<ManagedSubcategoryOption>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'update-subcategory', id, ...payload }),
+        });
+    },
+
+    deleteManagedSubcategory(id: number, replacementSubcategoryId?: number | null) {
+        return client.request<void>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({
+                action: 'delete-subcategory',
+                id,
+                replacement_subcategory_id: replacementSubcategoryId ?? null,
+            }),
         });
     },
 });

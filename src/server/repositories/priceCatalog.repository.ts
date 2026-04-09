@@ -5,6 +5,7 @@ import {
     priceManagerAdditionalCostLabelOptions,
     priceManagerCategoryOptions,
     priceManagerProcedureNameOptions,
+    priceManagerSubcategoryOptions,
     procedureCategories,
     procedures,
 } from '@/db/schema';
@@ -35,6 +36,7 @@ const REQUIRED_SCHEMA_COLUMNS: Record<string, string[]> = {
     price_catalog_doctor_overrides: ['id', 'price_catalog_entry_id', 'staff_id', 'price'],
     price_manager_category_options: ['id', 'name', 'order_index'],
     price_manager_procedure_name_options: ['id', 'name', 'procedure_id'],
+    price_manager_subcategory_options: ['id', 'name', 'slug', 'order_index', 'is_visible'],
 };
 
 const OPTIONAL_COMPAT_COLUMNS: Record<string, string[]> = {
@@ -168,6 +170,18 @@ const priceManagerAdditionalCostLabelOptionSelect = {
     ),
 };
 
+const priceManagerSubcategoryOptionSelect = {
+    id: priceManagerSubcategoryOptions.id,
+    name: priceManagerSubcategoryOptions.name,
+    slug: priceManagerSubcategoryOptions.slug,
+    description: priceManagerSubcategoryOptions.description,
+    order_index: priceManagerSubcategoryOptions.orderIndex,
+    is_visible: priceManagerSubcategoryOptions.isVisible,
+    is_deleted: priceManagerSubcategoryOptions.isDeleted,
+    created_at: sql<string>`${priceManagerSubcategoryOptions.createdAt}::text`.as('created_at'),
+    updated_at: sql<string>`${priceManagerSubcategoryOptions.updatedAt}::text`.as('updated_at'),
+};
+
 async function getNextCategoryOrderIndex() {
     const [row] = await db
         .select({
@@ -192,6 +206,29 @@ async function getNextAdditionalCostLabelOrderIndex() {
         .from(priceManagerAdditionalCostLabelOptions);
 
     return Number(row?.next_order ?? 0);
+}
+
+async function getNextSubcategoryOrderIndex() {
+    const [row] = await db
+        .select({
+            next_order:
+                sql<number>`COALESCE(MAX(${priceManagerSubcategoryOptions.orderIndex}), -1) + 1`.as(
+                    'next_order'
+                ),
+        })
+        .from(priceManagerSubcategoryOptions);
+
+    return Number(row?.next_order ?? 0);
+}
+
+function slugifySubcategoryName(name: string): string {
+    return name
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 120);
 }
 
 export async function assertSchemaReady() {
@@ -371,6 +408,14 @@ export async function listPriceManagerDropdownOptions(): Promise<{
         is_active: boolean;
     }>;
     additionalCostLabels: string[];
+    subcategories: Array<{
+        id: number;
+        name: string;
+        slug: string;
+        description: string | null;
+        order_index: number;
+        is_visible: boolean;
+    }>;
 }> {
     await assertSchemaReady();
 
@@ -382,6 +427,7 @@ export async function listPriceManagerDropdownOptions(): Promise<{
         priceCatalogNamesResult,
         costLabelsFromOptions,
         costLabelsFromCatalog,
+        subcategoriesResult,
     ] = await Promise.all([
         db
             .select({ name: priceManagerCategoryOptions.name })
@@ -433,6 +479,14 @@ export async function listPriceManagerDropdownOptions(): Promise<{
                 .select({ label: priceCatalogAdditionalCosts.label })
                 .from(priceCatalogAdditionalCosts),
         ]),
+        db
+            .select(priceManagerSubcategoryOptionSelect)
+            .from(priceManagerSubcategoryOptions)
+            .where(eq(priceManagerSubcategoryOptions.isDeleted, 0))
+            .orderBy(
+                asc(priceManagerSubcategoryOptions.orderIndex),
+                sql`LOWER(${priceManagerSubcategoryOptions.name}) ASC`
+            ),
     ]);
 
     const optionsSet = new Set(costLabelsFromOptions.map((r) => r.name.trim().toLowerCase()));
@@ -533,6 +587,14 @@ export async function listPriceManagerDropdownOptions(): Promise<{
             is_active: row.is_active === 1,
         })),
         additionalCostLabels,
+        subcategories: subcategoriesResult.map((row) => ({
+            id: row.id,
+            name: row.name,
+            slug: row.slug,
+            description: row.description ?? null,
+            order_index: row.order_index,
+            is_visible: row.is_visible === 1,
+        })),
     };
 }
 
@@ -837,6 +899,18 @@ export interface PriceManagerAdditionalCostLabelOption {
     updated_at: string;
 }
 
+export interface PriceManagerSubcategoryOption {
+    id: number;
+    name: string;
+    slug: string;
+    description: string | null;
+    order_index: number;
+    is_visible: number;
+    is_deleted: number;
+    created_at: string;
+    updated_at: string;
+}
+
 export async function listPriceManagerAdditionalCostLabels(): Promise<
     PriceManagerAdditionalCostLabelOption[]
 > {
@@ -975,4 +1049,231 @@ export async function upsertPriceManagerAdditionalCostLabelOption(
         name: normalized,
         orderIndex: await getNextAdditionalCostLabelOrderIndex(),
     });
+}
+
+export async function listPriceManagerSubcategories(): Promise<PriceManagerSubcategoryOption[]> {
+    await assertSchemaReady();
+
+    return db
+        .select(priceManagerSubcategoryOptionSelect)
+        .from(priceManagerSubcategoryOptions)
+        .where(eq(priceManagerSubcategoryOptions.isDeleted, 0))
+        .orderBy(
+            asc(priceManagerSubcategoryOptions.orderIndex),
+            sql`LOWER(${priceManagerSubcategoryOptions.name}) ASC`
+        );
+}
+
+export async function createPriceManagerSubcategory(input: {
+    name: string;
+    description?: string | null;
+    isVisible?: boolean;
+}): Promise<PriceManagerSubcategoryOption> {
+    await assertSchemaReady();
+
+    const trimmedName = input.name.trim();
+    if (!trimmedName) {
+        throw new Error('Subcategory name is required');
+    }
+
+    const duplicate = await db
+        .select({ id: priceManagerSubcategoryOptions.id })
+        .from(priceManagerSubcategoryOptions)
+        .where(
+            and(
+                sql`LOWER(${priceManagerSubcategoryOptions.name}) = LOWER(${trimmedName})`,
+                eq(priceManagerSubcategoryOptions.isDeleted, 0)
+            )
+        )
+        .limit(1);
+    if (duplicate.length > 0) {
+        throw new Error('Subcategory with this name already exists');
+    }
+
+    const baseSlug = slugifySubcategoryName(trimmedName) || `subcategory-${Date.now()}`;
+    let slug = baseSlug;
+    let suffix = 1;
+    while (true) {
+        const existingSlug = await db
+            .select({ id: priceManagerSubcategoryOptions.id })
+            .from(priceManagerSubcategoryOptions)
+            .where(eq(priceManagerSubcategoryOptions.slug, slug))
+            .limit(1);
+        if (existingSlug.length === 0) break;
+        suffix += 1;
+        slug = `${baseSlug}-${suffix}`;
+    }
+
+    const [result] = await db
+        .insert(priceManagerSubcategoryOptions)
+        .values({
+            name: trimmedName,
+            slug,
+            description: input.description?.trim() || null,
+            isVisible: input.isVisible === false ? 0 : 1,
+            orderIndex: await getNextSubcategoryOrderIndex(),
+        })
+        .returning(priceManagerSubcategoryOptionSelect);
+
+    return result;
+}
+
+export async function updatePriceManagerSubcategory(
+    id: number,
+    input: {
+        name: string;
+        description?: string | null;
+        isVisible?: boolean;
+    }
+): Promise<PriceManagerSubcategoryOption> {
+    await assertSchemaReady();
+
+    const trimmedName = input.name.trim();
+    if (!trimmedName) {
+        throw new Error('Subcategory name is required');
+    }
+
+    const duplicate = await db
+        .select({ id: priceManagerSubcategoryOptions.id })
+        .from(priceManagerSubcategoryOptions)
+        .where(
+            and(
+                sql`LOWER(${priceManagerSubcategoryOptions.name}) = LOWER(${trimmedName})`,
+                ne(priceManagerSubcategoryOptions.id, id),
+                eq(priceManagerSubcategoryOptions.isDeleted, 0)
+            )
+        )
+        .limit(1);
+    if (duplicate.length > 0) {
+        throw new Error('Another subcategory with this name already exists');
+    }
+
+    const [current] = await db
+        .select({
+            id: priceManagerSubcategoryOptions.id,
+            oldName: priceManagerSubcategoryOptions.name,
+            slug: priceManagerSubcategoryOptions.slug,
+        })
+        .from(priceManagerSubcategoryOptions)
+        .where(eq(priceManagerSubcategoryOptions.id, id))
+        .limit(1);
+    if (!current) {
+        throw new Error('Subcategory not found');
+    }
+
+    const baseSlug = slugifySubcategoryName(trimmedName) || current.slug;
+    let slug = baseSlug;
+    let suffix = 1;
+    while (true) {
+        const existingSlug = await db
+            .select({ id: priceManagerSubcategoryOptions.id })
+            .from(priceManagerSubcategoryOptions)
+            .where(
+                and(
+                    eq(priceManagerSubcategoryOptions.slug, slug),
+                    ne(priceManagerSubcategoryOptions.id, id)
+                )
+            )
+            .limit(1);
+        if (existingSlug.length === 0) break;
+        suffix += 1;
+        slug = `${baseSlug}-${suffix}`;
+    }
+
+    const [result] = await db
+        .update(priceManagerSubcategoryOptions)
+        .set({
+            name: trimmedName,
+            slug,
+            description: input.description?.trim() || null,
+            isVisible: input.isVisible === false ? 0 : 1,
+            updatedAt: new Date(),
+        })
+        .where(eq(priceManagerSubcategoryOptions.id, id))
+        .returning(priceManagerSubcategoryOptionSelect);
+
+    await db
+        .update(priceCatalogEntries)
+        .set({
+            subcategory: trimmedName,
+            updatedAt: new Date(),
+        })
+        .where(eq(priceCatalogEntries.subcategoryId, id));
+
+    await db
+        .update(procedures)
+        .set({
+            subcategory: trimmedName,
+            updatedAt: new Date(),
+        })
+        .where(sql`LOWER(${procedures.subcategory}) = LOWER(${current.oldName})`);
+
+    return result;
+}
+
+export async function deletePriceManagerSubcategory(input: {
+    id: number;
+    replacementSubcategoryId?: number | null;
+}): Promise<void> {
+    await assertSchemaReady();
+
+    const [existing] = await db
+        .select({
+            id: priceManagerSubcategoryOptions.id,
+            name: priceManagerSubcategoryOptions.name,
+        })
+        .from(priceManagerSubcategoryOptions)
+        .where(eq(priceManagerSubcategoryOptions.id, input.id))
+        .limit(1);
+    if (!existing) {
+        throw new Error('Subcategory not found');
+    }
+
+    const [{ count }] = await db
+        .select({
+            count: sql<number>`COUNT(*)`.as('count'),
+        })
+        .from(priceCatalogEntries)
+        .where(eq(priceCatalogEntries.subcategoryId, input.id));
+
+    const linkedCount = Number(count ?? 0);
+    if (linkedCount > 0 && !input.replacementSubcategoryId) {
+        throw new Error('Cannot delete subcategory in use without replacementSubcategoryId');
+    }
+
+    let replacementName: string | null = null;
+    if (input.replacementSubcategoryId) {
+        const [replacement] = await db
+            .select({
+                id: priceManagerSubcategoryOptions.id,
+                name: priceManagerSubcategoryOptions.name,
+            })
+            .from(priceManagerSubcategoryOptions)
+            .where(eq(priceManagerSubcategoryOptions.id, input.replacementSubcategoryId))
+            .limit(1);
+        if (!replacement) {
+            throw new Error('Replacement subcategory not found');
+        }
+        replacementName = replacement.name;
+    }
+
+    if (linkedCount > 0 && input.replacementSubcategoryId) {
+        await db
+            .update(priceCatalogEntries)
+            .set({
+                subcategoryId: input.replacementSubcategoryId,
+                subcategory: replacementName,
+                updatedAt: new Date(),
+            })
+            .where(eq(priceCatalogEntries.subcategoryId, input.id));
+    }
+
+    await db
+        .update(priceManagerSubcategoryOptions)
+        .set({
+            isDeleted: 1,
+            isVisible: 0,
+            updatedAt: new Date(),
+        })
+        .where(eq(priceManagerSubcategoryOptions.id, input.id));
 }

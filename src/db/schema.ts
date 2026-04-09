@@ -1087,6 +1087,7 @@ export const priceCatalogEntries = pgTable(
         slug: text('slug'),
         category: text('category'),
         subcategory: text('subcategory'),
+        subcategoryId: integer('subcategory_id'),
         categoryId: integer('category_id').references(() => procedureCategories.id, {
             onDelete: 'set null',
         }),
@@ -1118,6 +1119,8 @@ export const priceCatalogEntries = pgTable(
         nameIdx: index('price_catalog_entries_name_idx').on(table.name),
         slugIdx: index('price_catalog_entries_slug_idx').on(table.slug),
         categoryIdx: index('price_catalog_entries_category_idx').on(table.category),
+        subcategoryIdx: index('price_catalog_entries_subcategory_idx').on(table.subcategory),
+        subcategoryIdIdx: index('price_catalog_entries_subcategory_id_idx').on(table.subcategoryId),
         categoryIdIdx: index('price_catalog_entries_category_id_idx').on(table.categoryId),
         activeIdx: index('price_catalog_entries_active_idx').on(table.isActive),
         archivedIdx: index('price_catalog_entries_archived_idx').on(table.isArchived),
@@ -1285,6 +1288,27 @@ export const priceManagerProcedureNameOptions = pgTable(
         procedureIdx: index('price_manager_procedure_name_options_procedure_idx').on(
             table.procedureId
         ),
+    })
+);
+
+export const priceManagerSubcategoryOptions = pgTable(
+    'price_manager_subcategory_options',
+    {
+        id: serial('id').primaryKey(),
+        name: text('name').notNull(),
+        slug: text('slug').notNull(),
+        description: text('description'),
+        orderIndex: integer('order_index').default(0).notNull(),
+        isVisible: integer('is_visible').default(1).notNull(),
+        isDeleted: integer('is_deleted').default(0).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        nameIdx: index('price_manager_subcategory_options_name_idx').on(table.name),
+        slugIdx: uniqueIndex('price_manager_subcategory_options_slug_unique_idx').on(table.slug),
+        orderIdx: index('price_manager_subcategory_options_order_idx').on(table.orderIndex),
+        visibleIdx: index('price_manager_subcategory_options_visible_idx').on(table.isVisible),
     })
 );
 
@@ -2412,6 +2436,10 @@ export const priceCatalogEntriesRelations = relations(priceCatalogEntries, ({ on
         fields: [priceCatalogEntries.categoryId],
         references: [procedureCategories.id],
     }),
+    subcategoryOption: one(priceManagerSubcategoryOptions, {
+        fields: [priceCatalogEntries.subcategoryId],
+        references: [priceManagerSubcategoryOptions.id],
+    }),
     additionalFields: many(priceCatalogAdditionalFields),
     additionalCosts: many(priceCatalogAdditionalCosts),
     doctorOverrides: many(priceCatalogDoctorOverrides),
@@ -2463,6 +2491,13 @@ export const priceManagerProcedureNameOptionsRelations = relations(
             fields: [priceManagerProcedureNameOptions.procedureId],
             references: [procedures.id],
         }),
+    })
+);
+
+export const priceManagerSubcategoryOptionsRelations = relations(
+    priceManagerSubcategoryOptions,
+    ({ many }) => ({
+        priceCatalogEntries: many(priceCatalogEntries),
     })
 );
 

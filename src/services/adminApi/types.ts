@@ -527,6 +527,7 @@ export interface PriceManagerEntry {
     slug: string;
     category: string | null;
     subcategory: string | null;
+    subcategory_id?: number | null;
     short_description: string | null;
     description: string | null;
     additional_fields: Record<string, string> | null;
@@ -593,6 +594,7 @@ export interface PriceDropdownOptions {
     procedureNames: string[];
     procedureOptions: PriceDropdownProcedureOption[];
     additionalCostLabels: string[];
+    subcategories: ManagedSubcategoryOption[];
 }
 
 export interface ManagedCategoryOption {
@@ -615,6 +617,18 @@ export interface ManagedAdditionalCostLabelOption {
     id: number;
     name: string;
     order_index: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface ManagedSubcategoryOption {
+    id: number;
+    name: string;
+    slug: string;
+    description: string | null;
+    order_index: number;
+    is_visible: boolean;
+    is_deleted: boolean;
     created_at: string;
     updated_at: string;
 }

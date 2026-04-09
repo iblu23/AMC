@@ -79,6 +79,45 @@ interface UnifiedCategory {
     procedures: UnifiedProcedureRow[];
 }
 
+interface UnifiedSubcategoryGroup {
+    key: string;
+    label: string;
+    procedures: UnifiedProcedureRow[];
+    isFallback: boolean;
+}
+
+function groupProceduresBySubcategory(procedures: UnifiedProcedureRow[]): UnifiedSubcategoryGroup[] {
+    const groups = new Map<string, UnifiedSubcategoryGroup>();
+    const fallbackKey = '__uncategorized__';
+
+    for (const procedure of procedures) {
+        const normalizedLabel = procedure.subcategory?.trim() ?? '';
+        const isFallback = normalizedLabel.length === 0;
+        const key = isFallback ? fallbackKey : normalizedLabel.toLocaleLowerCase('pl-PL');
+        const label = isFallback ? 'Pozostałe zabiegi' : normalizedLabel;
+
+        const existing = groups.get(key);
+        if (existing) {
+            existing.procedures.push(procedure);
+            continue;
+        }
+
+        groups.set(key, {
+            key,
+            label,
+            procedures: [procedure],
+            isFallback,
+        });
+    }
+
+    return [...groups.values()].sort((left, right) => {
+        if (left.isFallback !== right.isFallback) {
+            return left.isFallback ? 1 : -1;
+        }
+        return left.label.localeCompare(right.label, 'pl', { sensitivity: 'base' });
+    });
+}
+
 /* ------------------------------------------------------------------ */
 /*  Shared CSS injected once into <head>                               */
 /* ------------------------------------------------------------------ */
@@ -1026,6 +1065,10 @@ function LazyCategoryCard({
     }, [animConfig.preloadMargin]);
 
     const entrance = animConfig.categoryEntrance(catIdx);
+    const subcategoryGroups = useMemo(
+        () => groupProceduresBySubcategory(cat.procedures),
+        [cat.procedures]
+    );
 
     if (!isVisible) return <div ref={sentinelRef} className="min-h-[140px]" aria-hidden />;
 
@@ -1188,23 +1231,52 @@ function LazyCategoryCard({
                             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                             className="overflow-hidden"
                         >
-                            <div className="px-3 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8 pt-3">
-                                {cat.procedures.map((proc, procIdx) => (
-                                    <div key={proc.id}>
-                                        {procIdx > 0 && (
-                                            <div className="amc-sep mx-2 sm:mx-8 my-0.5" />
-                                        )}
-                                        <ProcedureRow
-                                            procedure={proc}
-                                            allDoctors={pricingDoctors}
-                                            t={t}
-                                            catIndex={catIdx}
-                                            procIndex={procIdx}
-                                            selectedCurrency={selectedCurrency}
-                                            animConfig={animConfig}
-                                        />
-                                    </div>
-                                ))}
+                            <div className="px-3 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8 pt-3 space-y-3">
+                                {subcategoryGroups.map((group, groupIdx) => {
+                                    const proceduresBefore = subcategoryGroups
+                                        .slice(0, groupIdx)
+                                        .reduce((sum, current) => sum + current.procedures.length, 0);
+
+                                    return (
+                                        <div key={group.key} className="space-y-1.5">
+                                            <div className="flex items-center gap-2 px-2 sm:px-3 pt-1">
+                                                <span
+                                                    className="rounded-full px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em]"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(135deg,rgba(174,145,157,0.16) 0%,rgba(119,82,98,0.12) 100%)',
+                                                        border: '1px solid rgba(119,82,98,0.18)',
+                                                        color: '#775262',
+                                                    }}
+                                                >
+                                                    {group.label}
+                                                </span>
+                                                <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9A8090]">
+                                                    {group.procedures.length}
+                                                </span>
+                                            </div>
+
+                                            <div className="rounded-2xl border border-[rgba(174,145,157,0.16)] bg-[rgba(255,255,255,0.45)] px-1.5 py-1 sm:px-2">
+                                                {group.procedures.map((proc, procIdx) => (
+                                                    <div key={`${group.key}-${proc.id}`}>
+                                                        {procIdx > 0 && (
+                                                            <div className="amc-sep mx-2 sm:mx-8 my-0.5" />
+                                                        )}
+                                                        <ProcedureRow
+                                                            procedure={proc}
+                                                            allDoctors={pricingDoctors}
+                                                            t={t}
+                                                            catIndex={catIdx}
+                                                            procIndex={proceduresBefore + procIdx}
+                                                            selectedCurrency={selectedCurrency}
+                                                            animConfig={animConfig}
+                                                        />
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
                             </div>
                         </motion.div>
                     )}

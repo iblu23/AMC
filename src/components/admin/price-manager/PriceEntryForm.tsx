@@ -34,6 +34,7 @@ import {
     type ManagedAdditionalCostLabelOption,
     type ManagedCategoryOption,
     type ManagedProcedureNameOption,
+    type ManagedSubcategoryOption,
     type PriceDropdownProcedureOption,
     type PriceManagerEntry,
     type ProcedurePricingConfig,
@@ -73,6 +74,7 @@ export type PriceFormData = {
     name: string;
     category: string;
     subcategory: string;
+    subcategoryId: number | null;
     shortDescription: string;
     description: string;
     additionalFields: AdditionalFieldInput[];
@@ -104,6 +106,7 @@ export type PriceEntryFormProps = {
     additionalCostLabels: string[];
     managedCategories: ManagedCategoryOption[];
     managedProcedureNames: ManagedProcedureNameOption[];
+    managedSubcategories: ManagedSubcategoryOption[];
     managedAdditionalCostLabels: ManagedAdditionalCostLabelOption[];
     availableDoctors: Staff[];
     exchangeRates: ExchangeRatesSnapshot | null;
@@ -113,6 +116,11 @@ export type PriceEntryFormProps = {
     onCancel: () => void;
     onCreateCategory: (name: string) => Promise<void>;
     onCreateProcedureName: (name: string) => Promise<void>;
+    onCreateSubcategory: (input: {
+        name: string;
+        description?: string | null;
+        is_visible?: boolean;
+    }) => Promise<void>;
     onCreateAdditionalCostLabel: (name: string) => Promise<void>;
     onUpdateCategory: (id: number, name: string) => Promise<ManagedCategoryOption | undefined>;
     onDeleteCategory: (id: number) => Promise<void>;
@@ -121,6 +129,11 @@ export type PriceEntryFormProps = {
         name: string
     ) => Promise<ManagedProcedureNameOption | undefined>;
     onDeleteProcedureName: (id: number) => Promise<void>;
+    onUpdateSubcategory: (
+        id: number,
+        input: { name: string; description?: string | null; is_visible?: boolean }
+    ) => Promise<ManagedSubcategoryOption | undefined>;
+    onDeleteSubcategory: (id: number, replacementSubcategoryId?: number | null) => Promise<void>;
     onUpdateAdditionalCostLabel: (
         id: number,
         name: string
@@ -133,7 +146,7 @@ export type PriceEntryFormProps = {
     PricingConfigEditor: ComponentType<PricingConfigEditorProps>;
 };
 
-type ManagedOptionKind = 'category' | 'procedure-name' | 'additional-cost-label';
+type ManagedOptionKind = 'category' | 'procedure-name' | 'additional-cost-label' | 'subcategory';
 
 type ManagedOptionEditorState = {
     kind: ManagedOptionKind;
@@ -288,6 +301,7 @@ export function createEmptyForm(
         name: '',
         category,
         subcategory: '',
+        subcategoryId: null,
         shortDescription: '',
         description: '',
         additionalFields: [{ key: '', value: '' }],
@@ -341,6 +355,7 @@ export function createFormFromEntry(
         name: entry.name,
         category: entry.category ?? '',
         subcategory: entry.subcategory ?? '',
+        subcategoryId: entry.subcategory_id ?? null,
         shortDescription: entry.short_description ?? '',
         description: entry.description ?? '',
         additionalFields: additionalFields.length > 0 ? additionalFields : [{ key: '', value: '' }],
@@ -377,6 +392,7 @@ export default function PriceEntryForm({
     additionalCostLabels,
     managedCategories,
     managedProcedureNames,
+    managedSubcategories,
     managedAdditionalCostLabels,
     availableDoctors,
     exchangeRates,
@@ -386,11 +402,14 @@ export default function PriceEntryForm({
     onCancel,
     onCreateCategory,
     onCreateProcedureName,
+    onCreateSubcategory,
     onCreateAdditionalCostLabel,
     onUpdateCategory,
     onDeleteCategory,
     onUpdateProcedureName,
     onDeleteProcedureName,
+    onUpdateSubcategory,
+    onDeleteSubcategory,
     onUpdateAdditionalCostLabel,
     onDeleteAdditionalCostLabel,
     onMoveCategoryUp,
@@ -467,6 +486,9 @@ export default function PriceEntryForm({
     const [addingProcName, setAddingProcName] = useState(false);
     const [newProcName, setNewProcName] = useState('');
     const [creatingProcName, setCreatingProcName] = useState(false);
+    const [addingSubcategory, setAddingSubcategory] = useState(false);
+    const [newSubcategoryName, setNewSubcategoryName] = useState('');
+    const [creatingSubcategory, setCreatingSubcategory] = useState(false);
 
     const [addingCostLabelIndex, setAddingCostLabelIndex] = useState<number | null>(null);
     const [newCostLabelName, setNewCostLabelName] = useState('');
@@ -497,6 +519,7 @@ export default function PriceEntryForm({
                 name: linkedProcedure?.name ?? prev.name,
                 category: linkedProcedure?.category ?? prev.category,
                 subcategory: linkedProcedure?.subcategory ?? prev.subcategory,
+                subcategoryId: linkedProcedure?.subcategory ? null : prev.subcategoryId,
                 durationMinutes: linkedProcedure?.duration_minutes ?? prev.durationMinutes,
             }));
         },
@@ -538,6 +561,23 @@ export default function PriceEntryForm({
             setCreatingProcName(false);
         }
     }, [newProcName, onCreateProcedureName, setForm]);
+
+    const handleInlineCreateSubcategory = useCallback(async () => {
+        const trimmed = newSubcategoryName.trim();
+        if (!trimmed) return;
+        setCreatingSubcategory(true);
+        try {
+            await onCreateSubcategory({ name: trimmed, is_visible: true });
+            setForm((prev) => ({ ...prev, subcategory: trimmed, subcategoryId: null }));
+            setNewSubcategoryName('');
+            setAddingSubcategory(false);
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : 'Nie udało się dodać podkategorii';
+            alert(msg);
+        } finally {
+            setCreatingSubcategory(false);
+        }
+    }, [newSubcategoryName, onCreateSubcategory, setForm]);
 
     const handleInlineCreateCostLabel = useCallback(
         async (index: number) => {
@@ -600,6 +640,19 @@ export default function PriceEntryForm({
         [managedAdditionalCostLabels]
     );
 
+    const orderedManagedSubcategories = useMemo(
+        () =>
+            [...managedSubcategories]
+                .filter((item) => item.name?.trim() && !item.is_deleted)
+                .sort(
+                    (left, right) =>
+                        left.order_index - right.order_index ||
+                        left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' })
+                )
+                .map((item) => ({ id: item.id, name: item.name })),
+        [managedSubcategories]
+    );
+
     const resetManagedOptionDialogs = useCallback(() => {
         setManagedOptionEditor(null);
         setManagedOptionDelete(null);
@@ -634,6 +687,21 @@ export default function PriceEntryForm({
                 ) {
                     setForm((prev) => ({ ...prev, name: updated?.name ?? nextName }));
                 }
+            } else if (managedOptionEditor.kind === 'subcategory') {
+                const updated = await onUpdateSubcategory(managedOptionEditor.id, {
+                    name: nextName,
+                    is_visible: true,
+                });
+                if (
+                    form.subcategory.trim().toLocaleLowerCase('pl-PL') ===
+                    managedOptionEditor.currentName.trim().toLocaleLowerCase('pl-PL')
+                ) {
+                    setForm((prev) => ({
+                        ...prev,
+                        subcategory: updated?.name ?? nextName,
+                        subcategoryId: updated?.id ?? prev.subcategoryId,
+                    }));
+                }
             } else {
                 const updated = await onUpdateAdditionalCostLabel(managedOptionEditor.id, nextName);
                 setForm((prev) => ({
@@ -660,6 +728,7 @@ export default function PriceEntryForm({
         onUpdateAdditionalCostLabel,
         onUpdateCategory,
         onUpdateProcedureName,
+        onUpdateSubcategory,
         resetManagedOptionDialogs,
         setForm,
     ]);
@@ -684,6 +753,14 @@ export default function PriceEntryForm({
                     managedOptionDelete.name.trim().toLocaleLowerCase('pl-PL')
                 ) {
                     setForm((prev) => ({ ...prev, name: '' }));
+                }
+            } else if (managedOptionDelete.kind === 'subcategory') {
+                await onDeleteSubcategory(managedOptionDelete.id);
+                if (
+                    form.subcategory.trim().toLocaleLowerCase('pl-PL') ===
+                    managedOptionDelete.name.trim().toLocaleLowerCase('pl-PL')
+                ) {
+                    setForm((prev) => ({ ...prev, subcategory: '', subcategoryId: null }));
                 }
             } else {
                 await onDeleteAdditionalCostLabel(managedOptionDelete.id);
@@ -710,6 +787,7 @@ export default function PriceEntryForm({
         onDeleteAdditionalCostLabel,
         onDeleteCategory,
         onDeleteProcedureName,
+        onDeleteSubcategory,
         resetManagedOptionDialogs,
         setForm,
     ]);
@@ -1129,15 +1207,110 @@ export default function PriceEntryForm({
                         <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                             Podkategoria
                         </label>
-                        <input
-                            type="text"
-                            value={form.subcategory}
-                            onChange={(e) =>
-                                setForm((prev) => ({ ...prev, subcategory: e.target.value }))
-                            }
-                            placeholder="np. Plastyka powiek"
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
-                        />
+                        {addingSubcategory ? (
+                            <div className="flex items-center gap-2">
+                                <input
+                                    type="text"
+                                    value={newSubcategoryName}
+                                    onChange={(e) => setNewSubcategoryName(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') void handleInlineCreateSubcategory();
+                                        if (e.key === 'Escape') {
+                                            setAddingSubcategory(false);
+                                            setNewSubcategoryName('');
+                                        }
+                                    }}
+                                    autoFocus
+                                    placeholder="Nazwa nowej podkategorii..."
+                                    className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => void handleInlineCreateSubcategory()}
+                                    disabled={creatingSubcategory || !newSubcategoryName.trim()}
+                                    className="p-2 text-green-600 hover:bg-green-50 rounded-lg disabled:opacity-50"
+                                    title="Utwórz"
+                                >
+                                    <Check size={16} />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setAddingSubcategory(false);
+                                        setNewSubcategoryName('');
+                                    }}
+                                    className="p-2 text-[#8FA0B4] hover:bg-[#E8ECF0] rounded-lg"
+                                    title="Anuluj"
+                                >
+                                    <X size={16} />
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="flex items-center gap-2">
+                                <select
+                                    value={form.subcategoryId ?? ''}
+                                    aria-label="Podkategoria"
+                                    onChange={(e) => {
+                                        const nextId = e.target.value ? Number(e.target.value) : null;
+                                        const selected = orderedManagedSubcategories.find(
+                                            (item) => item.id === nextId
+                                        );
+                                        setForm((prev) => ({
+                                            ...prev,
+                                            subcategoryId: nextId,
+                                            subcategory: selected?.name ?? '',
+                                        }));
+                                    }}
+                                    className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white text-sm"
+                                >
+                                    <option value="">Wybierz podkategorię</option>
+                                    {orderedManagedSubcategories.map((sub) => (
+                                        <option key={sub.id} value={sub.id}>
+                                            {sub.name}
+                                        </option>
+                                    ))}
+                                </select>
+                                <button
+                                    type="button"
+                                    onClick={() => setAddingSubcategory(true)}
+                                    className="p-2 text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg flex-shrink-0"
+                                    title="Dodaj nową podkategorię"
+                                >
+                                    <Plus size={16} />
+                                </button>
+                                <ManagedOptionMenu
+                                    label="Podkategorie"
+                                    items={orderedManagedSubcategories}
+                                    selectedValue={form.subcategory}
+                                    emptyMessage="Brak zapisanych podkategorii."
+                                    onSelect={(value) => {
+                                        const selected = orderedManagedSubcategories.find(
+                                            (item) => item.name === value
+                                        );
+                                        setForm((prev) => ({
+                                            ...prev,
+                                            subcategory: value,
+                                            subcategoryId: selected?.id ?? null,
+                                        }));
+                                    }}
+                                    onEdit={(item) => {
+                                        setManagedOptionEditor({
+                                            kind: 'subcategory',
+                                            id: item.id,
+                                            currentName: item.name,
+                                        });
+                                        setManagedOptionDraft(item.name);
+                                    }}
+                                    onDelete={(item) =>
+                                        setManagedOptionDelete({
+                                            kind: 'subcategory',
+                                            id: item.id,
+                                            name: item.name,
+                                        })
+                                    }
+                                />
+                            </div>
+                        )}
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-[#5A6A7E] mb-1">

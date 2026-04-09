@@ -157,9 +157,17 @@ export function SmartImage({
         return imageElement;
     }
 
+    const wrapperClasses = [
+        'relative overflow-hidden',
+        fill ? 'h-full w-full' : '',
+        wrapperClassName ?? '',
+    ]
+        .filter(Boolean)
+        .join(' ');
+
     return (
         <div
-            className={`relative overflow-hidden ${wrapperClassName ?? ''}`.trim()}
+            className={wrapperClasses}
             style={{
                 ...(resolvedAspectRatio ? { aspectRatio: resolvedAspectRatio } : {}),
                 ...wrapperStyle,
