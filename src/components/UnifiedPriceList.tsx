@@ -1947,6 +1947,169 @@ export default function UnifiedPriceList() {
                             ))
                         )}
                     </div>
+
+                    {!isLoading && (
+                        <section
+                            aria-label="Ważne informacje o cenniku AMC"
+                            className="relative mt-10 overflow-hidden rounded-[2rem] amc-glass amc-grain transition-shadow duration-200 ease-in-out"
+                            style={{
+                                background:
+                                    'linear-gradient(145deg,rgba(250,248,245,0.98) 0%,rgba(246,240,236,0.96) 58%,rgba(242,235,230,0.94) 100%)',
+                                border: '1px solid rgba(174,145,157,0.24)',
+                                boxShadow:
+                                    '0 6px 28px -10px rgba(63,33,46,0.14), 0 1px 4px -2px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.75)',
+                            }}
+                        >
+                            <div
+                                className="absolute top-0 inset-x-0 h-[1px]"
+                                style={{
+                                    background:
+                                        'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.56) 42%,rgba(119,82,98,0.42) 62%,transparent 100%)',
+                                }}
+                            />
+
+                            <div className="px-4 py-6 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
+                                <span
+                                    className="inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#866877]"
+                                    style={{
+                                        background: 'rgba(174,145,157,0.14)',
+                                        border: '1px solid rgba(119,82,98,0.14)',
+                                    }}
+                                >
+                                    Ważne informacje
+                                </span>
+
+                                <h3
+                                    className="mt-4 text-[1.1rem] font-semibold leading-tight tracking-[-0.02em] text-[#3F212E] sm:text-[1.3rem]"
+                                    style={{ fontFamily: procedureDisplayFontFamily }}
+                                >
+                                    Warunki cenowe, organizacyjne i rozliczeniowe AMC
+                                </h3>
+
+                                <div className="mt-5 space-y-4 text-[14px] leading-relaxed text-[#5B3B4A] sm:text-[15px]">
+                                    <p>
+                                        Ceny operacji poprawkowych /reoperacji po zabiegach
+                                        wykonywanych w innych szpitalach/klinikach/ - cena
+                                        podstawowa + 20-30% dopłaty.
+                                    </p>
+
+                                    <p>
+                                        Cennik AMC zawiera ceny brutto (wliczony podatek VAT). Cena
+                                        zabiegu zawiera pełną opiekę:
+                                    </p>
+                                    <ul className="space-y-1 pl-5 list-disc marker:text-[#866877]">
+                                        <li>lekarską,</li>
+                                        <li>anestezjologiczną,</li>
+                                        <li>pielęgniarską,</li>
+                                        <li>zakwaterowanie,</li>
+                                        <li>wyżywienie,</li>
+                                        <li>
+                                            opatrunki - w czasie wymaganego po operacji pobytu w
+                                            AMC.
+                                        </li>
+                                    </ul>
+
+                                    <p>
+                                        Ceny mogą ulec zmianie w zależności od stopnia
+                                        skomplikowania zabiegu.
+                                    </p>
+                                    <p>
+                                        Każda dodatkowa doba w AMC, nie uwarunkowana względami
+                                        medycznymi - dodatkowo płatna: 500 zł.
+                                    </p>
+                                    <p>
+                                        Po zabiegu Pacjenci otrzymują jeden zestaw niezbędnej
+                                        specjalistycznej odzieży medycznej.
+                                    </p>
+
+                                    <p>
+                                        Wszystkie wizyty po zabiegu, do momentu zdjęcia szwów
+                                        włącznie, - są bezpłatne. Wymagana wizyta kontrolna: po
+                                        kilku miesiącach od zabiegu (wg zaleceń pooperacyjnych) -
+                                        płatna: 150 zł.
+                                    </p>
+
+                                    <p className="font-semibold text-[#3F212E]">
+                                        PO UPŁYWIE 3 MIESIĘCY OD WYKONANEGO W AMC ART MEDICAL CENTER
+                                        ZABIEGU OPERACYJNEGO, WSZELKIE DZIAŁANIA MEDYCZNE PODJĘTE U
+                                        PACJENTA/TKI PODLEGAJĄ OPŁATOM WEDŁUG CENNIKA.
+                                    </p>
+
+                                    <p>
+                                        Powyższy cennik nie stanowi oferty w rozumieniu przepisów
+                                        prawa cywilnego, a ceny są cenami orientacyjnymi i są
+                                        uzgadniane indywidualnie pomiędzy stronami w trakcie
+                                        konsultacji. Nietypowe operacje - ceny negocjowane.
+                                    </p>
+
+                                    <p>
+                                        Płatność za zabieg gotówką w dniu zabiegu przed operacją lub
+                                        wpłata na konto. W przypadku płatności przelewem, w AMC
+                                        prosimy pojawić się z potwierdzeniem przelewu.
+                                    </p>
+
+                                    <p>
+                                        Na życzenie pacjentów oferujemy (za dodatkową opłatą)
+                                        specjalistyczne zaopatrzenie medyczne:
+                                    </p>
+                                    <ul className="space-y-1 pl-5 list-disc marker:text-[#866877]">
+                                        <li>staniki pooperacyjne</li>
+                                        <li>pasy brzuszne</li>
+                                        <li>ubrania uciskowe</li>
+                                        <li>inne zaopatrzenie.</li>
+                                    </ul>
+
+                                    <p className="font-semibold text-[#3F212E]">
+                                        KOSZT WYNAJĘCIA APARTAMENTU NAD AMC: 300 zł/doba (bez
+                                        wyżywienia).
+                                    </p>
+
+                                    <p className="font-semibold text-[#3F212E]">Drogi Pacjencie</p>
+                                    <ul className="space-y-1 pl-5 list-disc marker:text-[#866877]">
+                                        <li>
+                                            PROSIMY O WPŁATĘ 10% ZADATKU NA KONTO AMC - W CIĄGU 7
+                                            DNI OD MOMENTU UMÓWIENIA TERMINU ZABIEGU (W TREŚCI
+                                            PRZELEWU PROSIMY O PODANIE DATY OPERACJI ORAZ IMIENIA I
+                                            NAZWISKA PACJENTA),
+                                        </li>
+                                        <li>
+                                            BRAK POTWIERDZENIA TRAKTOWANY BĘDZIE JAKO REZYGNACJA Z
+                                            OPERACJI, - CO JEST JEDNOZNACZNE Z UTRATĄ 10% ZADATKU,
+                                        </li>
+                                        <li>
+                                            OSOBY, KTÓRE NIE UKOŃCZYŁY 18 ROKU ŻYCIA - DO AMC
+                                            ZGŁASZAJĄ SIĘ POD OPIEKĄ RODZICÓW LUB OPIEKUNA PRAWNEGO,
+                                        </li>
+                                        <li>
+                                            INFORMACJE O ODWOŁANIU / REZYGNACJI Z ZABIEGU PROSIMY
+                                            PILNIE ZGŁASZAĆ TELEFONICZNIE POD NR TEL. 91 820 20 20
+                                        </li>
+                                    </ul>
+
+                                    <p className="font-semibold text-[#3F212E]">
+                                        NR KONTA AMC ART MEDICAL CENTER: 16 1090 2806 0000 0001 6094
+                                        0648
+                                    </p>
+
+                                    <p>
+                                        Przypominamy, że niektóre zabiegi zdrowotne z zakresu
+                                        chirurgii plastycznej, chirurgii ogólnej oraz
+                                        rekonstrukcyjnej, np. gigantomastia, rekonstrukcja piersi,
+                                        plastyka przepukliny brzusznej, plastyka przegrody nosa
+                                        itd., mogą być refundowane przez zagraniczne kasy chorych.
+                                    </p>
+
+                                    <p>
+                                        Na życzenie pacjenta/tki wystawiamy odpłatnie wstępny
+                                        kosztorys planowanego zabiegu operacyjnego, stanowiący
+                                        podstawę do rozliczenia z ubezpieczycielem (kasa chorych).
+                                        Nie pośredniczymy, w załatwianiu formalności z firmą
+                                        ubezpieczeniową.
+                                    </p>
+                                </div>
+                            </div>
+                        </section>
+                    )}
                 </div>
 
                 {/* Disclaimer */}
