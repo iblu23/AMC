@@ -11,6 +11,8 @@ import {
     accentFont,
     procedureDisplayFont,
     pricingMonoFont,
+    josefinSansFont,
+    montserratFont,
 } from '@/lib/fonts';
 import { ObservabilityBootstrap } from '@/components/observability/ObservabilityBootstrap';
 import { resolveCspNonceFromHeaders } from '@/lib/security/cspNonce';
@@ -231,9 +233,13 @@ export default async function RootLayout({
         '--font-heading': `${headingFont.style.fontFamily}, serif`,
         '--font-body': `${bodyFont.style.fontFamily}, sans-serif`,
         '--font-accent': `${accentFont.style.fontFamily}, serif`,
+        '--font-josefin-sans': `${josefinSansFont.style.fontFamily}, sans-serif`,
+        '--font-montserrat': `${montserratFont.style.fontFamily}, sans-serif`,
         '--font-heading-name': headingFont.style.fontFamily,
         '--font-body-name': bodyFont.style.fontFamily,
         '--font-accent-name': accentFont.style.fontFamily,
+        '--font-josefin-sans-name': josefinSansFont.style.fontFamily,
+        '--font-montserrat-name': montserratFont.style.fontFamily,
     } as Record<string, string>;
 
     return (
@@ -262,12 +268,14 @@ export default async function RootLayout({
             </head>
             <body
                 className={`
-                    ${headingFont.variable} ${bodyFont.variable} ${accentFont.variable} ${procedureDisplayFont.variable} ${pricingMonoFont.variable}
+                    ${headingFont.variable} ${bodyFont.variable} ${accentFont.variable} ${procedureDisplayFont.variable} ${pricingMonoFont.variable} ${josefinSansFont.variable} ${montserratFont.variable}
                 `}
                 style={defaultFontVars}
                 data-font-heading="Poltawski Nowy"
                 data-font-body="Lato"
                 data-font-accent="Cormorant"
+                data-font-josefin-sans="Josefin Sans"
+                data-font-montserrat="Montserrat"
             >
                 <ObservabilityBootstrap>
                     <ErrorBoundary>{children}</ErrorBoundary>

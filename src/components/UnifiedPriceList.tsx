@@ -60,9 +60,9 @@ const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
 
 const procedureDisplayFontFamily = "'Proxima Nova', var(--font-body), sans-serif";
 const procedureAndCategoryNameFontFamily =
-    "'MRK Maston Pro', 'Proxima Nova', var(--font-body), sans-serif";
+    "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
 const pricingMonoFontFamily =
-    "'MRK Maston Pro', var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace";
+    "var(--font-montserrat), 'Montserrat', var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace";
 
 function toValidCurrency(currency: DisplayCurrency | null | undefined): DisplayCurrency {
     if (currency && typeof currency === 'string' && currency.length === 3) return currency;

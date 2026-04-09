@@ -1,5 +1,13 @@
 import 'server-only';
-import { Cormorant, Poltawski_Nowy, Lato, IBM_Plex_Mono, JetBrains_Mono } from 'next/font/google';
+import {
+    Cormorant,
+    Poltawski_Nowy,
+    Lato,
+    IBM_Plex_Mono,
+    JetBrains_Mono,
+    Josefin_Sans,
+    Montserrat,
+} from 'next/font/google';
 
 export const headingFont = Poltawski_Nowy({
     subsets: ['latin', 'latin-ext'],
@@ -39,4 +47,20 @@ export const pricingMonoFont = IBM_Plex_Mono({
     display: 'swap',
     preload: false,
     variable: '--font-ibm-plex-mono',
+});
+
+export const josefinSansFont = Josefin_Sans({
+    subsets: ['latin', 'latin-ext'],
+    weight: ['400', '500', '600', '700'],
+    display: 'swap',
+    preload: false,
+    variable: '--font-josefin-sans',
+});
+
+export const montserratFont = Montserrat({
+    subsets: ['latin', 'latin-ext'],
+    weight: ['400', '500', '600', '700'],
+    display: 'swap',
+    preload: false,
+    variable: '--font-montserrat',
 });
