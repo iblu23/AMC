@@ -20,11 +20,11 @@ import {
     type Staff,
     type ManagedCategoryOption,
     type ManagedProcedureNameOption,
-    type ManagedSubcategoryOption,
     type ManagedAdditionalCostLabelOption,
     type PriceDropdownProcedureOption,
 } from '@/services/adminApi';
 import { syncBasePricingConfig } from '../ProcedurePricingConfigEditor';
+import { useManagedSubcategories } from '@/hooks/useManagedSubcategories';
 import TranslationTabs from '@/components/admin/TranslationTabs';
 import PriceFilters from './PriceFilters';
 import PriceEntryList from './PriceEntryList';
@@ -221,7 +221,6 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const [pricingDoctors, setPricingDoctors] = useState<Staff[]>([]);
     const [managedCategories, setManagedCategories] = useState<ManagedCategoryOption[]>([]);
     const [managedProcNames, setManagedProcNames] = useState<ManagedProcedureNameOption[]>([]);
-    const [managedSubcategories, setManagedSubcategories] = useState<ManagedSubcategoryOption[]>([]);
     const [managedAdditionalCostLabels, setManagedAdditionalCostLabels] = useState<
         ManagedAdditionalCostLabelOption[]
     >([]);
@@ -465,22 +464,28 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         void loadData();
     }, [loadData]);
 
+    const {
+        subcategories: managedSubcategories,
+        createSubcategory,
+        updateSubcategory,
+        deleteSubcategory,
+    } = useManagedSubcategories({
+        enabled: canManage,
+        onChanged: loadData,
+    });
+
     const loadManagedData = useCallback(async () => {
         if (!canManage) return;
         try {
-            const [catRes, procRes, costRes, subRes] = await Promise.allSettled([
+            const [catRes, procRes, costRes] = await Promise.allSettled([
                 adminApi.getManagedCategories(),
                 adminApi.getManagedProcedureNames(),
                 adminApi.getManagedAdditionalCostLabels(),
-                adminApi.getManagedSubcategories(),
             ]);
             if (catRes.status === 'fulfilled') setManagedCategories(catRes.value.data || []);
             if (procRes.status === 'fulfilled') setManagedProcNames(procRes.value.data || []);
             if (costRes.status === 'fulfilled') {
                 setManagedAdditionalCostLabels(costRes.value.data || []);
-            }
-            if (subRes.status === 'fulfilled') {
-                setManagedSubcategories(subRes.value.data || []);
             }
         } catch (error) {
             logger.error('Failed to load managed data:', { error });
@@ -616,11 +621,9 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
     const handleCreateSubcategory = useCallback(
         async (input: { name: string; description?: string | null; is_visible?: boolean }) => {
-            await adminApi.createManagedSubcategory(input);
-            await loadManagedData();
-            await loadData();
+            await createSubcategory(input);
         },
-        [loadData, loadManagedData]
+        [createSubcategory]
     );
 
     const handleCreateAdditionalCostLabel = useCallback(
@@ -675,21 +678,17 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             id: number,
             input: { name: string; description?: string | null; is_visible?: boolean }
         ) => {
-            const result = await adminApi.updateManagedSubcategory(id, input);
-            await loadManagedData();
-            await loadData();
-            return result.data;
+            const updated = await updateSubcategory(id, input);
+            return updated ?? undefined;
         },
-        [loadData, loadManagedData]
+        [updateSubcategory]
     );
 
     const handleDeleteSubcategory = useCallback(
         async (id: number, replacementSubcategoryId?: number | null) => {
-            await adminApi.deleteManagedSubcategory(id, replacementSubcategoryId);
-            await loadManagedData();
-            await loadData();
+            await deleteSubcategory(id, replacementSubcategoryId);
         },
-        [loadData, loadManagedData]
+        [deleteSubcategory]
     );
 
     const handleUpdateAdditionalCostLabel = useCallback(

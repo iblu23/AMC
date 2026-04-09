@@ -1,5 +1,5 @@
 import { logger } from '../../lib/client-logger';
-import { useState, useEffect, useDeferredValue } from 'react';
+import { useState, useEffect, useDeferredValue, useMemo, useCallback } from 'react';
 import Image from 'next/image';
 import {
     adminApi,
@@ -43,8 +43,10 @@ import ProcedureNameSelect, {
 } from '../../components/admin/ProcedureNameSelect';
 import ProcedureSeoFields, { type SeoFormData } from '../../components/admin/ProcedureSeoFields';
 import ProcedureImagePicker from '../../components/admin/ProcedureImagePicker';
+import ManagedSubcategoryField from '../../components/admin/ManagedSubcategoryField';
 import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
 import { ADMIN_MODAL_HEADER_P6_CLASS } from '@/components/admin/sharedClasses';
+import { useManagedSubcategories } from '@/hooks/useManagedSubcategories';
 
 const ensureArray = (val: unknown): number[] => {
     const normalize = (input: unknown[]): number[] =>
@@ -145,6 +147,30 @@ export default function ProceduresManager() {
     const [deletingCategory, setDeletingCategory] = useState(false);
     const [procedureDeleteConfirm, setProcedureDeleteConfirm] = useState<Procedure | null>(null);
     const [deletingProcedureId, setDeletingProcedureId] = useState<number | null>(null);
+    const { subcategories: managedSubcategories, createSubcategory, updateSubcategory, deleteSubcategory } =
+        useManagedSubcategories();
+
+    const orderedManagedSubcategories = useMemo(
+        () =>
+            [...managedSubcategories]
+                .filter((item) => item.name?.trim() && !item.is_deleted)
+                .sort(
+                    (left, right) =>
+                        left.order_index - right.order_index ||
+                        left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' })
+                ),
+        [managedSubcategories]
+    );
+
+    const selectedManagedSubcategory = useMemo(() => {
+        const current = formData.subcategory.trim().toLocaleLowerCase('pl-PL');
+        if (!current) return null;
+        return (
+            orderedManagedSubcategories.find(
+                (item) => item.name.trim().toLocaleLowerCase('pl-PL') === current
+            ) ?? null
+        );
+    }, [formData.subcategory, orderedManagedSubcategories]);
 
     useEffect(() => {
         loadData();
@@ -299,6 +325,30 @@ export default function ProceduresManager() {
             setImagePreview(URL.createObjectURL(file));
         }
     };
+
+    const handleCreateManagedSubcategory = useCallback(
+        async (name: string) => {
+            const created = await createSubcategory({ name, is_visible: true });
+            setFormData((prev) => ({ ...prev, subcategory: created?.name ?? name }));
+        },
+        [createSubcategory]
+    );
+
+    const handleEditManagedSubcategory = useCallback(
+        async (id: number, name: string) => {
+            const updated = await updateSubcategory(id, { name, is_visible: true });
+            setFormData((prev) => ({ ...prev, subcategory: updated?.name ?? name }));
+        },
+        [updateSubcategory]
+    );
+
+    const handleDeleteManagedSubcategory = useCallback(
+        async (id: number) => {
+            await deleteSubcategory(id);
+            setFormData((prev) => ({ ...prev, subcategory: '' }));
+        },
+        [deleteSubcategory]
+    );
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -1320,17 +1370,21 @@ export default function ProceduresManager() {
                                     <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Podkategoria
                                     </label>
-                                    <input
-                                        type="text"
-                                        value={formData.subcategory}
-                                        onChange={(e) =>
+                                    <ManagedSubcategoryField
+                                        valueId={selectedManagedSubcategory?.id ?? null}
+                                        options={orderedManagedSubcategories}
+                                        onSelect={(id) => {
+                                            const selected = orderedManagedSubcategories.find(
+                                                (item) => item.id === id
+                                            );
                                             setFormData({
                                                 ...formData,
-                                                subcategory: e.target.value,
-                                            })
-                                        }
-                                        placeholder="np. Twarz"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                                subcategory: selected?.name ?? '',
+                                            });
+                                        }}
+                                        onCreate={handleCreateManagedSubcategory}
+                                        onEdit={handleEditManagedSubcategory}
+                                        onDelete={handleDeleteManagedSubcategory}
                                     />
                                 </div>
                             </div>

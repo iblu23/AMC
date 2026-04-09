@@ -40,6 +40,7 @@ import {
     type ProcedurePricingConfig,
     type Staff,
 } from '@/services/adminApi';
+import ManagedSubcategoryField from '../ManagedSubcategoryField';
 
 // ─── Types ─────────────
 
@@ -486,10 +487,6 @@ export default function PriceEntryForm({
     const [addingProcName, setAddingProcName] = useState(false);
     const [newProcName, setNewProcName] = useState('');
     const [creatingProcName, setCreatingProcName] = useState(false);
-    const [addingSubcategory, setAddingSubcategory] = useState(false);
-    const [newSubcategoryName, setNewSubcategoryName] = useState('');
-    const [creatingSubcategory, setCreatingSubcategory] = useState(false);
-
     const [addingCostLabelIndex, setAddingCostLabelIndex] = useState<number | null>(null);
     const [newCostLabelName, setNewCostLabelName] = useState('');
     const [creatingCostLabel, setCreatingCostLabel] = useState(false);
@@ -562,22 +559,29 @@ export default function PriceEntryForm({
         }
     }, [newProcName, onCreateProcedureName, setForm]);
 
-    const handleInlineCreateSubcategory = useCallback(async () => {
-        const trimmed = newSubcategoryName.trim();
-        if (!trimmed) return;
-        setCreatingSubcategory(true);
-        try {
-            await onCreateSubcategory({ name: trimmed, is_visible: true });
-            setForm((prev) => ({ ...prev, subcategory: trimmed, subcategoryId: null }));
-            setNewSubcategoryName('');
-            setAddingSubcategory(false);
-        } catch (error) {
-            const msg = error instanceof Error ? error.message : 'Nie udało się dodać podkategorii';
-            alert(msg);
-        } finally {
-            setCreatingSubcategory(false);
-        }
-    }, [newSubcategoryName, onCreateSubcategory, setForm]);
+    const handleCreateManagedSubcategory = useCallback(
+        async (name: string) => {
+            await onCreateSubcategory({ name, is_visible: true });
+            setForm((prev) => ({ ...prev, subcategory: name, subcategoryId: null }));
+        },
+        [onCreateSubcategory, setForm]
+    );
+
+    const handleEditManagedSubcategory = useCallback(
+        async (id: number, name: string) => {
+            const updated = await onUpdateSubcategory(id, { name, is_visible: true });
+            setForm((prev) => ({ ...prev, subcategory: updated?.name ?? name, subcategoryId: id }));
+        },
+        [onUpdateSubcategory, setForm]
+    );
+
+    const handleDeleteManagedSubcategory = useCallback(
+        async (id: number) => {
+            await onDeleteSubcategory(id);
+            setForm((prev) => ({ ...prev, subcategory: '', subcategoryId: null }));
+        },
+        [onDeleteSubcategory, setForm]
+    );
 
     const handleInlineCreateCostLabel = useCallback(
         async (index: number) => {
@@ -1207,110 +1211,23 @@ export default function PriceEntryForm({
                         <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                             Podkategoria
                         </label>
-                        {addingSubcategory ? (
-                            <div className="flex items-center gap-2">
-                                <input
-                                    type="text"
-                                    value={newSubcategoryName}
-                                    onChange={(e) => setNewSubcategoryName(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === 'Enter') void handleInlineCreateSubcategory();
-                                        if (e.key === 'Escape') {
-                                            setAddingSubcategory(false);
-                                            setNewSubcategoryName('');
-                                        }
-                                    }}
-                                    autoFocus
-                                    placeholder="Nazwa nowej podkategorii..."
-                                    className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => void handleInlineCreateSubcategory()}
-                                    disabled={creatingSubcategory || !newSubcategoryName.trim()}
-                                    className="p-2 text-green-600 hover:bg-green-50 rounded-lg disabled:opacity-50"
-                                    title="Utwórz"
-                                >
-                                    <Check size={16} />
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setAddingSubcategory(false);
-                                        setNewSubcategoryName('');
-                                    }}
-                                    className="p-2 text-[#8FA0B4] hover:bg-[#E8ECF0] rounded-lg"
-                                    title="Anuluj"
-                                >
-                                    <X size={16} />
-                                </button>
-                            </div>
-                        ) : (
-                            <div className="flex items-center gap-2">
-                                <select
-                                    value={form.subcategoryId ?? ''}
-                                    aria-label="Podkategoria"
-                                    onChange={(e) => {
-                                        const nextId = e.target.value ? Number(e.target.value) : null;
-                                        const selected = orderedManagedSubcategories.find(
-                                            (item) => item.id === nextId
-                                        );
-                                        setForm((prev) => ({
-                                            ...prev,
-                                            subcategoryId: nextId,
-                                            subcategory: selected?.name ?? '',
-                                        }));
-                                    }}
-                                    className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent bg-white text-sm"
-                                >
-                                    <option value="">Wybierz podkategorię</option>
-                                    {orderedManagedSubcategories.map((sub) => (
-                                        <option key={sub.id} value={sub.id}>
-                                            {sub.name}
-                                        </option>
-                                    ))}
-                                </select>
-                                <button
-                                    type="button"
-                                    onClick={() => setAddingSubcategory(true)}
-                                    className="p-2 text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg flex-shrink-0"
-                                    title="Dodaj nową podkategorię"
-                                >
-                                    <Plus size={16} />
-                                </button>
-                                <ManagedOptionMenu
-                                    label="Podkategorie"
-                                    items={orderedManagedSubcategories}
-                                    selectedValue={form.subcategory}
-                                    emptyMessage="Brak zapisanych podkategorii."
-                                    onSelect={(value) => {
-                                        const selected = orderedManagedSubcategories.find(
-                                            (item) => item.name === value
-                                        );
-                                        setForm((prev) => ({
-                                            ...prev,
-                                            subcategory: value,
-                                            subcategoryId: selected?.id ?? null,
-                                        }));
-                                    }}
-                                    onEdit={(item) => {
-                                        setManagedOptionEditor({
-                                            kind: 'subcategory',
-                                            id: item.id,
-                                            currentName: item.name,
-                                        });
-                                        setManagedOptionDraft(item.name);
-                                    }}
-                                    onDelete={(item) =>
-                                        setManagedOptionDelete({
-                                            kind: 'subcategory',
-                                            id: item.id,
-                                            name: item.name,
-                                        })
-                                    }
-                                />
-                            </div>
-                        )}
+                        <ManagedSubcategoryField
+                            valueId={form.subcategoryId}
+                            options={orderedManagedSubcategories}
+                            onSelect={(id) => {
+                                const selected = orderedManagedSubcategories.find(
+                                    (item) => item.id === id
+                                );
+                                setForm((prev) => ({
+                                    ...prev,
+                                    subcategoryId: id,
+                                    subcategory: selected?.name ?? '',
+                                }));
+                            }}
+                            onCreate={handleCreateManagedSubcategory}
+                            onEdit={handleEditManagedSubcategory}
+                            onDelete={handleDeleteManagedSubcategory}
+                        />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-[#5A6A7E] mb-1">

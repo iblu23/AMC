@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { SharedElement } from './motion/SharedElement';
 import SmartImage from '@/components/images/SmartImage';
-import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 interface StaffMember {
     id?: number;
@@ -39,7 +38,7 @@ const PortraitCard = ({
     });
     const prefersReducedMotion = useReducedMotion();
     const [isHovered, setIsHovered] = useState(false);
-    const portraitSrc = resolveMediaUrl(member.image) || '/images/logo/logo.webp';
+    const portraitSrc = member.image || '/images/logo/logo.webp';
 
     // Calculate row and column for wave effect
     const col = index % 4;
