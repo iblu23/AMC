@@ -17,6 +17,20 @@ export function resolveMediaUrl(url: string): string {
     const normalizedSlashes = normalized.replace(/\\+/g, '/');
 
     if (normalizedSlashes.startsWith('/media-proxy')) {
+        // Unwrap /media-proxy?src=... back to the original URL when the
+        // proxied host is already in next.config.ts remotePatterns.
+        try {
+            const proxyUrl = new URL(normalizedSlashes, 'http://localhost');
+            const proxiedSource = proxyUrl.searchParams.get('src');
+            if (proxiedSource) {
+                const innerUrl = new URL(decodeURIComponent(proxiedSource));
+                if (isExternalMediaHost(innerUrl.hostname)) {
+                    return innerUrl.toString();
+                }
+            }
+        } catch {
+            // keep as-is if parsing fails
+        }
         return normalizedSlashes;
     }
 
@@ -24,7 +38,11 @@ export function resolveMediaUrl(url: string): string {
         try {
             const parsed = new URL(normalizedSlashes);
             if (isExternalMediaHost(parsed.hostname)) {
-                return `/media-proxy?src=${encodeURIComponent(parsed.toString())}`;
+                // R2 URLs are in next.config.ts remotePatterns so Next.js Image
+                // can optimise them directly.  Wrapping them in /media-proxy
+                // creates a double-proxy chain (/_next/image → /media-proxy → R2)
+                // that fails on Vercel, triggering the fallback logo.
+                return parsed.toString();
             }
         } catch {
             return normalizedSlashes;
