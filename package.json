@@ -15,6 +15,10 @@
     },
     "scripts": {
         "dev": "next dev",
+        "dev:turbo": "next dev --turbopack",
+        "dev:turbo:poll": "WATCHPACK_POLLING=true next dev --turbopack",
+        "dev:poll": "WATCHPACK_POLLING=true next dev",
+        "dev:stable": "WATCHPACK_POLLING=true next dev --webpack",
         "dev:debug": "NEXT_DEBUG=true next dev",
         "clean:next": "rm -rf .next .next-dev",
         "prebuild": "npm run clean:next",

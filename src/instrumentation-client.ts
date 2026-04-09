@@ -17,7 +17,9 @@ if (dsn) {
     Sentry.init({
         dsn,
         environment: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT || process.env.NODE_ENV,
-        integrations: [Sentry.replayIntegration()],
+        // Replay is disabled in development — sample rate is 0 and the module
+        // trails a large directory tree that exhausts Linux inotify watchers.
+        integrations: process.env.NODE_ENV === 'production' ? [Sentry.replayIntegration()] : [],
         tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.25 : 1.0,
         enableLogs: true,
         replaysSessionSampleRate: process.env.NODE_ENV === 'production' ? 0.02 : 0,

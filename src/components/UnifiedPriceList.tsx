@@ -59,8 +59,10 @@ const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
 
 const procedureDisplayFontFamily = "'Proxima Nova', var(--font-body), sans-serif";
+const procedureAndCategoryNameFontFamily =
+    "'MRK Maston Pro', 'Proxima Nova', var(--font-body), sans-serif";
 const pricingMonoFontFamily =
-    'var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace';
+    "'MRK Maston Pro', var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace";
 
 function toValidCurrency(currency: DisplayCurrency | null | undefined): DisplayCurrency {
     if (currency && typeof currency === 'string' && currency.length === 3) return currency;
@@ -512,7 +514,7 @@ function ProcedureRow({
 
                             <span
                                 className="mt-3 block text-[1.02rem] font-extrabold leading-snug tracking-[-0.02em] text-[#3F212E] min-[390px]:text-[1.08rem] sm:text-[1.2rem] lg:text-[1.32rem]"
-                                style={{ fontFamily: procedureDisplayFontFamily }}
+                                style={{ fontFamily: procedureAndCategoryNameFontFamily }}
                             >
                                 {procedure.name}
                             </span>
@@ -522,7 +524,9 @@ function ProcedureRow({
                                     {subcategory && (
                                         <span
                                             className="inline-flex amc-pill rounded-full px-3 py-0.5 text-[11px] font-semibold tracking-[0.1em] uppercase text-[#866877]"
-                                            style={{ fontFamily: procedureDisplayFontFamily }}
+                                            style={{
+                                                fontFamily: procedureAndCategoryNameFontFamily,
+                                            }}
                                         >
                                             {subcategory}
                                         </span>
@@ -638,7 +642,10 @@ function ProcedureRow({
                                 {secondaryPriceLabel && (
                                     <span
                                         className="mt-2 block text-[10px] text-[#977C89] font-medium min-[390px]:text-[11px]"
-                                        style={{ fontVariantNumeric: 'tabular-nums' }}
+                                        style={{
+                                            fontFamily: pricingMonoFontFamily,
+                                            fontVariantNumeric: 'tabular-nums',
+                                        }}
                                     >
                                         {secondaryPriceLabel}
                                     </span>
@@ -809,6 +816,7 @@ function ProcedureRow({
                                                     <span
                                                         className="text-[14px] font-bold text-[#3F212E] shrink-0"
                                                         style={{
+                                                            fontFamily: pricingMonoFontFamily,
                                                             fontVariantNumeric: 'tabular-nums',
                                                         }}
                                                     >
@@ -1113,7 +1121,7 @@ function LazyCategoryCard({
                                 <h3
                                     className="font-bold tracking-tight leading-tight"
                                     style={{
-                                        fontFamily: procedureDisplayFontFamily,
+                                        fontFamily: procedureAndCategoryNameFontFamily,
                                         fontSize: 'clamp(1rem, 2.4vw, 1.5rem)',
                                         color: '#3F212E',
                                     }}

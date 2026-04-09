@@ -421,6 +421,10 @@ const nextConfig: NextConfig = {
             'posthog-js',
             'mixpanel-browser',
             '@sentry/nextjs',
+            '@sentry/browser',
+            '@sentry/react',
+            '@sentry-internal/browser-utils',
+            '@sentry-internal/replay',
         ],
     },
 
@@ -438,7 +442,14 @@ const nextConfig: NextConfig = {
         'drizzle-orm',
     ],
 
-    webpack(config, { isServer, nextRuntime }) {
+    webpack(config, { isServer, dev, nextRuntime }) {
+        // ── Dev: reduce inotify watcher pressure ─────────────────────────────────
+        if (dev) {
+            config.watchOptions = {
+                ...config.watchOptions,
+                ignored: ['**/node_modules/**', '**/.git/**', '**/.next/**'],
+            };
+        }
         config.externals = config.externals || [];
 
         if (isServer) {

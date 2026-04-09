@@ -921,6 +921,33 @@ rm -rf .next
 npm run build
 ```
 
+#### Linux Watcher Limit Errors (ENOSPC / "OS file watch limit reached")
+
+If development fails with module resolution errors that also mention watch limits, use the polling fallback:
+
+```bash
+# Default command in this repository (watcher-safe)
+npm run dev
+
+# Most compatible local fallback (explicit)
+npm run dev:stable
+
+# Turbopack with polling (faster when it works on your machine)
+npm run dev:poll
+
+# Turbopack explicit modes
+npm run dev:turbo
+npm run dev:turbo:poll
+```
+
+If a stale development process is still running, stop it first and retry:
+
+```bash
+pkill -f "next dev" || true
+npm run clean:next
+npm run dev:stable
+```
+
 #### Database Connection Issues
 
 ```bash
