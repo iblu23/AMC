@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { LayoutGroup } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { logger } from '@/lib/client-logger';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 import type { StaffMember as ModalStaffMember } from '@/components/StaffModal';
 import { StaffCarousel } from '@/components/StaffCarousel';
 import { adminApi, type Staff } from '@/services/adminApi';
@@ -70,7 +71,7 @@ export default function StaffPageClient() {
                     name: member.name,
                     role:
                         member.title + (member.specialization ? ` - ${member.specialization}` : ''),
-                    image: member.image_url || '/team/artursliwinski.jpg',
+                    image: resolveMediaUrl(member.image_url || '') || '/images/logo/logo.webp',
                     bio: member.bio || t('staff.member.bio'),
                     isArturSliwinski: member.name.toLowerCase().includes('artur'),
                     specializations: specializations.length > 0 ? specializations : undefined,

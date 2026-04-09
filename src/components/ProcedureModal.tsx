@@ -7,6 +7,7 @@ import SmartImage from '@/components/images/SmartImage';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { SharedElement } from './motion/SharedElement';
 import { type Staff, type ProcedureStep } from '../services/adminApi';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 export interface ProcedureItem {
     slug?: string;
@@ -221,7 +222,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                     className="w-full h-full"
                                 >
                                     <SmartImage
-                                        src={selectedItem.image}
+                                        src={resolveMediaUrl(selectedItem.image || '')}
                                         fallbackSrc="/images/procedures/general.webp"
                                         alt={selectedItem.title}
                                         className="w-full h-full object-cover"
@@ -287,7 +288,9 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                                     {step.image_url && (
                                                         <div className="relative w-full md:w-[35%] aspect-[4/3] md:aspect-square flex-shrink-0 overflow-hidden rounded-2xl border border-[#ceb08a]/65 dark:border-[#8a653e]/60 shadow-[0_10px_28px_rgba(88,56,28,0.2)]">
                                                             <SmartImage
-                                                                src={step.image_url}
+                                                                src={resolveMediaUrl(
+                                                                    step.image_url || ''
+                                                                )}
                                                                 fallbackSrc="/images/procedures/general.webp"
                                                                 alt={
                                                                     step.title ||
@@ -356,7 +359,9 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                                         <div className="relative w-12 h-12 overflow-hidden rounded-full border border-[#ceb08a]/75 dark:border-[#8e6841]/65">
                                                             <SmartImage
                                                                 src={
-                                                                    staff.image_url ||
+                                                                    resolveMediaUrl(
+                                                                        staff.image_url || ''
+                                                                    ) ||
                                                                     '/images/logo/logo.webp'
                                                                 }
                                                                 fallbackSrc="/images/logo/logo.webp"

@@ -8,7 +8,6 @@ import { memo, useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import { TransitionLink } from './TransitionLink';
 import { SharedElement } from './motion/SharedElement';
-import HeartbeatSeparator from './HeartbeatSeparator';
 
 interface FooterProps {
     year?: number;
@@ -181,24 +180,14 @@ const Footer = memo(({ year }: FooterProps) => {
             <div
                 className="relative w-full px-0 pt-0 pb-8 lg:pb-10"
                 style={{
-                    /* Warm frosted glass surface */
-                    background: `linear-gradient(160deg, ${T.panelBgStart} 0%, ${T.panelBgMid} 45%, ${T.panelBgEnd} 100%)`,
-                    backdropFilter: 'blur(24px) saturate(1.45) brightness(1.01)',
-                    WebkitBackdropFilter: 'blur(24px) saturate(1.45) brightness(1.01)',
-                    /* Top-edge champagne shimmer */
+                    /* Transparent surface so page-level premium background remains visible */
+                    background: 'transparent',
+                    backdropFilter: 'none',
+                    WebkitBackdropFilter: 'none',
+                    /* Keep subtle edge definition */
                     boxShadow: `inset 0 1px 0 rgba(255,255,255,0.72), inset 0 -1px 0 ${T.borderGlass}`,
                 }}
             >
-                {/* ── Dark-mode glass overlay ─────────────────────────── */}
-                <div
-                    aria-hidden="true"
-                    className="absolute inset-0 pointer-events-none opacity-0 dark:opacity-100 transition-opacity duration-300"
-                    style={{
-                        background:
-                            'linear-gradient(160deg, rgba(46,25,43,0.58) 0%, rgba(63,33,46,0.52) 45%, rgba(46,25,43,0.56) 100%)',
-                    }}
-                />
-
                 {/* ── Ambient glow orbs (decorative) ──────────────────── */}
                 <div
                     aria-hidden="true"
@@ -220,7 +209,7 @@ const Footer = memo(({ year }: FooterProps) => {
                                 'radial-gradient(ellipse at bottom left, #775262 0%, transparent 70%)',
                         }}
                     />
-                    {/* Centre shimmer band — now just below the separator zone */}
+                    {/* Centre shimmer band */}
                     <div
                         className="absolute inset-x-0 top-[7rem] h-px opacity-60 dark:opacity-40"
                         style={{
@@ -228,12 +217,6 @@ const Footer = memo(({ year }: FooterProps) => {
                                 'linear-gradient(90deg, transparent 0%, rgba(206,162,119,0.22) 25%, rgba(206,162,119,0.38) 50%, rgba(206,162,119,0.22) 75%, transparent 100%)',
                         }}
                     />
-                </div>
-
-                {/* ── HeartbeatSeparator — lives on the glass surface ─── */}
-                {/* Wrapper lifts it above absolute overlay layers; component itself is unchanged */}
-                <div className="relative z-10">
-                    <HeartbeatSeparator />
                 </div>
 
                 {/* ── Champagne fade bridge: separator → content ───────── */}

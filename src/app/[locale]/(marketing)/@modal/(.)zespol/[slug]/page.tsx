@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { StaffMember } from '@/components/StaffModal';
 import { getActiveStaffBySlug } from '@/server/services/staffPublicService';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 import StaffSlugModal from '../../StaffSlugModal';
 
 function parseList(value?: string | null): string[] {
@@ -26,7 +27,7 @@ export default async function StaffModalInterceptPage({
         id: staff.id,
         name: staff.name,
         role: staff.title + (staff.specialization ? ` - ${staff.specialization}` : ''),
-        image: staff.image_url || '/team/artursliwinski.jpg',
+        image: resolveMediaUrl(staff.image_url || '') || '/images/logo/logo.webp',
         bio: staff.bio || undefined,
         isArturSliwinski: staff.name.toLowerCase().includes('artur'),
         specializations: parseList(staff.specialties || staff.specialization),

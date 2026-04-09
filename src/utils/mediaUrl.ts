@@ -1,26 +1,43 @@
 const EXTERNAL_MEDIA_HOST_PATTERNS = [/\.r2\.dev$/i, /\.r2\.cloudflarestorage\.com$/i];
+const BLOCKED_MEDIA_SCHEME_PATTERN = /^(?:javascript|data|vbscript|blob|file):/i;
 
 function isExternalMediaHost(hostname: string): boolean {
     return EXTERNAL_MEDIA_HOST_PATTERNS.some((pattern) => pattern.test(hostname));
 }
 
 export function resolveMediaUrl(url: string): string {
-    if (!url) return '';
+    const normalized = url.trim();
+    if (!normalized) return '';
 
-    if (url.startsWith('/')) return url;
-
-    if (!url.startsWith('http')) {
-        return `/${url}`;
+    // Reject dangerous URI schemes instead of passing them into image components.
+    if (BLOCKED_MEDIA_SCHEME_PATTERN.test(normalized)) {
+        return '';
     }
 
-    try {
-        const parsed = new URL(url);
-        if (isExternalMediaHost(parsed.hostname)) {
-            return `/media-proxy?src=${encodeURIComponent(parsed.toString())}`;
+    const normalizedSlashes = normalized.replace(/\\+/g, '/');
+
+    if (normalizedSlashes.startsWith('/media-proxy')) {
+        return normalizedSlashes;
+    }
+
+    if (/^https?:\/\//i.test(normalizedSlashes)) {
+        try {
+            const parsed = new URL(normalizedSlashes);
+            if (isExternalMediaHost(parsed.hostname)) {
+                return `/media-proxy?src=${encodeURIComponent(parsed.toString())}`;
+            }
+        } catch {
+            return normalizedSlashes;
         }
-    } catch {
-        return url;
+
+        return normalizedSlashes;
     }
 
-    return url;
+    // Normalize stored relative paths like "uploads/...", "./uploads/..." or "../uploads/...".
+    const cleanedRelative = normalizedSlashes.replace(/^(?:\.\/|\.\.\/)+/, '').replace(/^\/+/, '');
+    if (!cleanedRelative) {
+        return '';
+    }
+
+    return `/${cleanedRelative}`;
 }

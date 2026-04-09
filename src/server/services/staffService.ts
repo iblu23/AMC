@@ -31,6 +31,7 @@ import {
     updateStaffConsultationStatus,
 } from '@/server/repositories/staff.repository';
 import { generateSeoSlug } from '@/lib/staffSeo';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 export class StaffDomainError extends Error {
     statusCode: number;
@@ -66,6 +67,11 @@ function normalizeSlug(value?: string | null): string | null {
 
 function buildStaffCanonicalUrl(slug: string): string {
     return `/zespol/${slug}`;
+}
+
+function normalizeImageUrl(value?: string | null): string | null {
+    const normalized = resolveMediaUrl(value ?? '');
+    return normalized || null;
 }
 
 async function ensureUniqueStaffSlug(baseSlug: string, excludeStaffId?: number): Promise<string> {
@@ -169,7 +175,7 @@ export async function createStaffInService(payload: {
         total_surgeries: payload.total_surgeries ?? null,
         happy_patients_percent: payload.happy_patients_percent ?? null,
         bio: payload.bio ?? null,
-        image_url: payload.image_url ?? null,
+        image_url: normalizeImageUrl(payload.image_url),
         email: payload.email ?? null,
         phone: payload.phone ?? null,
         order_index: resolvedOrderIndex,
@@ -295,7 +301,7 @@ export async function updateStaffInService(
                 ? payload.happy_patients_percent
                 : ((existing.happy_patients_percent as number | null | undefined) ?? null),
         bio: resolveStr('bio'),
-        image_url: resolveStr('image_url'),
+        image_url: normalizeImageUrl(resolveStr('image_url')),
         email: resolveStr('email'),
         phone: resolveStr('phone'),
         order_index:

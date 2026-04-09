@@ -21,6 +21,7 @@ import {
     getProcedureCategoryMatchKey,
     normalizeProcedureCategoryName,
 } from '@/lib/procedureCategoryVisuals';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 const ProcedureModal = dynamic(() => import('./ProcedureModal').then((mod) => mod.ProcedureModal), {
     ssr: false,
@@ -225,7 +226,9 @@ const DetailedProcedures = memo(
 
                 const item: ProcedureItemView = {
                     key: procedure.slug,
-                    image: procedure.image_url || '/images/procedures/default.png',
+                    image:
+                        resolveMediaUrl(procedure.image_url || '') ||
+                        '/images/procedures/default.png',
                     name: procedure.name,
                     description: procedure.description,
                     price: procedure.price,
@@ -275,7 +278,9 @@ const DetailedProcedures = memo(
                         title: fullProcedure.name,
                         description: fullProcedure.description || '',
                         longDescription: fullProcedure.detailed_description || undefined,
-                        image: fullProcedure.image_url || procedureSummary?.image,
+                        image:
+                            resolveMediaUrl(fullProcedure.image_url || '') ||
+                            procedureSummary?.image,
                         price: fullProcedure.price,
                         duration: fullProcedure.duration_minutes,
                         requirements: fullProcedure.requirements || procedureSummary?.requirements,
@@ -285,8 +290,14 @@ const DetailedProcedures = memo(
                         adverseEvents:
                             fullProcedure.adverse_events || procedureSummary?.adverseEvents,
                         subcategory: fullProcedure.subcategory,
-                        assignedStaff: fullProcedure.assigned_staff,
-                        steps: fullProcedure.steps,
+                        assignedStaff: (fullProcedure.assigned_staff || []).map((staff) => ({
+                            ...staff,
+                            image_url: resolveMediaUrl(staff.image_url || '') || undefined,
+                        })),
+                        steps: (fullProcedure.steps || []).map((step) => ({
+                            ...step,
+                            image_url: resolveMediaUrl(step.image_url || '') || undefined,
+                        })),
                     });
 
                     if (options?.updateUrl) {

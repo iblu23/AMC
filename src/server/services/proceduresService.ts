@@ -41,6 +41,7 @@ import { JwtPayload } from '@/server/services/authService';
 import { generateSeoSlug } from '@/lib/procedureSeo';
 import { resolveProcedurePricingConfig } from '@/domains/procedures/services/pricing';
 import { log } from '@/lib/logger';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 import { recordPriceAuditEntry, type PriceAuditActor } from '@/server/services/priceAuditService';
 import { syncProcedurePricingFields } from '@/server/services/procedurePricingSyncService';
 import { resolveCategoryId, syncProcedureToTriangle } from '@/server/services/triangleSyncService';
@@ -441,6 +442,11 @@ function buildProcedureCanonicalUrl(slug: string): string {
     return `/zabiegi/${slug}`;
 }
 
+function normalizeImageUrl(value?: string | null): string | null {
+    const normalized = resolveMediaUrl(value ?? '');
+    return normalized || null;
+}
+
 async function ensureUniqueProcedureSlug(
     baseSlug: string,
     excludeProcedureId?: number
@@ -600,7 +606,7 @@ export async function createProcedureInService(
         priceText: syncedPricing.priceText,
         pricingConfig: syncedPricing.pricingConfig,
         durationMinutes: input.duration_minutes ?? 60,
-        imageUrl: input.image_url ?? null,
+        imageUrl: normalizeImageUrl(input.image_url),
         isActive: toBool(input.is_active, true),
         isFeatured: toBool(input.is_featured, false),
         staffIdsJson,
@@ -843,8 +849,9 @@ export async function updateProcedureInService(
         priceText: syncedPricing.priceText,
         pricingConfig: syncedPricing.pricingConfig,
         durationMinutes: input.duration_minutes ?? (existing.duration_minutes as number),
-        imageUrl:
-            input.image_url !== undefined ? input.image_url : (existing.image_url as string | null),
+        imageUrl: normalizeImageUrl(
+            input.image_url !== undefined ? input.image_url : (existing.image_url as string | null)
+        ),
         isActive: toBool(input.is_active, toBool(existing.is_active)),
         isFeatured: toBool(input.is_featured, toBool(existing.is_featured)),
         staffIdsJson,
