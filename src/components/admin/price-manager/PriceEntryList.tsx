@@ -645,7 +645,7 @@ export default function PriceEntryList({
                 <div className="text-center py-12 text-[#5A6A7E]">Brak pozycji cennika</div>
             )}
 
-            {entriesTotal > 0 && (
+            {entriesTotal > 0 && entriesTotalPages > 1 && (
                 <div className="bg-white border border-[#E8ECF0] rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                     <span className="text-sm text-[#5A6A7E]">
                         Wyniki {(entriesPage - 1) * entriesLimit + 1}–

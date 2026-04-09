@@ -202,6 +202,7 @@ const mapAdditionalCosts = (
 // ─── Component ─────────────
 
 export default function PriceManager({ userRole, PricingConfigEditor }: PriceManagerProps) {
+    const FETCH_PAGE_LIMIT = 200;
     const canManage = userRole == null || userRole === 'admin' || userRole === 'superadmin';
 
     // Data
@@ -358,16 +359,16 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
         setLoading(true);
         try {
+            const baseFilters = {
+                search: deferredSearch || undefined,
+                category: categoryFilter || undefined,
+                status: statusFilter || undefined,
+                sortBy,
+                sortOrder,
+            } as const;
+
             const results = await Promise.allSettled([
-                adminApi.getPriceEntries({
-                    search: deferredSearch || undefined,
-                    category: categoryFilter || undefined,
-                    status: statusFilter || undefined,
-                    sortBy,
-                    sortOrder,
-                    page: entriesPage,
-                    limit: entriesLimit,
-                }),
+                adminApi.getPriceEntries({ ...baseFilters, page: 1, limit: FETCH_PAGE_LIMIT }),
                 adminApi.getPriceCategories(),
                 adminApi.getPriceDropdownOptions(),
                 adminApi.getExchangeRates(),
@@ -377,13 +378,52 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             const [entriesRes, categoriesRes, dropdownRes, ratesRes, doctorsRes] = results;
 
             if (entriesRes.status === 'fulfilled') {
-                setEntries(entriesRes.value.data || []);
-                setEntriesTotal(
-                    entriesRes.value.pagination?.total ?? entriesRes.value.data?.length ?? 0
-                );
-                setEntriesPage(entriesRes.value.pagination?.page ?? entriesPage);
-                setEntriesLimit(entriesRes.value.pagination?.limit ?? entriesLimit);
-                setEntriesTotalPages(entriesRes.value.pagination?.totalPages ?? 1);
+                const firstPageEntries = entriesRes.value.data || [];
+                const totalPages = Math.max(entriesRes.value.pagination?.totalPages ?? 1, 1);
+                const totalFromApi =
+                    entriesRes.value.pagination?.total ?? firstPageEntries.length ?? 0;
+
+                if (totalPages > 1) {
+                    const additionalRequests: Promise<{
+                        data?: PriceManagerEntry[];
+                        pagination?: { page: number; limit: number; total: number; totalPages: number };
+                    }>[] = [];
+
+                    for (let page = 2; page <= totalPages; page += 1) {
+                        additionalRequests.push(
+                            adminApi.getPriceEntries({
+                                ...baseFilters,
+                                page,
+                                limit: FETCH_PAGE_LIMIT,
+                            }) as Promise<{
+                                data?: PriceManagerEntry[];
+                                pagination?: {
+                                    page: number;
+                                    limit: number;
+                                    total: number;
+                                    totalPages: number;
+                                };
+                            }>
+                        );
+                    }
+
+                    const additionalSettled = await Promise.allSettled(additionalRequests);
+                    const mergedEntries = [...firstPageEntries];
+                    for (const additionalResult of additionalSettled) {
+                        if (additionalResult.status !== 'fulfilled') continue;
+                        mergedEntries.push(...(additionalResult.value.data || []));
+                    }
+
+                    setEntries(mergedEntries);
+                    setEntriesTotal(totalFromApi || mergedEntries.length);
+                    setEntriesPage(1);
+                    setEntriesTotalPages(1);
+                } else {
+                    setEntries(firstPageEntries);
+                    setEntriesTotal(totalFromApi);
+                    setEntriesPage(1);
+                    setEntriesTotalPages(1);
+                }
             } else {
                 logger.error('Failed to load entries:', { error: entriesRes.reason });
                 setEntries([]);
@@ -417,8 +457,6 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         statusFilter,
         sortBy,
         sortOrder,
-        entriesPage,
-        entriesLimit,
     ]);
 
     useEffect(() => {
@@ -1013,6 +1051,9 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         Twórz, edytuj i zarządzaj cenami zabiegów z cenami lekarzy i kosztami
                         dodatkowymi
                     </p>
+                    <div className="mt-2 inline-flex items-center rounded-full bg-[#EAF6EF] px-2.5 py-1 text-xs font-medium text-[#0F7A52]">
+                        Widok kategorii: scalony
+                    </div>
                 </div>
                 <div className="flex gap-2">
                     <button
