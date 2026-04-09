@@ -8,6 +8,7 @@ import {
     findStaffById,
     findStaffBySlug,
     getNextStaffOrderIndex,
+    getProfilePhotoForStaff,
     hasBlockedAt,
     hasBookingAt,
     insertBlockedTime,
@@ -21,6 +22,7 @@ import {
     listCalendarByDay,
     listCalendarForDay,
     listDistinctCalendarDays,
+    listProfilePhotosForStaff,
     listStaff,
     listStaffTranslationsForMany,
     listStaffTranslationsForOne,
@@ -93,25 +95,46 @@ async function ensureUniqueStaffSlug(baseSlug: string, excludeStaffId?: number):
 export async function listStaffInService(input: { activeOnly: boolean; lang?: string }) {
     const rows = await listStaff(input.activeOnly);
 
-    if (input.lang && input.lang !== 'pl' && rows.length > 0) {
+    if (rows.length > 0) {
+        // Enrich image_url from profilesMedia for staff without a direct image_url
         const ids = rows.map((row) => Number(row.id));
-        const translations = await listStaffTranslationsForMany(input.lang, ids);
+        const missingImageIds = rows.filter((row) => !row.image_url).map((row) => Number(row.id));
 
-        const map = new Map<string, Map<string, string>>();
-        for (const translation of translations) {
-            const entityId = String(translation.entity_id);
-            if (!map.has(entityId)) {
-                map.set(entityId, new Map());
+        if (missingImageIds.length > 0) {
+            const profilePhotos = await listProfilePhotosForStaff(missingImageIds);
+            const photoMap = new Map<number, string>();
+            for (const photo of profilePhotos) {
+                // First profile photo per staff member wins
+                if (!photoMap.has(photo.entity_id)) {
+                    photoMap.set(photo.entity_id, photo.url);
+                }
             }
-            map.get(entityId)?.set(String(translation.field_name), String(translation.value));
+            for (const row of rows) {
+                if (!row.image_url && photoMap.has(Number(row.id))) {
+                    (row as Record<string, unknown>).image_url = photoMap.get(Number(row.id));
+                }
+            }
         }
 
-        for (const row of rows) {
-            const fields = map.get(String(row.id));
-            if (!fields) continue;
-            for (const [field, value] of fields) {
-                if (value) {
-                    (row as Record<string, unknown>)[field] = value;
+        if (input.lang && input.lang !== 'pl') {
+            const translations = await listStaffTranslationsForMany(input.lang, ids);
+
+            const map = new Map<string, Map<string, string>>();
+            for (const translation of translations) {
+                const entityId = String(translation.entity_id);
+                if (!map.has(entityId)) {
+                    map.set(entityId, new Map());
+                }
+                map.get(entityId)?.set(String(translation.field_name), String(translation.value));
+            }
+
+            for (const row of rows) {
+                const fields = map.get(String(row.id));
+                if (!fields) continue;
+                for (const [field, value] of fields) {
+                    if (value) {
+                        (row as Record<string, unknown>)[field] = value;
+                    }
                 }
             }
         }
@@ -199,6 +222,14 @@ export async function getStaffByIdInService(staffId: number, lang?: string) {
     const staff = (await findStaffById(staffId)) as Record<string, unknown> | null;
     if (!staff) {
         throw new StaffDomainError('Staff member not found', 404);
+    }
+
+    // Enrich image_url from profilesMedia if missing
+    if (!staff.image_url) {
+        const profilePhotoUrl = await getProfilePhotoForStaff(staffId);
+        if (profilePhotoUrl) {
+            staff.image_url = profilePhotoUrl;
+        }
     }
 
     if (lang && lang !== 'pl') {

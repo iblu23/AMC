@@ -113,6 +113,40 @@ export async function listStaffTranslationsForOne(lang: string, staffId: number)
         );
 }
 
+export async function listProfilePhotosForStaff(staffIds: number[]) {
+    if (staffIds.length === 0) return [];
+    return db
+        .select({
+            entity_id: profilesMedia.entityId,
+            url: profilesMedia.url,
+        })
+        .from(profilesMedia)
+        .where(
+            and(
+                eq(profilesMedia.entityType, 'staff'),
+                eq(profilesMedia.mediaType, 'profile'),
+                inArray(profilesMedia.entityId, staffIds)
+            )
+        )
+        .orderBy(asc(profilesMedia.orderIndex));
+}
+
+export async function getProfilePhotoForStaff(staffId: number) {
+    const rows = await db
+        .select({ url: profilesMedia.url })
+        .from(profilesMedia)
+        .where(
+            and(
+                eq(profilesMedia.entityType, 'staff'),
+                eq(profilesMedia.mediaType, 'profile'),
+                eq(profilesMedia.entityId, staffId)
+            )
+        )
+        .orderBy(asc(profilesMedia.orderIndex))
+        .limit(1);
+    return rows[0]?.url ?? null;
+}
+
 export async function findStaffById(staffId: number) {
     const rows = await db.select(staffSelect).from(staff).where(eq(staff.id, staffId)).limit(1);
     return rows[0] ?? null;

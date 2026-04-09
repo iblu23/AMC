@@ -53,7 +53,7 @@ async function GETHandler(
         });
 
         return success({
-            profilePhoto: profilePhotos[0] ? toApi(profilePhotos[0]) : null,
+            profile: profilePhotos[0] ? toApi(profilePhotos[0]) : null,
             descPhotos: descPhotos.map(toApi),
         });
     } catch (e) {
@@ -65,7 +65,9 @@ async function GETHandler(
     }
 }
 
-export const GET = withErrorHandling(GETHandler, { route: '/api/profiles-media/[entityType]/[entityId]' });
+export const GET = withErrorHandling(GETHandler, {
+    route: '/api/profiles-media/[entityType]/[entityId]',
+});
 
 export const POST = methodNotAllowed('POST');
 export const PUT = methodNotAllowed('PUT');
