@@ -206,15 +206,6 @@ const nextConfig: NextConfig = {
                 ],
             },
             {
-                source: '/_next/static/(.*)',
-                headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-            },
-            {
-                // Vendor chunks get aggressive caching — their content-hash changes on update
-                source: '/_next/static/chunks/:name(framer-motion-vendor|three-vendor|analytics-vendor|dndkit-vendor).:hash.js',
-                headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
-            },
-            {
                 source: '/sitemap.xml',
                 headers: [
                     {

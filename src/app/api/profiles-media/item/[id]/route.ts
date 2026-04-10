@@ -3,7 +3,7 @@ import { db } from '@/db/drizzle';
 import { profilesMedia, staff } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { log } from '@/lib/logger';
-import { requireAdminRole } from '../../_lib/adminAuth';
+import { requireAdminRole } from '../../../_lib/adminAuth';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
@@ -44,7 +44,7 @@ async function DELETEHandler(
         return NextResponse.json({ success: true });
     } catch (error) {
         log.error('Error deleting profiles media', {
-            route: '/api/profiles-media/[id]',
+            route: '/api/profiles-media/item/[id]',
             id: parsedId,
             error,
         });
@@ -108,7 +108,7 @@ async function PATCHHandler(request: NextRequest, { params }: { params: Promise<
         });
     } catch (error) {
         log.error('Error updating profiles media', {
-            route: '/api/profiles-media/[id]',
+            route: '/api/profiles-media/item/[id]',
             id: parsedId,
             error,
         });
@@ -119,5 +119,5 @@ async function PATCHHandler(request: NextRequest, { params }: { params: Promise<
     }
 }
 
-export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/profiles-media/[id]' });
-export const PATCH = withErrorHandling(PATCHHandler, { route: '/api/profiles-media/[id]' });
+export const DELETE = withErrorHandling(DELETEHandler, { route: '/api/profiles-media/item/[id]' });
+export const PATCH = withErrorHandling(PATCHHandler, { route: '/api/profiles-media/item/[id]' });

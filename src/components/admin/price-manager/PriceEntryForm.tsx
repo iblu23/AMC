@@ -10,6 +10,7 @@ import {
     type SetStateAction,
     type ComponentType,
 } from 'react';
+import { createPortal } from 'react-dom';
 import {
     Plus,
     Save,
@@ -498,9 +499,14 @@ export default function PriceEntryForm({
     );
     const [managedOptionDraft, setManagedOptionDraft] = useState('');
     const [managedOptionSaving, setManagedOptionSaving] = useState(false);
+    const [portalReady, setPortalReady] = useState(false);
 
     // Track auto-sync pricing text
     const [syncPriceText, setSyncPriceText] = useState(true);
+
+    useEffect(() => {
+        setPortalReady(true);
+    }, []);
 
     const handleProcedureLinkChange = useCallback(
         (rawValue: string) => {
@@ -1954,112 +1960,124 @@ export default function PriceEntryForm({
                 </div>
             </div>
 
-            {managedOptionEditor && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-                    <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E8ECF0] bg-white shadow-[0_12px_40px_rgba(45,65,90,0.18)]">
-                        <div className="flex items-center justify-between border-b border-[#E8ECF0] px-5 py-4">
-                            <div>
-                                <h4 className="text-lg font-semibold text-[#1A2332]">
-                                    Edytuj pozycję
-                                </h4>
-                                <p className="text-sm text-[#5A6A7E] mt-0.5">
-                                    Zmień nazwę zapisanej pozycji formularza.
-                                </p>
+            {portalReady &&
+                createPortal(
+                    <>
+                        {managedOptionEditor && (
+                            <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 p-4">
+                                <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E8ECF0] bg-white shadow-[0_12px_40px_rgba(45,65,90,0.18)]">
+                                    <div className="flex items-center justify-between border-b border-[#E8ECF0] px-5 py-4">
+                                        <div>
+                                            <h4 className="text-lg font-semibold text-[#1A2332]">
+                                                Edytuj pozycję
+                                            </h4>
+                                            <p className="text-sm text-[#5A6A7E] mt-0.5">
+                                                Zmień nazwę zapisanej pozycji formularza.
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={resetManagedOptionDialogs}
+                                            className="rounded-lg p-2 text-[#8FA0B4] hover:bg-[#F0F4F8]"
+                                            aria-label="Zamknij edytor"
+                                        >
+                                            <X size={18} />
+                                        </button>
+                                    </div>
+                                    <div className="space-y-4 px-5 py-5">
+                                        <div>
+                                            <label className="mb-1 block text-sm font-medium text-[#5A6A7E]">
+                                                Nazwa
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={managedOptionDraft}
+                                                onChange={(event) =>
+                                                    setManagedOptionDraft(event.target.value)
+                                                }
+                                                onKeyDown={(event) => {
+                                                    if (event.key === 'Enter') {
+                                                        event.preventDefault();
+                                                        void handleManagedOptionSave();
+                                                    }
+                                                }}
+                                                autoFocus
+                                                className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
+                                            />
+                                        </div>
+                                        <div className="flex justify-end gap-3">
+                                            <button
+                                                type="button"
+                                                onClick={resetManagedOptionDialogs}
+                                                className="rounded-lg px-4 py-2 text-sm text-[#5A6A7E] hover:bg-[#F0F4F8]"
+                                            >
+                                                Anuluj
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => void handleManagedOptionSave()}
+                                                disabled={managedOptionSaving}
+                                                className="inline-flex items-center gap-2 rounded-lg bg-[#1D5394] px-4 py-2 text-sm font-medium text-white hover:bg-[#174680] disabled:opacity-50"
+                                            >
+                                                <Save size={14} />
+                                                {managedOptionSaving
+                                                    ? 'Zapisywanie...'
+                                                    : 'Zapisz zmiany'}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <button
-                                type="button"
-                                onClick={resetManagedOptionDialogs}
-                                className="rounded-lg p-2 text-[#8FA0B4] hover:bg-[#F0F4F8]"
-                                aria-label="Zamknij edytor"
-                            >
-                                <X size={18} />
-                            </button>
-                        </div>
-                        <div className="space-y-4 px-5 py-5">
-                            <div>
-                                <label className="mb-1 block text-sm font-medium text-[#5A6A7E]">
-                                    Nazwa
-                                </label>
-                                <input
-                                    type="text"
-                                    value={managedOptionDraft}
-                                    onChange={(event) => setManagedOptionDraft(event.target.value)}
-                                    onKeyDown={(event) => {
-                                        if (event.key === 'Enter') {
-                                            event.preventDefault();
-                                            void handleManagedOptionSave();
-                                        }
-                                    }}
-                                    autoFocus
-                                    className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
-                                />
-                            </div>
-                            <div className="flex justify-end gap-3">
-                                <button
-                                    type="button"
-                                    onClick={resetManagedOptionDialogs}
-                                    className="rounded-lg px-4 py-2 text-sm text-[#5A6A7E] hover:bg-[#F0F4F8]"
-                                >
-                                    Anuluj
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => void handleManagedOptionSave()}
-                                    disabled={managedOptionSaving}
-                                    className="inline-flex items-center gap-2 rounded-lg bg-[#1D5394] px-4 py-2 text-sm font-medium text-white hover:bg-[#174680] disabled:opacity-50"
-                                >
-                                    <Save size={14} />
-                                    {managedOptionSaving ? 'Zapisywanie...' : 'Zapisz zmiany'}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
+                        )}
 
-            {managedOptionDelete && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-                    <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E8ECF0] bg-white shadow-[0_12px_40px_rgba(45,65,90,0.18)]">
-                        <div className="flex gap-4 px-5 py-5">
-                            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-rose-600">
-                                <AlertTriangle size={22} />
+                        {managedOptionDelete && (
+                            <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 p-4">
+                                <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E8ECF0] bg-white shadow-[0_12px_40px_rgba(45,65,90,0.18)]">
+                                    <div className="flex gap-4 px-5 py-5">
+                                        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-rose-600">
+                                            <AlertTriangle size={22} />
+                                        </div>
+                                        <div>
+                                            <h4 className="text-lg font-semibold text-[#1A2332]">
+                                                Usuń pozycję
+                                            </h4>
+                                            <p className="mt-1 text-sm text-[#5A6A7E]">
+                                                Czy na pewno chcesz trwale usunąć pozycję
+                                                <span className="font-semibold text-[#1A2332]">
+                                                    {' '}
+                                                    „{managedOptionDelete.name}”
+                                                </span>
+                                                ?
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex justify-end gap-3 border-t border-[#E8ECF0] px-5 py-4">
+                                        <button
+                                            type="button"
+                                            onClick={resetManagedOptionDialogs}
+                                            className="rounded-lg px-4 py-2 text-sm text-[#5A6A7E] hover:bg-[#F0F4F8]"
+                                            disabled={managedOptionSaving}
+                                        >
+                                            Anuluj
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => void handleManagedOptionDelete()}
+                                            disabled={managedOptionSaving}
+                                            className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+                                        >
+                                            <Trash2 size={14} />
+                                            {managedOptionSaving
+                                                ? 'Usuwanie...'
+                                                : 'Usuń trwale'}
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
-                            <div>
-                                <h4 className="text-lg font-semibold text-[#1A2332]">
-                                    Usuń pozycję
-                                </h4>
-                                <p className="mt-1 text-sm text-[#5A6A7E]">
-                                    Czy na pewno chcesz trwale usunąć pozycję
-                                    <span className="font-semibold text-[#1A2332]">
-                                        {' '}
-                                        „{managedOptionDelete.name}”
-                                    </span>
-                                    ?
-                                </p>
-                            </div>
-                        </div>
-                        <div className="flex justify-end gap-3 border-t border-[#E8ECF0] px-5 py-4">
-                            <button
-                                type="button"
-                                onClick={resetManagedOptionDialogs}
-                                className="rounded-lg px-4 py-2 text-sm text-[#5A6A7E] hover:bg-[#F0F4F8]"
-                                disabled={managedOptionSaving}
-                            >
-                                Anuluj
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => void handleManagedOptionDelete()}
-                                disabled={managedOptionSaving}
-                                className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50"
-                            >
-                                <Trash2 size={14} />
-                                {managedOptionSaving ? 'Usuwanie...' : 'Usuń trwale'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+                        )}
+                    </>,
+                    document.body
+                )}
         </div>
     );
 }

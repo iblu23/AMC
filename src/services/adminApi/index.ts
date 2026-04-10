@@ -1741,11 +1741,11 @@ class AdminApiService {
     }
 
     async deleteProfilesMedia(id: number) {
-        return this.request<void>(`/profiles-media/${id}`, { method: 'DELETE' });
+        return this.request<void>(`/profiles-media/item/${id}`, { method: 'DELETE' });
     }
 
     async updateProfilesMedia(id: number, data: { alt_text?: string; order_index?: number }) {
-        return this.request<ProfilesMediaItem>(`/profiles-media/${id}`, {
+        return this.request<ProfilesMediaItem>(`/profiles-media/item/${id}`, {
             method: 'PATCH',
             body: JSON.stringify(data),
         });
