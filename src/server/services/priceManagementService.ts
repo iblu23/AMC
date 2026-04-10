@@ -39,20 +39,16 @@ import {
     listPriceManagerCategories as repoListCategories,
     createPriceManagerCategory as repoCreateCategory,
     updatePriceManagerCategory as repoUpdateCategory,
-    deletePriceManagerCategory as repoDeleteCategory,
     reorderPriceManagerCategories as repoReorderCategories,
     listPriceManagerProcedureNames as repoListProcNames,
     createPriceManagerProcedureName as repoCreateProcName,
     updatePriceManagerProcedureName as repoUpdateProcName,
-    deletePriceManagerProcedureName as repoDeleteProcName,
     listPriceManagerAdditionalCostLabels as repoListCostLabels,
     createPriceManagerAdditionalCostLabel as repoCreateCostLabel,
     updatePriceManagerAdditionalCostLabel as repoUpdateCostLabel,
-    deletePriceManagerAdditionalCostLabel as repoDeleteCostLabel,
     listPriceManagerSubcategories as repoListSubcategories,
     createPriceManagerSubcategory as repoCreateSubcategory,
     updatePriceManagerSubcategory as repoUpdateSubcategory,
-    deletePriceManagerSubcategory as repoDeleteSubcategory,
     upsertPriceManagerProcedureNameOption,
     type PriceManagerCategoryOption,
     type PriceManagerProcedureNameOption,
@@ -1323,45 +1319,6 @@ export async function bulkUpdatePriceEntries(
     return { updated: updates.length };
 }
 
-// ─── Delete ─────────────
-
-export async function deletePriceEntries(ids: number[]): Promise<{ deleted: number }> {
-    await assertSchemaReady();
-
-    const safeDelete = async (table: 'doctor_overrides' | 'entries') => {
-        try {
-            if (table === 'doctor_overrides') {
-                await db
-                    .delete(priceCatalogDoctorOverrides)
-                    .where(inArray(priceCatalogDoctorOverrides.priceCatalogEntryId, ids));
-                return [];
-            }
-
-            return db
-                .delete(priceCatalogEntries)
-                .where(inArray(priceCatalogEntries.id, ids))
-                .returning({ id: priceCatalogEntries.id });
-        } catch (error) {
-            if (!isUndefinedTableError(error)) {
-                throw error;
-            }
-
-            return [];
-        }
-    };
-
-    // Delete doctor overrides referencing these price catalog entries
-    await safeDelete('doctor_overrides');
-    // Delete the price catalog entries themselves
-    const deleted = await safeDelete('entries');
-
-    if (deleted.length > 0) {
-        invalidateProceduresContent();
-    }
-
-    return { deleted: deleted.length };
-}
-
 // ─── Duplicate ─────────────
 
 export async function duplicatePriceEntry(
@@ -1774,10 +1731,6 @@ export async function managedUpdateCategory(
     return withManagedOptionError(() => repoUpdateCategory(id, name));
 }
 
-export async function managedDeleteCategory(id: number): Promise<void> {
-    return withManagedOptionError(() => repoDeleteCategory(id));
-}
-
 export async function managedReorderCategories(
     ids: number[]
 ): Promise<PriceManagerCategoryOption[]> {
@@ -1804,10 +1757,6 @@ export async function managedUpdateProcedureName(
     return withManagedOptionError(() => repoUpdateProcName(id, name));
 }
 
-export async function managedDeleteProcedureName(id: number): Promise<void> {
-    return withManagedOptionError(() => repoDeleteProcName(id));
-}
-
 // ─── Additional Cost Label Management CRUD ─────────────
 
 export type { PriceManagerAdditionalCostLabelOption };
@@ -1832,10 +1781,6 @@ export async function managedUpdateAdditionalCostLabel(
     return withManagedOptionError(() => repoUpdateCostLabel(id, name));
 }
 
-export async function managedDeleteAdditionalCostLabel(id: number): Promise<void> {
-    return withManagedOptionError(() => repoDeleteCostLabel(id));
-}
-
 // ─── Subcategory Management CRUD ─────────────
 
 export async function managedListSubcategories(): Promise<PriceManagerSubcategoryOption[]> {
@@ -1855,11 +1800,4 @@ export async function managedUpdateSubcategory(
     input: { name: string; description?: string | null; isVisible?: boolean }
 ): Promise<PriceManagerSubcategoryOption> {
     return withManagedOptionError(() => repoUpdateSubcategory(id, input));
-}
-
-export async function managedDeleteSubcategory(input: {
-    id: number;
-    replacementSubcategoryId?: number | null;
-}): Promise<void> {
-    return withManagedOptionError(() => repoDeleteSubcategory(input));
 }

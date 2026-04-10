@@ -76,12 +76,6 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         });
     },
 
-    deleteProcedureDoctorPrice(id: number) {
-        return client.request<void>(`/procedures/doctor-prices/${id}`, {
-            method: 'DELETE',
-        });
-    },
-
     getProcedurePricing(
         slugOrId: string | number,
         params?: {
@@ -282,13 +276,6 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         });
     },
 
-    deletePriceEntries(data: { ids: number[]; reason?: string }) {
-        return client.request<{ deleted: number }>('/price-management/delete', {
-            method: 'POST',
-            body: JSON.stringify(data),
-        });
-    },
-
     duplicatePriceEntry(data: {
         source_id: number;
         name: string;
@@ -374,13 +361,6 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         });
     },
 
-    deleteManagedCategory(id: number) {
-        return client.request<void>('/price-management', {
-            method: 'POST',
-            body: JSON.stringify({ action: 'delete-category', id }),
-        });
-    },
-
     reorderManagedCategories(ids: number[]) {
         return client.request<ManagedCategoryOption[]>('/price-management', {
             method: 'POST',
@@ -414,13 +394,6 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         });
     },
 
-    deleteManagedProcedureName(id: number) {
-        return client.request<void>('/price-management', {
-            method: 'POST',
-            body: JSON.stringify({ action: 'delete-procedure-name', id }),
-        });
-    },
-
     // ─── Managed Additional Cost Label CRUD ─────────────
 
     getManagedAdditionalCostLabels() {
@@ -440,13 +413,6 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         return client.request<ManagedAdditionalCostLabelOption>('/price-management', {
             method: 'POST',
             body: JSON.stringify({ action: 'update-additional-cost-label', id, name }),
-        });
-    },
-
-    deleteManagedAdditionalCostLabel(id: number) {
-        return client.request<void>('/price-management', {
-            method: 'POST',
-            body: JSON.stringify({ action: 'delete-additional-cost-label', id }),
         });
     },
 

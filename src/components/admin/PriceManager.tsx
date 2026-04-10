@@ -10,7 +10,7 @@ import {
 } from '../../services/adminApi';
 import DoctorPriceOverridesManager from './DoctorPriceOverridesManager';
 import { buildDisplayPriceText } from './pricingDisplay';
-import { Trash2, X, Save, Clock, DollarSign, RefreshCw, Search, Filter } from 'lucide-react';
+import { X, Save, Clock, DollarSign, RefreshCw, Search, Filter } from 'lucide-react';
 
 export default function PriceManager() {
     const [procedures, setProcedures] = useState<PriceManagerEntry[]>([]);
@@ -85,19 +85,6 @@ export default function PriceManager() {
             logger.error('Failed to load data:', { error: error });
         } finally {
             setLoading(false);
-        }
-    };
-
-    const handleDelete = async (id: number) => {
-        if (!confirm('Czy na pewno chcesz usunąć ten zabieg? Tej operacji nie można cofnąć.'))
-            return;
-
-        try {
-            await adminApi.deletePriceEntries({ ids: [id] });
-            loadData();
-        } catch (error) {
-            logger.error('Failed to delete procedure:', { error: error });
-            alert('Nie udało się usunąć zabiegu');
         }
     };
 
@@ -502,15 +489,7 @@ export default function PriceManager() {
                                             </span>
                                         </td>
                                         <td className="px-4 py-3">
-                                            <div className="flex items-center justify-end gap-1">
-                                                <button
-                                                    onClick={() => handleDelete(procedure.id)}
-                                                    className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors duration-200 ease-in-out"
-                                                    title="Usuń"
-                                                >
-                                                    <Trash2 size={18} />
-                                                </button>
-                                            </div>
+                                            <div className="flex items-center justify-end gap-1" />
                                         </td>
                                     </tr>
                                 ))}

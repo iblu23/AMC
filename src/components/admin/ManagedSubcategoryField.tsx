@@ -14,7 +14,7 @@ type ManagedSubcategoryFieldProps = {
     onSelect: (id: number | null) => void;
     onCreate: (name: string) => Promise<void>;
     onEdit: (id: number, name: string) => Promise<void>;
-    onDelete: (id: number) => Promise<void>;
+    onDelete?: (id: number) => Promise<void>;
     selectPlaceholder?: string;
     createPlaceholder?: string;
 };
@@ -123,7 +123,9 @@ export default function ManagedSubcategoryField({
                 type="button"
                 onClick={() => {
                     if (!selected) return;
-                    const nextName = window.prompt('Nowa nazwa podkategorii', selected.name)?.trim();
+                    const nextName = window
+                        .prompt('Nowa nazwa podkategorii', selected.name)
+                        ?.trim();
                     if (!nextName || nextName === selected.name) return;
                     setSaving(true);
                     void onEdit(selected.id, nextName).finally(() => setSaving(false));
@@ -134,20 +136,22 @@ export default function ManagedSubcategoryField({
             >
                 <Edit2 size={16} />
             </button>
-            <button
-                type="button"
-                onClick={() => {
-                    if (!selected) return;
-                    if (!window.confirm(`Usunąć podkategorię „${selected.name}”?`)) return;
-                    setSaving(true);
-                    void onDelete(selected.id).finally(() => setSaving(false));
-                }}
-                disabled={!selected || saving}
-                className="p-2 text-red-600 hover:bg-red-50 rounded-lg disabled:opacity-50"
-                title="Usuń podkategorię"
-            >
-                <Trash2 size={16} />
-            </button>
+            {onDelete && (
+                <button
+                    type="button"
+                    onClick={() => {
+                        if (!selected) return;
+                        if (!window.confirm(`Usunąć podkategorię „${selected.name}”?`)) return;
+                        setSaving(true);
+                        void onDelete(selected.id).finally(() => setSaving(false));
+                    }}
+                    disabled={!selected || saving}
+                    className="p-2 text-red-600 hover:bg-red-50 rounded-lg disabled:opacity-50"
+                    title="Usuń podkategorię"
+                >
+                    <Trash2 size={16} />
+                </button>
+            )}
         </div>
     );
 }

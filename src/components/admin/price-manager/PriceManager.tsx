@@ -242,8 +242,6 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     // Row actions
     const [pendingRowId, setPendingRowId] = useState<number | null>(null);
 
-    // Selection
-    const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
     const [categoryOrder, setCategoryOrder] = useState<string[]>([]);
 
@@ -466,7 +464,6 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         subcategories: managedSubcategories,
         createSubcategory,
         updateSubcategory,
-        deleteSubcategory,
     } = useManagedSubcategories({
         enabled: canManage,
         onChanged: loadData,
@@ -501,7 +498,6 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
     useEffect(() => {
         setEntriesPage(1);
-        setSelectedIds(new Set());
     }, [deferredSearch, categoryFilter, statusFilter, sortBy, sortOrder, entriesLimit]);
 
     // ─── Editor Actions ─────────────
@@ -643,30 +639,12 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         [loadData, loadManagedData]
     );
 
-    const handleDeleteCategory = useCallback(
-        async (id: number) => {
-            await adminApi.deleteManagedCategory(id);
-            await loadManagedData();
-            await loadData();
-        },
-        [loadData, loadManagedData]
-    );
-
     const handleUpdateProcedureName = useCallback(
         async (id: number, name: string) => {
             const result = await adminApi.updateManagedProcedureName(id, name);
             await loadManagedData();
             await loadData();
             return result.data;
-        },
-        [loadData, loadManagedData]
-    );
-
-    const handleDeleteProcedureName = useCallback(
-        async (id: number) => {
-            await adminApi.deleteManagedProcedureName(id);
-            await loadManagedData();
-            await loadData();
         },
         [loadData, loadManagedData]
     );
@@ -682,28 +660,12 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         [updateSubcategory]
     );
 
-    const handleDeleteSubcategory = useCallback(
-        async (id: number, replacementSubcategoryId?: number | null) => {
-            await deleteSubcategory(id, replacementSubcategoryId);
-        },
-        [deleteSubcategory]
-    );
-
     const handleUpdateAdditionalCostLabel = useCallback(
         async (id: number, name: string) => {
             const result = await adminApi.updateManagedAdditionalCostLabel(id, name);
             await loadManagedData();
             await loadData();
             return result.data;
-        },
-        [loadData, loadManagedData]
-    );
-
-    const handleDeleteAdditionalCostLabel = useCallback(
-        async (id: number) => {
-            await adminApi.deleteManagedAdditionalCostLabel(id);
-            await loadManagedData();
-            await loadData();
         },
         [loadData, loadManagedData]
     );
@@ -910,32 +872,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         [loadData]
     );
 
-    const handleDeleteEntry = useCallback(
-        async (entry: PriceManagerEntry) => {
-            if (!confirm(`Usunąć „${entry.name}"? Tej operacji nie można cofnąć.`)) return;
-            setPendingRowId(entry.id);
-            try {
-                await adminApi.deletePriceEntries({ ids: [entry.id] });
-                await loadData();
-            } catch (error) {
-                alert(error instanceof Error ? error.message : 'Błąd');
-            } finally {
-                setPendingRowId(null);
-            }
-        },
-        [loadData]
-    );
-
     // ─── Selection Actions ─────────────
-
-    const toggleSelection = useCallback((id: number) => {
-        setSelectedIds((prev) => {
-            const next = new Set(prev);
-            if (next.has(id)) next.delete(id);
-            else next.add(id);
-            return next;
-        });
-    }, []);
 
     const toggleCategory = useCallback((cat: string) => {
         setCollapsedCategories((prev) => {
@@ -945,18 +882,6 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             return next;
         });
     }, []);
-
-    const handleBulkDelete = useCallback(async () => {
-        if (selectedIds.size === 0) return;
-        if (!confirm(`Usunąć ${selectedIds.size} pozycji? Tej operacji nie można cofnąć.`)) return;
-        try {
-            await adminApi.deletePriceEntries({ ids: [...selectedIds] });
-            setSelectedIds(new Set());
-            await loadData();
-        } catch (error) {
-            alert(error instanceof Error ? error.message : 'Błąd usuwania');
-        }
-    }, [selectedIds, loadData]);
 
     // ─── Export ─────────────
 
@@ -1089,13 +1014,9 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         onCreateSubcategory={handleCreateSubcategory}
                         onCreateAdditionalCostLabel={handleCreateAdditionalCostLabel}
                         onUpdateCategory={handleUpdateCategory}
-                        onDeleteCategory={handleDeleteCategory}
                         onUpdateProcedureName={handleUpdateProcedureName}
-                        onDeleteProcedureName={handleDeleteProcedureName}
                         onUpdateSubcategory={handleUpdateSubcategory}
-                        onDeleteSubcategory={handleDeleteSubcategory}
                         onUpdateAdditionalCostLabel={handleUpdateAdditionalCostLabel}
-                        onDeleteAdditionalCostLabel={handleDeleteAdditionalCostLabel}
                         onMoveCategoryUp={() => void handleMoveSelectedCategory('up')}
                         onMoveCategoryDown={() => void handleMoveSelectedCategory('down')}
                         canMoveCategoryUp={selectedManagedCategoryIndex > 0}
@@ -1161,46 +1082,15 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 categories={categories}
             />
 
-            {/* Bulk Actions */}
-            {selectedIds.size > 0 && (
-                <div className="bg-[#EAF1FB] border border-[#1D5394]/20 rounded-xl p-3 flex items-center gap-3">
-                    <span className="text-sm font-medium text-[#1D5394]">
-                        Zaznaczono: {selectedIds.size}
-                    </span>
-                    <button
-                        onClick={() => void handleBulkDelete()}
-                        className="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700 transition-colors"
-                    >
-                        Usuń
-                    </button>
-                    <button
-                        onClick={() => setSelectedIds(new Set())}
-                        className="ml-auto text-sm text-[#5A6A7E] hover:text-[#1A2332]"
-                    >
-                        Odznacz
-                    </button>
-                </div>
-            )}
-
             {/* Entry List */}
             <PriceEntryList
                 groupedEntries={groupedEntries}
                 collapsedCategories={collapsedCategories}
-                selectedIds={selectedIds}
                 pendingRowId={pendingRowId}
                 exchangeRates={exchangeRates}
                 onToggleCategory={toggleCategory}
-                onToggleSelection={toggleSelection}
-                onSelectCategoryEntries={(catEntries, checked) => {
-                    setSelectedIds((prev) => {
-                        const next = new Set(prev);
-                        catEntries.forEach((e) => (checked ? next.add(e.id) : next.delete(e.id)));
-                        return next;
-                    });
-                }}
                 onEdit={handleEditEntry}
                 onToggleActive={handleToggleActive}
-                onDelete={handleDeleteEntry}
                 entries={entries}
                 entriesTotal={entriesTotal}
                 entriesPage={entriesPage}

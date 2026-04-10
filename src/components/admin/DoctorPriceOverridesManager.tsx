@@ -18,7 +18,7 @@ import ProcedurePricingConfigEditor, {
     syncBasePricingConfig,
 } from '@/components/admin/ProcedurePricingConfigEditor';
 import { buildDisplayPriceText } from '@/components/admin/pricingDisplay';
-import { BadgeDollarSign, Edit2, Plus, Save, Search, Trash2, UserRound, X } from 'lucide-react';
+import { BadgeDollarSign, Edit2, Plus, Save, Search, UserRound, X } from 'lucide-react';
 
 interface DoctorPriceOverridesManagerProps {
     procedures: Procedure[];
@@ -359,20 +359,6 @@ export default function DoctorPriceOverridesManager({
         }
     };
 
-    const handleDelete = async (doctorPrice: ProcedureDoctorPriceOverride) => {
-        if (!confirm(`Usunąć cenę lekarza dla ${doctorPrice.staff_name}?`)) {
-            return;
-        }
-
-        try {
-            await adminApi.deleteProcedureDoctorPrice(doctorPrice.id);
-            setDoctorPrices((current) => current.filter((item) => item.id !== doctorPrice.id));
-        } catch (error) {
-            logger.error('Failed to delete doctor price override:', { error: error });
-            alert('Nie udało się usunąć ceny lekarza.');
-        }
-    };
-
     if (loadingDoctors) {
         return (
             <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-6 mb-6">
@@ -537,13 +523,6 @@ export default function DoctorPriceOverridesManager({
                                                 title="Edytuj cenę lekarza"
                                             >
                                                 <Edit2 size={18} />
-                                            </button>
-                                            <button
-                                                onClick={() => handleDelete(doctorPrice)}
-                                                className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                                title="Usuń cenę lekarza"
-                                            >
-                                                <Trash2 size={18} />
                                             </button>
                                         </div>
                                     </td>

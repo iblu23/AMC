@@ -22,7 +22,6 @@ import {
     ChevronDown,
     Edit2,
     Settings2,
-    AlertTriangle,
 } from 'lucide-react';
 import { buildDisplayPriceText } from '@/components/admin/pricingDisplay';
 import {
@@ -125,22 +124,18 @@ export type PriceEntryFormProps = {
     }) => Promise<void>;
     onCreateAdditionalCostLabel: (name: string) => Promise<void>;
     onUpdateCategory: (id: number, name: string) => Promise<ManagedCategoryOption | undefined>;
-    onDeleteCategory: (id: number) => Promise<void>;
     onUpdateProcedureName: (
         id: number,
         name: string
     ) => Promise<ManagedProcedureNameOption | undefined>;
-    onDeleteProcedureName: (id: number) => Promise<void>;
     onUpdateSubcategory: (
         id: number,
         input: { name: string; description?: string | null; is_visible?: boolean }
     ) => Promise<ManagedSubcategoryOption | undefined>;
-    onDeleteSubcategory: (id: number, replacementSubcategoryId?: number | null) => Promise<void>;
     onUpdateAdditionalCostLabel: (
         id: number,
         name: string
     ) => Promise<ManagedAdditionalCostLabelOption | undefined>;
-    onDeleteAdditionalCostLabel: (id: number) => Promise<void>;
     onMoveCategoryUp: () => void;
     onMoveCategoryDown: () => void;
     canMoveCategoryUp: boolean;
@@ -156,12 +151,6 @@ type ManagedOptionEditorState = {
     currentName: string;
 };
 
-type ManagedOptionDeleteState = {
-    kind: ManagedOptionKind;
-    id: number;
-    name: string;
-};
-
 type ManagedOptionMenuItem = {
     id: number;
     name: string;
@@ -174,7 +163,6 @@ type ManagedOptionMenuProps = {
     emptyMessage: string;
     onSelect: (value: string) => void;
     onEdit: (item: ManagedOptionMenuItem) => void;
-    onDelete: (item: ManagedOptionMenuItem) => void;
 };
 
 function ManagedOptionMenu({
@@ -184,7 +172,6 @@ function ManagedOptionMenu({
     emptyMessage,
     onSelect,
     onEdit,
-    onDelete,
 }: ManagedOptionMenuProps) {
     const [open, setOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
@@ -271,17 +258,6 @@ function ManagedOptionMenu({
                                             title="Edytuj"
                                         >
                                             <Edit2 size={14} />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                onDelete(item);
-                                                setOpen(false);
-                                            }}
-                                            className="rounded-lg p-2 text-rose-500 hover:bg-rose-50"
-                                            title="Usuń"
-                                        >
-                                            <Trash2 size={14} />
                                         </button>
                                     </div>
                                 );
@@ -407,13 +383,9 @@ export default function PriceEntryForm({
     onCreateSubcategory,
     onCreateAdditionalCostLabel,
     onUpdateCategory,
-    onDeleteCategory,
     onUpdateProcedureName,
-    onDeleteProcedureName,
     onUpdateSubcategory,
-    onDeleteSubcategory,
     onUpdateAdditionalCostLabel,
-    onDeleteAdditionalCostLabel,
     onMoveCategoryUp,
     onMoveCategoryDown,
     canMoveCategoryUp,
@@ -492,9 +464,6 @@ export default function PriceEntryForm({
     const [newCostLabelName, setNewCostLabelName] = useState('');
     const [creatingCostLabel, setCreatingCostLabel] = useState(false);
     const [managedOptionEditor, setManagedOptionEditor] = useState<ManagedOptionEditorState | null>(
-        null
-    );
-    const [managedOptionDelete, setManagedOptionDelete] = useState<ManagedOptionDeleteState | null>(
         null
     );
     const [managedOptionDraft, setManagedOptionDraft] = useState('');
@@ -581,14 +550,6 @@ export default function PriceEntryForm({
         [onUpdateSubcategory, setForm]
     );
 
-    const handleDeleteManagedSubcategory = useCallback(
-        async (id: number) => {
-            await onDeleteSubcategory(id);
-            setForm((prev) => ({ ...prev, subcategory: '', subcategoryId: null }));
-        },
-        [onDeleteSubcategory, setForm]
-    );
-
     const handleInlineCreateCostLabel = useCallback(
         async (index: number) => {
             const trimmed = newCostLabelName.trim();
@@ -665,7 +626,6 @@ export default function PriceEntryForm({
 
     const resetManagedOptionDialogs = useCallback(() => {
         setManagedOptionEditor(null);
-        setManagedOptionDelete(null);
         setManagedOptionDraft('');
         setManagedOptionSaving(false);
     }, []);
@@ -739,65 +699,6 @@ export default function PriceEntryForm({
         onUpdateCategory,
         onUpdateProcedureName,
         onUpdateSubcategory,
-        resetManagedOptionDialogs,
-        setForm,
-    ]);
-
-    const handleManagedOptionDelete = useCallback(async () => {
-        if (!managedOptionDelete) return;
-
-        setManagedOptionSaving(true);
-        try {
-            if (managedOptionDelete.kind === 'category') {
-                await onDeleteCategory(managedOptionDelete.id);
-                if (
-                    form.category.trim().toLocaleLowerCase('pl-PL') ===
-                    managedOptionDelete.name.trim().toLocaleLowerCase('pl-PL')
-                ) {
-                    setForm((prev) => ({ ...prev, category: '' }));
-                }
-            } else if (managedOptionDelete.kind === 'procedure-name') {
-                await onDeleteProcedureName(managedOptionDelete.id);
-                if (
-                    form.name.trim().toLocaleLowerCase('pl-PL') ===
-                    managedOptionDelete.name.trim().toLocaleLowerCase('pl-PL')
-                ) {
-                    setForm((prev) => ({ ...prev, name: '' }));
-                }
-            } else if (managedOptionDelete.kind === 'subcategory') {
-                await onDeleteSubcategory(managedOptionDelete.id);
-                if (
-                    form.subcategory.trim().toLocaleLowerCase('pl-PL') ===
-                    managedOptionDelete.name.trim().toLocaleLowerCase('pl-PL')
-                ) {
-                    setForm((prev) => ({ ...prev, subcategory: '', subcategoryId: null }));
-                }
-            } else {
-                await onDeleteAdditionalCostLabel(managedOptionDelete.id);
-                setForm((prev) => ({
-                    ...prev,
-                    additionalCosts: prev.additionalCosts.map((item) =>
-                        item.label.trim().toLocaleLowerCase('pl-PL') ===
-                        managedOptionDelete.name.trim().toLocaleLowerCase('pl-PL')
-                            ? { ...item, label: '' }
-                            : item
-                    ),
-                }));
-            }
-
-            resetManagedOptionDialogs();
-        } catch (error) {
-            alert(error instanceof Error ? error.message : 'Nie udało się usunąć pozycji.');
-            setManagedOptionSaving(false);
-        }
-    }, [
-        form.category,
-        form.name,
-        managedOptionDelete,
-        onDeleteAdditionalCostLabel,
-        onDeleteCategory,
-        onDeleteProcedureName,
-        onDeleteSubcategory,
         resetManagedOptionDialogs,
         setForm,
     ]);
@@ -1081,13 +982,6 @@ export default function PriceEntryForm({
                                         });
                                         setManagedOptionDraft(item.name);
                                     }}
-                                    onDelete={(item) =>
-                                        setManagedOptionDelete({
-                                            kind: 'category',
-                                            id: item.id,
-                                            name: item.name,
-                                        })
-                                    }
                                 />
                                 <button
                                     type="button"
@@ -1198,13 +1092,6 @@ export default function PriceEntryForm({
                                         });
                                         setManagedOptionDraft(item.name);
                                     }}
-                                    onDelete={(item) =>
-                                        setManagedOptionDelete({
-                                            kind: 'procedure-name',
-                                            id: item.id,
-                                            name: item.name,
-                                        })
-                                    }
                                 />
                             </div>
                         )}
@@ -1232,7 +1119,6 @@ export default function PriceEntryForm({
                             }}
                             onCreate={handleCreateManagedSubcategory}
                             onEdit={handleEditManagedSubcategory}
-                            onDelete={handleDeleteManagedSubcategory}
                         />
                     </div>
                     <div>
@@ -1677,13 +1563,6 @@ export default function PriceEntryForm({
                                                         });
                                                         setManagedOptionDraft(item.name);
                                                     }}
-                                                    onDelete={(item) =>
-                                                        setManagedOptionDelete({
-                                                            kind: 'additional-cost-label',
-                                                            id: item.id,
-                                                            name: item.name,
-                                                        })
-                                                    }
                                                 />
                                             </div>
                                         )}
@@ -2025,52 +1904,6 @@ export default function PriceEntryForm({
                                                     : 'Zapisz zmiany'}
                                             </button>
                                         </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {managedOptionDelete && (
-                            <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 p-4">
-                                <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E8ECF0] bg-white shadow-[0_12px_40px_rgba(45,65,90,0.18)]">
-                                    <div className="flex gap-4 px-5 py-5">
-                                        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-rose-100 bg-rose-50 text-rose-600">
-                                            <AlertTriangle size={22} />
-                                        </div>
-                                        <div>
-                                            <h4 className="text-lg font-semibold text-[#1A2332]">
-                                                Usuń pozycję
-                                            </h4>
-                                            <p className="mt-1 text-sm text-[#5A6A7E]">
-                                                Czy na pewno chcesz trwale usunąć pozycję
-                                                <span className="font-semibold text-[#1A2332]">
-                                                    {' '}
-                                                    „{managedOptionDelete.name}”
-                                                </span>
-                                                ?
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div className="flex justify-end gap-3 border-t border-[#E8ECF0] px-5 py-4">
-                                        <button
-                                            type="button"
-                                            onClick={resetManagedOptionDialogs}
-                                            className="rounded-lg px-4 py-2 text-sm text-[#5A6A7E] hover:bg-[#F0F4F8]"
-                                            disabled={managedOptionSaving}
-                                        >
-                                            Anuluj
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => void handleManagedOptionDelete()}
-                                            disabled={managedOptionSaving}
-                                            className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-medium text-white hover:bg-rose-700 disabled:opacity-50"
-                                        >
-                                            <Trash2 size={14} />
-                                            {managedOptionSaving
-                                                ? 'Usuwanie...'
-                                                : 'Usuń trwale'}
-                                        </button>
                                     </div>
                                 </div>
                             </div>

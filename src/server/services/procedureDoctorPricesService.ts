@@ -1,6 +1,5 @@
 import {
     createProcedureDoctorPrice,
-    deleteProcedureDoctorPrice,
     findProcedureDoctorPriceById,
     findProcedureDoctorPriceForStaffAndProcedure,
     listPricingDoctors,
@@ -590,41 +589,4 @@ export async function updateProcedureDoctorPriceInService(
             pricing_config: updated.default_pricing_config,
         }),
     };
-}
-
-export async function deleteProcedureDoctorPriceInService(
-    id: number,
-    auditContext?: PriceAuditActor
-) {
-    const existing = await findProcedureDoctorPriceById(id);
-
-    if (!existing) {
-        throw new ProcedureDoctorPricesDomainError('Doctor price not found', 404);
-    }
-
-    await deleteProcedureDoctorPrice(id);
-
-    await recordPriceAuditEntry({
-        procedureId: existing.linked_procedure_id,
-        staffId: existing.staff_id,
-        changeType: 'doctor_override_delete',
-        oldPrice: existing.price,
-        newPrice: null,
-        oldPriceText: normalizeOptionalText(existing.price_text),
-        newPriceText: null,
-        oldPricingConfig: existing.pricing_config,
-        newPricingConfig: null,
-        changedBy: auditContext?.changedBy ?? null,
-        changedByName: auditContext?.changedByName ?? null,
-        ipAddress: auditContext?.ipAddress ?? null,
-        userAgent: auditContext?.userAgent ?? null,
-        metadata: {
-            path: 'doctor-override.delete',
-            overrideId: id,
-        },
-    });
-
-    if (existing.linked_procedure_id != null) {
-        await syncBasePriceFromDoctorOverrides(existing.linked_procedure_id);
-    }
 }

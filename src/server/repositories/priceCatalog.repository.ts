@@ -706,19 +706,6 @@ export async function updatePriceManagerCategory(
     return result[0];
 }
 
-export async function deletePriceManagerCategory(id: number): Promise<void> {
-    await assertSchemaReady();
-
-    const result = await db
-        .delete(priceManagerCategoryOptions)
-        .where(eq(priceManagerCategoryOptions.id, id))
-        .returning({ id: priceManagerCategoryOptions.id });
-
-    if (result.length === 0) {
-        throw new Error('Category not found');
-    }
-}
-
 export async function reorderPriceManagerCategories(
     ids: number[]
 ): Promise<PriceManagerCategoryOption[]> {
@@ -875,19 +862,6 @@ export async function updatePriceManagerProcedureName(
     return result[0];
 }
 
-export async function deletePriceManagerProcedureName(id: number): Promise<void> {
-    await assertSchemaReady();
-
-    const result = await db
-        .delete(priceManagerProcedureNameOptions)
-        .where(eq(priceManagerProcedureNameOptions.id, id))
-        .returning({ id: priceManagerProcedureNameOptions.id });
-
-    if (result.length === 0) {
-        throw new Error('Procedure name option not found');
-    }
-}
-
 // ─── Additional Cost Label CRUD ─────────────
 
 export interface PriceManagerAdditionalCostLabelOption {
@@ -1007,19 +981,6 @@ export async function updatePriceManagerAdditionalCostLabel(
     }
 
     return result[0];
-}
-
-export async function deletePriceManagerAdditionalCostLabel(id: number): Promise<void> {
-    await assertSchemaReady();
-
-    const result = await db
-        .delete(priceManagerAdditionalCostLabelOptions)
-        .where(eq(priceManagerAdditionalCostLabelOptions.id, id))
-        .returning({ id: priceManagerAdditionalCostLabelOptions.id });
-
-    if (result.length === 0) {
-        throw new Error('Additional cost label not found');
-    }
 }
 
 export async function upsertPriceManagerAdditionalCostLabelOption(
@@ -1208,71 +1169,4 @@ export async function updatePriceManagerSubcategory(
         .where(sql`LOWER(${procedures.subcategory}) = LOWER(${current.oldName})`);
 
     return result;
-}
-
-export async function deletePriceManagerSubcategory(input: {
-    id: number;
-    replacementSubcategoryId?: number | null;
-}): Promise<void> {
-    await assertSchemaReady();
-
-    const [existing] = await db
-        .select({
-            id: priceManagerSubcategoryOptions.id,
-            name: priceManagerSubcategoryOptions.name,
-        })
-        .from(priceManagerSubcategoryOptions)
-        .where(eq(priceManagerSubcategoryOptions.id, input.id))
-        .limit(1);
-    if (!existing) {
-        throw new Error('Subcategory not found');
-    }
-
-    const [{ count }] = await db
-        .select({
-            count: sql<number>`COUNT(*)`.as('count'),
-        })
-        .from(priceCatalogEntries)
-        .where(eq(priceCatalogEntries.subcategoryId, input.id));
-
-    const linkedCount = Number(count ?? 0);
-    if (linkedCount > 0 && !input.replacementSubcategoryId) {
-        throw new Error('Cannot delete subcategory in use without replacementSubcategoryId');
-    }
-
-    let replacementName: string | null = null;
-    if (input.replacementSubcategoryId) {
-        const [replacement] = await db
-            .select({
-                id: priceManagerSubcategoryOptions.id,
-                name: priceManagerSubcategoryOptions.name,
-            })
-            .from(priceManagerSubcategoryOptions)
-            .where(eq(priceManagerSubcategoryOptions.id, input.replacementSubcategoryId))
-            .limit(1);
-        if (!replacement) {
-            throw new Error('Replacement subcategory not found');
-        }
-        replacementName = replacement.name;
-    }
-
-    if (linkedCount > 0 && input.replacementSubcategoryId) {
-        await db
-            .update(priceCatalogEntries)
-            .set({
-                subcategoryId: input.replacementSubcategoryId,
-                subcategory: replacementName,
-                updatedAt: new Date(),
-            })
-            .where(eq(priceCatalogEntries.subcategoryId, input.id));
-    }
-
-    await db
-        .update(priceManagerSubcategoryOptions)
-        .set({
-            isDeleted: 1,
-            isVisible: 0,
-            updatedAt: new Date(),
-        })
-        .where(eq(priceManagerSubcategoryOptions.id, input.id));
 }
