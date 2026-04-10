@@ -387,7 +387,12 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 if (totalPages > 1) {
                     const additionalRequests: Promise<{
                         data?: PriceManagerEntry[];
-                        pagination?: { page: number; limit: number; total: number; totalPages: number };
+                        pagination?: {
+                            page: number;
+                            limit: number;
+                            total: number;
+                            totalPages: number;
+                        };
                     }>[] = [];
 
                     for (let page = 2; page <= totalPages; page += 1) {
@@ -451,14 +456,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         } finally {
             setLoading(false);
         }
-    }, [
-        canManage,
-        deferredSearch,
-        categoryFilter,
-        statusFilter,
-        sortBy,
-        sortOrder,
-    ]);
+    }, [canManage, deferredSearch, categoryFilter, statusFilter, sortBy, sortOrder]);
 
     useEffect(() => {
         void loadData();

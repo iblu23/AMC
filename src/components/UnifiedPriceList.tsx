@@ -11,7 +11,12 @@ import { adminApi, type ProcedureCategory as DbProcedureCategory } from '@/servi
 import { logger } from '@/lib/client-logger';
 import SectionIntroBackground from './SectionIntroBackground';
 import SectionIntroPanel from './SectionIntroPanel';
-import { PricingHeaderPanel } from './pricing';
+import {
+    PricingHeaderPanel,
+    PriceOverview,
+    PhysicianComparison,
+    ProcedureDetails,
+} from './pricing';
 import {
     detectPreferredCurrencyFromBrowser,
     normalizeDisplayCurrency,
@@ -19,10 +24,9 @@ import {
     type DisplayCurrency,
 } from '@/lib/currency';
 import { resolvePrimaryDisplayPrice } from '@/lib/pricing/displayPrice';
-import { User, ChevronDown, ChevronRight, Clock, Info, Search } from 'lucide-react';
+import { User, ChevronRight, Clock, Search } from 'lucide-react';
 import {
     groupDuplicateProcedures,
-    type DoctorPrice,
     type UnifiedProcedureRow,
 } from '@/lib/pricing/unifiedProcedureGrouping';
 import {
@@ -52,8 +56,6 @@ const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
 const procedureDisplayFontFamily = "'Proxima Nova', var(--font-body), sans-serif";
 const procedureAndCategoryNameFontFamily =
     "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
-const pricingMonoFontFamily =
-    "var(--font-montserrat), 'Montserrat', var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace";
 
 function toValidCurrency(currency: DisplayCurrency | null | undefined): DisplayCurrency {
     if (currency && typeof currency === 'string' && currency.length === 3) return currency;
@@ -194,82 +196,6 @@ function DoctorAvatar({
     );
 }
 
-function DoctorPriceRow({
-    dp,
-    allDoctors,
-    t,
-}: {
-    dp: DoctorPrice;
-    allDoctors: PricingDoctor[];
-    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
-}) {
-    const doctor = allDoctors.find((d) => d.id === dp.staffId);
-    const displayName = dp.staffName || t('unifiedPricing.clinicDefault', 'Clinic default');
-    const customDisplayPrice =
-        typeof dp.description === 'string' && dp.description.trim().length > 0
-            ? dp.description.trim()
-            : null;
-
-    return (
-        <div
-            className="relative grid gap-3 px-3.5 py-3.5 transition-all duration-200 group/drow sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-4 sm:px-5"
-            style={{ background: 'transparent' }}
-        >
-            {/* Hover background */}
-            <div
-                className="pointer-events-none absolute inset-0 opacity-0 group-hover/drow:opacity-100 transition-opacity duration-300"
-                style={{
-                    background:
-                        'linear-gradient(90deg,rgba(240,232,223,0.55) 0%,rgba(245,237,228,0.3) 100%)',
-                }}
-            />
-            <div className="relative flex items-start gap-3 min-w-0 flex-1 sm:gap-3.5">
-                <DoctorAvatar name={displayName} imageUrl={doctor?.image_url} size={37} />
-                <div className="min-w-0 space-y-1">
-                    <span
-                        className="text-[14px] sm:text-[16px] font-semibold text-[#3F212E] block truncate tracking-[-0.01em]"
-                        style={{ fontFamily: procedureDisplayFontFamily }}
-                    >
-                        {displayName}
-                    </span>
-                    {doctor?.title && (
-                        <span
-                            className="text-xs text-[#5B3B4A] block truncate font-medium tracking-wide"
-                            style={{ fontFamily: procedureDisplayFontFamily }}
-                        >
-                            {doctor.title}
-                        </span>
-                    )}
-                </div>
-            </div>
-            <div className="relative flex items-center justify-between gap-3 pl-[49px] sm:justify-end sm:pl-0">
-                <div className="amc-connector hidden sm:block sm:w-16 lg:w-24" />
-                <div
-                    className="inline-flex min-h-[48px] items-center justify-center rounded-full px-4 py-2.5 sm:px-5"
-                    style={{
-                        background:
-                            'linear-gradient(135deg,rgba(255,253,250,0.95) 0%,rgba(245,237,228,0.82) 100%)',
-                        border: '1px solid rgba(119,82,98,0.16)',
-                        boxShadow:
-                            'inset 0 1px 0 rgba(255,255,255,0.75), 0 4px 12px rgba(63,33,46,0.06)',
-                    }}
-                >
-                    <span
-                        className="text-base sm:text-lg font-bold text-[#3F212E] tracking-wide"
-                        style={{
-                            fontFamily: pricingMonoFontFamily,
-                            fontVariantNumeric: 'tabular-nums',
-                            fontFeatureSettings: '"tnum" 1',
-                        }}
-                    >
-                        {customDisplayPrice ?? dp.formattedPrice}
-                    </span>
-                </div>
-            </div>
-        </div>
-    );
-}
-
 /* ------------------------------------------------------------------ */
 /*  Procedure Row                                                       */
 /* ------------------------------------------------------------------ */
@@ -293,21 +219,12 @@ function ProcedureRow({
 }) {
     const [expanded, setExpanded] = useState(false);
     const namedDoctors = procedure.doctorPrices.filter((d) => d.staffName.length > 0);
-    const doctorKeyFor = (dp: DoctorPrice, index: number) => {
-        const staffKey = dp.staffId != null ? String(dp.staffId) : 'no-staff-id';
-        const nameKey = dp.staffName.trim().toLowerCase() || 'no-staff-name';
-        const priceKey =
-            (typeof dp.description === 'string' && dp.description.trim().length > 0
-                ? dp.description.trim()
-                : dp.formattedPrice) || 'no-price';
-        return `${procedure.id}-${staffKey}-${nameKey}-${priceKey}-${index}`;
-    };
     const subcategory = procedure.subcategory?.trim() ?? '';
     const shortDescription = procedure.shortDescription?.trim() ?? '';
     const description = procedure.description?.trim() ?? '';
     const additionalFieldEntries = Object.entries(procedure.additionalFields ?? {}).filter(
         ([key, value]) => key.trim().length > 0 && String(value).trim().length > 0
-    );
+    ) as [string, string][];
     const additionalCostEntries = (procedure.additionalCosts ?? []).filter(
         (cost) => cost.label.trim().length > 0
     );
@@ -319,21 +236,30 @@ function ProcedureRow({
         additionalCostEntries.length > 0;
     const hasMultipleDoctors = namedDoctors.length > 1;
     const duplicateDetected = procedure.duplicateCount > 1;
-    const { primaryDisplayPrice, rangeDisplayPrice } = resolvePrimaryDisplayPrice({
+
+    /* ── Pricing psychology: derive From + Range ──────────────── */
+    const { rangeDisplayPrice } = resolvePrimaryDisplayPrice({
         displayPrice: procedure.displayPrice,
         priceRangeMin: procedure.priceRangeMin,
         priceRangeMax: procedure.priceRangeMax,
         currency: selectedCurrency,
     });
-    const hasPriceRange = rangeDisplayPrice != null;
-    const secondaryPriceLabel = hasPriceRange
-        ? `${t('unifiedPricing.range', 'Range')} ${rangeDisplayPrice}`
-        : procedure.exactPrice != null
-          ? formatCurrencyValue(procedure.exactPrice, selectedCurrency)
-          : hasMultipleDoctors
-            ? t('unifiedPricing.variesByDoctor', 'Varies by physician')
-            : null;
+
+    // "From" price: prefer lowest physician price, then priceRangeMin, then displayPrice
+    const fromPrice = (() => {
+        if (namedDoctors.length > 0) return namedDoctors[0].formattedPrice;
+        if (procedure.priceRangeMin != null)
+            return formatCurrencyValue(procedure.priceRangeMin, selectedCurrency);
+        return procedure.displayPrice;
+    })();
+
+    const priceLabel =
+        hasMultipleDoctors || duplicateDetected
+            ? t('unifiedPricing.from', 'From')
+            : t('unifiedPricing.priceLabel', 'Price');
+
     const entrance = animConfig.procedureEntrance(catIndex, procIndex);
+    const toggleExpand = () => setExpanded((p) => !p);
 
     return (
         <motion.div
@@ -348,7 +274,7 @@ function ProcedureRow({
                 {hasExpandableContent ? (
                     <button
                         type="button"
-                        onClick={() => setExpanded((p) => !p)}
+                        onClick={toggleExpand}
                         className="shrink-0 mt-4 flex h-9 w-9 items-center justify-center rounded-xl transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 sm:h-8 sm:w-8"
                         style={{ color: expanded ? '#775262' : '#AE919D' }}
                         aria-label={
@@ -369,7 +295,7 @@ function ProcedureRow({
                     <div className="shrink-0 mt-4 w-9 sm:w-8" aria-hidden />
                 )}
 
-                {/* Procedure content */}
+                {/* Procedure content card */}
                 <div
                     className="relative min-w-0 flex-1 overflow-hidden rounded-[1.75rem] border px-3.5 py-4 text-left transition-all duration-300 sm:px-5 sm:py-5 lg:px-6"
                     style={{
@@ -381,7 +307,7 @@ function ProcedureRow({
                             ? '0 8px 24px -12px rgba(63,33,46,0.14), inset 0 1px 0 rgba(255,255,255,0.74)'
                             : '0 4px 16px -12px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.62)',
                     }}
-                    aria-label={`${procedure.name} — ${primaryDisplayPrice}`}
+                    aria-label={`${procedure.name} — ${fromPrice}`}
                 >
                     {/* Hover wash */}
                     <div
@@ -393,19 +319,10 @@ function ProcedureRow({
                     />
 
                     <div className="relative z-10 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-6">
+                        {/* ── 1. Header section ──────────────────── */}
                         <div className="min-w-0">
                             <span
-                                className="inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#866877]"
-                                style={{
-                                    background: 'rgba(174,145,157,0.14)',
-                                    border: '1px solid rgba(119,82,98,0.14)',
-                                }}
-                            >
-                                {t('unifiedPricing.procedureLabel', 'Procedure')}
-                            </span>
-
-                            <span
-                                className="mt-3 block text-[1.02rem] font-extrabold leading-snug tracking-[-0.02em] text-[#3F212E] min-[390px]:text-[1.08rem] sm:text-[1.2rem] lg:text-[1.32rem]"
+                                className="block text-[1.02rem] font-extrabold leading-snug tracking-[-0.02em] text-[#3F212E] min-[390px]:text-[1.08rem] sm:text-[1.2rem] lg:text-[1.32rem]"
                                 style={{ fontFamily: procedureAndCategoryNameFontFamily }}
                             >
                                 {procedure.name}
@@ -444,7 +361,8 @@ function ProcedureRow({
                                                 border: '1px solid rgba(119,82,98,0.14)',
                                             }}
                                         >
-                                            {t('unifiedPricing.comparePrices', 'Compare prices')}
+                                            {namedDoctors.length}{' '}
+                                            {t('unifiedPricing.physicians', 'physicians')}
                                         </span>
                                     )}
                                 </div>
@@ -452,13 +370,14 @@ function ProcedureRow({
 
                             {shortDescription && (
                                 <p
-                                    className="mt-3 max-w-3xl text-[13px] leading-relaxed text-[#5B3B4A] sm:text-[14px]"
+                                    className="mt-3 max-w-3xl text-[13px] leading-relaxed text-[#5B3B4A] line-clamp-2 sm:text-[14px]"
                                     style={{ fontFamily: procedureDisplayFontFamily }}
                                 >
                                     {shortDescription}
                                 </p>
                             )}
 
+                            {/* Doctor avatar stack */}
                             {namedDoctors.length > 0 && (
                                 <div className="mt-4 flex flex-wrap items-center gap-2.5">
                                     <div className="flex -space-x-2">
@@ -468,7 +387,7 @@ function ProcedureRow({
                                             );
                                             return (
                                                 <DoctorAvatar
-                                                    key={doctorKeyFor(dp, idx)}
+                                                    key={`avatar-${procedure.id}-${dp.staffId ?? idx}`}
                                                     name={dp.staffName}
                                                     imageUrl={d?.image_url}
                                                     size={24}
@@ -503,71 +422,24 @@ function ProcedureRow({
                             )}
                         </div>
 
-                        <div className="relative z-10 w-full max-w-[172px] justify-self-end min-[390px]:max-w-[188px] sm:max-w-[220px] lg:w-[220px] lg:max-w-[220px]">
-                            <div
-                                className="rounded-[1.4rem] px-3.5 py-3.5 min-[390px]:px-4 min-[390px]:py-4 sm:px-5"
-                                style={{
-                                    background:
-                                        'linear-gradient(145deg,rgba(255,253,250,0.96) 0%,rgba(245,237,228,0.82) 100%)',
-                                    border: '1px solid rgba(119,82,98,0.15)',
-                                    boxShadow:
-                                        'inset 0 1px 0 rgba(255,255,255,0.82), 0 10px 20px -16px rgba(63,33,46,0.24)',
-                                }}
-                            >
-                                <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-[#866877]">
-                                    {hasMultipleDoctors
-                                        ? t('unifiedPricing.from', 'From')
-                                        : t('unifiedPricing.priceLabel', 'Price')}
-                                </span>
-                                <div className="mt-2 flex items-end gap-2">
-                                    <span
-                                        className="amc-price-shimmer text-[1.08rem] font-black tracking-wide min-[390px]:text-xl sm:text-2xl"
-                                        style={{
-                                            fontFamily: pricingMonoFontFamily,
-                                            fontVariantNumeric: 'tabular-nums',
-                                            fontFeatureSettings: '"tnum" 1, "liga" 1',
-                                        }}
-                                    >
-                                        {primaryDisplayPrice}
-                                    </span>
-                                </div>
-                                {secondaryPriceLabel && (
-                                    <span
-                                        className="mt-2 block text-[10px] text-[#977C89] font-medium min-[390px]:text-[11px]"
-                                        style={{
-                                            fontFamily: pricingMonoFontFamily,
-                                            fontVariantNumeric: 'tabular-nums',
-                                        }}
-                                    >
-                                        {secondaryPriceLabel}
-                                    </span>
-                                )}
-                                {hasExpandableContent && (
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setExpanded((p) => !p);
-                                        }}
-                                        className="mt-4 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#775262] transition-colors hover:text-[#5B3B4A]"
-                                    >
-                                        {expanded
-                                            ? t('unifiedPricing.hidePrices', 'Hide details')
-                                            : hasMultipleDoctors
-                                              ? t('unifiedPricing.comparePrices', 'Compare prices')
-                                              : t('unifiedPricing.viewDetails', 'View details')}
-                                        <ChevronDown
-                                            className={`h-3 w-3 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
-                                        />
-                                    </button>
-                                )}
-                            </div>
+                        {/* ── 2. Price Overview (HIGH PRIORITY) ──── */}
+                        <div className="relative z-10 w-full max-w-[172px] justify-self-end min-[390px]:max-w-[200px] sm:max-w-[240px] lg:w-[240px] lg:max-w-[240px]">
+                            <PriceOverview
+                                fromPrice={fromPrice}
+                                priceLabel={priceLabel}
+                                rangeDisplay={rangeDisplayPrice}
+                                hasMultipleDoctors={hasMultipleDoctors}
+                                hasExpandableContent={hasExpandableContent}
+                                expanded={expanded}
+                                onToggle={toggleExpand}
+                                t={t}
+                            />
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Expanded details panel */}
+            {/* ── Expanded details panel ─────────────────────────── */}
             <AnimatePresence>
                 {expanded && hasExpandableContent && (
                     <motion.div
@@ -587,282 +459,25 @@ function ProcedureRow({
                                     '0 4px 20px -6px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
                             }}
                         >
-                            {/* Description section */}
-                            {description && (
-                                <div
-                                    className="px-4 py-4 sm:px-6 sm:py-5"
-                                    style={{ borderBottom: '1px solid rgba(174,145,157,0.2)' }}
-                                >
-                                    <span
-                                        className="mb-2 block text-[11px] font-bold uppercase tracking-[0.22em] text-[#866877]"
-                                        style={{ fontFamily: procedureDisplayFontFamily }}
-                                    >
-                                        {t(
-                                            'unifiedPricing.procedureOverview',
-                                            'Procedure overview'
-                                        )}
-                                    </span>
-                                    <p
-                                        className="text-[13px] sm:text-[15px] leading-relaxed text-[#5B3B4A] tracking-[0.01em]"
-                                        style={{ fontFamily: procedureDisplayFontFamily }}
-                                    >
-                                        {description}
-                                    </p>
-                                </div>
-                            )}
+                            {/* 4. Procedure overview + 5. Additional info + 6. Additional costs */}
+                            <ProcedureDetails
+                                description={description}
+                                additionalFieldEntries={additionalFieldEntries}
+                                additionalCostEntries={additionalCostEntries.map((c) => ({
+                                    label: c.label,
+                                    formattedAmount: c.formattedAmount,
+                                }))}
+                                hasPhysicianSection={namedDoctors.length > 0}
+                                t={t}
+                            />
 
-                            {/* Additional info & costs */}
-                            {(additionalFieldEntries.length > 0 ||
-                                additionalCostEntries.length > 0) && (
-                                <div
-                                    className="relative px-4 py-4 sm:px-6 sm:py-5 overflow-hidden"
-                                    style={{
-                                        borderBottom:
-                                            namedDoctors.length > 0
-                                                ? '1px solid rgba(174,145,157,0.2)'
-                                                : undefined,
-                                    }}
-                                >
-                                    {/* Left accent */}
-                                    <div
-                                        className="absolute left-0 top-5 bottom-5 w-[3px] rounded-full"
-                                        style={{
-                                            background:
-                                                'linear-gradient(180deg,rgba(174,145,157,0) 0%,rgba(119,82,98,0.5) 40%,rgba(119,82,98,0.5) 60%,rgba(174,145,157,0) 100%)',
-                                        }}
-                                    />
-
-                                    {/* Header */}
-                                    <div className="flex items-center gap-2.5 mb-4">
-                                        <div
-                                            className="flex items-center justify-center w-7 h-7 rounded-xl shrink-0"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)',
-                                                border: '1px solid rgba(119,82,98,0.18)',
-                                                boxShadow: '0 1px 4px rgba(63,33,46,0.08)',
-                                            }}
-                                        >
-                                            <Info className="w-3.5 h-3.5 text-[#775262]" />
-                                        </div>
-                                        <span
-                                            className="text-[12px] font-bold uppercase tracking-[0.28em] text-[#866877]"
-                                            style={{ fontFamily: procedureDisplayFontFamily }}
-                                        >
-                                            {t(
-                                                'unifiedPricing.additionalInfo',
-                                                'Additional information'
-                                            )}
-                                        </span>
-                                        {additionalFieldEntries.length +
-                                            additionalCostEntries.length >
-                                            0 && (
-                                            <span
-                                                className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold shrink-0 text-[#866877]"
-                                                style={{
-                                                    background: 'rgba(174,145,157,0.2)',
-                                                    border: '1px solid rgba(119,82,98,0.2)',
-                                                }}
-                                            >
-                                                {additionalFieldEntries.length +
-                                                    additionalCostEntries.length}
-                                            </span>
-                                        )}
-                                        <div
-                                            className="flex-1 h-px ml-1"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(90deg,rgba(119,82,98,0.3) 0%,transparent 100%)',
-                                            }}
-                                        />
-                                    </div>
-
-                                    {/* Info field rows */}
-                                    {additionalFieldEntries.length > 0 && (
-                                        <div className="space-y-0.5 mb-1">
-                                            {additionalFieldEntries.map(([key, value], idx) => (
-                                                <div
-                                                    key={key}
-                                                    className="flex items-center justify-between gap-4 px-3 py-3 rounded-xl transition-all duration-200 group/row"
-                                                    style={
-                                                        idx % 2 === 0
-                                                            ? {
-                                                                  background:
-                                                                      'rgba(174,145,157,0.08)',
-                                                              }
-                                                            : {}
-                                                    }
-                                                >
-                                                    <div className="flex items-center gap-2 min-w-0 shrink-0 max-w-[45%] sm:max-w-[55%]">
-                                                        <div
-                                                            className="w-1.5 h-1.5 rounded-full shrink-0"
-                                                            style={{
-                                                                background: 'rgba(119,82,98,0.5)',
-                                                            }}
-                                                        />
-                                                        <span className="text-[13px] font-medium text-[#866877] tracking-wide truncate">
-                                                            {key}
-                                                        </span>
-                                                    </div>
-                                                    <div className="amc-connector mx-2 opacity-0 group-hover/row:opacity-100 transition-opacity duration-300" />
-                                                    <span
-                                                        className="text-[14px] font-bold text-[#3F212E] shrink-0"
-                                                        style={{
-                                                            fontFamily: pricingMonoFontFamily,
-                                                            fontVariantNumeric: 'tabular-nums',
-                                                        }}
-                                                    >
-                                                        {String(value).trim()}
-                                                    </span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-
-                                    {additionalFieldEntries.length > 0 &&
-                                        additionalCostEntries.length > 0 && (
-                                            <div className="amc-sep my-3 mx-1" />
-                                        )}
-
-                                    {/* Cost panels — glassmorphism */}
-                                    {additionalCostEntries.length > 0 && (
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                                            {additionalCostEntries.map((cost, index) => (
-                                                <motion.div
-                                                    key={`cost-${index}`}
-                                                    initial={{ opacity: 0, y: 6 }}
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    transition={{
-                                                        duration: 0.22,
-                                                        delay: index * 0.05,
-                                                    }}
-                                                    className="relative group/costpanel overflow-hidden rounded-2xl cursor-default"
-                                                    style={{
-                                                        background: 'rgba(245,237,228,0.42)',
-                                                        backdropFilter: 'blur(12px) saturate(160%)',
-                                                        WebkitBackdropFilter:
-                                                            'blur(12px) saturate(160%)',
-                                                        border: '1px solid rgba(174,145,157,0.28)',
-                                                        boxShadow:
-                                                            '0 2px 8px rgba(63,33,46,0.05), inset 0 1px 0 rgba(255,255,255,0.40)',
-                                                    }}
-                                                    whileHover={{
-                                                        y: -2,
-                                                        boxShadow:
-                                                            '0 6px 18px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.45)',
-                                                    }}
-                                                >
-                                                    {/* Top-left glass highlight */}
-                                                    <div
-                                                        className="absolute inset-0 rounded-2xl pointer-events-none"
-                                                        style={{
-                                                            background:
-                                                                'linear-gradient(135deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.03) 55%, transparent 100%)',
-                                                        }}
-                                                    />
-                                                    {/* Hover border intensifier */}
-                                                    <div
-                                                        className="absolute inset-0 rounded-2xl pointer-events-none opacity-0 group-hover/costpanel:opacity-100 transition-opacity duration-300"
-                                                        style={{
-                                                            border: '1px solid rgba(119,82,98,0.36)',
-                                                            background: 'rgba(119,82,98,0.025)',
-                                                        }}
-                                                    />
-                                                    <div className="relative px-4 py-3.5 flex flex-col items-center text-center">
-                                                        {/* Label */}
-                                                        <div className="flex items-center justify-center gap-1.5 mb-2">
-                                                            <div
-                                                                className="w-1.5 h-1.5 rounded-full shrink-0"
-                                                                style={{
-                                                                    background:
-                                                                        'rgba(119,82,98,0.50)',
-                                                                }}
-                                                            />
-                                                            <span
-                                                                className="text-[12px] font-bold uppercase tracking-[0.09em] text-[#3F212E] leading-none truncate"
-                                                                style={{
-                                                                    fontFamily:
-                                                                        procedureDisplayFontFamily,
-                                                                }}
-                                                            >
-                                                                {cost.label.trim()}
-                                                            </span>
-                                                        </div>
-                                                        {/* Price */}
-                                                        <span
-                                                            className="block text-[16px] font-bold text-[#3F212E] leading-none"
-                                                            style={{
-                                                                fontFamily: pricingMonoFontFamily,
-                                                                fontVariantNumeric: 'tabular-nums',
-                                                            }}
-                                                        >
-                                                            {cost.formattedAmount}
-                                                        </span>
-                                                    </div>
-                                                </motion.div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-
-                            {/* Physician pricing */}
-                            {namedDoctors.length > 0 && (
-                                <>
-                                    <div
-                                        className="px-3 py-3 sm:px-5 sm:py-3.5"
-                                        style={{
-                                            borderBottom: '1px solid rgba(174,145,157,0.2)',
-                                            background: 'rgba(174,145,157,0.07)',
-                                        }}
-                                    >
-                                        <div className="flex items-center gap-2.5">
-                                            <div
-                                                className="flex items-center justify-center w-6 h-6 rounded-lg"
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)',
-                                                    border: '1px solid rgba(119,82,98,0.18)',
-                                                }}
-                                            >
-                                                <User className="w-3 h-3 text-[#775262]" />
-                                            </div>
-                                            <span
-                                                className="text-[12px] font-bold uppercase tracking-[0.24em] text-[#866877]"
-                                                style={{ fontFamily: procedureDisplayFontFamily }}
-                                            >
-                                                {hasMultipleDoctors
-                                                    ? t(
-                                                          'unifiedPricing.priceComparison',
-                                                          'Price comparison by physician'
-                                                      )
-                                                    : t(
-                                                          'unifiedPricing.physicianPricing',
-                                                          'Physician pricing'
-                                                      )}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <div
-                                        className="relative divide-y"
-                                        style={{ '--tw-divide-opacity': 1 } as React.CSSProperties}
-                                    >
-                                        {namedDoctors.map((dp, idx) => (
-                                            <div
-                                                key={doctorKeyFor(dp, idx)}
-                                                className="relative"
-                                                style={{ borderColor: 'rgba(174,145,157,0.18)' }}
-                                            >
-                                                <DoctorPriceRow
-                                                    dp={dp}
-                                                    allDoctors={allDoctors}
-                                                    t={t}
-                                                />
-                                            </div>
-                                        ))}
-                                    </div>
-                                </>
-                            )}
+                            {/* 3. Physician comparison */}
+                            <PhysicianComparison
+                                namedDoctors={namedDoctors}
+                                allDoctors={allDoctors}
+                                procedureId={procedure.id}
+                                t={t}
+                            />
                         </div>
                     </motion.div>
                 )}
