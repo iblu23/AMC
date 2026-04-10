@@ -23,7 +23,6 @@ import {
     formatCurrencyValue,
     type DisplayCurrency,
 } from '@/lib/currency';
-import { resolvePrimaryDisplayPrice } from '@/lib/pricing/displayPrice';
 import { User, ChevronRight, Clock, Search } from 'lucide-react';
 import {
     groupDuplicateProcedures,
@@ -238,13 +237,6 @@ function ProcedureRow({
     const duplicateDetected = procedure.duplicateCount > 1;
 
     /* ── Pricing psychology: derive From + Range ──────────────── */
-    const { rangeDisplayPrice } = resolvePrimaryDisplayPrice({
-        displayPrice: procedure.displayPrice,
-        priceRangeMin: procedure.priceRangeMin,
-        priceRangeMax: procedure.priceRangeMax,
-        currency: selectedCurrency,
-    });
-
     // "From" price: prefer lowest physician price, then priceRangeMin, then displayPrice
     const fromPrice = (() => {
         if (namedDoctors.length > 0) return namedDoctors[0].formattedPrice;
@@ -427,7 +419,6 @@ function ProcedureRow({
                             <PriceOverview
                                 fromPrice={fromPrice}
                                 priceLabel={priceLabel}
-                                rangeDisplay={rangeDisplayPrice}
                                 hasMultipleDoctors={hasMultipleDoctors}
                                 hasExpandableContent={hasExpandableContent}
                                 expanded={expanded}

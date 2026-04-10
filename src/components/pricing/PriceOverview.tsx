@@ -11,8 +11,6 @@ export interface PriceOverviewProps {
     fromPrice: string;
     /** Label above the price ("From" or "Price") */
     priceLabel: string;
-    /** Formatted range string (e.g. "1 000 PLN – 3 000 PLN") or null */
-    rangeDisplay: string | null;
     /** Whether the CTA is "Compare prices" vs "View details" */
     hasMultipleDoctors: boolean;
     /** Whether there is any expandable content at all */
@@ -28,7 +26,6 @@ export interface PriceOverviewProps {
 export default function PriceOverview({
     fromPrice,
     priceLabel,
-    rangeDisplay,
     hasMultipleDoctors,
     hasExpandableContent,
     expanded,
