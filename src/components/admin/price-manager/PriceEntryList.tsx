@@ -109,7 +109,7 @@ function SortableCategory({
             </div>
 
             {!collapsedCategories.has(category) && (
-                <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] overflow-hidden ml-6">
+                <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] overflow-visible ml-6">
                     <table className="w-full">
                         <thead className="bg-[#F7F9FB]">
                             <tr>
@@ -428,7 +428,7 @@ export default function PriceEntryList({
                             </button>
 
                             {!collapsedCategories.has(category) && (
-                                <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] overflow-hidden">
+                                <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] overflow-visible">
                                     <table className="w-full">
                                         <thead className="bg-[#F7F9FB]">
                                             <tr>
