@@ -10,7 +10,7 @@ import {
     procedures,
 } from '@/db/schema';
 import { log } from '@/lib/logger';
-import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, ne, or, sql } from 'drizzle-orm';
 
 let schemaReadyPromise: Promise<void> | null = null;
 
@@ -749,6 +749,33 @@ export async function reorderPriceManagerCategories(
     return listPriceManagerCategories();
 }
 
+export async function deletePriceManagerCategory(id: number): Promise<void> {
+    await assertSchemaReady();
+
+    const [current] = await db
+        .select({
+            id: priceManagerCategoryOptions.id,
+            name: priceManagerCategoryOptions.name,
+        })
+        .from(priceManagerCategoryOptions)
+        .where(eq(priceManagerCategoryOptions.id, id))
+        .limit(1);
+
+    if (!current) {
+        throw new Error('Category not found');
+    }
+
+    await db.delete(priceManagerCategoryOptions).where(eq(priceManagerCategoryOptions.id, id));
+
+    await db
+        .update(priceCatalogEntries)
+        .set({
+            category: null,
+            updatedAt: new Date(),
+        })
+        .where(sql`LOWER(COALESCE(${priceCatalogEntries.category}, '')) = LOWER(${current.name})`);
+}
+
 // ─── Procedure Name CRUD ─────────────
 
 export interface PriceManagerProcedureNameOption {
@@ -860,6 +887,24 @@ export async function updatePriceManagerProcedureName(
         .where(sql`LOWER(${priceCatalogEntries.name}) = LOWER(${oldName})`);
 
     return result[0];
+}
+
+export async function deletePriceManagerProcedureName(id: number): Promise<void> {
+    await assertSchemaReady();
+
+    const [current] = await db
+        .select({ id: priceManagerProcedureNameOptions.id })
+        .from(priceManagerProcedureNameOptions)
+        .where(eq(priceManagerProcedureNameOptions.id, id))
+        .limit(1);
+
+    if (!current) {
+        throw new Error('Procedure name option not found');
+    }
+
+    await db
+        .delete(priceManagerProcedureNameOptions)
+        .where(eq(priceManagerProcedureNameOptions.id, id));
 }
 
 // ─── Additional Cost Label CRUD ─────────────
@@ -1169,4 +1214,90 @@ export async function updatePriceManagerSubcategory(
         .where(sql`LOWER(${procedures.subcategory}) = LOWER(${current.oldName})`);
 
     return result;
+}
+
+export async function deletePriceManagerSubcategory(
+    id: number,
+    replacementSubcategoryId?: number | null
+): Promise<void> {
+    await assertSchemaReady();
+
+    const [current] = await db
+        .select({
+            id: priceManagerSubcategoryOptions.id,
+            name: priceManagerSubcategoryOptions.name,
+        })
+        .from(priceManagerSubcategoryOptions)
+        .where(
+            and(
+                eq(priceManagerSubcategoryOptions.id, id),
+                eq(priceManagerSubcategoryOptions.isDeleted, 0)
+            )
+        )
+        .limit(1);
+
+    if (!current) {
+        throw new Error('Subcategory not found');
+    }
+
+    if (replacementSubcategoryId != null && replacementSubcategoryId === id) {
+        throw new Error('Replacement subcategory must be different from the deleted one');
+    }
+
+    let replacement: {
+        id: number;
+        name: string;
+    } | null = null;
+
+    if (replacementSubcategoryId != null) {
+        const [replacementRow] = await db
+            .select({
+                id: priceManagerSubcategoryOptions.id,
+                name: priceManagerSubcategoryOptions.name,
+            })
+            .from(priceManagerSubcategoryOptions)
+            .where(
+                and(
+                    eq(priceManagerSubcategoryOptions.id, replacementSubcategoryId),
+                    eq(priceManagerSubcategoryOptions.isDeleted, 0)
+                )
+            )
+            .limit(1);
+
+        if (!replacementRow) {
+            throw new Error('Replacement subcategory not found');
+        }
+
+        replacement = replacementRow;
+    }
+
+    await db
+        .update(priceCatalogEntries)
+        .set({
+            subcategory: replacement?.name ?? null,
+            subcategoryId: replacement?.id ?? null,
+            updatedAt: new Date(),
+        })
+        .where(
+            or(
+                eq(priceCatalogEntries.subcategoryId, id),
+                sql`LOWER(COALESCE(${priceCatalogEntries.subcategory}, '')) = LOWER(${current.name})`
+            )
+        );
+
+    await db
+        .update(procedures)
+        .set({
+            subcategory: replacement?.name ?? null,
+            updatedAt: new Date(),
+        })
+        .where(sql`LOWER(COALESCE(${procedures.subcategory}, '')) = LOWER(${current.name})`);
+
+    await db
+        .update(priceManagerSubcategoryOptions)
+        .set({
+            isDeleted: 1,
+            updatedAt: new Date(),
+        })
+        .where(eq(priceManagerSubcategoryOptions.id, id));
 }

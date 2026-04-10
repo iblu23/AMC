@@ -368,6 +368,13 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         });
     },
 
+    deleteManagedCategory(id: number) {
+        return client.request<void>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'delete-category', id }),
+        });
+    },
+
     reorderManagedCategories(ids: number[]) {
         return client.request<ManagedCategoryOption[]>('/price-management', {
             method: 'POST',
@@ -398,6 +405,13 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         return client.request<ManagedProcedureNameOption>('/price-management', {
             method: 'POST',
             body: JSON.stringify({ action: 'update-procedure-name', id, name }),
+        });
+    },
+
+    deleteManagedProcedureName(id: number) {
+        return client.request<void>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'delete-procedure-name', id }),
         });
     },
 

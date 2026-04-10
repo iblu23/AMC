@@ -15,16 +15,19 @@ import {
     managedListCategories,
     managedCreateCategory,
     managedUpdateCategory,
+    managedDeleteCategory,
     managedReorderCategories,
     managedListProcedureNames,
     managedCreateProcedureName,
     managedUpdateProcedureName,
+    managedDeleteProcedureName,
     managedListAdditionalCostLabels,
     managedCreateAdditionalCostLabel,
     managedUpdateAdditionalCostLabel,
     managedListSubcategories,
     managedCreateSubcategory,
     managedUpdateSubcategory,
+    managedDeleteSubcategory,
 } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { invalidateProceduresContent } from '@/lib/cache';
@@ -61,6 +64,11 @@ const managedSubcategoryCreateSchema = z.object({
 
 const managedSubcategoryUpdateSchema = managedSubcategoryCreateSchema.extend({
     id: z.number().int().positive(),
+});
+
+const managedDeleteSubcategorySchema = z.object({
+    id: z.number().int().positive(),
+    replacement_subcategory_id: z.number().int().positive().nullable().optional(),
 });
 
 function toErrorResponse(error: unknown, fallbackMessage: string) {
@@ -171,6 +179,12 @@ async function POSTHandler(request: NextRequest) {
             return NextResponse.json({ success: true, data: result });
         }
 
+        if (action === 'delete-category') {
+            const { id } = managedIdSchema.parse(body);
+            await managedDeleteCategory(id);
+            return NextResponse.json({ success: true });
+        }
+
         if (action === 'reorder-categories') {
             const { ids } = managedReorderSchema.parse(body);
             const result = await managedReorderCategories(ids);
@@ -188,6 +202,12 @@ async function POSTHandler(request: NextRequest) {
             const { id, name } = managedIdNameSchema.parse(body);
             const result = await managedUpdateProcedureName(id, name);
             return NextResponse.json({ success: true, data: result });
+        }
+
+        if (action === 'delete-procedure-name') {
+            const { id } = managedIdSchema.parse(body);
+            await managedDeleteProcedureName(id);
+            return NextResponse.json({ success: true });
         }
 
         if (action === 'create-additional-cost-label') {
@@ -220,6 +240,12 @@ async function POSTHandler(request: NextRequest) {
                 isVisible: parsed.is_visible ?? true,
             });
             return NextResponse.json({ success: true, data: result });
+        }
+
+        if (action === 'delete-subcategory') {
+            const parsed = managedDeleteSubcategorySchema.parse(body);
+            await managedDeleteSubcategory(parsed.id, parsed.replacement_subcategory_id ?? null);
+            return NextResponse.json({ success: true });
         }
 
         const validated = priceCreateRequestSchema.parse(body);

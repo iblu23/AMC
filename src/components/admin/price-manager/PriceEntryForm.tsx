@@ -124,14 +124,17 @@ export type PriceEntryFormProps = {
     }) => Promise<void>;
     onCreateAdditionalCostLabel: (name: string) => Promise<void>;
     onUpdateCategory: (id: number, name: string) => Promise<ManagedCategoryOption | undefined>;
+    onDeleteCategory: (id: number, name: string) => Promise<void>;
     onUpdateProcedureName: (
         id: number,
         name: string
     ) => Promise<ManagedProcedureNameOption | undefined>;
+    onDeleteProcedureName: (id: number, name: string) => Promise<void>;
     onUpdateSubcategory: (
         id: number,
         input: { name: string; description?: string | null; is_visible?: boolean }
     ) => Promise<ManagedSubcategoryOption | undefined>;
+    onDeleteSubcategory: (id: number) => Promise<void>;
     onUpdateAdditionalCostLabel: (
         id: number,
         name: string
@@ -163,6 +166,7 @@ type ManagedOptionMenuProps = {
     emptyMessage: string;
     onSelect: (value: string) => void;
     onEdit: (item: ManagedOptionMenuItem) => void;
+    onDelete?: (item: ManagedOptionMenuItem) => void;
 };
 
 function ManagedOptionMenu({
@@ -172,6 +176,7 @@ function ManagedOptionMenu({
     emptyMessage,
     onSelect,
     onEdit,
+    onDelete,
 }: ManagedOptionMenuProps) {
     const [open, setOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement | null>(null);
@@ -259,6 +264,19 @@ function ManagedOptionMenu({
                                         >
                                             <Edit2 size={14} />
                                         </button>
+                                        {onDelete && (
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    onDelete(item);
+                                                    setOpen(false);
+                                                }}
+                                                className="rounded-lg p-2 text-rose-500 hover:bg-rose-50 hover:text-rose-600"
+                                                title="Usuń"
+                                            >
+                                                <Trash2 size={14} />
+                                            </button>
+                                        )}
                                     </div>
                                 );
                             })
@@ -383,8 +401,11 @@ export default function PriceEntryForm({
     onCreateSubcategory,
     onCreateAdditionalCostLabel,
     onUpdateCategory,
+    onDeleteCategory,
     onUpdateProcedureName,
+    onDeleteProcedureName,
     onUpdateSubcategory,
+    onDeleteSubcategory,
     onUpdateAdditionalCostLabel,
     onMoveCategoryUp,
     onMoveCategoryDown,
@@ -982,6 +1003,9 @@ export default function PriceEntryForm({
                                         });
                                         setManagedOptionDraft(item.name);
                                     }}
+                                    onDelete={(item) => {
+                                        void onDeleteCategory(item.id, item.name);
+                                    }}
                                 />
                                 <button
                                     type="button"
@@ -1092,6 +1116,9 @@ export default function PriceEntryForm({
                                         });
                                         setManagedOptionDraft(item.name);
                                     }}
+                                    onDelete={(item) => {
+                                        void onDeleteProcedureName(item.id, item.name);
+                                    }}
                                 />
                             </div>
                         )}
@@ -1119,6 +1146,7 @@ export default function PriceEntryForm({
                             }}
                             onCreate={handleCreateManagedSubcategory}
                             onEdit={handleEditManagedSubcategory}
+                            onDelete={(id) => onDeleteSubcategory(id)}
                         />
                     </div>
                     <div>

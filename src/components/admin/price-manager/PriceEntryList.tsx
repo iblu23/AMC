@@ -249,7 +249,9 @@ function SortableCategory({
                                                     },
                                                     {
                                                         key: 'delete',
-                                                        label: 'Usuń',
+                                                        label: selectedIds.has(entry.id)
+                                                            ? 'Odznacz'
+                                                            : 'Zaznacz do usunięcia',
                                                         onSelect: () => onToggleSelect(entry.id),
                                                         icon: <Trash2 size={14} />,
                                                         disabled: pendingRowId === entry.id,

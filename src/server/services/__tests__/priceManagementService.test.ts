@@ -15,6 +15,7 @@ const {
     createPriceManagerProcedureNameMock,
     updatePriceManagerProcedureNameMock,
     deletePriceManagerProcedureNameMock,
+    deletePriceManagerSubcategoryMock,
     selectLimitMock,
     updateWhereMock,
     deleteWhereMock,
@@ -36,6 +37,7 @@ const {
     createPriceManagerProcedureNameMock: vi.fn(),
     updatePriceManagerProcedureNameMock: vi.fn(),
     deletePriceManagerProcedureNameMock: vi.fn(),
+    deletePriceManagerSubcategoryMock: vi.fn(),
     selectLimitMock: vi.fn(),
     updateWhereMock: vi.fn(),
     deleteWhereMock: vi.fn(),
@@ -79,6 +81,7 @@ vi.mock('@/server/repositories/priceCatalog.repository', () => ({
     createPriceManagerProcedureName: createPriceManagerProcedureNameMock,
     updatePriceManagerProcedureName: updatePriceManagerProcedureNameMock,
     deletePriceManagerProcedureName: deletePriceManagerProcedureNameMock,
+    deletePriceManagerSubcategory: deletePriceManagerSubcategoryMock,
 }));
 
 vi.mock('@/server/services/priceAuditService', () => ({

@@ -416,8 +416,8 @@ describe('PriceManagerUnified', () => {
 
                 // Archive
                 // Delete
-                if (url.includes('/api/price-management/delete') && method === 'POST') {
-                    return jsonResponse({ success: true, data: { deleted: 1 } });
+                if (url.includes('/api/price-management/delete') && method === 'DELETE') {
+                    return jsonResponse({ success: true, deleted: 2 });
                 }
 
                 // Update single entry
@@ -722,20 +722,21 @@ describe('PriceManagerUnified', () => {
             expect(screen.getByText('Plastyka powiek')).toBeInTheDocument();
         });
 
-        const checkboxes = screen.getAllByRole('checkbox');
-        await user.click(checkboxes[1]);
-        await user.click(checkboxes[2]);
+        await user.click(
+            screen.getByRole('button', { name: /Wybierz pozycje do operacji zbiorczej/i })
+        );
+        await user.click(screen.getByRole('button', { name: 'Zaznacz wszystkie' }));
 
         expect(screen.getByText('Zaznaczono: 2')).toBeInTheDocument();
 
-        await user.click(screen.getByText('Usuń'));
+        await user.click(screen.getByRole('button', { name: /Usuń trwale zaznaczone/i }));
 
         await waitFor(() => {
             const calls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls;
             const deleteCall = calls.find(
                 ([fetchUrl, fetchInit]) =>
                     String(fetchUrl).includes('/api/price-management/delete') &&
-                    (fetchInit as RequestInit | undefined)?.method === 'POST'
+                    (fetchInit as RequestInit | undefined)?.method === 'DELETE'
             );
 
             expect(deleteCall).toBeTruthy();

@@ -9,8 +9,11 @@ const {
     listPriceCategoriesMock,
     createPriceEntryMock,
     managedCreateCategoryMock,
+    managedDeleteCategoryMock,
     managedCreateProcedureNameMock,
+    managedDeleteProcedureNameMock,
     managedCreateSubcategoryMock,
+    managedDeleteSubcategoryMock,
     MockPriceManagementError,
 } = vi.hoisted(() => ({
     requirePriceManageMock: vi.fn(),
@@ -20,8 +23,11 @@ const {
     listPriceCategoriesMock: vi.fn(),
     createPriceEntryMock: vi.fn(),
     managedCreateCategoryMock: vi.fn(),
+    managedDeleteCategoryMock: vi.fn(),
     managedCreateProcedureNameMock: vi.fn(),
+    managedDeleteProcedureNameMock: vi.fn(),
     managedCreateSubcategoryMock: vi.fn(),
+    managedDeleteSubcategoryMock: vi.fn(),
     MockPriceManagementError: class PriceManagementError extends Error {
         statusCode: number;
 
@@ -44,11 +50,13 @@ vi.mock('@/server/services/priceManagementService', () => ({
     listPriceDropdownOptions: listPriceDropdownOptionsMock,
     createPriceEntry: createPriceEntryMock,
     managedCreateCategory: managedCreateCategoryMock,
+    managedDeleteCategory: managedDeleteCategoryMock,
     managedCreateProcedureName: managedCreateProcedureNameMock,
+    managedDeleteProcedureName: managedDeleteProcedureNameMock,
     managedListSubcategories: vi.fn(),
     managedCreateSubcategory: managedCreateSubcategoryMock,
     managedUpdateSubcategory: vi.fn(),
-    managedDeleteSubcategory: vi.fn(),
+    managedDeleteSubcategory: managedDeleteSubcategoryMock,
 }));
 
 vi.mock('@/domains/price-management/validation', () => ({
@@ -275,5 +283,71 @@ describe('POST /api/price-management', () => {
         });
         expect(managedCreateProcedureNameMock).toHaveBeenCalledTimes(1);
         expect(createPriceEntryMock).not.toHaveBeenCalled();
+    });
+
+    it('deletes managed category for action=delete-category', async () => {
+        requirePriceManageMock.mockResolvedValue({
+            allowed: true,
+            user: { id: 1, email: 'admin@example.com' },
+        });
+
+        const request = new NextRequest('http://localhost/api/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'delete-category', id: 12 }),
+            headers: {
+                'content-type': 'application/json',
+            },
+        });
+
+        const response = await POST(request);
+        const payload = await response.json();
+
+        expect(response.status).toBe(200);
+        expect(payload).toEqual({ success: true });
+        expect(managedDeleteCategoryMock).toHaveBeenCalledWith(12);
+    });
+
+    it('deletes managed procedure name for action=delete-procedure-name', async () => {
+        requirePriceManageMock.mockResolvedValue({
+            allowed: true,
+            user: { id: 1, email: 'admin@example.com' },
+        });
+
+        const request = new NextRequest('http://localhost/api/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'delete-procedure-name', id: 21 }),
+            headers: {
+                'content-type': 'application/json',
+            },
+        });
+
+        const response = await POST(request);
+        const payload = await response.json();
+
+        expect(response.status).toBe(200);
+        expect(payload).toEqual({ success: true });
+        expect(managedDeleteProcedureNameMock).toHaveBeenCalledWith(21);
+    });
+
+    it('deletes managed subcategory for action=delete-subcategory', async () => {
+        requirePriceManageMock.mockResolvedValue({
+            allowed: true,
+            user: { id: 1, email: 'admin@example.com' },
+        });
+
+        const request = new NextRequest('http://localhost/api/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'delete-subcategory', id: 3 }),
+            headers: {
+                'content-type': 'application/json',
+            },
+        });
+
+        const response = await POST(request);
+        const payload = await response.json();
+
+        expect(response.status).toBe(200);
+        expect(payload).toEqual({ success: true });
+        expect(managedDeleteSubcategoryMock).toHaveBeenCalledWith(3, null);
     });
 });

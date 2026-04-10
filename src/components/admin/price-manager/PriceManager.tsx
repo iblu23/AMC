@@ -28,6 +28,7 @@ import { useManagedSubcategories } from '@/hooks/useManagedSubcategories';
 import TranslationTabs from '@/components/admin/TranslationTabs';
 import PriceFilters from './PriceFilters';
 import PriceEntryList from './PriceEntryList';
+import PriceBulkSelectionMenu from './PriceBulkSelectionMenu';
 import PriceEntryForm, {
     createEmptyForm,
     createFormFromEntry,
@@ -468,6 +469,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         subcategories: managedSubcategories,
         createSubcategory,
         updateSubcategory,
+        deleteSubcategory,
     } = useManagedSubcategories({
         enabled: canManage,
         onChanged: loadData,
@@ -643,12 +645,52 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         [loadData, loadManagedData]
     );
 
+    const handleDeleteCategory = useCallback(
+        async (id: number, name: string) => {
+            if (!confirm(`Czy na pewno chcesz usunąć kategorię „${name}” z zapisanych opcji?`)) {
+                return;
+            }
+
+            await adminApi.deleteManagedCategory(id);
+            setForm((prev) =>
+                prev.category.trim().toLocaleLowerCase('pl-PL') ===
+                name.trim().toLocaleLowerCase('pl-PL')
+                    ? { ...prev, category: '' }
+                    : prev
+            );
+            await loadManagedData();
+            await loadData();
+        },
+        [loadData, loadManagedData]
+    );
+
     const handleUpdateProcedureName = useCallback(
         async (id: number, name: string) => {
             const result = await adminApi.updateManagedProcedureName(id, name);
             await loadManagedData();
             await loadData();
             return result.data;
+        },
+        [loadData, loadManagedData]
+    );
+
+    const handleDeleteProcedureName = useCallback(
+        async (id: number, name: string) => {
+            if (
+                !confirm(`Czy na pewno chcesz usunąć nazwę zabiegu „${name}” z zapisanych opcji?`)
+            ) {
+                return;
+            }
+
+            await adminApi.deleteManagedProcedureName(id);
+            setForm((prev) =>
+                prev.name.trim().toLocaleLowerCase('pl-PL') ===
+                name.trim().toLocaleLowerCase('pl-PL')
+                    ? { ...prev, name: '' }
+                    : prev
+            );
+            await loadManagedData();
+            await loadData();
         },
         [loadData, loadManagedData]
     );
@@ -662,6 +704,16 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             return updated ?? undefined;
         },
         [updateSubcategory]
+    );
+
+    const handleDeleteSubcategory = useCallback(
+        async (id: number) => {
+            await deleteSubcategory(id);
+            setForm((prev) =>
+                prev.subcategoryId === id ? { ...prev, subcategory: '', subcategoryId: null } : prev
+            );
+        },
+        [deleteSubcategory]
     );
 
     const handleUpdateAdditionalCostLabel = useCallback(
@@ -1013,15 +1065,23 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     </div>
                 </div>
                 <div className="flex gap-2">
+                    {canManage && entries.length > 0 && (
+                        <PriceBulkSelectionMenu
+                            entries={entries}
+                            selectedIds={selectedIds}
+                            onToggleSelect={handleToggleSelect}
+                            onSelectAll={handleSelectAll}
+                        />
+                    )}
                     {canManage && selectedIds.size > 0 && (
                         <button
                             onClick={() => void handleBatchDelete()}
                             disabled={batchDeleting}
-                            className="flex items-center gap-2 px-3 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 disabled:opacity-50 transition-colors text-sm"
-                            aria-label={`Usuń zaznaczone (${selectedIds.size})`}
+                            className="flex items-center gap-2 px-3 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 disabled:opacity-50 transition-colors duration-200 ease-in-out text-sm"
+                            aria-label={`Usuń trwale zaznaczone (${selectedIds.size})`}
                         >
                             <Trash2 size={16} />
-                            {batchDeleting ? 'Usuwanie…' : `Usuń zaznaczone (${selectedIds.size})`}
+                            {batchDeleting ? 'Usuwanie…' : `Usuń trwale (${selectedIds.size})`}
                         </button>
                     )}
                     <button
@@ -1044,6 +1104,12 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     </button>
                 </div>
             </div>
+
+            {selectedIds.size > 0 && (
+                <div className="rounded-xl border border-[#FDE2E2] bg-[#FFF6F6] px-4 py-3 text-sm text-[#8F2D2D]">
+                    Zaznaczono: {selectedIds.size}
+                </div>
+            )}
 
             {/* Editor (create or edit) */}
             {editor.mode !== 'closed' && (
@@ -1071,8 +1137,11 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         onCreateSubcategory={handleCreateSubcategory}
                         onCreateAdditionalCostLabel={handleCreateAdditionalCostLabel}
                         onUpdateCategory={handleUpdateCategory}
+                        onDeleteCategory={handleDeleteCategory}
                         onUpdateProcedureName={handleUpdateProcedureName}
+                        onDeleteProcedureName={handleDeleteProcedureName}
                         onUpdateSubcategory={handleUpdateSubcategory}
+                        onDeleteSubcategory={handleDeleteSubcategory}
                         onUpdateAdditionalCostLabel={handleUpdateAdditionalCostLabel}
                         onMoveCategoryUp={() => void handleMoveSelectedCategory('up')}
                         onMoveCategoryDown={() => void handleMoveSelectedCategory('down')}

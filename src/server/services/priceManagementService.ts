@@ -39,16 +39,19 @@ import {
     listPriceManagerCategories as repoListCategories,
     createPriceManagerCategory as repoCreateCategory,
     updatePriceManagerCategory as repoUpdateCategory,
+    deletePriceManagerCategory as repoDeleteCategory,
     reorderPriceManagerCategories as repoReorderCategories,
     listPriceManagerProcedureNames as repoListProcNames,
     createPriceManagerProcedureName as repoCreateProcName,
     updatePriceManagerProcedureName as repoUpdateProcName,
+    deletePriceManagerProcedureName as repoDeleteProcName,
     listPriceManagerAdditionalCostLabels as repoListCostLabels,
     createPriceManagerAdditionalCostLabel as repoCreateCostLabel,
     updatePriceManagerAdditionalCostLabel as repoUpdateCostLabel,
     listPriceManagerSubcategories as repoListSubcategories,
     createPriceManagerSubcategory as repoCreateSubcategory,
     updatePriceManagerSubcategory as repoUpdateSubcategory,
+    deletePriceManagerSubcategory as repoDeleteSubcategory,
     upsertPriceManagerProcedureNameOption,
     removePriceManagerProcedureNameOptionsByProcedureIds,
     type PriceManagerCategoryOption,
@@ -1264,7 +1267,9 @@ export async function bulkUpdatePriceEntries(
                 pricing_config: priceCatalogEntries.pricingConfig,
             })
             .from(priceCatalogEntries)
-            .where(and(eq(priceCatalogEntries.id, update.id), eq(priceCatalogEntries.isArchived, 0)))
+            .where(
+                and(eq(priceCatalogEntries.id, update.id), eq(priceCatalogEntries.isArchived, 0))
+            )
             .limit(1);
 
         if (current.length === 0) continue;
@@ -1810,6 +1815,10 @@ export async function managedUpdateCategory(
     return withManagedOptionError(() => repoUpdateCategory(id, name));
 }
 
+export async function managedDeleteCategory(id: number): Promise<void> {
+    return withManagedOptionError(() => repoDeleteCategory(id));
+}
+
 export async function managedReorderCategories(
     ids: number[]
 ): Promise<PriceManagerCategoryOption[]> {
@@ -1834,6 +1843,10 @@ export async function managedUpdateProcedureName(
     name: string
 ): Promise<PriceManagerProcedureNameOption> {
     return withManagedOptionError(() => repoUpdateProcName(id, name));
+}
+
+export async function managedDeleteProcedureName(id: number): Promise<void> {
+    return withManagedOptionError(() => repoDeleteProcName(id));
 }
 
 // ─── Additional Cost Label Management CRUD ─────────────
@@ -1879,4 +1892,11 @@ export async function managedUpdateSubcategory(
     input: { name: string; description?: string | null; isVisible?: boolean }
 ): Promise<PriceManagerSubcategoryOption> {
     return withManagedOptionError(() => repoUpdateSubcategory(id, input));
+}
+
+export async function managedDeleteSubcategory(
+    id: number,
+    replacementSubcategoryId?: number | null
+): Promise<void> {
+    return withManagedOptionError(() => repoDeleteSubcategory(id, replacementSubcategoryId));
 }
