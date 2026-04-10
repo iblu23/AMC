@@ -1,14 +1,6 @@
 'use client';
 
-import {
-    type ReactNode,
-    useCallback,
-    useDeferredValue,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
@@ -19,8 +11,7 @@ import { adminApi, type ProcedureCategory as DbProcedureCategory } from '@/servi
 import { logger } from '@/lib/client-logger';
 import SectionIntroBackground from './SectionIntroBackground';
 import SectionIntroPanel from './SectionIntroPanel';
-import CurrencySelector from './CurrencySelector';
-import ProcedureSearchBar from './ProcedureSearchBar';
+import { PricingHeaderPanel } from './pricing';
 import {
     detectPreferredCurrencyFromBrowser,
     normalizeDisplayCurrency,
@@ -28,7 +19,7 @@ import {
     type DisplayCurrency,
 } from '@/lib/currency';
 import { resolvePrimaryDisplayPrice } from '@/lib/pricing/displayPrice';
-import { User, ChevronDown, ChevronRight, Clock, Info, Search, ListCollapse } from 'lucide-react';
+import { User, ChevronDown, ChevronRight, Clock, Info, Search } from 'lucide-react';
 import {
     groupDuplicateProcedures,
     type DoctorPrice,
@@ -86,7 +77,9 @@ interface UnifiedSubcategoryGroup {
     isFallback: boolean;
 }
 
-function groupProceduresBySubcategory(procedures: UnifiedProcedureRow[]): UnifiedSubcategoryGroup[] {
+function groupProceduresBySubcategory(
+    procedures: UnifiedProcedureRow[]
+): UnifiedSubcategoryGroup[] {
     const groups = new Map<string, UnifiedSubcategoryGroup>();
     const fallbackKey = '__uncategorized__';
 
@@ -273,146 +266,6 @@ function DoctorPriceRow({
                     </span>
                 </div>
             </div>
-        </div>
-    );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Doctor filter dropdown                                              */
-/* ------------------------------------------------------------------ */
-
-function DoctorFilterDropdown({
-    doctors,
-    selectedDoctorId,
-    onSelect,
-    t,
-}: {
-    doctors: PricingDoctor[];
-    selectedDoctorId: number | null;
-    onSelect: (doctorId: number | null) => void;
-    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
-}) {
-    const [open, setOpen] = useState(false);
-    const containerRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        function handleClickOutside(e: MouseEvent) {
-            if (containerRef.current && !containerRef.current.contains(e.target as Node))
-                setOpen(false);
-        }
-        if (open) document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, [open]);
-
-    const selectedDoctor = doctors.find((d) => d.id === selectedDoctorId);
-    const label = selectedDoctor ? selectedDoctor.name : t('pricing.allDoctors', 'All doctors');
-
-    return (
-        <div ref={containerRef} className="relative z-50 w-full sm:w-auto">
-            <button
-                type="button"
-                onClick={() => setOpen((p) => !p)}
-                className="flex w-full items-center justify-between gap-2.5 rounded-xl px-4 py-2.5 text-[13px] font-semibold text-[#5B3B4A] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 max-w-full sm:max-w-[260px] tracking-wide min-h-[44px]"
-                style={ctrlBtnInlineStyle}
-                aria-expanded={open}
-                aria-haspopup="listbox"
-            >
-                <User className="w-3.5 h-3.5 shrink-0 text-[#775262]" />
-                <span className="truncate">{label}</span>
-                <ChevronDown
-                    className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 text-[#977C89] ${open ? 'rotate-180' : ''}`}
-                />
-            </button>
-
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                        role="listbox"
-                        aria-label={t('pricing.filterByDoctor', 'Filter by doctor')}
-                        className="absolute left-0 sm:left-0 right-0 sm:right-auto top-full z-50 mt-2 w-auto sm:w-72 max-h-72 overflow-y-auto rounded-2xl py-1.5 amc-glass amc-scroll"
-                        style={{
-                            background: 'rgba(250,248,245,0.92)',
-                            border: '1px solid rgba(174,145,157,0.3)',
-                            boxShadow:
-                                '0 16px 40px -8px rgba(63,33,46,0.18), 0 4px 12px -4px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.7)',
-                        }}
-                    >
-                        <button
-                            type="button"
-                            role="option"
-                            aria-selected={selectedDoctorId === null}
-                            onClick={() => {
-                                onSelect(null);
-                                setOpen(false);
-                            }}
-                            className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-all duration-150 rounded-xl mx-1 ${selectedDoctorId === null ? 'font-bold text-[#3F212E]' : 'text-[#5B3B4A] hover:text-[#3F212E]'}`}
-                            style={
-                                selectedDoctorId === null
-                                    ? {
-                                          background:
-                                              'linear-gradient(90deg,rgba(240,232,223,0.9) 0%,rgba(245,237,228,0.6) 100%)',
-                                      }
-                                    : {}
-                            }
-                        >
-                            <div
-                                className="w-7 h-7 rounded-full flex items-center justify-center shrink-0"
-                                style={{
-                                    background: 'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)',
-                                    boxShadow: '0 0 0 1px rgba(119,82,98,0.15)',
-                                }}
-                            >
-                                <User className="w-3.5 h-3.5 text-[#775262]" />
-                            </div>
-                            <span>{t('pricing.allDoctors', 'All doctors')}</span>
-                        </button>
-
-                        <div className="amc-sep mx-3 my-1.5" />
-
-                        {doctors.map((doctor) => (
-                            <button
-                                key={doctor.id}
-                                type="button"
-                                role="option"
-                                aria-selected={doctor.id === selectedDoctorId}
-                                onClick={() => {
-                                    onSelect(doctor.id);
-                                    setOpen(false);
-                                }}
-                                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-all duration-150 ${doctor.id === selectedDoctorId ? 'font-bold text-[#3F212E]' : 'text-[#3F212E] hover:text-[#3F212E]'}`}
-                                style={
-                                    doctor.id === selectedDoctorId
-                                        ? {
-                                              background:
-                                                  'linear-gradient(90deg,rgba(240,232,223,0.9) 0%,rgba(245,237,228,0.6) 100%)',
-                                          }
-                                        : {}
-                                }
-                            >
-                                <DoctorAvatar
-                                    name={doctor.name}
-                                    imageUrl={doctor.image_url}
-                                    size={28}
-                                />
-                                <div className="min-w-0 text-left">
-                                    <span className="block truncate text-[#3F212E]">
-                                        {doctor.name}
-                                    </span>
-                                    {doctor.title && (
-                                        <span className="block text-xs text-[#8F7481] truncate mt-0.5">
-                                            {doctor.title}
-                                        </span>
-                                    )}
-                                </div>
-                            </button>
-                        ))}
-                    </motion.div>
-                )}
-            </AnimatePresence>
         </div>
     );
 }
@@ -1235,7 +1088,10 @@ function LazyCategoryCard({
                                 {subcategoryGroups.map((group, groupIdx) => {
                                     const proceduresBefore = subcategoryGroups
                                         .slice(0, groupIdx)
-                                        .reduce((sum, current) => sum + current.procedures.length, 0);
+                                        .reduce(
+                                            (sum, current) => sum + current.procedures.length,
+                                            0
+                                        );
 
                                     return (
                                         <div key={group.key} className="space-y-1.5">
@@ -1296,69 +1152,6 @@ function LazyCategoryCard({
 }
 
 /* ------------------------------------------------------------------ */
-/*  Shared control button token (inside unified controls panel)         */
-/* ------------------------------------------------------------------ */
-
-const ctrlBtnInlineStyle: React.CSSProperties = {
-    fontFamily: procedureDisplayFontFamily,
-    background: 'rgba(174,145,157,0.10)',
-    border: '1px solid rgba(119,82,98,0.15)',
-};
-
-function SummaryStatCard({
-    icon,
-    label,
-    value,
-    detail,
-}: {
-    icon: ReactNode;
-    label: string;
-    value: string;
-    detail: string;
-}) {
-    return (
-        <div
-            className="relative min-w-0 overflow-hidden rounded-[1.4rem] px-3.5 py-3.5 min-[390px]:px-4 min-[390px]:py-4 sm:px-[1.125rem]"
-            role="group"
-            aria-label={`${label}: ${value}. ${detail}`}
-            style={{
-                background:
-                    'linear-gradient(145deg,rgba(255,253,250,0.92) 0%,rgba(245,237,228,0.76) 100%)',
-                border: '1px solid rgba(174,145,157,0.22)',
-                boxShadow:
-                    'inset 0 1px 0 rgba(255,255,255,0.74), 0 4px 14px -10px rgba(63,33,46,0.12)',
-            }}
-        >
-            <div className="flex items-start justify-between gap-2.5 min-[390px]:gap-3">
-                <div className="min-w-0">
-                    <span className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#866877]">
-                        {label}
-                    </span>
-                    <span
-                        className="mt-2 block min-w-0 text-[0.98rem] font-black leading-none text-[#3F212E] min-[390px]:text-[1.05rem] sm:text-[1.2rem]"
-                        style={{ fontFamily: pricingMonoFontFamily }}
-                    >
-                        {value}
-                    </span>
-                    <span className="mt-2 block text-[10px] leading-relaxed text-[#5B3B4A] min-[390px]:text-[11px]">
-                        {detail}
-                    </span>
-                </div>
-                <div
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-[#775262] min-[390px]:h-10 min-[390px]:w-10"
-                    style={{
-                        background: 'rgba(174,145,157,0.12)',
-                        border: '1px solid rgba(119,82,98,0.14)',
-                    }}
-                >
-                    {icon}
-                </div>
-            </div>
-        </div>
-    );
-}
-
-/* ------------------------------------------------------------------ */
 /*  Main component                                                      */
 /* ------------------------------------------------------------------ */
 
@@ -1368,7 +1161,7 @@ export default function UnifiedPriceList() {
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
     const [procedureCategories, setProcedureCategories] = useState<DbProcedureCategory[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
-    const [allExpanded, setAllExpanded] = useState(false);
+    const [allExpanded] = useState(false);
     const [selectedDoctorId, setSelectedDoctorId] = useState<number | null>(null);
     const deferredSearchQuery = useDeferredValue(searchQuery);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
@@ -1467,10 +1260,6 @@ export default function UnifiedPriceList() {
     }, [unifiedCategories, selectedDoctorId]);
 
     const filteredCategories = doctorFilteredCategories;
-    const selectedDoctor = useMemo(
-        () => pricingDoctors.find((doctor) => doctor.id === selectedDoctorId) ?? null,
-        [pricingDoctors, selectedDoctorId]
-    );
 
     const totalProcedures = useMemo(
         () => filteredCategories.reduce((sum, c) => sum + c.procedures.length, 0),
@@ -1479,7 +1268,6 @@ export default function UnifiedPriceList() {
     const totalCategories = filteredCategories.length;
 
     const isSearchActive = deferredSearchQuery.trim().length > 0;
-    const hasActiveFilters = isSearchActive || selectedDoctorId !== null;
     const activeFilterCount =
         (isSearchActive ? 1 : 0) +
         (selectedDoctorId !== null ? 1 : 0) +
@@ -1575,267 +1363,24 @@ export default function UnifiedPriceList() {
                     className={PRICELIST_CONTENT_SHELL_CLASS}
                     style={{ fontFamily: procedureDisplayFontFamily }}
                 >
-                    {/* ─── Unified Controls Panel ─── */}
-                    <div
-                        className="relative z-40 mt-12 mb-8 overflow-visible rounded-[2rem] amc-glass"
-                        style={{
-                            background:
-                                'linear-gradient(145deg,rgba(250,248,245,0.97) 0%,rgba(246,240,236,0.95) 60%,rgba(243,237,231,0.93) 100%)',
-                            border: '1px solid rgba(174,145,157,0.25)',
-                            boxShadow:
-                                '0 4px 24px -8px rgba(63,33,46,0.10), 0 1px 4px -2px rgba(63,33,46,0.06), inset 0 1px 0 rgba(255,255,255,0.7)',
-                        }}
-                    >
-                        {/* Top shimmer line */}
-                        <div
-                            className="absolute top-0 inset-x-0 h-[1px] rounded-t-2xl"
-                            style={{
-                                background:
-                                    'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.5) 40%,rgba(119,82,98,0.4) 60%,transparent 100%)',
-                            }}
-                        />
-
-                        <div className="px-4 py-5 min-[390px]:px-5 sm:px-6 sm:py-6 lg:px-8 lg:py-7">
-                            <div className="grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(360px,0.95fr)] xl:items-end">
-                                <div className="min-w-0">
-                                    <span
-                                        className="inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#866877]"
-                                        style={{
-                                            background: 'rgba(174,145,157,0.14)',
-                                            border: '1px solid rgba(119,82,98,0.14)',
-                                        }}
-                                    >
-                                        {t(
-                                            'pricing.sectionEyebrow',
-                                            'Transparent treatment pricing'
-                                        )}
-                                    </span>
-                                    <h2
-                                        className="mt-4 text-[1.48rem] font-semibold leading-[1.08] tracking-[-0.03em] text-[#3F212E] min-[390px]:text-[1.62rem] sm:text-[2.15rem]"
-                                        style={{ fontFamily: procedureDisplayFontFamily }}
-                                    >
-                                        {isSearchActive
-                                            ? t(
-                                                  'pricing.searchResultsHeading',
-                                                  'Matching procedures'
-                                              )
-                                            : t(
-                                                  'pricing.browseHeading',
-                                                  'Browse procedures with clear pricing details'
-                                              )}
-                                    </h2>
-                                    <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-[#5B3B4A] sm:text-[15px]">
-                                        {t(
-                                            'pricing.browseDescription',
-                                            'Search by treatment, compare physician-specific options, and review additional cost details in a layout designed for quick reading across every screen size.'
-                                        )}
-                                    </p>
-                                    <div className="mt-4 flex flex-wrap gap-2.5">
-                                        <span
-                                            className="inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#866877]"
-                                            style={{
-                                                background: 'rgba(255,253,250,0.78)',
-                                                border: '1px solid rgba(174,145,157,0.2)',
-                                            }}
-                                        >
-                                            {selectedDoctor
-                                                ? `${t('pricing.doctorFilterLabel', 'Physician')}: ${selectedDoctor.name}`
-                                                : t('pricing.allDoctors', 'All doctors')}
-                                        </span>
-                                        <span
-                                            className="inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#866877]"
-                                            style={{
-                                                background: 'rgba(255,253,250,0.78)',
-                                                border: '1px solid rgba(174,145,157,0.2)',
-                                            }}
-                                        >
-                                            {selectedCurrency}
-                                        </span>
-                                        {activeFilterCount > 0 && (
-                                            <span
-                                                className="inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#775262]"
-                                                style={{
-                                                    background: 'rgba(240,232,223,0.82)',
-                                                    border: '1px solid rgba(119,82,98,0.16)',
-                                                }}
-                                            >
-                                                {activeFilterCount}{' '}
-                                                {t('pricing.activeFilters', 'active filters')}
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2 xl:grid-cols-2">
-                                    <SummaryStatCard
-                                        icon={<ListCollapse className="h-4 w-4" />}
-                                        label={t('pricing.categoriesLabel', 'Categories')}
-                                        value={String(totalCategories)}
-                                        detail={t(
-                                            'pricing.categoriesDetail',
-                                            'Distinct treatment groupings'
-                                        )}
-                                    />
-                                    <SummaryStatCard
-                                        icon={<Search className="h-4 w-4" />}
-                                        label={t('pricing.proceduresLabel', 'Procedures')}
-                                        value={String(totalProcedures)}
-                                        detail={
-                                            isSearchActive
-                                                ? t(
-                                                      'pricing.matchingResults',
-                                                      'Matching current search'
-                                                  )
-                                                : t(
-                                                      'pricing.visibleItemsDetail',
-                                                      'Currently visible entries'
-                                                  )
-                                        }
-                                    />
-                                    <SummaryStatCard
-                                        icon={<User className="h-4 w-4" />}
-                                        label={t('pricing.physiciansLabel', 'Physicians')}
-                                        value={selectedDoctor ? '1' : String(pricingDoctors.length)}
-                                        detail={
-                                            selectedDoctor
-                                                ? selectedDoctor.name
-                                                : t(
-                                                      'pricing.physiciansDetail',
-                                                      'Available for comparison'
-                                                  )
-                                        }
-                                    />
-                                    <SummaryStatCard
-                                        icon={<Info className="h-4 w-4" />}
-                                        label={t('pricing.currencyLabel', 'Currency')}
-                                        value={selectedCurrency}
-                                        detail={
-                                            selectedCurrency === 'PLN'
-                                                ? t(
-                                                      'pricing.localPricingDetail',
-                                                      'Local base pricing'
-                                                  )
-                                                : (rateSourceLabel ??
-                                                  t('pricing.rateSourceUnavailable'))
-                                        }
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="amc-sep mx-4 sm:mx-6 lg:mx-8" />
-
-                        <div className="grid grid-cols-1 gap-4 px-4 py-4 min-[390px]:grid-cols-2 min-[390px]:px-5 sm:px-6 sm:py-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(190px,0.8fr)_minmax(220px,0.95fr)_minmax(190px,0.8fr)] lg:px-8">
-                            <ProcedureSearchBar
-                                value={searchQuery}
-                                onChange={setSearchQuery}
-                                className="w-full min-[390px]:col-span-2 lg:col-span-1"
-                                label={t('pricing.searchLabel', 'Search procedures')}
-                                fontFamily={procedureDisplayFontFamily}
-                                placeholder={t(
-                                    'pricing.searchPlaceholderDetailed',
-                                    'Procedure, category, or physician...'
-                                )}
-                            />
-
-                            <div className="relative z-50 min-w-0">
-                                <label
-                                    className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[#866877]"
-                                    style={{ fontFamily: procedureDisplayFontFamily }}
-                                >
-                                    {t('pricing.currencySelectorLabel', 'Display currency')}
-                                </label>
-                                <CurrencySelector
-                                    value={selectedCurrency}
-                                    onChange={handleCurrencyChange}
-                                    loading={priceListFetching}
-                                    searchable={true}
-                                />
-                            </div>
-
-                            <div className="min-w-0">
-                                <label
-                                    className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[#866877]"
-                                    style={{ fontFamily: procedureDisplayFontFamily }}
-                                >
-                                    {t('pricing.filterByDoctor', 'Filter by doctor')}
-                                </label>
-                                <DoctorFilterDropdown
-                                    doctors={pricingDoctors}
-                                    selectedDoctorId={selectedDoctorId}
-                                    onSelect={setSelectedDoctorId}
-                                    t={t}
-                                />
-                            </div>
-
-                            <div className="min-w-0">
-                                <label
-                                    className="mb-1.5 block text-[11px] font-bold uppercase tracking-[0.18em] text-[#866877]"
-                                    style={{ fontFamily: procedureDisplayFontFamily }}
-                                >
-                                    {t('pricing.viewOptions', 'View options')}
-                                </label>
-                                <button
-                                    type="button"
-                                    onClick={() => setAllExpanded((p) => !p)}
-                                    className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-semibold text-[#5B3B4A] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30 tracking-wide"
-                                    style={ctrlBtnInlineStyle}
-                                    aria-label={
-                                        allExpanded
-                                            ? t('pricing.collapseAll', 'Collapse all')
-                                            : t('pricing.expandAll', 'Expand all')
-                                    }
-                                >
-                                    <ListCollapse
-                                        className={`w-4 h-4 text-[#775262] transition-transform duration-200 ${allExpanded ? 'rotate-180' : ''}`}
-                                    />
-                                    <span>
-                                        {allExpanded
-                                            ? t('pricing.collapseAll', 'Collapse all')
-                                            : t('pricing.expandAll', 'Expand all')}
-                                    </span>
-                                </button>
-                            </div>
-                        </div>
-
-                        {hasActiveFilters && (
-                            <div className="border-t border-[rgba(174,145,157,0.18)] px-4 py-3 sm:px-6 lg:px-8">
-                                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                                    <p className="text-[12px] leading-relaxed text-[#5B3B4A]">
-                                        {isSearchActive
-                                            ? t(
-                                                  'pricing.searchAssist',
-                                                  'Refine your search or clear filters to return to the full categorized list.'
-                                              )
-                                            : t(
-                                                  'pricing.filterAssist',
-                                                  'A physician filter is active. Clear filters to compare the full clinic price list.'
-                                              )}
-                                    </p>
-                                    <button
-                                        type="button"
-                                        onClick={clearInteractiveFilters}
-                                        className="inline-flex items-center justify-center rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#775262] transition-colors hover:text-[#5B3B4A]"
-                                        style={{
-                                            background: 'rgba(240,232,223,0.7)',
-                                            border: '1px solid rgba(119,82,98,0.14)',
-                                        }}
-                                    >
-                                        {t('pricing.clearFilters', 'Clear filters')}
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Bottom shimmer line */}
-                        <div
-                            className="absolute bottom-0 inset-x-0 h-[1px] rounded-b-2xl"
-                            style={{
-                                background:
-                                    'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.4) 40%,rgba(119,82,98,0.3) 60%,transparent 100%)',
-                            }}
-                        />
-                    </div>
+                    {/* ─── Pricing Header Panel (redesigned) ─── */}
+                    <PricingHeaderPanel
+                        pricingDoctors={pricingDoctors}
+                        totalCategories={totalCategories}
+                        totalProcedures={totalProcedures}
+                        selectedCurrency={selectedCurrency}
+                        selectedDoctorId={selectedDoctorId}
+                        searchQuery={searchQuery}
+                        isSearchActive={isSearchActive}
+                        activeFilterCount={activeFilterCount}
+                        priceListFetching={priceListFetching}
+                        rateSourceLabel={rateSourceLabel}
+                        onSearchChange={setSearchQuery}
+                        onCurrencyChange={handleCurrencyChange}
+                        onDoctorSelect={setSelectedDoctorId}
+                        onClearFilters={clearInteractiveFilters}
+                        t={t}
+                    />
 
                     {(selectedCurrency !== 'PLN' || usingFallbackCurrency) && (
                         <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">

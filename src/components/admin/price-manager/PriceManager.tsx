@@ -986,18 +986,6 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         });
     }, []);
 
-    const handleBulkArchive = useCallback(async () => {
-        if (selectedIds.size === 0) return;
-        if (!confirm(`Zarchiwizować ${selectedIds.size} pozycji?`)) return;
-        try {
-            await adminApi.archivePriceEntries({ ids: [...selectedIds] });
-            setSelectedIds(new Set());
-            await loadData();
-        } catch (error) {
-            alert(error instanceof Error ? error.message : 'Błąd archiwizacji');
-        }
-    }, [selectedIds, loadData]);
-
     const handleBulkDelete = useCallback(async () => {
         if (selectedIds.size === 0) return;
         if (!confirm(`TRWALE usunąć ${selectedIds.size} pozycji?`)) return;
@@ -1219,22 +1207,12 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     <span className="text-sm font-medium text-[#1D5394]">
                         Zaznaczono: {selectedIds.size}
                     </span>
-                    {statusFilter !== 'archived' && (
-                        <button
-                            onClick={() => void handleBulkArchive()}
-                            className="px-3 py-1.5 bg-amber-100 text-amber-700 rounded-lg text-sm hover:bg-amber-200 transition-colors"
-                        >
-                            Do archiwum
-                        </button>
-                    )}
-                    {statusFilter === 'archived' && (
-                        <button
-                            onClick={() => void handleBulkDelete()}
-                            className="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700 transition-colors"
-                        >
-                            Usuń trwale
-                        </button>
-                    )}
+                    <button
+                        onClick={() => void handleBulkDelete()}
+                        className="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700 transition-colors"
+                    >
+                        Usuń trwale
+                    </button>
                     <button
                         onClick={() => setSelectedIds(new Set())}
                         className="ml-auto text-sm text-[#5A6A7E] hover:text-[#1A2332]"

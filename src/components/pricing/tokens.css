@@ -1,0 +1,147 @@
+/**
+ * AMC Pricing Header — CSS Custom Properties
+ *
+ * Apply to the pricing header root.
+ * Generated from src/components/pricing/tokens.ts
+ *
+ * Usage:
+ *   <section style={cssVarMap}>   (inline from tokens.ts)
+ *   — or —
+ *   import './tokens.css';        (global stylesheet)
+ */
+
+:root,
+[data-pricing-header] {
+    /* ── Colour: Brand plum scale ───────────────────────────────── */
+    --ph-plum-deep: #775262;
+    --ph-plum-dark: #5b3b4a;
+    --ph-plum-darker: #3f212e;
+    --ph-plum-light: #977c89;
+    --ph-plum-soft: #ae919d;
+    --ph-plum-mid-dark: #866877;
+
+    /* ── Colour: Warm surfaces ──────────────────────────────────── */
+    --ph-surface-warm-1: #fffdfa;
+    --ph-surface-warm-2: #fcf8f2;
+    --ph-surface-warm-3: #faf5ee;
+
+    /* ── Colour: Champagne ──────────────────────────────────────── */
+    --ph-champagne: #cea378;
+    --ph-champagne-dark: #b8845a;
+
+    /* ── Colour: Text semantic ──────────────────────────────────── */
+    --ph-text-primary: #2e192b;
+    --ph-text-secondary: rgba(46, 25, 43, 0.82);
+    --ph-text-muted: rgba(46, 25, 43, 0.55);
+    --ph-text-heading: #3f212e;
+    --ph-text-label: #866877;
+    --ph-text-body: #5b3b4a;
+
+    /* ── Colour: Glass / surface ────────────────────────────────── */
+    --ph-glass-white-10: rgba(255, 255, 255, 0.1);
+    --ph-glass-white-42: rgba(255, 255, 255, 0.42);
+    --ph-glass-white-92: rgba(255, 255, 255, 0.92);
+
+    /* ── Colour: Border ─────────────────────────────────────────── */
+    --ph-border-glass: rgba(206, 163, 120, 0.18);
+    --ph-border-plum: rgba(119, 82, 98, 0.15);
+    --ph-border-plum-strong: rgba(174, 145, 157, 0.25);
+
+    /* ── Colour: Interaction ────────────────────────────────────── */
+    --ph-active-card-border: rgba(119, 82, 98, 0.35);
+    --ph-hover-card-bg: rgba(174, 145, 157, 0.08);
+    --ph-focus-ring: rgba(119, 82, 98, 0.3);
+
+    /* ── Colour: Pill ───────────────────────────────────────────── */
+    --ph-pill-bg: rgba(174, 145, 157, 0.14);
+    --ph-pill-border: rgba(119, 82, 98, 0.14);
+    --ph-pill-active-bg: rgba(119, 82, 98, 0.18);
+    --ph-pill-active-border: rgba(119, 82, 98, 0.32);
+
+    /* ── Typography: Font families ──────────────────────────────── */
+    --ph-font-display:
+        var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif;
+    --ph-font-body: 'Proxima Nova', var(--font-body), sans-serif;
+    --ph-font-mono:
+        var(--font-montserrat), 'Montserrat', var(--font-ibm-plex-mono), ui-monospace,
+        SFMono-Regular, Menlo, monospace;
+
+    /* ── Typography: Title ──────────────────────────────────────── */
+    --ph-title-size: clamp(1.5rem, 3vw, 2.25rem);
+    --ph-title-weight: 700;
+    --ph-title-lh: 1.1;
+    --ph-title-ls: -0.03em;
+
+    /* ── Typography: Eyebrow / Card label ───────────────────────── */
+    --ph-eyebrow-size: 0.625rem;
+    --ph-eyebrow-weight: 700;
+    --ph-eyebrow-lh: 1.4;
+    --ph-eyebrow-ls: 0.18em;
+
+    /* ── Typography: Card value ─────────────────────────────────── */
+    --ph-card-value-size: clamp(1rem, 1.5vw, 1.2rem);
+    --ph-card-value-weight: 900;
+
+    /* ── Typography: Doctor name ────────────────────────────────── */
+    --ph-doctor-name-size: 0.8125rem;
+    --ph-doctor-name-weight: 600;
+
+    /* ── Typography: Doctor specialisation ──────────────────────── */
+    --ph-doctor-spec-size: 0.6875rem;
+    --ph-doctor-spec-weight: 500;
+
+    /* ── Typography: Search input ───────────────────────────────── */
+    --ph-search-size: 0.875rem;
+
+    /* ── Spacing (4px grid) ─────────────────────────────────────── */
+    --ph-space-xs: 0.25rem; /* 4px  */
+    --ph-space-sm: 0.5rem; /* 8px  */
+    --ph-space-md: 0.75rem; /* 12px */
+    --ph-space-lg: 1rem; /* 16px */
+    --ph-space-xl: 1.25rem; /* 20px */
+    --ph-space-2xl: 1.5rem; /* 24px */
+    --ph-space-3xl: 2rem; /* 32px */
+    --ph-space-4xl: 2.5rem; /* 40px */
+    --ph-space-5xl: 3rem; /* 48px */
+
+    /* ── Radii ──────────────────────────────────────────────────── */
+    --ph-radius-sm: 0.75rem; /* 12px – buttons, inputs */
+    --ph-radius-md: 1rem; /* 16px – cards */
+    --ph-radius-lg: 1.25rem; /* 20px – card inner */
+    --ph-radius-xl: 1.4rem; /* 22px – stat cards */
+    --ph-radius-2xl: 2rem; /* 32px – panel outer */
+    --ph-radius-full: 9999px; /* pills, avatars */
+
+    /* ── Shadows ────────────────────────────────────────────────── */
+    --ph-shadow-card:
+        inset 0 1px 0 rgba(255, 255, 255, 0.74), 0 4px 14px -10px rgba(63, 33, 46, 0.12);
+    --ph-shadow-card-hover:
+        inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 8px 20px -8px rgba(63, 33, 46, 0.18);
+    --ph-shadow-card-active:
+        inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 8px -4px rgba(119, 82, 98, 0.22);
+    --ph-shadow-panel:
+        0 4px 24px -8px rgba(63, 33, 46, 0.1), 0 1px 4px -2px rgba(63, 33, 46, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    --ph-shadow-avatar: 0 0 0 2px rgba(174, 145, 157, 0.35), 0 0 0 1px rgba(119, 82, 98, 0.15);
+    --ph-shadow-avatar-active:
+        0 0 0 3px rgba(119, 82, 98, 0.45), 0 0 0 1px rgba(63, 33, 46, 0.2),
+        0 4px 12px -4px rgba(119, 82, 98, 0.2);
+
+    /* ── Transitions ────────────────────────────────────────────── */
+    --ph-transition-fast: all 150ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    --ph-transition-normal: all 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    --ph-transition-slow: all 300ms cubic-bezier(0.22, 0.61, 0.36, 1);
+
+    /* ── Backdrop / Glass ───────────────────────────────────────── */
+    --ph-glass-blur: blur(12px) saturate(160%);
+    --ph-glass-blur-strong: blur(24px) saturate(145%) brightness(1.01);
+
+    /* ── Doctor avatar sizing ───────────────────────────────────── */
+    --ph-avatar-size: 56px;
+    --ph-avatar-size-sm: 64px;
+    --ph-avatar-size-lg: 72px;
+    --ph-avatar-size-selected: 60px;
+    --ph-avatar-size-selected-sm: 68px;
+    --ph-avatar-size-selected-lg: 76px;
+    --ph-avatar-gap: 0.75rem;
+}
