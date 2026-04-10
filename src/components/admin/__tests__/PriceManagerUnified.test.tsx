@@ -52,7 +52,6 @@ const MOCK_ENTRIES = [
         duration_minutes: 90,
         image_url: null,
         is_active: true,
-        is_archived: false,
         is_price_list_only: false,
         is_featured: false,
         service_id: null,
@@ -77,7 +76,6 @@ const MOCK_ENTRIES = [
         duration_minutes: 30,
         image_url: null,
         is_active: true,
-        is_archived: false,
         is_price_list_only: true,
         is_featured: false,
         service_id: null,
@@ -87,14 +85,6 @@ const MOCK_ENTRIES = [
         doctor_override_count: 0,
         created_at: '2026-03-12T10:00:00.000Z',
         updated_at: '2026-03-12T10:00:00.000Z',
-    },
-];
-
-const MOCK_ARCHIVED_ENTRIES = [
-    {
-        ...MOCK_ENTRIES[0],
-        is_active: false,
-        is_archived: true,
     },
 ];
 
@@ -425,11 +415,7 @@ describe('PriceManagerUnified', () => {
                 }
 
                 // Archive
-                if (url.includes('/api/price-management/archive') && method === 'POST') {
-                    return jsonResponse({ success: true, data: { archived: 2 } });
-                }
-
-                // Permanent delete
+                // Delete
                 if (url.includes('/api/price-management/delete') && method === 'POST') {
                     return jsonResponse({ success: true, data: { deleted: 1 } });
                 }
@@ -446,14 +432,6 @@ describe('PriceManagerUnified', () => {
 
                 // Default price-management GET with entries
                 if (url.includes('/api/price-management')) {
-                    if (url.includes('status=archived')) {
-                        return jsonResponse({
-                            success: true,
-                            data: MOCK_ARCHIVED_ENTRIES,
-                            pagination: { page: 1, limit: 50, total: 1, totalPages: 1 },
-                        });
-                    }
-
                     return jsonResponse({
                         success: true,
                         data: MOCK_ENTRIES,
@@ -734,7 +712,7 @@ describe('PriceManagerUnified', () => {
         });
     });
 
-    it('archives multiple selected entries via bulk action', async () => {
+    it('deletes multiple selected entries via bulk action', async () => {
         const user = userEvent.setup();
         const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
 
@@ -750,44 +728,20 @@ describe('PriceManagerUnified', () => {
 
         expect(screen.getByText('Zaznaczono: 2')).toBeInTheDocument();
 
-        await user.click(screen.getByText('Do archiwum'));
+        await user.click(screen.getByText('Usuń'));
 
         await waitFor(() => {
             const calls = (global.fetch as ReturnType<typeof vi.fn>).mock.calls;
-            const archiveCall = calls.find(
+            const deleteCall = calls.find(
                 ([fetchUrl, fetchInit]) =>
-                    String(fetchUrl).includes('/api/price-management/archive') &&
+                    String(fetchUrl).includes('/api/price-management/delete') &&
                     (fetchInit as RequestInit | undefined)?.method === 'POST'
             );
 
-            expect(archiveCall).toBeTruthy();
+            expect(deleteCall).toBeTruthy();
 
-            const payload = JSON.parse(String((archiveCall?.[1] as RequestInit).body));
+            const payload = JSON.parse(String((deleteCall?.[1] as RequestInit).body));
             expect(payload.ids).toEqual(expect.arrayContaining([11, 12]));
-        });
-    });
-
-    it('shows archive action for active rows and delete action for archived rows', async () => {
-        const user = userEvent.setup();
-        const { default: PriceManagerUnified } = await import('../PriceManagerUnified');
-
-        render(<PriceManagerUnified />);
-
-        await waitFor(() => {
-            expect(screen.getByText('Plastyka powiek')).toBeInTheDocument();
-        });
-
-        // Active rows show archive buttons
-        expect(screen.getAllByTitle('Archiwizuj').length).toBeGreaterThan(0);
-
-        // Switch to archived status via the status filter
-        const statusSelect = screen.getByRole('combobox', { name: /Status/i });
-        await user.selectOptions(statusSelect, 'archived');
-
-        // Archived rows show permanent delete and restore buttons
-        await waitFor(() => {
-            expect(screen.getAllByTitle('Usuń trwale').length).toBeGreaterThan(0);
-            expect(screen.getAllByTitle('Przywróć').length).toBeGreaterThan(0);
         });
     });
 

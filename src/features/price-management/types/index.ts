@@ -5,8 +5,7 @@ export type PriceChangeType =
     | 'create'
     | 'update'
     | 'bulk_update'
-    | 'archive'
-    | 'restore'
+    | 'delete'
     | 'duplicate'
     | 'doctor_override_create'
     | 'doctor_override_update'
@@ -19,7 +18,7 @@ export type SupportedCurrency = 'PLN' | 'EUR' | 'USD';
 export type TaxMode = 'gross' | 'net';
 
 /** Price entry status */
-export type PriceEntryStatus = 'active' | 'inactive' | 'archived';
+export type PriceEntryStatus = 'active' | 'inactive';
 
 export interface PriceAdditionalCostItem {
     label: string;
@@ -109,7 +108,6 @@ export interface PriceEntry {
     duration_minutes: number;
     image_url: string | null;
     is_active: boolean;
-    is_archived: boolean;
     is_price_list_only: boolean;
     is_featured: boolean;
     service_id: number | null;
@@ -125,7 +123,6 @@ export interface PriceEntry {
 export interface PriceManagerStats {
     total_entries: number;
     active_entries: number;
-    archived_entries: number;
     categories_count: number;
     average_price: number;
     min_price: number;
@@ -227,8 +224,8 @@ export interface PriceCreateRequest {
     is_active?: boolean;
 }
 
-/** Archive/restore request */
-export interface PriceArchiveRequest {
+/** Delete request */
+export interface PriceDeleteRequest {
     ids: number[];
     reason?: string;
 }

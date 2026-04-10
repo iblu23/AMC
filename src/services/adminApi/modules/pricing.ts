@@ -157,7 +157,7 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
     async getPriceEntries(filters?: {
         search?: string;
         category?: string;
-        status?: 'active' | 'inactive' | 'archived';
+        status?: 'active' | 'inactive';
         minPrice?: number;
         maxPrice?: number;
         sortBy?: 'name' | 'price' | 'category' | 'updated_at' | 'created_at';
@@ -282,17 +282,7 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         });
     },
 
-    archivePriceEntries(data: { ids: number[]; reason?: string; action?: 'archive' | 'restore' }) {
-        return client.request<{ archived?: number; restored?: number }>(
-            '/price-management/archive',
-            {
-                method: 'POST',
-                body: JSON.stringify(data),
-            }
-        );
-    },
-
-    permanentlyDeletePriceEntries(data: { ids: number[]; reason?: string }) {
+    deletePriceEntries(data: { ids: number[]; reason?: string }) {
         return client.request<{ deleted: number }>('/price-management/delete', {
             method: 'POST',
             body: JSON.stringify(data),

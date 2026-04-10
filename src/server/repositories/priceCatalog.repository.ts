@@ -468,8 +468,7 @@ export async function listPriceManagerDropdownOptions(): Promise<{
                 procedure_name: priceCatalogEntries.procedureName,
                 entry_name: priceCatalogEntries.name,
             })
-            .from(priceCatalogEntries)
-            .where(eq(priceCatalogEntries.isArchived, 0)),
+            .from(priceCatalogEntries),
         listOptionalAdditionalCostLabelOptionNames(),
         Promise.all([
             db

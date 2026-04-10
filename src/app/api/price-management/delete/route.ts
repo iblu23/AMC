@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requirePriceManage } from '../auth';
-import { priceArchiveRequestSchema } from '@/domains/price-management/validation';
-import {
-    permanentlyDeletePriceEntries,
-    PriceManagementError,
-} from '@/server/services/priceManagementService';
+import { priceDeleteRequestSchema } from '@/domains/price-management/validation';
+import { deletePriceEntries, PriceManagementError } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { invalidateProceduresContent } from '@/lib/cache';
 import { withErrorHandling } from '@/lib/withErrorHandling';
@@ -18,9 +15,9 @@ async function POSTHandler(request: NextRequest) {
 
     try {
         const body = await request.json();
-        const validated = priceArchiveRequestSchema.parse(body);
+        const validated = priceDeleteRequestSchema.parse(body);
 
-        const result = await permanentlyDeletePriceEntries(validated.ids);
+        const result = await deletePriceEntries(validated.ids);
         invalidateProceduresContent();
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
@@ -31,7 +28,7 @@ async function POSTHandler(request: NextRequest) {
             );
         }
 
-        const message = error instanceof Error ? error.message : 'Permanent delete failed';
+        const message = error instanceof Error ? error.message : 'Delete failed';
         return NextResponse.json({ success: false, error: message }, { status: 500 });
     }
 }

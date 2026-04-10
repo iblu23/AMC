@@ -6,8 +6,8 @@ type PriceFiltersProps = {
     onSearchQueryChange: (value: string) => void;
     categoryFilter: string;
     onCategoryFilterChange: (value: string) => void;
-    statusFilter: 'active' | 'inactive' | 'archived' | '';
-    onStatusFilterChange: (value: 'active' | 'inactive' | 'archived' | '') => void;
+    statusFilter: 'active' | 'inactive' | '';
+    onStatusFilterChange: (value: 'active' | 'inactive' | '') => void;
     sortBy: 'name' | 'price' | 'category' | 'updated_at';
     sortOrder: 'asc' | 'desc';
     onSortChange: (
@@ -70,16 +70,13 @@ export default function PriceFilters({
                 value={statusFilter}
                 aria-label="Status"
                 onChange={(event) =>
-                    onStatusFilterChange(
-                        event.target.value as 'active' | 'inactive' | 'archived' | ''
-                    )
+                    onStatusFilterChange(event.target.value as 'active' | 'inactive' | '')
                 }
                 className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent appearance-none bg-white"
             >
                 <option value="">Wszystkie statusy</option>
                 <option value="active">Aktywne</option>
                 <option value="inactive">Nieaktywne</option>
-                <option value="archived">Zarchiwizowane</option>
             </select>
             <select
                 value={`${sortBy}:${sortOrder}`}

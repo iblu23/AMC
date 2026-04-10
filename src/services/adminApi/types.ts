@@ -549,7 +549,6 @@ export interface PriceManagerEntry {
     duration_minutes: number;
     image_url: string | null;
     is_active: boolean;
-    is_archived: boolean;
     is_price_list_only: boolean;
     is_featured: boolean;
     service_id: number | null;
@@ -564,7 +563,6 @@ export interface PriceManagerEntry {
 export interface PriceManagerStatsData {
     total_entries: number;
     active_entries: number;
-    archived_entries: number;
     categories_count: number;
     average_price: number;
     min_price: number;
@@ -659,7 +657,7 @@ export interface PriceExportData {
     price_eur: number | null;
     price_usd: number | null;
     price_text: string;
-    status: 'active' | 'inactive' | 'archived';
+    status: 'active' | 'inactive';
     duration_minutes: number;
     doctor_overrides: number;
     last_changed: string;

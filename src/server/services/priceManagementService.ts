@@ -370,7 +370,6 @@ type PriceCatalogBaseRow = {
     duration_minutes: number | null;
     image_url: string | null;
     is_active: number;
-    is_archived: number;
     is_price_list_only: number;
     created_at: Date;
     updated_at: Date;
@@ -568,7 +567,6 @@ async function enrichPriceEntries(rows: PriceCatalogBaseRow[]): Promise<PriceEnt
         duration_minutes: row.duration_minutes ?? 0,
         image_url: row.image_url,
         is_active: row.is_active === 1,
-        is_archived: row.is_archived === 1,
         is_price_list_only: row.is_price_list_only === 1,
         is_featured: false,
         service_id: null,
@@ -613,15 +611,9 @@ export async function listPriceEntries(
     }
 
     if (filters.status === 'active') {
-        conditions.push(
-            and(eq(priceCatalogEntries.isActive, 1), eq(priceCatalogEntries.isArchived, 0))
-        );
+        conditions.push(eq(priceCatalogEntries.isActive, 1));
     } else if (filters.status === 'inactive') {
-        conditions.push(
-            and(eq(priceCatalogEntries.isActive, 0), eq(priceCatalogEntries.isArchived, 0))
-        );
-    } else if (filters.status === 'archived') {
-        conditions.push(eq(priceCatalogEntries.isArchived, 1));
+        conditions.push(eq(priceCatalogEntries.isActive, 0));
     }
 
     if (filters.minPrice != null) {
@@ -659,7 +651,6 @@ export async function listPriceEntries(
             duration_minutes: priceCatalogEntries.durationMinutes,
             image_url: priceCatalogEntries.imageUrl,
             is_active: priceCatalogEntries.isActive,
-            is_archived: priceCatalogEntries.isArchived,
             is_price_list_only: priceCatalogEntries.isPriceListOnly,
             created_at: priceCatalogEntries.createdAt,
             updated_at: priceCatalogEntries.updatedAt,
@@ -726,7 +717,6 @@ export async function getPriceManagerStats(): Promise<PriceManagerStats> {
                 category: priceCatalogEntries.category,
                 price: priceCatalogEntries.price,
                 is_active: priceCatalogEntries.isActive,
-                is_archived: priceCatalogEntries.isArchived,
             })
             .from(priceCatalogEntries),
         db.select({ count: sql<number>`COUNT(*)`.as('count') }).from(priceCatalogDoctorOverrides),
@@ -745,9 +735,7 @@ export async function getPriceManagerStats(): Promise<PriceManagerStats> {
         }
     }
 
-    const activeEntries = entries.filter(
-        (entry) => entry.is_active === 1 && entry.is_archived === 0
-    );
+    const activeEntries = entries.filter((entry) => entry.is_active === 1);
     const activePrices = activeEntries
         .map((entry) => toComparableNumber(entry.price))
         .filter((value) => value > 0);
@@ -766,7 +754,6 @@ export async function getPriceManagerStats(): Promise<PriceManagerStats> {
     return {
         total_entries: entries.length,
         active_entries: activeEntries.length,
-        archived_entries: entries.filter((entry) => entry.is_archived === 1).length,
         categories_count: categorySet.size,
         average_price: Math.round(averagePrice * 100) / 100,
         min_price: activePrices.length > 0 ? Math.min(...activePrices) : 0,
@@ -786,8 +773,7 @@ export async function listPriceCategories(): Promise<
     const [entries, managedCategories, dbProcedureCategories] = await Promise.all([
         db
             .select({ category: priceCatalogEntries.category, price: priceCatalogEntries.price })
-            .from(priceCatalogEntries)
-            .where(eq(priceCatalogEntries.isArchived, 0)),
+            .from(priceCatalogEntries),
         repoListCategories(),
         db
             .select({
@@ -1116,7 +1102,7 @@ export async function updatePriceEntry(
             ? updates.subcategory?.trim() || null
             : (linkedProcedure?.subcategory ?? oldSubcategory);
     const nextSubcategoryId =
-        updates.subcategory_id !== undefined ? updates.subcategory_id ?? null : oldSubcategoryId;
+        updates.subcategory_id !== undefined ? (updates.subcategory_id ?? null) : oldSubcategoryId;
     const nextShortDescription =
         updates.short_description !== undefined
             ? updates.short_description?.trim() || null
@@ -1337,92 +1323,9 @@ export async function bulkUpdatePriceEntries(
     return { updated: updates.length };
 }
 
-// ─── Archive / Restore ─────────────
+// ─── Delete ─────────────
 
-export async function archivePriceEntries(
-    ids: number[],
-    reason: string | undefined,
-    userId: number | null,
-    userName: string | null,
-    ipAddress: string | null
-): Promise<{ archived: number }> {
-    await assertSchemaReady();
-
-    if (ids.length > 0) {
-        await db
-            .update(priceCatalogEntries)
-            .set({ isArchived: 1, isActive: 0, updatedAt: new Date() })
-            .where(inArray(priceCatalogEntries.id, ids));
-    }
-
-    for (const id of ids) {
-        await recordPriceAuditEntry({
-            procedureId: null,
-            staffId: null,
-            changeType: 'archive',
-            oldPrice: null,
-            newPrice: null,
-            oldPriceText: null,
-            newPriceText: null,
-            oldPricingConfig: null,
-            newPricingConfig: null,
-            changedBy: userId,
-            changedByName: userName,
-            ipAddress,
-            userAgent: null,
-            metadata: { reason, price_catalog_entry_id: id },
-        });
-    }
-
-    if (ids.length > 0) {
-        invalidateProceduresContent();
-    }
-
-    return { archived: ids.length };
-}
-
-export async function restorePriceEntries(
-    ids: number[],
-    userId: number | null,
-    userName: string | null,
-    ipAddress: string | null
-): Promise<{ restored: number }> {
-    await assertSchemaReady();
-
-    if (ids.length > 0) {
-        await db
-            .update(priceCatalogEntries)
-            .set({ isArchived: 0, isActive: 1, updatedAt: new Date() })
-            .where(inArray(priceCatalogEntries.id, ids));
-    }
-
-    for (const id of ids) {
-        await recordPriceAuditEntry({
-            procedureId: null,
-            staffId: null,
-            changeType: 'restore',
-            oldPrice: null,
-            newPrice: null,
-            oldPriceText: null,
-            newPriceText: null,
-            oldPricingConfig: null,
-            newPricingConfig: null,
-            changedBy: userId,
-            changedByName: userName,
-            ipAddress,
-            userAgent: null,
-            metadata: { price_catalog_entry_id: id },
-        });
-    }
-
-    if (ids.length > 0) {
-        invalidateProceduresContent();
-    }
-
-    return { restored: ids.length };
-}
-
-export async function permanentlyDeletePriceEntries(ids: number[]): Promise<{ deleted: number }> {
+export async function deletePriceEntries(ids: number[]): Promise<{ deleted: number }> {
     await assertSchemaReady();
 
     const safeDelete = async (table: 'doctor_overrides' | 'entries') => {
@@ -1740,15 +1643,9 @@ export async function exportPriceData(
     }
 
     if (status === 'active') {
-        conditions.push(
-            and(eq(priceCatalogEntries.isActive, 1), eq(priceCatalogEntries.isArchived, 0))
-        );
+        conditions.push(eq(priceCatalogEntries.isActive, 1));
     } else if (status === 'inactive') {
-        conditions.push(
-            and(eq(priceCatalogEntries.isActive, 0), eq(priceCatalogEntries.isArchived, 0))
-        );
-    } else if (status === 'archived') {
-        conditions.push(eq(priceCatalogEntries.isArchived, 1));
+        conditions.push(eq(priceCatalogEntries.isActive, 0));
     }
 
     const result = await db
@@ -1760,7 +1657,6 @@ export async function exportPriceData(
             price: priceCatalogEntries.price,
             price_text: priceCatalogEntries.priceText,
             is_active: priceCatalogEntries.isActive,
-            is_archived: priceCatalogEntries.isArchived,
             duration_minutes: priceCatalogEntries.durationMinutes,
             updated_at: priceCatalogEntries.updatedAt,
         })
@@ -1797,7 +1693,6 @@ export async function exportPriceData(
             }
         }
 
-        const isArchived = row.is_archived === 1;
         const isActive = row.is_active === 1;
 
         return {
@@ -1809,11 +1704,7 @@ export async function exportPriceData(
             price_eur: priceEur,
             price_usd: priceUsd,
             price_text: row.price_text || formatCurrencyValue(pricePln, 'PLN'),
-            status: isArchived
-                ? ('archived' as const)
-                : isActive
-                  ? ('active' as const)
-                  : ('inactive' as const),
+            status: isActive ? ('active' as const) : ('inactive' as const),
             duration_minutes: row.duration_minutes || 0,
             doctor_overrides: doctorOverrideCountMap.get(row.id) ?? 0,
             last_changed: String(row.updated_at),

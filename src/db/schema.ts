@@ -101,6 +101,7 @@ export const priceChangeTypeEnum = pgEnum('price_change_type', [
     'bulk_update',
     'archive',
     'restore',
+    'delete',
     'duplicate',
     'doctor_override_create',
     'doctor_override_update',

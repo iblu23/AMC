@@ -230,7 +230,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const [searchQuery, setSearchQuery] = useState('');
     const deferredSearch = useDeferredValue(searchQuery);
     const [categoryFilter, setCategoryFilter] = useState('');
-    const [statusFilter, setStatusFilter] = useState<'active' | 'inactive' | 'archived' | ''>('');
+    const [statusFilter, setStatusFilter] = useState<'active' | 'inactive' | ''>('');
     const [sortBy, setSortBy] = useState<'name' | 'price' | 'category' | 'updated_at'>('name');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
@@ -890,10 +890,6 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
     const handleToggleActive = useCallback(
         async (entry: PriceManagerEntry) => {
-            if (entry.is_archived) {
-                alert('Najpierw przywróć pozycję z archiwum.');
-                return;
-            }
             const next = !entry.is_active;
             if (
                 !confirm(
@@ -914,46 +910,12 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         [loadData]
     );
 
-    const handleArchiveEntry = useCallback(
-        async (entry: PriceManagerEntry) => {
-            if (!confirm(`Zarchiwizować „${entry.name}"?`)) return;
-            setPendingRowId(entry.id);
-            try {
-                await adminApi.archivePriceEntries({ ids: [entry.id] });
-                await loadData();
-            } catch (error) {
-                alert(error instanceof Error ? error.message : 'Błąd');
-            } finally {
-                setPendingRowId(null);
-            }
-        },
-        [loadData]
-    );
-
-    const handleRestoreEntry = useCallback(
-        async (entry: PriceManagerEntry) => {
-            setPendingRowId(entry.id);
-            try {
-                await adminApi.archivePriceEntries({ ids: [entry.id], action: 'restore' });
-                await loadData();
-            } catch (error) {
-                alert(error instanceof Error ? error.message : 'Błąd');
-            } finally {
-                setPendingRowId(null);
-            }
-        },
-        [loadData]
-    );
-
     const handleDeleteEntry = useCallback(
         async (entry: PriceManagerEntry) => {
-            if (!confirm(`TRWALE usunąć „${entry.name}"? Tej operacji nie można cofnąć.`)) return;
+            if (!confirm(`Usunąć „${entry.name}"? Tej operacji nie można cofnąć.`)) return;
             setPendingRowId(entry.id);
             try {
-                if (!entry.is_archived) {
-                    await adminApi.archivePriceEntries({ ids: [entry.id] });
-                }
-                await adminApi.permanentlyDeletePriceEntries({ ids: [entry.id] });
+                await adminApi.deletePriceEntries({ ids: [entry.id] });
                 await loadData();
             } catch (error) {
                 alert(error instanceof Error ? error.message : 'Błąd');
@@ -986,9 +948,9 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
     const handleBulkDelete = useCallback(async () => {
         if (selectedIds.size === 0) return;
-        if (!confirm(`TRWALE usunąć ${selectedIds.size} pozycji?`)) return;
+        if (!confirm(`Usunąć ${selectedIds.size} pozycji? Tej operacji nie można cofnąć.`)) return;
         try {
-            await adminApi.permanentlyDeletePriceEntries({ ids: [...selectedIds] });
+            await adminApi.deletePriceEntries({ ids: [...selectedIds] });
             setSelectedIds(new Set());
             await loadData();
         } catch (error) {
@@ -1238,8 +1200,6 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 }}
                 onEdit={handleEditEntry}
                 onToggleActive={handleToggleActive}
-                onRestore={handleRestoreEntry}
-                onArchive={handleArchiveEntry}
                 onDelete={handleDeleteEntry}
                 entries={entries}
                 entriesTotal={entriesTotal}

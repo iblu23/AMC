@@ -134,7 +134,7 @@ export const bulkPriceUpdateRequestSchema = z.object({
 export const priceEntryFiltersSchema = z.object({
     search: z.string().trim().max(200).optional(),
     category: z.string().trim().max(200).optional(),
-    status: z.enum(['active', 'inactive', 'archived']).optional(),
+    status: z.enum(['active', 'inactive']).optional(),
     minPrice: z.coerce.number().finite().min(0).optional(),
     maxPrice: z.coerce.number().finite().min(0).optional(),
     sortBy: z.enum(['name', 'price', 'category', 'updated_at', 'created_at']).optional(),
@@ -152,8 +152,7 @@ export const priceAuditFiltersSchema = z.object({
             'create',
             'update',
             'bulk_update',
-            'archive',
-            'restore',
+            'delete',
             'duplicate',
             'doctor_override_create',
             'doctor_override_update',
@@ -211,8 +210,8 @@ export const priceCreateRequestSchema = z
         }
     );
 
-/** Validate archive/restore request */
-export const priceArchiveRequestSchema = z.object({
+/** Validate delete request */
+export const priceDeleteRequestSchema = z.object({
     ids: z.array(z.coerce.number().int().positive()).min(1).max(500),
     reason: z.string().trim().max(500).optional(),
 });
@@ -221,7 +220,7 @@ export const priceArchiveRequestSchema = z.object({
 export const priceExportRequestSchema = z.object({
     format: z.enum(['csv', 'json']).default('csv'),
     category: z.string().trim().max(200).optional(),
-    status: z.enum(['active', 'inactive', 'archived', 'all']).optional(),
+    status: z.enum(['active', 'inactive', 'all']).optional(),
     currency: z.enum(['PLN', 'EUR', 'USD']).default('PLN'),
 });
 
@@ -231,5 +230,5 @@ export type PriceEntryFiltersInput = z.infer<typeof priceEntryFiltersSchema>;
 export type PriceAuditFiltersInput = z.infer<typeof priceAuditFiltersSchema>;
 export type PriceDuplicateInput = z.infer<typeof priceDuplicateRequestSchema>;
 export type PriceCreateInput = z.infer<typeof priceCreateRequestSchema>;
-export type PriceArchiveInput = z.infer<typeof priceArchiveRequestSchema>;
+export type PriceDeleteInput = z.infer<typeof priceDeleteRequestSchema>;
 export type PriceExportInput = z.infer<typeof priceExportRequestSchema>;

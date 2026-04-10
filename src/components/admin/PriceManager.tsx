@@ -89,29 +89,15 @@ export default function PriceManager() {
     };
 
     const handleDelete = async (id: number) => {
-        if (!confirm('Czy na pewno chcesz przenieść ten zabieg do archiwum?')) return;
-
-        try {
-            await adminApi.archivePriceEntries({ ids: [id] });
-            loadData();
-        } catch (error) {
-            logger.error('Failed to delete procedure:', { error: error });
-            alert('Nie udało się przenieść do archiwum');
-        }
-    };
-
-    const handlePermanentDelete = async (id: number) => {
-        if (
-            !confirm('Czy na pewno chcesz TRWALE usunąć ten zabieg? Tej operacji nie można cofnąć.')
-        )
+        if (!confirm('Czy na pewno chcesz usunąć ten zabieg? Tej operacji nie można cofnąć.'))
             return;
 
         try {
-            await adminApi.permanentlyDeletePriceEntries({ ids: [id] });
+            await adminApi.deletePriceEntries({ ids: [id] });
             loadData();
         } catch (error) {
-            logger.error('Failed to permanently delete procedure:', { error: error });
-            alert('Nie udało się trwale usunąć');
+            logger.error('Failed to delete procedure:', { error: error });
+            alert('Nie udało się usunąć zabiegu');
         }
     };
 
@@ -167,7 +153,6 @@ export default function PriceManager() {
         service_id: entry.service_id ?? undefined,
         service_name: entry.service_name ?? undefined,
         is_active: entry.is_active,
-        is_archived: entry.is_archived,
         is_featured: entry.is_featured,
         created_at: entry.created_at,
         updated_at: entry.updated_at,
@@ -519,21 +504,9 @@ export default function PriceManager() {
                                         <td className="px-4 py-3">
                                             <div className="flex items-center justify-end gap-1">
                                                 <button
-                                                    onClick={() =>
-                                                        procedure.is_archived
-                                                            ? handlePermanentDelete(procedure.id)
-                                                            : handleDelete(procedure.id)
-                                                    }
-                                                    className={
-                                                        procedure.is_archived
-                                                            ? 'p-2 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors'
-                                                            : 'p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors'
-                                                    }
-                                                    title={
-                                                        procedure.is_archived
-                                                            ? 'Usuń trwale'
-                                                            : 'Przenieś do archiwum'
-                                                    }
+                                                    onClick={() => handleDelete(procedure.id)}
+                                                    className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors duration-200 ease-in-out"
+                                                    title="Usuń"
                                                 >
                                                     <Trash2 size={18} />
                                                 </button>

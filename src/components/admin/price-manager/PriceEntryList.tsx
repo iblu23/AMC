@@ -1,14 +1,4 @@
-import {
-    Archive,
-    ArchiveRestore,
-    ChevronDown,
-    ChevronRight,
-    Clock,
-    Edit2,
-    GripVertical,
-    Power,
-    Trash2,
-} from 'lucide-react';
+import { ChevronDown, ChevronRight, Clock, Edit2, GripVertical, Power, Trash2 } from 'lucide-react';
 import {
     DndContext,
     closestCenter,
@@ -44,8 +34,6 @@ type SortableCategoryProps = {
     onSelectCategoryEntries: (entries: PriceManagerEntry[], checked: boolean) => void;
     onEdit: (entry: PriceManagerEntry) => void;
     onToggleActive: (entry: PriceManagerEntry) => void;
-    onRestore: (entry: PriceManagerEntry) => void;
-    onArchive: (entry: PriceManagerEntry) => void;
     onDelete: (entry: PriceManagerEntry) => void;
     canManage?: boolean;
 };
@@ -62,8 +50,6 @@ function SortableCategory({
     onSelectCategoryEntries,
     onEdit,
     onToggleActive,
-    onRestore,
-    onArchive,
     onDelete,
     canManage,
 }: SortableCategoryProps) {
@@ -151,10 +137,7 @@ function SortableCategory({
                         </thead>
                         <tbody className="divide-y divide-[#E8ECF0]">
                             {categoryEntries.map((entry) => (
-                                <tr
-                                    key={entry.id}
-                                    className={`hover:bg-[#F7F9FB] ${entry.is_archived ? 'opacity-60' : ''}`}
-                                >
+                                <tr key={entry.id} className="hover:bg-[#F7F9FB]">
                                     <td className="px-3 py-3">
                                         <input
                                             type="checkbox"
@@ -177,7 +160,7 @@ function SortableCategory({
                                                         Tylko cennik
                                                     </span>
                                                 )}
-                                                {!entry.is_active && !entry.is_archived && (
+                                                {!entry.is_active && (
                                                     <span className="ml-2 inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-medium text-rose-700">
                                                         Ukryty
                                                     </span>
@@ -220,11 +203,7 @@ function SortableCategory({
                                         </span>
                                     </td>
                                     <td className="px-4 py-3 text-center">
-                                        {entry.is_archived ? (
-                                            <span className="px-2 py-1 text-xs rounded-full bg-amber-100 text-amber-700">
-                                                Archiwum
-                                            </span>
-                                        ) : entry.is_active ? (
+                                        {entry.is_active ? (
                                             <span className="px-2 py-1 text-xs rounded-full bg-[#EAF6EF] text-[#0F7A52]">
                                                 Aktywny
                                             </span>
@@ -246,38 +225,18 @@ function SortableCategory({
                                                         icon: <Edit2 size={14} />,
                                                         disabled: pendingRowId === entry.id,
                                                     },
-                                                    entry.is_archived
-                                                        ? {
-                                                              key: 'restore',
-                                                              label: 'Przywróć',
-                                                              onSelect: () => onRestore(entry),
-                                                              icon: <ArchiveRestore size={14} />,
-                                                              disabled: pendingRowId === entry.id,
-                                                          }
-                                                        : {
-                                                              key: 'toggle-active',
-                                                              label: entry.is_active
-                                                                  ? 'Dezaktywuj'
-                                                                  : 'Aktywuj',
-                                                              onSelect: () => onToggleActive(entry),
-                                                              icon: <Power size={14} />,
-                                                              disabled: pendingRowId === entry.id,
-                                                          },
-                                                    ...(!entry.is_archived
-                                                        ? [
-                                                              {
-                                                                  key: 'archive',
-                                                                  label: 'Przenieś do archiwum',
-                                                                  onSelect: () => onArchive(entry),
-                                                                  icon: <Archive size={14} />,
-                                                                  disabled:
-                                                                      pendingRowId === entry.id,
-                                                              },
-                                                          ]
-                                                        : []),
+                                                    {
+                                                        key: 'toggle-active',
+                                                        label: entry.is_active
+                                                            ? 'Dezaktywuj'
+                                                            : 'Aktywuj',
+                                                        onSelect: () => onToggleActive(entry),
+                                                        icon: <Power size={14} />,
+                                                        disabled: pendingRowId === entry.id,
+                                                    },
                                                     {
                                                         key: 'delete',
-                                                        label: 'Usuń trwale',
+                                                        label: 'Usuń',
                                                         onSelect: () => onDelete(entry),
                                                         icon: <Trash2 size={14} />,
                                                         disabled: pendingRowId === entry.id,
@@ -308,8 +267,6 @@ type PriceEntryListProps = {
     onSelectCategoryEntries: (entries: PriceManagerEntry[], checked: boolean) => void;
     onEdit: (entry: PriceManagerEntry) => void;
     onToggleActive: (entry: PriceManagerEntry) => void;
-    onRestore: (entry: PriceManagerEntry) => void;
-    onArchive: (entry: PriceManagerEntry) => void;
     onDelete: (entry: PriceManagerEntry) => void;
     entries: PriceManagerEntry[];
     entriesTotal: number;
@@ -334,8 +291,6 @@ export default function PriceEntryList({
     onSelectCategoryEntries,
     onEdit,
     onToggleActive,
-    onRestore,
-    onArchive,
     onDelete,
     entries,
     entriesTotal,
@@ -400,8 +355,6 @@ export default function PriceEntryList({
                                 onSelectCategoryEntries={onSelectCategoryEntries}
                                 onEdit={onEdit}
                                 onToggleActive={onToggleActive}
-                                onRestore={onRestore}
-                                onArchive={onArchive}
                                 onDelete={onDelete}
                                 canManage={canManage}
                             />
@@ -472,10 +425,7 @@ export default function PriceEntryList({
                                         </thead>
                                         <tbody className="divide-y divide-[#E8ECF0]">
                                             {categoryEntries.map((entry) => (
-                                                <tr
-                                                    key={entry.id}
-                                                    className={`hover:bg-[#F7F9FB] ${entry.is_archived ? 'opacity-60' : ''}`}
-                                                >
+                                                <tr key={entry.id} className="hover:bg-[#F7F9FB]">
                                                     <td className="px-3 py-3">
                                                         <input
                                                             type="checkbox"
@@ -500,12 +450,11 @@ export default function PriceEntryList({
                                                                         Tylko cennik
                                                                     </span>
                                                                 )}
-                                                                {!entry.is_active &&
-                                                                    !entry.is_archived && (
-                                                                        <span className="ml-2 inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-medium text-rose-700">
-                                                                            Ukryty
-                                                                        </span>
-                                                                    )}
+                                                                {!entry.is_active && (
+                                                                    <span className="ml-2 inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-medium text-rose-700">
+                                                                        Ukryty
+                                                                    </span>
+                                                                )}
                                                                 {entry.subcategory && (
                                                                     <span className="block text-xs text-[#8FA0B4]">
                                                                         {entry.subcategory}
@@ -551,11 +500,7 @@ export default function PriceEntryList({
                                                         </span>
                                                     </td>
                                                     <td className="px-4 py-3 text-center">
-                                                        {entry.is_archived ? (
-                                                            <span className="px-2 py-1 text-xs rounded-full bg-amber-100 text-amber-700">
-                                                                Archiwum
-                                                            </span>
-                                                        ) : entry.is_active ? (
+                                                        {entry.is_active ? (
                                                             <span className="px-2 py-1 text-xs rounded-full bg-[#EAF6EF] text-[#0F7A52]">
                                                                 Aktywny
                                                             </span>
@@ -567,64 +512,37 @@ export default function PriceEntryList({
                                                     </td>
                                                     <td className="px-4 py-3">
                                                         <div className="flex items-center justify-end gap-1">
-                                                            {entry.is_archived ? (
-                                                                <button
-                                                                    onClick={() => onRestore(entry)}
-                                                                    disabled={
-                                                                        pendingRowId === entry.id
-                                                                    }
-                                                                    className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors disabled:opacity-50"
-                                                                    title="Przywróć"
-                                                                >
-                                                                    <ArchiveRestore size={16} />
-                                                                </button>
-                                                            ) : (
-                                                                <button
-                                                                    onClick={() =>
-                                                                        onToggleActive(entry)
-                                                                    }
-                                                                    disabled={
-                                                                        pendingRowId === entry.id
-                                                                    }
-                                                                    className={`p-2 rounded-lg transition-colors disabled:opacity-50 ${
-                                                                        entry.is_active
-                                                                            ? 'text-amber-600 hover:bg-amber-50'
-                                                                            : 'text-emerald-600 hover:bg-emerald-50'
-                                                                    }`}
-                                                                    title={
-                                                                        entry.is_active
-                                                                            ? 'Dezaktywuj'
-                                                                            : 'Aktywuj'
-                                                                    }
-                                                                >
-                                                                    <Power size={16} />
-                                                                </button>
-                                                            )}
+                                                            <button
+                                                                onClick={() =>
+                                                                    onToggleActive(entry)
+                                                                }
+                                                                disabled={pendingRowId === entry.id}
+                                                                className={`p-2 rounded-lg transition-colors duration-200 ease-in-out disabled:opacity-50 ${
+                                                                    entry.is_active
+                                                                        ? 'text-amber-600 hover:bg-amber-50'
+                                                                        : 'text-emerald-600 hover:bg-emerald-50'
+                                                                }`}
+                                                                title={
+                                                                    entry.is_active
+                                                                        ? 'Dezaktywuj'
+                                                                        : 'Aktywuj'
+                                                                }
+                                                            >
+                                                                <Power size={16} />
+                                                            </button>
                                                             <button
                                                                 onClick={() => onEdit(entry)}
                                                                 disabled={pendingRowId === entry.id}
-                                                                className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
+                                                                className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors duration-200 ease-in-out"
                                                                 title="Edytuj"
                                                             >
                                                                 <Edit2 size={16} />
                                                             </button>
-                                                            {!entry.is_archived && (
-                                                                <button
-                                                                    onClick={() => onArchive(entry)}
-                                                                    disabled={
-                                                                        pendingRowId === entry.id
-                                                                    }
-                                                                    className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors disabled:opacity-50"
-                                                                    title="Archiwizuj"
-                                                                >
-                                                                    <Archive size={16} />
-                                                                </button>
-                                                            )}
                                                             <button
                                                                 onClick={() => onDelete(entry)}
                                                                 disabled={pendingRowId === entry.id}
-                                                                className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors disabled:opacity-50"
-                                                                title="Usuń trwale"
+                                                                className="p-2 text-rose-500 hover:bg-rose-50 rounded-lg transition-colors duration-200 ease-in-out disabled:opacity-50"
+                                                                title="Usuń"
                                                             >
                                                                 <Trash2 size={16} />
                                                             </button>

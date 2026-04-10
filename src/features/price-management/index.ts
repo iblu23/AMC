@@ -15,7 +15,7 @@ export type {
     PaginatedResponse,
     PriceDuplicateRequest,
     PriceCreateRequest,
-    PriceArchiveRequest,
+    PriceDeleteRequest,
     TaxConfig,
     InsuranceBillingInfo,
     PriceAdditionalCostItem,
@@ -32,7 +32,7 @@ export {
     priceAuditFiltersSchema,
     priceDuplicateRequestSchema,
     priceCreateRequestSchema,
-    priceArchiveRequestSchema,
+    priceDeleteRequestSchema,
     priceExportRequestSchema,
 } from './validation';
 
@@ -43,6 +43,6 @@ export type {
     PriceAuditFiltersInput,
     PriceDuplicateInput,
     PriceCreateInput,
-    PriceArchiveInput,
+    PriceDeleteInput,
     PriceExportInput,
 } from './validation';

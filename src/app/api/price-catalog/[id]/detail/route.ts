@@ -94,7 +94,7 @@ async function GETHandler(request: NextRequest, { params }: { params: Promise<{ 
                 pc.name, pc.slug, pc.category, pc.subcategory, pc.description,
                 pc.duration_minutes, pc.image_url,
                 pc.price, pc.price_text, pc.pricing_config,
-                pc.is_active, pc.is_archived,
+                pc.is_active,
                 COALESCE(pc.is_price_list_only, 0) as is_price_list_only
             FROM price_catalog_entries pc
             WHERE pc.id = $1

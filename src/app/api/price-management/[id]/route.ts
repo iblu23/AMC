@@ -4,7 +4,7 @@ import { requirePriceManage } from '../auth';
 import { priceUpdateSchema } from '@/domains/price-management/validation';
 import {
     updatePriceEntry,
-    permanentlyDeletePriceEntries,
+    deletePriceEntries,
     PriceManagementError,
 } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
@@ -107,7 +107,7 @@ async function DELETEHandler(
             );
         }
 
-        const result = await permanentlyDeletePriceEntries([entryId]);
+        const result = await deletePriceEntries([entryId]);
         invalidateProceduresContent();
 
         return NextResponse.json({ success: true, data: result });
