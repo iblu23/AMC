@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Clock, Edit2, GripVertical, Power } from 'lucide-react';
+import { ChevronDown, ChevronRight, Clock, Edit2, GripVertical, Power, Trash2 } from 'lucide-react';
 import {
     DndContext,
     closestCenter,
@@ -28,9 +28,12 @@ type SortableCategoryProps = {
     collapsedCategories: Set<string>;
     pendingRowId: number | null;
     exchangeRates: ExchangeRatesSnapshot | null;
+    selectedIds: Set<number>;
     onToggleCategory: (category: string) => void;
     onEdit: (entry: PriceManagerEntry) => void;
     onToggleActive: (entry: PriceManagerEntry) => void;
+    onToggleSelect: (id: number) => void;
+    onSelectCategory: (ids: number[], selected: boolean) => void;
     canManage?: boolean;
 };
 
@@ -40,9 +43,12 @@ function SortableCategory({
     collapsedCategories,
     pendingRowId,
     exchangeRates,
+    selectedIds,
     onToggleCategory,
     onEdit,
     onToggleActive,
+    onToggleSelect,
+    onSelectCategory,
     canManage,
 }: SortableCategoryProps) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -91,6 +97,33 @@ function SortableCategory({
                     <table className="w-full">
                         <thead className="bg-[#F7F9FB]">
                             <tr>
+                                <th className="pl-4 pr-2 py-3 w-8">
+                                    <input
+                                        type="checkbox"
+                                        aria-label={`Zaznacz wszystkich w kategorii ${category}`}
+                                        checked={
+                                            categoryEntries.length > 0 &&
+                                            categoryEntries.every((e) => selectedIds.has(e.id))
+                                        }
+                                        ref={(el) => {
+                                            if (el)
+                                                el.indeterminate =
+                                                    categoryEntries.some((e) =>
+                                                        selectedIds.has(e.id)
+                                                    ) &&
+                                                    !categoryEntries.every((e) =>
+                                                        selectedIds.has(e.id)
+                                                    );
+                                        }}
+                                        onChange={(ev) =>
+                                            onSelectCategory(
+                                                categoryEntries.map((e) => e.id),
+                                                ev.target.checked
+                                            )
+                                        }
+                                        className="w-4 h-4 rounded border-[#C8D1DB] text-[#1D5394] cursor-pointer"
+                                    />
+                                </th>
                                 <th className="px-4 py-3 text-left text-sm font-medium text-[#5A6A7E]">
                                     Nazwa
                                 </th>
@@ -113,7 +146,19 @@ function SortableCategory({
                         </thead>
                         <tbody className="divide-y divide-[#E8ECF0]">
                             {categoryEntries.map((entry) => (
-                                <tr key={entry.id} className="hover:bg-[#F7F9FB]">
+                                <tr
+                                    key={entry.id}
+                                    className={`hover:bg-[#F7F9FB] transition-colors duration-150 ${selectedIds.has(entry.id) ? 'bg-[#F0F6FF]' : ''}`}
+                                >
+                                    <td className="pl-4 pr-2 py-3 w-8">
+                                        <input
+                                            type="checkbox"
+                                            aria-label={`Zaznacz ${entry.name}`}
+                                            checked={selectedIds.has(entry.id)}
+                                            onChange={() => onToggleSelect(entry.id)}
+                                            className="w-4 h-4 rounded border-[#C8D1DB] text-[#1D5394] cursor-pointer"
+                                        />
+                                    </td>
                                     <td className="px-4 py-3">
                                         <div className="flex items-center gap-3">
                                             <div className="w-8 h-8 rounded-lg bg-[#EAF1FB] flex items-center justify-center text-[#1D5394] font-bold text-xs flex-shrink-0">
@@ -202,6 +247,13 @@ function SortableCategory({
                                                         icon: <Power size={14} />,
                                                         disabled: pendingRowId === entry.id,
                                                     },
+                                                    {
+                                                        key: 'delete',
+                                                        label: 'Usuń',
+                                                        onSelect: () => onToggleSelect(entry.id),
+                                                        icon: <Trash2 size={14} />,
+                                                        disabled: pendingRowId === entry.id,
+                                                    },
                                                 ]}
                                             />
                                         </div>
@@ -221,9 +273,12 @@ type PriceEntryListProps = {
     collapsedCategories: Set<string>;
     pendingRowId: number | null;
     exchangeRates: ExchangeRatesSnapshot | null;
+    selectedIds: Set<number>;
     onToggleCategory: (category: string) => void;
     onEdit: (entry: PriceManagerEntry) => void;
     onToggleActive: (entry: PriceManagerEntry) => void;
+    onToggleSelect: (id: number) => void;
+    onSelectAll: (ids: number[], selected: boolean) => void;
     entries: PriceManagerEntry[];
     entriesTotal: number;
     entriesPage: number;
@@ -241,9 +296,12 @@ export default function PriceEntryList({
     collapsedCategories,
     pendingRowId,
     exchangeRates,
+    selectedIds,
     onToggleCategory,
     onEdit,
     onToggleActive,
+    onToggleSelect,
+    onSelectAll,
     entries,
     entriesTotal,
     entriesPage,
@@ -301,9 +359,12 @@ export default function PriceEntryList({
                                 collapsedCategories={collapsedCategories}
                                 pendingRowId={pendingRowId}
                                 exchangeRates={exchangeRates}
+                                selectedIds={selectedIds}
                                 onToggleCategory={onToggleCategory}
                                 onEdit={onEdit}
                                 onToggleActive={onToggleActive}
+                                onToggleSelect={onToggleSelect}
+                                onSelectCategory={onSelectAll}
                                 canManage={canManage}
                             />
                         ))}
@@ -333,6 +394,35 @@ export default function PriceEntryList({
                                     <table className="w-full">
                                         <thead className="bg-[#F7F9FB]">
                                             <tr>
+                                                <th className="pl-4 pr-2 py-3 w-8">
+                                                    <input
+                                                        type="checkbox"
+                                                        aria-label={`Zaznacz wszystkich w kategorii ${category}`}
+                                                        checked={
+                                                            categoryEntries.length > 0 &&
+                                                            categoryEntries.every((e) =>
+                                                                selectedIds.has(e.id)
+                                                            )
+                                                        }
+                                                        ref={(el) => {
+                                                            if (el)
+                                                                el.indeterminate =
+                                                                    categoryEntries.some((e) =>
+                                                                        selectedIds.has(e.id)
+                                                                    ) &&
+                                                                    !categoryEntries.every((e) =>
+                                                                        selectedIds.has(e.id)
+                                                                    );
+                                                        }}
+                                                        onChange={(ev) =>
+                                                            onSelectAll(
+                                                                categoryEntries.map((e) => e.id),
+                                                                ev.target.checked
+                                                            )
+                                                        }
+                                                        className="w-4 h-4 rounded border-[#C8D1DB] text-[#1D5394] cursor-pointer"
+                                                    />
+                                                </th>
                                                 <th className="px-4 py-3 text-left text-sm font-medium text-[#5A6A7E]">
                                                     Nazwa
                                                 </th>
@@ -355,7 +445,21 @@ export default function PriceEntryList({
                                         </thead>
                                         <tbody className="divide-y divide-[#E8ECF0]">
                                             {categoryEntries.map((entry) => (
-                                                <tr key={entry.id} className="hover:bg-[#F7F9FB]">
+                                                <tr
+                                                    key={entry.id}
+                                                    className={`hover:bg-[#F7F9FB] transition-colors duration-150 ${selectedIds.has(entry.id) ? 'bg-[#F0F6FF]' : ''}`}
+                                                >
+                                                    <td className="pl-4 pr-2 py-3 w-8">
+                                                        <input
+                                                            type="checkbox"
+                                                            aria-label={`Zaznacz ${entry.name}`}
+                                                            checked={selectedIds.has(entry.id)}
+                                                            onChange={() =>
+                                                                onToggleSelect(entry.id)
+                                                            }
+                                                            className="w-4 h-4 rounded border-[#C8D1DB] text-[#1D5394] cursor-pointer"
+                                                        />
+                                                    </td>
                                                     <td className="px-4 py-3">
                                                         <div className="flex items-center gap-3">
                                                             <div className="w-8 h-8 rounded-lg bg-[#EAF1FB] flex items-center justify-center text-[#1D5394] font-bold text-xs flex-shrink-0">
@@ -457,6 +561,19 @@ export default function PriceEntryList({
                                                                 title="Edytuj"
                                                             >
                                                                 <Edit2 size={16} />
+                                                            </button>
+                                                            <button
+                                                                onClick={() =>
+                                                                    onToggleSelect(entry.id)
+                                                                }
+                                                                disabled={pendingRowId === entry.id}
+                                                                className="p-2 text-[#8FA0B4] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors duration-200 ease-in-out"
+                                                                title="Zaznacz do usunięcia"
+                                                                aria-pressed={selectedIds.has(
+                                                                    entry.id
+                                                                )}
+                                                            >
+                                                                <Trash2 size={16} />
                                                             </button>
                                                         </div>
                                                     </td>

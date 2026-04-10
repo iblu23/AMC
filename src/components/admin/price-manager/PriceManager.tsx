@@ -36,7 +36,7 @@ import PriceEntryForm, {
     type AdditionalFieldInput,
     type AdditionalCostInput,
 } from './PriceEntryForm';
-import { Plus, Download, FileText } from 'lucide-react';
+import { Plus, Download, FileText, Trash2 } from 'lucide-react';
 
 // ─── Types ─────────────
 
@@ -241,6 +241,10 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
     // Row actions
     const [pendingRowId, setPendingRowId] = useState<number | null>(null);
+
+    // Batch selection
+    const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+    const [batchDeleting, setBatchDeleting] = useState(false);
 
     const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(new Set());
     const [categoryOrder, setCategoryOrder] = useState<string[]>([]);
@@ -883,6 +887,48 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         });
     }, []);
 
+    const handleToggleSelect = useCallback((id: number) => {
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+        });
+    }, []);
+
+    const handleSelectAll = useCallback((ids: number[], selected: boolean) => {
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            for (const id of ids) {
+                if (selected) next.add(id);
+                else next.delete(id);
+            }
+            return next;
+        });
+    }, []);
+
+    const handleBatchDelete = useCallback(async () => {
+        if (selectedIds.size === 0) return;
+        if (
+            !confirm(
+                `Czy na pewno chcesz trwale usunąć ${selectedIds.size} ${selectedIds.size === 1 ? 'pozycję' : 'pozycji'} cennika? Ta operacja jest nieodwracalna.`
+            )
+        )
+            return;
+
+        setBatchDeleting(true);
+        try {
+            const ids = [...selectedIds];
+            await adminApi.batchDeletePriceEntries(ids);
+            setSelectedIds(new Set());
+            await loadData();
+        } catch (error) {
+            alert(error instanceof Error ? error.message : 'Nie udało się usunąć pozycji');
+        } finally {
+            setBatchDeleting(false);
+        }
+    }, [selectedIds, loadData]);
+
     // ─── Export ─────────────
 
     const handleExport = useCallback(async (format: 'csv' | 'json') => {
@@ -967,6 +1013,17 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     </div>
                 </div>
                 <div className="flex gap-2">
+                    {canManage && selectedIds.size > 0 && (
+                        <button
+                            onClick={() => void handleBatchDelete()}
+                            disabled={batchDeleting}
+                            className="flex items-center gap-2 px-3 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700 disabled:opacity-50 transition-colors text-sm"
+                            aria-label={`Usuń zaznaczone (${selectedIds.size})`}
+                        >
+                            <Trash2 size={16} />
+                            {batchDeleting ? 'Usuwanie…' : `Usuń zaznaczone (${selectedIds.size})`}
+                        </button>
+                    )}
                     <button
                         onClick={handleOpenCreate}
                         className="flex items-center gap-2 px-3 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors text-sm"
@@ -1088,9 +1145,12 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 collapsedCategories={collapsedCategories}
                 pendingRowId={pendingRowId}
                 exchangeRates={exchangeRates}
+                selectedIds={selectedIds}
                 onToggleCategory={toggleCategory}
                 onEdit={handleEditEntry}
                 onToggleActive={handleToggleActive}
+                onToggleSelect={handleToggleSelect}
+                onSelectAll={handleSelectAll}
                 entries={entries}
                 entriesTotal={entriesTotal}
                 entriesPage={entriesPage}

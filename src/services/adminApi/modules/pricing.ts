@@ -288,6 +288,13 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         });
     },
 
+    batchDeletePriceEntries(ids: number[]) {
+        return client.request<{ deleted: number }>('/price-management/delete', {
+            method: 'DELETE',
+            body: JSON.stringify({ ids }),
+        });
+    },
+
     async getPriceAuditLog(filters?: {
         procedure_id?: number;
         staff_id?: number;

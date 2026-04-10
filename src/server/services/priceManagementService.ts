@@ -1670,6 +1670,66 @@ export async function exportPriceData(
     });
 }
 
+// ─── Batch Delete ─────────────
+
+export async function deletePriceEntries(
+    ids: number[],
+    userId: number | null,
+    userName: string | null,
+    ipAddress: string | null
+): Promise<{ deleted: number }> {
+    if (ids.length === 0) return { deleted: 0 };
+    if (ids.length > 200) {
+        throw new PriceManagementError('Cannot delete more than 200 entries at once', 400);
+    }
+
+    await assertSchemaReady();
+
+    // Verify all requested entries exist (and are not already archived)
+    const existing = await db
+        .select({ id: priceCatalogEntries.id, name: priceCatalogEntries.name })
+        .from(priceCatalogEntries)
+        .where(and(inArray(priceCatalogEntries.id, ids), eq(priceCatalogEntries.isArchived, 0)));
+
+    if (existing.length === 0) {
+        throw new PriceManagementError('No matching price entries found', 404);
+    }
+
+    const validIds = existing.map((e) => e.id);
+
+    await db
+        .update(priceCatalogEntries)
+        .set({ isArchived: 1, updatedAt: new Date() })
+        .where(inArray(priceCatalogEntries.id, validIds));
+
+    // Audit trail — one record per deleted entry
+    for (const entry of existing) {
+        await recordPriceAuditEntry({
+            procedureId: null,
+            staffId: null,
+            changeType: 'delete',
+            oldPrice: null,
+            newPrice: null,
+            oldPriceText: null,
+            newPriceText: null,
+            oldPricingConfig: null,
+            newPricingConfig: null,
+            changedBy: userId,
+            changedByName: userName,
+            ipAddress,
+            userAgent: null,
+            metadata: {
+                price_catalog_entry_id: entry.id,
+                deleted_name: entry.name,
+                batch_delete: true,
+                batch_size: validIds.length,
+            },
+        });
+    }
+
+    return { deleted: validIds.length };
+}
+
 // ─── Error class ─────────────
 
 export class PriceManagementError extends Error {
