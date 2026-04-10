@@ -1171,7 +1171,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                         onClick={() => void handleBulkDelete()}
                         className="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-sm hover:bg-rose-700 transition-colors"
                     >
-                        Usuń trwale
+                        Usuń
                     </button>
                     <button
                         onClick={() => setSelectedIds(new Set())}
