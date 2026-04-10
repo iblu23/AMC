@@ -50,6 +50,7 @@ import {
     createPriceManagerSubcategory as repoCreateSubcategory,
     updatePriceManagerSubcategory as repoUpdateSubcategory,
     upsertPriceManagerProcedureNameOption,
+    removePriceManagerProcedureNameOptionsByProcedureIds,
     type PriceManagerCategoryOption,
     type PriceManagerProcedureNameOption,
     type PriceManagerAdditionalCostLabelOption,
@@ -235,9 +236,13 @@ async function resolveLinkedProcedure(
             excludeEntryId != null
                 ? and(
                       eq(priceCatalogEntries.procedureId, normalizedProcedureId),
+                      eq(priceCatalogEntries.isArchived, 0),
                       ne(priceCatalogEntries.id, excludeEntryId)
                   )
-                : eq(priceCatalogEntries.procedureId, normalizedProcedureId)
+                : and(
+                      eq(priceCatalogEntries.procedureId, normalizedProcedureId),
+                      eq(priceCatalogEntries.isArchived, 0)
+                  )
         )
         .limit(1);
 
@@ -589,7 +594,7 @@ export async function listPriceEntries(
     const sortBy = filters.sortBy ?? 'name';
     const sortOrder = filters.sortOrder ?? 'asc';
 
-    const conditions = [];
+    const conditions = [eq(priceCatalogEntries.isArchived, 0)];
 
     if (filters.search) {
         const pattern = `%${filters.search.toLowerCase()}%`;
@@ -652,7 +657,7 @@ export async function listPriceEntries(
             updated_at: priceCatalogEntries.updatedAt,
         })
         .from(priceCatalogEntries)
-        .where(conditions.length > 0 ? and(...conditions) : undefined);
+        .where(and(...conditions));
 
     const data = await enrichPriceEntries(rows);
 
@@ -714,7 +719,8 @@ export async function getPriceManagerStats(): Promise<PriceManagerStats> {
                 price: priceCatalogEntries.price,
                 is_active: priceCatalogEntries.isActive,
             })
-            .from(priceCatalogEntries),
+            .from(priceCatalogEntries)
+            .where(eq(priceCatalogEntries.isArchived, 0)),
         db.select({ count: sql<number>`COUNT(*)`.as('count') }).from(priceCatalogDoctorOverrides),
     ]);
 
@@ -769,7 +775,8 @@ export async function listPriceCategories(): Promise<
     const [entries, managedCategories, dbProcedureCategories] = await Promise.all([
         db
             .select({ category: priceCatalogEntries.category, price: priceCatalogEntries.price })
-            .from(priceCatalogEntries),
+            .from(priceCatalogEntries)
+            .where(eq(priceCatalogEntries.isArchived, 0)),
         repoListCategories(),
         db
             .select({
@@ -1023,7 +1030,7 @@ export async function updatePriceEntry(
             price_range_max: priceCatalogEntries.priceRangeMax,
         })
         .from(priceCatalogEntries)
-        .where(eq(priceCatalogEntries.id, entryId))
+        .where(and(eq(priceCatalogEntries.id, entryId), eq(priceCatalogEntries.isArchived, 0)))
         .limit(1);
 
     if (current.length === 0) {
@@ -1257,7 +1264,7 @@ export async function bulkUpdatePriceEntries(
                 pricing_config: priceCatalogEntries.pricingConfig,
             })
             .from(priceCatalogEntries)
-            .where(eq(priceCatalogEntries.id, update.id))
+            .where(and(eq(priceCatalogEntries.id, update.id), eq(priceCatalogEntries.isArchived, 0)))
             .limit(1);
 
         if (current.length === 0) continue;
@@ -1353,7 +1360,7 @@ export async function duplicatePriceEntry(
             pricing_config: priceCatalogEntries.pricingConfig,
         })
         .from(priceCatalogEntries)
-        .where(eq(priceCatalogEntries.id, sourceId))
+        .where(and(eq(priceCatalogEntries.id, sourceId), eq(priceCatalogEntries.isArchived, 0)))
         .limit(1);
 
     if (source.length === 0) {
@@ -1593,7 +1600,7 @@ export async function exportPriceData(
 ): Promise<PriceExportRow[]> {
     await assertSchemaReady();
 
-    const conditions = [];
+    const conditions = [eq(priceCatalogEntries.isArchived, 0)];
 
     if (category) {
         conditions.push(eq(priceCatalogEntries.category, category));
@@ -1618,7 +1625,7 @@ export async function exportPriceData(
             updated_at: priceCatalogEntries.updatedAt,
         })
         .from(priceCatalogEntries)
-        .where(conditions.length > 0 ? and(...conditions) : undefined)
+        .where(and(...conditions))
         .orderBy(asc(priceCatalogEntries.category), asc(priceCatalogEntries.name));
 
     const doctorOverrideCountMap = await loadDoctorOverrideCountMap(result.map((row) => row.id));
@@ -1685,24 +1692,29 @@ export async function deletePriceEntries(
 
     await assertSchemaReady();
 
-    // Verify all requested entries exist (and are not already archived)
     const existing = await db
-        .select({ id: priceCatalogEntries.id, name: priceCatalogEntries.name })
+        .select({
+            id: priceCatalogEntries.id,
+            name: priceCatalogEntries.name,
+            procedure_id: priceCatalogEntries.procedureId,
+        })
         .from(priceCatalogEntries)
-        .where(and(inArray(priceCatalogEntries.id, ids), eq(priceCatalogEntries.isArchived, 0)));
+        .where(inArray(priceCatalogEntries.id, ids));
 
     if (existing.length === 0) {
         throw new PriceManagementError('No matching price entries found', 404);
     }
 
     const validIds = existing.map((e) => e.id);
+    const linkedProcedureIds = [
+        ...new Set(
+            existing
+                .map((e) => e.procedure_id)
+                .filter((pid): pid is number => typeof pid === 'number' && pid > 0)
+        ),
+    ];
 
-    await db
-        .update(priceCatalogEntries)
-        .set({ isArchived: 1, updatedAt: new Date() })
-        .where(inArray(priceCatalogEntries.id, validIds));
-
-    // Audit trail — one record per deleted entry
+    // Audit trail — one record per deleted entry (before row removal)
     for (const entry of existing) {
         await recordPriceAuditEntry({
             procedureId: null,
@@ -1723,9 +1735,16 @@ export async function deletePriceEntries(
                 deleted_name: entry.name,
                 batch_delete: true,
                 batch_size: validIds.length,
+                hard_delete: true,
             },
         });
     }
+
+    await db.delete(priceCatalogEntries).where(inArray(priceCatalogEntries.id, validIds));
+
+    await removePriceManagerProcedureNameOptionsByProcedureIds(linkedProcedureIds);
+
+    invalidateProceduresContent();
 
     return { deleted: validIds.length };
 }

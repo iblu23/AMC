@@ -4,7 +4,6 @@ import { requirePriceManage } from '../auth';
 import { deletePriceEntries, PriceManagementError } from '@/server/services/priceManagementService';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { log } from '@/lib/logger';
-import { invalidateProceduresContent } from '@/lib/cache';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
@@ -28,8 +27,6 @@ async function DELETEHandler(request: NextRequest) {
             request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip') ?? null;
 
         const result = await deletePriceEntries(ids, auth.user.id, auth.user.email, ipAddress);
-
-        invalidateProceduresContent();
 
         return NextResponse.json({ success: true, deleted: result.deleted });
     } catch (error) {

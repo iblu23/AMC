@@ -188,7 +188,6 @@
         "@storybook/react": "^10.2.3",
         "@storybook/react-vite": "^10.2.3",
         "@storybook/test": "^8.5.0",
-        "@squoosh/cli": "^0.7.3",
         "@tanstack/react-query-devtools": "^5.91.3",
         "@testing-library/jest-dom": "^6.9.1",
         "@testing-library/react": "^16.3.2",
