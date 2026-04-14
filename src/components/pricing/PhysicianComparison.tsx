@@ -62,12 +62,10 @@ function PhysicianRow({
     dp,
     allDoctors,
     t,
-    isMedian,
 }: {
     dp: DoctorPrice;
     allDoctors: PricingDoctor[];
     t: (key: string, fallback?: string) => string;
-    isMedian: boolean;
 }) {
     const doctor = allDoctors.find((d) => d.id === dp.staffId);
     const displayName = dp.staffName || t('unifiedPricing.clinicDefault', 'Clinic default');
@@ -104,18 +102,6 @@ function PhysicianRow({
                             style={{ fontFamily: procedureDisplayFontFamily }}
                         >
                             {doctor.title}
-                        </span>
-                    )}
-                    {/* "Most chosen" badge for median physician */}
-                    {isMedian && (
-                        <span
-                            className="inline-flex items-center rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#775262]"
-                            style={{
-                                background: 'rgba(174,145,157,0.18)',
-                                border: '1px solid rgba(119,82,98,0.16)',
-                            }}
-                        >
-                            {t('unifiedPricing.mostChosen', 'Most chosen')}
                         </span>
                     )}
                 </div>
@@ -166,7 +152,6 @@ export default function PhysicianComparison({
     if (namedDoctors.length === 0) return null;
 
     const hasMultiple = namedDoctors.length > 1;
-    const medianIndex = hasMultiple ? Math.floor(namedDoctors.length / 2) : -1;
 
     const doctorKeyFor = (dp: DoctorPrice, index: number) => {
         const staffKey = dp.staffId != null ? String(dp.staffId) : 'no-staff-id';
@@ -218,12 +203,7 @@ export default function PhysicianComparison({
                         className="relative"
                         style={{ borderColor: 'rgba(174,145,157,0.18)' }}
                     >
-                        <PhysicianRow
-                            dp={dp}
-                            allDoctors={allDoctors}
-                            t={t}
-                            isMedian={idx === medianIndex}
-                        />
+                        <PhysicianRow dp={dp} allDoctors={allDoctors} t={t} />
                     </div>
                 ))}
             </div>
