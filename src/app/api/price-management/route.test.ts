@@ -326,7 +326,11 @@ describe('POST /api/price-management', () => {
 
         expect(response.status).toBe(200);
         expect(payload).toEqual({ success: true });
-        expect(managedDeleteProcedureNameMock).toHaveBeenCalledWith(21);
+        expect(managedDeleteProcedureNameMock).toHaveBeenCalledWith(
+            21,
+            { id: 1, email: 'admin@example.com' },
+            null
+        );
     });
 
     it('deletes managed subcategory for action=delete-subcategory', async () => {

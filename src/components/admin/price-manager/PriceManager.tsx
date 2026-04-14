@@ -287,10 +287,9 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const allProcedureNames = useMemo(() => {
         const s = new Set<string>();
         for (const n of procedureNameOptions) if (n?.trim()) s.add(n.trim());
-        for (const option of procedureOptions) if (option.name?.trim()) s.add(option.name.trim());
         for (const n of managedProcNames) if (n.name?.trim()) s.add(n.name.trim());
         return [...s].sort((a, b) => a.localeCompare(b, 'pl'));
-    }, [procedureNameOptions, procedureOptions, managedProcNames]);
+    }, [procedureNameOptions, managedProcNames]);
 
     const allAdditionalCostLabels = useMemo(() => {
         const uniqueByLower = new Map<string, string>();
@@ -677,7 +676,9 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const handleDeleteProcedureName = useCallback(
         async (id: number, name: string) => {
             if (
-                !confirm(`Czy na pewno chcesz usunąć nazwę zabiegu „${name}” z zapisanych opcji?`)
+                !confirm(
+                    `Czy na pewno chcesz usunąć nazwę zabiegu „${name}”? Powiązane pozycje cennika zostaną usunięte z bazy.`
+                )
             ) {
                 return;
             }

@@ -206,7 +206,9 @@ async function POSTHandler(request: NextRequest) {
 
         if (action === 'delete-procedure-name') {
             const { id } = managedIdSchema.parse(body);
-            await managedDeleteProcedureName(id);
+            const ipAddress =
+                request.headers.get('x-forwarded-for') ?? request.headers.get('x-real-ip') ?? null;
+            await managedDeleteProcedureName(id, auth.user, ipAddress);
             return NextResponse.json({ success: true });
         }
 

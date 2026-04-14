@@ -10,7 +10,7 @@ import {
     staffProcedures,
     staff,
 } from '@/db/schema';
-import { and, asc, desc, eq, gte, inArray, lte, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, lte, ne, or, sql } from 'drizzle-orm';
 import type {
     PriceEntry,
     PriceAdditionalCostItem,
@@ -55,6 +55,7 @@ import {
     upsertPriceManagerProcedureNameOption,
     removePriceManagerProcedureNameOptionsByProcedureIds,
     type PriceManagerCategoryOption,
+    type DeletedPriceManagerProcedureNameOption,
     type PriceManagerProcedureNameOption,
     type PriceManagerAdditionalCostLabelOption,
     type PriceManagerSubcategoryOption,
@@ -1845,8 +1846,54 @@ export async function managedUpdateProcedureName(
     return withManagedOptionError(() => repoUpdateProcName(id, name));
 }
 
-export async function managedDeleteProcedureName(id: number): Promise<void> {
-    return withManagedOptionError(() => repoDeleteProcName(id));
+function buildManagedProcedureNameEntryDeleteConditions(
+    deletedOption: DeletedPriceManagerProcedureNameOption
+) {
+    const conditions = [];
+
+    if (deletedOption.procedure_id != null && deletedOption.procedure_id > 0) {
+        conditions.push(eq(priceCatalogEntries.procedureId, deletedOption.procedure_id));
+    }
+
+    const normalizedName = deletedOption.name.trim();
+    if (normalizedName) {
+        conditions.push(
+            sql`LOWER(COALESCE(${priceCatalogEntries.name}, '')) = LOWER(${normalizedName})`
+        );
+        conditions.push(
+            sql`LOWER(COALESCE(${priceCatalogEntries.procedureName}, '')) = LOWER(${normalizedName})`
+        );
+    }
+
+    return conditions;
+}
+
+export async function managedDeleteProcedureName(
+    id: number,
+    user: JwtPayload | null = null,
+    ipAddress: string | null = null
+): Promise<void> {
+    const deletedOption = await withManagedOptionError(() => repoDeleteProcName(id));
+    const deleteConditions = buildManagedProcedureNameEntryDeleteConditions(deletedOption);
+
+    if (deleteConditions.length === 0) {
+        invalidateProceduresContent();
+        return;
+    }
+
+    const linkedEntries = await db
+        .select({ id: priceCatalogEntries.id })
+        .from(priceCatalogEntries)
+        .where(deleteConditions.length === 1 ? deleteConditions[0] : or(...deleteConditions));
+
+    const linkedEntryIds = [...new Set(linkedEntries.map((entry) => entry.id))];
+
+    if (linkedEntryIds.length === 0) {
+        invalidateProceduresContent();
+        return;
+    }
+
+    await deletePriceEntries(linkedEntryIds, user?.id ?? null, user?.email ?? null, ipAddress);
 }
 
 // ─── Additional Cost Label Management CRUD ─────────────

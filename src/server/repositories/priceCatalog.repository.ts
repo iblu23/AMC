@@ -786,6 +786,12 @@ export interface PriceManagerProcedureNameOption {
     updated_at: string;
 }
 
+export interface DeletedPriceManagerProcedureNameOption {
+    id: number;
+    name: string;
+    procedure_id: number | null;
+}
+
 export async function listPriceManagerProcedureNames(): Promise<PriceManagerProcedureNameOption[]> {
     await assertSchemaReady();
 
@@ -889,11 +895,17 @@ export async function updatePriceManagerProcedureName(
     return result[0];
 }
 
-export async function deletePriceManagerProcedureName(id: number): Promise<void> {
+export async function deletePriceManagerProcedureName(
+    id: number
+): Promise<DeletedPriceManagerProcedureNameOption> {
     await assertSchemaReady();
 
     const [current] = await db
-        .select({ id: priceManagerProcedureNameOptions.id })
+        .select({
+            id: priceManagerProcedureNameOptions.id,
+            name: priceManagerProcedureNameOptions.name,
+            procedure_id: priceManagerProcedureNameOptions.procedureId,
+        })
         .from(priceManagerProcedureNameOptions)
         .where(eq(priceManagerProcedureNameOptions.id, id))
         .limit(1);
@@ -905,6 +917,8 @@ export async function deletePriceManagerProcedureName(id: number): Promise<void>
     await db
         .delete(priceManagerProcedureNameOptions)
         .where(eq(priceManagerProcedureNameOptions.id, id));
+
+    return current;
 }
 
 // ─── Additional Cost Label CRUD ─────────────
