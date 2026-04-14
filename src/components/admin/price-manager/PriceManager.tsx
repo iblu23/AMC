@@ -617,7 +617,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             const entry = entries.find((item) => item.id === entryId);
             if (!entry) return;
 
-            const categoryName = entry.category || 'Inne';
+            const categoryName = entry.category?.trim() || 'Inne';
             const categoryEntries = groupedEntries[categoryName] ?? [];
             if (categoryEntries.length <= 1) return;
 
@@ -647,7 +647,8 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
     const handleEntryDragEnd = useCallback(
         async (category: string, activeId: number, overId: number) => {
-            const categoryEntries = groupedEntries[category] ?? [];
+            const normalizedCategory = category.trim() || 'Inne';
+            const categoryEntries = groupedEntries[normalizedCategory] ?? [];
             if (categoryEntries.length <= 1) return;
 
             const oldIndex = categoryEntries.findIndex((e) => e.id === activeId);
@@ -658,12 +659,40 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             const [moved] = reordered.splice(oldIndex, 1);
             reordered.splice(newIndex, 0, moved);
 
+            const reorderedIds = reordered.map((item) => item.id);
+
+            // Optimistic reorder in UI so dropped row does not snap back while saving.
+            setEntries((prev) => {
+                const byId = new Map(prev.map((item) => [item.id, item]));
+                const categoryIdSet = new Set(reorderedIds);
+                const reorderedItems = reorderedIds
+                    .map((id) => byId.get(id))
+                    .filter((item): item is PriceManagerEntry => Boolean(item));
+
+                let cursor = 0;
+                return prev.map((item) => {
+                    const itemCategory = item.category?.trim() || 'Inne';
+                    if (itemCategory !== normalizedCategory || !categoryIdSet.has(item.id)) {
+                        return item;
+                    }
+
+                    const nextItem = reorderedItems[cursor];
+                    cursor += 1;
+                    return nextItem ?? item;
+                });
+            });
+
             setPendingRowId(activeId);
             try {
-                await adminApi.reorderCategoryEntries(
-                    category,
-                    reordered.map((item) => item.id)
-                );
+                await adminApi.reorderCategoryEntries(normalizedCategory, reorderedIds);
+                await loadData();
+            } catch (error) {
+                logger.error('Failed to reorder category entries via drag and drop', {
+                    error,
+                    category: normalizedCategory,
+                    activeId,
+                    overId,
+                });
                 await loadData();
             } finally {
                 setPendingRowId(null);

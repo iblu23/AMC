@@ -785,13 +785,18 @@ export async function managedReorderCategoryEntries(
         throw new PriceManagementError('Entry order contains duplicates', 400);
     }
 
+    const normalizedCategoryLower = normalizedCategory.toLocaleLowerCase('pl-PL');
+    const isFallbackUncategorizedCategory = normalizedCategoryLower === 'inne';
+
     const categoryRows = await db
         .select({ id: priceCatalogEntries.id })
         .from(priceCatalogEntries)
         .where(
             and(
                 eq(priceCatalogEntries.isArchived, 0),
-                sql`LOWER(COALESCE(${priceCatalogEntries.category}, '')) = LOWER(${normalizedCategory})`
+                isFallbackUncategorizedCategory
+                    ? sql`TRIM(COALESCE(${priceCatalogEntries.category}, '')) = '' OR LOWER(TRIM(COALESCE(${priceCatalogEntries.category}, ''))) = 'inne'`
+                    : sql`LOWER(TRIM(COALESCE(${priceCatalogEntries.category}, ''))) = LOWER(${normalizedCategory})`
             )
         );
 
@@ -805,12 +810,14 @@ export async function managedReorderCategoryEntries(
         throw new PriceManagementError('Entry order contains unknown ids', 400);
     }
 
-    for (let index = 0; index < normalizedIds.length; index += 1) {
-        await db
-            .update(priceCatalogEntries)
-            .set({ displayOrder: index, updatedAt: new Date() })
-            .where(eq(priceCatalogEntries.id, normalizedIds[index]));
-    }
+    await db.transaction(async (trx) => {
+        for (let index = 0; index < normalizedIds.length; index += 1) {
+            await trx
+                .update(priceCatalogEntries)
+                .set({ displayOrder: index, updatedAt: new Date() })
+                .where(eq(priceCatalogEntries.id, normalizedIds[index]));
+        }
+    });
 
     invalidateProceduresContent();
 }
