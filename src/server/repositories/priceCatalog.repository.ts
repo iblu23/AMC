@@ -535,20 +535,28 @@ export async function listPriceManagerDropdownOptions(): Promise<{
     );
     const additionalCostLabels = [...costLabelsFromOptions.map((r) => r.name), ...fromCatalog];
 
-    const procedureNameSet = new Set<string>();
+    const procedureNameMap = new Map<string, string>();
     for (const row of namesResult) {
         const normalized = row.name.trim();
-        if (normalized) {
-            procedureNameSet.add(normalized);
+        if (!normalized) {
+            continue;
         }
+
+        procedureNameMap.set(normalized.toLowerCase(), normalized);
     }
-    const procedureNameMap = new Map<string, string>();
+
+    const managedProcedureNameKeys = new Set(procedureNameMap.keys());
     for (const row of priceCatalogNamesResult) {
         const candidates = [row.procedure_name, row.entry_name];
         for (const candidate of candidates) {
             const normalized = candidate?.trim();
             if (!normalized) continue;
+
             const key = normalized.toLowerCase();
+            if (!managedProcedureNameKeys.has(key)) {
+                continue;
+            }
+
             const existing = procedureNameMap.get(key);
             if (
                 !existing ||
@@ -559,17 +567,7 @@ export async function listPriceManagerDropdownOptions(): Promise<{
         }
     }
 
-    for (const normalized of procedureNameMap.values()) {
-        if (normalized) {
-            procedureNameSet.add(normalized);
-        }
-    }
-    for (const row of procedureOptionsResult) {
-        const normalized = row.name.trim();
-        if (normalized) {
-            procedureNameSet.add(normalized);
-        }
-    }
+    const procedureNameSet = new Set(procedureNameMap.values());
 
     return {
         categories: mergeCategories(categoriesResult, procedureCategoriesResult),
