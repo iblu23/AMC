@@ -137,7 +137,9 @@ export const priceEntryFiltersSchema = z.object({
     status: z.enum(['active', 'inactive']).optional(),
     minPrice: z.coerce.number().finite().min(0).optional(),
     maxPrice: z.coerce.number().finite().min(0).optional(),
-    sortBy: z.enum(['name', 'price', 'category', 'updated_at', 'created_at']).optional(),
+    sortBy: z
+        .enum(['display_order', 'name', 'price', 'category', 'updated_at', 'created_at'])
+        .optional(),
     sortOrder: z.enum(['asc', 'desc']).optional(),
     page: z.coerce.number().int().min(1).optional(),
     limit: z.coerce.number().int().min(1).max(200).optional(),

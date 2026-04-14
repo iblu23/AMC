@@ -1,4 +1,14 @@
-import { ChevronDown, ChevronRight, Clock, Edit2, GripVertical, Power, Trash2 } from 'lucide-react';
+import {
+    ArrowDown,
+    ArrowUp,
+    ChevronDown,
+    ChevronRight,
+    Clock,
+    Edit2,
+    GripVertical,
+    Power,
+    Trash2,
+} from 'lucide-react';
 import {
     DndContext,
     closestCenter,
@@ -34,6 +44,7 @@ type SortableCategoryProps = {
     onToggleActive: (entry: PriceManagerEntry) => void;
     onToggleSelect: (id: number) => void;
     onSelectCategory: (ids: number[], selected: boolean) => void;
+    onMoveEntry: (entryId: number, direction: 'up' | 'down') => void;
     canManage?: boolean;
 };
 
@@ -49,6 +60,7 @@ function SortableCategory({
     onToggleActive,
     onToggleSelect,
     onSelectCategory,
+    onMoveEntry,
     canManage,
 }: SortableCategoryProps) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -232,6 +244,29 @@ function SortableCategory({
                                                 ariaLabel={`Akcje dla ${entry.name}`}
                                                 items={[
                                                     {
+                                                        key: 'move-up',
+                                                        label: 'Przesuń wyżej',
+                                                        onSelect: () => onMoveEntry(entry.id, 'up'),
+                                                        icon: <ArrowUp size={14} />,
+                                                        disabled:
+                                                            pendingRowId === entry.id ||
+                                                            categoryEntries[0]?.id === entry.id ||
+                                                            !canManage,
+                                                    },
+                                                    {
+                                                        key: 'move-down',
+                                                        label: 'Przesuń niżej',
+                                                        onSelect: () =>
+                                                            onMoveEntry(entry.id, 'down'),
+                                                        icon: <ArrowDown size={14} />,
+                                                        disabled:
+                                                            pendingRowId === entry.id ||
+                                                            categoryEntries[
+                                                                categoryEntries.length - 1
+                                                            ]?.id === entry.id ||
+                                                            !canManage,
+                                                    },
+                                                    {
                                                         key: 'edit',
                                                         label: 'Edytuj',
                                                         onSelect: () => onEdit(entry),
@@ -290,6 +325,7 @@ type PriceEntryListProps = {
     onEntriesPageChange: (page: number | ((prev: number) => number)) => void;
     categoryIds: string[];
     onCategoryDragEnd: (activeId: string, overId: string) => void;
+    onMoveEntry: (entryId: number, direction: 'up' | 'down') => void;
     canManage?: boolean;
 };
 
@@ -313,6 +349,7 @@ export default function PriceEntryList({
     onEntriesPageChange,
     categoryIds,
     onCategoryDragEnd,
+    onMoveEntry,
     canManage,
 }: PriceEntryListProps) {
     const sensors = useSensors(
@@ -367,6 +404,7 @@ export default function PriceEntryList({
                                 onToggleActive={onToggleActive}
                                 onToggleSelect={onToggleSelect}
                                 onSelectCategory={onSelectAll}
+                                onMoveEntry={onMoveEntry}
                                 canManage={canManage}
                             />
                         ))}
@@ -555,6 +593,37 @@ export default function PriceEntryList({
                                                                 }
                                                             >
                                                                 <Power size={16} />
+                                                            </button>
+                                                            <button
+                                                                onClick={() =>
+                                                                    onMoveEntry(entry.id, 'up')
+                                                                }
+                                                                disabled={
+                                                                    pendingRowId === entry.id ||
+                                                                    categoryEntries[0]?.id ===
+                                                                        entry.id ||
+                                                                    !canManage
+                                                                }
+                                                                className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors duration-200 ease-in-out disabled:opacity-50"
+                                                                title="Przesuń wyżej"
+                                                            >
+                                                                <ArrowUp size={16} />
+                                                            </button>
+                                                            <button
+                                                                onClick={() =>
+                                                                    onMoveEntry(entry.id, 'down')
+                                                                }
+                                                                disabled={
+                                                                    pendingRowId === entry.id ||
+                                                                    categoryEntries[
+                                                                        categoryEntries.length - 1
+                                                                    ]?.id === entry.id ||
+                                                                    !canManage
+                                                                }
+                                                                className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors duration-200 ease-in-out disabled:opacity-50"
+                                                                title="Przesuń niżej"
+                                                            >
+                                                                <ArrowDown size={16} />
                                                             </button>
                                                             <button
                                                                 onClick={() => onEdit(entry)}

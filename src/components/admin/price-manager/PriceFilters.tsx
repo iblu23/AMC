@@ -8,10 +8,10 @@ type PriceFiltersProps = {
     onCategoryFilterChange: (value: string) => void;
     statusFilter: 'active' | 'inactive' | '';
     onStatusFilterChange: (value: 'active' | 'inactive' | '') => void;
-    sortBy: 'name' | 'price' | 'category' | 'updated_at';
+    sortBy: 'display_order' | 'name' | 'price' | 'category' | 'updated_at';
     sortOrder: 'asc' | 'desc';
     onSortChange: (
-        sortBy: 'name' | 'price' | 'category' | 'updated_at',
+        sortBy: 'display_order' | 'name' | 'price' | 'category' | 'updated_at',
         sortOrder: 'asc' | 'desc'
     ) => void;
     entriesLimit: number;
@@ -82,13 +82,14 @@ export default function PriceFilters({
                 value={`${sortBy}:${sortOrder}`}
                 onChange={(event) => {
                     const [nextSortBy, nextSortOrder] = event.target.value.split(':') as [
-                        'name' | 'price' | 'category' | 'updated_at',
+                        'display_order' | 'name' | 'price' | 'category' | 'updated_at',
                         'asc' | 'desc',
                     ];
                     onSortChange(nextSortBy, nextSortOrder);
                 }}
                 className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent appearance-none bg-white"
             >
+                <option value="display_order:asc">Kolejność cennika</option>
                 <option value="name:asc">Nazwa A-Z</option>
                 <option value="name:desc">Nazwa Z-A</option>
                 <option value="price:asc">Cena rosnąco</option>

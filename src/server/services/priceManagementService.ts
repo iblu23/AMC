@@ -376,6 +376,7 @@ type PriceCatalogBaseRow = {
     image_url: string | null;
     is_active: number;
     is_price_list_only: number;
+    display_order: number | null;
     created_at: Date;
     updated_at: Date;
 };
@@ -576,6 +577,7 @@ async function enrichPriceEntries(rows: PriceCatalogBaseRow[]): Promise<PriceEnt
         is_featured: false,
         service_id: null,
         service_name: null,
+        display_order: row.display_order ?? 0,
         assigned_staff_count:
             row.procedure_id != null ? (assignedStaffIdsMap.get(row.procedure_id)?.length ?? 0) : 0,
         assigned_staff_ids:
@@ -595,7 +597,7 @@ export async function listPriceEntries(
 
     const page = filters.page ?? 1;
     const limit = filters.limit ?? 50;
-    const sortBy = filters.sortBy ?? 'name';
+    const sortBy = filters.sortBy ?? 'display_order';
     const sortOrder = filters.sortOrder ?? 'asc';
 
     const conditions = [eq(priceCatalogEntries.isArchived, 0)];
@@ -657,6 +659,7 @@ export async function listPriceEntries(
             image_url: priceCatalogEntries.imageUrl,
             is_active: priceCatalogEntries.isActive,
             is_price_list_only: priceCatalogEntries.isPriceListOnly,
+            display_order: priceCatalogEntries.displayOrder,
             created_at: priceCatalogEntries.createdAt,
             updated_at: priceCatalogEntries.updatedAt,
         })
@@ -685,6 +688,20 @@ export async function listPriceEntries(
                     (new Date(left.updated_at).getTime() - new Date(right.updated_at).getTime()) *
                     direction
                 );
+            case 'display_order': {
+                const categoryCompare = compareNullableText(left.category, right.category);
+                if (categoryCompare !== 0) {
+                    return categoryCompare;
+                }
+
+                const leftOrder = left.display_order ?? 0;
+                const rightOrder = right.display_order ?? 0;
+                if (leftOrder !== rightOrder) {
+                    return (leftOrder - rightOrder) * direction;
+                }
+
+                return left.name.localeCompare(right.name, 'pl', { sensitivity: 'base' });
+            }
             case 'created_at':
                 return (
                     (new Date(left.created_at).getTime() - new Date(right.created_at).getTime()) *
@@ -709,6 +726,93 @@ export async function listPriceEntries(
         limit,
         totalPages: Math.ceil(total / limit),
     };
+}
+
+async function getNextDisplayOrderForCategory(
+    category: string | null | undefined
+): Promise<number> {
+    const normalizedCategory = category?.trim();
+
+    if (!normalizedCategory) {
+        const [row] = await db
+            .select({
+                next_order:
+                    sql<number>`COALESCE(MAX(${priceCatalogEntries.displayOrder}), -1) + 1`.as(
+                        'next_order'
+                    ),
+            })
+            .from(priceCatalogEntries)
+            .where(eq(priceCatalogEntries.isArchived, 0));
+
+        return Number(row?.next_order ?? 0);
+    }
+
+    const [row] = await db
+        .select({
+            next_order: sql<number>`COALESCE(MAX(${priceCatalogEntries.displayOrder}), -1) + 1`.as(
+                'next_order'
+            ),
+        })
+        .from(priceCatalogEntries)
+        .where(
+            and(
+                eq(priceCatalogEntries.isArchived, 0),
+                sql`LOWER(COALESCE(${priceCatalogEntries.category}, '')) = LOWER(${normalizedCategory})`
+            )
+        );
+
+    return Number(row?.next_order ?? 0);
+}
+
+export async function managedReorderCategoryEntries(
+    category: string,
+    ids: number[]
+): Promise<void> {
+    await assertSchemaReady();
+
+    const normalizedCategory = category.trim();
+    if (!normalizedCategory) {
+        throw new PriceManagementError('Category is required', 400);
+    }
+
+    const normalizedIds = ids.filter((id) => Number.isInteger(id) && id > 0);
+    if (normalizedIds.length === 0 || normalizedIds.length !== ids.length) {
+        throw new PriceManagementError('Invalid entry order payload', 400);
+    }
+
+    const uniqueIds = new Set(normalizedIds);
+    if (uniqueIds.size !== normalizedIds.length) {
+        throw new PriceManagementError('Entry order contains duplicates', 400);
+    }
+
+    const categoryRows = await db
+        .select({ id: priceCatalogEntries.id })
+        .from(priceCatalogEntries)
+        .where(
+            and(
+                eq(priceCatalogEntries.isArchived, 0),
+                sql`LOWER(COALESCE(${priceCatalogEntries.category}, '')) = LOWER(${normalizedCategory})`
+            )
+        );
+
+    const categoryIds = categoryRows.map((row) => row.id);
+    if (categoryIds.length !== normalizedIds.length) {
+        throw new PriceManagementError('Entry order does not match category entries', 400);
+    }
+
+    const categorySet = new Set(categoryIds);
+    if (!normalizedIds.every((id) => categorySet.has(id))) {
+        throw new PriceManagementError('Entry order contains unknown ids', 400);
+    }
+
+    for (let index = 0; index < normalizedIds.length; index += 1) {
+        await db
+            .update(priceCatalogEntries)
+            .set({ displayOrder: index, updatedAt: new Date() })
+            .where(eq(priceCatalogEntries.id, normalizedIds[index]));
+    }
+
+    invalidateProceduresContent();
 }
 
 // ─── Dashboard Stats ─────────────
@@ -935,7 +1039,7 @@ export async function createPriceEntry(
             isActive: input.is_active === false ? 0 : 1,
             isArchived: 0,
             isPriceListOnly: 1,
-            displayOrder: 0,
+            displayOrder: await getNextDisplayOrderForCategory(resolvedCategory),
         })
         .returning({ id: priceCatalogEntries.id });
 
@@ -1417,7 +1521,7 @@ export async function duplicatePriceEntry(
             isActive: 1,
             isArchived: 0,
             isPriceListOnly: 1,
-            displayOrder: 0,
+            displayOrder: await getNextDisplayOrderForCategory(src.category),
         })
         .returning({ id: priceCatalogEntries.id });
 

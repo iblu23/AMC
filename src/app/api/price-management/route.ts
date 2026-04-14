@@ -17,6 +17,7 @@ import {
     managedUpdateCategory,
     managedDeleteCategory,
     managedReorderCategories,
+    managedReorderCategoryEntries,
     managedListProcedureNames,
     managedCreateProcedureName,
     managedUpdateProcedureName,
@@ -53,6 +54,11 @@ const managedProcedureNameCreateSchema = managedNameSchema.extend({
 });
 
 const managedReorderSchema = z.object({
+    ids: z.array(z.number().int().positive()).min(1).max(500),
+});
+
+const managedCategoryEntryReorderSchema = z.object({
+    category: z.string().trim().min(1).max(200),
     ids: z.array(z.number().int().positive()).min(1).max(500),
 });
 
@@ -189,6 +195,12 @@ async function POSTHandler(request: NextRequest) {
             const { ids } = managedReorderSchema.parse(body);
             const result = await managedReorderCategories(ids);
             return NextResponse.json({ success: true, data: result });
+        }
+
+        if (action === 'reorder-category-entries') {
+            const { category, ids } = managedCategoryEntryReorderSchema.parse(body);
+            await managedReorderCategoryEntries(category, ids);
+            return NextResponse.json({ success: true });
         }
 
         if (action === 'create-procedure-name') {

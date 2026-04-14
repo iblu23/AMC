@@ -154,7 +154,7 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         status?: 'active' | 'inactive';
         minPrice?: number;
         maxPrice?: number;
-        sortBy?: 'name' | 'price' | 'category' | 'updated_at' | 'created_at';
+        sortBy?: 'display_order' | 'name' | 'price' | 'category' | 'updated_at' | 'created_at';
         sortOrder?: 'asc' | 'desc';
         page?: number;
         limit?: number;
@@ -379,6 +379,13 @@ export const createPricingModule = (client: Pick<AdminApiRequestClient, 'request
         return client.request<ManagedCategoryOption[]>('/price-management', {
             method: 'POST',
             body: JSON.stringify({ action: 'reorder-categories', ids }),
+        });
+    },
+
+    reorderCategoryEntries(category: string, ids: number[]) {
+        return client.request<void>('/price-management', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'reorder-category-entries', category, ids }),
         });
     },
 

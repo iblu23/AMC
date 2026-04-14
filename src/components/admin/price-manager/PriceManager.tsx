@@ -232,7 +232,9 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
     const deferredSearch = useDeferredValue(searchQuery);
     const [categoryFilter, setCategoryFilter] = useState('');
     const [statusFilter, setStatusFilter] = useState<'active' | 'inactive' | ''>('');
-    const [sortBy, setSortBy] = useState<'name' | 'price' | 'category' | 'updated_at'>('name');
+    const [sortBy, setSortBy] = useState<
+        'display_order' | 'name' | 'price' | 'category' | 'updated_at'
+    >('display_order');
     const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
     // Editor
@@ -608,6 +610,39 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
             }
         },
         [categoryOrder, managedCategories, loadManagedData]
+    );
+
+    const handleMoveEntry = useCallback(
+        async (entryId: number, direction: 'up' | 'down') => {
+            const entry = entries.find((item) => item.id === entryId);
+            if (!entry) return;
+
+            const categoryName = entry.category || 'Inne';
+            const categoryEntries = groupedEntries[categoryName] ?? [];
+            if (categoryEntries.length <= 1) return;
+
+            const currentIndex = categoryEntries.findIndex((item) => item.id === entryId);
+            if (currentIndex === -1) return;
+
+            const targetIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+            if (targetIndex < 0 || targetIndex >= categoryEntries.length) return;
+
+            const reordered = [...categoryEntries];
+            const [moved] = reordered.splice(currentIndex, 1);
+            reordered.splice(targetIndex, 0, moved);
+
+            setPendingRowId(entryId);
+            try {
+                await adminApi.reorderCategoryEntries(
+                    categoryName,
+                    reordered.map((item) => item.id)
+                );
+                await loadData();
+            } finally {
+                setPendingRowId(null);
+            }
+        },
+        [entries, groupedEntries, loadData]
     );
 
     const handleCreateProcedureName = useCallback(
@@ -1230,6 +1265,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 onEntriesPageChange={setEntriesPage}
                 categoryIds={categoryOrder}
                 onCategoryDragEnd={handleCategoryDragEnd}
+                onMoveEntry={handleMoveEntry}
                 canManage={canManage}
             />
         </div>

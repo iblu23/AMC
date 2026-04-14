@@ -109,6 +109,7 @@ export interface PriceEntry {
     image_url: string | null;
     is_active: boolean;
     is_price_list_only: boolean;
+    display_order: number;
     is_featured: boolean;
     service_id: number | null;
     service_name: string | null;
@@ -168,7 +169,7 @@ export interface PriceEntryFilters {
     status?: PriceEntryStatus;
     minPrice?: number;
     maxPrice?: number;
-    sortBy?: 'name' | 'price' | 'category' | 'updated_at' | 'created_at';
+    sortBy?: 'display_order' | 'name' | 'price' | 'category' | 'updated_at' | 'created_at';
     sortOrder?: 'asc' | 'desc';
     page?: number;
     limit?: number;

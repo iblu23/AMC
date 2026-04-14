@@ -550,6 +550,7 @@ export interface PriceManagerEntry {
     image_url: string | null;
     is_active: boolean;
     is_price_list_only: boolean;
+    display_order: number;
     is_featured: boolean;
     service_id: number | null;
     service_name: string | null;
