@@ -645,6 +645,33 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
         [entries, groupedEntries, loadData]
     );
 
+    const handleEntryDragEnd = useCallback(
+        async (category: string, activeId: number, overId: number) => {
+            const categoryEntries = groupedEntries[category] ?? [];
+            if (categoryEntries.length <= 1) return;
+
+            const oldIndex = categoryEntries.findIndex((e) => e.id === activeId);
+            const newIndex = categoryEntries.findIndex((e) => e.id === overId);
+            if (oldIndex === -1 || newIndex === -1) return;
+
+            const reordered = [...categoryEntries];
+            const [moved] = reordered.splice(oldIndex, 1);
+            reordered.splice(newIndex, 0, moved);
+
+            setPendingRowId(activeId);
+            try {
+                await adminApi.reorderCategoryEntries(
+                    category,
+                    reordered.map((item) => item.id)
+                );
+                await loadData();
+            } finally {
+                setPendingRowId(null);
+            }
+        },
+        [groupedEntries, loadData]
+    );
+
     const handleCreateProcedureName = useCallback(
         async (name: string) => {
             await adminApi.createManagedProcedureName(name);
@@ -1266,6 +1293,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                 categoryIds={categoryOrder}
                 onCategoryDragEnd={handleCategoryDragEnd}
                 onMoveEntry={handleMoveEntry}
+                onEntryDragEnd={handleEntryDragEnd}
                 canManage={canManage}
             />
         </div>
