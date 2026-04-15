@@ -541,6 +541,7 @@ export interface Procedure {
     og_image_alt?: string;
     image_alt?: string;
     seo_score?: number;
+    schema_markup?: string | null;
     seo_data?: ProcedureSeoData;
     treatment?: ProcedureTreatment;
     created_at: string;

@@ -9,7 +9,7 @@ import {
     type ProcedureTreatmentComment,
     type ProcedureTreatmentVersion,
 } from '../../services/adminApi';
-import { generateSeoSlug } from '../../lib/procedureSeo';
+import { analyzeSeo, generateSeoSlug } from '../../lib/procedureSeo';
 import {
     ArrowLeft,
     Plus,
@@ -26,6 +26,7 @@ import {
 import ProcedureCategorySelect from './ProcedureCategorySelect';
 import ProcedureImagePicker from './ProcedureImagePicker';
 import AdminStatusPanel from './AdminStatusPanel';
+import ProcedureSeoFields, { type SeoFormData } from './ProcedureSeoFields';
 
 interface ProcedureEditorProps {
     procedureId?: number;
@@ -121,6 +122,18 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
     const [mainImagePreview, setMainImagePreview] = useState<string | null>(null);
     const [showImagePicker, setShowImagePicker] = useState(false);
     const [imagePickerTarget, setImagePickerTarget] = useState<'main' | string>('main');
+    const [seoData, setSeoData] = useState<SeoFormData>({
+        seo_title: '',
+        seo_description: '',
+        seo_keywords: '',
+        canonical_url: '',
+        og_title: '',
+        og_description: '',
+        og_image_alt: '',
+        image_alt: '',
+        schema_markup: '',
+    });
+    const [procedureSlug, setProcedureSlug] = useState('');
 
     // Drag state
     const [draggedStep, setDraggedStep] = useState<string | null>(null);
@@ -144,11 +157,15 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                 treatmentData?: typeof treatmentData;
                 workflowData?: typeof workflowData;
                 steps?: LocalStep[];
+                seoData?: SeoFormData;
+                procedureSlug?: string;
             };
             if (parsed.formData) setFormData(parsed.formData);
             if (parsed.treatmentData) setTreatmentData(parsed.treatmentData);
             if (parsed.workflowData) setWorkflowData(parsed.workflowData);
             if (parsed.steps) setSteps(parsed.steps);
+            if (parsed.seoData) setSeoData(parsed.seoData);
+            if (parsed.procedureSlug) setProcedureSlug(parsed.procedureSlug);
         } catch (error) {
             logger.warn('Failed to restore procedure draft', { error });
         }
@@ -162,12 +179,14 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                 treatmentData,
                 workflowData,
                 steps,
+                seoData,
+                procedureSlug,
             };
             localStorage.setItem(key, JSON.stringify(draft));
         }, 1200);
 
         return () => window.clearTimeout(timeout);
-    }, [procedureId, formData, treatmentData, workflowData, steps]);
+    }, [procedureId, formData, treatmentData, workflowData, steps, seoData, procedureSlug]);
 
     const loadData = async () => {
         try {
@@ -205,6 +224,23 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         staff_ids: proc.assigned_staff_ids || proc.staff_ids || [],
                         is_active: Boolean(proc.is_active),
                         is_featured: Boolean(proc.is_featured),
+                    });
+                    setProcedureSlug(proc.slug || generateSeoSlug(proc.name));
+                    setSeoData({
+                        seo_title: proc.seo_title || '',
+                        seo_description: proc.seo_description || '',
+                        seo_keywords: proc.seo_keywords || '',
+                        canonical_url: proc.canonical_url || '',
+                        og_title: proc.og_title || '',
+                        og_description: proc.og_description || '',
+                        og_image_alt: proc.og_image_alt || '',
+                        image_alt: proc.image_alt || '',
+                        schema_markup:
+                            typeof proc.schema_markup === 'string'
+                                ? proc.schema_markup
+                                : proc.schema_markup
+                                  ? JSON.stringify(proc.schema_markup, null, 2)
+                                  : '',
                     });
                     if (proc.treatment) {
                         setTreatmentData({
@@ -560,6 +596,24 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             const normalizedDurationMinutes = durationFromEditorial
                 ? parseInt(durationFromEditorial[0], 10)
                 : formData.duration_minutes;
+            const resolvedSlug = (
+                procedureSlug.trim() ||
+                _procedure?.slug ||
+                generateSeoSlug(formData.name)
+            ).trim();
+            const seoAnalysis = analyzeSeo({
+                name: formData.name,
+                seoTitle: seoData.seo_title,
+                seoDescription: seoData.seo_description,
+                seoKeywords: seoData.seo_keywords,
+                slug: resolvedSlug,
+                canonicalUrl: seoData.canonical_url,
+                ogTitle: seoData.og_title,
+                ogDescription: seoData.og_description,
+                imageAlt: seoData.image_alt,
+                hasImage: Boolean(mainImagePreview),
+                description: treatmentData.about_procedure,
+            });
             procedureFormData.append('name', formData.name);
             procedureFormData.append('category', formData.category);
             procedureFormData.append('subcategory', formData.subcategory);
@@ -572,10 +626,21 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             procedureFormData.append('staff_ids', JSON.stringify(formData.staff_ids));
             procedureFormData.append('is_active', formData.is_active ? 'true' : 'false');
             procedureFormData.append('is_featured', formData.is_featured ? 'true' : 'false');
-            const resolvedSlug = _procedure?.slug || generateSeoSlug(formData.name);
             if (resolvedSlug) {
                 procedureFormData.append('slug', resolvedSlug);
             }
+            procedureFormData.append('seo_title', seoData.seo_title);
+            procedureFormData.append('seo_description', seoData.seo_description);
+            procedureFormData.append('seo_keywords', seoData.seo_keywords);
+            procedureFormData.append(
+                'canonical_url',
+                seoData.canonical_url || (resolvedSlug ? `/zabiegi/${resolvedSlug}` : '')
+            );
+            procedureFormData.append('og_title', seoData.og_title);
+            procedureFormData.append('og_description', seoData.og_description);
+            procedureFormData.append('og_image_alt', seoData.og_image_alt);
+            procedureFormData.append('image_alt', seoData.image_alt);
+            procedureFormData.append('seo_score', String(seoAnalysis.overall.score));
 
             procedureFormData.append(
                 'treatment',
@@ -850,6 +915,21 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             <span className="text-sm font-medium text-[#5A6A7E]">Wyróżniony</span>
                         </label>
                     </div>
+
+                    <div className="border-t border-[#DDE2E8] mt-8 pt-6">
+                        <ProcedureSeoFields
+                            name={formData.name}
+                            slug={procedureSlug || generateSeoSlug(formData.name)}
+                            description={treatmentData.about_procedure || formData.description}
+                            category={formData.category}
+                            hasImage={Boolean(mainImagePreview)}
+                            imageUrl={mainImagePreview || undefined}
+                            seoData={seoData}
+                            onSeoChange={setSeoData}
+                            onSlugChange={setProcedureSlug}
+                        />
+                    </div>
+
                     <div className="border-t border-[#DDE2E8] mt-8 pt-6 space-y-6">
                         <div className="flex items-center justify-between gap-3">
                             <h3 className="text-lg font-semibold text-[#1A2332]">

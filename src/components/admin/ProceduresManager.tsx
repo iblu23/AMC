@@ -119,6 +119,7 @@ export default function ProceduresManager() {
         og_description: '',
         og_image_alt: '',
         image_alt: '',
+        schema_markup: '',
     });
     const [procedureSlug, setProcedureSlug] = useState('');
     const [imageFile, setImageFile] = useState<File | null>(null);
@@ -238,12 +239,18 @@ export default function ProceduresManager() {
         }
     };
 
+    const openProcedureEditor = (procedureId?: number) => {
+        setDesignerModal({ open: false });
+        setShowForm(false);
+        setEditorView({ show: true, procedureId });
+    };
+
     const handleEdit = (procedure: Procedure) => {
-        setDesignerModal({ open: true, procedureId: procedure.id });
+        openProcedureEditor(procedure.id);
     };
 
     const handleNew = () => {
-        setDesignerModal({ open: true });
+        openProcedureEditor();
     };
 
     const handleOptimisticDesignerChange = ({
@@ -394,6 +401,7 @@ export default function ProceduresManager() {
             data.append('og_description', seoData.og_description);
             data.append('og_image_alt', seoData.og_image_alt);
             data.append('image_alt', seoData.image_alt);
+            data.append('schema_markup', seoData.schema_markup);
             data.append('seo_score', String(seoAnalysis.overall.score));
 
             // If there's a new image file, upload it first and get the URL
@@ -791,7 +799,7 @@ export default function ProceduresManager() {
                         <Plus size={18} /> Kategoria
                     </button>
                     <button
-                        onClick={() => setEditorView({ show: true })}
+                        onClick={() => openProcedureEditor()}
                         className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#EAF1FB] text-[#1D5394] rounded-lg hover:bg-[#D6E5F8] transition-colors text-sm sm:text-base"
                     >
                         <FileEdit size={18} /> <span className="hidden sm:inline">Pełny</span>{' '}
@@ -941,10 +949,7 @@ export default function ProceduresManager() {
                                                     {/* Card Image Area */}
                                                     <div
                                                         onClick={() =>
-                                                            setEditorView({
-                                                                show: true,
-                                                                procedureId: procedure.id,
-                                                            })
+                                                            openProcedureEditor(procedure.id)
                                                         }
                                                         className="h-48 bg-[#F0F4F8] relative overflow-hidden cursor-pointer"
                                                     >
@@ -985,11 +990,9 @@ export default function ProceduresManager() {
                                                                         key: 'full-editor',
                                                                         label: 'Pełny edytor',
                                                                         onSelect: () =>
-                                                                            setEditorView({
-                                                                                show: true,
-                                                                                procedureId:
-                                                                                    procedure.id,
-                                                                            }),
+                                                                            openProcedureEditor(
+                                                                                procedure.id
+                                                                            ),
                                                                         icon: (
                                                                             <FileEdit size={14} />
                                                                         ),
@@ -1041,10 +1044,7 @@ export default function ProceduresManager() {
                                                     {/* Card Content */}
                                                     <div
                                                         onClick={() =>
-                                                            setEditorView({
-                                                                show: true,
-                                                                procedureId: procedure.id,
-                                                            })
+                                                            openProcedureEditor(procedure.id)
                                                         }
                                                         className="p-5 flex-1 flex flex-col cursor-pointer"
                                                     >

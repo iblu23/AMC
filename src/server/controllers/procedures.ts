@@ -619,6 +619,7 @@ async function parseUpdatePayload(request: NextRequest) {
             og_image_alt: parseOptionalNullableFormValue(form, 'og_image_alt'),
             image_alt: parseOptionalNullableFormValue(form, 'image_alt'),
             seo_score: parseFormValue(form.get('seo_score')),
+            schema_markup: parseOptionalNullableFormValue(form, 'schema_markup'),
             treatment: parseOptionalJsonObject(parseFormValue(form.get('treatment'))),
         });
     }
@@ -723,6 +724,7 @@ async function parseCreatePayload(request: NextRequest) {
             og_image_alt: parseOptionalNullableFormValue(form, 'og_image_alt'),
             image_alt: parseOptionalNullableFormValue(form, 'image_alt'),
             seo_score: parseFormValue(form.get('seo_score')),
+            schema_markup: parseOptionalNullableFormValue(form, 'schema_markup'),
             treatment: parseOptionalJsonObject(parseFormValue(form.get('treatment'))),
         });
     }

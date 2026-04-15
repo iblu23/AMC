@@ -265,6 +265,7 @@ export const procedures = pgTable(
         imageAlt: text('image_alt'),
         seoScore: integer('seo_score').default(0),
         seoData: json('seo_data'),
+        schemaMarkup: json('schema_markup'),
         isArchived: integer('is_archived').default(0).notNull(),
         createdAt: timestamp('created_at').defaultNow().notNull(),
         updatedAt: timestamp('updated_at').defaultNow().notNull(),

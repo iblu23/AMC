@@ -372,6 +372,7 @@ export async function updateProcedureAtomic(input: {
     imageAlt: string | null;
     seoScore: number;
     seoData?: unknown;
+    schemaMarkup?: string | null;
     staffIds?: number[];
     priceChange?: {
         oldPrice: number;
@@ -443,6 +444,9 @@ export async function updateProcedureAtomic(input: {
                 imageAlt: input.imageAlt,
                 seoScore: input.seoScore,
                 seoData: input.seoData ?? null,
+                ...(input.schemaMarkup !== undefined
+                    ? { schemaMarkup: input.schemaMarkup ? JSON.parse(input.schemaMarkup) : null }
+                    : {}),
                 updatedAt: new Date(),
             })
             .where(eq(procedures.id, input.id));

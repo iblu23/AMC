@@ -190,6 +190,7 @@ export const procedureUpdateSchema = z.object({
     og_image_alt: z.string().trim().optional().nullable(),
     image_alt: z.string().trim().optional().nullable(),
     seo_score: z.coerce.number().int().min(0).max(100).optional(),
+    schema_markup: z.string().trim().optional().nullable(),
     treatment: procedureTreatmentSchema.optional(),
 });
 
@@ -220,6 +221,7 @@ export const procedureCreateSchema = z.object({
     og_image_alt: z.string().trim().optional().nullable(),
     image_alt: z.string().trim().optional().nullable(),
     seo_score: z.coerce.number().int().min(0).max(100).optional(),
+    schema_markup: z.string().trim().optional().nullable(),
     treatment: procedureTreatmentSchema.optional(),
 });
 

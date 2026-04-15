@@ -6,6 +6,7 @@ import {
     generateSeoSlug,
     generateCanonicalUrl,
     autoGenerateSeoFields,
+    buildProcedureJsonLd,
     SEO_LIMITS,
     type SeoAnalysis,
     type SeoFieldScore,
@@ -13,7 +14,18 @@ import {
     type SeoInputData,
 } from '../../lib/procedureSeo';
 import { buildSeoSentinelReport } from '../../lib/seoSentinel';
-import { Search, Globe, Image, FileText, Hash, Link2, BarChart3, Sparkles } from 'lucide-react';
+import {
+    Search,
+    Globe,
+    Image,
+    FileText,
+    Hash,
+    Link2,
+    BarChart3,
+    Sparkles,
+    AlertCircle,
+    CheckCircle2,
+} from 'lucide-react';
 import SeoSentinel from './SeoSentinel';
 
 const SEO_PREVIEW_BASE_URL =
@@ -30,6 +42,7 @@ export interface SeoFormData {
     og_description: string;
     og_image_alt: string;
     image_alt: string;
+    schema_markup: string;
 }
 
 interface ProcedureSeoFieldsProps {
@@ -166,6 +179,7 @@ export default function ProcedureSeoFields({
     onSlugChange,
 }: ProcedureSeoFieldsProps) {
     const [hreflangInjected, setHreflangInjected] = useState(false);
+    const [schemaInjected, setSchemaInjected] = useState(false);
 
     const input: SeoInputData = useMemo(
         () => ({
@@ -185,6 +199,34 @@ export default function ProcedureSeoFields({
     );
 
     const analysis = useMemo(() => analyzeSeo(input), [input]);
+    const sentinelInput = useMemo(
+        () => ({
+            profile: 'procedures' as const,
+            metaTitle: seoData.seo_title,
+            metaDescription: seoData.seo_description,
+            h1: name,
+            slug,
+            canonicalUrl: seoData.canonical_url,
+            schemaExpectedTypes: ['MedicalProcedure'],
+            locales: ['pl', 'en', 'de'],
+        }),
+        [name, seoData.canonical_url, seoData.seo_description, seoData.seo_title, slug]
+    );
+    const sentinelReport = useMemo(() => buildSeoSentinelReport(sentinelInput), [sentinelInput]);
+
+    const schemaMarkupValidation = useMemo(() => {
+        const raw = seoData.schema_markup.trim();
+        if (!raw) {
+            return { isValid: null as boolean | null, message: 'Brak JSON-LD' };
+        }
+
+        try {
+            JSON.parse(raw);
+            return { isValid: true as boolean | null, message: 'Valid JSON' };
+        } catch {
+            return { isValid: false as boolean | null, message: 'Invalid JSON' };
+        }
+    }, [seoData.schema_markup]);
 
     const handleAutoGenerate = () => {
         const generated = autoGenerateSeoFields({ name, description, category, slug });
@@ -244,6 +286,41 @@ export default function ProcedureSeoFields({
         }
     };
 
+    const handleInjectSchemaMarkup = () => {
+        const resolvedSlug = slug || generateSeoSlug(name);
+
+        const schema = buildProcedureJsonLd(
+            {
+                name,
+                slug: resolvedSlug,
+                description,
+                seoDescription: seoData.seo_description,
+                category,
+                imageUrl: hasImage ? _imageUrl : undefined,
+                imageAlt: seoData.image_alt || undefined,
+                seoKeywords: seoData.seo_keywords,
+            },
+            SEO_PREVIEW_BASE_URL,
+            'Art Medical Center'
+        );
+
+        update('schema_markup', JSON.stringify(schema, null, 2));
+        setSchemaInjected(true);
+        window.setTimeout(() => setSchemaInjected(false), 1800);
+    };
+
+    const handleFormatSchemaMarkup = () => {
+        const raw = seoData.schema_markup.trim();
+        if (!raw) return;
+
+        try {
+            const parsed = JSON.parse(raw);
+            update('schema_markup', JSON.stringify(parsed, null, 2));
+        } catch {
+            // keep current textarea value unchanged when invalid JSON
+        }
+    };
+
     return (
         <div className="space-y-4 border-t border-gray-200 pt-4">
             {/* Header */}
@@ -260,8 +337,16 @@ export default function ProcedureSeoFields({
                     >
                         <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
                         {hreflangInjected
-                            ? 'Hreflang Injectjon everywhere ✓'
-                            : 'Hreflang Injectjon everywhere'}
+                            ? 'Hreflang ready everywhere ✓'
+                            : 'Prepare hreflang everywhere'}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleInjectSchemaMarkup}
+                        className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                    >
+                        <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
+                        {schemaInjected ? 'Inject Schema.org JSON ✓' : 'Inject Schema.org JSON'}
                     </button>
                     <button
                         type="button"
@@ -489,18 +574,88 @@ export default function ProcedureSeoFields({
                 </p>
             </div>
 
-            <SeoSentinel
-                input={{
-                    profile: 'procedures',
-                    metaTitle: seoData.seo_title,
-                    metaDescription: seoData.seo_description,
-                    h1: name,
-                    slug,
-                    canonicalUrl: seoData.canonical_url,
-                    schemaExpectedTypes: ['MedicalProcedure'],
-                    locales: ['pl', 'en', 'de'],
-                }}
-            />
+            <SeoSentinel input={sentinelInput} />
+
+            {/* JSON-LD Schema Markup */}
+            <div>
+                <div className="flex items-center justify-between mb-2">
+                    <label className="block text-sm font-medium text-[#1A2332]">
+                        JSON-LD Schema Markup
+                    </label>
+                    <span
+                        className={`text-xs inline-flex items-center gap-1.5 px-2 py-1 rounded-full ${
+                            schemaMarkupValidation.isValid === true
+                                ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                                : schemaMarkupValidation.isValid === false
+                                  ? 'bg-red-50 text-red-700 ring-1 ring-red-200'
+                                  : 'bg-gray-50 text-gray-600 ring-1 ring-gray-200'
+                        }`}
+                    >
+                        {schemaMarkupValidation.isValid === true ? (
+                            <CheckCircle2 className="h-3 w-3" />
+                        ) : schemaMarkupValidation.isValid === false ? (
+                            <AlertCircle className="h-3 w-3" />
+                        ) : null}
+                        {schemaMarkupValidation.message}
+                    </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 mb-2">
+                    <button
+                        type="button"
+                        onClick={handleInjectSchemaMarkup}
+                        className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                    >
+                        <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
+                        Inject Schema
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleFormatSchemaMarkup}
+                        disabled={schemaMarkupValidation.isValid !== true}
+                        className="px-3 py-1.5 rounded-full border border-[#DDE2E8] bg-white text-xs text-[#5A6A7E] inline-flex items-center gap-1.5 hover:bg-[#F0F4F8] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                        Format JSON
+                    </button>
+                </div>
+                <textarea
+                    value={seoData.schema_markup}
+                    onChange={(e) => update('schema_markup', e.target.value)}
+                    rows={8}
+                    placeholder='{"@context": "https://schema.org", "@type": "MedicalProcedure", ...}'
+                    className="w-full px-3 py-2 text-sm border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] resize-y font-mono"
+                />
+            </div>
+
+            <SeoSentinel input={sentinelInput} />
+
+            <div className="grid gap-4 lg:grid-cols-2">
+                <div className="rounded-xl border border-[#E2E6EA] bg-[#F9FBFD] p-4">
+                    <div className="flex items-center justify-between gap-3 mb-2">
+                        <h5 className="text-sm font-semibold text-[#1A2332]">JSON-LD Schema</h5>
+                        <span className="text-xs text-[#5A6A7E]">Widoczny podgląd</span>
+                    </div>
+                    <textarea
+                        readOnly
+                        value={sentinelReport.schemaSnippet}
+                        rows={12}
+                        className="w-full rounded-lg border border-[#DDE2E8] bg-white px-3 py-2 font-mono text-xs text-[#2D202C] focus:outline-none resize-y"
+                        aria-label="Podgląd JSON-LD schema"
+                    />
+                </div>
+                <div className="rounded-xl border border-[#E2E6EA] bg-[#F9FBFD] p-4">
+                    <div className="flex items-center justify-between gap-3 mb-2">
+                        <h5 className="text-sm font-semibold text-[#1A2332]">Hreflang</h5>
+                        <span className="text-xs text-[#5A6A7E]">Widoczny podgląd</span>
+                    </div>
+                    <textarea
+                        readOnly
+                        value={sentinelReport.hreflangSnippet}
+                        rows={12}
+                        className="w-full rounded-lg border border-[#DDE2E8] bg-white px-3 py-2 font-mono text-xs text-[#2D202C] focus:outline-none resize-y"
+                        aria-label="Podgląd hreflang"
+                    />
+                </div>
+            </div>
         </div>
     );
 }

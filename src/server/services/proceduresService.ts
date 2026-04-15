@@ -907,6 +907,7 @@ export async function updateProcedureInService(
         og_image_alt?: string | null;
         image_alt?: string | null;
         seo_score?: number;
+        schema_markup?: string | null;
         treatment?: {
             locale?: 'pl' | 'en' | 'de';
             duration?: string | null;
@@ -1089,6 +1090,7 @@ export async function updateProcedureInService(
             input.image_alt !== undefined ? input.image_alt : (existing.image_alt as string | null),
         seoScore: input.seo_score ?? (existing.seo_score as number) ?? 0,
         seoData: (existing.seo_data as unknown) ?? null,
+        schemaMarkup: input.schema_markup ?? (existing.schema_markup as string | null) ?? undefined,
         staffIds: input.staff_ids,
         priceChange:
             allowPricingUpdates &&
