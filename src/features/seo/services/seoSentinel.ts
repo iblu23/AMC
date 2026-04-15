@@ -1,4 +1,10 @@
 import { getSeoSentinelProfileConfig, type SeoSentinelProfile } from '@/config/seoSentinelProfiles';
+import {
+    buildLocalizedAbsoluteUrl,
+    normalizeInternalCanonicalPath,
+    toLocalePrefixedPath,
+} from '@/lib/localePublicPaths';
+import { LOCALE_MAP, X_DEFAULT_SITE_URL } from '@/lib/seoConfig';
 
 export type SeoSentinelLevel = 'red' | 'yellow' | 'green';
 export type { SeoSentinelProfile };
@@ -268,15 +274,15 @@ function buildGeneratedSchemaSnippet(input: SeoSentinelInput): string {
 
 function buildGeneratedHreflangSnippet(input: SeoSentinelInput): string {
     const locales = input.locales?.length ? input.locales : ['pl', 'en', 'de'];
-    const canonical = input.canonicalUrl?.trim() || 'https://artmedicalcenter.com/pl/path';
-    const domain = canonical.replace(/\/(pl|en|de)(\/|$).*/, '');
-    const path = canonical.replace(/^https?:\/\/[^/]+/, '').replace(/^\/(pl|en|de)/, '') || '/path';
+    const canonical = input.canonicalUrl?.trim() || 'https://artmedicalcenter.com/pl/zabiegi/example-slug';
+    const internalPath = normalizeInternalCanonicalPath(canonical);
 
     const result: Record<string, string> = {};
     for (const locale of locales) {
-        result[locale] = `${domain}/${locale}${path.startsWith('/') ? '' : '/'}${path}`;
+        const code = LOCALE_MAP[locale]?.hreflang ?? locale;
+        result[code] = buildLocalizedAbsoluteUrl(internalPath, locale);
     }
-    result['x-default'] = result.pl || canonical;
+    result['x-default'] = `${X_DEFAULT_SITE_URL}${toLocalePrefixedPath(internalPath, 'en')}`;
     return JSON.stringify(result, null, 2);
 }
 

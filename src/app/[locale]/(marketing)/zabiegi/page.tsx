@@ -3,10 +3,10 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import DetailedProcedures from '@/components/DetailedProcedures';
 import PageIntroBackground from '@/components/PageIntroBackground';
+import StructuredData from '@/components/StructuredData';
 import { PROCEDURES } from '@/lib/seoConfig';
 import { buildMedicalProcedureSchema, buildFAQSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
-import { serializeJsonLd } from '@/lib/jsonLd';
 
 export async function generateMetadata({
     params,
@@ -36,24 +36,29 @@ export async function generateMetadata({
     });
 }
 
-const procedureSchemas = PROCEDURES.map((proc) => buildMedicalProcedureSchema(proc));
-const allFaqs = PROCEDURES.filter((p) => p.faqs && p.faqs.length > 0).flatMap((p) => p.faqs!);
-const schemas = [...procedureSchemas, ...(allFaqs.length > 0 ? [buildFAQSchema(allFaqs)] : [])];
+export default async function ProceduresPage({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}) {
+    const { locale } = await params;
+    const procedureSchemas = PROCEDURES.map((proc) =>
+        buildMedicalProcedureSchema(proc, { locale })
+    );
+    const allFaqs = PROCEDURES.filter((p) => p.faqs && p.faqs.length > 0).flatMap((p) => p.faqs!);
+    const schemas = [...procedureSchemas, ...(allFaqs.length > 0 ? [buildFAQSchema(allFaqs)] : [])];
 
-export default async function ProceduresPage() {
     const cspNonce = (await headers()).get('x-csp-nonce') ?? undefined;
 
     return (
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
-            {schemas.map((schema, i) => (
-                <script
-                    key={i}
-                    nonce={cspNonce}
-                    suppressHydrationWarning
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
-                />
-            ))}
+            <StructuredData
+                combine
+                data={schemas}
+                nonce={cspNonce}
+                scriptId="procedures-directory-jsonld"
+                testId="procedures-directory"
+            />
             <PageIntroBackground />
             <DetailedProcedures />
         </div>

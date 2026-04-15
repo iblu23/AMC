@@ -45,8 +45,16 @@ export interface SeoFormData {
     schema_markup: string;
 }
 
+/**
+ * full — checklist, slug field, Sentinel (legacy list modal).
+ * procedureEditor — meta/social only; canonical URL lives in procedure basics; no duplicate scores/sentinel.
+ */
+export type ProcedureSeoFieldsMode = 'full' | 'procedureEditor';
+
 interface ProcedureSeoFieldsProps {
     name: string;
+    /** Visible page H1 when it differs from {@link name}; defaults to {@link name}. */
+    pageHeading?: string;
     slug: string;
     description: string;
     category: string;
@@ -55,6 +63,11 @@ interface ProcedureSeoFieldsProps {
     seoData: SeoFormData;
     onSeoChange: (data: SeoFormData) => void;
     onSlugChange?: (slug: string) => void;
+    /**
+     * Defaults to `procedureEditor` (compact: no duplicate score grid/slug/sentinel).
+     * Use `full` for legacy flows that need slug + full checklist in one column (e.g. list modal).
+     */
+    mode?: ProcedureSeoFieldsMode;
 }
 
 // ─── Color helpers ──────────────────────────────────────────────────────────────
@@ -169,6 +182,7 @@ function CharCounter({
 
 export default function ProcedureSeoFields({
     name,
+    pageHeading,
     slug,
     description,
     category,
@@ -177,9 +191,12 @@ export default function ProcedureSeoFields({
     seoData,
     onSeoChange,
     onSlugChange,
+    mode = 'procedureEditor',
 }: ProcedureSeoFieldsProps) {
     const [hreflangInjected, setHreflangInjected] = useState(false);
     const [schemaInjected, setSchemaInjected] = useState(false);
+    const headingForPage = pageHeading?.trim() || name;
+    const isProcedureEditor = mode === 'procedureEditor';
 
     const input: SeoInputData = useMemo(
         () => ({
@@ -204,13 +221,13 @@ export default function ProcedureSeoFields({
             profile: 'procedures' as const,
             metaTitle: seoData.seo_title,
             metaDescription: seoData.seo_description,
-            h1: name,
+            h1: headingForPage,
             slug,
             canonicalUrl: seoData.canonical_url,
             schemaExpectedTypes: ['MedicalProcedure'],
             locales: ['pl', 'en', 'de'],
         }),
-        [name, seoData.canonical_url, seoData.seo_description, seoData.seo_title, slug]
+        [headingForPage, seoData.canonical_url, seoData.seo_description, seoData.seo_title, slug]
     );
     const sentinelReport = useMemo(() => buildSeoSentinelReport(sentinelInput), [sentinelInput]);
 
@@ -270,7 +287,7 @@ export default function ProcedureSeoFields({
             profile: 'procedures',
             metaTitle: seoData.seo_title,
             metaDescription: seoData.seo_description,
-            h1: name,
+            h1: headingForPage,
             slug: resolvedSlug,
             canonicalUrl: resolvedCanonical,
             schemaExpectedTypes: ['MedicalProcedure'],
@@ -322,32 +339,47 @@ export default function ProcedureSeoFields({
     };
 
     return (
-        <div className="space-y-4 border-t border-gray-200 pt-4">
+        <div
+            className={`space-y-4 ${isProcedureEditor ? '' : 'border-t border-gray-200 pt-4'}`}
+        >
             {/* Header */}
-            <div className="flex items-center justify-between">
-                <h4 className="text-sm font-bold text-[#1A2332] flex items-center gap-2">
-                    <Search size={16} className="text-[#1D5394]" />
-                    SEO &amp; Meta
-                </h4>
-                <div className="flex items-center gap-2">
-                    <button
-                        type="button"
-                        onClick={() => void handleInjectHreflangEverywhere()}
-                        className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
-                    >
-                        <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
-                        {hreflangInjected
-                            ? 'Hreflang ready everywhere ✓'
-                            : 'Prepare hreflang everywhere'}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={handleInjectSchemaMarkup}
-                        className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
-                    >
-                        <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
-                        {schemaInjected ? 'Inject Schema.org JSON ✓' : 'Inject Schema.org JSON'}
-                    </button>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h4 className="text-sm font-bold text-[#1A2332] flex items-center gap-2">
+                        <Search size={16} className="text-[#1D5394]" />
+                        {isProcedureEditor ? 'Meta, social i dane strukturalne' : 'SEO & Meta'}
+                    </h4>
+                    {isProcedureEditor && (
+                        <p className="mt-1 text-xs text-[#5A6A7E]">
+                            Canonical URL ustawiasz w sekcji „Informacje podstawowe”. Poniżej uzupełnij
+                            meta tytuł i opis; status publikacji jest w bloku „SEO — publikacja” pod
+                            tą sekcją.
+                        </p>
+                    )}
+                </div>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                    {!isProcedureEditor && (
+                        <>
+                            <button
+                                type="button"
+                                onClick={() => void handleInjectHreflangEverywhere()}
+                                className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                            >
+                                <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
+                                {hreflangInjected
+                                    ? 'Hreflang ready everywhere ✓'
+                                    : 'Prepare hreflang everywhere'}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleInjectSchemaMarkup}
+                                className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                            >
+                                <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
+                                {schemaInjected ? 'Inject Schema.org JSON ✓' : 'Inject Schema.org JSON'}
+                            </button>
+                        </>
+                    )}
                     <button
                         type="button"
                         onClick={handleAutoGenerate}
@@ -359,45 +391,57 @@ export default function ProcedureSeoFields({
                 </div>
             </div>
 
-            {/* Overall Score */}
-            <OverallScore analysis={analysis} />
+            {!isProcedureEditor && (
+                <>
+                    {/* Overall Score */}
+                    <OverallScore analysis={analysis} />
 
-            {/* Score Grid */}
-            <div className="grid grid-cols-3 gap-2">
-                <FieldScore field={analysis.title} icon={<FileText size={12} />} label="Tytuł" />
-                <FieldScore
-                    field={analysis.description}
-                    icon={<FileText size={12} />}
-                    label="Opis"
-                />
-                <FieldScore field={analysis.slug} icon={<Link2 size={12} />} label="Slug" />
-                <FieldScore
-                    field={analysis.keywords}
-                    icon={<Hash size={12} />}
-                    label="Słowa kluczowe"
-                />
-                <FieldScore
-                    field={analysis.imageAlt}
-                    icon={<Image size={12} />}
-                    label="Alt obrazka"
-                />
-                <FieldScore field={analysis.ogTags} icon={<Globe size={12} />} label="Open Graph" />
-                <FieldScore
-                    field={analysis.readability}
-                    icon={<BarChart3 size={12} />}
-                    label="Czytelność"
-                />
-                <FieldScore
-                    field={analysis.keywordDensity}
-                    icon={<Hash size={12} />}
-                    label="Gęstość słów"
-                />
-                <FieldScore
-                    field={analysis.canonical}
-                    icon={<Link2 size={12} />}
-                    label="Canonical"
-                />
-            </div>
+                    {/* Score Grid */}
+                    <div className="grid grid-cols-3 gap-2">
+                        <FieldScore
+                            field={analysis.title}
+                            icon={<FileText size={12} />}
+                            label="Tytuł"
+                        />
+                        <FieldScore
+                            field={analysis.description}
+                            icon={<FileText size={12} />}
+                            label="Opis"
+                        />
+                        <FieldScore field={analysis.slug} icon={<Link2 size={12} />} label="Slug" />
+                        <FieldScore
+                            field={analysis.keywords}
+                            icon={<Hash size={12} />}
+                            label="Słowa kluczowe"
+                        />
+                        <FieldScore
+                            field={analysis.imageAlt}
+                            icon={<Image size={12} />}
+                            label="Alt obrazka"
+                        />
+                        <FieldScore
+                            field={analysis.ogTags}
+                            icon={<Globe size={12} />}
+                            label="Open Graph"
+                        />
+                        <FieldScore
+                            field={analysis.readability}
+                            icon={<BarChart3 size={12} />}
+                            label="Czytelność"
+                        />
+                        <FieldScore
+                            field={analysis.keywordDensity}
+                            icon={<Hash size={12} />}
+                            label="Gęstość słów"
+                        />
+                        <FieldScore
+                            field={analysis.canonical}
+                            icon={<Link2 size={12} />}
+                            label="Canonical"
+                        />
+                    </div>
+                </>
+            )}
 
             {/* SEO Title */}
             <div>
@@ -454,33 +498,37 @@ export default function ProcedureSeoFields({
                 />
             </div>
 
-            {/* Slug */}
-            <div>
-                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">Slug URL</label>
-                <div className="flex gap-2">
-                    <div className="flex-1 flex items-center border rounded-lg overflow-hidden">
-                        <span className="px-2 py-2 bg-gray-50 text-xs text-gray-500 border-r shrink-0">
-                            /zabiegi/
-                        </span>
-                        <input
-                            type="text"
-                            value={slug}
-                            onChange={(e) => {
-                                const val = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '');
-                                if (onSlugChange) onSlugChange(val);
-                            }}
-                            className="flex-1 px-2 py-2 focus:outline-none text-sm"
-                        />
+            {/* Slug (hidden in procedure editor — slug is edited in basic info) */}
+            {!isProcedureEditor && (
+                <div>
+                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">Slug URL</label>
+                    <div className="flex gap-2">
+                        <div className="flex-1 flex items-center border rounded-lg overflow-hidden">
+                            <span className="px-2 py-2 bg-gray-50 text-xs text-gray-500 border-r shrink-0">
+                                /zabiegi/
+                            </span>
+                            <input
+                                type="text"
+                                value={slug}
+                                onChange={(e) => {
+                                    const val = e.target.value
+                                        .toLowerCase()
+                                        .replace(/[^a-z0-9-]/g, '');
+                                    if (onSlugChange) onSlugChange(val);
+                                }}
+                                className="flex-1 px-2 py-2 focus:outline-none text-sm"
+                            />
+                        </div>
+                        <button
+                            type="button"
+                            onClick={handleGenerateSlug}
+                            className="px-3 py-2 text-xs font-medium bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors shrink-0"
+                        >
+                            Generuj z nazwy
+                        </button>
                     </div>
-                    <button
-                        type="button"
-                        onClick={handleGenerateSlug}
-                        className="px-3 py-2 text-xs font-medium bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors shrink-0"
-                    >
-                        Generuj z nazwy
-                    </button>
                 </div>
-            </div>
+            )}
 
             {/* Keywords */}
             <div>
@@ -557,105 +605,135 @@ export default function ProcedureSeoFields({
                 </div>
             </details>
 
-            {/* Canonical URL */}
-            <div>
-                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                    Canonical URL
-                </label>
-                <input
-                    type="text"
-                    value={seoData.canonical_url}
-                    onChange={(e) => update('canonical_url', e.target.value)}
-                    placeholder={`/zabiegi/${slug}`}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
-                />
-                <p className="text-xs text-gray-400 mt-0.5">
-                    Zostaw puste dla automatycznej generacji
-                </p>
-            </div>
-
-            <SeoSentinel input={sentinelInput} />
-
-            {/* JSON-LD Schema Markup */}
-            <div>
-                <div className="flex items-center justify-between mb-2">
-                    <label className="block text-sm font-medium text-[#1A2332]">
-                        JSON-LD Schema Markup
+            {/* Canonical URL (procedure editor: field lives in „Informacje podstawowe”) */}
+            {!isProcedureEditor && (
+                <div>
+                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                        Canonical URL
                     </label>
-                    <span
-                        className={`text-xs inline-flex items-center gap-1.5 px-2 py-1 rounded-full ${
-                            schemaMarkupValidation.isValid === true
-                                ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
-                                : schemaMarkupValidation.isValid === false
-                                  ? 'bg-red-50 text-red-700 ring-1 ring-red-200'
-                                  : 'bg-gray-50 text-gray-600 ring-1 ring-gray-200'
-                        }`}
-                    >
-                        {schemaMarkupValidation.isValid === true ? (
-                            <CheckCircle2 className="h-3 w-3" />
-                        ) : schemaMarkupValidation.isValid === false ? (
-                            <AlertCircle className="h-3 w-3" />
-                        ) : null}
-                        {schemaMarkupValidation.message}
-                    </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                    <button
-                        type="button"
-                        onClick={handleInjectSchemaMarkup}
-                        className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
-                    >
-                        <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
-                        Inject Schema
-                    </button>
-                    <button
-                        type="button"
-                        onClick={handleFormatSchemaMarkup}
-                        disabled={schemaMarkupValidation.isValid !== true}
-                        className="px-3 py-1.5 rounded-full border border-[#DDE2E8] bg-white text-xs text-[#5A6A7E] inline-flex items-center gap-1.5 hover:bg-[#F0F4F8] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                        Format JSON
-                    </button>
-                </div>
-                <textarea
-                    value={seoData.schema_markup}
-                    onChange={(e) => update('schema_markup', e.target.value)}
-                    rows={8}
-                    placeholder='{"@context": "https://schema.org", "@type": "MedicalProcedure", ...}'
-                    className="w-full px-3 py-2 text-sm border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] resize-y font-mono"
-                />
-            </div>
-
-            <SeoSentinel input={sentinelInput} />
-
-            <div className="grid gap-4 lg:grid-cols-2">
-                <div className="rounded-xl border border-[#E2E6EA] bg-[#F9FBFD] p-4">
-                    <div className="flex items-center justify-between gap-3 mb-2">
-                        <h5 className="text-sm font-semibold text-[#1A2332]">JSON-LD Schema</h5>
-                        <span className="text-xs text-[#5A6A7E]">Widoczny podgląd</span>
-                    </div>
-                    <textarea
-                        readOnly
-                        value={sentinelReport.schemaSnippet}
-                        rows={12}
-                        className="w-full rounded-lg border border-[#DDE2E8] bg-white px-3 py-2 font-mono text-xs text-[#2D202C] focus:outline-none resize-y"
-                        aria-label="Podgląd JSON-LD schema"
+                    <input
+                        type="text"
+                        value={seoData.canonical_url}
+                        onChange={(e) => update('canonical_url', e.target.value)}
+                        placeholder={`/zabiegi/${slug}`}
+                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
                     />
+                    <p className="text-xs text-gray-400 mt-0.5">
+                        Zostaw puste dla automatycznej generacji
+                    </p>
                 </div>
-                <div className="rounded-xl border border-[#E2E6EA] bg-[#F9FBFD] p-4">
-                    <div className="flex items-center justify-between gap-3 mb-2">
-                        <h5 className="text-sm font-semibold text-[#1A2332]">Hreflang</h5>
-                        <span className="text-xs text-[#5A6A7E]">Widoczny podgląd</span>
+            )}
+
+            {(() => {
+                const jsonLdMarkupBlock = (
+                    <div>
+                        <div className="flex items-center justify-between mb-2">
+                            <label className="block text-sm font-medium text-[#1A2332]">
+                                JSON-LD Schema Markup
+                            </label>
+                            <span
+                                className={`text-xs inline-flex items-center gap-1.5 px-2 py-1 rounded-full ${
+                                    schemaMarkupValidation.isValid === true
+                                        ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                                        : schemaMarkupValidation.isValid === false
+                                          ? 'bg-red-50 text-red-700 ring-1 ring-red-200'
+                                          : 'bg-gray-50 text-gray-600 ring-1 ring-gray-200'
+                                }`}
+                            >
+                                {schemaMarkupValidation.isValid === true ? (
+                                    <CheckCircle2 className="h-3 w-3" />
+                                ) : schemaMarkupValidation.isValid === false ? (
+                                    <AlertCircle className="h-3 w-3" />
+                                ) : null}
+                                {schemaMarkupValidation.message}
+                            </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                            <button
+                                type="button"
+                                onClick={handleInjectSchemaMarkup}
+                                className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                            >
+                                <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
+                                Inject Schema
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleFormatSchemaMarkup}
+                                disabled={schemaMarkupValidation.isValid !== true}
+                                className="px-3 py-1.5 rounded-full border border-[#DDE2E8] bg-white text-xs text-[#5A6A7E] inline-flex items-center gap-1.5 hover:bg-[#F0F4F8] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                            >
+                                Format JSON
+                            </button>
+                        </div>
+                        <textarea
+                            value={seoData.schema_markup}
+                            onChange={(e) => update('schema_markup', e.target.value)}
+                            rows={isProcedureEditor ? 6 : 8}
+                            placeholder='{"@context": "https://schema.org", "@type": "MedicalProcedure", ...}'
+                            className="w-full px-3 py-2 text-sm border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] resize-y font-mono"
+                        />
                     </div>
-                    <textarea
-                        readOnly
-                        value={sentinelReport.hreflangSnippet}
-                        rows={12}
-                        className="w-full rounded-lg border border-[#DDE2E8] bg-white px-3 py-2 font-mono text-xs text-[#2D202C] focus:outline-none resize-y"
-                        aria-label="Podgląd hreflang"
-                    />
-                </div>
-            </div>
+                );
+
+                const sentinelPreviewGrid = (
+                    <div className="grid gap-4 lg:grid-cols-2">
+                        <div className="rounded-xl border border-[#E2E6EA] bg-[#F9FBFD] p-4">
+                            <div className="flex items-center justify-between gap-3 mb-2">
+                                <h5 className="text-sm font-semibold text-[#1A2332]">JSON-LD Schema</h5>
+                                <span className="text-xs text-[#5A6A7E]">Widoczny podgląd</span>
+                            </div>
+                            <textarea
+                                readOnly
+                                value={sentinelReport.schemaSnippet}
+                                rows={isProcedureEditor ? 8 : 12}
+                                className="w-full rounded-lg border border-[#DDE2E8] bg-white px-3 py-2 font-mono text-xs text-[#2D202C] focus:outline-none resize-y"
+                                aria-label="Podgląd JSON-LD schema"
+                            />
+                        </div>
+                        <div className="rounded-xl border border-[#E2E6EA] bg-[#F9FBFD] p-4">
+                            <div className="flex items-center justify-between gap-3 mb-2">
+                                <h5 className="text-sm font-semibold text-[#1A2332]">Hreflang</h5>
+                                <span className="text-xs text-[#5A6A7E]">Widoczny podgląd</span>
+                            </div>
+                            <textarea
+                                readOnly
+                                value={sentinelReport.hreflangSnippet}
+                                rows={isProcedureEditor ? 8 : 12}
+                                className="w-full rounded-lg border border-[#DDE2E8] bg-white px-3 py-2 font-mono text-xs text-[#2D202C] focus:outline-none resize-y"
+                                aria-label="Podgląd hreflang"
+                            />
+                        </div>
+                    </div>
+                );
+
+                if (isProcedureEditor) {
+                    return (
+                        <details className="group rounded-xl border border-[#DDE2E8] bg-[#F8FAFD]">
+                            <summary className="cursor-pointer list-none px-4 py-3 text-sm font-semibold text-[#1A2332] [&::-webkit-details-marker]:hidden">
+                                <span className="inline-flex items-center gap-2">
+                                    JSON-LD i podglądy techniczne
+                                    <span className="text-xs font-normal text-[#5A6A7E]">
+                                        (opcjonalnie)
+                                    </span>
+                                </span>
+                            </summary>
+                            <div className="space-y-4 border-t border-[#DDE2E8] px-4 pb-4 pt-4">
+                                {jsonLdMarkupBlock}
+                                {sentinelPreviewGrid}
+                            </div>
+                        </details>
+                    );
+                }
+
+                return (
+                    <>
+                        {jsonLdMarkupBlock}
+                        <SeoSentinel input={sentinelInput} />
+                        {sentinelPreviewGrid}
+                    </>
+                );
+            })()}
         </div>
     );
 }

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
-import { buildCanonicalUrl } from '@/lib/seoConfig';
+import { buildLocalizedAbsoluteUrl, buildSitemapHreflangXml } from '@/lib/localePublicPaths';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 
 export const runtime = 'nodejs';
@@ -26,7 +26,6 @@ interface ContentLocationRow {
 
 async function GETHandler() {
     try {
-        // Fetch all active procedures
         const { rows: procedures } = await query<ProcedureRow>(
             `SELECT slug, updated_at, seo_score, category
              FROM procedures
@@ -34,16 +33,14 @@ async function GETHandler() {
              ORDER BY order_index ASC, name ASC`
         );
 
-        // Fetch primary locations for location-based URLs (for future use)
         await query<LocationRow>(
             `SELECT slug, is_primary
              FROM locations
              WHERE is_active = 1 AND is_primary = 1
              ORDER BY order_index ASC, name ASC
-             LIMIT 50` // Limit to prevent sitemap bloat
+             LIMIT 50`
         );
 
-        // Fetch existing content-location mappings
         const { rows: contentLocations } = await query<ContentLocationRow>(
             `SELECT p.slug as procedure_slug, l.slug as location_slug, cl.updated_at
              FROM content_locations cl
@@ -55,46 +52,48 @@ async function GETHandler() {
 
         const today = new Date().toISOString().split('T')[0];
 
-        // Generate base procedure entries
         const procedureEntries = procedures.map((row) => {
             const lastmod = new Date(row.updated_at).toISOString().split('T')[0];
             const priority = row.seo_score && row.seo_score > 70 ? '0.8' : '0.7';
+            const internalPath = `/procedures/${row.slug}`;
+            const loc = buildLocalizedAbsoluteUrl(internalPath, 'pl');
+            const hreflang = buildSitemapHreflangXml(internalPath);
             return `  <url>
-            <loc>${buildCanonicalUrl(`/zabiegi/${row.slug}`, 'pl')}</loc>
+    <loc>${loc}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${priority}</priority>
-            <xhtml:link rel="alternate" hreflang="pl" href="${buildCanonicalUrl(`/zabiegi/${row.slug}`, 'pl')}" />
-            <xhtml:link rel="alternate" hreflang="en" href="${buildCanonicalUrl(`/en/zabiegi/${row.slug}`, 'en')}" />
-            <xhtml:link rel="alternate" hreflang="de" href="${buildCanonicalUrl(`/de/zabiegi/${row.slug}`, 'de')}" />
+${hreflang}
   </url>`;
         });
 
-        // Generate location-based procedure entries for content that exists
         const locationProcedureEntries = contentLocations.map((row) => {
             const lastmod = new Date(row.updated_at).toISOString().split('T')[0];
+            const internalPath = `/procedures/${row.procedure_slug}/${row.location_slug}`;
+            const loc = buildLocalizedAbsoluteUrl(internalPath, 'pl');
+            const hreflang = buildSitemapHreflangXml(internalPath);
             return `  <url>
-            <loc>${buildCanonicalUrl(`/zabiegi/${row.procedure_slug}/${row.location_slug}`, 'pl')}</loc>
+    <loc>${loc}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-            <xhtml:link rel="alternate" hreflang="pl" href="${buildCanonicalUrl(`/zabiegi/${row.procedure_slug}/${row.location_slug}`, 'pl')}" />
-            <xhtml:link rel="alternate" hreflang="en" href="${buildCanonicalUrl(`/en/zabiegi/${row.procedure_slug}/${row.location_slug}`, 'en')}" />
-            <xhtml:link rel="alternate" hreflang="de" href="${buildCanonicalUrl(`/de/zabiegi/${row.procedure_slug}/${row.location_slug}`, 'de')}" />
+${hreflang}
   </url>`;
         });
+
+        const indexInternal = '/procedures';
+        const indexLoc = buildLocalizedAbsoluteUrl(indexInternal, 'pl');
+        const indexHreflang = buildSitemapHreflangXml(indexInternal);
 
         const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-        <loc>${buildCanonicalUrl('/zabiegi', 'pl')}</loc>
+    <loc>${indexLoc}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-        <xhtml:link rel="alternate" hreflang="pl" href="${buildCanonicalUrl('/zabiegi', 'pl')}" />
-        <xhtml:link rel="alternate" hreflang="en" href="${buildCanonicalUrl('/en/zabiegi', 'en')}" />
-        <xhtml:link rel="alternate" hreflang="de" href="${buildCanonicalUrl('/de/zabiegi', 'de')}" />
+${indexHreflang}
   </url>
 ${procedureEntries.join('\n')}
 ${locationProcedureEntries.join('\n')}

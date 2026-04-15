@@ -565,7 +565,7 @@ function handleError(error: unknown, fallbackMessage: string): NextResponse {
 
     if (error instanceof ProceduresDomainError) {
         return NextResponse.json(
-            { success: false, error: error.message },
+            { success: false, error: error.message, details: error.details ?? null },
             { status: error.statusCode }
         );
     }
@@ -620,6 +620,13 @@ async function parseUpdatePayload(request: NextRequest) {
             image_alt: parseOptionalNullableFormValue(form, 'image_alt'),
             seo_score: parseFormValue(form.get('seo_score')),
             schema_markup: parseOptionalNullableFormValue(form, 'schema_markup'),
+            h1: parseOptionalNullableFormValue(form, 'h1'),
+            slug_override_confirmed: parseFormValue(form.get('slug_override_confirmed')),
+            slug_override_reason: parseOptionalNullableFormValue(form, 'slug_override_reason'),
+            seo_override_justification: parseOptionalNullableFormValue(
+                form,
+                'seo_override_justification'
+            ),
             treatment: parseOptionalJsonObject(parseFormValue(form.get('treatment'))),
         });
     }
@@ -725,6 +732,13 @@ async function parseCreatePayload(request: NextRequest) {
             image_alt: parseOptionalNullableFormValue(form, 'image_alt'),
             seo_score: parseFormValue(form.get('seo_score')),
             schema_markup: parseOptionalNullableFormValue(form, 'schema_markup'),
+            h1: parseOptionalNullableFormValue(form, 'h1'),
+            slug_override_confirmed: parseFormValue(form.get('slug_override_confirmed')),
+            slug_override_reason: parseOptionalNullableFormValue(form, 'slug_override_reason'),
+            seo_override_justification: parseOptionalNullableFormValue(
+                form,
+                'seo_override_justification'
+            ),
             treatment: parseOptionalJsonObject(parseFormValue(form.get('treatment'))),
         });
     }

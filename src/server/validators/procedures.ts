@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PROCEDURE_SEO_RULES } from '@/features/procedures/validation/seoValidation';
 
 export const proceduresLangSchema = z.enum(['pl', 'en', 'de']);
 
@@ -15,7 +16,7 @@ const treatmentStatusSchema = z.enum([
 
 const treatmentBlockSchema = z.object({
     id: z.string().trim().min(1),
-    type: z.enum(['rich_text', 'image', 'diagram', 'link', 'document', 'embed']),
+    type: z.enum(['rich_text', 'image', 'diagram', 'link', 'document', 'embed', 'faq']),
     title: z.string().trim().max(200).optional().nullable(),
     content: z.string().trim().max(12000).optional().nullable(),
     url: z.string().trim().url().optional().nullable(),
@@ -24,6 +25,76 @@ const treatmentBlockSchema = z.object({
     orderIndex: z.coerce.number().int().min(0).optional(),
     metadata: z.record(z.string(), z.unknown()).optional(),
 });
+
+const faqGeneratorInputSchema = z.object({
+    topic: z.string().trim().min(1).max(300),
+    locale: z.enum(['pl', 'en', 'de']).optional().nullable(),
+    tone: z.string().trim().min(1).max(160),
+    seedKeywords: z.array(z.string().trim().min(1).max(120)).max(20).optional().default([]),
+    existingQuestions: z.array(z.string().trim().min(1).max(260)).max(20).optional().default([]),
+    targetPagePath: z.string().trim().min(1).max(260),
+    constraints: z.string().trim().max(2000).optional().nullable(),
+});
+
+const faqItemSchema = z.object({
+    question: z.string().trim().min(1).max(260),
+    answer: z.string().trim().min(1).max(8000),
+    keywords: z.array(z.string().trim().min(1).max(120)).max(10).optional().default([]),
+    intent: z.enum(['informational', 'navigational', 'transactional']),
+    difficultyScore: z.coerce.number().int().min(1).max(100),
+    internalLinks: z.array(z.string().trim().min(1).max(260)).max(10).optional().default([]),
+    urlSlug: z.string().trim().min(1).max(100),
+});
+
+const faqModuleSchema = z.object({
+    prompt10008: z.string().trim().max(6000).optional().nullable(),
+    generatorInput: faqGeneratorInputSchema,
+    items: z.array(faqItemSchema).max(12).optional().default([]),
+});
+
+const structuredSectionSchema = z.object({
+    id: z.string().trim().min(1),
+    key: z.string().trim().min(1).max(120),
+    type: z
+        .enum([
+            'about',
+            'indications',
+            'effects',
+            'course',
+            'preparation',
+            'recovery',
+            'faq',
+            'custom',
+        ])
+        .default('custom'),
+    title: z.string().trim().min(1).max(200),
+    body: z.string().trim().max(20000).optional().nullable(),
+    bullets: z.array(z.string().trim().min(1).max(500)).max(20).optional().default([]),
+    cta: z.string().trim().max(200).optional().nullable(),
+    media: z
+        .array(
+            z.object({
+                url: z.string().trim().url().optional().nullable(),
+                alt: z.string().trim().max(300).optional().nullable(),
+            })
+        )
+        .max(10)
+        .optional()
+        .default([]),
+    order: z.coerce.number().int().min(0).optional(),
+    isCollapsed: z.boolean().optional().default(false),
+    faqModule: faqModuleSchema.optional().nullable(),
+});
+
+const slugSchema = z
+    .string()
+    .trim()
+    .min(PROCEDURE_SEO_RULES.slug.min)
+    .max(PROCEDURE_SEO_RULES.slug.max)
+    .regex(
+        PROCEDURE_SEO_RULES.slug.pattern,
+        'Slug can only contain lowercase letters, numbers and hyphens'
+    );
 
 const workflowInputSchema = z.object({
     id: z.string().trim().min(1),
@@ -150,6 +221,7 @@ export const procedureTreatmentSchema = z.object({
     custom_field_definitions: z.array(customFieldDefinitionSchema).max(300).optional().default([]),
     runtime_field_schema: z.record(z.string(), z.unknown()).optional().nullable(),
     runtime_field_values: z.record(z.string(), z.unknown()).optional().nullable(),
+    structured_sections: z.array(structuredSectionSchema).max(40).optional().default([]),
     workflow_version: z.coerce.number().int().positive().optional().default(1),
     rich_content_blocks: z.array(treatmentBlockSchema).optional().default([]),
     editorial_status: treatmentStatusSchema.optional().default('draft'),
@@ -164,8 +236,9 @@ export const procedureTreatmentSchema = z.object({
 });
 
 export const procedureUpdateSchema = z.object({
-    slug: z.string().trim().max(160).optional().nullable(),
+    slug: slugSchema.optional().nullable(),
     name: z.string().trim().min(1).optional(),
+    h1: z.string().trim().min(1).max(200).optional().nullable(),
     category: z.string().trim().optional().nullable(),
     subcategory: z.string().trim().optional().nullable(),
     description: z.string().trim().optional().nullable(),
@@ -181,7 +254,7 @@ export const procedureUpdateSchema = z.object({
     is_featured: boolLike,
     staff_ids: z.array(z.number().int()).optional(),
     seo_title: z.string().trim().max(70).optional().nullable(),
-    seo_description: z.string().trim().max(200).optional().nullable(),
+    seo_description: z.string().trim().max(220).optional().nullable(),
     seo_keywords: z.string().trim().optional().nullable(),
     canonical_url: z.string().trim().optional().nullable(),
     og_title: z.string().trim().max(70).optional().nullable(),
@@ -190,13 +263,17 @@ export const procedureUpdateSchema = z.object({
     og_image_alt: z.string().trim().optional().nullable(),
     image_alt: z.string().trim().optional().nullable(),
     seo_score: z.coerce.number().int().min(0).max(100).optional(),
+    slug_override_confirmed: z.coerce.boolean().optional().default(false),
+    slug_override_reason: z.string().trim().max(500).optional().nullable(),
+    seo_override_justification: z.string().trim().max(1000).optional().nullable(),
     schema_markup: z.string().trim().optional().nullable(),
     treatment: procedureTreatmentSchema.optional(),
 });
 
 export const procedureCreateSchema = z.object({
     name: z.string().trim().min(1),
-    slug: z.string().trim().max(160).optional().nullable(),
+    slug: slugSchema.optional().nullable(),
+    h1: z.string().trim().min(1).max(200).optional().nullable(),
     category: z.string().trim().optional().nullable(),
     subcategory: z.string().trim().optional().nullable(),
     description: z.string().trim().optional().nullable(),
@@ -212,7 +289,7 @@ export const procedureCreateSchema = z.object({
     is_featured: boolLike.default(false),
     staff_ids: z.array(z.number().int()).optional(),
     seo_title: z.string().trim().max(70).optional().nullable(),
-    seo_description: z.string().trim().max(200).optional().nullable(),
+    seo_description: z.string().trim().max(220).optional().nullable(),
     seo_keywords: z.string().trim().optional().nullable(),
     canonical_url: z.string().trim().optional().nullable(),
     og_title: z.string().trim().max(70).optional().nullable(),
@@ -221,6 +298,9 @@ export const procedureCreateSchema = z.object({
     og_image_alt: z.string().trim().optional().nullable(),
     image_alt: z.string().trim().optional().nullable(),
     seo_score: z.coerce.number().int().min(0).max(100).optional(),
+    slug_override_confirmed: z.coerce.boolean().optional().default(false),
+    slug_override_reason: z.string().trim().max(500).optional().nullable(),
+    seo_override_justification: z.string().trim().max(1000).optional().nullable(),
     schema_markup: z.string().trim().optional().nullable(),
     treatment: procedureTreatmentSchema.optional(),
 });

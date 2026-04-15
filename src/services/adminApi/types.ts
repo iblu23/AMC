@@ -1,3 +1,9 @@
+import type {
+    ProcedureFaqGeneratorInput,
+    ProcedureFaqItem,
+    ProcedureFaqValidationReport,
+} from '@/features/procedures/faqModule';
+
 export interface Staff {
     id: number;
     name: string;
@@ -371,7 +377,7 @@ export interface ProcedurePricingResponse {
 
 export interface ProcedureTreatmentBlock {
     id: string;
-    type: 'rich_text' | 'image' | 'diagram' | 'link' | 'document' | 'embed';
+    type: 'rich_text' | 'image' | 'diagram' | 'link' | 'document' | 'embed' | 'faq';
     title?: string;
     content?: string;
     url?: string;
@@ -379,6 +385,328 @@ export interface ProcedureTreatmentBlock {
     alt?: string;
     orderIndex?: number;
     metadata?: Record<string, unknown>;
+}
+
+export interface ProcedureStructuredSection {
+    id: string;
+    key: string;
+    type:
+        | 'about'
+        | 'indications'
+        | 'effects'
+        | 'course'
+        | 'preparation'
+        | 'recovery'
+        | 'faq'
+        | 'custom';
+    title: string;
+    body?: string;
+    bullets?: string[];
+    cta?: string;
+    media?: Array<{ url?: string | null; alt?: string | null }>;
+    order?: number;
+    isCollapsed?: boolean;
+    faqModule?: {
+        prompt10008?: string;
+        generatorInput: ProcedureFaqGeneratorInput;
+        items: ProcedureFaqItem[];
+    } | null;
+}
+
+export interface ProcedureAiPhase3Result {
+    fields: {
+        h1: string;
+        slug: string;
+        metaTitle: string;
+        metaDescription: string;
+    };
+    text: string;
+    optional?: Array<{
+        field: 'H1' | 'Slug' | 'Meta Title' | 'Meta Description';
+        note: string;
+        optionA: string;
+        optionB: string;
+    }>;
+}
+
+export interface ProcedureAiOutlineSection {
+    id: string;
+    key: string;
+    type: string;
+    title: string;
+    summary?: string | null;
+    targetKeywords?: string[];
+}
+
+export interface ProcedureAiOutlineResult {
+    pageTitle: string;
+    metaTitle: string;
+    metaDescription: string;
+    sections: ProcedureAiOutlineSection[];
+}
+
+export interface ProcedureAiSectionResult {
+    id: string;
+    title: string;
+    summary: string;
+    content: string;
+    internalLinks: string[];
+    ctaPlacements: string[];
+    quality: {
+        clarity: string;
+        flow: string;
+        accuracy: string;
+        accessibility: string;
+    };
+    correction: string;
+}
+
+export interface ProcedureAiStructuredDataInput {
+    pageType: 'procedure' | 'procedure-location' | 'procedure-directory' | 'custom';
+    pageUrl: string;
+    pageTitle: string;
+    pageDescription: string;
+    breadcrumbs?: string[];
+    procedures?: string[];
+    physicians?: string[];
+    faqs?: Array<{
+        question: string;
+        answer: string;
+    }>;
+    existingSchema?: Record<string, unknown> | Record<string, unknown>[] | null;
+}
+
+export interface ProcedureAiStructuredDataReport {
+    graph: Record<string, unknown>;
+    validation: {
+        critical: string[];
+        warnings: string[];
+        includedTypes: string[];
+        recommendedTypes: string[];
+    };
+}
+
+export interface ProcedureAiInternalLinkingInput {
+    coreTopic: string;
+    primaryHubPageUrl?: string;
+    supportingHubPageUrls?: string[];
+    relatedProcedureSeeds?: string[];
+    clusterSubtopics?: string[];
+    brandTerms?: string[];
+    localeBasePath?: string;
+    maxSpokesPerHub?: number;
+    targetLinkDensityPer1000Words?: number;
+}
+
+export interface ProcedureAiPhase8ClinicianCandidate {
+    id: string | number;
+    fullName: string;
+    degreeTitles?: string[];
+    specialty?: string;
+    boardCertification?: string;
+    licenseJurisdiction?: string;
+    yearsPracticing?: number | null;
+    primaryAffiliations?: string[];
+    notablePositions?: string[];
+    relevantPublications?: string[];
+    conflictsOfInterestDisclosed?: string;
+    publicProfileUrl?: string;
+    isVerified?: boolean;
+    verificationNotes?: string;
+    topicsOfExpertise?: string[];
+    lastVerifiedAt?: string;
+}
+
+export interface ProcedureAiPhase8Source {
+    title: string;
+    url?: string;
+    doi?: string;
+    publishedAt?: string;
+    sourceType?: 'guideline' | 'peer_reviewed' | 'government' | 'institutional';
+}
+
+export interface ProcedureAiPhase8Input {
+    topic: string;
+    intendedAudience?: string;
+    geographicRelevance?: string;
+    currentDate?: string;
+    disclosedConflictsOfInterest?: string[];
+    clinicianProfiles?: ProcedureAiPhase8ClinicianCandidate[];
+    availablePublicRecords?: string[];
+    citedSources?: ProcedureAiPhase8Source[];
+    blockVariant?: 'meta' | 'standard' | 'longform';
+}
+
+export interface ProcedureAiPhase8DoctorSelection {
+    id: string;
+    name: string;
+    credentials: string;
+    specialty: string;
+    board: string;
+    license: string;
+    affiliations: string[];
+    COI: string;
+    profile_url: string;
+    reliability_score: number;
+    rationale: string;
+    full_name?: string;
+    degree_titles?: string[];
+    board_certification_status?: string;
+    license_jurisdiction?: string;
+    years_practicing?: number | null;
+    primary_affiliations?: string[];
+    notable_positions?: string[];
+    relevant_publications?: string[];
+    conflicts_of_interest_disclosed?: string;
+    public_profile_url?: string;
+    reliability_justification?: string;
+}
+
+export interface ProcedureAiPhase8QaChecks {
+    accuracy_check: string;
+    privacy_check: string;
+    alignment_check: string;
+    update_needed_date: string;
+    flags?: {
+        fallback_to_guideline_based_authority?: boolean;
+        missing_public_profile_url?: boolean;
+        requires_human_review?: boolean;
+    };
+}
+
+export interface ProcedureAiPhase8Result {
+    doctor_selection: ProcedureAiPhase8DoctorSelection[];
+    authority_block: string;
+    cited_sources?: Array<{
+        id: string;
+        title: string;
+        url: string | null;
+        doi: string | null;
+        date: string | null;
+        type: string;
+    }>;
+    qa_checks: ProcedureAiPhase8QaChecks;
+}
+
+export interface InternalLinkReference {
+    from: string;
+    to: string;
+    anchorText: string;
+    anchorType: 'brand' | 'exact-match' | 'semantic';
+    linkType: 'contextual' | 'navigational';
+    follow: 'dofollow' | 'nofollow';
+    rationale: string;
+}
+
+export interface InternalLinkHubPage {
+    title: string;
+    url: string;
+    role: 'primary' | 'supporting';
+    primaryKeyword: string;
+    supportingKeywords: string[];
+    maxSpokes: number;
+}
+
+export interface InternalLinkRelatedProcedure {
+    title: string;
+    purpose: string;
+    outline: string[];
+    hubPageUrl: string;
+    internalLinkingPlan: InternalLinkReference[];
+    recommendedAnchorTexts: string[];
+    seoRationale: string;
+}
+
+export interface InternalLinkClusterArticle {
+    workingTitle: string;
+    outline: string[];
+    primaryKeyword: string;
+    estimatedWordCount: number;
+    inboundInternalLinks: InternalLinkReference[];
+    outboundInternalLinks: InternalLinkReference[];
+    metaDescription: string;
+}
+
+export interface ProcedureAiInternalLinkingPlan {
+    Phase: 'PHASE 7 — INTERNAL LINKING SYSTEM';
+    CoreTopic: string;
+    HubPages: InternalLinkHubPage[];
+    RelatedProcedures: InternalLinkRelatedProcedure[];
+    ClusterArticles: InternalLinkClusterArticle[];
+    LinkingSchema: {
+        anchorTextTaxonomy: {
+            brand: string[];
+            exactMatch: string[];
+            semantic: string[];
+        };
+        hubPageUrls: string[];
+        maxSpokesPerHub: number;
+        targetLinkDensity: {
+            linksPer1000Words: number;
+            minInboundLinksPerPage: number;
+            minOutboundLinksPerPage: number;
+        };
+        navigationalLinkingRules: string[];
+        contextualLinkingRules: string[];
+        followPolicy: {
+            default: 'dofollow';
+            exceptions: string[];
+        };
+    };
+    ValidationRules: {
+        noOrphanPages: {
+            rule: string;
+            minimumInboundLinks: number;
+        };
+        noBrokenInternalLinks: {
+            rule: string;
+            validationMethod: string;
+        };
+        balancedLinkDistribution: {
+            rule: string;
+            maxInboundLinksPerPageVariance: number;
+            maxOutboundLinksPerPageVariance: number;
+        };
+        additionalRules: string[];
+    };
+    Rationale: string[];
+}
+
+export type ProcedureInternalLinkingExportDestination =
+    | 'content-planning'
+    | 'sitemap-tooling'
+    | 'both';
+
+export interface ProcedureInternalLinkingExportResponse {
+    procedureId: number;
+    locale: 'pl' | 'en' | 'de';
+    destination: ProcedureInternalLinkingExportDestination;
+    saved: boolean;
+    savedAt: string;
+    plan: ProcedureAiInternalLinkingPlan;
+    payloads: {
+        contentPlanning?: Record<string, unknown>;
+        sitemapTooling?: Record<string, unknown>;
+    };
+}
+
+export interface ProcedureAiGenerationResponse {
+    phase3?: ProcedureAiPhase3Result;
+    outline?: ProcedureAiOutlineResult;
+    section?: ProcedureAiSectionResult;
+    sections?: ProcedureAiSectionResult[];
+    faqs?: ProcedureFaqItem[];
+    faqValidation?: ProcedureFaqValidationReport;
+    faqJsonLd?: Record<string, unknown>;
+    structuredDataReport?: ProcedureAiStructuredDataReport;
+    internalLinkingPlan?: ProcedureAiInternalLinkingPlan;
+    phase8?: ProcedureAiPhase8Result;
+    metadata?: {
+        pageTitle: string;
+        metaTitle: string;
+        metaDescription: string;
+    };
+    fullDocument?: string;
 }
 
 export interface ProcedureTreatment {
@@ -464,6 +792,7 @@ export interface ProcedureTreatment {
     }>;
     runtime_field_schema?: Record<string, unknown> | null;
     runtime_field_values?: Record<string, unknown> | null;
+    structured_sections?: ProcedureStructuredSection[];
     workflow_version?: number;
     rich_content_blocks?: ProcedureTreatmentBlock[];
     editorial_status?: 'draft' | 'in_review' | 'approved' | 'scheduled' | 'published' | 'archived';

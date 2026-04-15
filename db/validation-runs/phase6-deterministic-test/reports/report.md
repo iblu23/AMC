@@ -4,7 +4,7 @@ Run ID: phase6-deterministic-test
 Environment: development
 Pipeline Version: 0.1.0
 Status: pass
-Duration: 1ms
+Duration: 3ms
 
 ## Stages
 - performance: skipped (1 checks, 0 fail, 0 error)

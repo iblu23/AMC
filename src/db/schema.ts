@@ -122,6 +122,7 @@ export const procedureTreatmentBlockTypeEnum = pgEnum('procedure_treatment_block
     'link',
     'document',
     'embed',
+    'faq',
 ]);
 
 // Staff Table
@@ -484,7 +485,7 @@ export const procedureTreatments = pgTable(
         richContentBlocks: json('rich_content_blocks').$type<
             Array<{
                 id: string;
-                type: 'rich_text' | 'image' | 'diagram' | 'link' | 'document' | 'embed';
+                type: 'rich_text' | 'image' | 'diagram' | 'link' | 'document' | 'embed' | 'faq';
                 title?: string;
                 content?: string;
                 url?: string;

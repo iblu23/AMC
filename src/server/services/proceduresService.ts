@@ -56,16 +56,37 @@ import {
     upsertPriceManagerCategoryOption,
     upsertPriceManagerProcedureNameOption,
 } from '@/server/repositories/priceCatalog.repository';
+import { db } from '@/db/drizzle';
+import {
+    news,
+    procedures as proceduresTable,
+    services as servicesTable,
+    staff as staffTable,
+} from '@/db/schema';
+import { and, eq, ne } from 'drizzle-orm';
+import {
+    buildSlugAlternatives,
+    PROCEDURE_SEO_RULES,
+    validateProcedureSeo,
+} from '@/features/procedures/validation/seoValidation';
 
 export class ProceduresDomainError extends Error {
     statusCode: number;
+    details?: unknown;
 
-    constructor(message: string, statusCode: number) {
+    constructor(message: string, statusCode: number, details?: unknown) {
         super(message);
         this.name = 'ProceduresDomainError';
         this.statusCode = statusCode;
+        this.details = details;
     }
 }
+
+type SlugConflict = {
+    source: 'procedures' | 'services' | 'staff' | 'news';
+    id: number;
+    label: string;
+};
 
 function isPriceCatalogSchemaNotReadyError(error: unknown): boolean {
     if (!(error instanceof Error)) {
@@ -461,18 +482,153 @@ async function ensureUniqueProcedureSlug(
     let suffix = 2;
 
     for (;;) {
-        const existing = (await findProcedureBySlug(candidate)) as Record<string, unknown> | null;
-
-        if (
-            !existing ||
-            (excludeProcedureId !== undefined && Number(existing.id) === excludeProcedureId)
-        ) {
+        const conflicts = await findGlobalSlugConflicts(candidate, excludeProcedureId);
+        if (conflicts.length === 0) {
             return candidate;
         }
 
         candidate = `${baseSlug}-${suffix}`;
         suffix += 1;
     }
+}
+
+async function findGlobalSlugConflicts(
+    slug: string,
+    excludeProcedureId?: number
+): Promise<SlugConflict[]> {
+    const normalized = slug.trim().toLowerCase();
+    if (!normalized) {
+        return [];
+    }
+
+    let procedureRows: Array<{ id: number; label: string }> = [];
+    let serviceRows: Array<{ id: number; label: string }> = [];
+    let staffRows: Array<{ id: number; label: string }> = [];
+    let newsRows: Array<{ id: number; label: string }> = [];
+
+    try {
+        [procedureRows, serviceRows, staffRows, newsRows] = await Promise.all([
+            db
+                .select({ id: proceduresTable.id, label: proceduresTable.name })
+                .from(proceduresTable)
+                .where(
+                    excludeProcedureId != null
+                        ? and(
+                              eq(proceduresTable.slug, normalized),
+                              ne(proceduresTable.id, excludeProcedureId)
+                          )
+                        : eq(proceduresTable.slug, normalized)
+                ),
+            db
+                .select({ id: servicesTable.id, label: servicesTable.name })
+                .from(servicesTable)
+                .where(eq(servicesTable.slug, normalized)),
+            db
+                .select({ id: staffTable.id, label: staffTable.name })
+                .from(staffTable)
+                .where(eq(staffTable.slug, normalized)),
+            db
+                .select({ id: news.id, label: news.title })
+                .from(news)
+                .where(eq(news.slug, normalized)),
+        ]);
+    } catch {
+        const fallbackProcedure = (await findProcedureBySlug(normalized)) as Record<
+            string,
+            unknown
+        > | null;
+
+        if (
+            fallbackProcedure &&
+            (excludeProcedureId == null || Number(fallbackProcedure.id) !== excludeProcedureId)
+        ) {
+            procedureRows = [
+                {
+                    id: Number(fallbackProcedure.id),
+                    label: String(fallbackProcedure.name ?? fallbackProcedure.slug ?? normalized),
+                },
+            ];
+        }
+    }
+
+    return [
+        ...procedureRows.map((row) => ({
+            source: 'procedures' as const,
+            id: row.id,
+            label: row.label,
+        })),
+        ...serviceRows.map((row) => ({
+            source: 'services' as const,
+            id: row.id,
+            label: row.label,
+        })),
+        ...staffRows.map((row) => ({ source: 'staff' as const, id: row.id, label: row.label })),
+        ...newsRows.map((row) => ({ source: 'news' as const, id: row.id, label: row.label })),
+    ];
+}
+
+async function detectProcedureMetaDuplicates(input: {
+    procedureId?: number;
+    seoTitle?: string | null;
+    seoDescription?: string | null;
+}) {
+    const rows = (await listProcedures(false, undefined)) as Array<Record<string, unknown>>;
+    const normalizedTitle = input.seoTitle?.trim().toLowerCase();
+    const normalizedDescription = input.seoDescription?.trim().toLowerCase();
+
+    const relevantRows = rows.filter((row) => {
+        if (input.procedureId == null) {
+            return true;
+        }
+        return Number(row.id) !== input.procedureId;
+    });
+
+    const duplicateMetaTitle =
+        !!normalizedTitle &&
+        relevantRows.some(
+            (row) =>
+                String(row.seo_title ?? '')
+                    .trim()
+                    .toLowerCase() === normalizedTitle
+        );
+
+    const duplicateMetaDescription =
+        !!normalizedDescription &&
+        relevantRows.some(
+            (row) =>
+                String(row.seo_description ?? '')
+                    .trim()
+                    .toLowerCase() === normalizedDescription
+        );
+
+    return {
+        duplicateMetaTitle,
+        duplicateMetaDescription,
+    };
+}
+
+function isManualSlugOverride(inputSlug: string, generatedSlug: string): boolean {
+    return inputSlug.trim().length > 0 && inputSlug !== generatedSlug;
+}
+
+function resolveTreatmentRuntimeFieldValues(input: {
+    runtimeFieldValues?: Record<string, unknown> | null;
+    structuredSections?: unknown;
+    h1?: string;
+}): Record<string, unknown> | null {
+    const merged: Record<string, unknown> = {
+        ...(input.runtimeFieldValues ?? {}),
+    };
+
+    if (Array.isArray(input.structuredSections) && input.structuredSections.length > 0) {
+        merged.structured_sections = input.structuredSections;
+    }
+
+    if (input.h1 && input.h1.trim().length > 0) {
+        merged.h1 = input.h1.trim();
+    }
+
+    return Object.keys(merged).length > 0 ? merged : null;
 }
 
 function applyTranslations<T extends Record<string, unknown>>(
@@ -527,6 +683,10 @@ export async function createProcedureInService(
     input: {
         name: string;
         slug?: string | null;
+        h1?: string | null;
+        slug_override_confirmed?: boolean;
+        slug_override_reason?: string | null;
+        seo_override_justification?: string | null;
         category?: string | null;
         subcategory?: string | null;
         description?: string | null;
@@ -580,6 +740,7 @@ export async function createProcedureInService(
             custom_field_definitions?: unknown;
             runtime_field_schema?: Record<string, unknown> | null;
             runtime_field_values?: Record<string, unknown> | null;
+            structured_sections?: unknown;
             workflow_version?: number;
             rich_content_blocks?: unknown;
             editorial_status?:
@@ -609,13 +770,96 @@ export async function createProcedureInService(
     const staffIdsJson = input.staff_ids ? JSON.stringify(input.staff_ids) : '[]';
 
     const requestedSlug = normalizeSlug(input.slug);
-    const slugSeed = requestedSlug ?? generateSeoSlug(input.name);
+    const generatedSlug = generateSeoSlug(input.name);
+    const slugSeed = requestedSlug ?? generatedSlug;
 
     if (!slugSeed) {
         throw new ProceduresDomainError('Invalid slug generated for procedure', 400);
     }
 
+    const manualSlugOverride = requestedSlug
+        ? isManualSlugOverride(requestedSlug, generatedSlug)
+        : false;
+    if (manualSlugOverride && input.slug_override_confirmed !== true) {
+        throw new ProceduresDomainError(
+            'Manual slug override requires explicit confirmation',
+            400,
+            {
+                suggestions: buildSlugAlternatives(generatedSlug),
+            }
+        );
+    }
+
     const resolvedSlug = await ensureUniqueProcedureSlug(slugSeed);
+
+    if (
+        manualSlugOverride &&
+        requestedSlug &&
+        (requestedSlug.length < PROCEDURE_SEO_RULES.slug.min ||
+            requestedSlug.length > PROCEDURE_SEO_RULES.slug.max)
+    ) {
+        throw new ProceduresDomainError(
+            `Slug must be ${PROCEDURE_SEO_RULES.slug.min}-${PROCEDURE_SEO_RULES.slug.max} characters`,
+            400
+        );
+    }
+
+    const duplicates = await detectProcedureMetaDuplicates({
+        seoTitle: input.seo_title ?? null,
+        seoDescription: input.seo_description ?? null,
+    });
+
+    const targetStatus = input.treatment?.editorial_status ?? 'draft';
+    const publishValidationReport = validateProcedureSeo({
+        name: input.name,
+        slug: resolvedSlug,
+        seoTitle: input.seo_title ?? null,
+        seoDescription: input.seo_description ?? null,
+        seoKeywords: input.seo_keywords ?? null,
+        description: input.description ?? null,
+        canonicalUrl: input.canonical_url ?? null,
+        ogTitle: input.og_title ?? null,
+        ogDescription: input.og_description ?? null,
+        imageAlt: input.image_alt ?? null,
+        hasImage: Boolean(input.image_url),
+        duplicateMetaTitle: duplicates.duplicateMetaTitle,
+        duplicateMetaDescription: duplicates.duplicateMetaDescription,
+        targetStatus,
+        treatment: {
+            ...input.treatment,
+            runtime_field_values: resolveTreatmentRuntimeFieldValues({
+                runtimeFieldValues: input.treatment?.runtime_field_values,
+                structuredSections: input.treatment?.structured_sections,
+                h1: input.h1 ?? undefined,
+            }),
+            structured_sections: Array.isArray(input.treatment?.structured_sections)
+                ? (input.treatment?.structured_sections as never[])
+                : [],
+        },
+    });
+
+    if (
+        publishValidationReport.criticalBlockers.length > 0 &&
+        publishValidationReport.canPublish === false
+    ) {
+        throw new ProceduresDomainError('Publish blocked by critical SEO requirements', 400, {
+            report: publishValidationReport,
+        });
+    }
+
+    if (
+        (targetStatus === 'published' || targetStatus === 'scheduled') &&
+        publishValidationReport.score < PROCEDURE_SEO_RULES.publishMinScore &&
+        !input.seo_override_justification?.trim()
+    ) {
+        throw new ProceduresDomainError(
+            'SEO score below publish threshold. Add override justification to proceed.',
+            400,
+            {
+                report: publishValidationReport,
+            }
+        );
+    }
 
     const canonicalUrl = input.canonical_url?.trim()
         ? input.canonical_url
@@ -716,7 +960,11 @@ export async function createProcedureInService(
             workflowAttachments: input.treatment.workflow_attachments ?? [],
             customFieldDefinitions: input.treatment.custom_field_definitions ?? [],
             runtimeFieldSchema: input.treatment.runtime_field_schema ?? null,
-            runtimeFieldValues: input.treatment.runtime_field_values ?? null,
+            runtimeFieldValues: resolveTreatmentRuntimeFieldValues({
+                runtimeFieldValues: input.treatment.runtime_field_values,
+                structuredSections: input.treatment.structured_sections,
+                h1: input.h1 ?? undefined,
+            }),
             workflowVersion: input.treatment.workflow_version ?? 1,
             richContentBlocks: input.treatment.rich_content_blocks ?? [],
             editorialStatus: input.treatment.editorial_status ?? 'draft',
@@ -770,6 +1018,18 @@ export async function createProcedureInService(
     }
 
     await syncProcedureTriangleBestEffort(procedureId, input.category ?? null);
+
+    if (manualSlugOverride) {
+        log.info('Procedure slug manually overridden', {
+            route: 'procedures.service',
+            procedureId,
+            previousSlug: generatedSlug,
+            requestedSlug,
+            resolvedSlug,
+            actorId: user?.id ?? null,
+            reason: input.slug_override_reason ?? null,
+        });
+    }
 
     return findProcedureById(procedureId);
 }
@@ -880,6 +1140,10 @@ export async function updateProcedureInService(
     input: {
         name?: string;
         slug?: string | null;
+        h1?: string | null;
+        slug_override_confirmed?: boolean;
+        slug_override_reason?: string | null;
+        seo_override_justification?: string | null;
         category?: string | null;
         subcategory?: string | null;
         description?: string | null;
@@ -934,6 +1198,7 @@ export async function updateProcedureInService(
             custom_field_definitions?: unknown;
             runtime_field_schema?: Record<string, unknown> | null;
             runtime_field_values?: Record<string, unknown> | null;
+            structured_sections?: unknown;
             workflow_version?: number;
             rich_content_blocks?: unknown;
             editorial_status?:
@@ -993,16 +1258,134 @@ export async function updateProcedureInService(
             : (existing.staff_ids as string);
 
     const resolvedName = input.name ?? String(existing.name);
+    const generatedSlug = generateSeoSlug(resolvedName);
     const requestedSlug =
         input.slug !== undefined
             ? normalizeSlug(input.slug)
             : normalizeSlug((existing.slug as string | null | undefined) ?? null);
-    const slugSeed = requestedSlug ?? generateSeoSlug(resolvedName);
+    const slugSeed = requestedSlug ?? generatedSlug;
     if (!slugSeed) {
         throw new ProceduresDomainError('Invalid slug generated for procedure', 400);
     }
 
+    const manualSlugOverride = requestedSlug
+        ? isManualSlugOverride(requestedSlug, generatedSlug)
+        : false;
+    if (manualSlugOverride && input.slug_override_confirmed !== true) {
+        throw new ProceduresDomainError(
+            'Manual slug override requires explicit confirmation',
+            400,
+            {
+                suggestions: buildSlugAlternatives(generatedSlug),
+            }
+        );
+    }
+
     const finalSlug = await ensureUniqueProcedureSlug(slugSeed, existing.id);
+
+    if (
+        manualSlugOverride &&
+        requestedSlug &&
+        (requestedSlug.length < PROCEDURE_SEO_RULES.slug.min ||
+            requestedSlug.length > PROCEDURE_SEO_RULES.slug.max)
+    ) {
+        throw new ProceduresDomainError(
+            `Slug must be ${PROCEDURE_SEO_RULES.slug.min}-${PROCEDURE_SEO_RULES.slug.max} characters`,
+            400
+        );
+    }
+
+    const duplicates = await detectProcedureMetaDuplicates({
+        procedureId: existing.id,
+        seoTitle:
+            input.seo_title !== undefined
+                ? input.seo_title
+                : ((existing.seo_title as string | null) ?? null),
+        seoDescription:
+            input.seo_description !== undefined
+                ? input.seo_description
+                : ((existing.seo_description as string | null) ?? null),
+    });
+
+    const targetStatus = input.treatment?.editorial_status ?? 'draft';
+    const publishValidationReport = validateProcedureSeo({
+        name: resolvedName,
+        slug: finalSlug,
+        seoTitle:
+            input.seo_title !== undefined
+                ? input.seo_title
+                : ((existing.seo_title as string | null) ?? null),
+        seoDescription:
+            input.seo_description !== undefined
+                ? input.seo_description
+                : ((existing.seo_description as string | null) ?? null),
+        seoKeywords:
+            input.seo_keywords !== undefined
+                ? input.seo_keywords
+                : ((existing.seo_keywords as string | null) ?? null),
+        description:
+            input.description !== undefined
+                ? input.description
+                : ((existing.description as string | null) ?? null),
+        canonicalUrl:
+            input.canonical_url !== undefined
+                ? input.canonical_url
+                : ((existing.canonical_url as string | null) ?? null),
+        ogTitle:
+            input.og_title !== undefined
+                ? input.og_title
+                : ((existing.og_title as string | null) ?? null),
+        ogDescription:
+            input.og_description !== undefined
+                ? input.og_description
+                : ((existing.og_description as string | null) ?? null),
+        imageAlt:
+            input.image_alt !== undefined
+                ? input.image_alt
+                : ((existing.image_alt as string | null) ?? null),
+        hasImage: Boolean(
+            input.image_url !== undefined
+                ? input.image_url
+                : ((existing.image_url as string | null) ?? null)
+        ),
+        duplicateMetaTitle: duplicates.duplicateMetaTitle,
+        duplicateMetaDescription: duplicates.duplicateMetaDescription,
+        targetStatus,
+        treatment: {
+            ...input.treatment,
+            runtime_field_values: resolveTreatmentRuntimeFieldValues({
+                runtimeFieldValues: input.treatment?.runtime_field_values,
+                structuredSections: input.treatment?.structured_sections,
+                h1: input.h1 ?? undefined,
+            }),
+            structured_sections: Array.isArray(input.treatment?.structured_sections)
+                ? (input.treatment?.structured_sections as never[])
+                : [],
+        },
+    });
+
+    if (
+        publishValidationReport.criticalBlockers.length > 0 &&
+        publishValidationReport.canPublish === false
+    ) {
+        throw new ProceduresDomainError('Publish blocked by critical SEO requirements', 400, {
+            report: publishValidationReport,
+        });
+    }
+
+    if (
+        (targetStatus === 'published' || targetStatus === 'scheduled') &&
+        publishValidationReport.score < PROCEDURE_SEO_RULES.publishMinScore &&
+        !input.seo_override_justification?.trim()
+    ) {
+        throw new ProceduresDomainError(
+            'SEO score below publish threshold. Add override justification to proceed.',
+            400,
+            {
+                report: publishValidationReport,
+            }
+        );
+    }
 
     const canonicalUrl =
         input.canonical_url !== undefined
@@ -1151,7 +1534,11 @@ export async function updateProcedureInService(
             workflowAttachments: input.treatment.workflow_attachments ?? [],
             customFieldDefinitions: input.treatment.custom_field_definitions ?? [],
             runtimeFieldSchema: input.treatment.runtime_field_schema ?? null,
-            runtimeFieldValues: input.treatment.runtime_field_values ?? null,
+            runtimeFieldValues: resolveTreatmentRuntimeFieldValues({
+                runtimeFieldValues: input.treatment.runtime_field_values,
+                structuredSections: input.treatment.structured_sections,
+                h1: input.h1 ?? undefined,
+            }),
             workflowVersion: input.treatment.workflow_version ?? 1,
             richContentBlocks: input.treatment.rich_content_blocks ?? [],
             editorialStatus: input.treatment.editorial_status ?? 'draft',
@@ -1180,6 +1567,18 @@ export async function updateProcedureInService(
                     : null,
             actorId: user?.id ?? null,
             changeSummary: input.treatment.change_summary ?? 'Procedure treatment update',
+        });
+    }
+
+    if (manualSlugOverride) {
+        log.info('Procedure slug manually overridden', {
+            route: 'procedures.service',
+            procedureId: existing.id,
+            previousSlug: existing.slug,
+            requestedSlug,
+            resolvedSlug: finalSlug,
+            actorId: user?.id ?? null,
+            reason: input.slug_override_reason ?? null,
         });
     }
 

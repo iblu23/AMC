@@ -5,6 +5,8 @@ import { createPricingModule } from './modules/pricing';
 import { createProceduresModule } from './modules/procedures';
 import { createSeoModule } from './modules/seo';
 import { createStaffModule } from './modules/staff';
+import type { IntegrationReadinessRequest } from '@/features/procedures/integration/payloadSchemas';
+import type { ProcedureIntegrationResult } from '@/features/procedures/integration/types';
 import type {
     AgentPlatformSnapshot,
     AgentTaskRequest,
@@ -27,7 +29,12 @@ import type {
     PatientBooking,
     PatientCommunication,
     PatientContent,
+    ProcedureAiGenerationResponse,
+    ProcedureAiPhase8Input,
+    ProcedureAiInternalLinkingPlan,
     ProcedureCategory,
+    ProcedureInternalLinkingExportDestination,
+    ProcedureInternalLinkingExportResponse,
     Service,
     Specialty,
     Testimonial,
@@ -1682,6 +1689,116 @@ class AdminApiService {
             {
                 method: 'POST',
                 body: JSON.stringify({ formType, text, sourceLang }),
+            }
+        );
+    }
+
+    /** POST /api/admin/procedures/integration-readiness — Phase 12 server evaluation + server logs. */
+    async postProcedureIntegrationReadiness(
+        body: IntegrationReadinessRequest,
+        options?: { signal?: AbortSignal }
+    ) {
+        return this.request<ProcedureIntegrationResult>('/admin/procedures/integration-readiness', {
+            method: 'POST',
+            body: JSON.stringify(body),
+            signal: options?.signal,
+        });
+    }
+
+    async generateProcedureAiContent(payload: {
+        mode:
+            | 'phase3-fields'
+            | 'phase4-outline'
+            | 'phase4-section'
+            | 'phase4-all'
+            | 'phase5-faqs'
+            | 'phase6-structured-data'
+            | 'phase7-internal-linking'
+            | 'phase8-eeat-module';
+        locale: 'pl' | 'en' | 'de';
+        pageTopic: string;
+        prompts: {
+            prompt10002?: string;
+            prompt10003?: string;
+            prompt10004?: string;
+            prompt10005?: string;
+            prompt10007?: string;
+            prompt10008?: string;
+            prompt10010?: string;
+            prompt10011?: string;
+            prompt10012?: string;
+        };
+        metadata?: {
+            h1?: string;
+            slug?: string;
+            metaTitle?: string;
+            metaDescription?: string;
+        };
+        structuredDataInput?: {
+            pageType: 'procedure' | 'procedure-location' | 'procedure-directory' | 'custom';
+            pageUrl: string;
+            pageTitle: string;
+            pageDescription: string;
+            breadcrumbs?: string[];
+            procedures?: string[];
+            physicians?: string[];
+            faqs?: Array<{
+                question: string;
+                answer: string;
+            }>;
+            existingSchema?: Record<string, unknown> | Record<string, unknown>[] | null;
+        };
+        internalLinkingInput?: {
+            coreTopic: string;
+            primaryHubPageUrl?: string;
+            supportingHubPageUrls?: string[];
+            relatedProcedureSeeds?: string[];
+            clusterSubtopics?: string[];
+            brandTerms?: string[];
+            localeBasePath?: string;
+            maxSpokesPerHub?: number;
+            targetLinkDensityPer1000Words?: number;
+        };
+        eeatInput?: ProcedureAiPhase8Input;
+        faqInput?: {
+            topic: string;
+            locale?: string | null;
+            tone: string;
+            seedKeywords: string[];
+            existingQuestions: string[];
+            targetPagePath: string;
+            constraints?: string;
+        };
+        sections?: Array<{
+            id: string;
+            key: string;
+            type: string;
+            title: string;
+            summary?: string | null;
+            targetKeywords?: string[];
+        }>;
+        sectionId?: string;
+    }) {
+        return this.request<ProcedureAiGenerationResponse>('/ai/procedure-content-generator', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
+    }
+
+    async exportProcedureInternalLinking(
+        slugOrId: string | number,
+        payload: {
+            plan: ProcedureAiInternalLinkingPlan;
+            locale?: 'pl' | 'en' | 'de';
+            destination?: ProcedureInternalLinkingExportDestination;
+            saveToProcedure?: boolean;
+        }
+    ) {
+        return this.request<ProcedureInternalLinkingExportResponse>(
+            `/procedures/${encodeURIComponent(String(slugOrId))}/internal-linking/export`,
+            {
+                method: 'POST',
+                body: JSON.stringify(payload),
             }
         );
     }

@@ -6,15 +6,15 @@
     "failed": 0,
     "skipped": 3,
     "errored": 0,
-    "startedAt": "2026-04-07T13:56:29.359Z",
-    "endedAt": "2026-04-07T13:56:29.360Z",
-    "durationMs": 1
+    "startedAt": "2026-04-15T21:32:34.588Z",
+    "endedAt": "2026-04-15T21:32:34.598Z",
+    "durationMs": 10
   },
   "stages": [
     {
       "stage": "performance",
-      "startedAt": "2026-04-07T13:56:29.359Z",
-      "endedAt": "2026-04-07T13:56:29.360Z",
+      "startedAt": "2026-04-15T21:32:34.588Z",
+      "endedAt": "2026-04-15T21:32:34.589Z",
       "durationMs": 1,
       "status": "skipped",
       "checks": [
@@ -27,17 +27,17 @@
           "metrics": {
             "dry_run": 1
           },
-          "duration_ms": 1,
+          "duration_ms": 0,
           "artifacts": [],
-          "timestamp": "2026-04-07T13:56:29.359Z"
+          "timestamp": "2026-04-15T21:32:34.588Z"
         }
       ]
     },
     {
       "stage": "accessibility",
-      "startedAt": "2026-04-07T13:56:29.360Z",
-      "endedAt": "2026-04-07T13:56:29.360Z",
-      "durationMs": 0,
+      "startedAt": "2026-04-15T21:32:34.589Z",
+      "endedAt": "2026-04-15T21:32:34.590Z",
+      "durationMs": 1,
       "status": "skipped",
       "checks": [
         {
@@ -51,14 +51,14 @@
           },
           "duration_ms": 0,
           "artifacts": [],
-          "timestamp": "2026-04-07T13:56:29.360Z"
+          "timestamp": "2026-04-15T21:32:34.589Z"
         }
       ]
     },
     {
       "stage": "compliance",
-      "startedAt": "2026-04-07T13:56:29.360Z",
-      "endedAt": "2026-04-07T13:56:29.360Z",
+      "startedAt": "2026-04-15T21:32:34.597Z",
+      "endedAt": "2026-04-15T21:32:34.597Z",
       "durationMs": 0,
       "status": "skipped",
       "checks": [
@@ -73,7 +73,7 @@
           },
           "duration_ms": 0,
           "artifacts": [],
-          "timestamp": "2026-04-07T13:56:29.360Z"
+          "timestamp": "2026-04-15T21:32:34.597Z"
         }
       ]
     }
@@ -90,19 +90,19 @@
       "compliance"
     ],
     "environment": "development",
-    "startedAt": "2026-04-07T13:56:29.359Z",
-    "endedAt": "2026-04-07T13:56:29.360Z",
-    "chainHash": "9643c64153f9577a5b77637d099532db327496bd00128e02e92873a1d538855b",
-    "manifestHash": "6851e5d4120277f28824d21250f3642280ff39fdaafc5c12a1d984a019665d7d",
-    "signature": "7019c8957f216cd81cfc7af4ccbb6dc5ec64fdd1ed70d0fe5cde363316e5bb73"
+    "startedAt": "2026-04-15T21:32:34.588Z",
+    "endedAt": "2026-04-15T21:32:34.598Z",
+    "chainHash": "cb51488f0e5fb707d88ad269818a9ecd7ec9c71dc250a842f4e3e7b3e1afc0c9",
+    "manifestHash": "5ea94ed3b50af1c38a24dec2193d14c3e4791ae6bceee1b039f2e55f91cb35d5",
+    "signature": "d6df28bce446aa84563297433eed3d0cdfca4a2de677e72a03255ef69f1a80e7"
   },
   "reviewerCertificate": {
     "reviewer": "ReviewerAgent",
     "accepted": true,
     "reason": "Reviewer independence constraint satisfied",
-    "artifactDigest": "6851e5d4120277f28824d21250f3642280ff39fdaafc5c12a1d984a019665d7d",
-    "signature": "dc54a0c71d4b8710929baad166062a9a2662ccc5a7d89e9d9fb96748233204fc",
-    "issuedAt": "2026-04-07T13:56:29.360Z"
+    "artifactDigest": "5ea94ed3b50af1c38a24dec2193d14c3e4791ae6bceee1b039f2e55f91cb35d5",
+    "signature": "788f94bb8b09ec229b08dd38a6bb57403b4df17945dfa0ced00e3caf40bb8cf7",
+    "issuedAt": "2026-04-15T21:32:34.599Z"
   },
   "reports": {
     "machinePath": "/home/iblu/AMC/db/validation-runs/phase6-reviewer-test/reports/report.json",

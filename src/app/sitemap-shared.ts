@@ -1,10 +1,6 @@
 import { query } from '@/db/drizzle';
-import {
-    getSiteUrlForLocale,
-    X_DEFAULT_SITE_URL,
-    LOCALE_MAP,
-    SUPPORTED_LANGUAGES,
-} from '@/lib/seoConfig';
+import { buildSitemapHreflangXml, toLocalePrefixedPath } from '@/lib/localePublicPaths';
+import { getSiteUrlForLocale } from '@/lib/seoConfig';
 
 export const SITE_URL = getSiteUrlForLocale('pl');
 
@@ -19,11 +15,6 @@ interface BaseItemRow {
 interface TranslationRow {
     entity_id: number;
     value: string;
-}
-
-function withLocalePath(locale: Locale, path: string): string {
-    const cleanPath = path.startsWith('/') ? path : `/${path}`;
-    return `/${locale}${cleanPath}`;
 }
 
 async function applySlugTranslations(
@@ -108,31 +99,10 @@ function urlTag(
     lastmod: string,
     priority: string,
     changefreq = 'weekly',
-    hreflangLinks: string[] = []
+    hreflangXml?: string
 ): string {
-    const links = hreflangLinks.length > 0 ? `\n${hreflangLinks.join('\n')}` : '';
+    const links = hreflangXml && hreflangXml.length > 0 ? `\n${hreflangXml}` : '';
     return `  <url>\n    <loc>${siteUrl}${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>${links}\n  </url>`;
-}
-
-/**
- * Build xhtml:link hreflang elements for a given path across all locales.
- * Google recommends including these in sitemaps for international sites.
- * @see https://developers.google.com/search/docs/specialty/international/localized-versions#sitemap
- */
-function buildHreflangLinks(path: string): string[] {
-    const links: string[] = [];
-
-    for (const lang of SUPPORTED_LANGUAGES) {
-        const hreflang = LOCALE_MAP[lang]?.hreflang ?? lang;
-        const url = `${getSiteUrlForLocale(lang)}/${lang}${path}`;
-        links.push(`    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${url}" />`);
-    }
-
-    // x-default always points to the primary (.com) domain with English locale
-    const xDefaultUrl = `${X_DEFAULT_SITE_URL}/en${path}`;
-    links.push(`    <xhtml:link rel="alternate" hreflang="x-default" href="${xDefaultUrl}" />`);
-
-    return links;
 }
 
 export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
@@ -149,43 +119,43 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
     const urls: string[] = [
         urlTag(
             siteUrl,
-            withLocalePath(locale, '/'),
+            toLocalePrefixedPath('/', locale),
             today,
             '1.0',
             'weekly',
-            buildHreflangLinks('/')
+            buildSitemapHreflangXml('/')
         ),
         urlTag(
             siteUrl,
-            withLocalePath(locale, '/news'),
+            toLocalePrefixedPath('/news', locale),
             today,
             '0.9',
             'weekly',
-            buildHreflangLinks('/news')
+            buildSitemapHreflangXml('/news')
         ),
         urlTag(
             siteUrl,
-            withLocalePath(locale, '/procedures'),
+            toLocalePrefixedPath('/procedures', locale),
             today,
             '0.95',
             'weekly',
-            buildHreflangLinks('/procedures')
+            buildSitemapHreflangXml('/procedures')
         ),
         urlTag(
             siteUrl,
-            withLocalePath(locale, '/patients'),
+            toLocalePrefixedPath('/patients', locale),
             today,
             '0.9',
             'weekly',
-            buildHreflangLinks('/patients')
+            buildSitemapHreflangXml('/patients')
         ),
         urlTag(
             siteUrl,
-            withLocalePath(locale, '/team'),
+            toLocalePrefixedPath('/team', locale),
             today,
             '0.9',
             'weekly',
-            buildHreflangLinks('/team')
+            buildSitemapHreflangXml('/team')
         ),
     ];
 
@@ -194,11 +164,11 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
         urls.push(
             urlTag(
                 siteUrl,
-                withLocalePath(locale, `/news/${item.slug}`),
+                toLocalePrefixedPath(`/news/${item.slug}`, locale),
                 itemDate,
                 '0.75',
                 'monthly',
-                buildHreflangLinks(`/news/${item.slug}`)
+                buildSitemapHreflangXml(`/news/${item.slug}`)
             )
         );
     }
@@ -208,11 +178,11 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
         urls.push(
             urlTag(
                 siteUrl,
-                withLocalePath(locale, `/procedures/${item.slug}`),
+                toLocalePrefixedPath(`/procedures/${item.slug}`, locale),
                 itemDate,
                 '0.8',
                 'monthly',
-                buildHreflangLinks(`/procedures/${item.slug}`)
+                buildSitemapHreflangXml(`/procedures/${item.slug}`)
             )
         );
     }
@@ -222,11 +192,11 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
         urls.push(
             urlTag(
                 siteUrl,
-                withLocalePath(locale, `/patients/${item.slug}`),
+                toLocalePrefixedPath(`/patients/${item.slug}`, locale),
                 itemDate,
                 '0.7',
                 'monthly',
-                buildHreflangLinks(`/patients/${item.slug}`)
+                buildSitemapHreflangXml(`/patients/${item.slug}`)
             )
         );
     }
@@ -236,11 +206,11 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
         urls.push(
             urlTag(
                 siteUrl,
-                withLocalePath(locale, `/team/${item.slug}`),
+                toLocalePrefixedPath(`/team/${item.slug}`, locale),
                 itemDate,
                 '0.8',
                 'monthly',
-                buildHreflangLinks(`/team/${item.slug}`)
+                buildSitemapHreflangXml(`/team/${item.slug}`)
             )
         );
     }

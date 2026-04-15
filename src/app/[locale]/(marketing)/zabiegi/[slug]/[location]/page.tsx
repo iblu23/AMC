@@ -14,17 +14,15 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import StructuredData from '@/components/StructuredData';
 import { query } from '@/db/drizzle';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { extractLocalSeoOgOverride } from '@/lib/localSeoOg';
-import {
-    type LocationData,
-    buildLocationAwareProcedureSchema,
-    generateJsonLdScript,
-} from '@/lib/medicalSchema';
+import { type LocationData, buildLocationAwareProcedureSchema } from '@/lib/medicalSchema';
 import { log } from '@/lib/logger';
 import { parseJsonLdSchemaMarkup } from '@/lib/schemaMarkup';
 import { sanitizeRichHtml } from '@/lib/security/html';
+import { buildLocalizedAbsoluteUrl } from '@/lib/localePublicPaths';
 import { SEO_CONFIG, getSiteUrlForLocale, type ProcedureCategory } from '@/lib/seoConfig';
 import { buildStaffJsonLd } from '@/lib/staffSeo';
 
@@ -398,19 +396,23 @@ export default async function ProcedureLocationPage({
     };
 
     const siteUrl = getSiteUrlForLocale(locale);
-    const localeBaseUrl = `${siteUrl}/${locale}`;
-    const fallbackCanonicalUrl = `${localeBaseUrl}/zabiegi/${procedure.slug}/${location.slug}`;
+    const procedureLocationInternal = `/procedures/${procedure.slug}/${location.slug}`;
+    const procedureOnlyInternal = `/procedures/${procedure.slug}`;
+    const fallbackCanonicalUrl = buildLocalizedAbsoluteUrl(procedureLocationInternal, locale);
     const canonicalUrl = resolveCanonicalUrl(
         siteUrl,
         fallbackCanonicalUrl,
         contentLocation?.canonical_url
     );
-    const procedureBaseUrl = `${localeBaseUrl}/zabiegi/${procedure.slug}`;
-    const procedurePrimaryUrl = `${localeBaseUrl}/zabiegi/${procedure.slug}`;
-    const homepageUrl = `${siteUrl}/${locale}`;
+    const procedureBaseUrl = buildLocalizedAbsoluteUrl(procedureOnlyInternal, locale);
+    const procedurePrimaryUrl = buildLocalizedAbsoluteUrl(procedureOnlyInternal, locale);
+    const homepageUrl = buildLocalizedAbsoluteUrl('/', locale);
+    const proceduresHubUrl = buildLocalizedAbsoluteUrl('/procedures', locale);
     const logoUrl = SEO_CONFIG.clinic.logo;
 
-    const procedureSchema = buildLocationAwareProcedureSchema(procedureData, locationData);
+    const procedureSchema = buildLocationAwareProcedureSchema(procedureData, locationData, {
+        locale,
+    });
     if (physicians.length === 0) {
         log.warn('No active physicians assigned to procedure location page', {
             route: '/[locale]/zabiegi/[slug]/[location]',
@@ -556,7 +558,7 @@ export default async function ProcedureLocationPage({
                     '@type': 'ListItem',
                     position: 2,
                     name: 'Zabiegi',
-                    item: `${siteUrl}/zabiegi`,
+                    item: proceduresHubUrl,
                 },
                 {
                     '@type': 'ListItem',
@@ -700,14 +702,15 @@ export default async function ProcedureLocationPage({
         });
     }
 
-    const jsonLdScript = generateJsonLdScript(
-        {
-            '@context': 'https://schema.org',
-            '@graph': jsonLdGraph,
-        },
-        cspNonce
-    );
     const injectedSchemaMarkup = parseJsonLdSchemaMarkup(contentLocation?.schema_markup);
+    const mergedJsonLdNodes = [
+        ...jsonLdGraph,
+        ...(Array.isArray(injectedSchemaMarkup)
+            ? injectedSchemaMarkup
+            : injectedSchemaMarkup
+              ? [injectedSchemaMarkup]
+              : []),
+    ];
 
     // Determine display content
     const displayTitle =
@@ -722,15 +725,13 @@ export default async function ProcedureLocationPage({
     return (
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
             {/* JSON-LD Structured Data */}
-            <div dangerouslySetInnerHTML={{ __html: jsonLdScript }} />
-            {injectedSchemaMarkup ? (
-                <script
-                    nonce={cspNonce}
-                    suppressHydrationWarning
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(injectedSchemaMarkup) }}
-                />
-            ) : null}
+            <StructuredData
+                combine
+                data={mergedJsonLdNodes}
+                nonce={cspNonce}
+                scriptId={`procedure-location-jsonld-${locale}-${procedure.slug}-${location.slug}`}
+                testId={`procedure-location-${procedure.slug}-${location.slug}`}
+            />
 
             {/* Hero Section */}
             <section className="relative py-20 lg:py-28 bg-gradient-to-br from-purple-900 via-purple-800 to-indigo-900">

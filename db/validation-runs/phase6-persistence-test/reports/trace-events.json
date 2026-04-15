@@ -1,18 +1,18 @@
 [
   {
-    "at": "2026-04-07T13:56:29.350Z",
+    "at": "2026-04-15T21:32:34.467Z",
     "runId": "phase6-persistence-test",
     "type": "run_started",
     "message": "Validation run started"
   },
   {
-    "at": "2026-04-07T13:56:29.350Z",
+    "at": "2026-04-15T21:32:34.467Z",
     "runId": "phase6-persistence-test",
     "type": "stage_started",
     "stage": "performance"
   },
   {
-    "at": "2026-04-07T13:56:29.350Z",
+    "at": "2026-04-15T21:32:34.467Z",
     "runId": "phase6-persistence-test",
     "type": "check_finished",
     "stage": "performance",
@@ -21,20 +21,20 @@
     "durationMs": 0
   },
   {
-    "at": "2026-04-07T13:56:29.350Z",
+    "at": "2026-04-15T21:32:34.474Z",
     "runId": "phase6-persistence-test",
     "type": "stage_finished",
     "stage": "performance",
     "status": "skipped"
   },
   {
-    "at": "2026-04-07T13:56:29.350Z",
+    "at": "2026-04-15T21:32:34.475Z",
     "runId": "phase6-persistence-test",
     "type": "stage_started",
     "stage": "accessibility"
   },
   {
-    "at": "2026-04-07T13:56:29.350Z",
+    "at": "2026-04-15T21:32:34.475Z",
     "runId": "phase6-persistence-test",
     "type": "check_finished",
     "stage": "accessibility",
@@ -43,20 +43,20 @@
     "durationMs": 0
   },
   {
-    "at": "2026-04-07T13:56:29.350Z",
+    "at": "2026-04-15T21:32:34.475Z",
     "runId": "phase6-persistence-test",
     "type": "stage_finished",
     "stage": "accessibility",
     "status": "skipped"
   },
   {
-    "at": "2026-04-07T13:56:29.350Z",
+    "at": "2026-04-15T21:32:34.476Z",
     "runId": "phase6-persistence-test",
     "type": "stage_started",
     "stage": "compliance"
   },
   {
-    "at": "2026-04-07T13:56:29.350Z",
+    "at": "2026-04-15T21:32:34.476Z",
     "runId": "phase6-persistence-test",
     "type": "check_finished",
     "stage": "compliance",
@@ -65,17 +65,17 @@
     "durationMs": 0
   },
   {
-    "at": "2026-04-07T13:56:29.350Z",
+    "at": "2026-04-15T21:32:34.476Z",
     "runId": "phase6-persistence-test",
     "type": "stage_finished",
     "stage": "compliance",
     "status": "skipped"
   },
   {
-    "at": "2026-04-07T13:56:29.350Z",
+    "at": "2026-04-15T21:32:34.476Z",
     "runId": "phase6-persistence-test",
     "type": "run_finished",
     "status": "pass",
-    "durationMs": 0
+    "durationMs": 9
   }
 ]

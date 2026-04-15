@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db/drizzle';
-import { procedures } from '@/db/schema';
+import { news, procedures, services, staff } from '@/db/schema';
 import { and, eq, ne } from 'drizzle-orm';
 import { withErrorHandling } from '@/lib/withErrorHandling';
+import { buildSlugAlternatives } from '@/features/procedures/validation/seoValidation';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,20 +20,52 @@ async function GETHandler(request: NextRequest) {
         );
     }
 
-    const rows = await db
-        .select({ id: procedures.id, name: procedures.name })
-        .from(procedures)
-        .where(
-            excludeId
-                ? and(eq(procedures.slug, slug), ne(procedures.id, Number(excludeId)))
-                : eq(procedures.slug, slug)
-        );
+    const normalizedSlug = slug.trim().toLowerCase();
+    const exclusionId = excludeId ? Number(excludeId) : null;
+
+    const [procedureRows, serviceRows, staffRows, newsRows] = await Promise.all([
+        db
+            .select({ id: procedures.id, name: procedures.name })
+            .from(procedures)
+            .where(
+                exclusionId != null
+                    ? and(eq(procedures.slug, normalizedSlug), ne(procedures.id, exclusionId))
+                    : eq(procedures.slug, normalizedSlug)
+            ),
+        db
+            .select({ id: services.id, name: services.name })
+            .from(services)
+            .where(eq(services.slug, normalizedSlug)),
+        db
+            .select({ id: staff.id, name: staff.name })
+            .from(staff)
+            .where(eq(staff.slug, normalizedSlug)),
+        db
+            .select({ id: news.id, name: news.title })
+            .from(news)
+            .where(eq(news.slug, normalizedSlug)),
+    ]);
+
+    const collisions = [
+        ...procedureRows.map((row) => ({ source: 'procedures', id: row.id, name: row.name })),
+        ...serviceRows.map((row) => ({ source: 'services', id: row.id, name: row.name })),
+        ...staffRows.map((row) => ({ source: 'staff', id: row.id, name: row.name })),
+        ...newsRows.map((row) => ({ source: 'news', id: row.id, name: row.name })),
+    ];
+
+    const slugIndex = {
+        exact: normalizedSlug,
+        suggestions: buildSlugAlternatives(normalizedSlug),
+        collisionCount: collisions.length,
+    };
 
     return NextResponse.json({
         success: true,
         data: {
-            available: rows.length === 0,
-            existing: rows.length > 0 ? { id: rows[0].id, name: rows[0].name } : null,
+            available: collisions.length === 0,
+            existing: collisions.length > 0 ? collisions[0] : null,
+            collisions,
+            slugIndex,
         },
     });
 }

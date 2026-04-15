@@ -1564,6 +1564,7 @@ export default function ProceduresManager() {
 
                             {/* SEO & Meta Fields */}
                             <ProcedureSeoFields
+                                mode="full"
                                 name={formData.name}
                                 slug={procedureSlug || generateSeoSlug(formData.name)}
                                 description={formData.description}

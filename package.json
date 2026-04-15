@@ -48,6 +48,7 @@
         "ci:step10:release:apply": "node scripts/ci/step10-release-automation.mjs --ci --write-changelog --apply-version --create-tag",
         "ci:step11:validate": "node scripts/ci/step11-validate-artifacts.mjs",
         "ci:step12:validate": "node scripts/ci/step12-validate-blueprint-package.mjs",
+        "ci:phase12:procedure-integration": "node scripts/ci/validate-procedure-phase12-integration.mjs",
         "ci:step12:consume:mve": "npm run ci:step11:validate && npm run ci:step12:validate && npm run ci:step10:quality:ci && npm run ci:step10:performance:ci",
         "ci:guard:no-spinner-hotspots": "node scripts/ci/guard-no-spinner-hotspots.mjs",
         "migrate:media:blob": "node scripts/migrate-media-to-blob.js",

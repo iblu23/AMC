@@ -15,10 +15,12 @@ import {
     SEO_CONFIG,
     buildCanonicalUrl,
     buildImageUrl,
+    getSiteUrlForLocale,
     type DoctorProfile,
     type ProcedureDefinition,
 } from './seoConfig';
 import { buildJsonLdScriptTag } from '@/lib/jsonLd';
+import { buildLocalizedAbsoluteUrl, toLocalePrefixedPath } from '@/lib/localePublicPaths';
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
@@ -45,6 +47,24 @@ export interface ArticleMeta {
 export interface FAQItem {
     question: string;
     answer: string;
+}
+
+function isJsonLdObject(value: unknown): value is JsonLd {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function stripJsonLdContext(schema: JsonLd): JsonLd {
+    const { ['@context']: _context, ...rest } = schema;
+    return rest;
+}
+
+function extractGraphNodes(schema: JsonLd): JsonLd[] {
+    const graph = schema['@graph'];
+    if (Array.isArray(graph)) {
+        return graph.filter(isJsonLdObject).map((node) => stripJsonLdContext(node));
+    }
+
+    return [stripJsonLdContext(schema)];
 }
 
 function slugifyIdentifier(value: string): string {
@@ -233,26 +253,34 @@ export function buildPhysicianSchema(doctor: DoctorProfile): JsonLd {
 
 // ─── MedicalProcedure Schema ────────────────────────────────────────────────────
 
-export function buildMedicalProcedureSchema(procedure: ProcedureDefinition): JsonLd {
+export function buildMedicalProcedureSchema(
+    procedure: ProcedureDefinition,
+    options?: { locale?: string }
+): JsonLd {
+    const locale = options?.locale ?? 'pl';
+    const origin = getSiteUrlForLocale(locale);
+    const pageUrl = buildLocalizedAbsoluteUrl(`/procedures/${procedure.slug}`, locale);
+    const physicianPage = `${origin}${toLocalePrefixedPath('/team/dr-artur-sliwinski', locale)}`;
+
     const schema: JsonLd = {
         '@context': 'https://schema.org',
         '@type': 'MedicalProcedure',
-        '@id': `${SEO_CONFIG.siteUrl}/zabiegi/${procedure.slug}#medical-procedure`,
+        '@id': `${pageUrl}#medical-procedure`,
         identifier: `medical-procedure-${procedure.slug}`,
         name: procedure.nameEn,
         alternateName: procedure.name,
         description: procedure.description,
-        url: buildCanonicalUrl(`/zabiegi/${procedure.slug}`),
+        url: pageUrl,
         procedureType: 'https://schema.org/SurgicalProcedure',
         status: 'https://schema.org/ActiveActionStatus',
         performedBy: {
             '@type': 'Physician',
             name: 'dr n. med. Artur Śliwiński',
-            '@id': `${SEO_CONFIG.siteUrl}/zespol/dr-artur-sliwinski`,
+            '@id': `${physicianPage}#physician`,
         },
         howPerformed: {
             '@type': 'MedicalClinic',
-            '@id': `${SEO_CONFIG.siteUrl}/#medical-clinic`,
+            '@id': `${origin}/#medical-clinic`,
             name: SEO_CONFIG.clinic.name,
         },
     };
@@ -515,9 +543,11 @@ export interface LocationProcedureData extends ProcedureDefinition {
 
 export function buildLocationAwareProcedureSchema(
     procedure: LocationProcedureData,
-    location?: LocationData
+    location?: LocationData,
+    options?: { locale?: string }
 ): JsonLd {
-    const baseSchema = buildMedicalProcedureSchema(procedure);
+    const locale = options?.locale ?? 'pl';
+    const baseSchema = buildMedicalProcedureSchema(procedure, { locale });
 
     if (!location) {
         return baseSchema;
@@ -525,17 +555,21 @@ export function buildLocationAwareProcedureSchema(
 
     // Enhance with location context
     const locationPlace = buildLocationPlace(location);
+    const pageUrl = buildLocalizedAbsoluteUrl(
+        `/procedures/${procedure.slug}/${location.slug}`,
+        locale
+    );
 
     const schema: JsonLd = {
         ...baseSchema,
-        '@id': `${SEO_CONFIG.siteUrl}/zabiegi/${procedure.slug}/${location.slug}#medical-procedure`,
+        '@id': `${pageUrl}#medical-procedure`,
         identifier: `medical-procedure-${procedure.slug}-${location.slug}`,
-        url: buildCanonicalUrl(`/zabiegi/${procedure.slug}/${location.slug}`),
-        mainEntityOfPage: buildCanonicalUrl(`/zabiegi/${procedure.slug}/${location.slug}`),
+        url: pageUrl,
+        mainEntityOfPage: pageUrl,
         // Add availableAt for location
         availableAt: {
             '@type': 'MedicalClinic',
-            '@id': `${SEO_CONFIG.siteUrl}/locations/${location.slug}#medical-clinic`,
+            '@id': `${buildLocalizedAbsoluteUrl(`/locations/${location.slug}`, locale)}#medical-clinic`,
             name: SEO_CONFIG.clinic.name,
             address: {
                 '@type': 'PostalAddress',
@@ -1092,13 +1126,25 @@ export function buildMedicalAudienceSchema(
 // ─── Utility: Combine Multiple Schemas ──────────────────────────────────────────
 
 export function combineSchemas(schemas: JsonLd[]): JsonLd {
-    if (schemas.length === 1) {
-        return schemas[0];
+    const graph = schemas.flatMap((schema) => extractGraphNodes(schema));
+
+    if (graph.length === 0) {
+        return {
+            '@context': 'https://schema.org',
+            '@graph': [],
+        };
+    }
+
+    if (graph.length === 1) {
+        return {
+            '@context': 'https://schema.org',
+            ...graph[0],
+        };
     }
 
     return {
         '@context': 'https://schema.org',
-        '@graph': schemas,
+        '@graph': graph,
     };
 }
 

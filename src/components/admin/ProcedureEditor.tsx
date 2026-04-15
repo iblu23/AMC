@@ -1,13 +1,16 @@
+'use client';
+
 import { logger } from '@/lib/client-logger';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import {
     adminApi,
+    type ProcedureAiInternalLinkingPlan,
+    type ProcedureAiPhase8Result,
+    type ProcedureInternalLinkingExportDestination,
     type Procedure,
     type ProcedureStep,
     type Staff,
-    type ProcedureTreatmentComment,
-    type ProcedureTreatmentVersion,
 } from '../../services/adminApi';
 import { analyzeSeo, generateSeoSlug } from '../../lib/procedureSeo';
 import {
@@ -22,11 +25,53 @@ import {
     Users,
     Layers,
     Info,
+    Link2,
 } from 'lucide-react';
 import ProcedureCategorySelect from './ProcedureCategorySelect';
 import ProcedureImagePicker from './ProcedureImagePicker';
 import AdminStatusPanel from './AdminStatusPanel';
 import ProcedureSeoFields, { type SeoFormData } from './ProcedureSeoFields';
+import ProcedureStructuredSectionsEditor, {
+    buildDefaultProcedureSections,
+    type ProcedureStructuredSection,
+} from './ProcedureStructuredSectionsEditor';
+import {
+    createDefaultProcedureFaqModule,
+    normalizeProcedureFaqItems,
+    type ProcedureFaqItem,
+} from '@/features/procedures/faqModule';
+import {
+    mergeProcedureMirrorFromTreatment,
+    normalizeProcedureEditorFormData,
+    parseDurationMinutesFromTreatmentText,
+    type ProcedureEditorFormData,
+} from '@/features/procedures/procedureEditorFormState';
+import {
+    createIntegrationCorrelationId,
+    evaluateProcedureIntegration,
+    type ProcedureIntegrationResult,
+} from '@/features/procedures/integration';
+import {
+    computeProcedureContextFingerprint,
+    computeProcedureTopicFingerprint,
+    createProcedureAiAuditBuffer,
+    DEFAULT_PROCEDURE_AI_ORCHESTRATION_PREFS,
+    fingerprintPrefix,
+    getProcedureTypingSuggestions,
+    getTransitiveDependents,
+    hashPromptsBundle,
+    runOrchestrationPipeline,
+    type ProcedureAiOrchestrationPrefs,
+    type ProcedureOrchestrationFieldId,
+    type SafeAuditEvent,
+    type TypingSuggestion,
+    phase10Strings,
+} from '@/features/procedures/aiOrchestration';
+import ProcedureAiOrchestrationPanel from './ProcedureAiOrchestrationPanel';
+import ProcedureIntegrationStrip from './ProcedureIntegrationStrip';
+import ProcedureFieldSuggestions, {
+    useProcedureFieldSuggestionKeyboard,
+} from './ProcedureFieldSuggestions';
 
 interface ProcedureEditorProps {
     procedureId?: number;
@@ -53,7 +98,7 @@ type EditorialStatus = 'draft' | 'in_review' | 'approved' | 'scheduled' | 'publi
 
 interface TreatmentBlock {
     id: string;
-    type: 'rich_text' | 'image' | 'diagram' | 'link' | 'document' | 'embed';
+    type: 'rich_text' | 'image' | 'diagram' | 'link' | 'document' | 'embed' | 'faq';
     title: string;
     content: string;
     url: string;
@@ -72,27 +117,12 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         stepId: string;
         hasImage: boolean;
     } | null>(null);
-    const [relatedProcedures, setRelatedProcedures] = useState<Procedure[]>([]);
     const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
-    const [treatmentVersions, setTreatmentVersions] = useState<ProcedureTreatmentVersion[]>([]);
-    const [treatmentComments, setTreatmentComments] = useState<ProcedureTreatmentComment[]>([]);
-    const [newComment, setNewComment] = useState('');
 
-    // Form state
-    const [formData, setFormData] = useState({
-        name: '',
-        category: '',
-        subcategory: '',
-        description: '',
-        requirements: '',
-        preparations: '',
-        contraindications: '',
-        adverse_events: '',
-        duration_minutes: 60,
-        staff_ids: [] as number[],
-        is_active: true,
-        is_featured: false,
-    });
+    // Form state (normalized on load/merge — see procedureEditorFormState)
+    const [formData, setFormData] = useState<ProcedureEditorFormData>(() =>
+        normalizeProcedureEditorFormData(undefined)
+    );
     const [treatmentData, setTreatmentData] = useState({
         locale: 'pl' as 'pl' | 'en' | 'de',
         duration: '',
@@ -110,6 +140,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         content_categories: [] as string[],
         related_treatments: [] as number[],
         rich_content_blocks: [] as TreatmentBlock[],
+        structured_sections: buildDefaultProcedureSections() as ProcedureStructuredSection[],
     });
     const [workflowData, setWorkflowData] = useState({
         editorial_status: 'draft' as EditorialStatus,
@@ -134,13 +165,117 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         schema_markup: '',
     });
     const [procedureSlug, setProcedureSlug] = useState('');
+    const [slugCheck, setSlugCheck] = useState<{
+        available: boolean;
+        collisions: Array<{ source: string; id: number; name: string }>;
+        suggestions: string[];
+    }>({ available: true, collisions: [], suggestions: [] });
+    const [slugOverrideConfirmed, setSlugOverrideConfirmed] = useState(false);
+    const [slugOverrideReason, setSlugOverrideReason] = useState('');
+    const [seoOverrideJustification, setSeoOverrideJustification] = useState('');
+    const [aiPrompts, setAiPrompts] = useState({
+        prompt10002: '',
+        prompt10003: '',
+        prompt10004: '',
+        prompt10005: '',
+        prompt10007: '',
+        prompt10011: '',
+        prompt10012: '',
+    });
+    const [phase3TextOutput, setPhase3TextOutput] = useState('');
+    const [phase4PreviewOutput, setPhase4PreviewOutput] = useState('');
+    const [phase4OutlinePreview, setPhase4OutlinePreview] = useState<
+        Array<{ id: string; title: string; summary: string }>
+    >([]);
+    const [generatingPhase3, setGeneratingPhase3] = useState(false);
+    const [generatingOutline, setGeneratingOutline] = useState(false);
+    const [generatingAllSections, setGeneratingAllSections] = useState(false);
+    const [generatingSectionId, setGeneratingSectionId] = useState<string | null>(null);
+    const [generatingFaqSectionId, setGeneratingFaqSectionId] = useState<string | null>(null);
+    const [generatingPhase7, setGeneratingPhase7] = useState(false);
+    const [generatingPhase8, setGeneratingPhase8] = useState(false);
+    const [savingPhase7Export, setSavingPhase7Export] = useState(false);
+    const [phase7Destination, setPhase7Destination] =
+        useState<ProcedureInternalLinkingExportDestination>('both');
+    const [phase7Input, setPhase7Input] = useState({
+        coreTopic: '',
+        primaryHubPageUrl: '',
+        supportingHubPageUrls: [] as string[],
+        relatedProcedureSeeds: [] as string[],
+        clusterSubtopics: [] as string[],
+        brandTerms: [] as string[],
+        localeBasePath: '',
+        maxSpokesPerHub: 8,
+        targetLinkDensityPer1000Words: 5,
+    });
+    const [phase7Plan, setPhase7Plan] = useState<ProcedureAiInternalLinkingPlan | null>(null);
+    const [phase7ExportPayloads, setPhase7ExportPayloads] = useState<{
+        locale?: 'pl' | 'en' | 'de';
+        destination?: ProcedureInternalLinkingExportDestination;
+        savedAt?: string;
+        contentPlanning?: Record<string, unknown>;
+        sitemapTooling?: Record<string, unknown>;
+    } | null>(null);
+    const [phase8Input, setPhase8Input] = useState({
+        intendedAudience: '',
+        geographicRelevance: '',
+        currentDate: new Date().toISOString().slice(0, 10),
+        disclosedConflictsOfInterest: [] as string[],
+        availablePublicRecords: [] as string[],
+        blockVariant: 'standard' as 'meta' | 'standard' | 'longform',
+    });
+    const [phase8TrustLayer, setPhase8TrustLayer] = useState<ProcedureAiPhase8Result | null>(null);
+
+    const [phase10Prefs, setPhase10Prefs] = useState<ProcedureAiOrchestrationPrefs>(
+        DEFAULT_PROCEDURE_AI_ORCHESTRATION_PREFS
+    );
+    const [orchestrationRunning, setOrchestrationRunning] = useState(false);
+    const [orchestrationProgress, setOrchestrationProgress] = useState('');
+    const [orchestrationSteps, setOrchestrationSteps] = useState<
+        import('@/features/procedures/aiOrchestration/types').PipelineStepResult[]
+    >([]);
+    const [staleFieldHints, setStaleFieldHints] = useState<ProcedureOrchestrationFieldId[]>([]);
+    const [lastOrchestrationFingerprint, setLastOrchestrationFingerprint] = useState<string | null>(
+        null
+    );
+    const [integrationFromServer, setIntegrationFromServer] = useState<ProcedureIntegrationResult | null>(
+        null
+    );
+    const integrationReadinessAbortRef = useRef<AbortController | null>(null);
+    const [auditEvents, setAuditEvents] = useState<SafeAuditEvent[]>([]);
+    const [hasOrchestrationSnapshot, setHasOrchestrationSnapshot] = useState(false);
+    const orchestrationAbortRef = useRef<AbortController | null>(null);
+    const orchestrationSnapshotRef = useRef<{
+        formData: ProcedureEditorFormData;
+        treatmentData: typeof treatmentData;
+        seoData: SeoFormData;
+        procedureSlug: string;
+        phase3TextOutput: string;
+        phase4PreviewOutput: string;
+        phase4OutlinePreview: Array<{ id: string; title: string; summary: string }>;
+    } | null>(null);
+    const auditBufferRef = useRef<ReturnType<typeof createProcedureAiAuditBuffer> | null>(null);
+    if (!auditBufferRef.current) {
+        auditBufferRef.current = createProcedureAiAuditBuffer();
+    }
+
+    const integrationCorrelationRef = useRef<string | null>(null);
+    if (!integrationCorrelationRef.current) {
+        integrationCorrelationRef.current = createIntegrationCorrelationId();
+    }
 
     // Drag state
     const [draggedStep, setDraggedStep] = useState<string | null>(null);
     const [dragOverStep, setDragOverStep] = useState<string | null>(null);
+    /** When false, H1 stays synced to name and the H1 field is hidden. */
+    const [h1FieldExpanded, setH1FieldExpanded] = useState(false);
 
     useEffect(() => {
         loadData();
+    }, [procedureId]);
+
+    useEffect(() => {
+        setH1FieldExpanded(false);
     }, [procedureId]);
 
     useEffect(() => {
@@ -153,15 +288,26 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             const raw = localStorage.getItem(key);
             if (!raw) return;
             const parsed = JSON.parse(raw) as {
-                formData?: typeof formData;
+                formData?: Partial<ProcedureEditorFormData> | Record<string, unknown>;
                 treatmentData?: typeof treatmentData;
                 workflowData?: typeof workflowData;
                 steps?: LocalStep[];
                 seoData?: SeoFormData;
                 procedureSlug?: string;
             };
-            if (parsed.formData) setFormData(parsed.formData);
-            if (parsed.treatmentData) setTreatmentData(parsed.treatmentData);
+            if (parsed.formData) {
+                setFormData((prev) =>
+                    normalizeProcedureEditorFormData({ ...prev, ...parsed.formData })
+                );
+            }
+            if (parsed.treatmentData) {
+                const td = parsed.treatmentData;
+                setTreatmentData((prev) => ({
+                    ...prev,
+                    ...td,
+                    structured_sections: td.structured_sections ?? prev.structured_sections,
+                }));
+            }
             if (parsed.workflowData) setWorkflowData(parsed.workflowData);
             if (parsed.steps) setSteps(parsed.steps);
             if (parsed.seoData) setSeoData(parsed.seoData);
@@ -175,7 +321,18 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         const timeout = window.setTimeout(() => {
             const key = `procedure-editor-draft-${procedureId ?? 'new'}`;
             const draft = {
-                formData,
+                formData: normalizeProcedureEditorFormData(
+                    mergeProcedureMirrorFromTreatment(
+                        formData,
+                        {
+                            about_procedure: treatmentData.about_procedure,
+                            preparation_for_procedure: treatmentData.preparation_for_procedure,
+                            contraindications: treatmentData.contraindications,
+                            possible_complications: treatmentData.possible_complications,
+                        },
+                        treatmentData.duration
+                    )
+                ),
                 treatmentData,
                 workflowData,
                 steps,
@@ -188,18 +345,136 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         return () => window.clearTimeout(timeout);
     }, [procedureId, formData, treatmentData, workflowData, steps, seoData, procedureSlug]);
 
+    useEffect(() => {
+        if (!formData.h1.trim() && formData.name.trim()) {
+            setFormData((prev) => ({ ...prev, h1: prev.name }));
+        }
+    }, [formData.h1, formData.name]);
+
+    useEffect(() => {
+        const slugToCheck = (procedureSlug || generateSeoSlug(formData.name)).trim();
+        if (!slugToCheck) {
+            setSlugCheck({ available: true, collisions: [], suggestions: [] });
+            return;
+        }
+
+        const timeout = window.setTimeout(async () => {
+            try {
+                const params = new URLSearchParams({ slug: slugToCheck });
+                if (procedureId) {
+                    params.set('exclude_id', String(procedureId));
+                }
+                const response = await fetch(`/api/procedures/check-slug?${params.toString()}`);
+                const payload = (await response.json()) as {
+                    data?: {
+                        available?: boolean;
+                        collisions?: Array<{ source: string; id: number; name: string }>;
+                        slugIndex?: { suggestions?: string[] };
+                    };
+                };
+                setSlugCheck({
+                    available: payload.data?.available ?? true,
+                    collisions: payload.data?.collisions ?? [],
+                    suggestions: payload.data?.slugIndex?.suggestions ?? [],
+                });
+            } catch {
+                setSlugCheck({ available: true, collisions: [], suggestions: [] });
+            }
+        }, 250);
+
+        return () => window.clearTimeout(timeout);
+    }, [formData.name, procedureId, procedureSlug]);
+
+    useEffect(() => {
+        try {
+            const raw = localStorage.getItem('amc.procedureAi.phase10.prefs');
+            if (raw) {
+                const parsed = JSON.parse(raw) as ProcedureAiOrchestrationPrefs;
+                setPhase10Prefs((prev) => ({ ...prev, ...parsed }));
+            }
+        } catch (error) {
+            logger.warn('Failed to load Phase 10 AI prefs', { error });
+        }
+    }, []);
+
+    useEffect(() => {
+        try {
+            localStorage.setItem('amc.procedureAi.phase10.prefs', JSON.stringify(phase10Prefs));
+        } catch (error) {
+            logger.warn('Failed to persist Phase 10 AI prefs', { error });
+        }
+    }, [phase10Prefs]);
+
+    useEffect(() => {
+        if (!lastOrchestrationFingerprint) {
+            setStaleFieldHints([]);
+            return;
+        }
+        const timeout = window.setTimeout(() => {
+            const topicFp = computeProcedureTopicFingerprint({
+                locale: treatmentData.locale,
+                pageTopic: formData.name.trim() || formData.h1.trim() || 'Procedure',
+                promptsFingerprint: hashPromptsBundle(aiPrompts),
+                metadata: {
+                    h1: formData.h1,
+                    slug: procedureSlug || generateSeoSlug(formData.name),
+                    metaTitle: seoData.seo_title,
+                    metaDescription: seoData.seo_description,
+                },
+            });
+            if (topicFp !== lastOrchestrationFingerprint) {
+                setStaleFieldHints(getTransitiveDependents('procedure_name'));
+            } else {
+                setStaleFieldHints([]);
+            }
+        }, 800);
+        return () => window.clearTimeout(timeout);
+    }, [
+        formData.name,
+        formData.h1,
+        procedureSlug,
+        seoData.seo_title,
+        seoData.seo_description,
+        treatmentData.locale,
+        aiPrompts,
+        lastOrchestrationFingerprint,
+    ]);
+
+    const phase10Ui = phase10Strings(treatmentData.locale);
+
+    const procedureNameSuggestions = useMemo(
+        () =>
+            getProcedureTypingSuggestions('procedure_name', formData.name, {
+                locale: treatmentData.locale,
+                mode: phase10Prefs.suggestionMode,
+            }),
+        [formData.name, treatmentData.locale, phase10Prefs.suggestionMode]
+    );
+
+    const applyNameSuggestion = useCallback((s: TypingSuggestion) => {
+        if (s.kind === 'slug' && s.value) {
+            setProcedureSlug(s.value);
+            setSlugOverrideConfirmed(false);
+        } else if (s.value) {
+            setFormData((prev) => ({
+                ...prev,
+                name: prev.name ? `${prev.name} ${s.value}` : s.value,
+            }));
+        }
+    }, []);
+
+    const nameSuggestionKb = useProcedureFieldSuggestionKeyboard({
+        suggestions: phase10Prefs.suggestionsEnabled ? procedureNameSuggestions : [],
+        enabled: phase10Prefs.suggestionsEnabled,
+        onApply: applyNameSuggestion,
+    });
+
     const loadData = async () => {
         try {
             setLoading(true);
 
-            const [staffRes, proceduresRes] = await Promise.all([
-                adminApi.getStaff(false),
-                adminApi.getProcedures({ activeOnly: true }),
-            ]);
+            const staffRes = await adminApi.getStaff(false);
             setStaff(staffRes.data || []);
-            setRelatedProcedures(
-                (proceduresRes.data || []).filter((item) => item.id !== procedureId)
-            );
 
             if (procedureId) {
                 // Load existing procedure
@@ -211,20 +486,35 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                 if (procedureRes.data) {
                     const proc = procedureRes.data;
                     setProcedure(proc);
-                    setFormData({
-                        name: proc.name,
-                        category: proc.category || '',
-                        subcategory: proc.subcategory || '',
-                        description: proc.description || '',
-                        requirements: proc.requirements || '',
-                        preparations: proc.preparations || '',
-                        contraindications: proc.contraindications || '',
-                        adverse_events: proc.adverse_events || '',
-                        duration_minutes: proc.duration_minutes,
-                        staff_ids: proc.assigned_staff_ids || proc.staff_ids || [],
-                        is_active: Boolean(proc.is_active),
-                        is_featured: Boolean(proc.is_featured),
-                    });
+                    setFormData(
+                        normalizeProcedureEditorFormData({
+                            name: proc.name,
+                            h1:
+                                typeof proc.treatment?.runtime_field_values?.h1 === 'string'
+                                    ? proc.treatment.runtime_field_values.h1
+                                    : proc.name,
+                            category: proc.category || '',
+                            subcategory: proc.subcategory || '',
+                            description: proc.description || '',
+                            requirements: proc.requirements || '',
+                            preparations: proc.preparations || '',
+                            contraindications: proc.contraindications || '',
+                            adverse_events: proc.adverse_events || '',
+                            duration_minutes: proc.duration_minutes,
+                            staff_ids: proc.assigned_staff_ids || proc.staff_ids || [],
+                            is_active: Boolean(proc.is_active),
+                            is_featured: Boolean(proc.is_featured),
+                        })
+                    );
+                    {
+                        const resolvedH1 =
+                            typeof proc.treatment?.runtime_field_values?.h1 === 'string'
+                                ? proc.treatment.runtime_field_values.h1
+                                : proc.name;
+                        if ((resolvedH1 || '').trim() !== (proc.name || '').trim()) {
+                            setH1FieldExpanded(true);
+                        }
+                    }
                     setProcedureSlug(proc.slug || generateSeoSlug(proc.name));
                     setSeoData({
                         seo_title: proc.seo_title || '',
@@ -243,8 +533,53 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                   : '',
                     });
                     if (proc.treatment) {
+                        const treatmentLocale = proc.treatment.locale ?? 'pl';
+                        const runtimeValues =
+                            proc.treatment.runtime_field_values &&
+                            typeof proc.treatment.runtime_field_values === 'object' &&
+                            !Array.isArray(proc.treatment.runtime_field_values)
+                                ? proc.treatment.runtime_field_values
+                                : {};
+                        const storedPhase7Plan =
+                            runtimeValues.internal_linking_phase7 &&
+                            typeof runtimeValues.internal_linking_phase7 === 'object' &&
+                            !Array.isArray(runtimeValues.internal_linking_phase7)
+                                ? (runtimeValues.internal_linking_phase7 as ProcedureAiInternalLinkingPlan)
+                                : null;
+                        const storedPhase7Exports =
+                            runtimeValues.internal_linking_phase7_exports &&
+                            typeof runtimeValues.internal_linking_phase7_exports === 'object' &&
+                            !Array.isArray(runtimeValues.internal_linking_phase7_exports)
+                                ? (runtimeValues.internal_linking_phase7_exports as {
+                                      locale?: 'pl' | 'en' | 'de';
+                                      destination?: ProcedureInternalLinkingExportDestination;
+                                      savedAt?: string;
+                                      contentPlanning?: Record<string, unknown>;
+                                      sitemapTooling?: Record<string, unknown>;
+                                  })
+                                : null;
+                        const storedPhase8TrustLayer =
+                            runtimeValues.eeat_phase8_trust_layer &&
+                            typeof runtimeValues.eeat_phase8_trust_layer === 'object' &&
+                            !Array.isArray(runtimeValues.eeat_phase8_trust_layer)
+                                ? (runtimeValues.eeat_phase8_trust_layer as ProcedureAiPhase8Result)
+                                : null;
+                        const storedPhase8Input =
+                            runtimeValues.eeat_phase8_input &&
+                            typeof runtimeValues.eeat_phase8_input === 'object' &&
+                            !Array.isArray(runtimeValues.eeat_phase8_input)
+                                ? (runtimeValues.eeat_phase8_input as {
+                                      intendedAudience?: string;
+                                      geographicRelevance?: string;
+                                      currentDate?: string;
+                                      disclosedConflictsOfInterest?: string[];
+                                      availablePublicRecords?: string[];
+                                      blockVariant?: 'meta' | 'standard' | 'longform';
+                                  })
+                                : null;
+
                         setTreatmentData({
-                            locale: proc.treatment.locale ?? 'pl',
+                            locale: treatmentLocale,
                             duration: proc.treatment.duration || '',
                             about_procedure: proc.treatment.about_procedure || '',
                             indications: proc.treatment.indications || '',
@@ -265,7 +600,54 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                 (proc.treatment.rich_content_blocks as
                                     | TreatmentBlock[]
                                     | undefined) || [],
+                            structured_sections: (
+                                (proc.treatment.structured_sections as
+                                    | ProcedureStructuredSection[]
+                                    | undefined) ??
+                                (proc.treatment.runtime_field_values?.structured_sections as
+                                    | ProcedureStructuredSection[]
+                                    | undefined) ??
+                                buildDefaultProcedureSections()
+                            ).map((section, index) => ({
+                                ...section,
+                                summary: section.summary || '',
+                                body: section.body || '',
+                                bullets: section.bullets ?? [],
+                                cta: section.cta || '',
+                                media: section.media ?? [],
+                                order: typeof section.order === 'number' ? section.order : index,
+                                isCollapsed: Boolean(section.isCollapsed),
+                            })),
                         });
+                        setPhase7Plan(storedPhase7Plan);
+                        setPhase7ExportPayloads(storedPhase7Exports);
+                        setPhase8TrustLayer(storedPhase8TrustLayer);
+                        if (storedPhase8Input) {
+                            setPhase8Input((prev) => ({
+                                ...prev,
+                                intendedAudience:
+                                    storedPhase8Input.intendedAudience ?? prev.intendedAudience,
+                                geographicRelevance:
+                                    storedPhase8Input.geographicRelevance ??
+                                    prev.geographicRelevance,
+                                currentDate: storedPhase8Input.currentDate ?? prev.currentDate,
+                                disclosedConflictsOfInterest:
+                                    storedPhase8Input.disclosedConflictsOfInterest ??
+                                    prev.disclosedConflictsOfInterest,
+                                availablePublicRecords:
+                                    storedPhase8Input.availablePublicRecords ??
+                                    prev.availablePublicRecords,
+                                blockVariant: storedPhase8Input.blockVariant ?? prev.blockVariant,
+                            }));
+                        }
+                        setPhase7Input((prev) => ({
+                            ...prev,
+                            coreTopic: proc.name || prev.coreTopic,
+                            primaryHubPageUrl:
+                                prev.primaryHubPageUrl ||
+                                `/${treatmentLocale}/zabiegi/${proc.slug || generateSeoSlug(proc.name)}`,
+                            localeBasePath: `/${treatmentLocale}`,
+                        }));
                         setWorkflowData({
                             editorial_status: proc.treatment.editorial_status || 'draft',
                             scheduled_publish_at: proc.treatment.scheduled_publish_at || '',
@@ -289,59 +671,12 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         }))
                     );
                 }
-
-                const [versionsRes, commentsRes] = await Promise.all([
-                    adminApi.getProcedureTreatmentVersions(procedureId, {
-                        locale: treatmentData.locale,
-                    }),
-                    adminApi.getProcedureTreatmentVersions(procedureId, {
-                        locale: treatmentData.locale,
-                        includeComments: true,
-                    }),
-                ]);
-
-                setTreatmentVersions((versionsRes.data as ProcedureTreatmentVersion[]) || []);
-                setTreatmentComments((commentsRes.data as ProcedureTreatmentComment[]) || []);
             }
         } catch (err) {
             logger.error('Failed to load data:', { error: err });
             setError('Nie udało się załadować danych');
         } finally {
             setLoading(false);
-        }
-    };
-
-    const handleAddComment = async () => {
-        if (!procedureId || !newComment.trim()) return;
-        try {
-            await adminApi.addProcedureTreatmentComment(procedureId, {
-                locale: treatmentData.locale,
-                comment: newComment.trim(),
-            });
-            const commentsRes = await adminApi.getProcedureTreatmentVersions(procedureId, {
-                locale: treatmentData.locale,
-                includeComments: true,
-            });
-            setTreatmentComments((commentsRes.data as ProcedureTreatmentComment[]) || []);
-            setNewComment('');
-        } catch (error) {
-            logger.error('Failed to add treatment comment', { error });
-        }
-    };
-
-    const handleRevertVersion = async (versionId: number) => {
-        if (!procedureId) return;
-        try {
-            await adminApi.revertProcedureTreatmentVersion(
-                procedureId,
-                versionId,
-                treatmentData.locale
-            );
-            await loadData();
-            setSuccess('Przywrócono wersję treści zabiegu');
-        } catch (error) {
-            logger.error('Failed to revert treatment version', { error });
-            setError('Nie udało się przywrócić wersji');
         }
     };
 
@@ -494,47 +829,31 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             .map((item) => item.trim())
             .filter((item) => item.length > 0);
 
-    const addTreatmentBlock = () => {
-        setTreatmentData((prev) => ({
-            ...prev,
-            rich_content_blocks: [
-                ...prev.rich_content_blocks,
-                {
-                    id: `block-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                    type: 'rich_text',
-                    title: '',
-                    content: '',
-                    url: '',
-                    alt: '',
-                },
-            ],
-        }));
-    };
+    const parseListValue = (value: string): string[] =>
+        value
+            .split(/\n|,|;/)
+            .map((item) => item.trim())
+            .filter((item) => item.length > 0);
 
-    const updateTreatmentBlock = (id: string, updates: Partial<TreatmentBlock>) => {
-        setTreatmentData((prev) => ({
-            ...prev,
-            rich_content_blocks: prev.rich_content_blocks.map((block) =>
-                block.id === id ? { ...block, ...updates } : block
-            ),
-        }));
-    };
+    const listToMultiline = (values: string[]): string => values.join('\n');
 
-    const removeTreatmentBlock = (id: string) => {
-        setTreatmentData((prev) => ({
-            ...prev,
-            rich_content_blocks: prev.rich_content_blocks.filter((block) => block.id !== id),
-        }));
-    };
+    useEffect(() => {
+        const topic = formData.h1.trim() || formData.name.trim();
+        if (!topic) {
+            return;
+        }
 
-    const toggleRelatedTreatment = (id: number) => {
-        setTreatmentData((prev) => ({
+        setPhase7Input((prev) => ({
             ...prev,
-            related_treatments: prev.related_treatments.includes(id)
-                ? prev.related_treatments.filter((item) => item !== id)
-                : [...prev.related_treatments, id],
+            coreTopic: prev.coreTopic || topic,
+            primaryHubPageUrl:
+                prev.primaryHubPageUrl ||
+                `/${treatmentData.locale}/zabiegi/${
+                    procedureSlug || generateSeoSlug(formData.name || 'procedure')
+                }`,
+            localeBasePath: prev.localeBasePath || `/${treatmentData.locale}`,
         }));
-    };
+    }, [formData.h1, formData.name, treatmentData.locale, procedureSlug]);
 
     const fieldClassName = (field: string) =>
         `w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent ${
@@ -552,35 +871,959 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         </label>
     );
 
+    const integrationSession = useMemo(() => {
+        const resolvedName = formData.name.trim() || formData.h1.trim();
+        const pageTopic = formData.name.trim() || formData.h1.trim() || 'Procedure';
+        const currentTopicFingerprint = computeProcedureTopicFingerprint({
+            locale: treatmentData.locale,
+            pageTopic,
+            promptsFingerprint: hashPromptsBundle(aiPrompts),
+            metadata: {
+                h1: formData.h1,
+                slug: procedureSlug || generateSeoSlug(formData.name),
+                metaTitle: seoData.seo_title,
+                metaDescription: seoData.seo_description,
+            },
+        });
+        const validation = {
+            name: resolvedName,
+            slug: procedureSlug || generateSeoSlug(formData.name),
+            seoTitle: seoData.seo_title,
+            seoDescription: seoData.seo_description,
+            seoKeywords: seoData.seo_keywords,
+            description: treatmentData.about_procedure,
+            canonicalUrl: seoData.canonical_url,
+            ogTitle: seoData.og_title,
+            ogDescription: seoData.og_description,
+            imageAlt: seoData.image_alt,
+            hasImage: Boolean(mainImagePreview),
+            targetStatus: workflowData.editorial_status,
+            treatment: {
+                ...treatmentData,
+                runtime_field_values: {
+                    h1: formData.h1,
+                    structured_sections: treatmentData.structured_sections,
+                },
+                structured_sections: treatmentData.structured_sections,
+            },
+        };
+        const localResult = evaluateProcedureIntegration({
+            correlationId: integrationCorrelationRef.current!,
+            validation,
+            seoOverrideJustification: seoOverrideJustification,
+            lastOrchestrationTopicFingerprint: lastOrchestrationFingerprint,
+            currentTopicFingerprint,
+        });
+        const readinessBody =
+            resolvedName.length > 0
+                ? {
+                      correlationId: integrationCorrelationRef.current!,
+                      seoOverrideJustification: seoOverrideJustification || null,
+                      lastOrchestrationTopicFingerprint: lastOrchestrationFingerprint,
+                      currentTopicFingerprint,
+                      validation,
+                  }
+                : null;
+        return { localResult, readinessBody };
+    }, [
+        formData.name,
+        formData.h1,
+        procedureSlug,
+        seoData.seo_title,
+        seoData.seo_description,
+        seoData.seo_keywords,
+        seoData.canonical_url,
+        seoData.og_title,
+        seoData.og_description,
+        seoData.image_alt,
+        treatmentData,
+        workflowData.editorial_status,
+        mainImagePreview,
+        seoOverrideJustification,
+        lastOrchestrationFingerprint,
+        aiPrompts,
+    ]);
+
+    const procedureIntegration = integrationFromServer ?? integrationSession.localResult;
+
+    useEffect(() => {
+        if (!adminApi.hasClientToken()) {
+            setIntegrationFromServer(null);
+            return;
+        }
+        const body = integrationSession.readinessBody;
+        if (!body) {
+            setIntegrationFromServer(null);
+            return;
+        }
+
+        const debounceMs = 450;
+        const timer = window.setTimeout(() => {
+            integrationReadinessAbortRef.current?.abort();
+            const ac = new AbortController();
+            integrationReadinessAbortRef.current = ac;
+
+            void adminApi
+                .postProcedureIntegrationReadiness(body, { signal: ac.signal })
+                .then((res) => {
+                    if (ac.signal.aborted) return;
+                    if (res.success && res.data) {
+                        setIntegrationFromServer(res.data);
+                    } else {
+                        setIntegrationFromServer(null);
+                    }
+                })
+                .catch((err) => {
+                    if (ac.signal.aborted) return;
+                    logger.warn('Procedure integration readiness request failed', { error: err });
+                    setIntegrationFromServer(null);
+                });
+        }, debounceMs);
+
+        return () => {
+            window.clearTimeout(timer);
+            integrationReadinessAbortRef.current?.abort();
+        };
+    }, [integrationSession.readinessBody]);
+
+    const seoValidationPreview = procedureIntegration.seoReport;
+
+    const applySectionsUpdate = (sections: ProcedureStructuredSection[]) => {
+        const lookup = new Map(sections.map((section) => [section.key, section]));
+        setTreatmentData((prev) => ({
+            ...prev,
+            structured_sections: sections,
+            about_procedure: lookup.get('about_procedure')?.body ?? prev.about_procedure,
+            indications: lookup.get('indications')?.body ?? prev.indications,
+            effects: lookup.get('effects')?.body ?? prev.effects,
+            procedure_course: lookup.get('procedure_course')?.body ?? prev.procedure_course,
+            preparation_for_procedure:
+                lookup.get('preparation_for_procedure')?.body ?? prev.preparation_for_procedure,
+            convalescence: lookup.get('convalescence')?.body ?? prev.convalescence,
+        }));
+    };
+
+    const buildAiSectionsPayload = () =>
+        treatmentData.structured_sections.map((section) => ({
+            id: section.id,
+            key: section.key,
+            type: section.type,
+            title: section.title,
+            summary: section.summary || '',
+            targetKeywords: section.bullets ?? [],
+        }));
+
+    const buildFaqSectionBody = (items: ProcedureFaqItem[]) =>
+        items
+            .map((item) => `### ${item.question}\n\n${item.answer}`)
+            .join('\n\n')
+            .trim();
+
+    const handleGeneratePhase3Fields = async () => {
+        setGeneratingPhase3(true);
+        setError(null);
+
+        try {
+            const response = await adminApi.generateProcedureAiContent({
+                mode: 'phase3-fields',
+                locale: treatmentData.locale,
+                pageTopic: formData.name.trim() || formData.h1.trim() || 'Procedure',
+                prompts: aiPrompts,
+                metadata: {
+                    h1: formData.h1,
+                    slug: procedureSlug || generateSeoSlug(formData.name),
+                    metaTitle: seoData.seo_title,
+                    metaDescription: seoData.seo_description,
+                },
+                sections: buildAiSectionsPayload(),
+            });
+
+            const phase3 = response.data?.phase3;
+            if (!phase3) {
+                throw new Error('AI did not return Phase 3 fields.');
+            }
+
+            setFormData((prev) =>
+                normalizeProcedureEditorFormData({ ...prev, h1: phase3.fields.h1 })
+            );
+            setProcedureSlug(phase3.fields.slug);
+            setSeoData((prev) => ({
+                ...prev,
+                seo_title: phase3.fields.metaTitle,
+                seo_description: phase3.fields.metaDescription,
+            }));
+            setPhase3TextOutput(phase3.text);
+        } catch (err) {
+            logger.error('Phase 3 AI generation failed', { error: err });
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : 'Nie udało się wygenerować metadanych (Phase 3).'
+            );
+        } finally {
+            setGeneratingPhase3(false);
+        }
+    };
+
+    const handleGeneratePhase4Outline = async () => {
+        setGeneratingOutline(true);
+        setError(null);
+
+        try {
+            const response = await adminApi.generateProcedureAiContent({
+                mode: 'phase4-outline',
+                locale: treatmentData.locale,
+                pageTopic: formData.name.trim() || formData.h1.trim() || 'Procedure',
+                prompts: aiPrompts,
+                metadata: {
+                    h1: formData.h1,
+                    slug: procedureSlug || generateSeoSlug(formData.name),
+                    metaTitle: seoData.seo_title,
+                    metaDescription: seoData.seo_description,
+                },
+                sections: buildAiSectionsPayload(),
+            });
+
+            const outline = response.data?.outline;
+            if (!outline) {
+                throw new Error('AI did not return a Phase 4 outline.');
+            }
+
+            setPhase4OutlinePreview(
+                outline.sections.map((section) => ({
+                    id: section.id,
+                    title: section.title,
+                    summary: section.summary || '',
+                }))
+            );
+
+            applySectionsUpdate(
+                treatmentData.structured_sections.map((section) => {
+                    const generated = outline.sections.find((item) => item.id === section.id);
+                    return generated
+                        ? {
+                              ...section,
+                              title: generated.title || section.title,
+                              summary: generated.summary || section.summary || '',
+                              bullets:
+                                  generated.targetKeywords && generated.targetKeywords.length > 0
+                                      ? generated.targetKeywords
+                                      : section.bullets,
+                          }
+                        : section;
+                })
+            );
+        } catch (err) {
+            logger.error('Phase 4 outline generation failed', { error: err });
+            setError(
+                err instanceof Error ? err.message : 'Nie udało się wygenerować outline (Phase 4).'
+            );
+        } finally {
+            setGeneratingOutline(false);
+        }
+    };
+
+    const handleGenerateSingleSection = async (section: ProcedureStructuredSection) => {
+        setGeneratingSectionId(section.id);
+        setError(null);
+
+        try {
+            const response = await adminApi.generateProcedureAiContent({
+                mode: 'phase4-section',
+                locale: treatmentData.locale,
+                pageTopic: formData.name.trim() || formData.h1.trim() || 'Procedure',
+                prompts: aiPrompts,
+                metadata: {
+                    h1: formData.h1,
+                    slug: procedureSlug || generateSeoSlug(formData.name),
+                    metaTitle: seoData.seo_title,
+                    metaDescription: seoData.seo_description,
+                },
+                sections: buildAiSectionsPayload(),
+                sectionId: section.id,
+            });
+
+            const generatedSection = response.data?.section;
+            if (!generatedSection) {
+                throw new Error('AI did not return generated section content.');
+            }
+
+            const hasMatchingSection = treatmentData.structured_sections.some(
+                (item) => item.id === generatedSection.id
+            );
+            if (!hasMatchingSection) {
+                throw new Error(`AI returned an unknown section id: ${generatedSection.id}`);
+            }
+
+            applySectionsUpdate(
+                treatmentData.structured_sections.map((item) =>
+                    item.id === generatedSection.id
+                        ? {
+                              ...item,
+                              body: generatedSection.content,
+                              summary: generatedSection.summary || item.summary || '',
+                              cta:
+                                  generatedSection.ctaPlacements?.length > 0
+                                      ? generatedSection.ctaPlacements.join(' | ')
+                                      : item.cta,
+                          }
+                        : item
+                )
+            );
+        } catch (err) {
+            logger.error('Phase 4 section generation failed', { error: err });
+            setError(
+                err instanceof Error ? err.message : 'Nie udało się wygenerować sekcji (Phase 4).'
+            );
+        } finally {
+            setGeneratingSectionId(null);
+        }
+    };
+
+    const handleGenerateFaqSection = async (section: ProcedureStructuredSection) => {
+        setGeneratingFaqSectionId(section.id);
+        setError(null);
+
+        try {
+            const fallbackModule = createDefaultProcedureFaqModule({
+                topic: formData.name.trim() || formData.h1.trim() || section.title,
+                locale: treatmentData.locale,
+                targetPagePath: `/${treatmentData.locale}/zabiegi/${
+                    procedureSlug || generateSeoSlug(formData.name || section.title)
+                }`,
+            });
+            const faqModule = {
+                ...fallbackModule,
+                ...section.faqModule,
+                generatorInput: {
+                    ...fallbackModule.generatorInput,
+                    ...section.faqModule?.generatorInput,
+                },
+            };
+
+            const response = await adminApi.generateProcedureAiContent({
+                mode: 'phase5-faqs',
+                locale: treatmentData.locale,
+                pageTopic: formData.name.trim() || formData.h1.trim() || 'Procedure',
+                prompts: {
+                    prompt10008: faqModule.prompt10008 || '',
+                },
+                faqInput: faqModule.generatorInput,
+            });
+
+            const generatedFaqs = normalizeProcedureFaqItems(
+                response.data?.faqs ?? [],
+                faqModule.generatorInput
+            );
+
+            if (generatedFaqs.length < 3) {
+                throw new Error('FAQ generation did not return the minimum three unique items.');
+            }
+
+            applySectionsUpdate(
+                treatmentData.structured_sections.map((item) =>
+                    item.id === section.id
+                        ? {
+                              ...item,
+                              summary: `${generatedFaqs.length} FAQ items generated`,
+                              body: buildFaqSectionBody(generatedFaqs),
+                              bullets: generatedFaqs.flatMap((faq) => faq.keywords).slice(0, 12),
+                              faqModule: {
+                                  ...faqModule,
+                                  items: generatedFaqs,
+                              },
+                          }
+                        : item
+                )
+            );
+        } catch (err) {
+            logger.error('Phase 5 FAQ generation failed', { error: err });
+            setError(
+                err instanceof Error ? err.message : 'Nie udalo sie wygenerowac FAQ (Phase 5).'
+            );
+        } finally {
+            setGeneratingFaqSectionId(null);
+        }
+    };
+
+    const handleGenerateAllSections = async () => {
+        setGeneratingAllSections(true);
+        setError(null);
+
+        try {
+            const response = await adminApi.generateProcedureAiContent({
+                mode: 'phase4-all',
+                locale: treatmentData.locale,
+                pageTopic: formData.name.trim() || formData.h1.trim() || 'Procedure',
+                prompts: aiPrompts,
+                metadata: {
+                    h1: formData.h1,
+                    slug: procedureSlug || generateSeoSlug(formData.name),
+                    metaTitle: seoData.seo_title,
+                    metaDescription: seoData.seo_description,
+                },
+                sections: buildAiSectionsPayload(),
+            });
+
+            const generatedSections = response.data?.sections ?? [];
+            if (generatedSections.length === 0) {
+                throw new Error('AI did not return generated sections.');
+            }
+
+            applySectionsUpdate(
+                treatmentData.structured_sections.map((section) => {
+                    const generated = generatedSections.find((item) => item.id === section.id);
+                    return generated
+                        ? {
+                              ...section,
+                              body: generated.content,
+                              summary: generated.summary || section.summary || '',
+                              cta:
+                                  generated.ctaPlacements?.length > 0
+                                      ? generated.ctaPlacements.join(' | ')
+                                      : section.cta,
+                          }
+                        : section;
+                })
+            );
+
+            setPhase4PreviewOutput(response.data?.fullDocument || '');
+        } catch (err) {
+            logger.error('Phase 4 full generation failed', { error: err });
+            setError(
+                err instanceof Error ? err.message : 'Nie udało się wygenerować tresci (Phase 4).'
+            );
+        } finally {
+            setGeneratingAllSections(false);
+        }
+    };
+
+    const pushAudit = useCallback((ev: Omit<SafeAuditEvent, 'ts'>) => {
+        const buf = auditBufferRef.current!;
+        buf.push(ev);
+        setAuditEvents(buf.snapshot());
+    }, []);
+
+    const handleSaveOrchestrationSnapshot = () => {
+        orchestrationSnapshotRef.current = {
+            formData: normalizeProcedureEditorFormData(formData),
+            treatmentData: structuredClone(treatmentData),
+            seoData: { ...seoData },
+            procedureSlug,
+            phase3TextOutput,
+            phase4PreviewOutput,
+            phase4OutlinePreview: [...phase4OutlinePreview],
+        };
+        pushAudit({
+            kind: 'rollback',
+            fingerprintPrefix: 'snapshot',
+            locale: treatmentData.locale,
+        });
+        setHasOrchestrationSnapshot(true);
+        setSuccess('Editor snapshot saved for rollback.');
+    };
+
+    const handleRestoreOrchestrationSnapshot = () => {
+        const snap = orchestrationSnapshotRef.current;
+        if (!snap) return;
+        setFormData(normalizeProcedureEditorFormData(snap.formData));
+        setTreatmentData(snap.treatmentData);
+        setSeoData(snap.seoData);
+        setProcedureSlug(snap.procedureSlug);
+        setPhase3TextOutput(snap.phase3TextOutput);
+        setPhase4PreviewOutput(snap.phase4PreviewOutput);
+        setPhase4OutlinePreview(snap.phase4OutlinePreview);
+        setStaleFieldHints([]);
+        pushAudit({
+            kind: 'rollback',
+            fingerprintPrefix: 'restore',
+            locale: treatmentData.locale,
+        });
+        setHasOrchestrationSnapshot(false);
+        setSuccess('Restored editor snapshot.');
+    };
+
+    const handleCancelPhase10 = () => {
+        orchestrationAbortRef.current?.abort();
+        setOrchestrationRunning(false);
+        setOrchestrationProgress('');
+        pushAudit({
+            kind: 'orchestration_abort',
+            fingerprintPrefix: 'abort',
+            locale: treatmentData.locale,
+        });
+    };
+
+    const handlePhase10GenerateAll = async () => {
+        setError(null);
+        orchestrationAbortRef.current = new AbortController();
+        const ac = orchestrationAbortRef.current;
+
+        const pageTopic = formData.name.trim() || formData.h1.trim() || 'Procedure';
+        const fullFp = computeProcedureContextFingerprint({
+            locale: treatmentData.locale,
+            pageTopic,
+            promptsFingerprint: hashPromptsBundle(aiPrompts),
+            metadata: {
+                h1: formData.h1,
+                slug: procedureSlug || generateSeoSlug(formData.name),
+                metaTitle: seoData.seo_title,
+                metaDescription: seoData.seo_description,
+            },
+            sectionShape: treatmentData.structured_sections.map((s) => ({ id: s.id, key: s.key })),
+        });
+        const fpPrefix = fingerprintPrefix(fullFp);
+
+        orchestrationSnapshotRef.current = {
+            formData: normalizeProcedureEditorFormData(formData),
+            treatmentData: structuredClone(treatmentData),
+            seoData: { ...seoData },
+            procedureSlug,
+            phase3TextOutput,
+            phase4PreviewOutput,
+            phase4OutlinePreview: [...phase4OutlinePreview],
+        };
+        setHasOrchestrationSnapshot(true);
+
+        pushAudit({
+            kind: 'orchestration_start',
+            fingerprintPrefix: fpPrefix,
+            locale: treatmentData.locale,
+        });
+
+        setOrchestrationRunning(true);
+        setOrchestrationProgress('Phase 3…');
+        setOrchestrationSteps([]);
+
+        const promptsFull = {
+            ...aiPrompts,
+            prompt10008: '',
+            prompt10010: '',
+        };
+
+        try {
+            const result = await runOrchestrationPipeline({
+                abortSignal: ac.signal,
+                generate: (payload) =>
+                    adminApi.generateProcedureAiContent(
+                        payload as Parameters<typeof adminApi.generateProcedureAiContent>[0]
+                    ),
+                locale: treatmentData.locale,
+                pageTopic,
+                prompts: promptsFull,
+                structuredSections: treatmentData.structured_sections,
+                metadata: {
+                    h1: formData.h1,
+                    slug: procedureSlug || generateSeoSlug(formData.name),
+                    metaTitle: seoData.seo_title,
+                    metaDescription: seoData.seo_description,
+                },
+                includePhase6: phase10Prefs.includeStructuredDataInPipeline,
+                onPhase3: (phase3) => {
+                    setOrchestrationProgress('Metadata (Phase 3)…');
+                    setFormData((prev) =>
+                        normalizeProcedureEditorFormData({ ...prev, h1: phase3.fields.h1 })
+                    );
+                    setProcedureSlug(phase3.fields.slug);
+                    setSeoData((prev) => ({
+                        ...prev,
+                        seo_title: phase3.fields.metaTitle,
+                        seo_description: phase3.fields.metaDescription,
+                    }));
+                    setPhase3TextOutput(phase3.text);
+                },
+                onPhase4All: ({ sections, fullDocument, outline }) => {
+                    setOrchestrationProgress('Sections (Phase 4)…');
+                    setTreatmentData((prev) => {
+                        const merged = prev.structured_sections.map((section) => {
+                            const gen = sections.find((item) => item.id === section.id);
+                            const out = outline?.sections?.find((o) => o.id === section.id);
+                            let next: ProcedureStructuredSection = { ...section };
+                            if (out) {
+                                next = {
+                                    ...next,
+                                    title: out.title || next.title,
+                                    summary: out.summary || next.summary || '',
+                                    bullets:
+                                        out.targetKeywords && out.targetKeywords.length > 0
+                                            ? out.targetKeywords
+                                            : next.bullets,
+                                };
+                            }
+                            if (gen) {
+                                next = {
+                                    ...next,
+                                    body: gen.content,
+                                    summary: gen.summary || next.summary || '',
+                                    cta: gen.ctaPlacements?.length
+                                        ? gen.ctaPlacements.join(' | ')
+                                        : next.cta,
+                                };
+                            }
+                            return next;
+                        });
+                        const lookup = new Map(merged.map((s) => [s.key, s]));
+                        return {
+                            ...prev,
+                            structured_sections: merged,
+                            about_procedure: lookup.get('about_procedure')?.body ?? prev.about_procedure,
+                            indications: lookup.get('indications')?.body ?? prev.indications,
+                            effects: lookup.get('effects')?.body ?? prev.effects,
+                            procedure_course: lookup.get('procedure_course')?.body ?? prev.procedure_course,
+                            preparation_for_procedure:
+                                lookup.get('preparation_for_procedure')?.body ??
+                                prev.preparation_for_procedure,
+                            convalescence: lookup.get('convalescence')?.body ?? prev.convalescence,
+                        };
+                    });
+                    setPhase4PreviewOutput(fullDocument ?? '');
+                    if (outline?.sections) {
+                        setPhase4OutlinePreview(
+                            outline.sections.map((item) => ({
+                                id: item.id,
+                                title: item.title,
+                                summary: item.summary || '',
+                            }))
+                        );
+                    }
+                },
+                onFaqSection: (sectionId, generatedFaqs, ctx) => {
+                    setOrchestrationProgress('FAQ (Phase 5)…');
+                    setTreatmentData((prev) => {
+                        const merged = prev.structured_sections.map((item) => {
+                            if (item.id !== sectionId) return item;
+                            const fallbackModule = createDefaultProcedureFaqModule({
+                                topic: ctx.pageTopic.trim() || item.title,
+                                locale: ctx.locale,
+                                targetPagePath: `/${ctx.locale}/zabiegi/${
+                                    ctx.slug || generateSeoSlug(ctx.pageTopic)
+                                }`,
+                            });
+                            const faqModule = {
+                                ...fallbackModule,
+                                ...item.faqModule,
+                                generatorInput: {
+                                    ...fallbackModule.generatorInput,
+                                    ...item.faqModule?.generatorInput,
+                                },
+                            };
+                            return {
+                                ...item,
+                                summary: `${generatedFaqs.length} FAQ items generated`,
+                                body: generatedFaqs
+                                    .map((faq) => `### ${faq.question}\n\n${faq.answer}`)
+                                    .join('\n\n')
+                                    .trim(),
+                                bullets: generatedFaqs.flatMap((faq) => faq.keywords).slice(0, 12),
+                                faqModule: {
+                                    ...faqModule,
+                                    items: generatedFaqs,
+                                },
+                            };
+                        });
+                        const lookup = new Map(merged.map((s) => [s.key, s]));
+                        return {
+                            ...prev,
+                            structured_sections: merged,
+                            about_procedure: lookup.get('about_procedure')?.body ?? prev.about_procedure,
+                            indications: lookup.get('indications')?.body ?? prev.indications,
+                            effects: lookup.get('effects')?.body ?? prev.effects,
+                            procedure_course: lookup.get('procedure_course')?.body ?? prev.procedure_course,
+                            preparation_for_procedure:
+                                lookup.get('preparation_for_procedure')?.body ??
+                                prev.preparation_for_procedure,
+                            convalescence: lookup.get('convalescence')?.body ?? prev.convalescence,
+                        };
+                    });
+                },
+                onPhase6: phase10Prefs.includeStructuredDataInPipeline
+                    ? (graphJson) => {
+                          setOrchestrationProgress('Structured data (Phase 6)…');
+                          setSeoData((prev) => ({ ...prev, schema_markup: graphJson }));
+                      }
+                    : undefined,
+            });
+
+            setOrchestrationSteps(result.steps);
+
+            if (result.ok && result.finalMetadata) {
+                setLastOrchestrationFingerprint(
+                    computeProcedureTopicFingerprint({
+                        locale: treatmentData.locale,
+                        pageTopic,
+                        promptsFingerprint: hashPromptsBundle(aiPrompts),
+                        metadata: {
+                            h1: result.finalMetadata.h1,
+                            slug: result.finalMetadata.slug,
+                            metaTitle: result.finalMetadata.metaTitle,
+                            metaDescription: result.finalMetadata.metaDescription,
+                        },
+                    })
+                );
+                setStaleFieldHints([]);
+                setSuccess('Orchestrated generation completed. Review content before publishing.');
+                pushAudit({
+                    kind: 'orchestration_complete',
+                    fingerprintPrefix: fpPrefix,
+                    locale: treatmentData.locale,
+                });
+            } else if (!result.ok) {
+                setError(result.errorMessage ?? 'Orchestrated generation failed.');
+                pushAudit({
+                    kind: 'orchestration_error',
+                    fingerprintPrefix: fpPrefix,
+                    locale: treatmentData.locale,
+                    step: result.failedStep,
+                });
+            }
+        } catch (err) {
+            if (err instanceof Error && err.name === 'AbortError') {
+                setSuccess('Orchestration cancelled.');
+            } else {
+                logger.error('Phase 10 orchestration failed', { error: err });
+                setError(err instanceof Error ? err.message : 'Orchestrated generation failed.');
+            }
+        } finally {
+            setOrchestrationRunning(false);
+            setOrchestrationProgress('');
+        }
+    };
+
+    const handleGeneratePhase7InternalLinking = async () => {
+        setGeneratingPhase7(true);
+        setError(null);
+
+        try {
+            const response = await adminApi.generateProcedureAiContent({
+                mode: 'phase7-internal-linking',
+                locale: treatmentData.locale,
+                pageTopic: formData.name.trim() || formData.h1.trim() || 'Procedure',
+                prompts: {
+                    prompt10002: aiPrompts.prompt10002,
+                    prompt10003: aiPrompts.prompt10003,
+                    prompt10004: aiPrompts.prompt10004,
+                    prompt10005: aiPrompts.prompt10005,
+                    prompt10007: aiPrompts.prompt10007,
+                    prompt10011: aiPrompts.prompt10011,
+                },
+                metadata: {
+                    h1: formData.h1,
+                    slug: procedureSlug || generateSeoSlug(formData.name),
+                    metaTitle: seoData.seo_title,
+                    metaDescription: seoData.seo_description,
+                },
+                internalLinkingInput: {
+                    ...phase7Input,
+                    coreTopic:
+                        phase7Input.coreTopic.trim() ||
+                        formData.h1.trim() ||
+                        formData.name.trim() ||
+                        'Procedure',
+                    primaryHubPageUrl:
+                        phase7Input.primaryHubPageUrl.trim() ||
+                        `/${treatmentData.locale}/zabiegi/${
+                            procedureSlug || generateSeoSlug(formData.name || 'procedure')
+                        }`,
+                    localeBasePath: phase7Input.localeBasePath.trim() || `/${treatmentData.locale}`,
+                },
+            });
+
+            const plan = response.data?.internalLinkingPlan;
+            if (!plan) {
+                throw new Error('AI did not return a Phase 7 internal linking plan.');
+            }
+
+            setPhase7Plan(plan);
+            setPhase7ExportPayloads(null);
+            setSuccess('Phase 7 linking cluster generated. Review and export when ready.');
+        } catch (err) {
+            logger.error('Phase 7 internal linking generation failed', { error: err });
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : 'Nie udało się wygenerować planu linkowania (Phase 7).'
+            );
+        } finally {
+            setGeneratingPhase7(false);
+        }
+    };
+
+    const handleExportPhase7Payload = async () => {
+        if (!phase7Plan) {
+            setError('Generate Phase 7 first so there is a linking plan to export.');
+            return;
+        }
+
+        if (!procedureId) {
+            setError('Save the procedure first, then run the Phase 7 export action.');
+            return;
+        }
+
+        setSavingPhase7Export(true);
+        setError(null);
+
+        try {
+            const response = await adminApi.exportProcedureInternalLinking(procedureId, {
+                plan: phase7Plan,
+                locale: treatmentData.locale,
+                destination: phase7Destination,
+                saveToProcedure: true,
+            });
+
+            const payloads = response.data
+                ? {
+                      locale: response.data.locale,
+                      destination: response.data.destination,
+                      savedAt: response.data.savedAt,
+                      ...(response.data.payloads ?? {}),
+                  }
+                : {};
+            setPhase7ExportPayloads(payloads);
+            setSuccess('Phase 7 export payload saved and prepared for tooling.');
+        } catch (err) {
+            logger.error('Phase 7 export action failed', { error: err });
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : 'Nie udało się zapisać payloadu linkowania (Phase 7).'
+            );
+        } finally {
+            setSavingPhase7Export(false);
+        }
+    };
+
+    const handleGeneratePhase8EeatModule = async () => {
+        setGeneratingPhase8(true);
+        setError(null);
+
+        try {
+            const selectedStaff = staff.filter((member) => formData.staff_ids.includes(member.id));
+            const clinicianPool =
+                selectedStaff.length > 0
+                    ? selectedStaff
+                    : staff.filter((member) => member.is_doctor);
+
+            const clinicianProfiles = clinicianPool.slice(0, 8).map((member) => ({
+                id: member.id,
+                fullName: member.name,
+                degreeTitles: member.title
+                    ? member.title
+                          .split(',')
+                          .map((item) => item.trim())
+                          .filter(Boolean)
+                    : [],
+                specialty: member.specialization || member.specialties || '',
+                boardCertification: '',
+                licenseJurisdiction: '',
+                yearsPracticing: null,
+                primaryAffiliations: member.achievements
+                    ? [member.achievements].filter(Boolean)
+                    : [],
+                notablePositions: member.groups_clubs
+                    ? member.groups_clubs
+                          .split(',')
+                          .map((item) => item.trim())
+                          .filter(Boolean)
+                    : [],
+                relevantPublications: member.top_skills
+                    ? member.top_skills
+                          .split(',')
+                          .map((item) => item.trim())
+                          .filter(Boolean)
+                    : [],
+                conflictsOfInterestDisclosed: '',
+                publicProfileUrl: member.slug
+                    ? `/${treatmentData.locale}/zespol/${member.slug}`
+                    : '',
+                isVerified: Boolean(member.slug && (member.specialization || member.title)),
+                verificationNotes: member.slug
+                    ? 'Profile linked from staff directory'
+                    : 'Missing public profile slug',
+                topicsOfExpertise: member.best_procedures
+                    ? member.best_procedures
+                          .split(',')
+                          .map((item) => item.trim())
+                          .filter(Boolean)
+                    : [],
+                lastVerifiedAt: member.updated_at,
+            }));
+
+            const response = await adminApi.generateProcedureAiContent({
+                mode: 'phase8-eeat-module',
+                locale: treatmentData.locale,
+                pageTopic: formData.name.trim() || formData.h1.trim() || 'Procedure',
+                prompts: {
+                    prompt10012: aiPrompts.prompt10012,
+                },
+                eeatInput: {
+                    topic: formData.name.trim() || formData.h1.trim() || 'Procedure',
+                    intendedAudience: phase8Input.intendedAudience,
+                    geographicRelevance: phase8Input.geographicRelevance,
+                    currentDate: phase8Input.currentDate,
+                    disclosedConflictsOfInterest: phase8Input.disclosedConflictsOfInterest,
+                    clinicianProfiles,
+                    availablePublicRecords: phase8Input.availablePublicRecords,
+                    blockVariant: phase8Input.blockVariant,
+                },
+            });
+
+            if (!response.data?.phase8) {
+                throw new Error('AI did not return a Phase 8 trust layer payload.');
+            }
+
+            setPhase8TrustLayer(response.data.phase8);
+            setSuccess('Phase 8 E-E-A-T trust layer generated. Review and save to publish.');
+        } catch (err) {
+            logger.error('Phase 8 E-E-A-T generation failed', { error: err });
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : 'Nie udało się wygenerować warstwy zaufania (Phase 8).'
+            );
+        } finally {
+            setGeneratingPhase8(false);
+        }
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         const nextErrors: Record<string, string> = {};
         if (!formData.name.trim()) {
             nextErrors.name = 'Nazwa zabiegu jest wymagana';
         }
-
-        if (!treatmentData.duration.trim()) nextErrors.duration = 'Pole wymagane';
-        if (!treatmentData.about_procedure.trim()) nextErrors.about_procedure = 'Pole wymagane';
-        if (!treatmentData.indications.trim()) nextErrors.indications = 'Pole wymagane';
-        if (!treatmentData.effects.trim()) nextErrors.effects = 'Pole wymagane';
-        if (!treatmentData.procedure_course.trim()) nextErrors.procedure_course = 'Pole wymagane';
-        if (!treatmentData.consultation_and_qualification.trim()) {
-            nextErrors.consultation_and_qualification = 'Pole wymagane';
-        }
-        if (!treatmentData.preparation_for_procedure.trim()) {
-            nextErrors.preparation_for_procedure = 'Pole wymagane';
-        }
-        if (!treatmentData.convalescence.trim()) nextErrors.convalescence = 'Pole wymagane';
-        if (!treatmentData.contraindications.trim()) {
-            nextErrors.contraindications = 'Pole wymagane';
-        }
-        if (!treatmentData.possible_complications.trim()) {
-            nextErrors.possible_complications = 'Pole wymagane';
+        if (!formData.h1.trim()) {
+            nextErrors.h1 = 'H1 jest wymagane';
         }
 
         if (Object.keys(nextErrors).length > 0) {
             setValidationErrors(nextErrors);
-            setError('Uzupełnij wymagane pola redakcyjne zabiegu');
+            setError('Uzupełnij wymagane pola');
+            return;
+        }
+
+        if (!slugCheck.available && !slugOverrideConfirmed) {
+            setError(
+                'Slug koliduje z inną stroną. Potwierdź ręczne nadpisanie lub wybierz sugestię.'
+            );
+            return;
+        }
+
+        if (
+            (workflowData.editorial_status === 'published' ||
+                workflowData.editorial_status === 'scheduled') &&
+            seoValidationPreview.criticalBlockers.length > 0
+        ) {
+            setError('Publikacja zablokowana: usuń krytyczne braki SEO (H1/slug/meta/FAQ).');
+            return;
+        }
+
+        if (
+            (workflowData.editorial_status === 'published' ||
+                workflowData.editorial_status === 'scheduled') &&
+            seoValidationPreview.score < 70 &&
+            !seoOverrideJustification.trim()
+        ) {
+            setError('Wynik SEO poniżej progu publikacji. Dodaj uzasadnienie nadpisania.');
             return;
         }
         setValidationErrors({});
@@ -592,10 +1835,10 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         try {
             // First, save the main procedure
             const procedureFormData = new FormData();
-            const durationFromEditorial = treatmentData.duration.match(/\d+/);
-            const normalizedDurationMinutes = durationFromEditorial
-                ? parseInt(durationFromEditorial[0], 10)
-                : formData.duration_minutes;
+            const normalizedDurationMinutes = parseDurationMinutesFromTreatmentText(
+                treatmentData.duration,
+                formData.duration_minutes
+            );
             const resolvedSlug = (
                 procedureSlug.trim() ||
                 _procedure?.slug ||
@@ -615,6 +1858,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                 description: treatmentData.about_procedure,
             });
             procedureFormData.append('name', formData.name);
+            procedureFormData.append('h1', formData.h1);
             procedureFormData.append('category', formData.category);
             procedureFormData.append('subcategory', formData.subcategory);
             procedureFormData.append('description', treatmentData.about_procedure);
@@ -629,6 +1873,12 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             if (resolvedSlug) {
                 procedureFormData.append('slug', resolvedSlug);
             }
+            procedureFormData.append(
+                'slug_override_confirmed',
+                slugOverrideConfirmed ? 'true' : 'false'
+            );
+            procedureFormData.append('slug_override_reason', slugOverrideReason);
+            procedureFormData.append('seo_override_justification', seoOverrideJustification);
             procedureFormData.append('seo_title', seoData.seo_title);
             procedureFormData.append('seo_description', seoData.seo_description);
             procedureFormData.append('seo_keywords', seoData.seo_keywords);
@@ -657,6 +1907,24 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                     contraindications: treatmentData.contraindications,
                     possible_complications: treatmentData.possible_complications,
                     rich_content_blocks: treatmentData.rich_content_blocks,
+                    structured_sections: treatmentData.structured_sections,
+                    runtime_field_values: {
+                        h1: formData.h1,
+                        structured_sections: treatmentData.structured_sections,
+                        ...(phase7Plan ? { internal_linking_phase7: phase7Plan } : {}),
+                        ...(phase7ExportPayloads
+                            ? { internal_linking_phase7_exports: phase7ExportPayloads }
+                            : {}),
+                        ...(phase8TrustLayer ? { eeat_phase8_trust_layer: phase8TrustLayer } : {}),
+                        eeat_phase8_input: {
+                            intendedAudience: phase8Input.intendedAudience,
+                            geographicRelevance: phase8Input.geographicRelevance,
+                            currentDate: phase8Input.currentDate,
+                            disclosedConflictsOfInterest: phase8Input.disclosedConflictsOfInterest,
+                            availablePublicRecords: phase8Input.availablePublicRecords,
+                            blockVariant: phase8Input.blockVariant,
+                        },
+                    },
                     editorial_status: workflowData.editorial_status,
                     editorial_notes: treatmentData.editorial_notes,
                     content_tags: treatmentData.content_tags,
@@ -852,7 +2120,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
-                        <div className="col-span-2">
+                        <div className="col-span-2 relative">
                             <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                 Nazwa zabiegu *
                             </label>
@@ -860,11 +2128,125 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                 type="text"
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                onKeyDown={nameSuggestionKb.onKeyDown}
+                                onFocus={nameSuggestionKb.onFocus}
+                                onBlur={nameSuggestionKb.onBlur}
+                                aria-autocomplete="list"
                                 required
                                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 placeholder="np. Lifting twarzy"
                             />
+                            <ProcedureFieldSuggestions
+                                suggestions={procedureNameSuggestions}
+                                enabled={phase10Prefs.suggestionsEnabled}
+                                open={nameSuggestionKb.open}
+                                activeIndex={nameSuggestionKb.activeIndex}
+                                listLabel={phase10Ui.suggestionListLabel}
+                                onApply={applyNameSuggestion}
+                                onActiveChange={nameSuggestionKb.setActiveIndex}
+                            />
                         </div>
+                        {!h1FieldExpanded && (
+                            <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E8ECF0] bg-[#F8FAFD] px-3 py-2">
+                                <p className="text-sm text-[#5A6A7E]">
+                                    Nagłówek H1 na stronie jest taki sam jak nazwa (zalecane).
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={() => setH1FieldExpanded(true)}
+                                    className="shrink-0 text-sm font-medium text-[#1D5394] underline-offset-2 hover:underline"
+                                >
+                                    Ustaw inny nagłówek H1
+                                </button>
+                            </div>
+                        )}
+                        {h1FieldExpanded && (
+                            <div>
+                                {renderFieldLabel('H1 (nagłówek strony)', true)}
+                                <input
+                                    type="text"
+                                    value={formData.h1}
+                                    onChange={(e) =>
+                                        setFormData((prev) => ({ ...prev, h1: e.target.value }))
+                                    }
+                                    className={fieldClassName('h1')}
+                                    placeholder="Naglowek H1 widoczny na stronie"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        setFormData((prev) => ({ ...prev, h1: prev.name }));
+                                        setH1FieldExpanded(false);
+                                    }}
+                                    className="mt-1 text-xs font-medium text-[#5A6A7E] underline-offset-2 hover:underline"
+                                >
+                                    Użyj nazwy zabiegu jako H1
+                                </button>
+                            </div>
+                        )}
+                        <div className={h1FieldExpanded ? undefined : 'col-span-2'}>
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                Canonical URL
+                            </label>
+                            <input
+                                type="text"
+                                value={seoData.canonical_url}
+                                onChange={(e) =>
+                                    setSeoData((prev) => ({
+                                        ...prev,
+                                        canonical_url: e.target.value,
+                                    }))
+                                }
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                placeholder={`/zabiegi/${
+                                    procedureSlug || generateSeoSlug(formData.name)
+                                }`}
+                            />
+                        </div>
+                        {!slugCheck.available && (
+                            <div className="col-span-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                                <p className="font-medium">
+                                    Slug collision detected in global slug index.
+                                </p>
+                                <p className="mt-1">
+                                    Existing matches:{' '}
+                                    {slugCheck.collisions
+                                        .map((entry) => `${entry.source}#${entry.id}`)
+                                        .join(', ')}
+                                </p>
+                                <div className="mt-2 flex flex-wrap gap-2">
+                                    {slugCheck.suggestions.map((suggestion) => (
+                                        <button
+                                            key={suggestion}
+                                            type="button"
+                                            onClick={() => {
+                                                setProcedureSlug(suggestion);
+                                                setSlugOverrideConfirmed(true);
+                                            }}
+                                            className="rounded-full border border-amber-300 bg-white px-3 py-1 text-xs"
+                                        >
+                                            {suggestion}
+                                        </button>
+                                    ))}
+                                </div>
+                                <label className="mt-3 flex items-center gap-2">
+                                    <input
+                                        type="checkbox"
+                                        checked={slugOverrideConfirmed}
+                                        onChange={(e) => setSlugOverrideConfirmed(e.target.checked)}
+                                        className="h-4 w-4"
+                                    />
+                                    <span>I confirm manual slug override</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    value={slugOverrideReason}
+                                    onChange={(e) => setSlugOverrideReason(e.target.value)}
+                                    className="mt-2 w-full rounded-lg border border-amber-300 px-3 py-2"
+                                    placeholder="Reason for override (audit trail)"
+                                />
+                            </div>
+                        )}
                         <div>
                             <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                 Kategoria
@@ -917,18 +2299,93 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                     </div>
 
                     <div className="border-t border-[#DDE2E8] mt-8 pt-6">
-                        <ProcedureSeoFields
-                            name={formData.name}
-                            slug={procedureSlug || generateSeoSlug(formData.name)}
-                            description={treatmentData.about_procedure || formData.description}
-                            category={formData.category}
-                            hasImage={Boolean(mainImagePreview)}
-                            imageUrl={mainImagePreview || undefined}
-                            seoData={seoData}
-                            onSeoChange={setSeoData}
-                            onSlugChange={setProcedureSlug}
-                        />
+                        <h3 className="text-lg font-semibold text-[#1A2332]">SEO i publikacja</h3>
+                        <p className="mt-1 text-sm text-[#5A6A7E]">
+                            Jedna ścieżka: meta i social poniżej, potem status publikacji (bez
+                            powielania ocen z osobnych paneli).
+                        </p>
+                        <p className="mt-1 text-sm text-[#5A6A7E]">
+                            Zostaw puste dla automatycznej generacji — dotyczy pola Canonical URL w
+                            „Informacje podstawowe”.
+                        </p>
+                        <div className="mt-4 space-y-6 rounded-xl border border-[#DDE2E8] bg-[#FBFDFF] p-5">
+                            <ProcedureSeoFields
+                                mode="procedureEditor"
+                                name={formData.name}
+                                pageHeading={formData.h1.trim() || formData.name.trim()}
+                                slug={procedureSlug || generateSeoSlug(formData.name)}
+                                description={treatmentData.about_procedure || formData.description}
+                                category={formData.category}
+                                hasImage={Boolean(mainImagePreview)}
+                                imageUrl={mainImagePreview || undefined}
+                                seoData={seoData}
+                                onSeoChange={setSeoData}
+                                onSlugChange={setProcedureSlug}
+                            />
+
+                            <div className="border-t border-[#DDE2E8] pt-5">
+                                <h4 className="text-sm font-semibold text-[#1A2332]">
+                                    SEO — publikacja (walidacja)
+                                </h4>
+                                <p className="mt-1 text-xs text-[#5A6A7E]">
+                                    Tu widać, co blokuje publikację (treść, FAQ, meta). Uzupełnij pola
+                                    powyżej i treść zabiegu niżej.
+                                </p>
+                                <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-[#4A5568] md:grid-cols-4">
+                                    <div className="rounded-lg bg-white p-2">
+                                        Wynik: <strong>{seoValidationPreview.score}/100</strong>
+                                    </div>
+                                    <div className="rounded-lg bg-white p-2">
+                                        Słowa: <strong>{seoValidationPreview.wordCount}</strong>
+                                    </div>
+                                    <div className="rounded-lg bg-white p-2">
+                                        Krytyczne:{' '}
+                                        <strong>{seoValidationPreview.criticalBlockers.length}</strong>
+                                    </div>
+                                    <div className="rounded-lg bg-white p-2">
+                                        Publikacja:{' '}
+                                        <strong>{seoValidationPreview.canPublish ? 'tak' : 'nie'}</strong>
+                                    </div>
+                                </div>
+                                {seoValidationPreview.issues.length > 0 && (
+                                    <ul className="mt-3 space-y-1 text-xs text-[#7A2F2F]">
+                                        {seoValidationPreview.issues.slice(0, 8).map((issue) => (
+                                            <li key={`${issue.code}-${issue.field}`}>
+                                                • {issue.message}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
+                                <div className="mt-3">
+                                    <label className="mb-1 block text-xs font-medium text-[#5A6A7E]">
+                                        Uzasadnienie publikacji przy niskim wyniku (wymagane poniżej
+                                        progu)
+                                    </label>
+                                    <textarea
+                                        value={seoOverrideJustification}
+                                        onChange={(e) => setSeoOverrideJustification(e.target.value)}
+                                        rows={3}
+                                        className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                    />
+                                </div>
+                            </div>
+                        </div>
                     </div>
+
+                    <details className="mt-6 rounded-xl border border-[#DDE2E8] bg-white p-4">
+                        <summary className="cursor-pointer list-none text-sm font-semibold text-[#1A2332] [&::-webkit-details-marker]:hidden">
+                            Integracja systemu (Phase 12){' '}
+                            <span className="font-normal text-[#5A6A7E]">
+                                — status powiązań i gotowości
+                            </span>
+                        </summary>
+                        <div className="mt-4">
+                            <ProcedureIntegrationStrip
+                                integration={procedureIntegration}
+                                serverSynced={integrationFromServer !== null}
+                            />
+                        </div>
+                    </details>
 
                     <div className="border-t border-[#DDE2E8] mt-8 pt-6 space-y-6">
                         <div className="flex items-center justify-between gap-3">
@@ -940,388 +2397,537 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             </div>
                         </div>
 
-                        <div>
-                            {renderFieldLabel(
-                                'Czas trwania',
-                                true,
-                                'Opisowy czas trwania w języku pacjenta'
-                            )}
-                            <input
-                                aria-label="Czas trwania zabiegu"
-                                value={treatmentData.duration}
-                                onChange={(e) =>
-                                    setTreatmentData((prev) => ({
-                                        ...prev,
-                                        duration: e.target.value,
-                                    }))
-                                }
-                                className={fieldClassName('duration')}
-                                placeholder="np. 60-90 minut"
-                            />
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="rounded-xl border border-[#DDE2E8] bg-[#F8FAFD] p-4 space-y-4">
                             <div>
-                                {renderFieldLabel('Status redakcyjny', true)}
-                                <select
-                                    aria-label="Status redakcyjny"
-                                    value={workflowData.editorial_status}
-                                    onChange={(e) =>
-                                        setWorkflowData((prev) => ({
-                                            ...prev,
-                                            editorial_status: e.target.value as EditorialStatus,
-                                        }))
-                                    }
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394]"
-                                >
-                                    <option value="draft">Szkic</option>
-                                    <option value="in_review">W recenzji</option>
-                                    <option value="approved">Zatwierdzony</option>
-                                    <option value="scheduled">Zaplanowany</option>
-                                    <option value="published">Opublikowany</option>
-                                    <option value="archived">Zarchiwizowany</option>
-                                </select>
-                            </div>
-                            <div>
-                                {renderFieldLabel(
-                                    'Podsumowanie zmiany',
-                                    false,
-                                    'Wersjonowanie i audyt'
-                                )}
-                                <input
-                                    aria-label="Podsumowanie zmiany"
-                                    value={workflowData.change_summary}
-                                    onChange={(e) =>
-                                        setWorkflowData((prev) => ({
-                                            ...prev,
-                                            change_summary: e.target.value,
-                                        }))
-                                    }
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394]"
-                                    placeholder="Krótki opis zmian"
-                                />
-                            </div>
-                        </div>
-
-                        {workflowData.editorial_status === 'scheduled' && (
-                            <div>
-                                {renderFieldLabel('Planowana publikacja', true)}
-                                <input
-                                    type="datetime-local"
-                                    aria-label="Data planowanej publikacji"
-                                    value={workflowData.scheduled_publish_at}
-                                    onChange={(e) =>
-                                        setWorkflowData((prev) => ({
-                                            ...prev,
-                                            scheduled_publish_at: e.target.value,
-                                        }))
-                                    }
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394]"
-                                />
-                            </div>
-                        )}
-
-                        <div>
-                            {renderFieldLabel('Uwagi redakcyjne', false)}
-                            <textarea
-                                aria-label="Uwagi redakcyjne"
-                                value={treatmentData.editorial_notes}
-                                onChange={(e) =>
-                                    setTreatmentData((prev) => ({
-                                        ...prev,
-                                        editorial_notes: e.target.value,
-                                    }))
-                                }
-                                rows={4}
-                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394]"
-                            />
-                        </div>
-
-                        <div>
-                            {renderFieldLabel('O zabiegu', true)}
-                            <textarea
-                                aria-label="O zabiegu"
-                                value={treatmentData.about_procedure}
-                                onChange={(e) =>
-                                    setTreatmentData((prev) => ({
-                                        ...prev,
-                                        about_procedure: e.target.value,
-                                    }))
-                                }
-                                rows={5}
-                                className={fieldClassName('about_procedure')}
-                            />
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                {renderFieldLabel('Dla kogo jest zabieg (wskazania)', true)}
-                                <textarea
-                                    aria-label="Wskazania"
-                                    value={treatmentData.indications}
-                                    onChange={(e) =>
-                                        setTreatmentData((prev) => ({
-                                            ...prev,
-                                            indications: e.target.value,
-                                        }))
-                                    }
-                                    rows={5}
-                                    className={fieldClassName('indications')}
-                                />
-                            </div>
-                            <div>
-                                {renderFieldLabel('Efekty', true)}
-                                <textarea
-                                    aria-label="Efekty zabiegu"
-                                    value={treatmentData.effects}
-                                    onChange={(e) =>
-                                        setTreatmentData((prev) => ({
-                                            ...prev,
-                                            effects: e.target.value,
-                                        }))
-                                    }
-                                    rows={5}
-                                    className={fieldClassName('effects')}
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            {renderFieldLabel('Przebieg zabiegu', true)}
-                            <textarea
-                                aria-label="Przebieg zabiegu"
-                                value={treatmentData.procedure_course}
-                                onChange={(e) =>
-                                    setTreatmentData((prev) => ({
-                                        ...prev,
-                                        procedure_course: e.target.value,
-                                    }))
-                                }
-                                rows={5}
-                                className={fieldClassName('procedure_course')}
-                            />
-                        </div>
-
-                        <div>
-                            {renderFieldLabel('Konsultacja i kwalifikacja', true)}
-                            <textarea
-                                aria-label="Konsultacja i kwalifikacja"
-                                value={treatmentData.consultation_and_qualification}
-                                onChange={(e) =>
-                                    setTreatmentData((prev) => ({
-                                        ...prev,
-                                        consultation_and_qualification: e.target.value,
-                                    }))
-                                }
-                                rows={5}
-                                className={fieldClassName('consultation_and_qualification')}
-                            />
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                {renderFieldLabel('Przygotowanie do zabiegu', true)}
-                                <textarea
-                                    aria-label="Przygotowanie do zabiegu"
-                                    value={treatmentData.preparation_for_procedure}
-                                    onChange={(e) =>
-                                        setTreatmentData((prev) => ({
-                                            ...prev,
-                                            preparation_for_procedure: e.target.value,
-                                        }))
-                                    }
-                                    rows={5}
-                                    className={fieldClassName('preparation_for_procedure')}
-                                />
-                            </div>
-                            <div>
-                                {renderFieldLabel('Rekonwalescencja', true)}
-                                <textarea
-                                    aria-label="Rekonwalescencja"
-                                    value={treatmentData.convalescence}
-                                    onChange={(e) =>
-                                        setTreatmentData((prev) => ({
-                                            ...prev,
-                                            convalescence: e.target.value,
-                                        }))
-                                    }
-                                    rows={5}
-                                    className={fieldClassName('convalescence')}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                {renderFieldLabel('Przeciwwskazania', true)}
-                                <textarea
-                                    aria-label="Przeciwwskazania"
-                                    value={treatmentData.contraindications}
-                                    onChange={(e) =>
-                                        setTreatmentData((prev) => ({
-                                            ...prev,
-                                            contraindications: e.target.value,
-                                        }))
-                                    }
-                                    rows={5}
-                                    className={fieldClassName('contraindications')}
-                                />
-                            </div>
-                            <div>
-                                {renderFieldLabel('Możliwe powikłania', true)}
-                                <textarea
-                                    aria-label="Możliwe powikłania"
-                                    value={treatmentData.possible_complications}
-                                    onChange={(e) =>
-                                        setTreatmentData((prev) => ({
-                                            ...prev,
-                                            possible_complications: e.target.value,
-                                        }))
-                                    }
-                                    rows={5}
-                                    className={fieldClassName('possible_complications')}
-                                />
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                {renderFieldLabel(
-                                    'Tagi (po przecinku)',
-                                    false,
-                                    'Pomaga filtrować i indeksować treści'
-                                )}
-                                <input
-                                    aria-label="Tagi"
-                                    value={treatmentData.content_tags.join(', ')}
-                                    onChange={(e) =>
-                                        setTreatmentData((prev) => ({
-                                            ...prev,
-                                            content_tags: parseCsvList(e.target.value),
-                                        }))
-                                    }
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394]"
-                                />
-                            </div>
-                            <div>
-                                {renderFieldLabel('Kategorie treści (po przecinku)', false)}
-                                <input
-                                    aria-label="Kategorie treści"
-                                    value={treatmentData.content_categories.join(', ')}
-                                    onChange={(e) =>
-                                        setTreatmentData((prev) => ({
-                                            ...prev,
-                                            content_categories: parseCsvList(e.target.value),
-                                        }))
-                                    }
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394]"
-                                />
-                            </div>
-                        </div>
-
-                        <div>
-                            {renderFieldLabel('Powiązane zabiegi (autosuggest)', false)}
-                            <div className="max-h-44 overflow-y-auto border rounded-lg p-3 grid grid-cols-1 md:grid-cols-2 gap-2">
-                                {relatedProcedures.map((proc) => (
-                                    <label
-                                        key={proc.id}
-                                        className="flex items-center gap-2 text-sm"
-                                    >
-                                        <input
-                                            type="checkbox"
-                                            checked={treatmentData.related_treatments.includes(
-                                                proc.id
-                                            )}
-                                            onChange={() => toggleRelatedTreatment(proc.id)}
-                                            className="w-4 h-4"
-                                        />
-                                        <span>{proc.name}</span>
-                                    </label>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="space-y-3">
-                            <div className="flex items-center justify-between">
-                                <h4 className="font-semibold text-[#1A2332]">
-                                    Bloki rich content i media
+                                <h4 className="text-sm font-semibold text-[#1A2332]">
+                                    AI Prompts (10002-10005, 10007)
                                 </h4>
-                                <button
-                                    type="button"
-                                    onClick={addTreatmentBlock}
-                                    className="px-3 py-1.5 rounded-lg bg-[#EAF1FB] text-[#1D5394] hover:bg-[#D6E5F8] transition-colors text-sm"
-                                >
-                                    Dodaj blok
-                                </button>
+                                <p className="mt-1 text-xs text-[#5A6A7E]">
+                                    Phase 3 generates fields first. Phase 4 generates outline and
+                                    section content.
+                                </p>
                             </div>
-                            {treatmentData.rich_content_blocks.length === 0 && (
-                                <p className="text-sm text-[#5A6A7E]">Brak bloków dodatkowych.</p>
-                            )}
-                            {treatmentData.rich_content_blocks.map((block) => (
-                                <div
-                                    key={block.id}
-                                    className="border rounded-lg p-3 space-y-2 bg-[#F9FBFD]"
-                                >
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-                                        <select
-                                            aria-label="Typ bloku"
-                                            value={block.type}
-                                            onChange={(e) =>
-                                                updateTreatmentBlock(block.id, {
-                                                    type: e.target.value as TreatmentBlock['type'],
-                                                })
-                                            }
-                                            className="px-3 py-2 border rounded-lg"
-                                        >
-                                            <option value="rich_text">Rich text</option>
-                                            <option value="image">Obraz</option>
-                                            <option value="diagram">Diagram</option>
-                                            <option value="link">Link</option>
-                                            <option value="document">Dokument</option>
-                                            <option value="embed">Embed</option>
-                                        </select>
-                                        <input
-                                            aria-label="Tytuł bloku"
-                                            value={block.title}
-                                            onChange={(e) =>
-                                                updateTreatmentBlock(block.id, {
-                                                    title: e.target.value,
-                                                })
-                                            }
-                                            className="px-3 py-2 border rounded-lg"
-                                            placeholder="Tytuł bloku"
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => removeTreatmentBlock(block.id)}
-                                            className="px-3 py-2 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition-colors"
-                                        >
-                                            Usuń
-                                        </button>
-                                    </div>
+
+                            <ProcedureAiOrchestrationPanel
+                                locale={treatmentData.locale}
+                                prefs={phase10Prefs}
+                                onPrefsChange={setPhase10Prefs}
+                                isRunning={orchestrationRunning}
+                                progressLabel={orchestrationProgress}
+                                lastSteps={orchestrationSteps}
+                                staleFields={staleFieldHints}
+                                canRestore={hasOrchestrationSnapshot}
+                                onGenerateAll={handlePhase10GenerateAll}
+                                onCancel={handleCancelPhase10}
+                                onSaveSnapshot={handleSaveOrchestrationSnapshot}
+                                onRestoreSnapshot={handleRestoreOrchestrationSnapshot}
+                                onRegenerateDependents={handlePhase10GenerateAll}
+                                auditEvents={auditEvents}
+                            />
+
+                            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                <input
+                                    value={aiPrompts.prompt10002}
+                                    onChange={(e) =>
+                                        setAiPrompts((prev) => ({
+                                            ...prev,
+                                            prompt10002: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                    placeholder="Prompt 10002"
+                                />
+                                <input
+                                    value={aiPrompts.prompt10003}
+                                    onChange={(e) =>
+                                        setAiPrompts((prev) => ({
+                                            ...prev,
+                                            prompt10003: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                    placeholder="Prompt 10003"
+                                />
+                                <input
+                                    value={aiPrompts.prompt10004}
+                                    onChange={(e) =>
+                                        setAiPrompts((prev) => ({
+                                            ...prev,
+                                            prompt10004: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                    placeholder="Prompt 10004"
+                                />
+                                <input
+                                    value={aiPrompts.prompt10005}
+                                    onChange={(e) =>
+                                        setAiPrompts((prev) => ({
+                                            ...prev,
+                                            prompt10005: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                    placeholder="Prompt 10005"
+                                />
+                            </div>
+
+                            <textarea
+                                value={aiPrompts.prompt10007}
+                                onChange={(e) =>
+                                    setAiPrompts((prev) => ({
+                                        ...prev,
+                                        prompt10007: e.target.value,
+                                    }))
+                                }
+                                rows={3}
+                                className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                placeholder="Prompt 10007 (main content generation guidance)"
+                            />
+
+                            <textarea
+                                value={aiPrompts.prompt10011}
+                                onChange={(e) =>
+                                    setAiPrompts((prev) => ({
+                                        ...prev,
+                                        prompt10011: e.target.value,
+                                    }))
+                                }
+                                rows={3}
+                                className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                placeholder="Prompt 10011 (internal linking system guidance)"
+                            />
+
+                            <textarea
+                                value={aiPrompts.prompt10012}
+                                onChange={(e) =>
+                                    setAiPrompts((prev) => ({
+                                        ...prev,
+                                        prompt10012: e.target.value,
+                                    }))
+                                }
+                                rows={3}
+                                className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                placeholder="Prompt 10012 (E-E-A-T trust layer guidance)"
+                            />
+
+                            <div className="rounded-lg border border-[#DDE2E8] bg-white p-3 space-y-3">
+                                <div className="flex items-center gap-2 text-sm font-semibold text-[#1A2332]">
+                                    <Link2 size={16} />
+                                    Phase 7 Internal Linking Inputs
+                                </div>
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                                     <input
-                                        aria-label="URL bloku"
-                                        value={block.url}
+                                        value={phase7Input.coreTopic}
                                         onChange={(e) =>
-                                            updateTreatmentBlock(block.id, { url: e.target.value })
+                                            setPhase7Input((prev) => ({
+                                                ...prev,
+                                                coreTopic: e.target.value,
+                                            }))
                                         }
-                                        className="w-full px-3 py-2 border rounded-lg"
-                                        placeholder="URL obrazu, diagramu, dokumentu lub osadzenia"
+                                        className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                        placeholder="Core topic"
                                     />
-                                    <textarea
-                                        aria-label="Treść bloku"
-                                        value={block.content}
+                                    <input
+                                        value={phase7Input.primaryHubPageUrl}
                                         onChange={(e) =>
-                                            updateTreatmentBlock(block.id, {
-                                                content: e.target.value,
-                                            })
+                                            setPhase7Input((prev) => ({
+                                                ...prev,
+                                                primaryHubPageUrl: e.target.value,
+                                            }))
+                                        }
+                                        className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                        placeholder="Primary hub page URL"
+                                    />
+                                    <input
+                                        value={phase7Input.localeBasePath}
+                                        onChange={(e) =>
+                                            setPhase7Input((prev) => ({
+                                                ...prev,
+                                                localeBasePath: e.target.value,
+                                            }))
+                                        }
+                                        className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                        placeholder="Locale base path (e.g. /pl)"
+                                    />
+                                    <div className="grid grid-cols-2 gap-2">
+                                        <input
+                                            type="number"
+                                            min={4}
+                                            max={20}
+                                            value={phase7Input.maxSpokesPerHub}
+                                            onChange={(e) =>
+                                                setPhase7Input((prev) => ({
+                                                    ...prev,
+                                                    maxSpokesPerHub: Math.max(
+                                                        4,
+                                                        Math.min(20, Number(e.target.value) || 8)
+                                                    ),
+                                                }))
+                                            }
+                                            className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                            placeholder="Max spokes"
+                                        />
+                                        <input
+                                            type="number"
+                                            min={2}
+                                            max={20}
+                                            value={phase7Input.targetLinkDensityPer1000Words}
+                                            onChange={(e) =>
+                                                setPhase7Input((prev) => ({
+                                                    ...prev,
+                                                    targetLinkDensityPer1000Words: Math.max(
+                                                        2,
+                                                        Math.min(20, Number(e.target.value) || 5)
+                                                    ),
+                                                }))
+                                            }
+                                            className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                            placeholder="Links/1000 words"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                                    <textarea
+                                        value={listToMultiline(phase7Input.supportingHubPageUrls)}
+                                        onChange={(e) =>
+                                            setPhase7Input((prev) => ({
+                                                ...prev,
+                                                supportingHubPageUrls: parseListValue(
+                                                    e.target.value
+                                                ),
+                                            }))
                                         }
                                         rows={3}
-                                        className="w-full px-3 py-2 border rounded-lg"
-                                        placeholder="Treść bloku"
+                                        className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                        placeholder="Supporting hub URLs (line-separated)"
+                                    />
+                                    <textarea
+                                        value={listToMultiline(phase7Input.relatedProcedureSeeds)}
+                                        onChange={(e) =>
+                                            setPhase7Input((prev) => ({
+                                                ...prev,
+                                                relatedProcedureSeeds: parseListValue(
+                                                    e.target.value
+                                                ),
+                                            }))
+                                        }
+                                        rows={3}
+                                        className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                        placeholder="Related procedure seeds"
+                                    />
+                                    <textarea
+                                        value={listToMultiline(phase7Input.clusterSubtopics)}
+                                        onChange={(e) =>
+                                            setPhase7Input((prev) => ({
+                                                ...prev,
+                                                clusterSubtopics: parseListValue(e.target.value),
+                                            }))
+                                        }
+                                        rows={3}
+                                        className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                        placeholder="Cluster subtopics"
                                     />
                                 </div>
-                            ))}
+
+                                <input
+                                    value={phase7Input.brandTerms.join(', ')}
+                                    onChange={(e) =>
+                                        setPhase7Input((prev) => ({
+                                            ...prev,
+                                            brandTerms: parseCsvList(e.target.value),
+                                        }))
+                                    }
+                                    className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                    placeholder="Brand terms (comma separated)"
+                                />
+                            </div>
+
+                            <div className="rounded-lg border border-[#DDE2E8] bg-white p-3 space-y-3">
+                                <div className="flex items-center gap-2 text-sm font-semibold text-[#1A2332]">
+                                    <Info size={16} />
+                                    Phase 8 E-E-A-T Trust Inputs
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                                    <input
+                                        value={phase8Input.intendedAudience}
+                                        onChange={(e) =>
+                                            setPhase8Input((prev) => ({
+                                                ...prev,
+                                                intendedAudience: e.target.value,
+                                            }))
+                                        }
+                                        className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                        placeholder="Intended audience"
+                                    />
+                                    <input
+                                        value={phase8Input.geographicRelevance}
+                                        onChange={(e) =>
+                                            setPhase8Input((prev) => ({
+                                                ...prev,
+                                                geographicRelevance: e.target.value,
+                                            }))
+                                        }
+                                        className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                        placeholder="Geographic relevance"
+                                    />
+                                    <input
+                                        type="date"
+                                        value={phase8Input.currentDate}
+                                        onChange={(e) =>
+                                            setPhase8Input((prev) => ({
+                                                ...prev,
+                                                currentDate: e.target.value,
+                                            }))
+                                        }
+                                        className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                                    <textarea
+                                        value={listToMultiline(
+                                            phase8Input.disclosedConflictsOfInterest
+                                        )}
+                                        onChange={(e) =>
+                                            setPhase8Input((prev) => ({
+                                                ...prev,
+                                                disclosedConflictsOfInterest: parseListValue(
+                                                    e.target.value
+                                                ),
+                                            }))
+                                        }
+                                        rows={3}
+                                        className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                        placeholder="Disclosed conflicts of interest (line-separated)"
+                                    />
+                                    <textarea
+                                        value={listToMultiline(phase8Input.availablePublicRecords)}
+                                        onChange={(e) =>
+                                            setPhase8Input((prev) => ({
+                                                ...prev,
+                                                availablePublicRecords: parseListValue(
+                                                    e.target.value
+                                                ),
+                                            }))
+                                        }
+                                        rows={3}
+                                        className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                        placeholder="Available public records (URLs or notes, line-separated)"
+                                    />
+                                </div>
+
+                                <select
+                                    value={phase8Input.blockVariant}
+                                    onChange={(e) =>
+                                        setPhase8Input((prev) => ({
+                                            ...prev,
+                                            blockVariant: e.target.value as
+                                                | 'meta'
+                                                | 'standard'
+                                                | 'longform',
+                                        }))
+                                    }
+                                    className="w-full rounded-lg border border-[#D4DCE5] bg-white px-3 py-2 text-sm"
+                                >
+                                    <option value="standard">
+                                        Authority block length: standard (120-180 words)
+                                    </option>
+                                    <option value="meta">
+                                        Authority block length: meta (60-100 words)
+                                    </option>
+                                    <option value="longform">
+                                        Authority block length: long-form (240-320 words)
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div className="flex flex-wrap gap-2">
+                                <button
+                                    type="button"
+                                    onClick={handleGeneratePhase3Fields}
+                                    disabled={generatingPhase3 || orchestrationRunning}
+                                    className="rounded-lg bg-[#1D5394] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#174275] disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {generatingPhase3
+                                        ? 'Generating Phase 3...'
+                                        : 'Generate Phase 3 Fields'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleGeneratePhase4Outline}
+                                    disabled={generatingOutline || orchestrationRunning}
+                                    className="rounded-lg border border-[#C9D4E2] bg-white px-4 py-2 text-sm font-medium text-[#1A2332] transition-colors hover:bg-[#F4F7FA] disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {generatingOutline
+                                        ? 'Generating Outline...'
+                                        : 'Generate Phase 4 Outline'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleGenerateAllSections}
+                                    disabled={generatingAllSections || orchestrationRunning}
+                                    className="rounded-lg border border-[#CEA277]/50 bg-[#FFF9F2] px-4 py-2 text-sm font-medium text-[#2D202C] transition-colors hover:bg-[#FEF1E1] disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {generatingAllSections
+                                        ? 'Generating All Sections...'
+                                        : 'Generate All Sections (Phase 4)'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleGeneratePhase7InternalLinking}
+                                    disabled={generatingPhase7 || orchestrationRunning}
+                                    className="rounded-lg border border-[#B8D4C2] bg-[#F3FBF6] px-4 py-2 text-sm font-medium text-[#1E5C3B] transition-colors hover:bg-[#E8F7EE] disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {generatingPhase7
+                                        ? 'Generating Phase 7...'
+                                        : 'Generate Phase 7 Linking Cluster'}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleGeneratePhase8EeatModule}
+                                    disabled={generatingPhase8 || orchestrationRunning}
+                                    className="rounded-lg border border-[#CFAF6B]/60 bg-[#FFF8E8] px-4 py-2 text-sm font-medium text-[#6A4A12] transition-colors hover:bg-[#FEEFCD] disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {generatingPhase8
+                                        ? 'Generating Phase 8...'
+                                        : 'Generate Phase 8 Trust Layer'}
+                                </button>
+                                <div className="flex items-center gap-2">
+                                    <select
+                                        value={phase7Destination}
+                                        onChange={(e) =>
+                                            setPhase7Destination(
+                                                e.target
+                                                    .value as ProcedureInternalLinkingExportDestination
+                                            )
+                                        }
+                                        className="rounded-lg border border-[#D4DCE5] bg-white px-3 py-2 text-sm"
+                                    >
+                                        <option value="both">Export both payloads</option>
+                                        <option value="content-planning">
+                                            Content planning only
+                                        </option>
+                                        <option value="sitemap-tooling">
+                                            Sitemap tooling only
+                                        </option>
+                                    </select>
+                                    <button
+                                        type="button"
+                                        onClick={handleExportPhase7Payload}
+                                        disabled={
+                                            generatingPhase7 ||
+                                            savingPhase7Export ||
+                                            orchestrationRunning ||
+                                            !procedureId ||
+                                            !phase7Plan
+                                        }
+                                        className="rounded-lg border border-[#D4C2E8] bg-[#F8F4FD] px-4 py-2 text-sm font-medium text-[#5B2F85] transition-colors hover:bg-[#F0E7FA] disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        {savingPhase7Export
+                                            ? 'Saving export payload...'
+                                            : 'Save + Export Phase 7 Payload'}
+                                    </button>
+                                </div>
+                            </div>
+
+                            {phase3TextOutput && (
+                                <div className="rounded-lg border border-[#DDE2E8] bg-white p-3">
+                                    <h5 className="text-xs font-semibold uppercase tracking-wide text-[#5A6A7E]">
+                                        Phase 3 Output
+                                    </h5>
+                                    <pre className="mt-2 whitespace-pre-wrap text-sm text-[#1A2332]">
+                                        {phase3TextOutput}
+                                    </pre>
+                                </div>
+                            )}
+
+                            {phase4OutlinePreview.length > 0 && (
+                                <div className="rounded-lg border border-[#DDE2E8] bg-white p-3">
+                                    <h5 className="text-xs font-semibold uppercase tracking-wide text-[#5A6A7E]">
+                                        Phase 4 Outline
+                                    </h5>
+                                    <ul className="mt-2 space-y-1 text-sm text-[#1A2332]">
+                                        {phase4OutlinePreview.map((item) => (
+                                            <li key={item.id}>
+                                                <strong>{item.title}:</strong> {item.summary}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+
+                            {phase4PreviewOutput && (
+                                <div className="rounded-lg border border-[#DDE2E8] bg-white p-3">
+                                    <h5 className="text-xs font-semibold uppercase tracking-wide text-[#5A6A7E]">
+                                        Phase 4 Full Document Preview
+                                    </h5>
+                                    <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap text-sm text-[#1A2332]">
+                                        {phase4PreviewOutput}
+                                    </pre>
+                                </div>
+                            )}
+
+                            {phase7Plan && (
+                                <div className="rounded-lg border border-[#DDE2E8] bg-white p-3">
+                                    <h5 className="text-xs font-semibold uppercase tracking-wide text-[#5A6A7E]">
+                                        Phase 7 Internal Linking JSON
+                                    </h5>
+                                    <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap text-xs text-[#1A2332]">
+                                        {JSON.stringify(phase7Plan, null, 2)}
+                                    </pre>
+                                </div>
+                            )}
+
+                            {phase7ExportPayloads && (
+                                <div className="rounded-lg border border-[#DDE2E8] bg-white p-3">
+                                    <h5 className="text-xs font-semibold uppercase tracking-wide text-[#5A6A7E]">
+                                        Phase 7 Export Payloads
+                                    </h5>
+                                    <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap text-xs text-[#1A2332]">
+                                        {JSON.stringify(phase7ExportPayloads, null, 2)}
+                                    </pre>
+                                </div>
+                            )}
+
+                            {phase8TrustLayer && (
+                                <div className="rounded-lg border border-[#DDE2E8] bg-white p-3">
+                                    <h5 className="text-xs font-semibold uppercase tracking-wide text-[#5A6A7E]">
+                                        Phase 8 E-E-A-T Trust Layer JSON
+                                    </h5>
+                                    <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap text-xs text-[#1A2332]">
+                                        {JSON.stringify(phase8TrustLayer, null, 2)}
+                                    </pre>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="rounded-xl border border-[#DDE2E8] bg-[#FBFDFF] p-4">
+                            <div className="mb-3 flex items-center justify-between">
+                                <h4 className="text-sm font-semibold text-[#1A2332]">
+                                    Structured Sections (SEO-safe modular editor)
+                                </h4>
+                                <span className="text-xs text-[#5A6A7E]">
+                                    Add, duplicate, collapse and reorder sections
+                                </span>
+                            </div>
+                            <ProcedureStructuredSectionsEditor
+                                sections={treatmentData.structured_sections}
+                                locale={treatmentData.locale}
+                                pageTopic={
+                                    formData.name.trim() || formData.h1.trim() || 'Procedure'
+                                }
+                                targetPagePath={`/${treatmentData.locale}/zabiegi/${
+                                    procedureSlug || generateSeoSlug(formData.name || 'procedure')
+                                }`}
+                                onChange={applySectionsUpdate}
+                                onGenerateSection={handleGenerateSingleSection}
+                                onGenerateFaqs={handleGenerateFaqSection}
+                                generatingSectionId={generatingSectionId}
+                                generatingFaqSectionId={generatingFaqSectionId}
+                            />
                         </div>
                     </div>
                 </div>
@@ -1558,84 +3164,6 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                     )}
                 </div>
 
-                <div className="bg-white rounded-lg shadow-sm p-6 space-y-4">
-                    <h3 className="text-lg font-semibold text-[#1A2332]">
-                        Historia wersji i komentarze
-                    </h3>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <div className="border rounded-lg p-3">
-                            <h4 className="font-medium text-[#1A2332] mb-2">Wersje treści</h4>
-                            <div className="space-y-2 max-h-56 overflow-y-auto">
-                                {treatmentVersions.length === 0 && (
-                                    <p className="text-sm text-[#5A6A7E]">
-                                        Brak zapisanych wersji.
-                                    </p>
-                                )}
-                                {treatmentVersions.map((version) => (
-                                    <div
-                                        key={version.id}
-                                        className="flex items-center justify-between gap-2 p-2 rounded bg-[#F7F9FB]"
-                                    >
-                                        <div className="text-sm">
-                                            <div className="font-medium">
-                                                Wersja {version.version_number}
-                                            </div>
-                                            <div className="text-[#5A6A7E]">
-                                                {new Date(version.created_at).toLocaleString()}
-                                            </div>
-                                        </div>
-                                        <button
-                                            type="button"
-                                            onClick={() => handleRevertVersion(version.id)}
-                                            className="px-2 py-1 text-xs bg-[#EAF1FB] text-[#1D5394] rounded hover:bg-[#D6E5F8]"
-                                        >
-                                            Przywróć
-                                        </button>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="border rounded-lg p-3">
-                            <h4 className="font-medium text-[#1A2332] mb-2">
-                                Komentarze redakcyjne
-                            </h4>
-                            <div className="space-y-2 max-h-40 overflow-y-auto mb-3">
-                                {treatmentComments.length === 0 && (
-                                    <p className="text-sm text-[#5A6A7E]">Brak komentarzy.</p>
-                                )}
-                                {treatmentComments.map((comment) => (
-                                    <div
-                                        key={comment.id}
-                                        className="p-2 rounded bg-[#F7F9FB] text-sm"
-                                    >
-                                        <div className="text-[#1A2332]">{comment.comment}</div>
-                                        <div className="text-xs text-[#5A6A7E] mt-1">
-                                            {new Date(comment.created_at).toLocaleString()}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                            <div className="flex gap-2">
-                                <input
-                                    aria-label="Dodaj komentarz redakcyjny"
-                                    value={newComment}
-                                    onChange={(e) => setNewComment(e.target.value)}
-                                    className="flex-1 px-3 py-2 border rounded-lg"
-                                    placeholder="Dodaj komentarz..."
-                                />
-                                <button
-                                    type="button"
-                                    onClick={handleAddComment}
-                                    className="px-3 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680]"
-                                >
-                                    Dodaj
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
                 {/* Submit Button */}
                 <div className="flex justify-end gap-3 sticky bottom-4">

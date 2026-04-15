@@ -4,7 +4,7 @@ Run ID: phase6-config-test
 Environment: staging
 Pipeline Version: 0.1.0
 Status: pass
-Duration: 0ms
+Duration: 4ms
 
 ## Stages
 - performance: skipped (1 checks, 0 fail, 0 error)

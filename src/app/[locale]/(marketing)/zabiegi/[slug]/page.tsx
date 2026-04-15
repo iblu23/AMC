@@ -2,6 +2,7 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { query } from '@/db/drizzle';
+import { toLocalePrefixedPath } from '@/lib/localePublicPaths';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import DetailedProcedures from '@/components/DetailedProcedures';
 import PageIntroBackground from '@/components/PageIntroBackground';
@@ -120,7 +121,7 @@ export default async function ProcedureDetailPage({
     const lookup = await getProcedureBySlug(slug);
 
     if (lookup.redirectSlug) {
-        permanentRedirect(`/${locale}/zabiegi/${lookup.redirectSlug}`);
+        permanentRedirect(toLocalePrefixedPath(`/procedures/${lookup.redirectSlug}`, locale));
     }
 
     const procedure = lookup.procedure;
