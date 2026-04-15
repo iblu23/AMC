@@ -29,6 +29,14 @@ export interface ProcedureDetailsProps {
     t: (key: string, fallback?: string) => string;
 }
 
+function formatAdditionalFieldLabel(key: string, t: (key: string, fallback?: string) => string) {
+    if (key === 'price_includes') {
+        return t('unifiedPricing.priceIncludes', 'Price includes');
+    }
+
+    return key.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
 export default function ProcedureDetails({
     description,
     additionalFieldEntries,
@@ -136,36 +144,74 @@ export default function ProcedureDetails({
                         />
                     </div>
 
-                    {/* Info field rows (bullet points / key-value) */}
+                    {/* Additional info cards */}
                     {additionalFieldEntries.length > 0 && (
-                        <div className="space-y-0.5 mb-1">
+                        <div className="grid grid-cols-1 gap-3 mb-1">
                             {additionalFieldEntries.map(([key, value], idx) => (
-                                <div
+                                <motion.div
                                     key={key}
-                                    className="flex items-center justify-between gap-4 px-3 py-3 rounded-xl transition-all duration-200 group/row"
-                                    style={idx % 2 === 0 ? { background: color.hoverCardBg } : {}}
+                                    initial={{ opacity: 0, y: 6 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{
+                                        duration: transition.spring.duration,
+                                        ease: transition.spring.ease,
+                                        delay: idx * 0.04,
+                                    }}
+                                    className="relative group/fieldcard overflow-hidden rounded-2xl cursor-default"
+                                    style={{
+                                        background: color.cardSurface,
+                                        backdropFilter: glass.blur,
+                                        WebkitBackdropFilter: glass.blur,
+                                        border: `1px solid ${color.cardBorder}`,
+                                        borderRadius: radius.md,
+                                        boxShadow: shadow.card,
+                                    }}
+                                    whileHover={{
+                                        y: -2,
+                                        boxShadow: shadow.cardHover,
+                                    }}
                                 >
-                                    <div className="flex items-center gap-2 min-w-0 shrink-0 max-w-[45%] sm:max-w-[55%]">
-                                        <div
-                                            className="w-1.5 h-1.5 rounded-full shrink-0"
-                                            style={{ background: 'rgba(119,82,98,0.5)' }}
-                                        />
-                                        <span className="text-[13px] font-medium text-[#866877] tracking-wide truncate">
-                                            {key}
-                                        </span>
-                                    </div>
-                                    <div className="amc-connector mx-2 opacity-0 group-hover/row:opacity-100 transition-opacity duration-300" />
-                                    <span
-                                        className="text-[14px] font-bold shrink-0"
+                                    <div
+                                        className="absolute inset-0 rounded-2xl pointer-events-none"
                                         style={{
-                                            color: color.textHeading,
-                                            fontFamily: pricingMonoFontFamily,
-                                            fontVariantNumeric: 'tabular-nums',
+                                            background:
+                                                'linear-gradient(135deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.03) 55%, transparent 100%)',
                                         }}
-                                    >
-                                        {String(value).trim()}
-                                    </span>
-                                </div>
+                                    />
+                                    <div
+                                        className="absolute inset-0 rounded-2xl pointer-events-none opacity-0 group-hover/fieldcard:opacity-100 transition-opacity duration-300"
+                                        style={{
+                                            border: `1px solid ${color.activeCardBorder}`,
+                                            background: color.hoverCardBg,
+                                        }}
+                                    />
+                                    <div className="relative px-4 py-3.5 sm:px-5 sm:py-4 flex flex-col items-center text-center gap-2">
+                                        <div className="flex items-center justify-center gap-1.5 max-w-full">
+                                            <div
+                                                className="w-1.5 h-1.5 rounded-full shrink-0"
+                                                style={{ background: 'rgba(119,82,98,0.5)' }}
+                                            />
+                                            <span
+                                                className="text-[12px] font-bold uppercase tracking-[0.09em] leading-none"
+                                                style={{
+                                                    color: color.textLabel,
+                                                    fontFamily: typography.fontFamily.body,
+                                                }}
+                                            >
+                                                {formatAdditionalFieldLabel(key, t)}
+                                            </span>
+                                        </div>
+                                        <p
+                                            className="text-[15px] sm:text-[16px] leading-relaxed"
+                                            style={{
+                                                color: color.textBody,
+                                                fontFamily: procedureDisplayFontFamily,
+                                            }}
+                                        >
+                                            {String(value).trim()}
+                                        </p>
+                                    </div>
+                                </motion.div>
                             ))}
                         </div>
                     )}

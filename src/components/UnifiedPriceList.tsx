@@ -17,6 +17,7 @@ import {
     PhysicianComparison,
     ProcedureDetails,
 } from './pricing';
+import { color, glass, radius, shadow, typography } from './pricing/tokens';
 import {
     detectPreferredCurrencyFromBrowser,
     normalizeDisplayCurrency,
@@ -650,21 +651,65 @@ function LazyCategoryCard({
 
                                     return (
                                         <div key={group.key} className="space-y-1.5">
-                                            <div className="flex items-center gap-2 px-2 sm:px-3 pt-1">
-                                                <span
-                                                    className="rounded-full px-2.5 py-1 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em]"
+                                            <div className="flex items-center gap-2 px-1 sm:px-2 pt-1.5 pb-0.5">
+                                                <div
+                                                    className="inline-flex min-w-0 items-center gap-2 rounded-full px-3 py-2 sm:px-3.5"
                                                     style={{
                                                         background:
-                                                            'linear-gradient(135deg,rgba(174,145,157,0.16) 0%,rgba(119,82,98,0.12) 100%)',
-                                                        border: '1px solid rgba(119,82,98,0.18)',
-                                                        color: '#775262',
+                                                            'linear-gradient(145deg,rgba(255,253,250,0.82) 0%,rgba(245,237,228,0.62) 100%)',
+                                                        backdropFilter: glass.blurStrong,
+                                                        WebkitBackdropFilter: glass.blurStrong,
+                                                        border: `1px solid ${color.borderGlass}`,
+                                                        borderRadius: radius.full,
+                                                        boxShadow: shadow.card,
                                                     }}
                                                 >
-                                                    {group.label}
-                                                </span>
-                                                <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9A8090]">
-                                                    {group.procedures.length}
-                                                </span>
+                                                    <span
+                                                        className="h-1.5 w-1.5 rounded-full shrink-0"
+                                                        style={{
+                                                            background: color.champagne,
+                                                            boxShadow: `0 0 0 4px ${color.pillBg}`,
+                                                        }}
+                                                        aria-hidden
+                                                    />
+                                                    <span
+                                                        className="truncate text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.18em]"
+                                                        style={{
+                                                            color: color.textHeading,
+                                                            fontFamily: typography.fontFamily.display,
+                                                        }}
+                                                    >
+                                                        {group.label}
+                                                    </span>
+                                                </div>
+                                                <div
+                                                    className="inline-flex h-9 min-w-[2.5rem] items-center justify-center rounded-full px-3 sm:h-10 sm:min-w-[2.75rem]"
+                                                    style={{
+                                                        background: color.activeCardBg,
+                                                        backdropFilter: glass.blur,
+                                                        WebkitBackdropFilter: glass.blur,
+                                                        border: `1px solid ${color.activeCardBorder}`,
+                                                        borderRadius: radius.full,
+                                                        boxShadow: shadow.card,
+                                                    }}
+                                                    aria-label={`${group.procedures.length} procedures`}
+                                                >
+                                                    <span
+                                                        className="text-[13px] sm:text-[15px] font-black leading-none"
+                                                        style={{
+                                                            color: color.textHeading,
+                                                            fontFamily: typography.fontFamily.mono,
+                                                            fontVariantNumeric: 'tabular-nums',
+                                                        }}
+                                                    >
+                                                        {group.procedures.length}
+                                                    </span>
+                                                </div>
+                                                <div
+                                                    className="h-px flex-1"
+                                                    style={{ background: color.shimmerBottom }}
+                                                    aria-hidden
+                                                />
                                             </div>
 
                                             <div className="rounded-2xl border border-[rgba(174,145,157,0.16)] bg-[rgba(255,255,255,0.45)] px-1.5 py-1 sm:px-2">
