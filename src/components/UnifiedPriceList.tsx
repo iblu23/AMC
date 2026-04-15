@@ -350,7 +350,7 @@ function ProcedureRow({
                                 {procedure.name}
                             </span>
 
-                            {(subcategory || procedure.durationMinutes || duplicateDetected) && (
+                            {(subcategory || procedure.durationMinutes) && (
                                 <div className="mt-2 flex flex-wrap items-center gap-2">
                                     {subcategory && (
                                         <span
@@ -375,18 +375,6 @@ function ProcedureRow({
                                             {procedure.durationMinutes} min
                                         </span>
                                     )}
-                                    {duplicateDetected && (
-                                        <span
-                                            className="inline-flex rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#866877]"
-                                            style={{
-                                                background: 'rgba(240,232,223,0.8)',
-                                                border: '1px solid rgba(119,82,98,0.14)',
-                                            }}
-                                        >
-                                            {namedDoctors.length}{' '}
-                                            {t('unifiedPricing.physicians', 'physicians')}
-                                        </span>
-                                    )}
                                 </div>
                             )}
 
@@ -401,28 +389,7 @@ function ProcedureRow({
 
                             {/* Doctor avatar stack */}
                             {namedDoctors.length > 0 && (
-                                <div className="mt-4 space-y-2.5">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span
-                                            className="rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#866877]"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(135deg,rgba(240,232,223,0.82) 0%,rgba(250,248,245,0.74) 100%)',
-                                                border: '1px solid rgba(119,82,98,0.14)',
-                                            }}
-                                        >
-                                            {hasMultipleDoctors
-                                                ? t(
-                                                      'unifiedPricing.doctorCount',
-                                                      '{count} physicians'
-                                                  ).replace('{count}', String(namedDoctors.length))
-                                                : t(
-                                                      'unifiedPricing.availableWith',
-                                                      'Available with'
-                                                  )}
-                                        </span>
-                                    </div>
-
+                                <div className="mt-4">
                                     <div
                                         className="flex flex-wrap gap-2.5"
                                         aria-label={t(
