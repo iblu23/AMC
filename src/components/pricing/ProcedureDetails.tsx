@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { Info } from 'lucide-react';
+import { color, glass, radius, shadow, typography, transition } from './tokens';
 
 /* ── Font stacks (aligned with UnifiedPriceList) ─────────────────── */
 const procedureDisplayFontFamily = "'Proxima Nova', var(--font-body), sans-serif";
@@ -52,14 +53,20 @@ export default function ProcedureDetails({
                     }}
                 >
                     <span
-                        className="mb-2 block text-[11px] font-bold uppercase tracking-[0.22em] text-[#866877]"
-                        style={{ fontFamily: procedureDisplayFontFamily }}
+                        className="mb-2 block text-[11px] font-bold uppercase tracking-[0.22em]"
+                        style={{
+                            color: color.textLabel,
+                            fontFamily: procedureDisplayFontFamily,
+                        }}
                     >
                         {t('unifiedPricing.procedureOverview', 'Procedure overview')}
                     </span>
                     <div
-                        className="text-[13px] sm:text-[15px] leading-relaxed text-[#5B3B4A] tracking-[0.01em] space-y-2"
-                        style={{ fontFamily: procedureDisplayFontFamily }}
+                        className="text-[13px] sm:text-[15px] leading-relaxed tracking-[0.01em] space-y-2"
+                        style={{
+                            color: color.textBody,
+                            fontFamily: procedureDisplayFontFamily,
+                        }}
                     >
                         {description.split(/\n{2,}/).map((paragraph, idx) => (
                             <p key={idx}>{paragraph}</p>
@@ -92,25 +99,29 @@ export default function ProcedureDetails({
                         <div
                             className="flex items-center justify-center w-7 h-7 rounded-xl shrink-0"
                             style={{
-                                background: 'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)',
-                                border: '1px solid rgba(119,82,98,0.18)',
-                                boxShadow: '0 1px 4px rgba(63,33,46,0.08)',
+                                background: color.pillBg,
+                                border: `1px solid ${color.pillBorder}`,
+                                boxShadow: shadow.card,
                             }}
                         >
-                            <Info className="w-3.5 h-3.5 text-[#775262]" />
+                            <Info className="w-3.5 h-3.5" style={{ color: color.plumDeep }} />
                         </div>
                         <span
-                            className="text-[12px] font-bold uppercase tracking-[0.28em] text-[#866877]"
-                            style={{ fontFamily: procedureDisplayFontFamily }}
+                            className="text-[12px] font-bold uppercase tracking-[0.28em]"
+                            style={{
+                                color: color.textLabel,
+                                fontFamily: procedureDisplayFontFamily,
+                            }}
                         >
                             {t('unifiedPricing.additionalInfo', 'Additional information')}
                         </span>
                         {additionalFieldEntries.length + additionalCostEntries.length > 0 && (
                             <span
-                                className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold shrink-0 text-[#866877]"
+                                className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-bold shrink-0"
                                 style={{
-                                    background: 'rgba(174,145,157,0.2)',
-                                    border: '1px solid rgba(119,82,98,0.2)',
+                                    color: color.textLabel,
+                                    background: color.pillBg,
+                                    border: `1px solid ${color.pillBorder}`,
                                 }}
                             >
                                 {additionalFieldEntries.length + additionalCostEntries.length}
@@ -132,11 +143,7 @@ export default function ProcedureDetails({
                                 <div
                                     key={key}
                                     className="flex items-center justify-between gap-4 px-3 py-3 rounded-xl transition-all duration-200 group/row"
-                                    style={
-                                        idx % 2 === 0
-                                            ? { background: 'rgba(174,145,157,0.08)' }
-                                            : {}
-                                    }
+                                    style={idx % 2 === 0 ? { background: color.hoverCardBg } : {}}
                                 >
                                     <div className="flex items-center gap-2 min-w-0 shrink-0 max-w-[45%] sm:max-w-[55%]">
                                         <div
@@ -149,8 +156,9 @@ export default function ProcedureDetails({
                                     </div>
                                     <div className="amc-connector mx-2 opacity-0 group-hover/row:opacity-100 transition-opacity duration-300" />
                                     <span
-                                        className="text-[14px] font-bold text-[#3F212E] shrink-0"
+                                        className="text-[14px] font-bold shrink-0"
                                         style={{
+                                            color: color.textHeading,
                                             fontFamily: pricingMonoFontFamily,
                                             fontVariantNumeric: 'tabular-nums',
                                         }}
@@ -168,26 +176,29 @@ export default function ProcedureDetails({
 
                     {/* Additional cost panels */}
                     {additionalCostEntries.length > 0 && (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                             {additionalCostEntries.map((cost, index) => (
                                 <motion.div
                                     key={`cost-${index}`}
                                     initial={{ opacity: 0, y: 6 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    transition={{ duration: 0.22, delay: index * 0.05 }}
+                                    transition={{
+                                        duration: transition.spring.duration,
+                                        ease: transition.spring.ease,
+                                        delay: index * 0.05,
+                                    }}
                                     className="relative group/costpanel overflow-hidden rounded-2xl cursor-default"
                                     style={{
-                                        background: 'rgba(245,237,228,0.42)',
-                                        backdropFilter: 'blur(12px) saturate(160%)',
-                                        WebkitBackdropFilter: 'blur(12px) saturate(160%)',
-                                        border: '1px solid rgba(174,145,157,0.28)',
-                                        boxShadow:
-                                            '0 2px 8px rgba(63,33,46,0.05), inset 0 1px 0 rgba(255,255,255,0.40)',
+                                        background: color.cardSurface,
+                                        backdropFilter: glass.blur,
+                                        WebkitBackdropFilter: glass.blur,
+                                        border: `1px solid ${color.cardBorder}`,
+                                        borderRadius: radius.md,
+                                        boxShadow: shadow.card,
                                     }}
                                     whileHover={{
                                         y: -2,
-                                        boxShadow:
-                                            '0 6px 18px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.45)',
+                                        boxShadow: shadow.cardHover,
                                     }}
                                 >
                                     {/* Top-left glass highlight */}
@@ -202,8 +213,8 @@ export default function ProcedureDetails({
                                     <div
                                         className="absolute inset-0 rounded-2xl pointer-events-none opacity-0 group-hover/costpanel:opacity-100 transition-opacity duration-300"
                                         style={{
-                                            border: '1px solid rgba(119,82,98,0.36)',
-                                            background: 'rgba(119,82,98,0.025)',
+                                            border: `1px solid ${color.activeCardBorder}`,
+                                            background: color.hoverCardBg,
                                         }}
                                     />
                                     <div className="relative px-4 py-3.5 flex flex-col items-center text-center">
@@ -213,15 +224,19 @@ export default function ProcedureDetails({
                                                 style={{ background: 'rgba(119,82,98,0.50)' }}
                                             />
                                             <span
-                                                className="text-[12px] font-bold uppercase tracking-[0.09em] text-[#3F212E] leading-none truncate"
-                                                style={{ fontFamily: procedureDisplayFontFamily }}
+                                                className="text-[12px] font-bold uppercase tracking-[0.09em] leading-none truncate"
+                                                style={{
+                                                    color: color.textHeading,
+                                                    fontFamily: typography.fontFamily.body,
+                                                }}
                                             >
                                                 {cost.label.trim()}
                                             </span>
                                         </div>
                                         <span
-                                            className="block text-[16px] font-bold text-[#3F212E] leading-none"
+                                            className="block text-[16px] font-bold leading-none"
                                             style={{
+                                                color: color.textHeading,
                                                 fontFamily: pricingMonoFontFamily,
                                                 fontVariantNumeric: 'tabular-nums',
                                             }}
