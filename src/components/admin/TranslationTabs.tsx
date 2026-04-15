@@ -1,6 +1,6 @@
 import { logger } from '@/lib/client-logger';
 import { useState, useEffect, useCallback } from 'react';
-import { adminApi } from '../../services/adminApi';
+import { AdminApiError, adminApi } from '../../services/adminApi';
 import { Languages, Wand2, Check, AlertCircle, Loader2 } from 'lucide-react';
 
 interface TranslationField {
@@ -67,9 +67,22 @@ export default function TranslationTabs({
                         flags[lang] = {};
                         verifiedFlags[lang] = {};
                         for (const [field, info] of Object.entries(fieldMap)) {
-                            loaded[lang][field] = info.value;
-                            flags[lang][field] = info.auto_translated;
-                            verifiedFlags[lang][field] = Boolean(info.human_verified);
+                            if (!info || typeof info !== 'object' || !('value' in info)) {
+                                continue;
+                            }
+
+                            const normalizedInfo = info as {
+                                value: unknown;
+                                auto_translated?: unknown;
+                                human_verified?: unknown;
+                            };
+
+                            loaded[lang][field] =
+                                typeof normalizedInfo.value === 'string'
+                                    ? normalizedInfo.value
+                                    : String(normalizedInfo.value ?? '');
+                            flags[lang][field] = Boolean(normalizedInfo.auto_translated);
+                            verifiedFlags[lang][field] = Boolean(normalizedInfo.human_verified);
                         }
                     }
 
@@ -78,7 +91,20 @@ export default function TranslationTabs({
                     setHumanVerifiedFlags(verifiedFlags);
                 }
             } catch (error) {
-                logger.error('Failed to load translations:', { error: error });
+                if (
+                    error instanceof AdminApiError &&
+                    (error.status === 403 || error.status === 404)
+                ) {
+                    logger.warn('Translations unavailable for this context', {
+                        entityType,
+                        entityId,
+                        status: error.status,
+                        code: error.code,
+                    });
+                    return;
+                }
+
+                logger.error('Failed to load translations:', { error });
             } finally {
                 setLoading(false);
             }

@@ -76,8 +76,7 @@ export type PriceFormData = {
     category: string;
     subcategory: string;
     subcategoryId: number | null;
-    shortDescription: string;
-    description: string;
+    priceIncludes: string;
     additionalFields: AdditionalFieldInput[];
     additionalCosts: AdditionalCostInput[];
     durationMinutes: number;
@@ -91,6 +90,8 @@ export type PriceFormData = {
     priceMode: 'exact' | 'range';
     doctorAssignments: DoctorPriceAssignment[];
 };
+
+const PRICE_INCLUDES_FIELD_KEYS = new Set(['price_includes', 'priceIncludes']);
 
 type PricingConfigEditorProps = {
     value: ProcedurePricingConfig;
@@ -298,8 +299,7 @@ export function createEmptyForm(
         category,
         subcategory: '',
         subcategoryId: null,
-        shortDescription: '',
-        description: '',
+        priceIncludes: '',
         additionalFields: [{ key: '', value: '' }],
         additionalCosts: [
             { label: '', amountMode: 'exact', amount: '', amountMin: '', amountMax: '' },
@@ -323,8 +323,17 @@ export function createFormFromEntry(
 ): PriceFormData {
     const priceMode =
         entry.price_range_min != null || entry.price_range_max != null ? 'range' : 'exact';
+    let priceIncludes = '';
     const additionalFields = entry.additional_fields
-        ? Object.entries(entry.additional_fields).map(([key, value]) => ({ key, value }))
+        ? Object.entries(entry.additional_fields).flatMap(([key, value]) => {
+              if (PRICE_INCLUDES_FIELD_KEYS.has(key.trim())) {
+                  if (!priceIncludes) {
+                      priceIncludes = value;
+                  }
+                  return [];
+              }
+              return [{ key, value }];
+          })
         : [];
     const additionalCosts = entry.additional_costs
         ? entry.additional_costs.map((cost) => ({
@@ -352,8 +361,7 @@ export function createFormFromEntry(
         category: entry.category ?? '',
         subcategory: entry.subcategory ?? '',
         subcategoryId: entry.subcategory_id ?? null,
-        shortDescription: entry.short_description ?? '',
-        description: entry.description ?? '',
+        priceIncludes,
         additionalFields: additionalFields.length > 0 ? additionalFields : [{ key: '', value: '' }],
         additionalCosts:
             additionalCosts.length > 0
@@ -1385,39 +1393,28 @@ export default function PriceEntryForm({
                     </p>
                 </div>
 
-                {/* Description */}
-                <div>
-                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                        Krótki opis
-                    </label>
-                    <textarea
-                        value={form.shortDescription}
-                        onChange={(e) =>
-                            setForm((prev) => ({ ...prev, shortDescription: e.target.value }))
-                        }
-                        rows={2}
-                        placeholder="Krótki opis widoczny przy pozycji cennika..."
-                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y text-sm"
-                    />
-                </div>
-
-                <div>
-                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">Opis</label>
-                    <textarea
-                        value={form.description}
-                        onChange={(e) =>
-                            setForm((prev) => ({ ...prev, description: e.target.value }))
-                        }
-                        rows={2}
-                        placeholder="Krótki opis pozycji cennika..."
-                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y text-sm"
-                    />
-                </div>
-
                 <div className="space-y-4 rounded-xl border border-[#E8ECF0] bg-[#F9FBFD] p-4">
                     <h4 className="text-sm font-semibold text-[#1A2332]">
                         Dodatkowe informacje i koszty
                     </h4>
+
+                    <div>
+                        <label className="mb-1 block text-sm font-medium text-[#5A6A7E]">
+                            PRICE INCLUDES
+                        </label>
+                        <textarea
+                            value={form.priceIncludes}
+                            onChange={(e) =>
+                                setForm((prev) => ({ ...prev, priceIncludes: e.target.value }))
+                            }
+                            rows={2}
+                            placeholder="np. konsultację, opiekę pozabiegową, wizyty kontrolne"
+                            className="w-full rounded-lg border px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-[#1D5394]"
+                        />
+                        <p className="mt-1 text-xs text-[#8FA0B4]">
+                            Opisz, co dokładnie zawiera podana cena.
+                        </p>
+                    </div>
 
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">

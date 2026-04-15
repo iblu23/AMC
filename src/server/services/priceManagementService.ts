@@ -79,26 +79,31 @@ function isUndefinedTableError(error: unknown, tableName?: string): boolean {
     return typeof candidate.message === 'string' && candidate.message.includes(`"${tableName}"`);
 }
 
+const PRICE_INCLUDES_FIELD_KEYS = new Set(['price_includes', 'priceIncludes']);
+
 function normalizeAdditionalFields(value: unknown): Record<string, string> | null {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
         return null;
     }
 
-    const entries = Object.entries(value as Record<string, unknown>)
-        .map(([key, fieldValue]) => {
-            if (typeof fieldValue !== 'string') return null;
-            const normalizedKey = key.trim();
-            const normalizedValue = fieldValue.trim();
-            if (!normalizedKey || !normalizedValue) return null;
-            return [normalizedKey, normalizedValue] as const;
-        })
-        .filter((item): item is readonly [string, string] => item != null);
+    const result: Record<string, string> = {};
 
-    if (entries.length === 0) {
+    for (const [key, fieldValue] of Object.entries(value as Record<string, unknown>)) {
+        if (typeof fieldValue !== 'string') continue;
+        const normalizedKey = key.trim();
+        const normalizedValue = fieldValue.trim();
+        if (!normalizedKey || !normalizedValue) continue;
+        const canonicalKey = PRICE_INCLUDES_FIELD_KEYS.has(normalizedKey)
+            ? 'price_includes'
+            : normalizedKey;
+        result[canonicalKey] = normalizedValue;
+    }
+
+    if (Object.keys(result).length === 0) {
         return null;
     }
 
-    return Object.fromEntries(entries);
+    return result;
 }
 
 function normalizeAdditionalCosts(value: unknown): PriceAdditionalCostItem[] | null {

@@ -23,7 +23,7 @@ import {
     formatCurrencyValue,
     type DisplayCurrency,
 } from '@/lib/currency';
-import { User, ChevronRight, Clock, Search } from 'lucide-react';
+import { User, ChevronRight, Search } from 'lucide-react';
 import {
     groupDuplicateProcedures,
     type UnifiedProcedureRow,
@@ -248,9 +248,6 @@ function ProcedureRow({
         profile: allDoctors.find((doctor) => doctor.id === doctorPrice.staffId),
         key: `${procedure.id}-${doctorPrice.staffId ?? 'no-staff-id'}-${doctorPrice.staffName}-${index}`,
     }));
-    const subcategory = procedure.subcategory?.trim() ?? '';
-    const shortDescription = procedure.shortDescription?.trim() ?? '';
-    const description = procedure.description?.trim() ?? '';
     const additionalFieldEntries = Object.entries(procedure.additionalFields ?? {}).filter(
         ([key, value]) => key.trim().length > 0 && String(value).trim().length > 0
     ) as [string, string][];
@@ -259,12 +256,9 @@ function ProcedureRow({
     );
     const hasExpandableContent =
         namedDoctors.length > 0 ||
-        shortDescription.length > 0 ||
-        description.length > 0 ||
         additionalFieldEntries.length > 0 ||
         additionalCostEntries.length > 0;
     const hasMultipleDoctors = namedDoctors.length > 1;
-    const duplicateDetected = procedure.duplicateCount > 1;
 
     /* ── Pricing psychology: derive From + Range ──────────────── */
     // "From" price: prefer lowest physician price, then priceRangeMin, then displayPrice
@@ -275,10 +269,7 @@ function ProcedureRow({
         return procedure.displayPrice;
     })();
 
-    const priceLabel =
-        hasMultipleDoctors || duplicateDetected
-            ? t('unifiedPricing.from', 'From')
-            : t('unifiedPricing.priceLabel', 'Price');
+    const priceLabel = t('unifiedPricing.from', 'From');
 
     const entrance = animConfig.procedureEntrance(catIndex, procIndex);
     const toggleExpand = () => setExpanded((p) => !p);
@@ -350,43 +341,6 @@ function ProcedureRow({
                                 {procedure.name}
                             </span>
 
-                            {(subcategory || procedure.durationMinutes) && (
-                                <div className="mt-2 flex flex-wrap items-center gap-2">
-                                    {subcategory && (
-                                        <span
-                                            className="inline-flex amc-pill rounded-full px-3 py-0.5 text-[11px] font-semibold tracking-[0.1em] uppercase text-[#866877]"
-                                            style={{
-                                                fontFamily: procedureAndCategoryNameFontFamily,
-                                            }}
-                                        >
-                                            {subcategory}
-                                        </span>
-                                    )}
-                                    {procedure.durationMinutes && (
-                                        <span
-                                            className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] text-[#3F212E] font-medium"
-                                            style={{
-                                                fontFamily: procedureDisplayFontFamily,
-                                                background: 'rgba(255,253,250,0.78)',
-                                                border: '1px solid rgba(174,145,157,0.2)',
-                                            }}
-                                        >
-                                            <Clock className="w-3 h-3" />
-                                            {procedure.durationMinutes} min
-                                        </span>
-                                    )}
-                                </div>
-                            )}
-
-                            {shortDescription && (
-                                <p
-                                    className="mt-3 max-w-3xl text-[13px] leading-relaxed text-[#5B3B4A] line-clamp-2 sm:text-[14px]"
-                                    style={{ fontFamily: procedureDisplayFontFamily }}
-                                >
-                                    {shortDescription}
-                                </p>
-                            )}
-
                             {/* Doctor avatar stack */}
                             {namedDoctors.length > 0 && (
                                 <div className="mt-4">
@@ -447,7 +401,7 @@ function ProcedureRow({
                         >
                             {/* 4. Procedure overview + 5. Additional info + 6. Additional costs */}
                             <ProcedureDetails
-                                description={description}
+                                description=""
                                 additionalFieldEntries={additionalFieldEntries}
                                 additionalCostEntries={additionalCostEntries.map((c) => ({
                                     label: c.label,

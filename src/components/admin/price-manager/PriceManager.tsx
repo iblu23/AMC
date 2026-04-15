@@ -51,6 +51,8 @@ type PricingConfigEditorProps = {
     onChange: (config: ProcedurePricingConfig) => void;
 };
 
+const PRICE_INCLUDES_FIELD_KEY = 'price_includes';
+
 export type PriceManagerProps = {
     userRole?: string | null;
     PricingConfigEditor?: ComponentType<PricingConfigEditorProps>;
@@ -86,7 +88,10 @@ const sanitizePricingConfig = (
     };
 };
 
-const mapAdditionalFields = (rows: AdditionalFieldInput[]): Record<string, string> | null => {
+const mapAdditionalFields = (
+    rows: AdditionalFieldInput[],
+    priceIncludesRaw: string
+): Record<string, string> | null => {
     const result: Record<string, string> = {};
 
     for (const row of rows) {
@@ -103,6 +108,16 @@ const mapAdditionalFields = (rows: AdditionalFieldInput[]): Record<string, strin
         }
 
         result[key] = value;
+    }
+
+    const priceIncludes = priceIncludesRaw.trim();
+    if (priceIncludes) {
+        if (result[PRICE_INCLUDES_FIELD_KEY]) {
+            throw new Error(
+                'Pole „price_includes” jest zarządzane automatycznie przez sekcję PRICE INCLUDES.'
+            );
+        }
+        result[PRICE_INCLUDES_FIELD_KEY] = priceIncludes;
     }
 
     return Object.keys(result).length > 0 ? result : null;
@@ -903,7 +918,7 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
 
         setSaving(true);
         try {
-            const additionalFields = mapAdditionalFields(form.additionalFields);
+            const additionalFields = mapAdditionalFields(form.additionalFields, form.priceIncludes);
             const additionalCosts = mapAdditionalCosts(form.additionalCosts);
             const baseConfig = syncBasePricingConfig(
                 form.pricingConfig,
@@ -933,8 +948,8 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     category: form.category.trim() || null,
                     subcategory: form.subcategory.trim() || null,
                     subcategory_id: form.subcategoryId,
-                    short_description: form.shortDescription.trim() || null,
-                    description: form.description.trim() || null,
+                    short_description: null,
+                    description: null,
                     additional_fields: additionalFields,
                     additional_costs: additionalCosts,
                     exact_price: effectiveExactPrice,
@@ -968,8 +983,8 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                     category: form.category.trim() || null,
                     subcategory: form.subcategory.trim() || null,
                     subcategory_id: form.subcategoryId,
-                    short_description: form.shortDescription.trim() || null,
-                    description: form.description.trim() || null,
+                    short_description: entry.short_description,
+                    description: entry.description,
                     additional_fields: additionalFields,
                     additional_costs: additionalCosts,
                     exact_price: effectiveExactPrice,
@@ -1254,12 +1269,6 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                                 { key: 'category', label: 'Kategoria', type: 'text' },
                                 { key: 'subcategory', label: 'Podkategoria', type: 'text' },
                                 {
-                                    key: 'short_description',
-                                    label: 'Krótki opis',
-                                    type: 'textarea',
-                                },
-                                { key: 'description', label: 'Opis', type: 'textarea' },
-                                {
                                     key: 'price_text',
                                     label: 'Cena wyświetlana',
                                     type: 'text',
@@ -1269,8 +1278,6 @@ export default function PriceManager({ userRole, PricingConfigEditor }: PriceMan
                                 name: form.name,
                                 category: form.category,
                                 subcategory: form.subcategory,
-                                short_description: form.shortDescription,
-                                description: form.description,
                                 price_text: form.priceText,
                             }}
                         />
