@@ -676,7 +676,8 @@ function LazyCategoryCard({
                                                         className="truncate text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.18em]"
                                                         style={{
                                                             color: color.textHeading,
-                                                            fontFamily: typography.fontFamily.display,
+                                                            fontFamily:
+                                                                typography.fontFamily.display,
                                                         }}
                                                     >
                                                         {group.label}
