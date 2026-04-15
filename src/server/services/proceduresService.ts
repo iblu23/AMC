@@ -36,6 +36,12 @@ import {
     listProcedureCategories as repoListCategories,
     updateProcedureOrder as repoUpdateOrder,
     listPriceList as repoListPriceList,
+    upsertProcedureTreatment,
+    getProcedureTreatmentByProcedureId,
+    listProcedureTreatmentVersions,
+    addProcedureTreatmentComment,
+    listProcedureTreatmentComments,
+    revertProcedureTreatmentVersion,
 } from '@/server/repositories/procedures.repository';
 import { JwtPayload } from '@/server/services/authService';
 import { generateSeoSlug } from '@/lib/procedureSeo';
@@ -548,6 +554,50 @@ export async function createProcedureInService(
         og_image_alt?: string | null;
         image_alt?: string | null;
         seo_score?: number;
+        treatment?: {
+            locale?: 'pl' | 'en' | 'de';
+            duration?: string | null;
+            objective?: string | null;
+            scope?: string | null;
+            about_procedure?: string | null;
+            indications?: string | null;
+            effects?: string | null;
+            procedure_course?: string | null;
+            consultation_and_qualification?: string | null;
+            preparation_for_procedure?: string | null;
+            convalescence?: string | null;
+            contraindications?: string | null;
+            possible_complications?: string | null;
+            prerequisites?: string[];
+            workflow_inputs?: unknown;
+            workflow_outputs?: unknown;
+            workflow_steps?: unknown;
+            workflow_roles?: unknown;
+            workflow_responsibilities?: unknown;
+            workflow_approvals?: unknown;
+            workflow_dependencies?: unknown;
+            workflow_attachments?: unknown;
+            custom_field_definitions?: unknown;
+            runtime_field_schema?: Record<string, unknown> | null;
+            runtime_field_values?: Record<string, unknown> | null;
+            workflow_version?: number;
+            rich_content_blocks?: unknown;
+            editorial_status?:
+                | 'draft'
+                | 'in_review'
+                | 'approved'
+                | 'scheduled'
+                | 'published'
+                | 'archived';
+            editorial_notes?: string | null;
+            content_tags?: string[];
+            content_categories?: string[];
+            related_treatments?: number[];
+            scheduled_publish_at?: string | null;
+            published_at?: string | null;
+            unpublished_at?: string | null;
+            change_summary?: string | null;
+        };
     },
     user: JwtPayload | null,
     auditContext?: Omit<PriceAuditActor, 'changedBy' | 'changedByName'>,
@@ -639,6 +689,65 @@ export async function createProcedureInService(
         }
     }
 
+    if (input.treatment) {
+        await upsertProcedureTreatment({
+            procedureId,
+            locale: input.treatment.locale ?? 'pl',
+            duration: input.treatment.duration ?? null,
+            objective: input.treatment.objective ?? null,
+            scope: input.treatment.scope ?? null,
+            aboutProcedure: input.treatment.about_procedure ?? null,
+            indications: input.treatment.indications ?? null,
+            effects: input.treatment.effects ?? null,
+            procedureCourse: input.treatment.procedure_course ?? null,
+            consultationAndQualification: input.treatment.consultation_and_qualification ?? null,
+            preparationForProcedure: input.treatment.preparation_for_procedure ?? null,
+            convalescence: input.treatment.convalescence ?? null,
+            contraindications: input.treatment.contraindications ?? null,
+            possibleComplications: input.treatment.possible_complications ?? null,
+            prerequisites: input.treatment.prerequisites ?? [],
+            workflowInputs: input.treatment.workflow_inputs ?? [],
+            workflowOutputs: input.treatment.workflow_outputs ?? [],
+            workflowSteps: input.treatment.workflow_steps ?? [],
+            workflowRoles: input.treatment.workflow_roles ?? [],
+            workflowResponsibilities: input.treatment.workflow_responsibilities ?? [],
+            workflowApprovals: input.treatment.workflow_approvals ?? [],
+            workflowDependencies: input.treatment.workflow_dependencies ?? [],
+            workflowAttachments: input.treatment.workflow_attachments ?? [],
+            customFieldDefinitions: input.treatment.custom_field_definitions ?? [],
+            runtimeFieldSchema: input.treatment.runtime_field_schema ?? null,
+            runtimeFieldValues: input.treatment.runtime_field_values ?? null,
+            workflowVersion: input.treatment.workflow_version ?? 1,
+            richContentBlocks: input.treatment.rich_content_blocks ?? [],
+            editorialStatus: input.treatment.editorial_status ?? 'draft',
+            editorialNotes: input.treatment.editorial_notes ?? null,
+            contentTags: input.treatment.content_tags ?? [],
+            contentCategories: input.treatment.content_categories ?? [],
+            relatedTreatments: input.treatment.related_treatments ?? [],
+            scheduledPublishAt: input.treatment.scheduled_publish_at
+                ? new Date(input.treatment.scheduled_publish_at)
+                : null,
+            publishedAt: input.treatment.published_at
+                ? new Date(input.treatment.published_at)
+                : null,
+            unpublishedAt: input.treatment.unpublished_at
+                ? new Date(input.treatment.unpublished_at)
+                : null,
+            approvedBy:
+                input.treatment.editorial_status === 'approved' ||
+                input.treatment.editorial_status === 'published'
+                    ? (user?.id ?? null)
+                    : null,
+            approvedAt:
+                input.treatment.editorial_status === 'approved' ||
+                input.treatment.editorial_status === 'published'
+                    ? new Date()
+                    : null,
+            actorId: user?.id ?? null,
+            changeSummary: input.treatment.change_summary ?? 'Initial treatment content',
+        });
+    }
+
     if (allowPricingUpdates) {
         await recordPriceAuditEntry({
             procedureId,
@@ -684,7 +793,11 @@ export async function getProcedureInService(slugOrId: string, lang?: string) {
     const staffIdsJson = procedure.staff_ids as string | null;
     const staffIds = parseStaffIds(staffIdsJson);
 
-    let result = {
+    let result: Record<string, unknown> & {
+        id: number;
+        steps: Record<string, unknown>[];
+        treatment?: Record<string, unknown>;
+    } = {
         ...procedure,
         pricing_config: resolveProcedurePricingConfig({
             price: procedure.price as number | null,
@@ -696,6 +809,50 @@ export async function getProcedureInService(slugOrId: string, lang?: string) {
         assigned_staff: assignedStaff,
         steps,
     };
+
+    const treatment = await getProcedureTreatmentByProcedureId(procedure.id, lang ?? 'pl');
+    if (treatment) {
+        result = {
+            ...result,
+            treatment: {
+                locale: treatment.locale,
+                duration: treatment.duration,
+                objective: treatment.objective,
+                scope: treatment.scope,
+                about_procedure: treatment.aboutProcedure,
+                indications: treatment.indications,
+                effects: treatment.effects,
+                procedure_course: treatment.procedureCourse,
+                consultation_and_qualification: treatment.consultationAndQualification,
+                preparation_for_procedure: treatment.preparationForProcedure,
+                convalescence: treatment.convalescence,
+                contraindications: treatment.contraindications,
+                possible_complications: treatment.possibleComplications,
+                prerequisites: treatment.prerequisites,
+                workflow_inputs: treatment.workflowInputs,
+                workflow_outputs: treatment.workflowOutputs,
+                workflow_steps: treatment.workflowSteps,
+                workflow_roles: treatment.workflowRoles,
+                workflow_responsibilities: treatment.workflowResponsibilities,
+                workflow_approvals: treatment.workflowApprovals,
+                workflow_dependencies: treatment.workflowDependencies,
+                workflow_attachments: treatment.workflowAttachments,
+                custom_field_definitions: treatment.customFieldDefinitions,
+                runtime_field_schema: treatment.runtimeFieldSchema,
+                runtime_field_values: treatment.runtimeFieldValues,
+                workflow_version: treatment.workflowVersion,
+                rich_content_blocks: treatment.richContentBlocks,
+                editorial_status: treatment.editorialStatus,
+                editorial_notes: treatment.editorialNotes,
+                content_tags: treatment.contentTags,
+                content_categories: treatment.contentCategories,
+                related_treatments: treatment.relatedTreatments,
+                scheduled_publish_at: treatment.scheduledPublishAt,
+                published_at: treatment.publishedAt,
+                unpublished_at: treatment.unpublishedAt,
+            },
+        };
+    }
 
     if (lang && lang !== 'pl') {
         const procTranslations = await listProcedureFieldTranslations(lang, procedure.id);
@@ -750,6 +907,50 @@ export async function updateProcedureInService(
         og_image_alt?: string | null;
         image_alt?: string | null;
         seo_score?: number;
+        treatment?: {
+            locale?: 'pl' | 'en' | 'de';
+            duration?: string | null;
+            objective?: string | null;
+            scope?: string | null;
+            about_procedure?: string | null;
+            indications?: string | null;
+            effects?: string | null;
+            procedure_course?: string | null;
+            consultation_and_qualification?: string | null;
+            preparation_for_procedure?: string | null;
+            convalescence?: string | null;
+            contraindications?: string | null;
+            possible_complications?: string | null;
+            prerequisites?: string[];
+            workflow_inputs?: unknown;
+            workflow_outputs?: unknown;
+            workflow_steps?: unknown;
+            workflow_roles?: unknown;
+            workflow_responsibilities?: unknown;
+            workflow_approvals?: unknown;
+            workflow_dependencies?: unknown;
+            workflow_attachments?: unknown;
+            custom_field_definitions?: unknown;
+            runtime_field_schema?: Record<string, unknown> | null;
+            runtime_field_values?: Record<string, unknown> | null;
+            workflow_version?: number;
+            rich_content_blocks?: unknown;
+            editorial_status?:
+                | 'draft'
+                | 'in_review'
+                | 'approved'
+                | 'scheduled'
+                | 'published'
+                | 'archived';
+            editorial_notes?: string | null;
+            content_tags?: string[];
+            content_categories?: string[];
+            related_treatments?: number[];
+            scheduled_publish_at?: string | null;
+            published_at?: string | null;
+            unpublished_at?: string | null;
+            change_summary?: string | null;
+        };
     },
     user: JwtPayload | null,
     options?: {
@@ -921,7 +1122,114 @@ export async function updateProcedureInService(
     const nextCategory = (updated.category as string | null | undefined) ?? null;
     await syncProcedureTriangleBestEffort(existing.id, nextCategory);
 
+    if (input.treatment) {
+        await upsertProcedureTreatment({
+            procedureId: existing.id,
+            locale: input.treatment.locale ?? 'pl',
+            duration: input.treatment.duration ?? null,
+            objective: input.treatment.objective ?? null,
+            scope: input.treatment.scope ?? null,
+            aboutProcedure: input.treatment.about_procedure ?? null,
+            indications: input.treatment.indications ?? null,
+            effects: input.treatment.effects ?? null,
+            procedureCourse: input.treatment.procedure_course ?? null,
+            consultationAndQualification: input.treatment.consultation_and_qualification ?? null,
+            preparationForProcedure: input.treatment.preparation_for_procedure ?? null,
+            convalescence: input.treatment.convalescence ?? null,
+            contraindications: input.treatment.contraindications ?? null,
+            possibleComplications: input.treatment.possible_complications ?? null,
+            prerequisites: input.treatment.prerequisites ?? [],
+            workflowInputs: input.treatment.workflow_inputs ?? [],
+            workflowOutputs: input.treatment.workflow_outputs ?? [],
+            workflowSteps: input.treatment.workflow_steps ?? [],
+            workflowRoles: input.treatment.workflow_roles ?? [],
+            workflowResponsibilities: input.treatment.workflow_responsibilities ?? [],
+            workflowApprovals: input.treatment.workflow_approvals ?? [],
+            workflowDependencies: input.treatment.workflow_dependencies ?? [],
+            workflowAttachments: input.treatment.workflow_attachments ?? [],
+            customFieldDefinitions: input.treatment.custom_field_definitions ?? [],
+            runtimeFieldSchema: input.treatment.runtime_field_schema ?? null,
+            runtimeFieldValues: input.treatment.runtime_field_values ?? null,
+            workflowVersion: input.treatment.workflow_version ?? 1,
+            richContentBlocks: input.treatment.rich_content_blocks ?? [],
+            editorialStatus: input.treatment.editorial_status ?? 'draft',
+            editorialNotes: input.treatment.editorial_notes ?? null,
+            contentTags: input.treatment.content_tags ?? [],
+            contentCategories: input.treatment.content_categories ?? [],
+            relatedTreatments: input.treatment.related_treatments ?? [],
+            scheduledPublishAt: input.treatment.scheduled_publish_at
+                ? new Date(input.treatment.scheduled_publish_at)
+                : null,
+            publishedAt: input.treatment.published_at
+                ? new Date(input.treatment.published_at)
+                : null,
+            unpublishedAt: input.treatment.unpublished_at
+                ? new Date(input.treatment.unpublished_at)
+                : null,
+            approvedBy:
+                input.treatment.editorial_status === 'approved' ||
+                input.treatment.editorial_status === 'published'
+                    ? (user?.id ?? null)
+                    : null,
+            approvedAt:
+                input.treatment.editorial_status === 'approved' ||
+                input.treatment.editorial_status === 'published'
+                    ? new Date()
+                    : null,
+            actorId: user?.id ?? null,
+            changeSummary: input.treatment.change_summary ?? 'Procedure treatment update',
+        });
+    }
+
     return updated;
+}
+
+export async function listProcedureTreatmentVersionsInService(procedureId: number, locale: string) {
+    return listProcedureTreatmentVersions(procedureId, locale);
+}
+
+export async function listProcedureTreatmentCommentsInService(procedureId: number, locale: string) {
+    return listProcedureTreatmentComments(procedureId, locale);
+}
+
+export async function addProcedureTreatmentCommentInService(input: {
+    procedureId: number;
+    locale: 'pl' | 'en' | 'de';
+    comment: string;
+    actorId?: number | null;
+}) {
+    const treatment = await getProcedureTreatmentByProcedureId(input.procedureId, input.locale);
+    if (!treatment) {
+        throw new ProceduresDomainError('Procedure treatment not found for locale', 404);
+    }
+
+    return addProcedureTreatmentComment({
+        procedureId: input.procedureId,
+        treatmentId: treatment.id,
+        locale: input.locale,
+        comment: input.comment,
+        actorId: input.actorId ?? null,
+    });
+}
+
+export async function revertProcedureTreatmentVersionInService(input: {
+    procedureId: number;
+    locale: 'pl' | 'en' | 'de';
+    versionId: number;
+    actorId?: number | null;
+}) {
+    const reverted = await revertProcedureTreatmentVersion({
+        procedureId: input.procedureId,
+        locale: input.locale,
+        versionId: input.versionId,
+        actorId: input.actorId ?? null,
+    });
+
+    if (!reverted) {
+        throw new ProceduresDomainError('Procedure treatment version not found', 404);
+    }
+
+    return reverted;
 }
 
 export async function deleteProcedureInService(slugOrId: string) {

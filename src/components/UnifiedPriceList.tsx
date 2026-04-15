@@ -195,6 +195,31 @@ function DoctorAvatar({
     );
 }
 
+function DoctorMiniature({ name, imageUrl }: { name: string; imageUrl?: string | null }) {
+    return (
+        <div
+            className="inline-flex min-w-0 max-w-full items-center gap-2 rounded-[1.15rem] px-2.5 py-2 sm:px-3"
+            style={{
+                background:
+                    'linear-gradient(145deg,rgba(255,253,250,0.88) 0%,rgba(245,237,228,0.72) 100%)',
+                border: '1px solid rgba(174,145,157,0.22)',
+                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.72)',
+            }}
+        >
+            <DoctorAvatar name={name} imageUrl={imageUrl} size={28} />
+            <span
+                className="min-w-0 text-[12px] font-semibold leading-[1.1rem] text-[#3F212E] sm:text-[13px]"
+                style={{
+                    fontFamily: procedureDisplayFontFamily,
+                    overflowWrap: 'anywhere',
+                }}
+            >
+                {name}
+            </span>
+        </div>
+    );
+}
+
 /* ------------------------------------------------------------------ */
 /*  Procedure Row                                                       */
 /* ------------------------------------------------------------------ */
@@ -218,6 +243,11 @@ function ProcedureRow({
 }) {
     const [expanded, setExpanded] = useState(false);
     const namedDoctors = procedure.doctorPrices.filter((d) => d.staffName.length > 0);
+    const doctorProfiles = namedDoctors.map((doctorPrice, index) => ({
+        doctorPrice,
+        profile: allDoctors.find((doctor) => doctor.id === doctorPrice.staffId),
+        key: `${procedure.id}-${doctorPrice.staffId ?? 'no-staff-id'}-${doctorPrice.staffName}-${index}`,
+    }));
     const subcategory = procedure.subcategory?.trim() ?? '';
     const shortDescription = procedure.shortDescription?.trim() ?? '';
     const description = procedure.description?.trim() ?? '';
@@ -371,45 +401,43 @@ function ProcedureRow({
 
                             {/* Doctor avatar stack */}
                             {namedDoctors.length > 0 && (
-                                <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                                    <div className="flex -space-x-2">
-                                        {namedDoctors.slice(0, 3).map((dp, idx) => {
-                                            const d = allDoctors.find(
-                                                (doc) => doc.id === dp.staffId
-                                            );
-                                            return (
-                                                <DoctorAvatar
-                                                    key={`avatar-${procedure.id}-${dp.staffId ?? idx}`}
-                                                    name={dp.staffName}
-                                                    imageUrl={d?.image_url}
-                                                    size={24}
-                                                />
-                                            );
-                                        })}
-                                        {namedDoctors.length > 3 && (
-                                            <div
-                                                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-[#866877]"
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(135deg,#f0e8df 0%,#ebe0d5 100%)',
-                                                    boxShadow: '0 0 0 2px rgba(174,145,157,0.3)',
-                                                }}
-                                            >
-                                                +{namedDoctors.length - 3}
-                                            </div>
-                                        )}
+                                <div className="mt-4 space-y-2.5">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span
+                                            className="rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#866877]"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(135deg,rgba(240,232,223,0.82) 0%,rgba(250,248,245,0.74) 100%)',
+                                                border: '1px solid rgba(119,82,98,0.14)',
+                                            }}
+                                        >
+                                            {hasMultipleDoctors
+                                                ? t(
+                                                      'unifiedPricing.doctorCount',
+                                                      '{count} physicians'
+                                                  ).replace('{count}', String(namedDoctors.length))
+                                                : t(
+                                                      'unifiedPricing.availableWith',
+                                                      'Available with'
+                                                  )}
+                                        </span>
                                     </div>
-                                    <span
-                                        className="text-[13px] text-[#3F212E] font-medium"
-                                        style={{ fontFamily: procedureDisplayFontFamily }}
+
+                                    <div
+                                        className="flex flex-wrap gap-2.5"
+                                        aria-label={t(
+                                            'unifiedPricing.compareByPhysician',
+                                            'Compare prices by physician'
+                                        )}
                                     >
-                                        {hasMultipleDoctors
-                                            ? t(
-                                                  'unifiedPricing.doctorCount',
-                                                  '{count} physicians'
-                                              ).replace('{count}', String(namedDoctors.length))
-                                            : namedDoctors[0].staffName}
-                                    </span>
+                                        {doctorProfiles.map(({ doctorPrice, profile, key }) => (
+                                            <DoctorMiniature
+                                                key={key}
+                                                name={doctorPrice.staffName}
+                                                imageUrl={profile?.image_url}
+                                            />
+                                        ))}
+                                    </div>
                                 </div>
                             )}
                         </div>

@@ -6,6 +6,7 @@ import { processUploadedImage } from '@/server/services/imageUploadProcessing';
 import { db } from '@/db/drizzle';
 import { images } from '@/db/schema';
 import {
+    addProcedureTreatmentCommentInService,
     assignProcedureStaffInService,
     bulkDeleteProceduresInService,
     createProcedureInService,
@@ -18,9 +19,12 @@ import {
     listPriceListInService,
     removeProcedureCategoryInService,
     reorderProcedureStepsInService,
+    revertProcedureTreatmentVersionInService,
     saveProcedureStepsBulkInService,
     deleteProcedureInService,
     getProcedureInService,
+    listProcedureTreatmentCommentsInService,
+    listProcedureTreatmentVersionsInService,
     listProceduresInService,
     ProceduresDomainError,
     updateProcedureStepInService,
@@ -34,6 +38,8 @@ import {
     procedureStepSchema,
     procedureStepsBulkSchema,
     procedureStepUpdateSchema,
+    procedureTreatmentCommentSchema,
+    procedureTreatmentRevertSchema,
     procedureUpdateSchema,
     reorderStepsSchema,
 } from '@/server/validators/procedures';
@@ -108,6 +114,18 @@ function isLegacyProcedureSchemaMismatchError(error: unknown): boolean {
 function parseFormValue(value: FormDataEntryValue | null): string | undefined {
     if (value === null) return undefined;
     return String(value);
+}
+
+function parseOptionalJsonObject(value: string | null | undefined): unknown {
+    if (!value || value.trim().length === 0) {
+        return undefined;
+    }
+
+    try {
+        return JSON.parse(value);
+    } catch {
+        throw new ProceduresDomainError('Invalid JSON payload in treatment field', 400);
+    }
 }
 
 function parseOptionalNullableFormValue(form: FormData, key: string): string | null | undefined {
@@ -601,6 +619,7 @@ async function parseUpdatePayload(request: NextRequest) {
             og_image_alt: parseOptionalNullableFormValue(form, 'og_image_alt'),
             image_alt: parseOptionalNullableFormValue(form, 'image_alt'),
             seo_score: parseFormValue(form.get('seo_score')),
+            treatment: parseOptionalJsonObject(parseFormValue(form.get('treatment'))),
         });
     }
 
@@ -704,6 +723,7 @@ async function parseCreatePayload(request: NextRequest) {
             og_image_alt: parseOptionalNullableFormValue(form, 'og_image_alt'),
             image_alt: parseOptionalNullableFormValue(form, 'image_alt'),
             seo_score: parseFormValue(form.get('seo_score')),
+            treatment: parseOptionalJsonObject(parseFormValue(form.get('treatment'))),
         });
     }
 
@@ -848,6 +868,190 @@ export async function removeProcedureCategory(request: NextRequest, category: st
         });
     } catch (error) {
         return handleError(error, 'Failed to delete category');
+    }
+}
+
+export async function exportProcedures(request: NextRequest) {
+    try {
+        const format = (request.nextUrl.searchParams.get('format') ?? 'json').toLowerCase();
+        const procedures = (await listProceduresInService('pl')) as Array<Record<string, unknown>>;
+
+        if (format === 'csv') {
+            const header = [
+                'id',
+                'name',
+                'slug',
+                'category',
+                'subcategory',
+                'description',
+                'duration_minutes',
+                'is_active',
+                'is_featured',
+            ];
+            const rows = procedures.map((row) =>
+                [
+                    row.id,
+                    row.name,
+                    row.slug,
+                    row.category,
+                    row.subcategory,
+                    row.description,
+                    row.duration_minutes,
+                    row.is_active,
+                    row.is_featured,
+                ]
+                    .map((value) => `"${String(value ?? '').replace(/"/g, '""')}"`)
+                    .join(',')
+            );
+
+            const csv = [header.join(','), ...rows].join('\n');
+            return new NextResponse(csv, {
+                status: 200,
+                headers: {
+                    'content-type': 'text/csv; charset=utf-8',
+                    'content-disposition': 'attachment; filename="procedures-export.csv"',
+                },
+            });
+        }
+
+        const enriched = await Promise.all(
+            procedures.map(async (item) =>
+                getProcedureInService(String(item.id), 'pl').catch(() => item)
+            )
+        );
+
+        return NextResponse.json({ success: true, data: enriched });
+    } catch (error) {
+        return handleError(error, 'Failed to export procedures');
+    }
+}
+
+export async function importProcedures(request: NextRequest) {
+    const auth = await requireServicesManage(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const user = verifyTokenFromRequest(request);
+        const body = await request.json();
+        const items = Array.isArray(body?.items) ? body.items : [];
+        if (items.length === 0) {
+            return NextResponse.json(
+                { success: false, error: 'Import payload must include a non-empty items array' },
+                { status: 400 }
+            );
+        }
+
+        const seenSlugs = new Set<string>();
+        const created: Array<Record<string, unknown>> = [];
+
+        for (const raw of items) {
+            const payload = procedureCreateSchema.parse(raw);
+            const slug = (payload.slug ?? '').trim();
+            if (slug) {
+                if (seenSlugs.has(slug)) {
+                    throw new ProceduresDomainError(
+                        `Duplicate slug in import payload: ${slug}`,
+                        400
+                    );
+                }
+                seenSlugs.add(slug);
+            }
+
+            const inserted = await createProcedureInService(payload, user, undefined, {
+                allowPricingUpdates: false,
+            });
+            created.push((inserted as Record<string, unknown>) ?? {});
+        }
+
+        invalidateProceduresContent();
+        return NextResponse.json({
+            success: true,
+            data: {
+                imported: created.length,
+                items: created,
+            },
+        });
+    } catch (error) {
+        return handleError(error, 'Failed to import procedures');
+    }
+}
+
+export async function listProcedureTreatmentVersions(request: NextRequest, slugOrId: string) {
+    try {
+        const locale = (request.nextUrl.searchParams.get('locale') ?? 'pl') as 'pl' | 'en' | 'de';
+        const procedure = await getProcedureInService(slugOrId);
+        const versions = await listProcedureTreatmentVersionsInService(
+            Number((procedure as Record<string, unknown>).id),
+            locale
+        );
+        return NextResponse.json({ success: true, data: versions });
+    } catch (error) {
+        return handleError(error, 'Failed to fetch treatment versions');
+    }
+}
+
+export async function listProcedureTreatmentComments(request: NextRequest, slugOrId: string) {
+    try {
+        const locale = (request.nextUrl.searchParams.get('locale') ?? 'pl') as 'pl' | 'en' | 'de';
+        const procedure = await getProcedureInService(slugOrId);
+        const comments = await listProcedureTreatmentCommentsInService(
+            Number((procedure as Record<string, unknown>).id),
+            locale
+        );
+        return NextResponse.json({ success: true, data: comments });
+    } catch (error) {
+        return handleError(error, 'Failed to fetch treatment comments');
+    }
+}
+
+export async function createProcedureTreatmentComment(request: NextRequest, slugOrId: string) {
+    const auth = await requireServicesManage(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const user = verifyTokenFromRequest(request);
+        const payload = procedureTreatmentCommentSchema.parse(await request.json());
+        const procedure = await getProcedureInService(slugOrId);
+        const comment = await addProcedureTreatmentCommentInService({
+            procedureId: Number((procedure as Record<string, unknown>).id),
+            locale: payload.locale,
+            comment: payload.comment,
+            actorId: user?.id ?? null,
+        });
+
+        return NextResponse.json({ success: true, data: comment });
+    } catch (error) {
+        return handleError(error, 'Failed to create treatment comment');
+    }
+}
+
+export async function revertProcedureTreatmentVersion(
+    request: NextRequest,
+    slugOrId: string,
+    versionId: string
+) {
+    const auth = await requireServicesManage(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const user = verifyTokenFromRequest(request);
+        const body = await request.json().catch(() => ({}));
+        const parsed = procedureTreatmentRevertSchema.parse({
+            locale: body?.locale ?? 'pl',
+            version_id: Number.parseInt(versionId, 10),
+        });
+
+        const procedure = await getProcedureInService(slugOrId);
+        const reverted = await revertProcedureTreatmentVersionInService({
+            procedureId: Number((procedure as Record<string, unknown>).id),
+            locale: parsed.locale,
+            versionId: parsed.version_id,
+            actorId: user?.id ?? null,
+        });
+
+        return NextResponse.json({ success: true, data: reverted });
+    } catch (error) {
+        return handleError(error, 'Failed to revert treatment version');
     }
 }
 

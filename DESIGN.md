@@ -422,3 +422,18 @@ When converting Stitch output into repo code:
 - use repo components and theme tokens as the final source of implementation truth
 
 If a new Stitch project supersedes `AMC Hero Enhancement`, update this file rather than allowing multiple conflicting design descriptions to accumulate.
+
+## 12. Procedures Designer Modal Reference
+
+The Procedures Manager runtime designer modal must follow these implementation references:
+
+- Component: `src/components/admin/ProcedureDesignerModal.tsx`
+- Token file: `src/components/admin/procedureDesignerTokens.ts`
+
+Required behavior and visual constraints:
+
+- Preserve 8px rhythm in panel spacing and field grouping
+- Use layered warm-glass shell with high-contrast text and visible focus indicators
+- Keep transition timing in the `duration-200 ease-in-out` family for inputs and controls
+- Maintain keyboard-first behavior: focus trap, Escape close, and deterministic heading focus on open
+- Keep preview panel typography calm and editorial (no dense dashboard treatment)

@@ -1,0 +1,16 @@
+ALTER TABLE "procedure_treatments"
+    ADD COLUMN IF NOT EXISTS "objective" text,
+    ADD COLUMN IF NOT EXISTS "scope" text,
+    ADD COLUMN IF NOT EXISTS "prerequisites" json,
+    ADD COLUMN IF NOT EXISTS "workflow_inputs" json,
+    ADD COLUMN IF NOT EXISTS "workflow_outputs" json,
+    ADD COLUMN IF NOT EXISTS "workflow_steps" json,
+    ADD COLUMN IF NOT EXISTS "workflow_roles" json,
+    ADD COLUMN IF NOT EXISTS "workflow_responsibilities" json,
+    ADD COLUMN IF NOT EXISTS "workflow_approvals" json,
+    ADD COLUMN IF NOT EXISTS "workflow_dependencies" json,
+    ADD COLUMN IF NOT EXISTS "workflow_attachments" json,
+    ADD COLUMN IF NOT EXISTS "custom_field_definitions" json,
+    ADD COLUMN IF NOT EXISTS "runtime_field_schema" json,
+    ADD COLUMN IF NOT EXISTS "runtime_field_values" json,
+    ADD COLUMN IF NOT EXISTS "workflow_version" integer NOT NULL DEFAULT 1;

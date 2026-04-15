@@ -369,6 +369,140 @@ export interface ProcedurePricingResponse {
     };
 }
 
+export interface ProcedureTreatmentBlock {
+    id: string;
+    type: 'rich_text' | 'image' | 'diagram' | 'link' | 'document' | 'embed';
+    title?: string;
+    content?: string;
+    url?: string;
+    imageId?: number;
+    alt?: string;
+    orderIndex?: number;
+    metadata?: Record<string, unknown>;
+}
+
+export interface ProcedureTreatment {
+    locale: 'pl' | 'en' | 'de';
+    duration?: string;
+    objective?: string;
+    scope?: string;
+    about_procedure?: string;
+    indications?: string;
+    effects?: string;
+    procedure_course?: string;
+    consultation_and_qualification?: string;
+    preparation_for_procedure?: string;
+    convalescence?: string;
+    contraindications?: string;
+    possible_complications?: string;
+    prerequisites?: string[];
+    workflow_inputs?: Array<{
+        id: string;
+        name: string;
+        type: string;
+        required: boolean;
+        default?: string | number | boolean | null;
+        description?: string | null;
+    }>;
+    workflow_outputs?: Array<{
+        id: string;
+        name: string;
+        type: string;
+        required?: boolean;
+        description?: string | null;
+    }>;
+    workflow_steps?: Array<{
+        id: string;
+        order: number;
+        title: string;
+        description?: string | null;
+        details?: string | null;
+        roleId?: string | null;
+    }>;
+    workflow_roles?: Array<{
+        id: string;
+        name: string;
+        responsibilities?: string[];
+    }>;
+    workflow_responsibilities?: Array<{
+        id: string;
+        roleId: string;
+        summary: string;
+    }>;
+    workflow_approvals?: Array<{
+        id: string;
+        roleId: string;
+        status: 'pending' | 'approved' | 'rejected' | 'not_required';
+        note?: string | null;
+        approvedAt?: string | null;
+        approvedBy?: number | null;
+    }>;
+    workflow_dependencies?: Array<{
+        id: string;
+        procedureId: number;
+        relation: 'blocks' | 'requires' | 'related';
+        note?: string | null;
+    }>;
+    workflow_attachments?: Array<{
+        id: string;
+        name: string;
+        url: string;
+        mimeType?: string | null;
+        sizeBytes?: number | null;
+        safe: boolean;
+    }>;
+    custom_field_definitions?: Array<{
+        id: string;
+        key: string;
+        label: string;
+        type: string;
+        section?: string | null;
+        required?: boolean;
+        condition?: Record<string, unknown> | null;
+        options?: Array<{ label: string; value: string }>;
+        children?: unknown[];
+    }>;
+    runtime_field_schema?: Record<string, unknown> | null;
+    runtime_field_values?: Record<string, unknown> | null;
+    workflow_version?: number;
+    rich_content_blocks?: ProcedureTreatmentBlock[];
+    editorial_status?: 'draft' | 'in_review' | 'approved' | 'scheduled' | 'published' | 'archived';
+    editorial_notes?: string;
+    content_tags?: string[];
+    content_categories?: string[];
+    related_treatments?: number[];
+    scheduled_publish_at?: string | null;
+    published_at?: string | null;
+    unpublished_at?: string | null;
+    change_summary?: string;
+}
+
+export interface ProcedureTreatmentVersion {
+    id: number;
+    treatment_id: number;
+    procedure_id: number;
+    locale: 'pl' | 'en' | 'de';
+    version_number: number;
+    snapshot: Record<string, unknown>;
+    change_summary?: string | null;
+    created_by?: number | null;
+    created_at: string;
+}
+
+export interface ProcedureTreatmentComment {
+    id: number;
+    treatment_id: number;
+    procedure_id: number;
+    locale: 'pl' | 'en' | 'de';
+    comment: string;
+    is_resolved: number;
+    created_by?: number | null;
+    resolved_by?: number | null;
+    resolved_at?: string | null;
+    created_at: string;
+    updated_at: string;
+}
+
 export interface Procedure {
     id: number;
     name: string;
@@ -408,6 +542,7 @@ export interface Procedure {
     image_alt?: string;
     seo_score?: number;
     seo_data?: ProcedureSeoData;
+    treatment?: ProcedureTreatment;
     created_at: string;
     updated_at: string;
 }

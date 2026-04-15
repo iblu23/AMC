@@ -4,6 +4,165 @@ export const proceduresLangSchema = z.enum(['pl', 'en', 'de']);
 
 const boolLike = z.union([z.boolean(), z.number(), z.string()]).optional();
 
+const treatmentStatusSchema = z.enum([
+    'draft',
+    'in_review',
+    'approved',
+    'scheduled',
+    'published',
+    'archived',
+]);
+
+const treatmentBlockSchema = z.object({
+    id: z.string().trim().min(1),
+    type: z.enum(['rich_text', 'image', 'diagram', 'link', 'document', 'embed']),
+    title: z.string().trim().max(200).optional().nullable(),
+    content: z.string().trim().max(12000).optional().nullable(),
+    url: z.string().trim().url().optional().nullable(),
+    imageId: z.coerce.number().int().optional().nullable(),
+    alt: z.string().trim().max(300).optional().nullable(),
+    orderIndex: z.coerce.number().int().min(0).optional(),
+    metadata: z.record(z.string(), z.unknown()).optional(),
+});
+
+const workflowInputSchema = z.object({
+    id: z.string().trim().min(1),
+    name: z.string().trim().min(1).max(200),
+    type: z.string().trim().min(1).max(80),
+    required: z.boolean().default(false),
+    default: z.union([z.string(), z.number(), z.boolean(), z.null()]).optional(),
+    description: z.string().trim().max(500).optional().nullable(),
+});
+
+const workflowOutputSchema = z.object({
+    id: z.string().trim().min(1),
+    name: z.string().trim().min(1).max(200),
+    type: z.string().trim().min(1).max(80),
+    required: z.boolean().optional().default(false),
+    description: z.string().trim().max(500).optional().nullable(),
+});
+
+const workflowStepSchema = z.object({
+    id: z.string().trim().min(1),
+    order: z.coerce.number().int().min(0),
+    title: z.string().trim().min(1).max(300),
+    description: z.string().trim().max(2000).optional().nullable(),
+    details: z.string().trim().max(12000).optional().nullable(),
+    roleId: z.string().trim().max(120).optional().nullable(),
+});
+
+const workflowRoleSchema = z.object({
+    id: z.string().trim().min(1),
+    name: z.string().trim().min(1).max(200),
+    responsibilities: z.array(z.string().trim().min(1).max(240)).optional().default([]),
+});
+
+const workflowResponsibilitySchema = z.object({
+    id: z.string().trim().min(1),
+    roleId: z.string().trim().min(1),
+    summary: z.string().trim().min(1).max(400),
+});
+
+const workflowApprovalSchema = z.object({
+    id: z.string().trim().min(1),
+    roleId: z.string().trim().min(1),
+    status: z.enum(['pending', 'approved', 'rejected', 'not_required']).default('pending'),
+    note: z.string().trim().max(1000).optional().nullable(),
+    approvedAt: z.string().datetime({ offset: true }).optional().nullable(),
+    approvedBy: z.coerce.number().int().positive().optional().nullable(),
+});
+
+const workflowDependencySchema = z.object({
+    id: z.string().trim().min(1),
+    procedureId: z.coerce.number().int().positive(),
+    relation: z.enum(['blocks', 'requires', 'related']).default('related'),
+    note: z.string().trim().max(1000).optional().nullable(),
+});
+
+const workflowAttachmentSchema = z.object({
+    id: z.string().trim().min(1),
+    name: z.string().trim().min(1).max(300),
+    url: z.string().trim().url(),
+    mimeType: z.string().trim().max(120).optional().nullable(),
+    sizeBytes: z.coerce.number().int().nonnegative().optional().nullable(),
+    safe: z.boolean().default(true),
+});
+
+const customFieldDefinitionSchema: z.ZodType<{
+    id: string;
+    key: string;
+    label: string;
+    type: string;
+    section?: string | null;
+    required?: boolean;
+    condition?: Record<string, unknown> | null;
+    options?: Array<{ label: string; value: string }>;
+    children?: unknown[];
+}> = z.lazy(() =>
+    z.object({
+        id: z.string().trim().min(1),
+        key: z.string().trim().min(1).max(120),
+        label: z.string().trim().min(1).max(200),
+        type: z.string().trim().min(1).max(80),
+        section: z.string().trim().max(120).optional().nullable(),
+        required: z.boolean().optional().default(false),
+        condition: z.record(z.string(), z.unknown()).optional().nullable(),
+        options: z
+            .array(
+                z.object({
+                    label: z.string().trim().min(1).max(200),
+                    value: z.string().trim().min(1).max(120),
+                })
+            )
+            .optional()
+            .default([]),
+        children: z.array(customFieldDefinitionSchema).optional().default([]),
+    })
+);
+
+export const procedureTreatmentSchema = z.object({
+    locale: proceduresLangSchema.default('pl'),
+    duration: z.string().trim().max(300).optional().nullable(),
+    objective: z.string().trim().max(12000).optional().nullable(),
+    scope: z.string().trim().max(12000).optional().nullable(),
+    about_procedure: z.string().trim().max(20000).optional().nullable(),
+    indications: z.string().trim().max(20000).optional().nullable(),
+    effects: z.string().trim().max(20000).optional().nullable(),
+    procedure_course: z.string().trim().max(20000).optional().nullable(),
+    consultation_and_qualification: z.string().trim().max(20000).optional().nullable(),
+    preparation_for_procedure: z.string().trim().max(20000).optional().nullable(),
+    convalescence: z.string().trim().max(20000).optional().nullable(),
+    contraindications: z.string().trim().max(20000).optional().nullable(),
+    possible_complications: z.string().trim().max(20000).optional().nullable(),
+    prerequisites: z.array(z.string().trim().min(1).max(300)).max(100).optional().default([]),
+    workflow_inputs: z.array(workflowInputSchema).max(250).optional().default([]),
+    workflow_outputs: z.array(workflowOutputSchema).max(250).optional().default([]),
+    workflow_steps: z.array(workflowStepSchema).max(500).optional().default([]),
+    workflow_roles: z.array(workflowRoleSchema).max(120).optional().default([]),
+    workflow_responsibilities: z
+        .array(workflowResponsibilitySchema)
+        .max(400)
+        .optional()
+        .default([]),
+    workflow_approvals: z.array(workflowApprovalSchema).max(250).optional().default([]),
+    workflow_dependencies: z.array(workflowDependencySchema).max(250).optional().default([]),
+    workflow_attachments: z.array(workflowAttachmentSchema).max(250).optional().default([]),
+    custom_field_definitions: z.array(customFieldDefinitionSchema).max(300).optional().default([]),
+    runtime_field_schema: z.record(z.string(), z.unknown()).optional().nullable(),
+    runtime_field_values: z.record(z.string(), z.unknown()).optional().nullable(),
+    workflow_version: z.coerce.number().int().positive().optional().default(1),
+    rich_content_blocks: z.array(treatmentBlockSchema).optional().default([]),
+    editorial_status: treatmentStatusSchema.optional().default('draft'),
+    editorial_notes: z.string().trim().max(5000).optional().nullable(),
+    content_tags: z.array(z.string().trim().min(1).max(80)).max(30).optional().default([]),
+    content_categories: z.array(z.string().trim().min(1).max(120)).max(20).optional().default([]),
+    related_treatments: z.array(z.number().int().positive()).max(50).optional().default([]),
+    scheduled_publish_at: z.string().datetime({ offset: true }).optional().nullable(),
+    published_at: z.string().datetime({ offset: true }).optional().nullable(),
+    unpublished_at: z.string().datetime({ offset: true }).optional().nullable(),
+    change_summary: z.string().trim().max(500).optional().nullable(),
+});
+
 export const procedureUpdateSchema = z.object({
     slug: z.string().trim().max(160).optional().nullable(),
     name: z.string().trim().min(1).optional(),
@@ -31,6 +190,7 @@ export const procedureUpdateSchema = z.object({
     og_image_alt: z.string().trim().optional().nullable(),
     image_alt: z.string().trim().optional().nullable(),
     seo_score: z.coerce.number().int().min(0).max(100).optional(),
+    treatment: procedureTreatmentSchema.optional(),
 });
 
 export const procedureCreateSchema = z.object({
@@ -60,6 +220,17 @@ export const procedureCreateSchema = z.object({
     og_image_alt: z.string().trim().optional().nullable(),
     image_alt: z.string().trim().optional().nullable(),
     seo_score: z.coerce.number().int().min(0).max(100).optional(),
+    treatment: procedureTreatmentSchema.optional(),
+});
+
+export const procedureTreatmentCommentSchema = z.object({
+    locale: proceduresLangSchema.default('pl'),
+    comment: z.string().trim().min(1).max(5000),
+});
+
+export const procedureTreatmentRevertSchema = z.object({
+    locale: proceduresLangSchema.default('pl'),
+    version_id: z.coerce.number().int().positive(),
 });
 
 export const procedureBulkDeleteSchema = z.object({

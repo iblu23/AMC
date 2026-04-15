@@ -1,5 +1,11 @@
 import type { AdminApiRequestClient } from '../core/types';
-import type { Procedure, ProcedureCategory, ProcedureStep } from '../types';
+import type {
+    Procedure,
+    ProcedureCategory,
+    ProcedureStep,
+    ProcedureTreatmentComment,
+    ProcedureTreatmentVersion,
+} from '../types';
 
 const stripPricingFieldsFromProcedureFormData = (data: FormData): FormData => {
     const sanitized = new FormData();
@@ -13,6 +19,16 @@ const stripPricingFieldsFromProcedureFormData = (data: FormData): FormData => {
 };
 
 export const createProceduresModule = (client: Pick<AdminApiRequestClient, 'request'>) => ({
+    getProceduresV2(params?: {
+        category?: string;
+        subcategory?: string;
+        search?: string;
+        activeOnly?: boolean;
+        lang?: string;
+    }) {
+        return this.getProcedures(params);
+    },
+
     getProcedures(params?: {
         category?: string;
         subcategory?: string;
@@ -46,6 +62,10 @@ export const createProceduresModule = (client: Pick<AdminApiRequestClient, 'requ
         return client.request<Procedure>(`/procedures/${slugOrId}${params}`);
     },
 
+    getProcedureById(id: number, lang?: string) {
+        return this.getProcedure(id, lang);
+    },
+
     getProcedureCategoryStats() {
         return client.request<{ category: string; subcategory: string; count: number }[]>(
             '/procedures/categories'
@@ -57,9 +77,17 @@ export const createProceduresModule = (client: Pick<AdminApiRequestClient, 'requ
         return client.request<Procedure>('/procedures', { method: 'POST', body: sanitized });
     },
 
+    createProcedureV2(data: FormData) {
+        return this.createProcedure(data);
+    },
+
     updateProcedure(id: number, data: FormData) {
         const sanitized = stripPricingFieldsFromProcedureFormData(data);
         return client.request<Procedure>(`/procedures/${id}`, { method: 'PUT', body: sanitized });
+    },
+
+    updateProcedureV2(id: number, data: FormData) {
+        return this.updateProcedure(id, data);
     },
 
     setProcedureActiveState(id: number, isActive: boolean) {
@@ -78,6 +106,10 @@ export const createProceduresModule = (client: Pick<AdminApiRequestClient, 'requ
 
     deleteProcedure(id: number) {
         return client.request<void>(`/procedures/${id}`, { method: 'DELETE' });
+    },
+
+    deleteProcedureV2(id: number) {
+        return this.deleteProcedure(id);
     },
 
     bulkDeleteProcedures(ids: number[]) {
@@ -153,6 +185,57 @@ export const createProceduresModule = (client: Pick<AdminApiRequestClient, 'requ
         return client.request<ProcedureStep[]>(`/procedures/${procedureId}/steps/bulk`, {
             method: 'PUT',
             body: JSON.stringify({ steps }),
+        });
+    },
+
+    getProcedureTreatmentVersions(
+        procedureId: number,
+        options?: { locale?: 'pl' | 'en' | 'de'; includeComments?: boolean }
+    ) {
+        const params = new URLSearchParams();
+        if (options?.locale) params.set('locale', options.locale);
+        if (options?.includeComments) params.set('include', 'comments');
+
+        return client.request<ProcedureTreatmentVersion[] | ProcedureTreatmentComment[]>(
+            `/procedures/${procedureId}/treatment/versions?${params}`
+        );
+    },
+
+    addProcedureTreatmentComment(
+        procedureId: number,
+        data: { locale: 'pl' | 'en' | 'de'; comment: string }
+    ) {
+        return client.request<ProcedureTreatmentComment>(
+            `/procedures/${procedureId}/treatment/versions`,
+            {
+                method: 'POST',
+                body: JSON.stringify(data),
+            }
+        );
+    },
+
+    revertProcedureTreatmentVersion(
+        procedureId: number,
+        versionId: number,
+        locale: 'pl' | 'en' | 'de'
+    ) {
+        return client.request<Procedure>(
+            `/procedures/${procedureId}/treatment/versions/${versionId}/revert`,
+            {
+                method: 'POST',
+                body: JSON.stringify({ locale }),
+            }
+        );
+    },
+
+    exportProcedures(format: 'json' | 'csv' = 'json') {
+        return client.request<unknown>(`/procedures/export?format=${format}`);
+    },
+
+    importProcedures(items: Array<Record<string, unknown>>) {
+        return client.request<{ imported: number; items: unknown[] }>('/procedures/import', {
+            method: 'POST',
+            body: JSON.stringify({ items }),
         });
     },
 

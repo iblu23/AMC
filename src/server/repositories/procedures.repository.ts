@@ -17,6 +17,10 @@ import {
     priceCatalogAdditionalCosts,
     priceCatalogEntryStaff,
     priceManagerCategoryOptions,
+    procedureTreatments,
+    procedureTreatmentVersions,
+    procedureTreatmentComments,
+    procedureTreatmentAuditLogs,
 } from '@/db/schema';
 import { eq, and, ne, asc, desc, sql, inArray, isNotNull, getTableColumns } from 'drizzle-orm';
 import type { QueryResultRow } from 'pg';
@@ -958,6 +962,388 @@ export async function findProcedureById(id: number) {
         legacyParams: [id],
     });
     return rows[0] ?? null;
+}
+
+export type ProcedureTreatmentUpsertInput = {
+    procedureId: number;
+    locale: 'pl' | 'en' | 'de';
+    duration?: string | null;
+    objective?: string | null;
+    scope?: string | null;
+    aboutProcedure?: string | null;
+    indications?: string | null;
+    effects?: string | null;
+    procedureCourse?: string | null;
+    consultationAndQualification?: string | null;
+    preparationForProcedure?: string | null;
+    convalescence?: string | null;
+    contraindications?: string | null;
+    possibleComplications?: string | null;
+    prerequisites?: string[] | null;
+    workflowInputs?: unknown;
+    workflowOutputs?: unknown;
+    workflowSteps?: unknown;
+    workflowRoles?: unknown;
+    workflowResponsibilities?: unknown;
+    workflowApprovals?: unknown;
+    workflowDependencies?: unknown;
+    workflowAttachments?: unknown;
+    customFieldDefinitions?: unknown;
+    runtimeFieldSchema?: Record<string, unknown> | null;
+    runtimeFieldValues?: Record<string, unknown> | null;
+    workflowVersion?: number;
+    richContentBlocks?: unknown;
+    editorialStatus?: 'draft' | 'in_review' | 'approved' | 'scheduled' | 'published' | 'archived';
+    editorialNotes?: string | null;
+    contentTags?: string[] | null;
+    contentCategories?: string[] | null;
+    relatedTreatments?: number[] | null;
+    scheduledPublishAt?: Date | null;
+    publishedAt?: Date | null;
+    unpublishedAt?: Date | null;
+    approvedBy?: number | null;
+    approvedAt?: Date | null;
+    actorId?: number | null;
+    changeSummary?: string | null;
+};
+
+export async function getProcedureTreatmentByProcedureId(
+    procedureId: number,
+    locale: string = 'pl'
+) {
+    const rows = await db
+        .select()
+        .from(procedureTreatments)
+        .where(
+            and(
+                eq(procedureTreatments.procedureId, procedureId),
+                eq(procedureTreatments.locale, locale)
+            )
+        )
+        .limit(1);
+
+    return rows[0] ?? null;
+}
+
+export async function listProcedureTreatmentVersions(procedureId: number, locale: string = 'pl') {
+    return db
+        .select()
+        .from(procedureTreatmentVersions)
+        .where(
+            and(
+                eq(procedureTreatmentVersions.procedureId, procedureId),
+                eq(procedureTreatmentVersions.locale, locale)
+            )
+        )
+        .orderBy(desc(procedureTreatmentVersions.versionNumber));
+}
+
+export async function listProcedureTreatmentComments(procedureId: number, locale: string = 'pl') {
+    return db
+        .select()
+        .from(procedureTreatmentComments)
+        .where(
+            and(
+                eq(procedureTreatmentComments.procedureId, procedureId),
+                eq(procedureTreatmentComments.locale, locale)
+            )
+        )
+        .orderBy(desc(procedureTreatmentComments.createdAt));
+}
+
+export async function addProcedureTreatmentComment(input: {
+    procedureId: number;
+    treatmentId: number;
+    locale: 'pl' | 'en' | 'de';
+    comment: string;
+    actorId?: number | null;
+}) {
+    const rows = await db
+        .insert(procedureTreatmentComments)
+        .values({
+            procedureId: input.procedureId,
+            treatmentId: input.treatmentId,
+            locale: input.locale,
+            comment: input.comment,
+            createdBy: input.actorId ?? null,
+        })
+        .returning();
+    return rows[0] ?? null;
+}
+
+export async function upsertProcedureTreatment(input: ProcedureTreatmentUpsertInput) {
+    return db.transaction(async (tx) => {
+        const existingRows = await tx
+            .select()
+            .from(procedureTreatments)
+            .where(
+                and(
+                    eq(procedureTreatments.procedureId, input.procedureId),
+                    eq(procedureTreatments.locale, input.locale)
+                )
+            )
+            .limit(1)
+            .for('update');
+
+        const payload: Omit<
+            typeof procedureTreatments.$inferInsert,
+            'procedureId' | 'locale' | 'createdBy'
+        > = {
+            duration: input.duration ?? null,
+            objective: input.objective ?? null,
+            scope: input.scope ?? null,
+            aboutProcedure: input.aboutProcedure ?? null,
+            indications: input.indications ?? null,
+            effects: input.effects ?? null,
+            procedureCourse: input.procedureCourse ?? null,
+            consultationAndQualification: input.consultationAndQualification ?? null,
+            preparationForProcedure: input.preparationForProcedure ?? null,
+            convalescence: input.convalescence ?? null,
+            contraindications: input.contraindications ?? null,
+            possibleComplications: input.possibleComplications ?? null,
+            prerequisites:
+                (input.prerequisites as (typeof procedureTreatments.$inferInsert)['prerequisites']) ??
+                [],
+            workflowInputs:
+                (input.workflowInputs as (typeof procedureTreatments.$inferInsert)['workflowInputs']) ??
+                [],
+            workflowOutputs:
+                (input.workflowOutputs as (typeof procedureTreatments.$inferInsert)['workflowOutputs']) ??
+                [],
+            workflowSteps:
+                (input.workflowSteps as (typeof procedureTreatments.$inferInsert)['workflowSteps']) ??
+                [],
+            workflowRoles:
+                (input.workflowRoles as (typeof procedureTreatments.$inferInsert)['workflowRoles']) ??
+                [],
+            workflowResponsibilities:
+                (input.workflowResponsibilities as (typeof procedureTreatments.$inferInsert)['workflowResponsibilities']) ??
+                [],
+            workflowApprovals:
+                (input.workflowApprovals as (typeof procedureTreatments.$inferInsert)['workflowApprovals']) ??
+                [],
+            workflowDependencies:
+                (input.workflowDependencies as (typeof procedureTreatments.$inferInsert)['workflowDependencies']) ??
+                [],
+            workflowAttachments:
+                (input.workflowAttachments as (typeof procedureTreatments.$inferInsert)['workflowAttachments']) ??
+                [],
+            customFieldDefinitions:
+                (input.customFieldDefinitions as (typeof procedureTreatments.$inferInsert)['customFieldDefinitions']) ??
+                [],
+            runtimeFieldSchema:
+                (input.runtimeFieldSchema as (typeof procedureTreatments.$inferInsert)['runtimeFieldSchema']) ??
+                null,
+            runtimeFieldValues:
+                (input.runtimeFieldValues as (typeof procedureTreatments.$inferInsert)['runtimeFieldValues']) ??
+                null,
+            workflowVersion: input.workflowVersion ?? 1,
+            richContentBlocks:
+                (input.richContentBlocks as (typeof procedureTreatments.$inferInsert)['richContentBlocks']) ??
+                [],
+            editorialStatus: input.editorialStatus ?? 'draft',
+            editorialNotes: input.editorialNotes ?? null,
+            contentTags: input.contentTags ?? [],
+            contentCategories: input.contentCategories ?? [],
+            relatedTreatments: input.relatedTreatments ?? [],
+            scheduledPublishAt: input.scheduledPublishAt ?? null,
+            publishedAt: input.publishedAt ?? null,
+            unpublishedAt: input.unpublishedAt ?? null,
+            approvedBy: input.approvedBy ?? null,
+            approvedAt: input.approvedAt ?? null,
+            updatedBy: input.actorId ?? null,
+            updatedAt: new Date(),
+        };
+
+        let treatmentId: number;
+        let currentRow: typeof procedureTreatments.$inferSelect;
+
+        if (existingRows[0]) {
+            treatmentId = existingRows[0].id;
+            const updatedRows = await tx
+                .update(procedureTreatments)
+                .set(payload)
+                .where(eq(procedureTreatments.id, treatmentId))
+                .returning();
+            currentRow = updatedRows[0] as typeof procedureTreatments.$inferSelect;
+        } else {
+            const insertedRows = await tx
+                .insert(procedureTreatments)
+                .values({
+                    procedureId: input.procedureId,
+                    locale: input.locale,
+                    ...payload,
+                    createdBy: input.actorId ?? null,
+                })
+                .returning();
+
+            currentRow = insertedRows[0] as typeof procedureTreatments.$inferSelect;
+            treatmentId = currentRow.id;
+        }
+
+        const versionRows = await tx
+            .select({
+                maxVersion: sql<number>`COALESCE(MAX(${procedureTreatmentVersions.versionNumber}), 0)`,
+            })
+            .from(procedureTreatmentVersions)
+            .where(eq(procedureTreatmentVersions.treatmentId, treatmentId));
+
+        const nextVersion = Number(versionRows[0]?.maxVersion ?? 0) + 1;
+
+        await tx.insert(procedureTreatmentVersions).values({
+            treatmentId,
+            procedureId: input.procedureId,
+            locale: input.locale,
+            versionNumber: nextVersion,
+            snapshot: currentRow,
+            changeSummary: input.changeSummary ?? null,
+            createdBy: input.actorId ?? null,
+        });
+
+        await tx.insert(procedureTreatmentAuditLogs).values({
+            treatmentId,
+            procedureId: input.procedureId,
+            locale: input.locale,
+            action: existingRows[0] ? 'update' : 'create',
+            actorId: input.actorId ?? null,
+            diff: {
+                versionNumber: nextVersion,
+                summary: input.changeSummary ?? null,
+            },
+        });
+
+        return currentRow;
+    });
+}
+
+export async function revertProcedureTreatmentVersion(input: {
+    procedureId: number;
+    locale: 'pl' | 'en' | 'de';
+    versionId: number;
+    actorId?: number | null;
+}) {
+    return db.transaction(async (tx) => {
+        const versionRows = await tx
+            .select()
+            .from(procedureTreatmentVersions)
+            .where(
+                and(
+                    eq(procedureTreatmentVersions.id, input.versionId),
+                    eq(procedureTreatmentVersions.procedureId, input.procedureId),
+                    eq(procedureTreatmentVersions.locale, input.locale)
+                )
+            )
+            .limit(1)
+            .for('update');
+
+        if (!versionRows[0]) {
+            return null;
+        }
+
+        const snapshot = versionRows[0].snapshot as Record<string, unknown>;
+        const treatmentId = Number(versionRows[0].treatmentId);
+
+        const updatedRows = await tx
+            .update(procedureTreatments)
+            .set({
+                duration: (snapshot.duration as string | null) ?? null,
+                objective: (snapshot.objective as string | null) ?? null,
+                scope: (snapshot.scope as string | null) ?? null,
+                aboutProcedure: (snapshot.aboutProcedure as string | null) ?? null,
+                indications: (snapshot.indications as string | null) ?? null,
+                effects: (snapshot.effects as string | null) ?? null,
+                procedureCourse: (snapshot.procedureCourse as string | null) ?? null,
+                consultationAndQualification:
+                    (snapshot.consultationAndQualification as string | null) ?? null,
+                preparationForProcedure:
+                    (snapshot.preparationForProcedure as string | null) ?? null,
+                convalescence: (snapshot.convalescence as string | null) ?? null,
+                contraindications: (snapshot.contraindications as string | null) ?? null,
+                possibleComplications: (snapshot.possibleComplications as string | null) ?? null,
+                prerequisites: (snapshot.prerequisites as string[] | null) ?? [],
+                workflowInputs:
+                    (snapshot.workflowInputs as
+                        | typeof procedureTreatments.$inferInsert.workflowInputs
+                        | null) ?? [],
+                workflowOutputs:
+                    (snapshot.workflowOutputs as
+                        | typeof procedureTreatments.$inferInsert.workflowOutputs
+                        | null) ?? [],
+                workflowSteps:
+                    (snapshot.workflowSteps as
+                        | typeof procedureTreatments.$inferInsert.workflowSteps
+                        | null) ?? [],
+                workflowRoles:
+                    (snapshot.workflowRoles as
+                        | typeof procedureTreatments.$inferInsert.workflowRoles
+                        | null) ?? [],
+                workflowResponsibilities:
+                    (snapshot.workflowResponsibilities as
+                        | typeof procedureTreatments.$inferInsert.workflowResponsibilities
+                        | null) ?? [],
+                workflowApprovals:
+                    (snapshot.workflowApprovals as
+                        | typeof procedureTreatments.$inferInsert.workflowApprovals
+                        | null) ?? [],
+                workflowDependencies:
+                    (snapshot.workflowDependencies as
+                        | typeof procedureTreatments.$inferInsert.workflowDependencies
+                        | null) ?? [],
+                workflowAttachments:
+                    (snapshot.workflowAttachments as
+                        | typeof procedureTreatments.$inferInsert.workflowAttachments
+                        | null) ?? [],
+                customFieldDefinitions:
+                    (snapshot.customFieldDefinitions as
+                        | typeof procedureTreatments.$inferInsert.customFieldDefinitions
+                        | null) ?? [],
+                runtimeFieldSchema:
+                    (snapshot.runtimeFieldSchema as Record<string, unknown> | null) ?? null,
+                runtimeFieldValues:
+                    (snapshot.runtimeFieldValues as Record<string, unknown> | null) ?? null,
+                workflowVersion: Number(snapshot.workflowVersion ?? 1),
+                richContentBlocks:
+                    (snapshot.richContentBlocks as
+                        | typeof procedureTreatments.$inferInsert.richContentBlocks
+                        | null) ?? [],
+                editorialStatus:
+                    (snapshot.editorialStatus as
+                        | 'draft'
+                        | 'in_review'
+                        | 'approved'
+                        | 'scheduled'
+                        | 'published'
+                        | 'archived') ?? 'draft',
+                editorialNotes: (snapshot.editorialNotes as string | null) ?? null,
+                contentTags: (snapshot.contentTags as string[] | null) ?? [],
+                contentCategories: (snapshot.contentCategories as string[] | null) ?? [],
+                relatedTreatments: (snapshot.relatedTreatments as number[] | null) ?? [],
+                scheduledPublishAt:
+                    snapshot.scheduledPublishAt instanceof Date
+                        ? snapshot.scheduledPublishAt
+                        : null,
+                publishedAt: snapshot.publishedAt instanceof Date ? snapshot.publishedAt : null,
+                unpublishedAt:
+                    snapshot.unpublishedAt instanceof Date ? snapshot.unpublishedAt : null,
+                approvedBy: (snapshot.approvedBy as number | null) ?? null,
+                approvedAt: snapshot.approvedAt instanceof Date ? snapshot.approvedAt : null,
+                updatedBy: input.actorId ?? null,
+                updatedAt: new Date(),
+            })
+            .where(eq(procedureTreatments.id, treatmentId))
+            .returning();
+
+        await tx.insert(procedureTreatmentAuditLogs).values({
+            treatmentId,
+            procedureId: input.procedureId,
+            locale: input.locale,
+            action: 'revert',
+            actorId: input.actorId ?? null,
+            metadata: { versionId: input.versionId },
+        });
+
+        return updatedRows[0] ?? null;
+    });
 }
 
 export async function deleteProcedure(id: number) {

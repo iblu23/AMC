@@ -44,6 +44,7 @@ import ProcedureNameSelect, {
 import ProcedureSeoFields, { type SeoFormData } from '../../components/admin/ProcedureSeoFields';
 import ProcedureImagePicker from '../../components/admin/ProcedureImagePicker';
 import ManagedSubcategoryField from '../../components/admin/ManagedSubcategoryField';
+import ProcedureDesignerModal from '../../components/admin/ProcedureDesignerModal';
 import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
 import { ADMIN_MODAL_HEADER_P6_CLASS } from '@/components/admin/sharedClasses';
 import { useManagedSubcategories } from '@/hooks/useManagedSubcategories';
@@ -78,7 +79,7 @@ export default function ProceduresManager() {
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
     const [showStaffModal, setShowStaffModal] = useState(false);
-    const [editingProcedure, setEditingProcedure] = useState<Procedure | null>(null);
+    const [editingProcedure] = useState<Procedure | null>(null);
     const [selectedProcedure, setSelectedProcedure] = useState<Procedure | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
     const deferredSearchQuery = useDeferredValue(searchQuery);
@@ -90,6 +91,10 @@ export default function ProceduresManager() {
         []
     );
     const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
+    const [designerModal, setDesignerModal] = useState<{
+        open: boolean;
+        procedureId?: number;
+    }>({ open: false });
 
     const [formData, setFormData] = useState({
         name: '',
@@ -147,8 +152,12 @@ export default function ProceduresManager() {
     const [deletingCategory, setDeletingCategory] = useState(false);
     const [procedureDeleteConfirm, setProcedureDeleteConfirm] = useState<Procedure | null>(null);
     const [deletingProcedureId, setDeletingProcedureId] = useState<number | null>(null);
-    const { subcategories: managedSubcategories, createSubcategory, updateSubcategory, deleteSubcategory } =
-        useManagedSubcategories();
+    const {
+        subcategories: managedSubcategories,
+        createSubcategory,
+        updateSubcategory,
+        deleteSubcategory,
+    } = useManagedSubcategories();
 
     const orderedManagedSubcategories = useMemo(
         () =>
@@ -230,70 +239,53 @@ export default function ProceduresManager() {
     };
 
     const handleEdit = (procedure: Procedure) => {
-        setEditingProcedure(procedure);
-        setAddingProcedureName(false);
-        setNewProcedureName('');
-        setFormData({
-            name: procedure.name,
-            category: procedure.category || '',
-            subcategory: procedure.subcategory || '',
-            description: procedure.description || '',
-            requirements: procedure.requirements || '',
-            preparations: procedure.preparations || '',
-            contraindications: procedure.contraindications || '',
-            adverse_events: procedure.adverse_events || '',
-            duration_minutes: procedure.duration_minutes,
-            staff_ids: ensureArray(procedure.assigned_staff_ids ?? procedure.staff_ids),
-            is_active: Boolean(procedure.is_active),
-            is_featured: Boolean(procedure.is_featured),
-        });
-        setSeoData({
-            seo_title: procedure.seo_title || '',
-            seo_description: procedure.seo_description || '',
-            seo_keywords: procedure.seo_keywords || '',
-            canonical_url: procedure.canonical_url || '',
-            og_title: procedure.og_title || '',
-            og_description: procedure.og_description || '',
-            og_image_alt: procedure.og_image_alt || '',
-            image_alt: procedure.image_alt || '',
-        });
-        setProcedureSlug(procedure.slug || '');
-        setImagePreview(procedure.image_url || null);
-        setShowForm(true);
+        setDesignerModal({ open: true, procedureId: procedure.id });
     };
 
     const handleNew = () => {
-        setEditingProcedure(null);
-        setAddingProcedureName(false);
-        setNewProcedureName('');
-        setFormData({
-            name: '',
-            category: categoryFilter || '',
-            subcategory: '',
-            description: '',
-            requirements: '',
-            preparations: '',
-            contraindications: '',
-            adverse_events: '',
-            duration_minutes: 60,
-            staff_ids: [],
-            is_active: true,
-            is_featured: false,
+        setDesignerModal({ open: true });
+    };
+
+    const handleOptimisticDesignerChange = ({
+        mode,
+        procedure,
+    }: {
+        mode: 'create' | 'update';
+        procedure: Procedure;
+    }) => {
+        const previous = procedures;
+
+        if (mode === 'create') {
+            setProcedures((prev) => [procedure, ...prev]);
+        } else {
+            setProcedures((prev) =>
+                prev.map((item) => (item.id === procedure.id ? { ...item, ...procedure } : item))
+            );
+        }
+
+        return () => setProcedures(previous);
+    };
+
+    const handleDesignerPersisted = (persisted: Procedure) => {
+        setProcedures((prev) => {
+            const hasExisting = prev.some((item) => item.id === persisted.id);
+
+            if (hasExisting) {
+                return prev.map((item) => (item.id === persisted.id ? persisted : item));
+            }
+
+            const withoutOptimistic = prev.filter(
+                (item) => !(item.id < 0 && item.name.trim() === persisted.name.trim())
+            );
+
+            return [persisted, ...withoutOptimistic];
         });
-        setSeoData({
-            seo_title: '',
-            seo_description: '',
-            seo_keywords: '',
-            canonical_url: '',
-            og_title: '',
-            og_description: '',
-            og_image_alt: '',
-            image_alt: '',
+
+        setSaveStatus({
+            type: 'success',
+            message: persisted.id ? 'Zabieg zapisany w nowym edytorze' : 'Zabieg utworzony',
         });
-        setProcedureSlug('');
-        setImageFile(null);
-        setImagePreview(null);
-        setShowForm(true);
+        setTimeout(() => setSaveStatus(null), 4000);
     };
 
     const handleManageStaff = (procedure: Procedure) => {
@@ -1145,6 +1137,14 @@ export default function ProceduresManager() {
                 onSave={() => {}}
                 successMessage={saveStatus?.type === 'success' ? saveStatus.message : undefined}
                 errorMessage={saveStatus?.type === 'error' ? saveStatus.message : undefined}
+            />
+
+            <ProcedureDesignerModal
+                isOpen={designerModal.open}
+                procedureId={designerModal.procedureId}
+                onClose={() => setDesignerModal({ open: false })}
+                onOptimisticChange={handleOptimisticDesignerChange}
+                onPersisted={handleDesignerPersisted}
             />
 
             {/* Form Modal */}

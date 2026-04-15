@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useEffect, useCallback } from 'react';
+import { useCallback } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { User } from 'lucide-react';
@@ -39,7 +39,7 @@ function DoctorAvatarCard({
             whileHover={{ y: -2, scale: 1.04 }}
             whileTap={{ scale: 0.97 }}
             transition={transition.spring}
-            className="group/doc flex flex-col items-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.30)] rounded-2xl p-2 sm:p-2.5 min-w-0 cursor-pointer"
+            className="group/doc flex h-full w-full min-w-0 flex-col items-center gap-1.5 rounded-2xl px-2.5 py-2.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.30)] sm:px-3 sm:py-3"
             style={{
                 borderRadius: radius.md,
                 background: isSelected ? color.activeCardBg : 'transparent',
@@ -103,11 +103,13 @@ function DoctorAvatarCard({
 
             {/* Name */}
             <span
-                className="block text-center truncate max-w-[80px] sm:max-w-[96px]"
+                className="block w-full text-center"
                 style={{
                     ...typography.doctorName,
                     fontFamily: typography.fontFamily.body,
                     color: isSelected ? color.plumDarker : color.plumDark,
+                    overflowWrap: 'anywhere',
+                    lineHeight: 1.3,
                 }}
                 title={displayName}
             >
@@ -117,11 +119,13 @@ function DoctorAvatarCard({
             {/* Specialization */}
             {specialization && (
                 <span
-                    className="block text-center truncate max-w-[80px] sm:max-w-[96px]"
+                    className="block w-full text-center"
                     style={{
                         ...typography.doctorSpec,
                         fontFamily: typography.fontFamily.body,
                         color: color.plumLight,
+                        overflowWrap: 'anywhere',
+                        lineHeight: 1.35,
                     }}
                     title={specialization}
                 >
@@ -152,7 +156,7 @@ function AllDoctorsCard({
             whileHover={{ y: -2, scale: 1.04 }}
             whileTap={{ scale: 0.97 }}
             transition={transition.spring}
-            className="group/doc flex flex-col items-center gap-1.5 outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.30)] rounded-2xl p-2 sm:p-2.5 min-w-0 cursor-pointer"
+            className="group/doc flex h-full w-full min-w-0 flex-col items-center gap-1.5 rounded-2xl px-2.5 py-2.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.30)] sm:px-3 sm:py-3"
             style={{
                 borderRadius: radius.md,
                 background: isSelected ? color.activeCardBg : 'transparent',
@@ -181,11 +185,13 @@ function AllDoctorsCard({
                 />
             </div>
             <span
-                className="block text-center truncate max-w-[80px] sm:max-w-[96px]"
+                className="block w-full text-center"
                 style={{
                     ...typography.doctorName,
                     fontFamily: typography.fontFamily.body,
                     color: isSelected ? color.plumDarker : color.plumDark,
+                    overflowWrap: 'anywhere',
+                    lineHeight: 1.3,
                 }}
             >
                 {label}
@@ -202,18 +208,6 @@ export default function DoctorSelectionCards({
     onSelect,
     t,
 }: DoctorSelectionCardProps) {
-    const scrollRef = useRef<HTMLDivElement>(null);
-    const needsScroll = doctors.length > doctorCard.scrollThreshold;
-
-    /* Scroll selected card into view */
-    useEffect(() => {
-        if (!scrollRef.current || selectedDoctorId === null) return;
-        const el = scrollRef.current.querySelector(`[data-doctor-id="${selectedDoctorId}"]`);
-        if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        }
-    }, [selectedDoctorId]);
-
     const handleKeyDown = useCallback(
         (e: React.KeyboardEvent) => {
             const allIds = [null, ...doctors.map((d) => d.id)];
@@ -251,26 +245,20 @@ export default function DoctorSelectionCards({
             tabIndex={0}
             className="outline-none"
         >
-            <div
-                ref={scrollRef}
-                className={`flex gap-1 sm:gap-2 ${needsScroll ? 'overflow-x-auto amc-scroll pb-2 snap-x snap-mandatory' : 'flex-wrap justify-center'}`}
-                style={{ scrollbarGutter: needsScroll ? 'stable' : undefined }}
-            >
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2 md:grid-cols-4 lg:grid-cols-6 lg:gap-2.5 xl:grid-cols-7 2xl:grid-cols-8">
                 {/* "All Doctors" option */}
-                <AllDoctorsCard
-                    isSelected={selectedDoctorId === null}
-                    onSelect={() => onSelect(null)}
-                    size={avatarSize}
-                    label={t('pricing.allDoctors', 'All doctors')}
-                />
+                <div className="min-w-0">
+                    <AllDoctorsCard
+                        isSelected={selectedDoctorId === null}
+                        onSelect={() => onSelect(null)}
+                        size={avatarSize}
+                        label={t('pricing.allDoctors', 'All doctors')}
+                    />
+                </div>
 
                 {/* Individual doctors */}
                 {doctors.map((doctor) => (
-                    <div
-                        key={doctor.id}
-                        data-doctor-id={doctor.id}
-                        className="snap-center shrink-0"
-                    >
+                    <div key={doctor.id} data-doctor-id={doctor.id} className="min-w-0">
                         <DoctorAvatarCard
                             doctor={doctor}
                             isSelected={doctor.id === selectedDoctorId}

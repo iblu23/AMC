@@ -107,6 +107,22 @@ export const priceChangeTypeEnum = pgEnum('price_change_type', [
     'doctor_override_update',
     'doctor_override_delete',
 ]);
+export const procedureTreatmentStatusEnum = pgEnum('procedure_treatment_status', [
+    'draft',
+    'in_review',
+    'approved',
+    'scheduled',
+    'published',
+    'archived',
+]);
+export const procedureTreatmentBlockTypeEnum = pgEnum('procedure_treatment_block_type', [
+    'rich_text',
+    'image',
+    'diagram',
+    'link',
+    'document',
+    'embed',
+]);
 
 // Staff Table
 export const staff = pgTable(
@@ -353,6 +369,249 @@ export const procedureSteps = pgTable(
     (table) => ({
         procedureIdx: index('procedure_steps_procedure_idx').on(table.procedureId),
         orderIdx: index('procedure_steps_order_idx').on(table.orderIndex),
+    })
+);
+
+// Procedure Treatments Table (editorially rich structured content)
+export const procedureTreatments = pgTable(
+    'procedure_treatments',
+    {
+        id: serial('id').primaryKey(),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        locale: varchar('locale', { length: 10 }).default('pl').notNull(),
+        duration: text('duration'),
+        objective: text('objective'),
+        scope: text('scope'),
+        aboutProcedure: text('about_procedure'),
+        indications: text('indications'),
+        effects: text('effects'),
+        procedureCourse: text('procedure_course'),
+        consultationAndQualification: text('consultation_and_qualification'),
+        preparationForProcedure: text('preparation_for_procedure'),
+        convalescence: text('convalescence'),
+        contraindications: text('contraindications'),
+        possibleComplications: text('possible_complications'),
+        prerequisites: json('prerequisites').$type<string[]>(),
+        workflowInputs: json('workflow_inputs').$type<
+            Array<{
+                id: string;
+                name: string;
+                type: string;
+                required: boolean;
+                defaultValue?: string | number | boolean | null;
+                description?: string;
+            }>
+        >(),
+        workflowOutputs: json('workflow_outputs').$type<
+            Array<{
+                id: string;
+                name: string;
+                type: string;
+                required?: boolean;
+                description?: string;
+            }>
+        >(),
+        workflowSteps: json('workflow_steps').$type<
+            Array<{
+                id: string;
+                order: number;
+                title: string;
+                description?: string;
+                details?: string;
+                roleId?: string;
+            }>
+        >(),
+        workflowRoles: json('workflow_roles').$type<
+            Array<{
+                id: string;
+                name: string;
+                responsibilities?: string[];
+            }>
+        >(),
+        workflowResponsibilities: json('workflow_responsibilities').$type<
+            Array<{
+                id: string;
+                roleId: string;
+                summary: string;
+            }>
+        >(),
+        workflowApprovals: json('workflow_approvals').$type<
+            Array<{
+                id: string;
+                roleId: string;
+                status: 'pending' | 'approved' | 'rejected' | 'not_required';
+                note?: string;
+                approvedAt?: string | null;
+                approvedBy?: number | null;
+            }>
+        >(),
+        workflowDependencies: json('workflow_dependencies').$type<
+            Array<{
+                id: string;
+                procedureId: number;
+                relation: 'blocks' | 'requires' | 'related';
+                note?: string;
+            }>
+        >(),
+        workflowAttachments: json('workflow_attachments').$type<
+            Array<{
+                id: string;
+                name: string;
+                url: string;
+                mimeType?: string;
+                sizeBytes?: number;
+                safe: boolean;
+            }>
+        >(),
+        customFieldDefinitions: json('custom_field_definitions').$type<
+            Array<{
+                id: string;
+                key: string;
+                label: string;
+                type: string;
+                section?: string;
+                required?: boolean;
+                condition?: Record<string, unknown> | null;
+                children?: unknown[];
+            }>
+        >(),
+        runtimeFieldSchema: json('runtime_field_schema').$type<Record<string, unknown> | null>(),
+        runtimeFieldValues: json('runtime_field_values').$type<Record<string, unknown> | null>(),
+        workflowVersion: integer('workflow_version').default(1).notNull(),
+        richContentBlocks: json('rich_content_blocks').$type<
+            Array<{
+                id: string;
+                type: 'rich_text' | 'image' | 'diagram' | 'link' | 'document' | 'embed';
+                title?: string;
+                content?: string;
+                url?: string;
+                imageId?: number;
+                alt?: string;
+                orderIndex?: number;
+                metadata?: Record<string, unknown>;
+            }>
+        >(),
+        editorialStatus: procedureTreatmentStatusEnum('editorial_status')
+            .default('draft')
+            .notNull(),
+        editorialNotes: text('editorial_notes'),
+        contentTags: json('content_tags').$type<string[]>(),
+        contentCategories: json('content_categories').$type<string[]>(),
+        relatedTreatments: json('related_treatments').$type<number[]>(),
+        scheduledPublishAt: timestamp('scheduled_publish_at'),
+        publishedAt: timestamp('published_at'),
+        unpublishedAt: timestamp('unpublished_at'),
+        approvedBy: integer('approved_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
+        approvedAt: timestamp('approved_at'),
+        createdBy: integer('created_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
+        updatedBy: integer('updated_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        uniqueProcedureLocaleIdx: uniqueIndex(
+            'procedure_treatments_procedure_locale_unique_idx'
+        ).on(table.procedureId, table.locale),
+        statusIdx: index('procedure_treatments_status_idx').on(table.editorialStatus),
+        publishedAtIdx: index('procedure_treatments_published_at_idx').on(table.publishedAt),
+        scheduledAtIdx: index('procedure_treatments_scheduled_at_idx').on(table.scheduledPublishAt),
+    })
+);
+
+export const procedureTreatmentVersions = pgTable(
+    'procedure_treatment_versions',
+    {
+        id: serial('id').primaryKey(),
+        treatmentId: integer('treatment_id')
+            .references(() => procedureTreatments.id, { onDelete: 'cascade' })
+            .notNull(),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        locale: varchar('locale', { length: 10 }).default('pl').notNull(),
+        versionNumber: integer('version_number').notNull(),
+        snapshot: json('snapshot').notNull(),
+        changeSummary: text('change_summary'),
+        createdBy: integer('created_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        treatmentVersionUniqueIdx: uniqueIndex('procedure_treatment_versions_unique_idx').on(
+            table.treatmentId,
+            table.versionNumber
+        ),
+        procedureVersionIdx: index('procedure_treatment_versions_procedure_idx').on(
+            table.procedureId
+        ),
+    })
+);
+
+export const procedureTreatmentComments = pgTable(
+    'procedure_treatment_comments',
+    {
+        id: serial('id').primaryKey(),
+        treatmentId: integer('treatment_id')
+            .references(() => procedureTreatments.id, { onDelete: 'cascade' })
+            .notNull(),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        locale: varchar('locale', { length: 10 }).default('pl').notNull(),
+        comment: text('comment').notNull(),
+        isResolved: integer('is_resolved').default(0).notNull(),
+        createdBy: integer('created_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
+        resolvedBy: integer('resolved_by').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
+        resolvedAt: timestamp('resolved_at'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        treatmentCommentIdx: index('procedure_treatment_comments_treatment_idx').on(
+            table.treatmentId
+        ),
+        resolvedIdx: index('procedure_treatment_comments_resolved_idx').on(table.isResolved),
+    })
+);
+
+export const procedureTreatmentAuditLogs = pgTable(
+    'procedure_treatment_audit_logs',
+    {
+        id: serial('id').primaryKey(),
+        treatmentId: integer('treatment_id').references(() => procedureTreatments.id, {
+            onDelete: 'cascade',
+        }),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        locale: varchar('locale', { length: 10 }).default('pl').notNull(),
+        action: varchar('action', { length: 64 }).notNull(),
+        actorId: integer('actor_id').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
+        diff: json('diff'),
+        metadata: json('metadata'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        procedureAuditIdx: index('procedure_treatment_audit_logs_procedure_idx').on(
+            table.procedureId
+        ),
+        actionIdx: index('procedure_treatment_audit_logs_action_idx').on(table.action),
+        createdAtIdx: index('procedure_treatment_audit_logs_created_at_idx').on(table.createdAt),
     })
 );
 
@@ -2299,6 +2558,10 @@ export const proceduresRelations = relations(procedures, ({ one, many }) => ({
     procedureSteps: many(procedureSteps),
     seoMetadata: one(procedureSeoMetadata),
     slugRedirects: many(procedureSlugRedirects),
+    treatments: many(procedureTreatments),
+    treatmentVersions: many(procedureTreatmentVersions),
+    treatmentComments: many(procedureTreatmentComments),
+    treatmentAuditLogs: many(procedureTreatmentAuditLogs),
     patientBookings: many(patientBookings),
     priceHistory: many(priceHistory),
 }));
@@ -2327,6 +2590,86 @@ export const procedureStepsRelations = relations(procedureSteps, ({ one }) => ({
         references: [images.id],
     }),
 }));
+
+export const procedureTreatmentsRelations = relations(procedureTreatments, ({ one, many }) => ({
+    procedure: one(procedures, {
+        fields: [procedureTreatments.procedureId],
+        references: [procedures.id],
+    }),
+    approvedByUser: one(adminUsers, {
+        fields: [procedureTreatments.approvedBy],
+        references: [adminUsers.id],
+    }),
+    createdByUser: one(adminUsers, {
+        fields: [procedureTreatments.createdBy],
+        references: [adminUsers.id],
+    }),
+    updatedByUser: one(adminUsers, {
+        fields: [procedureTreatments.updatedBy],
+        references: [adminUsers.id],
+    }),
+    versions: many(procedureTreatmentVersions),
+    comments: many(procedureTreatmentComments),
+    auditLogs: many(procedureTreatmentAuditLogs),
+}));
+
+export const procedureTreatmentVersionsRelations = relations(
+    procedureTreatmentVersions,
+    ({ one }) => ({
+        treatment: one(procedureTreatments, {
+            fields: [procedureTreatmentVersions.treatmentId],
+            references: [procedureTreatments.id],
+        }),
+        procedure: one(procedures, {
+            fields: [procedureTreatmentVersions.procedureId],
+            references: [procedures.id],
+        }),
+        createdByUser: one(adminUsers, {
+            fields: [procedureTreatmentVersions.createdBy],
+            references: [adminUsers.id],
+        }),
+    })
+);
+
+export const procedureTreatmentCommentsRelations = relations(
+    procedureTreatmentComments,
+    ({ one }) => ({
+        treatment: one(procedureTreatments, {
+            fields: [procedureTreatmentComments.treatmentId],
+            references: [procedureTreatments.id],
+        }),
+        procedure: one(procedures, {
+            fields: [procedureTreatmentComments.procedureId],
+            references: [procedures.id],
+        }),
+        createdByUser: one(adminUsers, {
+            fields: [procedureTreatmentComments.createdBy],
+            references: [adminUsers.id],
+        }),
+        resolvedByUser: one(adminUsers, {
+            fields: [procedureTreatmentComments.resolvedBy],
+            references: [adminUsers.id],
+        }),
+    })
+);
+
+export const procedureTreatmentAuditLogsRelations = relations(
+    procedureTreatmentAuditLogs,
+    ({ one }) => ({
+        treatment: one(procedureTreatments, {
+            fields: [procedureTreatmentAuditLogs.treatmentId],
+            references: [procedureTreatments.id],
+        }),
+        procedure: one(procedures, {
+            fields: [procedureTreatmentAuditLogs.procedureId],
+            references: [procedures.id],
+        }),
+        actor: one(adminUsers, {
+            fields: [procedureTreatmentAuditLogs.actorId],
+            references: [adminUsers.id],
+        }),
+    })
+);
 
 export const staffProceduresRelations = relations(staffProcedures, ({ one }) => ({
     staff: one(staff, {

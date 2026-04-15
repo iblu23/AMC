@@ -1,7 +1,14 @@
 import { logger } from '@/lib/client-logger';
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { adminApi, type Procedure, type ProcedureStep, type Staff } from '../../services/adminApi';
+import {
+    adminApi,
+    type Procedure,
+    type ProcedureStep,
+    type Staff,
+    type ProcedureTreatmentComment,
+    type ProcedureTreatmentVersion,
+} from '../../services/adminApi';
 import { generateSeoSlug } from '../../lib/procedureSeo';
 import {
     ArrowLeft,
@@ -12,9 +19,9 @@ import {
     Upload,
     X,
     Image as ImageIcon,
-    Clock,
     Users,
     Layers,
+    Info,
 } from 'lucide-react';
 import ProcedureCategorySelect from './ProcedureCategorySelect';
 import ProcedureImagePicker from './ProcedureImagePicker';
@@ -41,6 +48,17 @@ interface LocalStep {
     keepImageInGallery?: boolean;
 }
 
+type EditorialStatus = 'draft' | 'in_review' | 'approved' | 'scheduled' | 'published' | 'archived';
+
+interface TreatmentBlock {
+    id: string;
+    type: 'rich_text' | 'image' | 'diagram' | 'link' | 'document' | 'embed';
+    title: string;
+    content: string;
+    url: string;
+    alt: string;
+}
+
 export default function ProcedureEditor({ procedureId, onBack, onSave }: ProcedureEditorProps) {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -53,6 +71,11 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         stepId: string;
         hasImage: boolean;
     } | null>(null);
+    const [relatedProcedures, setRelatedProcedures] = useState<Procedure[]>([]);
+    const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+    const [treatmentVersions, setTreatmentVersions] = useState<ProcedureTreatmentVersion[]>([]);
+    const [treatmentComments, setTreatmentComments] = useState<ProcedureTreatmentComment[]>([]);
+    const [newComment, setNewComment] = useState('');
 
     // Form state
     const [formData, setFormData] = useState({
@@ -69,6 +92,31 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         is_active: true,
         is_featured: false,
     });
+    const [treatmentData, setTreatmentData] = useState({
+        locale: 'pl' as 'pl' | 'en' | 'de',
+        duration: '',
+        about_procedure: '',
+        indications: '',
+        effects: '',
+        procedure_course: '',
+        consultation_and_qualification: '',
+        preparation_for_procedure: '',
+        convalescence: '',
+        contraindications: '',
+        possible_complications: '',
+        editorial_notes: '',
+        content_tags: [] as string[],
+        content_categories: [] as string[],
+        related_treatments: [] as number[],
+        rich_content_blocks: [] as TreatmentBlock[],
+    });
+    const [workflowData, setWorkflowData] = useState({
+        editorial_status: 'draft' as EditorialStatus,
+        scheduled_publish_at: '',
+        published_at: '',
+        unpublished_at: '',
+        change_summary: '',
+    });
     const [mainImage, setMainImage] = useState<File | null>(null);
     const [mainImagePreview, setMainImagePreview] = useState<string | null>(null);
     const [showImagePicker, setShowImagePicker] = useState(false);
@@ -82,12 +130,57 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         loadData();
     }, [procedureId]);
 
+    useEffect(() => {
+        const key = `procedure-editor-draft-${procedureId ?? 'new'}`;
+        if (procedureId) {
+            return;
+        }
+
+        try {
+            const raw = localStorage.getItem(key);
+            if (!raw) return;
+            const parsed = JSON.parse(raw) as {
+                formData?: typeof formData;
+                treatmentData?: typeof treatmentData;
+                workflowData?: typeof workflowData;
+                steps?: LocalStep[];
+            };
+            if (parsed.formData) setFormData(parsed.formData);
+            if (parsed.treatmentData) setTreatmentData(parsed.treatmentData);
+            if (parsed.workflowData) setWorkflowData(parsed.workflowData);
+            if (parsed.steps) setSteps(parsed.steps);
+        } catch (error) {
+            logger.warn('Failed to restore procedure draft', { error });
+        }
+    }, [procedureId]);
+
+    useEffect(() => {
+        const timeout = window.setTimeout(() => {
+            const key = `procedure-editor-draft-${procedureId ?? 'new'}`;
+            const draft = {
+                formData,
+                treatmentData,
+                workflowData,
+                steps,
+            };
+            localStorage.setItem(key, JSON.stringify(draft));
+        }, 1200);
+
+        return () => window.clearTimeout(timeout);
+    }, [procedureId, formData, treatmentData, workflowData, steps]);
+
     const loadData = async () => {
         try {
             setLoading(true);
 
-            const staffRes = await adminApi.getStaff(false);
+            const [staffRes, proceduresRes] = await Promise.all([
+                adminApi.getStaff(false),
+                adminApi.getProcedures({ activeOnly: true }),
+            ]);
             setStaff(staffRes.data || []);
+            setRelatedProcedures(
+                (proceduresRes.data || []).filter((item) => item.id !== procedureId)
+            );
 
             if (procedureId) {
                 // Load existing procedure
@@ -113,6 +206,38 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         is_active: Boolean(proc.is_active),
                         is_featured: Boolean(proc.is_featured),
                     });
+                    if (proc.treatment) {
+                        setTreatmentData({
+                            locale: proc.treatment.locale ?? 'pl',
+                            duration: proc.treatment.duration || '',
+                            about_procedure: proc.treatment.about_procedure || '',
+                            indications: proc.treatment.indications || '',
+                            effects: proc.treatment.effects || '',
+                            procedure_course: proc.treatment.procedure_course || '',
+                            consultation_and_qualification:
+                                proc.treatment.consultation_and_qualification || '',
+                            preparation_for_procedure:
+                                proc.treatment.preparation_for_procedure || '',
+                            convalescence: proc.treatment.convalescence || '',
+                            contraindications: proc.treatment.contraindications || '',
+                            possible_complications: proc.treatment.possible_complications || '',
+                            editorial_notes: proc.treatment.editorial_notes || '',
+                            content_tags: proc.treatment.content_tags || [],
+                            content_categories: proc.treatment.content_categories || [],
+                            related_treatments: proc.treatment.related_treatments || [],
+                            rich_content_blocks:
+                                (proc.treatment.rich_content_blocks as
+                                    | TreatmentBlock[]
+                                    | undefined) || [],
+                        });
+                        setWorkflowData({
+                            editorial_status: proc.treatment.editorial_status || 'draft',
+                            scheduled_publish_at: proc.treatment.scheduled_publish_at || '',
+                            published_at: proc.treatment.published_at || '',
+                            unpublished_at: proc.treatment.unpublished_at || '',
+                            change_summary: '',
+                        });
+                    }
                     setMainImagePreview(proc.image_url || null);
                 }
 
@@ -128,12 +253,59 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         }))
                     );
                 }
+
+                const [versionsRes, commentsRes] = await Promise.all([
+                    adminApi.getProcedureTreatmentVersions(procedureId, {
+                        locale: treatmentData.locale,
+                    }),
+                    adminApi.getProcedureTreatmentVersions(procedureId, {
+                        locale: treatmentData.locale,
+                        includeComments: true,
+                    }),
+                ]);
+
+                setTreatmentVersions((versionsRes.data as ProcedureTreatmentVersion[]) || []);
+                setTreatmentComments((commentsRes.data as ProcedureTreatmentComment[]) || []);
             }
         } catch (err) {
             logger.error('Failed to load data:', { error: err });
             setError('Nie udało się załadować danych');
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleAddComment = async () => {
+        if (!procedureId || !newComment.trim()) return;
+        try {
+            await adminApi.addProcedureTreatmentComment(procedureId, {
+                locale: treatmentData.locale,
+                comment: newComment.trim(),
+            });
+            const commentsRes = await adminApi.getProcedureTreatmentVersions(procedureId, {
+                locale: treatmentData.locale,
+                includeComments: true,
+            });
+            setTreatmentComments((commentsRes.data as ProcedureTreatmentComment[]) || []);
+            setNewComment('');
+        } catch (error) {
+            logger.error('Failed to add treatment comment', { error });
+        }
+    };
+
+    const handleRevertVersion = async (versionId: number) => {
+        if (!procedureId) return;
+        try {
+            await adminApi.revertProcedureTreatmentVersion(
+                procedureId,
+                versionId,
+                treatmentData.locale
+            );
+            await loadData();
+            setSuccess('Przywrócono wersję treści zabiegu');
+        } catch (error) {
+            logger.error('Failed to revert treatment version', { error });
+            setError('Nie udało się przywrócić wersji');
         }
     };
 
@@ -280,12 +452,102 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         setShowImagePicker(false);
     };
 
+    const parseCsvList = (value: string): string[] =>
+        value
+            .split(',')
+            .map((item) => item.trim())
+            .filter((item) => item.length > 0);
+
+    const addTreatmentBlock = () => {
+        setTreatmentData((prev) => ({
+            ...prev,
+            rich_content_blocks: [
+                ...prev.rich_content_blocks,
+                {
+                    id: `block-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                    type: 'rich_text',
+                    title: '',
+                    content: '',
+                    url: '',
+                    alt: '',
+                },
+            ],
+        }));
+    };
+
+    const updateTreatmentBlock = (id: string, updates: Partial<TreatmentBlock>) => {
+        setTreatmentData((prev) => ({
+            ...prev,
+            rich_content_blocks: prev.rich_content_blocks.map((block) =>
+                block.id === id ? { ...block, ...updates } : block
+            ),
+        }));
+    };
+
+    const removeTreatmentBlock = (id: string) => {
+        setTreatmentData((prev) => ({
+            ...prev,
+            rich_content_blocks: prev.rich_content_blocks.filter((block) => block.id !== id),
+        }));
+    };
+
+    const toggleRelatedTreatment = (id: number) => {
+        setTreatmentData((prev) => ({
+            ...prev,
+            related_treatments: prev.related_treatments.includes(id)
+                ? prev.related_treatments.filter((item) => item !== id)
+                : [...prev.related_treatments, id],
+        }));
+    };
+
+    const fieldClassName = (field: string) =>
+        `w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent ${
+            validationErrors[field] ? 'border-red-500 bg-red-50' : ''
+        }`;
+
+    const renderFieldLabel = (label: string, required = false, tooltip?: string) => (
+        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+            {label} {required && <span className="text-red-600">*</span>}
+            {tooltip && (
+                <span className="ml-1 inline-flex align-middle text-[#8FA0B4]" title={tooltip}>
+                    <Info size={14} />
+                </span>
+            )}
+        </label>
+    );
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        const nextErrors: Record<string, string> = {};
         if (!formData.name.trim()) {
-            setError('Nazwa zabiegu jest wymagana');
+            nextErrors.name = 'Nazwa zabiegu jest wymagana';
+        }
+
+        if (!treatmentData.duration.trim()) nextErrors.duration = 'Pole wymagane';
+        if (!treatmentData.about_procedure.trim()) nextErrors.about_procedure = 'Pole wymagane';
+        if (!treatmentData.indications.trim()) nextErrors.indications = 'Pole wymagane';
+        if (!treatmentData.effects.trim()) nextErrors.effects = 'Pole wymagane';
+        if (!treatmentData.procedure_course.trim()) nextErrors.procedure_course = 'Pole wymagane';
+        if (!treatmentData.consultation_and_qualification.trim()) {
+            nextErrors.consultation_and_qualification = 'Pole wymagane';
+        }
+        if (!treatmentData.preparation_for_procedure.trim()) {
+            nextErrors.preparation_for_procedure = 'Pole wymagane';
+        }
+        if (!treatmentData.convalescence.trim()) nextErrors.convalescence = 'Pole wymagane';
+        if (!treatmentData.contraindications.trim()) {
+            nextErrors.contraindications = 'Pole wymagane';
+        }
+        if (!treatmentData.possible_complications.trim()) {
+            nextErrors.possible_complications = 'Pole wymagane';
+        }
+
+        if (Object.keys(nextErrors).length > 0) {
+            setValidationErrors(nextErrors);
+            setError('Uzupełnij wymagane pola redakcyjne zabiegu');
             return;
         }
+        setValidationErrors({});
 
         setSaving(true);
         setError(null);
@@ -294,15 +556,19 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         try {
             // First, save the main procedure
             const procedureFormData = new FormData();
+            const durationFromEditorial = treatmentData.duration.match(/\d+/);
+            const normalizedDurationMinutes = durationFromEditorial
+                ? parseInt(durationFromEditorial[0], 10)
+                : formData.duration_minutes;
             procedureFormData.append('name', formData.name);
             procedureFormData.append('category', formData.category);
             procedureFormData.append('subcategory', formData.subcategory);
-            procedureFormData.append('description', formData.description);
-            procedureFormData.append('requirements', formData.requirements);
-            procedureFormData.append('preparations', formData.preparations);
-            procedureFormData.append('contraindications', formData.contraindications);
-            procedureFormData.append('adverse_events', formData.adverse_events);
-            procedureFormData.append('duration_minutes', String(formData.duration_minutes));
+            procedureFormData.append('description', treatmentData.about_procedure);
+            procedureFormData.append('requirements', treatmentData.preparation_for_procedure);
+            procedureFormData.append('preparations', treatmentData.preparation_for_procedure);
+            procedureFormData.append('contraindications', treatmentData.contraindications);
+            procedureFormData.append('adverse_events', treatmentData.possible_complications);
+            procedureFormData.append('duration_minutes', String(normalizedDurationMinutes));
             procedureFormData.append('staff_ids', JSON.stringify(formData.staff_ids));
             procedureFormData.append('is_active', formData.is_active ? 'true' : 'false');
             procedureFormData.append('is_featured', formData.is_featured ? 'true' : 'false');
@@ -310,6 +576,33 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             if (resolvedSlug) {
                 procedureFormData.append('slug', resolvedSlug);
             }
+
+            procedureFormData.append(
+                'treatment',
+                JSON.stringify({
+                    locale: treatmentData.locale,
+                    duration: treatmentData.duration,
+                    about_procedure: treatmentData.about_procedure,
+                    indications: treatmentData.indications,
+                    effects: treatmentData.effects,
+                    procedure_course: treatmentData.procedure_course,
+                    consultation_and_qualification: treatmentData.consultation_and_qualification,
+                    preparation_for_procedure: treatmentData.preparation_for_procedure,
+                    convalescence: treatmentData.convalescence,
+                    contraindications: treatmentData.contraindications,
+                    possible_complications: treatmentData.possible_complications,
+                    rich_content_blocks: treatmentData.rich_content_blocks,
+                    editorial_status: workflowData.editorial_status,
+                    editorial_notes: treatmentData.editorial_notes,
+                    content_tags: treatmentData.content_tags,
+                    content_categories: treatmentData.content_categories,
+                    related_treatments: treatmentData.related_treatments,
+                    scheduled_publish_at: workflowData.scheduled_publish_at || null,
+                    published_at: workflowData.published_at || null,
+                    unpublished_at: workflowData.unpublished_at || null,
+                    change_summary: workflowData.change_summary,
+                })
+            );
             if (mainImage) {
                 procedureFormData.append('image', mainImage);
             } else if (mainImagePreview && !procedureId) {
@@ -376,6 +669,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             }
 
             setSuccess('Zabieg został zapisany pomyślnie');
+            localStorage.removeItem(`procedure-editor-draft-${procedureId ?? 'new'}`);
             onSave?.();
 
             // Reload data to get fresh IDs
@@ -506,7 +800,6 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                 placeholder="np. Lifting twarzy"
                             />
                         </div>
-
                         <div>
                             <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                 Kategoria
@@ -533,125 +826,422 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         </div>
                     </div>
 
-                    <div className="mt-4">
-                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                            Opis
-                        </label>
-                        <textarea
-                            value={formData.description}
-                            onChange={(e) =>
-                                setFormData({ ...formData, description: e.target.value })
-                            }
-                            rows={8}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
-                            placeholder="Szczegółowy opis zabiegu..."
-                        />
-                    </div>
-
-                    <div className="mt-4">
-                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                            Wymagania przygotowawcze
-                        </label>
-                        <input
-                            type="text"
-                            value={formData.requirements}
-                            onChange={(e) =>
-                                setFormData({ ...formData, requirements: e.target.value })
-                            }
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                            placeholder='np. "Na czczo", "Bez makijażu"'
-                        />
-                    </div>
-
-                    <div className="mt-4">
-                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                            Przygotowania do zabiegu
-                        </label>
-                        <textarea
-                            value={formData.preparations}
-                            onChange={(e) =>
-                                setFormData({ ...formData, preparations: e.target.value })
-                            }
-                            rows={8}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
-                            placeholder="Wpisz zalecenia przygotowawcze przed zabiegiem..."
-                        />
-                    </div>
-
-                    <div className="mt-4">
-                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                            Przeciwwskazania
-                        </label>
-                        <textarea
-                            value={formData.contraindications}
-                            onChange={(e) =>
-                                setFormData({ ...formData, contraindications: e.target.value })
-                            }
-                            rows={8}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
-                            placeholder="Wpisz przeciwwskazania do zabiegu..."
-                        />
-                    </div>
-
-                    <div className="mt-4">
-                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
-                            Zdarzenia niepożądane
-                        </label>
-                        <textarea
-                            value={formData.adverse_events}
-                            onChange={(e) =>
-                                setFormData({ ...formData, adverse_events: e.target.value })
-                            }
-                            rows={8}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
-                            placeholder="Wpisz możliwe zdarzenia niepożądane po zabiegu..."
-                        />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4 mt-4">
-                        <div>
-                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1 flex items-center gap-1">
-                                <Clock size={14} /> Czas trwania (min)
-                            </label>
+                    <div className="mt-4 flex flex-wrap items-end gap-4">
+                        <label className="flex items-center gap-2 p-2">
                             <input
-                                type="number"
-                                value={formData.duration_minutes}
+                                type="checkbox"
+                                checked={formData.is_active}
                                 onChange={(e) =>
-                                    setFormData({
-                                        ...formData,
-                                        duration_minutes: parseInt(e.target.value) || 60,
-                                    })
+                                    setFormData({ ...formData, is_active: e.target.checked })
                                 }
-                                min="15"
-                                step="15"
-                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
+                            />
+                            <span className="text-sm font-medium text-[#5A6A7E]">Aktywny</span>
+                        </label>
+                        <label className="flex items-center gap-2 p-2">
+                            <input
+                                type="checkbox"
+                                checked={formData.is_featured}
+                                onChange={(e) =>
+                                    setFormData({ ...formData, is_featured: e.target.checked })
+                                }
+                                className="w-4 h-4 text-amber-500 rounded focus:ring-amber-500"
+                            />
+                            <span className="text-sm font-medium text-[#5A6A7E]">Wyróżniony</span>
+                        </label>
+                    </div>
+                    <div className="border-t border-[#DDE2E8] mt-8 pt-6 space-y-6">
+                        <div className="flex items-center justify-between gap-3">
+                            <h3 className="text-lg font-semibold text-[#1A2332]">
+                                Opis redakcyjny zabiegu
+                            </h3>
+                            <div className="text-xs text-[#5A6A7E]">
+                                Sekcje wymagane oznaczone <span className="text-red-600">*</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            {renderFieldLabel(
+                                'Czas trwania',
+                                true,
+                                'Opisowy czas trwania w języku pacjenta'
+                            )}
+                            <input
+                                aria-label="Czas trwania zabiegu"
+                                value={treatmentData.duration}
+                                onChange={(e) =>
+                                    setTreatmentData((prev) => ({
+                                        ...prev,
+                                        duration: e.target.value,
+                                    }))
+                                }
+                                className={fieldClassName('duration')}
+                                placeholder="np. 60-90 minut"
                             />
                         </div>
-                        <div className="flex items-end gap-4">
-                            <label className="flex items-center gap-2 p-2">
-                                <input
-                                    type="checkbox"
-                                    checked={formData.is_active}
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                {renderFieldLabel('Status redakcyjny', true)}
+                                <select
+                                    aria-label="Status redakcyjny"
+                                    value={workflowData.editorial_status}
                                     onChange={(e) =>
-                                        setFormData({ ...formData, is_active: e.target.checked })
+                                        setWorkflowData((prev) => ({
+                                            ...prev,
+                                            editorial_status: e.target.value as EditorialStatus,
+                                        }))
                                     }
-                                    className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
-                                />
-                                <span className="text-sm font-medium text-[#5A6A7E]">Aktywny</span>
-                            </label>
-                            <label className="flex items-center gap-2 p-2">
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394]"
+                                >
+                                    <option value="draft">Szkic</option>
+                                    <option value="in_review">W recenzji</option>
+                                    <option value="approved">Zatwierdzony</option>
+                                    <option value="scheduled">Zaplanowany</option>
+                                    <option value="published">Opublikowany</option>
+                                    <option value="archived">Zarchiwizowany</option>
+                                </select>
+                            </div>
+                            <div>
+                                {renderFieldLabel(
+                                    'Podsumowanie zmiany',
+                                    false,
+                                    'Wersjonowanie i audyt'
+                                )}
                                 <input
-                                    type="checkbox"
-                                    checked={formData.is_featured}
+                                    aria-label="Podsumowanie zmiany"
+                                    value={workflowData.change_summary}
                                     onChange={(e) =>
-                                        setFormData({ ...formData, is_featured: e.target.checked })
+                                        setWorkflowData((prev) => ({
+                                            ...prev,
+                                            change_summary: e.target.value,
+                                        }))
                                     }
-                                    className="w-4 h-4 text-amber-500 rounded focus:ring-amber-500"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394]"
+                                    placeholder="Krótki opis zmian"
                                 />
-                                <span className="text-sm font-medium text-[#5A6A7E]">
-                                    Wyróżniony
-                                </span>
-                            </label>
+                            </div>
+                        </div>
+
+                        {workflowData.editorial_status === 'scheduled' && (
+                            <div>
+                                {renderFieldLabel('Planowana publikacja', true)}
+                                <input
+                                    type="datetime-local"
+                                    aria-label="Data planowanej publikacji"
+                                    value={workflowData.scheduled_publish_at}
+                                    onChange={(e) =>
+                                        setWorkflowData((prev) => ({
+                                            ...prev,
+                                            scheduled_publish_at: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394]"
+                                />
+                            </div>
+                        )}
+
+                        <div>
+                            {renderFieldLabel('Uwagi redakcyjne', false)}
+                            <textarea
+                                aria-label="Uwagi redakcyjne"
+                                value={treatmentData.editorial_notes}
+                                onChange={(e) =>
+                                    setTreatmentData((prev) => ({
+                                        ...prev,
+                                        editorial_notes: e.target.value,
+                                    }))
+                                }
+                                rows={4}
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394]"
+                            />
+                        </div>
+
+                        <div>
+                            {renderFieldLabel('O zabiegu', true)}
+                            <textarea
+                                aria-label="O zabiegu"
+                                value={treatmentData.about_procedure}
+                                onChange={(e) =>
+                                    setTreatmentData((prev) => ({
+                                        ...prev,
+                                        about_procedure: e.target.value,
+                                    }))
+                                }
+                                rows={5}
+                                className={fieldClassName('about_procedure')}
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                {renderFieldLabel('Dla kogo jest zabieg (wskazania)', true)}
+                                <textarea
+                                    aria-label="Wskazania"
+                                    value={treatmentData.indications}
+                                    onChange={(e) =>
+                                        setTreatmentData((prev) => ({
+                                            ...prev,
+                                            indications: e.target.value,
+                                        }))
+                                    }
+                                    rows={5}
+                                    className={fieldClassName('indications')}
+                                />
+                            </div>
+                            <div>
+                                {renderFieldLabel('Efekty', true)}
+                                <textarea
+                                    aria-label="Efekty zabiegu"
+                                    value={treatmentData.effects}
+                                    onChange={(e) =>
+                                        setTreatmentData((prev) => ({
+                                            ...prev,
+                                            effects: e.target.value,
+                                        }))
+                                    }
+                                    rows={5}
+                                    className={fieldClassName('effects')}
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            {renderFieldLabel('Przebieg zabiegu', true)}
+                            <textarea
+                                aria-label="Przebieg zabiegu"
+                                value={treatmentData.procedure_course}
+                                onChange={(e) =>
+                                    setTreatmentData((prev) => ({
+                                        ...prev,
+                                        procedure_course: e.target.value,
+                                    }))
+                                }
+                                rows={5}
+                                className={fieldClassName('procedure_course')}
+                            />
+                        </div>
+
+                        <div>
+                            {renderFieldLabel('Konsultacja i kwalifikacja', true)}
+                            <textarea
+                                aria-label="Konsultacja i kwalifikacja"
+                                value={treatmentData.consultation_and_qualification}
+                                onChange={(e) =>
+                                    setTreatmentData((prev) => ({
+                                        ...prev,
+                                        consultation_and_qualification: e.target.value,
+                                    }))
+                                }
+                                rows={5}
+                                className={fieldClassName('consultation_and_qualification')}
+                            />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                {renderFieldLabel('Przygotowanie do zabiegu', true)}
+                                <textarea
+                                    aria-label="Przygotowanie do zabiegu"
+                                    value={treatmentData.preparation_for_procedure}
+                                    onChange={(e) =>
+                                        setTreatmentData((prev) => ({
+                                            ...prev,
+                                            preparation_for_procedure: e.target.value,
+                                        }))
+                                    }
+                                    rows={5}
+                                    className={fieldClassName('preparation_for_procedure')}
+                                />
+                            </div>
+                            <div>
+                                {renderFieldLabel('Rekonwalescencja', true)}
+                                <textarea
+                                    aria-label="Rekonwalescencja"
+                                    value={treatmentData.convalescence}
+                                    onChange={(e) =>
+                                        setTreatmentData((prev) => ({
+                                            ...prev,
+                                            convalescence: e.target.value,
+                                        }))
+                                    }
+                                    rows={5}
+                                    className={fieldClassName('convalescence')}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                {renderFieldLabel('Przeciwwskazania', true)}
+                                <textarea
+                                    aria-label="Przeciwwskazania"
+                                    value={treatmentData.contraindications}
+                                    onChange={(e) =>
+                                        setTreatmentData((prev) => ({
+                                            ...prev,
+                                            contraindications: e.target.value,
+                                        }))
+                                    }
+                                    rows={5}
+                                    className={fieldClassName('contraindications')}
+                                />
+                            </div>
+                            <div>
+                                {renderFieldLabel('Możliwe powikłania', true)}
+                                <textarea
+                                    aria-label="Możliwe powikłania"
+                                    value={treatmentData.possible_complications}
+                                    onChange={(e) =>
+                                        setTreatmentData((prev) => ({
+                                            ...prev,
+                                            possible_complications: e.target.value,
+                                        }))
+                                    }
+                                    rows={5}
+                                    className={fieldClassName('possible_complications')}
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                {renderFieldLabel(
+                                    'Tagi (po przecinku)',
+                                    false,
+                                    'Pomaga filtrować i indeksować treści'
+                                )}
+                                <input
+                                    aria-label="Tagi"
+                                    value={treatmentData.content_tags.join(', ')}
+                                    onChange={(e) =>
+                                        setTreatmentData((prev) => ({
+                                            ...prev,
+                                            content_tags: parseCsvList(e.target.value),
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394]"
+                                />
+                            </div>
+                            <div>
+                                {renderFieldLabel('Kategorie treści (po przecinku)', false)}
+                                <input
+                                    aria-label="Kategorie treści"
+                                    value={treatmentData.content_categories.join(', ')}
+                                    onChange={(e) =>
+                                        setTreatmentData((prev) => ({
+                                            ...prev,
+                                            content_categories: parseCsvList(e.target.value),
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394]"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            {renderFieldLabel('Powiązane zabiegi (autosuggest)', false)}
+                            <div className="max-h-44 overflow-y-auto border rounded-lg p-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+                                {relatedProcedures.map((proc) => (
+                                    <label
+                                        key={proc.id}
+                                        className="flex items-center gap-2 text-sm"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            checked={treatmentData.related_treatments.includes(
+                                                proc.id
+                                            )}
+                                            onChange={() => toggleRelatedTreatment(proc.id)}
+                                            className="w-4 h-4"
+                                        />
+                                        <span>{proc.name}</span>
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between">
+                                <h4 className="font-semibold text-[#1A2332]">
+                                    Bloki rich content i media
+                                </h4>
+                                <button
+                                    type="button"
+                                    onClick={addTreatmentBlock}
+                                    className="px-3 py-1.5 rounded-lg bg-[#EAF1FB] text-[#1D5394] hover:bg-[#D6E5F8] transition-colors text-sm"
+                                >
+                                    Dodaj blok
+                                </button>
+                            </div>
+                            {treatmentData.rich_content_blocks.length === 0 && (
+                                <p className="text-sm text-[#5A6A7E]">Brak bloków dodatkowych.</p>
+                            )}
+                            {treatmentData.rich_content_blocks.map((block) => (
+                                <div
+                                    key={block.id}
+                                    className="border rounded-lg p-3 space-y-2 bg-[#F9FBFD]"
+                                >
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                                        <select
+                                            aria-label="Typ bloku"
+                                            value={block.type}
+                                            onChange={(e) =>
+                                                updateTreatmentBlock(block.id, {
+                                                    type: e.target.value as TreatmentBlock['type'],
+                                                })
+                                            }
+                                            className="px-3 py-2 border rounded-lg"
+                                        >
+                                            <option value="rich_text">Rich text</option>
+                                            <option value="image">Obraz</option>
+                                            <option value="diagram">Diagram</option>
+                                            <option value="link">Link</option>
+                                            <option value="document">Dokument</option>
+                                            <option value="embed">Embed</option>
+                                        </select>
+                                        <input
+                                            aria-label="Tytuł bloku"
+                                            value={block.title}
+                                            onChange={(e) =>
+                                                updateTreatmentBlock(block.id, {
+                                                    title: e.target.value,
+                                                })
+                                            }
+                                            className="px-3 py-2 border rounded-lg"
+                                            placeholder="Tytuł bloku"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => removeTreatmentBlock(block.id)}
+                                            className="px-3 py-2 bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition-colors"
+                                        >
+                                            Usuń
+                                        </button>
+                                    </div>
+                                    <input
+                                        aria-label="URL bloku"
+                                        value={block.url}
+                                        onChange={(e) =>
+                                            updateTreatmentBlock(block.id, { url: e.target.value })
+                                        }
+                                        className="w-full px-3 py-2 border rounded-lg"
+                                        placeholder="URL obrazu, diagramu, dokumentu lub osadzenia"
+                                    />
+                                    <textarea
+                                        aria-label="Treść bloku"
+                                        value={block.content}
+                                        onChange={(e) =>
+                                            updateTreatmentBlock(block.id, {
+                                                content: e.target.value,
+                                            })
+                                        }
+                                        rows={3}
+                                        className="w-full px-3 py-2 border rounded-lg"
+                                        placeholder="Treść bloku"
+                                    />
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </div>
@@ -886,6 +1476,85 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             ))}
                         </div>
                     )}
+                </div>
+
+                <div className="bg-white rounded-lg shadow-sm p-6 space-y-4">
+                    <h3 className="text-lg font-semibold text-[#1A2332]">
+                        Historia wersji i komentarze
+                    </h3>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div className="border rounded-lg p-3">
+                            <h4 className="font-medium text-[#1A2332] mb-2">Wersje treści</h4>
+                            <div className="space-y-2 max-h-56 overflow-y-auto">
+                                {treatmentVersions.length === 0 && (
+                                    <p className="text-sm text-[#5A6A7E]">
+                                        Brak zapisanych wersji.
+                                    </p>
+                                )}
+                                {treatmentVersions.map((version) => (
+                                    <div
+                                        key={version.id}
+                                        className="flex items-center justify-between gap-2 p-2 rounded bg-[#F7F9FB]"
+                                    >
+                                        <div className="text-sm">
+                                            <div className="font-medium">
+                                                Wersja {version.version_number}
+                                            </div>
+                                            <div className="text-[#5A6A7E]">
+                                                {new Date(version.created_at).toLocaleString()}
+                                            </div>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleRevertVersion(version.id)}
+                                            className="px-2 py-1 text-xs bg-[#EAF1FB] text-[#1D5394] rounded hover:bg-[#D6E5F8]"
+                                        >
+                                            Przywróć
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="border rounded-lg p-3">
+                            <h4 className="font-medium text-[#1A2332] mb-2">
+                                Komentarze redakcyjne
+                            </h4>
+                            <div className="space-y-2 max-h-40 overflow-y-auto mb-3">
+                                {treatmentComments.length === 0 && (
+                                    <p className="text-sm text-[#5A6A7E]">Brak komentarzy.</p>
+                                )}
+                                {treatmentComments.map((comment) => (
+                                    <div
+                                        key={comment.id}
+                                        className="p-2 rounded bg-[#F7F9FB] text-sm"
+                                    >
+                                        <div className="text-[#1A2332]">{comment.comment}</div>
+                                        <div className="text-xs text-[#5A6A7E] mt-1">
+                                            {new Date(comment.created_at).toLocaleString()}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="flex gap-2">
+                                <input
+                                    aria-label="Dodaj komentarz redakcyjny"
+                                    value={newComment}
+                                    onChange={(e) => setNewComment(e.target.value)}
+                                    className="flex-1 px-3 py-2 border rounded-lg"
+                                    placeholder="Dodaj komentarz..."
+                                />
+                                <button
+                                    type="button"
+                                    onClick={handleAddComment}
+                                    className="px-3 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680]"
+                                >
+                                    Dodaj
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Submit Button */}
