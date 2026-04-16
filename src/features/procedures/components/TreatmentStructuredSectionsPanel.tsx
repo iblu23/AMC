@@ -111,12 +111,6 @@ export default function TreatmentStructuredSectionsPanel({
                             </h3>
                             {expanded ? (
                                 <div className="space-y-4 px-4 pb-4 pt-3 text-sm leading-7 text-slate-800 sm:text-base">
-                                    {section.media.length > 0 ? (
-                                        <StructuredSectionImageCarousel
-                                            items={section.media}
-                                            sectionTitle={section.title}
-                                        />
-                                    ) : null}
                                     {section.summary ? (
                                         <p className="text-slate-700">
                                             <span style={{ fontFamily }}>{section.summary}</span>
@@ -138,6 +132,12 @@ export default function TreatmentStructuredSectionsPanel({
                                                 </li>
                                             ))}
                                         </ul>
+                                    ) : null}
+                                    {section.media.length > 0 ? (
+                                        <StructuredSectionImageCarousel
+                                            items={section.media}
+                                            sectionTitle={section.title}
+                                        />
                                     ) : null}
                                 </div>
                             ) : null}

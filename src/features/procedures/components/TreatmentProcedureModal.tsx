@@ -387,6 +387,7 @@ export function TreatmentProcedureModal({
 
     const showHeaderSummary = !hasAboutStructuredSection;
     const showOverviewSummary = !hasAboutStructuredSection;
+    const showOverviewSection = showOverviewSummary || !hideLegacyIndicationsColumn;
 
     const sections = useMemo(() => {
         if (!modalState) {
@@ -532,71 +533,73 @@ export function TreatmentProcedureModal({
 
                                   {sections ? (
                                       <div className="space-y-6 sm:space-y-8">
-                                          <section
-                                              aria-label="Treatment overview"
-                                              className="space-y-4"
-                                          >
-                                              <div
-                                                  className={
-                                                      hideLegacyIndicationsColumn ||
-                                                      !showOverviewSummary
-                                                          ? 'grid grid-cols-1 gap-4'
-                                                          : 'grid grid-cols-1 gap-4 lg:grid-cols-2'
-                                                  }
+                                          {showOverviewSection ? (
+                                              <section
+                                                  aria-label="Treatment overview"
+                                                  className="space-y-4"
                                               >
-                                                  {showOverviewSummary ? (
-                                                      <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
-                                                          <h4
-                                                              className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
-                                                              style={{
-                                                                  fontFamily:
-                                                                      procedureAndCategoryNameFontFamily,
-                                                              }}
-                                                          >
-                                                              {sections.overview.summaryLabel}
-                                                          </h4>
-                                                          <p className="mt-2 text-sm leading-7 text-slate-800 sm:text-base">
-                                                              <span
+                                                  <div
+                                                      className={
+                                                          hideLegacyIndicationsColumn ||
+                                                          !showOverviewSummary
+                                                              ? 'grid grid-cols-1 gap-4'
+                                                              : 'grid grid-cols-1 gap-4 lg:grid-cols-2'
+                                                      }
+                                                  >
+                                                      {showOverviewSummary ? (
+                                                          <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
+                                                              <h4
+                                                                  className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
                                                                   style={{
                                                                       fontFamily:
                                                                           procedureAndCategoryNameFontFamily,
                                                                   }}
                                                               >
-                                                                  {modalState.content.summary}
-                                                              </span>
-                                                          </p>
-                                                      </article>
-                                                  ) : null}
-                                                  {!hideLegacyIndicationsColumn ? (
-                                                      <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
-                                                          <h4
-                                                              className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
-                                                              style={{
-                                                                  fontFamily:
-                                                                      procedureAndCategoryNameFontFamily,
-                                                              }}
-                                                          >
-                                                              {sections.overview.indicationsLabel}
-                                                          </h4>
-                                                          <ul className="mt-2 space-y-2 text-sm leading-7 text-slate-800 sm:text-base">
-                                                              {modalState.content.indications.map(
-                                                                  (item, index) => (
-                                                                      <li
-                                                                          key={`${modalState.content.id}-indication-${index}`}
-                                                                          style={{
-                                                                              fontFamily:
-                                                                                  procedureAndCategoryNameFontFamily,
-                                                                          }}
-                                                                      >
-                                                                          • {item}
-                                                                      </li>
-                                                                  )
-                                                              )}
-                                                          </ul>
-                                                      </article>
-                                                  ) : null}
-                                              </div>
-                                          </section>
+                                                                  {sections.overview.summaryLabel}
+                                                              </h4>
+                                                              <p className="mt-2 text-sm leading-7 text-slate-800 sm:text-base">
+                                                                  <span
+                                                                      style={{
+                                                                          fontFamily:
+                                                                              procedureAndCategoryNameFontFamily,
+                                                                      }}
+                                                                  >
+                                                                      {modalState.content.summary}
+                                                                  </span>
+                                                              </p>
+                                                          </article>
+                                                      ) : null}
+                                                      {!hideLegacyIndicationsColumn ? (
+                                                          <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
+                                                              <h4
+                                                                  className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
+                                                                  style={{
+                                                                      fontFamily:
+                                                                          procedureAndCategoryNameFontFamily,
+                                                                  }}
+                                                              >
+                                                                  {sections.overview.indicationsLabel}
+                                                              </h4>
+                                                              <ul className="mt-2 space-y-2 text-sm leading-7 text-slate-800 sm:text-base">
+                                                                  {modalState.content.indications.map(
+                                                                      (item, index) => (
+                                                                          <li
+                                                                              key={`${modalState.content.id}-indication-${index}`}
+                                                                              style={{
+                                                                                  fontFamily:
+                                                                                      procedureAndCategoryNameFontFamily,
+                                                                              }}
+                                                                          >
+                                                                              • {item}
+                                                                          </li>
+                                                                      )
+                                                                  )}
+                                                              </ul>
+                                                          </article>
+                                                      ) : null}
+                                                  </div>
+                                              </section>
+                                          ) : null}
 
                                           {modalState.content.structuredSections.length > 0 ? (
                                               <>

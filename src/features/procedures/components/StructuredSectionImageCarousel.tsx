@@ -45,14 +45,16 @@ export default function StructuredSectionImageCarousel({
                     }}
                     aria-hidden="true"
                 />
-                <div className="relative aspect-[16/10]">
-                    <SmartImage
-                        src={activeItem.url}
-                        alt={activeItem.alt || sectionTitle}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 70vw"
-                        className="object-cover"
-                    />
+                <div className="relative aspect-[16/10] p-2 sm:p-2.5">
+                    <div className="relative h-full w-full overflow-hidden rounded-[0.95rem] border border-white/65 bg-[linear-gradient(165deg,rgba(255,255,255,0.92)_0%,rgba(245,248,252,0.8)_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+                        <SmartImage
+                            src={activeItem.url}
+                            alt={activeItem.alt || sectionTitle}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 70vw"
+                            className="object-contain"
+                        />
+                    </div>
                 </div>
                 {canPaginate ? (
                     <>

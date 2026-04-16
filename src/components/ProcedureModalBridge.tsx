@@ -74,16 +74,6 @@ function mapProcedureToTreatment(item: ProcedureItemLike, minutesLabel: string):
 
     const media: TreatmentMedia[] = [];
 
-    if (item.image) {
-        media.push({
-            id: `${item.slug || item.title}-cover`,
-            type: 'image',
-            url: item.image,
-            alt: item.title,
-            caption: item.longDescription || item.description,
-        });
-    }
-
     for (const step of item.steps || []) {
         if (!step.image_url) {
             continue;
