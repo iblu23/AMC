@@ -1,7 +1,10 @@
 'use client';
 
+import { memo, useMemo } from 'react';
 import Image from 'next/image';
 import { ReactVideoPlayer } from '@/lib/video-player';
+import type { VideoSource } from '@/lib/video-player/types';
+import { safeMediaSrc } from '@/utils/mediaUrl';
 
 export type TreatmentMediaType = 'image' | 'video' | 'document';
 
@@ -18,6 +21,46 @@ interface TreatmentMediaSectionProps {
     title?: string;
     items: TreatmentMediaResolved[];
 }
+
+function inferVideoMime(url: string): VideoSource['type'] | undefined {
+    const lower = url.split('?')[0]?.toLowerCase() ?? '';
+    if (lower.endsWith('.mp4')) return 'video/mp4';
+    if (lower.endsWith('.webm')) return 'video/webm';
+    if (lower.endsWith('.m3u8')) return 'application/vnd.apple.mpegurl';
+    if (lower.endsWith('.mpd')) return 'application/dash+xml';
+    return undefined;
+}
+
+// Memoized per-item video renderer.
+// Stable `sources` reference prevents ReactVideoPlayer from tearing down the
+// underlying <video> element on every parent re-render, which was a primary
+// cause of the infinite "Loading video..." overlay.
+const TreatmentMediaVideo = memo(function TreatmentMediaVideo({
+    url,
+    poster,
+    alt,
+}: {
+    url: string;
+    poster?: string;
+    alt: string;
+}) {
+    const sources = useMemo<VideoSource[]>(
+        () => [{ src: safeMediaSrc(url), type: inferVideoMime(url) }],
+        [url]
+    );
+    const safePoster = useMemo(() => (poster ? safeMediaSrc(poster) : undefined), [poster]);
+
+    return (
+        <ReactVideoPlayer
+            className="h-full w-full"
+            ariaLabel={alt}
+            poster={safePoster}
+            preload="metadata"
+            controls
+            sources={sources}
+        />
+    );
+});
 
 export default function TreatmentMediaSection({ title, items }: TreatmentMediaSectionProps) {
     if (items.length === 0) {
@@ -54,13 +97,10 @@ export default function TreatmentMediaSection({ title, items }: TreatmentMediaSe
                                 </div>
                             )}
                             {media.type === 'video' && (
-                                <ReactVideoPlayer
-                                    className="h-full w-full"
-                                    ariaLabel={media.alt}
+                                <TreatmentMediaVideo
+                                    url={media.url}
                                     poster={media.thumbnailUrl}
-                                    preload="metadata"
-                                    controls
-                                    sources={[{ src: media.url }]}
+                                    alt={media.alt}
                                 />
                             )}
                             {media.type === 'document' && (

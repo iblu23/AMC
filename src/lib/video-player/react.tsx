@@ -2,6 +2,7 @@
 
 import {
     forwardRef,
+    useCallback,
     useEffect,
     useImperativeHandle,
     useMemo,
@@ -9,7 +10,7 @@ import {
     useState,
     type KeyboardEvent,
 } from 'react';
-import { Expand, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { AlertCircle, Expand, Pause, Play, Volume2, VolumeX } from 'lucide-react';
 import { PremiumVideoPlayer } from './core';
 import type { VideoPlayerConfig, VideoPlayerHandle, VideoPlayerTheme } from './types';
 
@@ -56,6 +57,9 @@ function handleKeyboard(video: HTMLVideoElement | null, event: KeyboardEvent<HTM
     }
 }
 
+const READY_STATE_HAVE_CURRENT_DATA = 2;
+const READY_STATE_HAVE_METADATA = 1;
+
 export const ReactVideoPlayer = forwardRef<VideoPlayerHandle, ReactVideoPlayerProps>(
     function ReactVideoPlayer(
         {
@@ -85,12 +89,101 @@ export const ReactVideoPlayer = forwardRef<VideoPlayerHandle, ReactVideoPlayerPr
         const [isMuted, setIsMuted] = useState(Boolean(muted));
         const [currentTime, setCurrentTime] = useState(0);
         const [duration, setDuration] = useState(0);
-        const [isLoading, setIsLoading] = useState(true);
+        // Loading state starts `false` and is flipped on explicit `waiting` / `loadstart`,
+        // then cleared on `canplay` / `loadeddata` / `error`. This avoids the stuck
+        // overlay when events fire before the effect attaches its listeners.
+        const [isLoading, setIsLoading] = useState(false);
+        const [hasError, setHasError] = useState(false);
 
         const showControls = controls !== false;
 
-        const config = useMemo(
-            () => ({
+        // Derive a stable primitive key from the sources array so that re-creating the
+        // `sources` array on every parent render (e.g. `sources={[{ src }]}`) does NOT
+        // force us to rebuild the player and restart the network fetch.
+        const sourcesKey = useMemo(
+            () => sources.map((source) => `${source.type ?? ''}|${source.src}`).join('::'),
+            [sources]
+        );
+
+        // Non-structural config (callbacks, poster, tracks, flags) kept in a ref so we
+        // can apply changes without tearing down the player and restarting buffering.
+        const latestCallbacksRef = useRef({ onPlay, onPause, onEnded, onError });
+        useEffect(() => {
+            latestCallbacksRef.current = { onPlay, onPause, onEnded, onError };
+        }, [onPlay, onPause, onEnded, onError]);
+
+        useEffect(() => {
+            const video = videoRef.current;
+            if (!video) return;
+
+            const handleLoadedMetadata = () => {
+                setDuration(Number.isFinite(video.duration) ? video.duration : 0);
+                setHasError(false);
+            };
+
+            const handleReady = () => {
+                setIsLoading(false);
+                setHasError(false);
+            };
+
+            const handleTime = () => {
+                setCurrentTime(video.currentTime || 0);
+            };
+
+            const handlePlayEvent = () => {
+                setIsPlaying(true);
+                setIsLoading(false);
+                latestCallbacksRef.current.onPlay?.();
+            };
+
+            const handlePauseEvent = () => {
+                setIsPlaying(false);
+                latestCallbacksRef.current.onPause?.();
+            };
+
+            const handleEndedEvent = () => {
+                setIsPlaying(false);
+                latestCallbacksRef.current.onEnded?.();
+            };
+
+            const handleWaiting = () => {
+                setIsLoading(true);
+            };
+
+            const handleLoadStart = () => {
+                // Only show the spinner when we actually lack data; cached responses
+                // never enter a real waiting state so the spinner should never appear.
+                if (video.readyState < READY_STATE_HAVE_CURRENT_DATA) {
+                    setIsLoading(true);
+                }
+            };
+
+            const handleErrorEvent = () => {
+                setIsLoading(false);
+                setHasError(true);
+                latestCallbacksRef.current.onError?.(video.error);
+            };
+
+            // Attach listeners FIRST so early-fired events (cached playback, HEAD
+            // responses, service-worker hits) are never missed.
+            video.addEventListener('loadstart', handleLoadStart);
+            video.addEventListener('loadedmetadata', handleLoadedMetadata);
+            video.addEventListener('loadeddata', handleReady);
+            video.addEventListener('canplay', handleReady);
+            video.addEventListener('canplaythrough', handleReady);
+            video.addEventListener('playing', handleReady);
+            video.addEventListener('timeupdate', handleTime);
+            video.addEventListener('play', handlePlayEvent);
+            video.addEventListener('pause', handlePauseEvent);
+            video.addEventListener('ended', handleEndedEvent);
+            video.addEventListener('waiting', handleWaiting);
+            video.addEventListener('stalled', handleWaiting);
+            video.addEventListener('error', handleErrorEvent);
+
+            setHasError(false);
+            setIsLoading(video.readyState < READY_STATE_HAVE_METADATA);
+
+            playerRef.current = new PremiumVideoPlayer(video, {
                 sources,
                 tracks,
                 poster,
@@ -100,71 +193,58 @@ export const ReactVideoPlayer = forwardRef<VideoPlayerHandle, ReactVideoPlayerPr
                 playbackRate,
                 preload,
                 loop,
-                onPlay,
-                onPause,
-                onEnded,
-                onError,
-            }),
-            [
-                autoplay,
-                loop,
-                muted,
-                onEnded,
-                onError,
-                onPause,
-                onPlay,
-                playbackRate,
-                poster,
-                preload,
-                sources,
-                tracks,
-            ]
-        );
+            });
 
+            // If the browser already has enough data (fast network or HTTP cache),
+            // no `canplay` event will fire for this source — seed state from readyState.
+            if (video.readyState >= READY_STATE_HAVE_METADATA) {
+                setDuration(Number.isFinite(video.duration) ? video.duration : 0);
+            }
+            if (video.readyState >= READY_STATE_HAVE_CURRENT_DATA) {
+                setIsLoading(false);
+            }
+
+            return () => {
+                video.removeEventListener('loadstart', handleLoadStart);
+                video.removeEventListener('loadedmetadata', handleLoadedMetadata);
+                video.removeEventListener('loadeddata', handleReady);
+                video.removeEventListener('canplay', handleReady);
+                video.removeEventListener('canplaythrough', handleReady);
+                video.removeEventListener('playing', handleReady);
+                video.removeEventListener('timeupdate', handleTime);
+                video.removeEventListener('play', handlePlayEvent);
+                video.removeEventListener('pause', handlePauseEvent);
+                video.removeEventListener('ended', handleEndedEvent);
+                video.removeEventListener('waiting', handleWaiting);
+                video.removeEventListener('stalled', handleWaiting);
+                video.removeEventListener('error', handleErrorEvent);
+                playerRef.current = null;
+            };
+            // Intentionally depend on primitive keys (not object refs) so changes to
+            // the sources array identity alone do NOT restart buffering.
+            // eslint-disable-next-line react-hooks/exhaustive-deps
+        }, [sourcesKey]);
+
+        // Apply non-structural config updates in place without recreating the player.
         useEffect(() => {
             const video = videoRef.current;
             if (!video) return;
-
-            playerRef.current = new PremiumVideoPlayer(video, config);
-
-            const handleLoaded = () => {
-                setDuration(Number.isFinite(video.duration) ? video.duration : 0);
-                setIsLoading(false);
-            };
-
-            const handleTime = () => {
-                setCurrentTime(video.currentTime || 0);
-            };
-
-            const handlePlayState = () => {
-                setIsPlaying(!video.paused);
-            };
-
-            const handleWaiting = () => {
-                setIsLoading(true);
-            };
-
-            const handleCanPlay = () => {
-                setIsLoading(false);
-            };
-
-            video.addEventListener('loadedmetadata', handleLoaded);
-            video.addEventListener('timeupdate', handleTime);
-            video.addEventListener('play', handlePlayState);
-            video.addEventListener('pause', handlePlayState);
-            video.addEventListener('waiting', handleWaiting);
-            video.addEventListener('canplay', handleCanPlay);
-
-            return () => {
-                video.removeEventListener('loadedmetadata', handleLoaded);
-                video.removeEventListener('timeupdate', handleTime);
-                video.removeEventListener('play', handlePlayState);
-                video.removeEventListener('pause', handlePlayState);
-                video.removeEventListener('waiting', handleWaiting);
-                video.removeEventListener('canplay', handleCanPlay);
-                playerRef.current = null;
-            };
-        }, [config]);
+            if (typeof poster === 'string') {
+                video.poster = poster;
+            }
+            if (typeof autoplay === 'boolean') {
+                video.autoplay = autoplay;
+            }
+            if (typeof loop === 'boolean') {
+                video.loop = loop;
+            }
+            if (typeof playbackRate === 'number' && Number.isFinite(playbackRate)) {
+                video.playbackRate = playbackRate;
+            }
+            if (typeof preload === 'string') {
+                video.preload = preload;
+            }
+        }, [autoplay, loop, playbackRate, poster, preload]);
 
         const formatTime = (timeSeconds: number): string => {
             if (!Number.isFinite(timeSeconds) || timeSeconds <= 0) return '00:00';
@@ -176,32 +256,50 @@ export const ReactVideoPlayer = forwardRef<VideoPlayerHandle, ReactVideoPlayerPr
             return `${minutes}:${seconds}`;
         };
 
-        const togglePlay = async () => {
+        const togglePlay = useCallback(async () => {
             const video = videoRef.current;
             if (!video) return;
 
-            if (video.paused) {
-                await playerRef.current?.play();
-            } else {
-                playerRef.current?.pause();
+            try {
+                if (video.paused) {
+                    await playerRef.current?.play();
+                } else {
+                    playerRef.current?.pause();
+                }
+            } catch {
+                // play() may reject (e.g. autoplay policy, aborted load).
+                // Surface via error state rather than leaving the spinner stuck.
+                setIsLoading(false);
             }
-        };
+        }, []);
 
-        const toggleMute = () => {
+        const toggleMute = useCallback(() => {
             const video = videoRef.current;
             if (!video) return;
             video.muted = !video.muted;
             setIsMuted(video.muted);
-        };
+        }, []);
 
-        const requestFullscreen = async () => {
+        const requestFullscreen = useCallback(async () => {
             const video = videoRef.current;
             if (!video || !video.parentElement) return;
 
             if (video.parentElement.requestFullscreen) {
                 await video.parentElement.requestFullscreen();
             }
-        };
+        }, []);
+
+        const retryLoad = useCallback(() => {
+            const video = videoRef.current;
+            if (!video) return;
+            setHasError(false);
+            setIsLoading(true);
+            try {
+                video.load();
+            } catch {
+                setIsLoading(false);
+            }
+        }, []);
 
         const progressPercent =
             duration > 0 ? Math.max(0, Math.min(100, (currentTime / duration) * 100)) : 0;
@@ -256,7 +354,24 @@ export const ReactVideoPlayer = forwardRef<VideoPlayerHandle, ReactVideoPlayerPr
                     ))}
                 </video>
 
-                {showControls && (
+                {hasError && (
+                    <div
+                        role="alert"
+                        className="pointer-events-auto absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/70 px-4 text-center text-white"
+                    >
+                        <AlertCircle size={28} aria-hidden />
+                        <p className="text-sm">Unable to load this video.</p>
+                        <button
+                            type="button"
+                            onClick={retryLoad}
+                            className="rounded-full border border-white/40 bg-white/15 px-4 py-1 text-xs font-semibold uppercase tracking-[0.1em] transition hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        >
+                            Retry
+                        </button>
+                    </div>
+                )}
+
+                {showControls && !hasError && (
                     <div className="pointer-events-none absolute inset-0 flex flex-col justify-between">
                         <div className="pointer-events-none flex justify-end p-3">
                             {isLoading && (

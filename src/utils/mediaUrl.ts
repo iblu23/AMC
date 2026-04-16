@@ -59,3 +59,51 @@ export function resolveMediaUrl(url: string): string {
 
     return `/${cleanedRelative}`;
 }
+
+/**
+ * Safely normalize a media URL for use as an element `src` attribute.
+ *
+ * Browsers accept raw Unicode / spaces in URLs and will percent-encode them in
+ * most contexts, but this is inconsistent across:
+ *   - SSR-rendered HTML attributes (server serializes the raw bytes)
+ *   - Partially pre-encoded URLs (`%20` mixed with raw spaces → double encoding)
+ *   - Static file servers that reject parens, commas, or non-ASCII paths
+ *
+ * Routing through the WHATWG URL parser produces a single canonical,
+ * percent-encoded form and leaves already-encoded sequences untouched.
+ *
+ * Preserves relative-vs-absolute shape: a relative input returns a relative
+ * output so SSR doesn't leak the server origin.
+ */
+export function safeMediaSrc(url: string | null | undefined): string {
+    if (!url) return '';
+    const resolved = resolveMediaUrl(url);
+    if (!resolved) return '';
+
+    const base =
+        typeof window !== 'undefined' && window.location?.origin
+            ? window.location.origin
+            : 'http://localhost';
+
+    try {
+        const parsed = new URL(resolved, base);
+        if (/^https?:\/\//i.test(resolved)) {
+            return parsed.toString();
+        }
+        return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    } catch {
+        // Fallback: best-effort encoding of path segments only.
+        const [path, query = ''] = resolved.split('?');
+        const encodedPath = path
+            .split('/')
+            .map((segment) => {
+                try {
+                    return encodeURIComponent(decodeURIComponent(segment));
+                } catch {
+                    return encodeURIComponent(segment);
+                }
+            })
+            .join('/');
+        return query ? `${encodedPath}?${query}` : encodedPath;
+    }
+}

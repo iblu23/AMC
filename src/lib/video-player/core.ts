@@ -1,3 +1,4 @@
+import { safeMediaSrc } from '@/utils/mediaUrl';
 import type { VideoPlayerConfig, VideoPlayerHandle, VideoSource } from './types';
 
 function isHls(source: VideoSource): boolean {
@@ -43,10 +44,13 @@ export class PremiumVideoPlayer implements VideoPlayerHandle {
     private applyConfig() {
         const source = pickInitialSource(this.video, this.config.sources);
         if (source) {
-            this.video.src = source.src;
+            // Percent-encode non-ASCII / reserved characters so the browser
+            // issues a well-formed request and static file servers don't
+            // 404 on names like "KungFu Mèo (720p).mp4".
+            this.video.src = safeMediaSrc(source.src);
         }
 
-        this.video.poster = this.config.poster ?? '';
+        this.video.poster = this.config.poster ? safeMediaSrc(this.config.poster) : '';
         this.video.autoplay = this.config.autoplay ?? false;
         this.video.muted = this.config.muted ?? false;
         this.video.controls = this.config.controls ?? true;

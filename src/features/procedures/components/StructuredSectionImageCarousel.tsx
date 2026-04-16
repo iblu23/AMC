@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import SmartImage from '@/components/images/SmartImage';
 import VideoPlayer from '@/components/VideoPlayer';
+import { safeMediaSrc } from '@/utils/mediaUrl';
 import type { TreatmentStructuredSectionMediaItem } from '@/features/procedures/utils/treatmentStructuredSections';
 
 interface StructuredSectionImageCarouselProps {
@@ -51,15 +52,19 @@ export default function StructuredSectionImageCarousel({
                     <div className="relative h-full w-full overflow-hidden rounded-[0.95rem] border border-white/65 bg-[linear-gradient(165deg,rgba(255,255,255,0.92)_0%,rgba(245,248,252,0.8)_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
                         {activeItem.type === 'video' ? (
                             <VideoPlayer
-                                src={activeItem.url}
-                                poster={activeItem.posterUrl}
+                                src={safeMediaSrc(activeItem.url)}
+                                poster={
+                                    activeItem.posterUrl
+                                        ? safeMediaSrc(activeItem.posterUrl)
+                                        : undefined
+                                }
                                 captions={activeItem.captions}
                                 title={activeItem.alt || sectionTitle}
                                 className="h-full w-full rounded-none border-0 shadow-none"
                             />
                         ) : (
                             <SmartImage
-                                src={activeItem.url}
+                                src={safeMediaSrc(activeItem.url)}
                                 alt={activeItem.alt || sectionTitle}
                                 fill
                                 sizes="(max-width: 768px) 100vw, 70vw"
