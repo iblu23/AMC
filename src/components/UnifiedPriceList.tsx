@@ -1,6 +1,14 @@
 'use client';
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import {
+    useCallback,
+    useDeferredValue,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    useTransition,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
@@ -844,26 +852,33 @@ function LazyCategoryCard({
                                                         className="overflow-hidden"
                                                     >
                                                         <div className="rounded-2xl border border-[rgba(174,145,157,0.16)] bg-[rgba(255,255,255,0.45)] px-1.5 py-1 sm:px-2">
-                                                            {group.procedures.map((proc, procIdx) => (
-                                                                <div key={`${group.key}-${proc.id}`}>
-                                                                    {procIdx > 0 && (
-                                                                        <div className="amc-sep mx-2 sm:mx-8 my-0.5" />
-                                                                    )}
-                                                                    <ProcedureRow
-                                                                        procedure={proc}
-                                                                        allDoctors={pricingDoctors}
-                                                                        t={t}
-                                                                        catIndex={catIdx}
-                                                                        procIndex={
-                                                                            proceduresBefore + procIdx
-                                                                        }
-                                                                        selectedCurrency={
-                                                                            selectedCurrency
-                                                                        }
-                                                                        animConfig={animConfig}
-                                                                    />
-                                                                </div>
-                                                            ))}
+                                                            {group.procedures.map(
+                                                                (proc, procIdx) => (
+                                                                    <div
+                                                                        key={`${group.key}-${proc.id}`}
+                                                                    >
+                                                                        {procIdx > 0 && (
+                                                                            <div className="amc-sep mx-2 sm:mx-8 my-0.5" />
+                                                                        )}
+                                                                        <ProcedureRow
+                                                                            procedure={proc}
+                                                                            allDoctors={
+                                                                                pricingDoctors
+                                                                            }
+                                                                            t={t}
+                                                                            catIndex={catIdx}
+                                                                            procIndex={
+                                                                                proceduresBefore +
+                                                                                procIdx
+                                                                            }
+                                                                            selectedCurrency={
+                                                                                selectedCurrency
+                                                                            }
+                                                                            animConfig={animConfig}
+                                                                        />
+                                                                    </div>
+                                                                )
+                                                            )}
                                                         </div>
                                                     </motion.div>
                                                 )}
@@ -897,6 +912,7 @@ export default function UnifiedPriceList() {
     const { t, i18n } = useTranslation();
     const [hasHydrated, setHasHydrated] = useState(false);
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
+    const [isCurrencyTransitioning, startCurrencyTransition] = useTransition();
     const [procedureCategories, setProcedureCategories] = useState<DbProcedureCategory[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [allExpanded] = useState(false);
@@ -961,20 +977,26 @@ export default function UnifiedPriceList() {
         };
     }, []);
 
-    const handleCurrencyChange = useCallback(async (currency: DisplayCurrency) => {
-        const normalized = toValidCurrency(currency);
-        setSelectedCurrency(normalized);
-        if (typeof window !== 'undefined')
-            window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
-        try {
-            await apiService.updateCurrencyPreference(normalized);
-        } catch (err) {
-            logger.warn('Failed to persist currency preference', {
-                error: err,
-                selectedCurrency: normalized,
+    const handleCurrencyChange = useCallback(
+        (currency: DisplayCurrency) => {
+            const normalized = toValidCurrency(currency);
+            // Persist immediately (fire-and-forget) without blocking the UI
+            if (typeof window !== 'undefined')
+                window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
+            apiService.updateCurrencyPreference(normalized).catch((err) => {
+                logger.warn('Failed to persist currency preference', {
+                    error: err,
+                    selectedCurrency: normalized,
+                });
             });
-        }
-    }, []);
+            // startTransition keeps the old price-list render visible while the new
+            // useSuspenseQuery resolves — no Suspense fallback, no skeleton flash
+            startCurrencyTransition(() => {
+                setSelectedCurrency(normalized);
+            });
+        },
+        [startCurrencyTransition]
+    );
 
     const unifiedCategories = useMemo<UnifiedCategory[]>(() => {
         if (!prices || prices.length === 0) return [];
@@ -1019,7 +1041,9 @@ export default function UnifiedPriceList() {
         () => groupProceduresBySubcategory(flatSearchResults),
         [flatSearchResults]
     );
-    const [expandedSearchSubcategoryKeys, setExpandedSearchSubcategoryKeys] = useState<string[]>([]);
+    const [expandedSearchSubcategoryKeys, setExpandedSearchSubcategoryKeys] = useState<string[]>(
+        []
+    );
 
     useEffect(() => {
         if (typeof window === 'undefined') {
@@ -1170,6 +1194,7 @@ export default function UnifiedPriceList() {
                         isSearchActive={isSearchActive}
                         activeFilterCount={activeFilterCount}
                         priceListFetching={priceListFetching}
+                        isCurrencyTransitioning={isCurrencyTransitioning}
                         rateSourceLabel={rateSourceLabel}
                         onSearchChange={setSearchQuery}
                         onCurrencyChange={handleCurrencyChange}
@@ -1357,14 +1382,18 @@ export default function UnifiedPriceList() {
                                             const proceduresBefore = groupedSearchResults
                                                 .slice(0, groupIdx)
                                                 .reduce(
-                                                    (sum, current) => sum + current.procedures.length,
+                                                    (sum, current) =>
+                                                        sum + current.procedures.length,
                                                     0
                                                 );
                                             const isSubcategoryExpanded =
                                                 expandedSearchSubcategoryKeys.includes(group.key);
 
                                             return (
-                                                <div key={`search-${group.key}`} className="space-y-1.5">
+                                                <div
+                                                    key={`search-${group.key}`}
+                                                    className="space-y-1.5"
+                                                >
                                                     <div className="flex items-center gap-2 px-1 sm:px-2 pt-1.5 pb-0.5">
                                                         <button
                                                             type="button"
@@ -1377,7 +1406,8 @@ export default function UnifiedPriceList() {
                                                                 background:
                                                                     'linear-gradient(145deg,rgba(255,253,250,0.82) 0%,rgba(245,237,228,0.62) 100%)',
                                                                 backdropFilter: glass.blurStrong,
-                                                                WebkitBackdropFilter: glass.blurStrong,
+                                                                WebkitBackdropFilter:
+                                                                    glass.blurStrong,
                                                                 border: `1px solid ${color.borderGlass}`,
                                                                 borderRadius: radius.full,
                                                                 boxShadow: shadow.card,
@@ -1415,7 +1445,8 @@ export default function UnifiedPriceList() {
                                                                 style={{
                                                                     color: color.textHeading,
                                                                     fontFamily:
-                                                                        typography.fontFamily.display,
+                                                                        typography.fontFamily
+                                                                            .display,
                                                                 }}
                                                             >
                                                                 {group.label}
@@ -1437,8 +1468,10 @@ export default function UnifiedPriceList() {
                                                                 className="text-[13px] sm:text-[15px] font-black leading-none"
                                                                 style={{
                                                                     color: color.textHeading,
-                                                                    fontFamily: typography.fontFamily.mono,
-                                                                    fontVariantNumeric: 'tabular-nums',
+                                                                    fontFamily:
+                                                                        typography.fontFamily.mono,
+                                                                    fontVariantNumeric:
+                                                                        'tabular-nums',
                                                                 }}
                                                             >
                                                                 {group.procedures.length}
@@ -1446,7 +1479,9 @@ export default function UnifiedPriceList() {
                                                         </div>
                                                         <div
                                                             className="h-px flex-1"
-                                                            style={{ background: color.shimmerBottom }}
+                                                            style={{
+                                                                background: color.shimmerBottom,
+                                                            }}
                                                             aria-hidden
                                                         />
                                                     </div>
@@ -1489,7 +1524,9 @@ export default function UnifiedPriceList() {
                                                                                     selectedCurrency={
                                                                                         selectedCurrency
                                                                                     }
-                                                                                    animConfig={animConfig}
+                                                                                    animConfig={
+                                                                                        animConfig
+                                                                                    }
                                                                                 />
                                                                             </div>
                                                                         )

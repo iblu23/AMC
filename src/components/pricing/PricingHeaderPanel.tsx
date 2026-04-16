@@ -22,6 +22,7 @@ export interface PricingHeaderPanelProps {
     isSearchActive: boolean;
     activeFilterCount: number;
     priceListFetching: boolean;
+    isCurrencyTransitioning?: boolean;
     rateSourceLabel: string | null;
 
     /* Callbacks */
@@ -73,6 +74,7 @@ export default function PricingHeaderPanel({
     isSearchActive,
     activeFilterCount,
     priceListFetching,
+    isCurrencyTransitioning = false,
     rateSourceLabel,
     onSearchChange,
     onCurrencyChange,
@@ -262,6 +264,7 @@ export default function PricingHeaderPanel({
                         value={selectedCurrency}
                         onChange={onCurrencyChange}
                         loading={priceListFetching}
+                        transitioning={isCurrencyTransitioning}
                         searchable={true}
                     />
                 </div>
