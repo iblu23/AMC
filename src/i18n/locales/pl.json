@@ -310,9 +310,9 @@
         "allDoctors": "Wszyscy lekarze",
         "defaultPricesLabel": "ceny domyślne",
         "currencyLabel": "Waluta wyświetlania",
-        "sectionEyebrow": "Przejrzyste ceny zabiegów",
+        "sectionEyebrow": "TREATMENT PRICING",
         "searchResultsHeading": "Pasujące zabiegi",
-        "headerTitle": "Przejrzyste ceny zabiegów",
+        "headerTitle": "TREATMENT PRICING",
         "browseHeading": "Przeglądaj zabiegi z czytelnymi informacjami cenowymi",
         "browseDescription": "Wyszukuj zabiegi, porównuj opcje konkretnych lekarzy i sprawdzaj dodatkowe informacje kosztowe w układzie zaprojektowanym do szybkiego przeglądania na każdym ekranie.",
         "activeFilters": "aktywne filtry",
@@ -371,6 +371,45 @@
             "additionalOptions": "dostępne opcje dodatkowe",
             "recurringCharges": "zawiera opłaty cykliczne za pobyt",
             "startingAt": "od {{price}}"
+        },
+        "importantInfo": {
+            "badge": "Ważne informacje",
+            "heading": "Warunki cenowe, organizacyjne i rozliczeniowe AMC",
+            "reoperationSurcharge": "Ceny operacji poprawkowych/reoperacji po zabiegach wykonywanych w innych szpitalach/klinikach: cena podstawowa + 20-30% dopłaty.",
+            "grossPricingIncludes": "Cennik AMC zawiera ceny brutto (wliczony podatek VAT). Cena zabiegu zawiera pełną opiekę:",
+            "includedCare": {
+                "medical": "lekarską,",
+                "anesthesia": "anestezjologiczną,",
+                "nursing": "pielęgniarską,",
+                "accommodation": "zakwaterowanie,",
+                "meals": "wyżywienie,",
+                "dressings": "opatrunki - w czasie wymaganego po operacji pobytu w AMC."
+            },
+            "complexityNotice": "Ceny mogą ulec zmianie w zależności od stopnia skomplikowania zabiegu.",
+            "extraStay": "Każda dodatkowa doba w AMC, nie uwarunkowana względami medycznymi, jest dodatkowo płatna: 500 zł.",
+            "postOpGarment": "Po zabiegu Pacjenci otrzymują jeden zestaw niezbędnej specjalistycznej odzieży medycznej.",
+            "followUpVisits": "Wszystkie wizyty po zabiegu, do momentu zdjęcia szwów włącznie, są bezpłatne. Wymagana wizyta kontrolna po kilku miesiącach od zabiegu (wg zaleceń pooperacyjnych) jest płatna: 150 zł.",
+            "threeMonthPolicy": "PO UPŁYWIE 3 MIESIĘCY OD WYKONANEGO W AMC ART MEDICAL CENTER ZABIEGU OPERACYJNEGO, WSZELKIE DZIAŁANIA MEDYCZNE PODJĘTE U PACJENTA/TKI PODLEGAJĄ OPŁATOM WEDŁUG CENNIKA.",
+            "legalNotice": "Powyższy cennik nie stanowi oferty w rozumieniu przepisów prawa cywilnego, a ceny są cenami orientacyjnymi i są uzgadniane indywidualnie pomiędzy stronami w trakcie konsultacji. Nietypowe operacje - ceny negocjowane.",
+            "paymentTerms": "Płatność za zabieg gotówką w dniu zabiegu przed operacją lub wpłata na konto. W przypadku płatności przelewem, w AMC prosimy pojawić się z potwierdzeniem przelewu.",
+            "additionalSupplyIntro": "Na życzenie pacjentów oferujemy (za dodatkową opłatą) specjalistyczne zaopatrzenie medyczne:",
+            "supplies": {
+                "postOpBras": "staniki pooperacyjne",
+                "abdominalBelts": "pasy brzuszne",
+                "compressionGarments": "ubrania uciskowe",
+                "other": "inne zaopatrzenie."
+            },
+            "apartmentCost": "KOSZT WYNAJĘCIA APARTAMENTU NAD AMC: 300 zł/doba (bez wyżywienia).",
+            "dearPatient": "Drogi Pacjencie",
+            "depositRules": {
+                "rule1": "PROSIMY O WPŁATĘ 10% ZADATKU NA KONTO AMC W CIĄGU 7 DNI OD MOMENTU UMÓWIENIA TERMINU ZABIEGU (W TREŚCI PRZELEWU PROSIMY O PODANIE DATY OPERACJI ORAZ IMIENIA I NAZWISKA PACJENTA),",
+                "rule2": "BRAK POTWIERDZENIA TRAKTOWANY BĘDZIE JAKO REZYGNACJA Z OPERACJI, CO JEST JEDNOZNACZNE Z UTRATĄ 10% ZADATKU,",
+                "rule3": "OSOBY, KTÓRE NIE UKOŃCZYŁY 18 ROKU ŻYCIA, DO AMC ZGŁASZAJĄ SIĘ POD OPIEKĄ RODZICÓW LUB OPIEKUNA PRAWNEGO,",
+                "rule4": "INFORMACJE O ODWOŁANIU/REZYGNACJI Z ZABIEGU PROSIMY PILNIE ZGŁASZAĆ TELEFONICZNIE POD NR TEL. 91 820 20 20"
+            },
+            "bankAccount": "NR KONTA AMC ART MEDICAL CENTER: 16 1090 2806 0000 0001 6094 0648",
+            "refundInfo": "Przypominamy, że niektóre zabiegi zdrowotne z zakresu chirurgii plastycznej, chirurgii ogólnej oraz rekonstrukcyjnej, np. gigantomastia, rekonstrukcja piersi, plastyka przepukliny brzusznej, plastyka przegrody nosa itd., mogą być refundowane przez zagraniczne kasy chorych.",
+            "estimateInfo": "Na życzenie pacjenta/tki wystawiamy odpłatnie wstępny kosztorys planowanego zabiegu operacyjnego, stanowiący podstawę do rozliczenia z ubezpieczycielem (kasa chorych). Nie pośredniczymy w załatwianiu formalności z firmą ubezpieczeniową."
         },
         "disclaimer": "Podane ceny są orientacyjne i mogą ulec zmianie po konsultacji.",
         "downloadButton": "Pobierz Pełny Cennik PDF",

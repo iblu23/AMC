@@ -23,6 +23,13 @@ interface LocaleContextValue {
 
 const LocaleContext = createContext<LocaleContextValue | undefined>(undefined);
 
+function normalizeLocale(locale: string): SupportedLocale {
+    if (locale === 'en' || locale === 'de' || locale === 'pl') {
+        return locale;
+    }
+    return 'pl';
+}
+
 const localeLoaders: Record<SupportedLocale, () => Promise<MessagesMap>> = {
     pl: () => import('@/i18n/locales/pl.json').then((module) => module.default as MessagesMap),
     en: () => import('@/i18n/locales/en.json').then((module) => module.default as MessagesMap),
@@ -56,7 +63,7 @@ function interpolate(template: string, options?: Record<string, unknown>): strin
 }
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
-    const localeFromRoute = useLocale() as SupportedLocale;
+    const localeFromRoute = normalizeLocale(useLocale());
     const routeMessages = useMessages() as MessagesMap;
 
     const [locale, setLocale] = useState<SupportedLocale>(localeFromRoute);
@@ -105,7 +112,13 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
             const defaultValue =
                 typeof optionsOrDefault === 'string' ? optionsOrDefault : options?.defaultValue;
 
-            const resolved = resolveMessage(messagesByLocale[locale], key);
+            const localeMessages =
+                messagesByLocale[locale] && Object.keys(messagesByLocale[locale]).length > 0
+                    ? messagesByLocale[locale]
+                    : messagesByLocale.pl;
+
+            const resolved =
+                resolveMessage(localeMessages, key) ?? resolveMessage(messagesByLocale.pl, key);
             if (!resolved) {
                 return defaultValue ?? key;
             }

@@ -187,7 +187,13 @@ export async function listFeaturedProceduresInService(limit?: number, lang?: str
 }
 
 export async function listPriceListInService(lang?: string) {
-    const rows = (await repoListPriceList()) as Array<Record<string, unknown> & { id: number }>;
+    const rows = (
+        (await repoListPriceList()) as Array<Record<string, unknown> & { id: number }>
+    ).map((row) => ({
+        ...row,
+        category_canonical: row.category,
+        subcategory_canonical: row.subcategory,
+    }));
 
     const mapPricingConfig = (items: Array<Record<string, unknown> & { id: number }>) =>
         items.map((row) => ({
@@ -1483,8 +1489,7 @@ export async function updateProcedureInService(
         seoScore: input.seo_score ?? (existing.seo_score as number) ?? 0,
         seoData: (existing.seo_data as unknown) ?? null,
         /** Omit when undefined so we do not overwrite; `null`/empty clears JSON-LD when sent. */
-        schemaMarkup:
-            input.schema_markup !== undefined ? input.schema_markup : undefined,
+        schemaMarkup: input.schema_markup !== undefined ? input.schema_markup : undefined,
         staffIds: input.staff_ids,
         priceChange:
             allowPricingUpdates &&

@@ -1201,58 +1201,63 @@ export async function listProcedurePriceList(request: NextRequest) {
 
         const grouped: Record<
             string,
-            Array<{
-                id: number;
-                slug: string | null;
-                name: string;
-                subcategory: string | null;
-                shortDescription: string | null;
-                description: string | null;
-                additionalFields: Record<string, string> | null;
-                additionalCosts: Array<{
-                    label: string;
-                    amountPln: number;
-                    amount: number;
-                    amountMode: 'exact' | 'range';
-                    amountMinPln?: number;
-                    amountMaxPln?: number;
-                    amountMin?: number;
-                    amountMax?: number;
-                    formattedAmount: string;
-                    currency: string;
-                }> | null;
-                durationMinutes: number | null;
-                exactPrice: number | null;
-                priceRangeMin: number | null;
-                priceRangeMax: number | null;
-                price: string;
-                pricePln: number | null;
-                currency: string;
-                priceText: string | null;
-                requestedCurrency: string;
-                convertedPrice: number | null;
-                conversionRateUsed: number | null;
-                conversionSource: string | null;
-                conversionFetchedAt: string | null;
-                fallbackApplied: boolean;
-                hasDetailedPricing: boolean;
-                pricingSummary: Record<string, unknown> | null;
-                priceSource: 'default' | 'doctor';
-                staffId: number | null;
-                staffName: string | null;
-                doctorPriceId: number | null;
-                availablePrices: Array<{
+            {
+                category: string;
+                categoryCanonical: string;
+                items: Array<{
+                    id: number;
+                    slug: string | null;
+                    name: string;
+                    subcategory: string | null;
+                    subcategoryCanonical: string | null;
+                    shortDescription: string | null;
                     description: string | null;
+                    additionalFields: Record<string, string> | null;
+                    additionalCosts: Array<{
+                        label: string;
+                        amountPln: number;
+                        amount: number;
+                        amountMode: 'exact' | 'range';
+                        amountMinPln?: number;
+                        amountMaxPln?: number;
+                        amountMin?: number;
+                        amountMax?: number;
+                        formattedAmount: string;
+                        currency: string;
+                    }> | null;
+                    durationMinutes: number | null;
+                    exactPrice: number | null;
+                    priceRangeMin: number | null;
+                    priceRangeMax: number | null;
                     price: string;
-                    pricePln: number;
-                    priceRangeMinPln?: number;
-                    priceRangeMaxPln?: number;
-                    priceRangeMin?: number;
-                    priceRangeMax?: number;
+                    pricePln: number | null;
                     currency: string;
-                    staffNames: string[];
+                    priceText: string | null;
+                    requestedCurrency: string;
+                    convertedPrice: number | null;
+                    conversionRateUsed: number | null;
+                    conversionSource: string | null;
+                    conversionFetchedAt: string | null;
+                    fallbackApplied: boolean;
+                    hasDetailedPricing: boolean;
+                    pricingSummary: Record<string, unknown> | null;
+                    priceSource: 'default' | 'doctor';
+                    staffId: number | null;
+                    staffName: string | null;
+                    doctorPriceId: number | null;
+                    availablePrices: Array<{
+                        description: string | null;
+                        price: string;
+                        pricePln: number;
+                        priceRangeMinPln?: number;
+                        priceRangeMaxPln?: number;
+                        priceRangeMin?: number;
+                        priceRangeMax?: number;
+                        currency: string;
+                        staffNames: string[];
+                    }>;
                 }>;
-            }>
+            }
         > = {};
         for (const proc of visibleProcedures) {
             const linkedProcedureId = getProcedureLookupId(proc);
@@ -1686,17 +1691,29 @@ export async function listProcedurePriceList(request: NextRequest) {
             }
 
             const category = (effectiveProcedure.category as string) || uncategorizedLabel;
-            if (!grouped[category]) grouped[category] = [];
+            const categoryCanonical =
+                (effectiveProcedure.category_canonical as string) || category || uncategorizedLabel;
 
-            grouped[category].push(priceListItem);
+            if (!grouped[categoryCanonical]) {
+                grouped[categoryCanonical] = {
+                    category,
+                    categoryCanonical,
+                    items: [],
+                };
+            }
+
+            grouped[categoryCanonical].items.push({
+                ...priceListItem,
+                subcategoryCanonical:
+                    (effectiveProcedure.subcategory_canonical as string | null) ??
+                    priceListItem.subcategory ??
+                    null,
+            });
         }
 
         return NextResponse.json({
             success: true,
-            data: Object.entries(grouped).map(([category, items]) => ({
-                category,
-                items,
-            })),
+            data: Object.values(grouped),
             meta: {
                 baseCurrency: 'PLN',
                 requestedCurrency,

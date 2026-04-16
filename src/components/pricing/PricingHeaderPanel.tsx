@@ -100,44 +100,39 @@ export default function PricingHeaderPanel({
             {/* ─── Section 1: Title + Eyebrow ─── */}
             <div className="px-4 pt-6 pb-4 min-[390px]:px-5 sm:px-6 sm:pt-7 sm:pb-5 lg:px-8 lg:pt-8 lg:pb-6 text-center">
                 <span
-                    className="inline-flex rounded-full px-3 py-1"
+                    className="inline-flex items-center rounded-full px-10 py-4 transition-all duration-200 ease-in-out"
                     style={{
                         ...typography.eyebrow,
                         fontFamily: typography.fontFamily.body,
-                        color: color.textLabel,
-                        background: color.pillBg,
-                        border: `1px solid ${color.pillBorder}`,
+                        color: color.plumDeep,
+                        fontSize: '2.46rem',
+                        lineHeight: 1,
+                        fontWeight: 600,
+                        letterSpacing: '0.09em',
+                        textTransform: 'uppercase',
+                        background:
+                            'linear-gradient(135deg, rgba(255,253,249,0.95) 0%, rgba(245,236,226,0.9) 45%, rgba(233,219,206,0.9) 100%)',
+                        border: '1px solid rgba(174,145,157,0.38)',
+                        boxShadow:
+                            '0 14px 30px rgba(53,34,44,0.18), inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -1px 0 rgba(119,82,98,0.08)',
+                        backdropFilter: 'blur(8px)',
                     }}
                 >
-                    {t('pricing.sectionEyebrow', 'Transparent treatment pricing')}
+                    {t('pricing.sectionEyebrow', 'TREATMENT PRICING')}
                 </span>
 
-                <h2
-                    className="mt-4"
-                    style={{
-                        ...typography.title,
-                        fontFamily: typography.fontFamily.display,
-                        color: color.textHeading,
-                    }}
-                >
-                    {isSearchActive
-                        ? t('pricing.searchResultsHeading', 'Matching procedures')
-                        : t('pricing.headerTitle', 'Transparent Treatment Pricing')}
-                </h2>
-
-                <p
-                    className="mt-3 mx-auto max-w-2xl"
-                    style={{
-                        ...typography.subtitle,
-                        fontFamily: typography.fontFamily.body,
-                        color: color.textBody,
-                    }}
-                >
-                    {t(
-                        'pricing.browseDescription',
-                        'Search by treatment, compare physician-specific options, and review additional cost details in a layout designed for quick reading across every screen size.'
-                    )}
-                </p>
+                {isSearchActive && (
+                    <h2
+                        className="mt-3"
+                        style={{
+                            ...typography.title,
+                            fontFamily: typography.fontFamily.display,
+                            color: color.textHeading,
+                        }}
+                    >
+                        {t('pricing.searchResultsHeading', 'Matching procedures')}
+                    </h2>
+                )}
 
                 {/* Active filter pills */}
                 <div className="mt-4 flex flex-wrap justify-center gap-2.5">

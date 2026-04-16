@@ -319,9 +319,9 @@
         "allDoctors": "All doctors",
         "defaultPricesLabel": "default prices",
         "currencyLabel": "Display currency",
-        "sectionEyebrow": "Transparent treatment pricing",
+        "sectionEyebrow": "TREATMENT PRICING",
         "searchResultsHeading": "Matching procedures",
-        "headerTitle": "Transparent Treatment Pricing",
+        "headerTitle": "TREATMENT PRICING",
         "browseHeading": "Browse procedures with clear pricing details",
         "browseDescription": "Search by treatment, compare doctor-specific options, and review additional cost details in a layout designed for quick reading on every screen size.",
         "activeFilters": "active filters",
@@ -380,6 +380,45 @@
             "additionalOptions": "additional options available",
             "recurringCharges": "includes recurring stay charges",
             "startingAt": "from {{price}}"
+        },
+        "importantInfo": {
+            "badge": "Important information",
+            "heading": "AMC pricing, organizational, and settlement terms",
+            "reoperationSurcharge": "Revision surgery/reoperation after procedures performed in other hospitals or clinics is priced at the base procedure amount plus a 20-30% surcharge.",
+            "grossPricingIncludes": "The AMC price list contains gross prices (including VAT). Procedure pricing includes full care:",
+            "includedCare": {
+                "medical": "medical care,",
+                "anesthesia": "anesthesia care,",
+                "nursing": "nursing care,",
+                "accommodation": "accommodation,",
+                "meals": "meals,",
+                "dressings": "dressings during the required postoperative stay at AMC."
+            },
+            "complexityNotice": "Prices may change depending on the complexity of the procedure.",
+            "extraStay": "Each additional day at AMC not required for medical reasons is charged separately: PLN 500.",
+            "postOpGarment": "After the procedure, patients receive one set of essential specialist medical garments.",
+            "followUpVisits": "All postoperative visits up to and including suture removal are free of charge. A required control visit after several months (according to postoperative recommendations) is charged: PLN 150.",
+            "threeMonthPolicy": "AFTER 3 MONTHS FROM A SURGICAL PROCEDURE PERFORMED AT AMC ART MEDICAL CENTER, ANY MEDICAL ACTIONS PROVIDED TO THE PATIENT ARE CHARGED ACCORDING TO THE PRICE LIST.",
+            "legalNotice": "This price list does not constitute an offer under civil law. Prices are indicative and agreed individually between the parties during consultation. Non-standard procedures are priced individually.",
+            "paymentTerms": "Payment for the procedure can be made in cash on the day of surgery before the procedure or by bank transfer. For transfer payments, please arrive at AMC with proof of transfer.",
+            "additionalSupplyIntro": "At the patient's request, we offer specialist medical supplies for an additional fee:",
+            "supplies": {
+                "postOpBras": "postoperative bras",
+                "abdominalBelts": "abdominal belts",
+                "compressionGarments": "compression garments",
+                "other": "other supplies."
+            },
+            "apartmentCost": "AMC APARTMENT RENTAL COST: PLN 300/day (without meals).",
+            "dearPatient": "Dear Patient",
+            "depositRules": {
+                "rule1": "PLEASE PAY A 10% DEPOSIT TO THE AMC ACCOUNT WITHIN 7 DAYS OF BOOKING THE PROCEDURE DATE (IN THE TRANSFER DESCRIPTION, PLEASE PROVIDE THE SURGERY DATE AND THE PATIENT'S FULL NAME),",
+                "rule2": "LACK OF CONFIRMATION IS TREATED AS CANCELLATION OF THE SURGERY, WHICH IS EQUIVALENT TO LOSS OF THE 10% DEPOSIT,",
+                "rule3": "PATIENTS UNDER 18 YEARS OF AGE MUST REPORT TO AMC UNDER THE CARE OF A PARENT OR LEGAL GUARDIAN,",
+                "rule4": "PLEASE REPORT CANCELLATION/RESIGNATION FROM A PROCEDURE URGENTLY BY PHONE AT +48 91 820 20 20"
+            },
+            "bankAccount": "AMC ART MEDICAL CENTER BANK ACCOUNT: 16 1090 2806 0000 0001 6094 0648",
+            "refundInfo": "Please note that selected medically indicated procedures in plastic, general, and reconstructive surgery, for example gigantomastia, breast reconstruction, abdominal hernia repair, or nasal septum correction, may be reimbursed by foreign health insurance funds.",
+            "estimateInfo": "At the patient's request, we can issue a paid preliminary cost estimate for the planned surgery, which may be used for settlement with the insurer (health fund). We do not mediate formalities with insurance companies."
         },
         "disclaimer": "Prices are indicative and may change after consultation.",
         "downloadButton": "Download Full Price List PDF",

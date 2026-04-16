@@ -40,6 +40,7 @@ interface PriceItem {
     slug: string | null;
     name: string;
     subcategory: string | null;
+    subcategoryCanonical?: string | null;
     shortDescription: string | null;
     description: string | null;
     additionalFields: Record<string, string> | null;
@@ -104,6 +105,7 @@ interface PriceItem {
 
 interface PriceCategory {
     category: string;
+    categoryCanonical?: string;
     items: PriceItem[];
 }
 
