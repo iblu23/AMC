@@ -72,6 +72,8 @@ import {
 import ProcedureAiOrchestrationPanel from './ProcedureAiOrchestrationPanel';
 import ProcedureIntegrationStrip from './ProcedureIntegrationStrip';
 import ProcedureMediaManager from './ProcedureMediaManager';
+import ProcedureSeoRichBlocksEditor from './ProcedureSeoRichBlocksEditor';
+import type { SeoRichContentPack } from '@/features/procedures/seoRichBlocks/types';
 import ProcedureFieldSuggestions, {
     useProcedureFieldSuggestionKeyboard,
 } from './ProcedureFieldSuggestions';
@@ -144,6 +146,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         related_treatments: [] as number[],
         rich_content_blocks: [] as TreatmentBlock[],
         structured_sections: buildDefaultProcedureSections() as ProcedureStructuredSection[],
+        seo_rich_content_pack: null as SeoRichContentPack | null,
     });
     const [workflowData, setWorkflowData] = useState({
         editorial_status: 'draft' as EditorialStatus,
@@ -623,6 +626,10 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                 order: typeof section.order === 'number' ? section.order : index,
                                 isCollapsed: Boolean(section.isCollapsed),
                             })),
+                            seo_rich_content_pack:
+                                (proc.treatment.runtime_field_values?.seo_rich_content_pack as
+                                    | SeoRichContentPack
+                                    | undefined) ?? null,
                         });
                         setPhase7Plan(storedPhase7Plan);
                         setPhase7ExportPayloads(storedPhase7Exports);
@@ -1923,6 +1930,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                     runtime_field_values: {
                         h1: formData.h1,
                         structured_sections: treatmentData.structured_sections,
+                        seo_rich_content_pack: treatmentData.seo_rich_content_pack,
                         ...(phase7Plan ? { internal_linking_phase7: phase7Plan } : {}),
                         ...(phase7ExportPayloads
                             ? { internal_linking_phase7_exports: phase7ExportPayloads }
@@ -3099,6 +3107,28 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             />
                         </div>
                     </div>
+                </div>
+
+                {/* SEO Rich Content Blocks Card */}
+                <div className="bg-white rounded-lg shadow-sm p-6">
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                        <h3 className="text-lg font-semibold text-[#1A2332]">
+                            ✦ SEO Rich Content Blocks
+                        </h3>
+                        <span className="text-xs text-[#5A6A7E]">
+                            Modular, SEO-safe content blocks for premium medical context
+                        </span>
+                    </div>
+                    <ProcedureSeoRichBlocksEditor
+                        pack={treatmentData.seo_rich_content_pack}
+                        locale={treatmentData.locale}
+                        onChange={(next) =>
+                            setTreatmentData((prev) => ({
+                                ...prev,
+                                seo_rich_content_pack: next,
+                            }))
+                        }
+                    />
                 </div>
 
                 {/* Staff Assignment Card */}

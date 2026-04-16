@@ -5,20 +5,9 @@ import Image from 'next/image';
 import type { ProcedureFaqModuleData } from '@/features/procedures/faqModule';
 import { adminApi } from '@/services/adminApi';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
-import {
-    Film,
-    GripVertical,
-    ImagePlus,
-    Info,
-    Plus,
-    Copy,
-    Trash2,
-    ChevronDown,
-    ChevronUp,
-    Sparkles,
-    Loader2,
-} from 'lucide-react';
+import { Film, ImagePlus, Info, Plus, Sparkles, Loader2 } from 'lucide-react';
 import ProcedureFaqModuleEditor from './ProcedureFaqModuleEditor';
+import { useBlockList, nextBlockId, BlockListCard } from './block-list';
 
 export type ProcedureSectionType =
     | 'about'
@@ -88,9 +77,8 @@ function buildSection(
     type: ProcedureSectionType,
     title: string
 ): ProcedureStructuredSection {
-    const idSuffix = Math.random().toString(36).slice(2, 8);
     return {
-        id: `section-${Date.now()}-${idSuffix}`,
+        id: nextBlockId('section'),
         key,
         type,
         title,
@@ -130,36 +118,23 @@ export default function ProcedureStructuredSectionsEditor({
         onChange(next.map((section, index) => ({ ...section, order: index })));
     };
 
-    const updateSection = (id: string, updates: Partial<ProcedureStructuredSection>) => {
-        commit(
-            sortedSections.map((section) =>
-                section.id === id ? { ...section, ...updates } : section
-            )
-        );
-    };
-
-    const removeSection = (id: string) => {
-        commit(sortedSections.filter((section) => section.id !== id));
-    };
-
-    const duplicateSection = (id: string) => {
-        const source = sortedSections.find((section) => section.id === id);
-        if (!source) return;
-
-        const clone: ProcedureStructuredSection = {
+    const {
+        updateItem: updateSection,
+        removeItem: removeSection,
+        duplicateItem: duplicateSection,
+        moveItem: moveSection,
+    } = useBlockList<ProcedureStructuredSection>({
+        items: sortedSections,
+        commit,
+        cloneItem: (source) => ({
             ...source,
-            id: `section-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            id: nextBlockId('section'),
             title: `${source.title} Copy`,
             bullets: [...(source.bullets ?? [])],
             media: [...(source.media ?? [])],
             isCollapsed: false,
-        };
-
-        const index = sortedSections.findIndex((section) => section.id === id);
-        const next = [...sortedSections];
-        next.splice(index + 1, 0, clone);
-        commit(next);
-    };
+        }),
+    });
 
     const setSectionUploading = (sectionId: string, uploading: boolean) => {
         setUploadingSectionIds((prev) => ({ ...prev, [sectionId]: uploading }));
@@ -289,18 +264,6 @@ export default function ProcedureStructuredSectionsEditor({
         }
     };
 
-    const moveSection = (id: string, direction: 'up' | 'down') => {
-        const index = sortedSections.findIndex((section) => section.id === id);
-        if (index === -1) return;
-        const target = direction === 'up' ? index - 1 : index + 1;
-        if (target < 0 || target >= sortedSections.length) return;
-
-        const next = [...sortedSections];
-        const [item] = next.splice(index, 1);
-        next.splice(target, 0, item);
-        commit(next);
-    };
-
     const addSectionFromPreset = (presetKey: string) => {
         const preset = SECTION_PRESETS.find((entry) => entry.key === presetKey);
         if (!preset) return;
@@ -343,94 +306,69 @@ export default function ProcedureStructuredSectionsEditor({
 
             <div className="space-y-3">
                 {sortedSections.map((section, index) => (
-                    <article
+                    <BlockListCard
                         key={section.id}
-                        className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm"
-                    >
-                        <div className="mb-3 flex items-center gap-2">
-                            <GripVertical className="h-4 w-4 text-[#8FA0B4]" />
-                            <span className="rounded-full bg-[#EAF1FB] px-2 py-0.5 text-xs font-semibold text-[#1D5394]">
-                                {index + 1}
-                            </span>
-                            <input
-                                aria-label="Section title"
-                                value={section.title}
-                                onChange={(event) =>
-                                    updateSection(section.id, { title: event.target.value })
-                                }
-                                className="flex-1 rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
-                                placeholder="Section title"
-                            />
-                            <select
-                                aria-label="Section type"
-                                value={section.type}
-                                onChange={(event) =>
-                                    updateSection(section.id, {
-                                        type: event.target.value as ProcedureSectionType,
-                                    })
-                                }
-                                className="rounded-lg border border-[#D4DCE5] px-2 py-2 text-xs"
-                            >
-                                <option value="about">About</option>
-                                <option value="indications">Indications</option>
-                                <option value="effects">Effects</option>
-                                <option value="course">Course</option>
-                                <option value="preparation">Preparation</option>
-                                <option value="recovery">Recovery</option>
-                                <option value="faq">FAQ</option>
-                                <option value="custom">Custom</option>
-                            </select>
-                            {onGenerateSection && section.type !== 'faq' && (
-                                <button
-                                    type="button"
-                                    onClick={() => onGenerateSection(section)}
-                                    disabled={generatingSectionId === section.id}
-                                    className="inline-flex items-center gap-1 rounded-lg border border-[#D4DCE5] bg-[#F8FBFF] px-2 py-2 text-xs text-[#1D5394] disabled:cursor-not-allowed disabled:opacity-60"
-                                    aria-label="Generate section with AI"
+                        index={index}
+                        total={sortedSections.length}
+                        typeLabel={section.type}
+                        collapsed={section.isCollapsed}
+                        onCollapseToggle={() =>
+                            updateSection(section.id, { isCollapsed: !section.isCollapsed })
+                        }
+                        onMoveUp={() => moveSection(section.id, 'up')}
+                        onMoveDown={() => moveSection(section.id, 'down')}
+                        onDuplicate={() => duplicateSection(section.id)}
+                        onRemove={() => removeSection(section.id)}
+                        headerExtra={
+                            <>
+                                <input
+                                    aria-label="Section title"
+                                    value={section.title}
+                                    onChange={(event) =>
+                                        updateSection(section.id, { title: event.target.value })
+                                    }
+                                    className="flex-1 rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
+                                    placeholder="Section title"
+                                />
+                                <select
+                                    aria-label="Section type"
+                                    value={section.type}
+                                    onChange={(event) =>
+                                        updateSection(section.id, {
+                                            type: event.target.value as ProcedureSectionType,
+                                        })
+                                    }
+                                    className="rounded-lg border border-[#D4DCE5] px-2 py-2 text-xs"
                                 >
-                                    {generatingSectionId === section.id ? (
-                                        <Loader2 className="h-4 w-4 animate-spin" />
-                                    ) : (
-                                        <Sparkles className="h-4 w-4" />
-                                    )}
-                                    <span>Generate</span>
-                                </button>
-                            )}
-                            <button
-                                type="button"
-                                onClick={() => moveSection(section.id, 'up')}
-                                className="rounded-lg border border-[#D4DCE5] px-2 py-2 text-xs"
-                                aria-label="Move section up"
-                            >
-                                <ChevronUp className="h-4 w-4" />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => moveSection(section.id, 'down')}
-                                className="rounded-lg border border-[#D4DCE5] px-2 py-2 text-xs"
-                                aria-label="Move section down"
-                            >
-                                <ChevronDown className="h-4 w-4" />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => duplicateSection(section.id)}
-                                className="rounded-lg border border-[#D4DCE5] px-2 py-2 text-xs"
-                                aria-label="Duplicate section"
-                            >
-                                <Copy className="h-4 w-4" />
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => removeSection(section.id)}
-                                className="rounded-lg border border-red-200 bg-red-50 px-2 py-2 text-xs text-red-700"
-                                aria-label="Remove section"
-                            >
-                                <Trash2 className="h-4 w-4" />
-                            </button>
-                        </div>
-
-                        {!section.isCollapsed && section.type !== 'faq' && (
+                                    <option value="about">About</option>
+                                    <option value="indications">Indications</option>
+                                    <option value="effects">Effects</option>
+                                    <option value="course">Course</option>
+                                    <option value="preparation">Preparation</option>
+                                    <option value="recovery">Recovery</option>
+                                    <option value="faq">FAQ</option>
+                                    <option value="custom">Custom</option>
+                                </select>
+                                {onGenerateSection && section.type !== 'faq' && (
+                                    <button
+                                        type="button"
+                                        onClick={() => onGenerateSection(section)}
+                                        disabled={generatingSectionId === section.id}
+                                        className="inline-flex items-center gap-1 rounded-lg border border-[#D4DCE5] bg-[#F8FBFF] px-2 py-2 text-xs text-[#1D5394] disabled:cursor-not-allowed disabled:opacity-60"
+                                        aria-label="Generate section with AI"
+                                    >
+                                        {generatingSectionId === section.id ? (
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                        ) : (
+                                            <Sparkles className="h-4 w-4" />
+                                        )}
+                                        <span>Generate</span>
+                                    </button>
+                                )}
+                            </>
+                        }
+                    >
+                        {section.type !== 'faq' && (
                             <div className="space-y-3">
                                 <input
                                     aria-label="Section summary"
@@ -630,7 +568,7 @@ export default function ProcedureStructuredSectionsEditor({
                             </div>
                         )}
 
-                        {!section.isCollapsed && section.type === 'faq' && (
+                        {section.type === 'faq' && (
                             <ProcedureFaqModuleEditor
                                 section={section}
                                 locale={locale}
@@ -643,19 +581,7 @@ export default function ProcedureStructuredSectionsEditor({
                                 generating={generatingFaqSectionId === section.id}
                             />
                         )}
-
-                        <div className="mt-3 flex justify-end">
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    updateSection(section.id, { isCollapsed: !section.isCollapsed })
-                                }
-                                className="text-xs font-medium text-[#1D5394]"
-                            >
-                                {section.isCollapsed ? 'Expand section' : 'Collapse section'}
-                            </button>
-                        </div>
-                    </article>
+                    </BlockListCard>
                 ))}
             </div>
         </div>
