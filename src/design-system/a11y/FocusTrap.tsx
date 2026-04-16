@@ -22,7 +22,7 @@ interface FocusTrapProps {
     /** Called when Escape is pressed; use to close the owning layer. */
     onEscape?: () => void;
     /** Element to return focus to when trap deactivates. */
-    returnFocusRef?: React.RefObject<HTMLElement>;
+    returnFocusRef?: React.RefObject<HTMLElement | null>;
 }
 
 /** DOM query for all natively focusable elements. */
