@@ -94,8 +94,6 @@ interface CurrencySelectorProps {
     onChange: (currency: DisplayCurrency) => void;
     /** Show loading indicator (data still fetching) */
     loading?: boolean;
-    /** True while a React transition for currency update is in-flight */
-    transitioning?: boolean;
     /** Disable the selector */
     disabled?: boolean;
     /** Additional CSS classes */
@@ -112,8 +110,7 @@ interface CurrencySelectorProps {
  * Key design decisions:
  * - `onChange` is called immediately on selection; the dropdown closes instantly.
  * - API persistence is fire-and-forget (localStorage is the source of truth for UX).
- * - The `transitioning` prop drives a non-blocking shimmer on the trigger button
- *   while the React transition resolves (prices update in background).
+ * - Prices update instantly on currency change (no React transition).
  * - Arrow-key navigation, quick-select chips for top currencies, and live NBP
  *   rates displayed inline in the dropdown list.
  */
@@ -121,7 +118,6 @@ export function CurrencySelector({
     value,
     onChange,
     loading = false,
-    transitioning = false,
     disabled = false,
     className = '',
     label,
@@ -336,17 +332,9 @@ export function CurrencySelector({
                     </span>
                 </span>
 
-                {/* Right side: transitioning pulse OR chevron */}
+                {/* Right side: chevron indicator */}
                 <span className="relative z-10 shrink-0 flex items-center gap-1.5">
-                    {transitioning && (
-                        <motion.span
-                            className="inline-block w-1.5 h-1.5 rounded-full bg-[#866877]"
-                            animate={{ opacity: [0.4, 1, 0.4] }}
-                            transition={{ duration: 1, repeat: Infinity, ease: 'easeInOut' }}
-                            aria-hidden="true"
-                        />
-                    )}
-                    {isRatesLoading && !transitioning ? (
+                    {isRatesLoading ? (
                         <span
                             className="w-4 h-4 rounded-full border border-[#AE919D]/40 border-t-[#866877] animate-spin"
                             aria-hidden="true"

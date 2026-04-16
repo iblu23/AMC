@@ -22,7 +22,6 @@ export interface PricingHeaderPanelProps {
     isSearchActive: boolean;
     activeFilterCount: number;
     priceListFetching: boolean;
-    isCurrencyTransitioning?: boolean;
     rateSourceLabel: string | null;
 
     /* Callbacks */
@@ -30,6 +29,8 @@ export interface PricingHeaderPanelProps {
     onCurrencyChange: (currency: DisplayCurrency) => void;
     onDoctorSelect: (doctorId: number | null) => void;
     onClearFilters: () => void;
+    onConsultationCtaClick?: () => void;
+    activeLang?: string;
 
     /* i18n */
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
@@ -74,12 +75,13 @@ export default function PricingHeaderPanel({
     isSearchActive,
     activeFilterCount,
     priceListFetching,
-    isCurrencyTransitioning = false,
     rateSourceLabel,
     onSearchChange,
     onCurrencyChange,
     onDoctorSelect,
     onClearFilters,
+    onConsultationCtaClick,
+    activeLang = 'pl',
     t,
 }: PricingHeaderPanelProps) {
     const selectedDoctor = pricingDoctors.find((d) => d.id === selectedDoctorId);
@@ -177,6 +179,26 @@ export default function PricingHeaderPanel({
                         </span>
                     )}
                 </div>
+
+                <div className="mt-4 flex justify-center">
+                    <a
+                        href={`/${activeLang}/konsultacja`}
+                        onClick={onConsultationCtaClick}
+                        className="inline-flex items-center justify-center rounded-full px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] transition-colors duration-200 hover:text-[#5B3B4A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30"
+                        style={{
+                            color: color.plumDeep,
+                            background:
+                                'linear-gradient(135deg,rgba(255,253,250,0.88) 0%,rgba(245,237,228,0.75) 100%)',
+                            border: '1px solid rgba(119,82,98,0.2)',
+                        }}
+                        aria-label={t(
+                            'pricing.consultationCtaAria',
+                            'Request private consultation'
+                        )}
+                    >
+                        {t('pricing.consultationCta', 'Request Private Consultation')}
+                    </a>
+                </div>
             </div>
 
             <Separator />
@@ -259,7 +281,6 @@ export default function PricingHeaderPanel({
                         value={selectedCurrency}
                         onChange={onCurrencyChange}
                         loading={priceListFetching}
-                        transitioning={isCurrencyTransitioning}
                         searchable={true}
                     />
                 </div>

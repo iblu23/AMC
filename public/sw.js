@@ -116,8 +116,8 @@ self.addEventListener('fetch', (event) => {
     // Skip chrome-extension requests
     if (url.protocol === 'chrome-extension:') return;
 
-    // Bypass SW for API: avoid 3s timeout killing cold-start responses; let app retries work
-    if (url.pathname.startsWith('/api/')) return;
+    // Keep most API calls uncached, but allow price-list endpoints for faster repeat renders.
+    if (url.pathname.startsWith('/api/') && !isCacheableApiRequest(url.pathname)) return;
 
     event.respondWith(handleFetch(event.request, event));
 });
@@ -406,6 +406,13 @@ function isAPI(url) {
         url.pathname.startsWith('/api/') ||
         url.hostname !== self.location.hostname ||
         url.pathname.includes('/api')
+    );
+}
+
+function isCacheableApiRequest(pathname) {
+    return (
+        pathname.startsWith('/api/procedures/price-list') ||
+        pathname.startsWith('/api/procedures/price-list/search')
     );
 }
 

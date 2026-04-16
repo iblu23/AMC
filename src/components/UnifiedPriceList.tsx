@@ -1,17 +1,10 @@
 'use client';
 
-import {
-    useCallback,
-    useDeferredValue,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-    useTransition,
-} from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '@/lib/i18n-compat';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { useSuspensePriceList } from '../hooks/useApi';
 import { useSuspensePricingDoctors } from '../hooks/useDoctorPricing';
 import { apiService, type PricingDoctor } from '@/services/api';
@@ -19,12 +12,8 @@ import { adminApi, type ProcedureCategory as DbProcedureCategory } from '@/servi
 import { logger } from '@/lib/client-logger';
 import SectionIntroBackground from './SectionIntroBackground';
 import SectionIntroPanel from './SectionIntroPanel';
-import {
-    PricingHeaderPanel,
-    PriceOverview,
-    PhysicianComparison,
-    ProcedureDetails,
-} from './pricing';
+import { PricingHeaderPanel, PriceOverview } from './pricing';
+import RefreshIndicator from './pricing/RefreshIndicator';
 import { color, glass, radius, shadow, typography } from './pricing/tokens';
 import {
     detectPreferredCurrencyFromBrowser,
@@ -45,6 +34,21 @@ import { usePersistedExpandedKeys } from '@/hooks/usePersistedExpandedKeys';
 import { findProcedureCategoryVisual } from '@/lib/procedureCategoryVisuals';
 import { SkeletonBox } from '@/components/SkeletonLoader';
 import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/perceivedTimingMarks';
+import { usePriceListSSE } from '@/hooks/usePriceListSSE';
+import {
+    trackPriceListConsultationCta,
+    trackPriceListFilterChange,
+    trackPriceListSearch,
+} from '@/lib/analytics/priceListTracking';
+
+const PhysicianComparison = dynamic(() => import('./pricing/PhysicianComparison'), {
+    ssr: false,
+    loading: () => null,
+});
+const ProcedureDetails = dynamic(() => import('./pricing/ProcedureDetails'), {
+    ssr: false,
+    loading: () => null,
+});
 
 // ─────────────────────────────────────────────
 // Design tokens (project palette)
@@ -689,6 +693,7 @@ function LazyCategoryCard({
                             exit={{ height: 0, opacity: 0 }}
                             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                             className="overflow-hidden"
+                            style={{ contain: 'content' }}
                         >
                             <div className="px-3 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8 pt-3 space-y-3">
                                 {subcategoryGroups.length > 1 && (
@@ -896,27 +901,50 @@ export default function UnifiedPriceList() {
     const { t, i18n } = useTranslation();
     const [hasHydrated, setHasHydrated] = useState(false);
     const [selectedCurrency, setSelectedCurrency] = useState<DisplayCurrency>('PLN');
-    const [isCurrencyTransitioning, startCurrencyTransition] = useTransition();
     const [procedureCategories, setProcedureCategories] = useState<DbProcedureCategory[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [allExpanded] = useState(false);
     const [selectedDoctorId, setSelectedDoctorId] = useState<number | null>(null);
+    const [liveUpdateNoticeVisible, setLiveUpdateNoticeVisible] = useState(false);
     const deferredSearchQuery = useDeferredValue(searchQuery);
     const activeLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
     const animConfig = usePricelistAnimations();
 
+    // Fetch prices ONCE in PLN — currency does NOT affect the query key
+    // This eliminates refetch delays when currency changes
     const {
         data: prices,
         meta: priceListMeta,
         isFetching: priceListFetching,
-    } = useSuspensePriceList(selectedCurrency, undefined, deferredSearchQuery.trim() || undefined);
+        refetch: refetchPriceList,
+    } = useSuspensePriceList(undefined, undefined, deferredSearchQuery.trim() || undefined);
     const { doctors: pricingDoctors, isFetching: doctorsFetching } = useSuspensePricingDoctors();
 
     useEffect(() => {
         setHasHydrated(true);
         injectStyles();
     }, []);
+
+    const handleLivePriceListUpdate = useCallback(async () => {
+        setLiveUpdateNoticeVisible(true);
+        try {
+            await refetchPriceList();
+        } catch (error) {
+            logger.warn('Live price-list refetch failed', { error });
+        } finally {
+            window.setTimeout(() => {
+                setLiveUpdateNoticeVisible(false);
+            }, 3000);
+        }
+    }, [refetchPriceList]);
+
+    usePriceListSSE({
+        enabled: hasHydrated,
+        onPriceListUpdated: () => {
+            void handleLivePriceListUpdate();
+        },
+    });
 
     /* currency preference */
     useEffect(() => {
@@ -961,26 +989,21 @@ export default function UnifiedPriceList() {
         };
     }, []);
 
-    const handleCurrencyChange = useCallback(
-        (currency: DisplayCurrency) => {
-            const normalized = toValidCurrency(currency);
-            // Persist immediately (fire-and-forget) without blocking the UI
-            if (typeof window !== 'undefined')
-                window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
-            apiService.updateCurrencyPreference(normalized).catch((err) => {
-                logger.warn('Failed to persist currency preference', {
-                    error: err,
-                    selectedCurrency: normalized,
-                });
+    const handleCurrencyChange = useCallback((currency: DisplayCurrency) => {
+        const normalized = toValidCurrency(currency);
+        // Persist immediately (fire-and-forget) without blocking the UI
+        if (typeof window !== 'undefined')
+            window.localStorage.setItem(PREFERRED_CURRENCY_KEY, normalized);
+        apiService.updateCurrencyPreference(normalized).catch((err) => {
+            logger.warn('Failed to persist currency preference', {
+                error: err,
+                selectedCurrency: normalized,
             });
-            // startTransition keeps the old price-list render visible while the new
-            // useSuspenseQuery resolves — no Suspense fallback, no skeleton flash
-            startCurrencyTransition(() => {
-                setSelectedCurrency(normalized);
-            });
-        },
-        [startCurrencyTransition]
-    );
+        });
+        // Update currency state INSTANTLY without React transition
+        // Prices are already in PLN; currency conversion is applied on-the-fly in render
+        setSelectedCurrency(normalized);
+    }, []);
 
     const unifiedCategories = useMemo<UnifiedCategory[]>(() => {
         if (!prices || prices.length === 0) return [];
@@ -1094,6 +1117,35 @@ export default function UnifiedPriceList() {
         setSelectedDoctorId(null);
     }, []);
 
+    useEffect(() => {
+        const trimmed = deferredSearchQuery.trim();
+        if (!trimmed || !hasHydrated) {
+            return;
+        }
+        trackPriceListSearch(trimmed, totalProcedures);
+    }, [deferredSearchQuery, totalProcedures, hasHydrated]);
+
+    useEffect(() => {
+        if (!hasHydrated) {
+            return;
+        }
+        trackPriceListFilterChange('currency', selectedCurrency);
+    }, [selectedCurrency, hasHydrated]);
+
+    useEffect(() => {
+        if (!hasHydrated) {
+            return;
+        }
+        trackPriceListFilterChange(
+            'doctor',
+            selectedDoctorId == null ? 'all' : String(selectedDoctorId)
+        );
+    }, [selectedDoctorId, hasHydrated]);
+
+    const handleConsultationCtaClick = useCallback(() => {
+        trackPriceListConsultationCta('pricing-header');
+    }, []);
+
     /* ------------------------------------------------------------------ */
     /*  Render                                                              */
     /* ------------------------------------------------------------------ */
@@ -1143,24 +1195,43 @@ export default function UnifiedPriceList() {
                     style={{ fontFamily: procedureDisplayFontFamily }}
                 >
                     {/* ─── Pricing Header Panel (redesigned) ─── */}
-                    <PricingHeaderPanel
-                        pricingDoctors={pricingDoctors}
-                        totalCategories={totalCategories}
-                        totalProcedures={totalProcedures}
-                        selectedCurrency={selectedCurrency}
-                        selectedDoctorId={selectedDoctorId}
-                        searchQuery={searchQuery}
-                        isSearchActive={isSearchActive}
-                        activeFilterCount={activeFilterCount}
-                        priceListFetching={priceListFetching}
-                        isCurrencyTransitioning={isCurrencyTransitioning}
-                        rateSourceLabel={rateSourceLabel}
-                        onSearchChange={setSearchQuery}
-                        onCurrencyChange={handleCurrencyChange}
-                        onDoctorSelect={setSelectedDoctorId}
-                        onClearFilters={clearInteractiveFilters}
-                        t={t}
-                    />
+                    <div className="space-y-3">
+                        <PricingHeaderPanel
+                            pricingDoctors={pricingDoctors}
+                            totalCategories={totalCategories}
+                            totalProcedures={totalProcedures}
+                            selectedCurrency={selectedCurrency}
+                            selectedDoctorId={selectedDoctorId}
+                            searchQuery={searchQuery}
+                            isSearchActive={isSearchActive}
+                            activeFilterCount={activeFilterCount}
+                            priceListFetching={priceListFetching}
+                            rateSourceLabel={rateSourceLabel}
+                            onSearchChange={setSearchQuery}
+                            onCurrencyChange={handleCurrencyChange}
+                            onDoctorSelect={setSelectedDoctorId}
+                            onClearFilters={clearInteractiveFilters}
+                            onConsultationCtaClick={handleConsultationCtaClick}
+                            activeLang={activeLang}
+                            t={t}
+                        />
+                        {/* Refresh indicator for background soft-refetch */}
+                        {(priceListFetching || liveUpdateNoticeVisible) &&
+                            prices &&
+                            prices.length > 0 && (
+                                <RefreshIndicator
+                                    isRefreshing={true}
+                                    message={
+                                        liveUpdateNoticeVisible
+                                            ? t(
+                                                  'pricing.liveUpdateNotice',
+                                                  'Live price update applied'
+                                              )
+                                            : undefined
+                                    }
+                                />
+                            )}
+                    </div>
 
                     {(selectedCurrency !== 'PLN' || usingFallbackCurrency) && (
                         <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
@@ -1272,7 +1343,15 @@ export default function UnifiedPriceList() {
                         )}
 
                     {/* ─── Category cards ─── */}
-                    <div className="space-y-6">
+                    <div
+                        className="space-y-6"
+                        style={{
+                            // Prevent CLS by constraining the container during animations
+                            contain: 'layout style paint',
+                            contentVisibility: 'auto',
+                            containIntrinsicSize: '1px 1200px',
+                        }}
+                    >
                         {isSearchActive ? (
                             <div
                                 className="relative overflow-hidden rounded-2xl amc-grain"

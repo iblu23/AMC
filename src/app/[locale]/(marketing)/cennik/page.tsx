@@ -7,8 +7,14 @@ import PageIntroBackground from '@/components/PageIntroBackground';
 import { buildLocalBusinessSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { serializeJsonLd } from '@/lib/jsonLd';
-import { SkeletonBox } from '@/components/SkeletonLoader';
 import PerceivedRouteMark from '@/components/performance/PerceivedRouteMark';
+import { PriceListSkeletonShell } from '@/components/pricing/PriceListSkeletonShell';
+import {
+    PriceListWebVitals,
+    PriceListWebVitalsDebugPortal,
+} from '@/components/performance/PriceListWebVitals';
+import { LandingPreloadHints } from '@/components/performance/LandingPreloadHints';
+import { IntentPrefetchManager } from '@/components/performance/IntentPrefetchManager';
 
 const PRICE_LIST_METADATA: Record<
     string,
@@ -86,6 +92,8 @@ export default async function PriceListPage() {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
             />
+            <LandingPreloadHints nonce={cspNonce} />
+            <IntentPrefetchManager />
             <PageIntroBackground />
             <Suspense
                 fallback={
@@ -94,19 +102,22 @@ export default async function PriceListPage() {
                         aria-busy="true"
                         aria-live="polite"
                     >
-                        <div className="mx-auto w-full max-w-[1120px] space-y-4">
-                            <PerceivedRouteMark routeId="price-list" event="start" />
-                            <SkeletonBox className="h-14 w-[46%] rounded-2xl" />
-                            <SkeletonBox className="h-16 w-full rounded-2xl" />
-                            <SkeletonBox className="h-16 w-full rounded-2xl" />
-                            <SkeletonBox className="h-16 w-full rounded-2xl" />
-                            <PerceivedRouteMark routeId="price-list" event="first-skeleton" />
-                        </div>
+                        <PerceivedRouteMark routeId="price-list" event="start" />
+                        <PriceListSkeletonShell />
+                        <PerceivedRouteMark routeId="price-list" event="first-skeleton" />
                     </section>
                 }
             >
                 <UnifiedPriceList />
             </Suspense>
+
+            {/* Web Vitals monitoring */}
+            <Suspense fallback={null}>
+                <PriceListWebVitals />
+            </Suspense>
+
+            {/* Debug portal for development */}
+            <PriceListWebVitalsDebugPortal />
         </div>
     );
 }
