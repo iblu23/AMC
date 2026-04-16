@@ -243,9 +243,9 @@ export function CurrencySelector({
                     logger.warn('Failed to persist currency preference', { error: apiError });
                 }
 
-                onChange(normalizedCurrency);
                 setIsOpen(false);
                 setSearchQuery('');
+                onChange(normalizedCurrency);
             } catch (err) {
                 const message = err instanceof Error ? err.message : 'Failed to update currency';
                 setError(message);
