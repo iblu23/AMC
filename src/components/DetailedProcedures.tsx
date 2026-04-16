@@ -337,6 +337,27 @@ const DetailedProcedures = memo(
                 options?: { updateUrl?: boolean; replaceHistory?: boolean }
             ) => {
                 openingSlugRef.current = procedureSlug;
+                if (procedureSummary) {
+                    // Show modal shell immediately on slower mobile networks, then hydrate
+                    // with full treatment details when the detailed request resolves.
+                    setSelectedProcedure({
+                        slug: procedureSlug,
+                        title: procedureSummary.name || '',
+                        description: procedureSummary.description || '',
+                        image: procedureSummary.image,
+                        price: procedureSummary.price,
+                        duration: procedureSummary.duration,
+                        requirements: procedureSummary.requirements,
+                        preparations: procedureSummary.preparations,
+                        contraindications: procedureSummary.contraindications,
+                        adverseEvents: procedureSummary.adverseEvents,
+                    });
+
+                    if (options?.updateUrl) {
+                        const nextPath = `${buildProceduresBasePath(pathname, currentLang)}/${procedureSlug}`;
+                        updateBrowserPath(nextPath, options.replaceHistory);
+                    }
+                }
 
                 try {
                     const response = await adminApi.getProcedure(procedureSlug, currentLang);
@@ -392,26 +413,6 @@ const DetailedProcedures = memo(
                         });
                     } else {
                         logger.error('Failed to fetch full procedure details:', { error: err });
-                    }
-
-                    if (procedureSummary) {
-                        setSelectedProcedure({
-                            slug: procedureSlug,
-                            title: procedureSummary.name || '',
-                            description: procedureSummary.description || '',
-                            image: procedureSummary.image,
-                            price: procedureSummary.price,
-                            duration: procedureSummary.duration,
-                            requirements: procedureSummary.requirements,
-                            preparations: procedureSummary.preparations,
-                            contraindications: procedureSummary.contraindications,
-                            adverseEvents: procedureSummary.adverseEvents,
-                        });
-
-                        if (options?.updateUrl) {
-                            const nextPath = `${buildProceduresBasePath(pathname, currentLang)}/${procedureSlug}`;
-                            updateBrowserPath(nextPath, options.replaceHistory);
-                        }
                     }
                 } finally {
                     if (openingSlugRef.current === procedureSlug) {

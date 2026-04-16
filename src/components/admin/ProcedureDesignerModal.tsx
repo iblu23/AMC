@@ -31,6 +31,7 @@ const normalizeTextList = (rows: string[]) =>
 const normalizeUrl = (value: string) => {
     try {
         const parsed = new URL(value);
+        if (parsed.protocol !== 'https:') return '';
         return parsed.toString();
     } catch {
         return '';

@@ -95,8 +95,25 @@ export function ProcedureManagerGlassModal({
     useEffect(() => {
         if (!isOpen) return;
 
-        const originalOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
+        const body = document.body;
+        const html = document.documentElement;
+        const scrollY = window.scrollY;
+        const originalBodyOverflow = body.style.overflow;
+        const originalBodyPosition = body.style.position;
+        const originalBodyTop = body.style.top;
+        const originalBodyWidth = body.style.width;
+        const originalBodyTouchAction = body.style.touchAction;
+        const originalHtmlOverflow = html.style.overflow;
+
+        // iOS-safe scroll locking: keep visual position stable and prevent
+        // background touch scrolling while allowing scroll inside the modal.
+        body.style.overflow = 'hidden';
+        body.style.position = 'fixed';
+        body.style.top = `-${scrollY}px`;
+        body.style.width = '100%';
+        body.style.touchAction = 'none';
+        html.style.overflow = 'hidden';
+
         const previousActive = document.activeElement as HTMLElement | null;
         const focusTimer = window.setTimeout(() => {
             headingRef.current?.focus();
@@ -104,7 +121,13 @@ export function ProcedureManagerGlassModal({
 
         return () => {
             window.clearTimeout(focusTimer);
-            document.body.style.overflow = originalOverflow;
+            body.style.overflow = originalBodyOverflow;
+            body.style.position = originalBodyPosition;
+            body.style.top = originalBodyTop;
+            body.style.width = originalBodyWidth;
+            body.style.touchAction = originalBodyTouchAction;
+            html.style.overflow = originalHtmlOverflow;
+            window.scrollTo(0, scrollY);
             previousActive?.focus();
         };
     }, [isOpen]);
@@ -195,19 +218,20 @@ export function ProcedureManagerGlassModal({
 
     return (
         <div
-            className="pm-modal pm-backdrop fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-5 md:p-8"
+            className="pm-modal pm-backdrop fixed inset-0 z-[70] overflow-y-auto overscroll-contain p-3 sm:p-5 md:p-8"
             onMouseDown={(event) => {
                 if (!closeOnBackdrop) return;
                 if (event.target === event.currentTarget) onClose();
             }}
         >
+            <div className="flex min-h-full items-start justify-center py-1 sm:items-center sm:py-0">
             <div
                 ref={modalRef}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="procedure-manager-glass-title"
                 aria-describedby={primaryAlert ? errorId : undefined}
-                className="pm-shell relative flex max-h-[95vh] w-full max-w-6xl flex-col overflow-hidden"
+                className="pm-shell relative flex max-h-[calc(100dvh-0.5rem)] w-full max-w-6xl flex-col overflow-hidden sm:max-h-[95vh]"
             >
                 <div className="pm-shell-glow" aria-hidden="true" />
                 <div className="pm-shell-inner-ring" aria-hidden="true" />
@@ -701,6 +725,7 @@ export function ProcedureManagerGlassModal({
                 {!prefersReducedMotion ? (
                     <span className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[rgba(252,248,242,0.95)] to-transparent dark:from-[rgba(16,8,14,0.9)]" />
                 ) : null}
+            </div>
             </div>
         </div>
     );

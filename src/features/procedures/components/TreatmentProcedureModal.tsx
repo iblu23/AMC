@@ -277,13 +277,32 @@ export function TreatmentProcedureModal({
             return;
         }
 
-        returnFocusRef.current = document.activeElement as HTMLElement;
+        const body = document.body;
+        const html = document.documentElement;
+        const scrollY = window.scrollY;
+        const previousBodyOverflow = body.style.overflow;
+        const previousBodyPosition = body.style.position;
+        const previousBodyTop = body.style.top;
+        const previousBodyWidth = body.style.width;
+        const previousBodyTouchAction = body.style.touchAction;
+        const previousHtmlOverflow = html.style.overflow;
 
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
+        returnFocusRef.current = document.activeElement as HTMLElement;
+        body.style.overflow = 'hidden';
+        body.style.position = 'fixed';
+        body.style.top = `-${scrollY}px`;
+        body.style.width = '100%';
+        body.style.touchAction = 'none';
+        html.style.overflow = 'hidden';
 
         return () => {
-            document.body.style.overflow = previousOverflow;
+            body.style.overflow = previousBodyOverflow;
+            body.style.position = previousBodyPosition;
+            body.style.top = previousBodyTop;
+            body.style.width = previousBodyWidth;
+            body.style.touchAction = previousBodyTouchAction;
+            html.style.overflow = previousHtmlOverflow;
+            window.scrollTo(0, scrollY);
         };
     }, [isOpen]);
 
@@ -433,12 +452,13 @@ export function TreatmentProcedureModal({
     const modalRoot =
         mounted && isOpen && modalState
             ? createPortal(
-                  <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6">
+                  <div className="fixed inset-0 z-[9999] overflow-y-auto overscroll-contain p-3 sm:p-6">
                       <div
                           className="absolute inset-0 bg-[rgba(9,12,20,0.55)] backdrop-blur-xl"
                           aria-hidden="true"
                           onClick={closeModal}
                       />
+                      <div className="relative flex min-h-full items-start justify-center py-1 sm:items-center sm:py-0">
                       <FocusTrap
                           active={isOpen}
                           onEscape={closeModal}
@@ -451,6 +471,7 @@ export function TreatmentProcedureModal({
                               aria-labelledby={titleId}
                               aria-describedby={showHeaderSummary ? summaryId : undefined}
                               className={`relative z-10 w-full max-w-5xl overflow-hidden rounded-[2rem] border border-white/40 bg-[linear-gradient(140deg,rgba(255,255,255,0.78)_0%,rgba(248,250,252,0.72)_43%,rgba(241,245,249,0.66)_100%)] text-slate-900 shadow-[0_36px_90px_rgba(15,23,42,0.36),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl ${className}`}
+                              style={{ maxHeight: 'calc(100dvh - 0.5rem)' }}
                           >
                               <div
                                   className="pointer-events-none absolute inset-0 opacity-65"
@@ -461,7 +482,7 @@ export function TreatmentProcedureModal({
                                   aria-hidden="true"
                               />
 
-                              <div className="relative max-h-[90vh] overflow-y-auto px-5 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-7">
+                              <div className="relative max-h-[90vh] overflow-y-auto overscroll-contain px-5 pb-6 pt-5 [-webkit-overflow-scrolling:touch] sm:px-8 sm:pb-8 sm:pt-7">
                                   <header className="space-y-4">
                                       <div className="flex items-start justify-between gap-4">
                                           <div className="space-y-2">
@@ -860,6 +881,7 @@ export function TreatmentProcedureModal({
                               </div>
                           </div>
                       </FocusTrap>
+                      </div>
                   </div>,
                   document.body
               )

@@ -35,6 +35,7 @@
     --pm-max-read-width: 68ch;
     --pm-backdrop-blur: blur(24px) saturate(1.45) brightness(1.01);
     --pm-backdrop-shell: blur(24px) saturate(1.45) brightness(1.01);
+    -webkit-overflow-scrolling: touch;
 }
 
 .dark .pm-modal {
@@ -78,6 +79,7 @@
         var(--pm-surface-1) 42%,
         var(--pm-surface-2) 100%
     );
+    overscroll-behavior: contain;
 }
 
 @supports (backdrop-filter: blur(12px)) {
