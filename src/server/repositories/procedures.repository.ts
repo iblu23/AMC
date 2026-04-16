@@ -574,6 +574,8 @@ export async function createProcedure(input: {
     ogImageAlt?: string | null;
     imageAlt?: string | null;
     seoScore?: number;
+    /** JSON string of @graph / JSON-LD; stored as jsonb on `procedures.schema_markup`. */
+    schemaMarkup?: string | null;
 }) {
     const baseSlug = (input.slug ?? '').trim() || generateSlug(input.name);
     let finalSlug = baseSlug;
@@ -589,6 +591,18 @@ export async function createProcedure(input: {
         slugSuffix++;
         finalSlug = `${baseSlug}-${slugSuffix}`;
     }
+
+    const schemaMarkupJson = (() => {
+        const raw = input.schemaMarkup;
+        if (raw == null || typeof raw !== 'string' || !raw.trim()) {
+            return null;
+        }
+        try {
+            return JSON.parse(raw) as unknown;
+        } catch {
+            return null;
+        }
+    })();
 
     try {
         const modernInsert = await executeRawSql<{ id: number }>(
@@ -622,11 +636,13 @@ export async function createProcedure(input: {
                 og_image_url,
                 og_image_alt,
                 image_alt,
-                seo_score
+                seo_score,
+                schema_markup
             ) VALUES (
                 $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
                 $11, $12, $13, $14, $15, $16, $17, $18, $19, $20,
-                $21, $22, $23, $24, $25, $26, $27, $28, $29, $30
+                $21, $22, $23, $24, $25, $26, $27, $28, $29, $30,
+                $31
             ) RETURNING id`,
             [
                 input.name,
@@ -659,6 +675,7 @@ export async function createProcedure(input: {
                 input.ogImageAlt ?? null,
                 input.imageAlt ?? null,
                 input.seoScore ?? 0,
+                schemaMarkupJson,
             ]
         );
 

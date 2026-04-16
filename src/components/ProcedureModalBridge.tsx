@@ -7,7 +7,10 @@ import {
     type Treatment,
     type TreatmentMedia,
 } from '@/features/procedures/components';
-import type { TreatmentStructuredSection } from '@/features/procedures/utils/treatmentStructuredSections';
+import {
+    stripLegacyProcedureFieldsOverlappingStructuredSections,
+    type TreatmentStructuredSection,
+} from '@/features/procedures/utils/treatmentStructuredSections';
 
 interface ProcedureStepLike {
     id?: number;
@@ -61,6 +64,14 @@ function textToList(value?: string): string[] {
 }
 
 function mapProcedureToTreatment(item: ProcedureItemLike, minutesLabel: string): Treatment {
+    const structuredSections = item.structuredSections ?? [];
+    const legacy = stripLegacyProcedureFieldsOverlappingStructuredSections(structuredSections, {
+        requirements: item.requirements,
+        adverseEvents: item.adverseEvents,
+        longDescription: item.longDescription,
+        preparations: item.preparations,
+    });
+
     const media: TreatmentMedia[] = [];
 
     if (item.image) {
@@ -91,13 +102,13 @@ function mapProcedureToTreatment(item: ProcedureItemLike, minutesLabel: string):
         id: item.slug || item.title.toLowerCase().replace(/\s+/g, '-'),
         name: item.title,
         summary: item.description,
-        indications: textToList(item.requirements),
+        indications: textToList(legacy.requirements),
         dosage: '',
         administrationRoute: '',
         duration: item.duration ? `${item.duration} ${minutesLabel}` : '',
         contraindications: textToList(item.contraindications),
-        sideEffects: textToList(item.adverseEvents),
-        notes: item.longDescription || item.preparations || '',
+        sideEffects: textToList(legacy.adverseEvents),
+        notes: legacy.longDescription || legacy.preparations || '',
         doctors: (item.assignedStaff ?? []).map((staff) => ({
             id: String(staff.id),
             name: staff.name,
@@ -109,7 +120,7 @@ function mapProcedureToTreatment(item: ProcedureItemLike, minutesLabel: string):
             question: faq.question,
             answer: faq.answer,
         })),
-        structuredSections: item.structuredSections ?? [],
+        structuredSections,
         media,
     };
 }

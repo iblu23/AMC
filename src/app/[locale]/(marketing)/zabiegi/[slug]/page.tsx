@@ -4,6 +4,8 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { query } from '@/db/drizzle';
 import { toLocalePrefixedPath } from '@/lib/localePublicPaths';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { parseJsonLdSchemaMarkup } from '@/lib/schemaMarkup';
+import StructuredData from '@/components/StructuredData';
 import DetailedProcedures from '@/components/DetailedProcedures';
 import PageIntroBackground from '@/components/PageIntroBackground';
 
@@ -21,6 +23,7 @@ interface ProcedureDetailRow {
     seo_description: string | null;
     seo_keywords: string | null;
     canonical_url: string | null;
+    schema_markup: unknown;
 }
 
 interface ProcedureLookupResult {
@@ -40,7 +43,8 @@ async function getProcedureBySlug(slug: string): Promise<ProcedureLookupResult> 
                 COALESCE(psm.meta_title, p.seo_title) as seo_title,
                 COALESCE(psm.meta_description, p.seo_description) as seo_description,
                 COALESCE(psm.seo_keywords, p.seo_keywords) as seo_keywords,
-                COALESCE(psm.canonical_url, p.canonical_url) as canonical_url
+                COALESCE(psm.canonical_url, p.canonical_url) as canonical_url,
+                p.schema_markup
          FROM procedures
          p
          LEFT JOIN procedure_seo_metadata psm ON psm.procedure_id = p.id
@@ -130,8 +134,16 @@ export default async function ProcedureDetailPage({
         notFound();
     }
 
+    const procedureJsonLd = parseJsonLdSchemaMarkup(procedure.schema_markup);
+
     return (
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
+            {procedureJsonLd ? (
+                <StructuredData
+                    data={procedureJsonLd}
+                    scriptId="procedure-detail-jsonld"
+                />
+            ) : null}
             <PageIntroBackground />
             <DetailedProcedures initialProcedureSlug={procedure.slug} />
         </div>

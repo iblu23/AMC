@@ -714,6 +714,8 @@ export async function createProcedureInService(
         og_image_alt?: string | null;
         image_alt?: string | null;
         seo_score?: number;
+        /** JSON-LD string (orchestration / manual); persisted on `procedures.schema_markup`. */
+        schema_markup?: string | null;
         treatment?: {
             locale?: 'pl' | 'en' | 'de';
             duration?: string | null;
@@ -915,6 +917,7 @@ export async function createProcedureInService(
         ogImageAlt: input.og_image_alt ?? null,
         imageAlt: input.image_alt ?? null,
         seoScore: input.seo_score ?? 0,
+        schemaMarkup: input.schema_markup !== undefined ? input.schema_markup : undefined,
     });
 
     if (!procedureId) {
@@ -1073,11 +1076,9 @@ export async function getProcedureInService(slugOrId: string, lang?: string) {
     const treatment = await getProcedureTreatmentByProcedureId(procedure.id, lang ?? 'pl');
     if (treatment) {
         const runtimeFieldValues = treatment.runtimeFieldValues as Record<string, unknown> | null;
-        const structuredSectionsFromRuntime = Array.isArray(
-            runtimeFieldValues?.structured_sections
-        )
+        const structuredSectionsFromRuntime = Array.isArray(runtimeFieldValues?.structured_sections)
             ? runtimeFieldValues.structured_sections
-            : undefined;
+            : [];
 
         result = {
             ...result,
@@ -1107,9 +1108,7 @@ export async function getProcedureInService(slugOrId: string, lang?: string) {
                 custom_field_definitions: treatment.customFieldDefinitions,
                 runtime_field_schema: treatment.runtimeFieldSchema,
                 runtime_field_values: treatment.runtimeFieldValues,
-                ...(structuredSectionsFromRuntime !== undefined
-                    ? { structured_sections: structuredSectionsFromRuntime }
-                    : {}),
+                structured_sections: structuredSectionsFromRuntime,
                 workflow_version: treatment.workflowVersion,
                 rich_content_blocks: treatment.richContentBlocks,
                 editorial_status: treatment.editorialStatus,
@@ -1483,7 +1482,9 @@ export async function updateProcedureInService(
             input.image_alt !== undefined ? input.image_alt : (existing.image_alt as string | null),
         seoScore: input.seo_score ?? (existing.seo_score as number) ?? 0,
         seoData: (existing.seo_data as unknown) ?? null,
-        schemaMarkup: input.schema_markup ?? (existing.schema_markup as string | null) ?? undefined,
+        /** Omit when undefined so we do not overwrite; `null`/empty clears JSON-LD when sent. */
+        schemaMarkup:
+            input.schema_markup !== undefined ? input.schema_markup : undefined,
         staffIds: input.staff_ids,
         priceChange:
             allowPricingUpdates &&

@@ -362,6 +362,22 @@ export function TreatmentProcedureModal({
         return modalState.content.structuredSections.some((s) => s.type === 'indications');
     }, [modalState?.content.structuredSections]);
 
+    const hideLegacySideEffectsColumn = useMemo(() => {
+        if (!modalState?.content.structuredSections?.length) {
+            return false;
+        }
+        return modalState.content.structuredSections.some((s) => s.type === 'effects');
+    }, [modalState?.content.structuredSections]);
+
+    const hideLegacyNotesArticle = useMemo(() => {
+        if (!modalState?.content.structuredSections?.length) {
+            return false;
+        }
+        return modalState.content.structuredSections.some((s) =>
+            ['about', 'preparation', 'recovery', 'course'].includes(s.type)
+        );
+    }, [modalState?.content.structuredSections]);
+
     const sections = useMemo(() => {
         if (!modalState) {
             return null;
@@ -593,7 +609,13 @@ export function TreatmentProcedureModal({
                                               aria-label="Treatment safety"
                                               className="space-y-4"
                                           >
-                                              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                                              <div
+                                                  className={
+                                                      hideLegacySideEffectsColumn
+                                                          ? 'grid grid-cols-1 gap-4'
+                                                          : 'grid grid-cols-1 gap-4 lg:grid-cols-2'
+                                                  }
+                                              >
                                                   <article className="rounded-2xl border border-amber-200/70 bg-amber-50/70 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.12)] backdrop-blur-md">
                                                       <h4
                                                           className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
@@ -623,34 +645,37 @@ export function TreatmentProcedureModal({
                                                               : '—'}
                                                       </ul>
                                                   </article>
-                                                  <article className="rounded-2xl border border-rose-200/70 bg-rose-50/70 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.12)] backdrop-blur-md">
-                                                      <h4
-                                                          className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
-                                                          style={{
-                                                              fontFamily:
-                                                                  procedureAndCategoryNameFontFamily,
-                                                          }}
-                                                      >
-                                                          {sections.safety.sideEffectsLabel}
-                                                      </h4>
-                                                      <ul className="mt-2 space-y-2 text-sm leading-7 text-slate-800 sm:text-base">
-                                                          {modalState.content.sideEffects.length > 0
-                                                              ? modalState.content.sideEffects.map(
-                                                                    (item, index) => (
-                                                                        <li
-                                                                            key={`${modalState.content.id}-sideEffect-${index}`}
-                                                                            style={{
-                                                                                fontFamily:
-                                                                                    procedureAndCategoryNameFontFamily,
-                                                                            }}
-                                                                        >
-                                                                            • {item}
-                                                                        </li>
+                                                  {hideLegacySideEffectsColumn ? null : (
+                                                      <article className="rounded-2xl border border-rose-200/70 bg-rose-50/70 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.12)] backdrop-blur-md">
+                                                          <h4
+                                                              className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
+                                                              style={{
+                                                                  fontFamily:
+                                                                      procedureAndCategoryNameFontFamily,
+                                                              }}
+                                                          >
+                                                              {sections.safety.sideEffectsLabel}
+                                                          </h4>
+                                                          <ul className="mt-2 space-y-2 text-sm leading-7 text-slate-800 sm:text-base">
+                                                              {modalState.content.sideEffects.length >
+                                                              0
+                                                                  ? modalState.content.sideEffects.map(
+                                                                        (item, index) => (
+                                                                            <li
+                                                                                key={`${modalState.content.id}-sideEffect-${index}`}
+                                                                                style={{
+                                                                                    fontFamily:
+                                                                                        procedureAndCategoryNameFontFamily,
+                                                                                }}
+                                                                            >
+                                                                                • {item}
+                                                                            </li>
+                                                                        )
                                                                     )
-                                                                )
-                                                              : '—'}
-                                                      </ul>
-                                                  </article>
+                                                                  : '—'}
+                                                          </ul>
+                                                      </article>
+                                                  )}
                                               </div>
                                           </section>
 
@@ -736,27 +761,30 @@ export function TreatmentProcedureModal({
                                               aria-label="Additional details"
                                               className="space-y-4"
                                           >
-                                              <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
-                                                  <h4
-                                                      className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
-                                                      style={{
-                                                          fontFamily:
-                                                              procedureAndCategoryNameFontFamily,
-                                                      }}
-                                                  >
-                                                      {sections.additional.notesLabel}
-                                                  </h4>
-                                                  <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-800 sm:text-base">
-                                                      <span
+                                              {!hideLegacyNotesArticle ||
+                                              modalState.content.notes.trim().length > 0 ? (
+                                                  <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
+                                                      <h4
+                                                          className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
                                                           style={{
                                                               fontFamily:
                                                                   procedureAndCategoryNameFontFamily,
                                                           }}
                                                       >
-                                                          {modalState.content.notes || '—'}
-                                                      </span>
-                                                  </p>
-                                              </article>
+                                                          {sections.additional.notesLabel}
+                                                      </h4>
+                                                      <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-800 sm:text-base">
+                                                          <span
+                                                              style={{
+                                                                  fontFamily:
+                                                                      procedureAndCategoryNameFontFamily,
+                                                              }}
+                                                          >
+                                                              {modalState.content.notes || '—'}
+                                                          </span>
+                                                      </p>
+                                                  </article>
+                                              ) : null}
 
                                               {lazyLoadHeavyContent ? (
                                                   <Suspense

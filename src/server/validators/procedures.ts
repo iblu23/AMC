@@ -75,6 +75,8 @@ const structuredSectionSchema = z.object({
         ])
         .default('custom'),
     title: z.string().trim().min(1).max(200),
+    /** Short lead-in (SEO modular editor); persisted in runtime JSON. */
+    summary: z.string().trim().max(8000).optional().nullable(),
     body: z.string().trim().max(20000).optional().nullable(),
     bullets: z.array(z.string().trim().min(1).max(500)).max(20).optional().default([]),
     cta: z.string().trim().max(200).optional().nullable(),

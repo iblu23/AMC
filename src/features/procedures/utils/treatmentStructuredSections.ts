@@ -16,6 +16,41 @@ export interface TreatmentStructuredSection {
     media: Array<{ url: string; alt: string }>;
 }
 
+/**
+ * When the SEO modular editor has structured sections, avoid duplicating the same
+ * clinical copy in legacy procedure fields that the panel already renders by type.
+ */
+export function stripLegacyProcedureFieldsOverlappingStructuredSections<
+    T extends {
+        requirements?: string;
+        adverseEvents?: string;
+        longDescription?: string;
+        preparations?: string;
+    },
+>(structured: TreatmentStructuredSection[], legacy: T): T {
+    if (!structured.length) {
+        return legacy;
+    }
+    const types = new Set(structured.map((s) => s.type));
+    const next = { ...legacy };
+    if (types.has('indications')) {
+        next.requirements = '';
+    }
+    if (types.has('effects')) {
+        next.adverseEvents = '';
+    }
+    if (
+        types.has('about') ||
+        types.has('preparation') ||
+        types.has('recovery') ||
+        types.has('course')
+    ) {
+        next.longDescription = '';
+        next.preparations = '';
+    }
+    return next;
+}
+
 export function mergeProcedureStructuredSectionsFromTreatment(treatment?: {
     structured_sections?: unknown;
     runtime_field_values?: Record<string, unknown> | null;

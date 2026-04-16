@@ -1891,6 +1891,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             procedureFormData.append('og_image_alt', seoData.og_image_alt);
             procedureFormData.append('image_alt', seoData.image_alt);
             procedureFormData.append('seo_score', String(seoAnalysis.overall.score));
+            if (seoData.schema_markup.trim()) {
+                procedureFormData.append('schema_markup', seoData.schema_markup);
+            }
 
             procedureFormData.append(
                 'treatment',
