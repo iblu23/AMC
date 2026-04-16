@@ -1029,6 +1029,10 @@ export default function UnifiedPriceList() {
     }, [unifiedCategories, selectedDoctorId]);
 
     const filteredCategories = doctorFilteredCategories;
+    const selectedDoctor = useMemo(
+        () => pricingDoctors.find((doctor) => doctor.id === selectedDoctorId) ?? null,
+        [pricingDoctors, selectedDoctorId]
+    );
 
     const totalProcedures = useMemo(
         () => filteredCategories.reduce((sum, c) => sum + c.procedures.length, 0),
@@ -1314,7 +1318,48 @@ export default function UnifiedPriceList() {
                     {!isLoading &&
                         !error &&
                         totalProcedures === 0 &&
-                        (searchQuery.trim().length > 0 || selectedDoctorId !== null) && (
+                        selectedDoctorId !== null &&
+                        searchQuery.trim().length === 0 && (
+                            <div
+                                className="rounded-2xl px-8 py-12 text-center amc-glass"
+                                style={{
+                                    background:
+                                        'linear-gradient(145deg,rgba(250,248,245,0.95) 0%,rgba(245,237,228,0.85) 100%)',
+                                    border: '1px solid rgba(174,145,157,0.25)',
+                                    boxShadow: '0 2px 16px -6px rgba(63,33,46,0.08)',
+                                }}
+                            >
+                                <User className="mx-auto mb-3 h-8 w-8 text-[#AE919D]" />
+                                <p className="text-lg font-light text-[#8F7481]">
+                                    {selectedDoctor
+                                        ? t(
+                                              'pricing.noDoctorProceduresNamed',
+                                              {
+                                                  defaultValue:
+                                                      'No procedures are associated with {doctorName}.',
+                                                  doctorName: selectedDoctor.name,
+                                              }
+                                          )
+                                        : t(
+                                              'pricing.noDoctorProcedures',
+                                              'No procedures are associated with this doctor.'
+                                          )}
+                                </p>
+                                <button
+                                    type="button"
+                                    onClick={clearInteractiveFilters}
+                                    className="mt-4 text-sm font-semibold text-[#866877] underline underline-offset-4 decoration-[#866877]/40 transition-colors duration-150 hover:text-[#775262]"
+                                >
+                                    {t('pricing.clearFilters', 'Clear filters')}
+                                </button>
+                            </div>
+                        )}
+
+                    {/* No search results */}
+                    {!isLoading &&
+                        !error &&
+                        totalProcedures === 0 &&
+                        searchQuery.trim().length > 0 && (
                             <div
                                 className="rounded-2xl px-8 py-12 text-center amc-glass"
                                 style={{
