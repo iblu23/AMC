@@ -378,6 +378,16 @@ export function TreatmentProcedureModal({
         );
     }, [modalState?.content.structuredSections]);
 
+    const hasAboutStructuredSection = useMemo(() => {
+        if (!modalState?.content.structuredSections?.length) {
+            return false;
+        }
+        return modalState.content.structuredSections.some((s) => s.type === 'about');
+    }, [modalState?.content.structuredSections]);
+
+    const showHeaderSummary = !hasAboutStructuredSection;
+    const showOverviewSummary = !hasAboutStructuredSection;
+
     const sections = useMemo(() => {
         if (!modalState) {
             return null;
@@ -438,7 +448,7 @@ export function TreatmentProcedureModal({
                               role="dialog"
                               aria-modal="true"
                               aria-labelledby={titleId}
-                              aria-describedby={summaryId}
+                              aria-describedby={showHeaderSummary ? summaryId : undefined}
                               className={`relative z-10 w-full max-w-5xl overflow-hidden rounded-[2rem] border border-white/40 bg-[linear-gradient(140deg,rgba(255,255,255,0.78)_0%,rgba(248,250,252,0.72)_43%,rgba(241,245,249,0.66)_100%)] text-slate-900 shadow-[0_36px_90px_rgba(15,23,42,0.36),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl ${className}`}
                           >
                               <div
@@ -485,15 +495,17 @@ export function TreatmentProcedureModal({
                                               </span>
                                           </button>
                                       </div>
-                                      <p
-                                          id={summaryId}
-                                          className="text-sm leading-7 text-slate-700 sm:text-base"
-                                          style={{
-                                              fontFamily: procedureAndCategoryNameFontFamily,
-                                          }}
-                                      >
-                                          {modalState.content.summary}
-                                      </p>
+                                      {showHeaderSummary ? (
+                                          <p
+                                              id={summaryId}
+                                              className="text-sm leading-7 text-slate-700 sm:text-base"
+                                              style={{
+                                                  fontFamily: procedureAndCategoryNameFontFamily,
+                                              }}
+                                          >
+                                              {modalState.content.summary}
+                                          </p>
+                                      ) : null}
                                       {modalState.content.duration ? (
                                           <div
                                               className="inline-flex w-fit items-center gap-2 rounded-full border border-[rgba(206,163,120,0.42)] bg-[linear-gradient(135deg,rgba(255,253,250,0.96),rgba(250,244,236,0.9))] px-3.5 py-1.5 text-sm font-semibold text-[rgba(63,33,46,0.9)] shadow-[0_10px_24px_rgba(63,33,46,0.12),inset_0_1px_0_rgba(255,255,255,0.75)]"
@@ -526,32 +538,35 @@ export function TreatmentProcedureModal({
                                           >
                                               <div
                                                   className={
-                                                      hideLegacyIndicationsColumn
+                                                      hideLegacyIndicationsColumn ||
+                                                      !showOverviewSummary
                                                           ? 'grid grid-cols-1 gap-4'
                                                           : 'grid grid-cols-1 gap-4 lg:grid-cols-2'
                                                   }
                                               >
-                                                  <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
-                                                      <h4
-                                                          className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
-                                                          style={{
-                                                              fontFamily:
-                                                                  procedureAndCategoryNameFontFamily,
-                                                          }}
-                                                      >
-                                                          {sections.overview.summaryLabel}
-                                                      </h4>
-                                                      <p className="mt-2 text-sm leading-7 text-slate-800 sm:text-base">
-                                                          <span
+                                                  {showOverviewSummary ? (
+                                                      <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
+                                                          <h4
+                                                              className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
                                                               style={{
                                                                   fontFamily:
                                                                       procedureAndCategoryNameFontFamily,
                                                               }}
                                                           >
-                                                              {modalState.content.summary}
-                                                          </span>
-                                                      </p>
-                                                  </article>
+                                                              {sections.overview.summaryLabel}
+                                                          </h4>
+                                                          <p className="mt-2 text-sm leading-7 text-slate-800 sm:text-base">
+                                                              <span
+                                                                  style={{
+                                                                      fontFamily:
+                                                                          procedureAndCategoryNameFontFamily,
+                                                                  }}
+                                                              >
+                                                                  {modalState.content.summary}
+                                                              </span>
+                                                          </p>
+                                                      </article>
+                                                  ) : null}
                                                   {!hideLegacyIndicationsColumn ? (
                                                       <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
                                                           <h4
@@ -596,7 +611,6 @@ export function TreatmentProcedureModal({
                                                       groupAriaLabel={
                                                           sections.clinical.panelAriaLabel
                                                       }
-                                                      sectionKicker={sections.clinical.kicker}
                                                       expandLabel={sections.clinical.expand}
                                                       collapseLabel={sections.clinical.collapse}
                                                   />

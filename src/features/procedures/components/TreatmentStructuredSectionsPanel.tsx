@@ -11,10 +11,29 @@ interface TreatmentStructuredSectionsPanelProps {
     fontFamily: string;
     /** Accessible name for the whole block (e.g. “Clinical content”). */
     groupAriaLabel: string;
-    /** Small uppercase line above each section title (e.g. “Clinical detail”). */
-    sectionKicker: string;
     expandLabel: string;
     collapseLabel: string;
+}
+
+function resolveSectionTitle(section: TreatmentStructuredSection): string {
+    switch (section.type) {
+        case 'about':
+            return 'About Procedure';
+        case 'indications':
+            return 'Indications';
+        case 'effects':
+            return 'Effects';
+        case 'course':
+            return 'Procedure Course';
+        case 'preparation':
+            return 'Preparation';
+        case 'recovery':
+            return 'Recovery';
+        case 'faq':
+            return 'FAQ';
+        default:
+            return section.title;
+    }
 }
 
 function SectionDivider() {
@@ -27,7 +46,6 @@ export default function TreatmentStructuredSectionsPanel({
     sections,
     fontFamily,
     groupAriaLabel,
-    sectionKicker,
     expandLabel,
     collapseLabel,
 }: TreatmentStructuredSectionsPanelProps) {
@@ -71,11 +89,10 @@ export default function TreatmentStructuredSectionsPanel({
                                     style={{ fontFamily }}
                                 >
                                     <span className="min-w-0 flex-1">
-                                        <span className="block text-xs font-semibold uppercase tracking-[0.15em] text-slate-600">
-                                            {sectionKicker}
-                                        </span>
                                         <span className="mt-1 block text-base font-semibold tracking-tight text-slate-900">
-                                            {section.title}
+                                            <span style={{ fontFamily }}>
+                                                {resolveSectionTitle(section)}
+                                            </span>
                                         </span>
                                     </span>
                                     <span className="flex shrink-0 flex-col items-end gap-1">
@@ -115,14 +132,6 @@ export default function TreatmentStructuredSectionsPanel({
                                                 </li>
                                             ))}
                                         </ul>
-                                    ) : null}
-                                    {section.cta ? (
-                                        <p
-                                            className="rounded-xl border border-[rgba(206,163,120,0.35)] bg-[linear-gradient(135deg,rgba(255,253,250,0.96),rgba(250,244,236,0.88))] px-3 py-2 text-sm text-slate-800"
-                                            style={{ fontFamily }}
-                                        >
-                                            {section.cta}
-                                        </p>
                                     ) : null}
                                     {section.media.length > 0 ? (
                                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
