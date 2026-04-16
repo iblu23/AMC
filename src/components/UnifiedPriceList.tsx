@@ -1332,14 +1332,11 @@ export default function UnifiedPriceList() {
                                 <User className="mx-auto mb-3 h-8 w-8 text-[#AE919D]" />
                                 <p className="text-lg font-light text-[#8F7481]">
                                     {selectedDoctor
-                                        ? t(
-                                              'pricing.noDoctorProceduresNamed',
-                                              {
-                                                  defaultValue:
-                                                      'No procedures are associated with {doctorName}.',
-                                                  doctorName: selectedDoctor.name,
-                                              }
-                                          )
+                                        ? t('pricing.noDoctorProceduresNamed', {
+                                              defaultValue:
+                                                  'No procedures are associated with {doctorName}.',
+                                              doctorName: selectedDoctor.name,
+                                          })
                                         : t(
                                               'pricing.noDoctorProcedures',
                                               'No procedures are associated with this doctor.'
