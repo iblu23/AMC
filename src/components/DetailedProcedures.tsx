@@ -69,6 +69,22 @@ type ProcedureItemView = {
 const SUPPORTED_LOCALES = ['pl', 'en', 'de'] as const;
 const PROCEDURES_ROUTE_SEGMENTS = ['zabiegi', 'procedures'] as const;
 
+const resolveLocaleFromPathname = (pathname: string | null): string | null => {
+    if (!pathname) {
+        return null;
+    }
+
+    const firstSegment = pathname.split('/').filter(Boolean)[0];
+    if (
+        firstSegment &&
+        SUPPORTED_LOCALES.includes(firstSegment as (typeof SUPPORTED_LOCALES)[number])
+    ) {
+        return firstSegment;
+    }
+
+    return null;
+};
+
 const extractProcedureSlugFromPath = (pathname: string | null): string | null => {
     if (!pathname) return null;
 
@@ -123,7 +139,7 @@ const extractFaqsFromTreatment = (
             ? structuredSections
             : Array.isArray(sectionsFromRuntime) && sectionsFromRuntime.length > 0
               ? sectionsFromRuntime
-              : structuredSections ?? sectionsFromRuntime ?? [];
+              : (structuredSections ?? sectionsFromRuntime ?? []);
 
     const fromStructured = mergedSections
         .filter((section) => section.type === 'faq' && section.faqModule?.items?.length)
@@ -173,8 +189,18 @@ const extractFaqsFromTreatment = (
 const DetailedProcedures = memo(
     ({ initialProcedureSlug }: { initialProcedureSlug?: string | null }) => {
         const { t, i18n } = useTranslation();
-        const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
         const pathname = usePathname();
+        const currentLang = useMemo(() => {
+            const localeFromPath = resolveLocaleFromPathname(pathname);
+            if (localeFromPath) {
+                return localeFromPath;
+            }
+
+            const localeFromI18n = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+            return SUPPORTED_LOCALES.includes(localeFromI18n as (typeof SUPPORTED_LOCALES)[number])
+                ? localeFromI18n
+                : 'pl';
+        }, [i18n.language, i18n.resolvedLanguage, pathname]);
         const [categories, setCategories] = useState<ProcedureCategoryView[]>([]);
         const [searchQuery, setSearchQuery] = useState('');
         const deferredSearchQuery = useDeferredValue(searchQuery);
@@ -337,26 +363,9 @@ const DetailedProcedures = memo(
                 options?: { updateUrl?: boolean; replaceHistory?: boolean }
             ) => {
                 openingSlugRef.current = procedureSlug;
-                if (procedureSummary) {
-                    // Show modal shell immediately on slower mobile networks, then hydrate
-                    // with full treatment details when the detailed request resolves.
-                    setSelectedProcedure({
-                        slug: procedureSlug,
-                        title: procedureSummary.name || '',
-                        description: procedureSummary.description || '',
-                        image: procedureSummary.image,
-                        price: procedureSummary.price,
-                        duration: procedureSummary.duration,
-                        requirements: procedureSummary.requirements,
-                        preparations: procedureSummary.preparations,
-                        contraindications: procedureSummary.contraindications,
-                        adverseEvents: procedureSummary.adverseEvents,
-                    });
-
-                    if (options?.updateUrl) {
-                        const nextPath = `${buildProceduresBasePath(pathname, currentLang)}/${procedureSlug}`;
-                        updateBrowserPath(nextPath, options.replaceHistory);
-                    }
+                if (options?.updateUrl) {
+                    const nextPath = `${buildProceduresBasePath(pathname, currentLang)}/${procedureSlug}`;
+                    updateBrowserPath(nextPath, options.replaceHistory);
                 }
 
                 try {

@@ -471,7 +471,10 @@ export function TreatmentProcedureModal({
                           aria-hidden="true"
                           onClick={closeModal}
                       />
-                      <div className="relative flex min-h-full items-start justify-center py-1 sm:items-center sm:py-0">
+                      <div
+                          className="relative flex min-h-full items-start justify-center py-1 sm:items-center sm:py-0"
+                          onClick={closeModal}
+                      >
                           <FocusTrap
                               active={isOpen}
                               onEscape={closeModal}
@@ -484,6 +487,7 @@ export function TreatmentProcedureModal({
                                   aria-labelledby={titleId}
                                   aria-describedby={showHeaderSummary ? summaryId : undefined}
                                   className={`relative z-10 w-full max-w-5xl overflow-hidden rounded-[2rem] isolate border border-white/40 bg-[linear-gradient(140deg,rgba(255,255,255,0.78)_0%,rgba(248,250,252,0.72)_43%,rgba(241,245,249,0.66)_100%)] text-slate-900 shadow-[0_36px_90px_rgba(15,23,42,0.36),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl amc-modal-max-h ${className}`}
+                                  onClick={(event) => event.stopPropagation()}
                               >
                                   <div
                                       className="pointer-events-none absolute inset-0 opacity-65"

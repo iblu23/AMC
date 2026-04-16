@@ -52,6 +52,8 @@ import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/pe
 
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
+const CATEGORY_SUBSECTIONS_STATE_PREFIX = 'amc-pricelist-subsections:';
+const SEARCH_SUBSECTIONS_STATE_KEY = 'amc-pricelist-search-subsections';
 
 const procedureDisplayFontFamily = "'Proxima Nova', var(--font-body), sans-serif";
 const procedureAndCategoryNameFontFamily =
@@ -478,6 +480,62 @@ function LazyCategoryCard({
         () => groupProceduresBySubcategory(cat.procedures),
         [cat.procedures]
     );
+    const [expandedSubcategoryKeys, setExpandedSubcategoryKeys] = useState<string[]>([]);
+    const categoryStorageKey = useMemo(
+        () => `${CATEGORY_SUBSECTIONS_STATE_PREFIX}${cat.category}`,
+        [cat.category]
+    );
+
+    useEffect(() => {
+        if (typeof window === 'undefined') {
+            setExpandedSubcategoryKeys(subcategoryGroups.map((group) => group.key));
+            return;
+        }
+
+        const storedRaw = window.sessionStorage.getItem(categoryStorageKey);
+        if (!storedRaw) {
+            setExpandedSubcategoryKeys(subcategoryGroups.map((group) => group.key));
+            return;
+        }
+
+        try {
+            const parsed = JSON.parse(storedRaw);
+            if (!Array.isArray(parsed)) {
+                setExpandedSubcategoryKeys(subcategoryGroups.map((group) => group.key));
+                return;
+            }
+            const allowedKeys = new Set(subcategoryGroups.map((group) => group.key));
+            const filtered = parsed
+                .filter((value): value is string => typeof value === 'string')
+                .filter((key) => allowedKeys.has(key));
+            setExpandedSubcategoryKeys(filtered);
+        } catch {
+            setExpandedSubcategoryKeys(subcategoryGroups.map((group) => group.key));
+        }
+    }, [categoryStorageKey, subcategoryGroups]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        window.sessionStorage.setItem(categoryStorageKey, JSON.stringify(expandedSubcategoryKeys));
+    }, [categoryStorageKey, expandedSubcategoryKeys]);
+
+    const toggleSubcategory = useCallback((groupKey: string) => {
+        setExpandedSubcategoryKeys((current) =>
+            current.includes(groupKey)
+                ? current.filter((key) => key !== groupKey)
+                : [...current, groupKey]
+        );
+    }, []);
+    const areAllSubcategoriesExpanded =
+        subcategoryGroups.length > 0 &&
+        subcategoryGroups.every((group) => expandedSubcategoryKeys.includes(group.key));
+
+    const setAllSubcategoriesExpanded = useCallback(
+        (expanded: boolean) => {
+            setExpandedSubcategoryKeys(expanded ? subcategoryGroups.map((group) => group.key) : []);
+        },
+        [subcategoryGroups]
+    );
 
     if (!isVisible) return <div ref={sentinelRef} className="min-h-[140px]" aria-hidden />;
 
@@ -641,6 +699,34 @@ function LazyCategoryCard({
                             className="overflow-hidden"
                         >
                             <div className="px-3 pb-4 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8 pt-3 space-y-3">
+                                {subcategoryGroups.length > 1 && (
+                                    <div className="flex justify-end px-1 sm:px-2">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setAllSubcategoriesExpanded(
+                                                    !areAllSubcategoriesExpanded
+                                                )
+                                            }
+                                            className="inline-flex items-center justify-center rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#775262] transition-colors hover:text-[#5B3B4A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(145deg,rgba(255,253,250,0.85) 0%,rgba(245,237,228,0.65) 100%)',
+                                                border: '1px solid rgba(119,82,98,0.18)',
+                                            }}
+                                        >
+                                            {areAllSubcategoriesExpanded
+                                                ? t(
+                                                      'pricing.collapseAllSubsections',
+                                                      'Collapse all subsections'
+                                                  )
+                                                : t(
+                                                      'pricing.expandAllSubsections',
+                                                      'Expand all subsections'
+                                                  )}
+                                        </button>
+                                    </div>
+                                )}
                                 {subcategoryGroups.map((group, groupIdx) => {
                                     const proceduresBefore = subcategoryGroups
                                         .slice(0, groupIdx)
@@ -648,12 +734,29 @@ function LazyCategoryCard({
                                             (sum, current) => sum + current.procedures.length,
                                             0
                                         );
+                                    const isSubcategoryExpanded = expandedSubcategoryKeys.includes(
+                                        group.key
+                                    );
 
                                     return (
                                         <div key={group.key} className="space-y-1.5">
                                             <div className="flex items-center gap-2 px-1 sm:px-2 pt-1.5 pb-0.5">
-                                                <div
-                                                    className="inline-flex min-w-0 items-center gap-2 rounded-full px-3 py-2 sm:px-3.5"
+                                                <button
+                                                    type="button"
+                                                    onClick={() => toggleSubcategory(group.key)}
+                                                    className="inline-flex min-w-0 items-center gap-2 rounded-full px-3 py-2 sm:px-3.5 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25"
+                                                    aria-expanded={isSubcategoryExpanded}
+                                                    aria-label={`${group.label} ${
+                                                        isSubcategoryExpanded
+                                                            ? t(
+                                                                  'pricing.subsectionCollapse',
+                                                                  'collapse subsection'
+                                                              )
+                                                            : t(
+                                                                  'pricing.subsectionExpand',
+                                                                  'expand subsection'
+                                                              )
+                                                    }`}
                                                     style={{
                                                         background:
                                                             'linear-gradient(145deg,rgba(255,253,250,0.82) 0%,rgba(245,237,228,0.62) 100%)',
@@ -664,6 +767,21 @@ function LazyCategoryCard({
                                                         boxShadow: shadow.card,
                                                     }}
                                                 >
+                                                    <motion.div
+                                                        animate={{
+                                                            rotate: isSubcategoryExpanded ? 90 : 0,
+                                                        }}
+                                                        transition={{
+                                                            duration: 0.2,
+                                                            ease: [0.22, 1, 0.36, 1],
+                                                        }}
+                                                        className="shrink-0"
+                                                    >
+                                                        <ChevronRight
+                                                            className="h-3.5 w-3.5"
+                                                            style={{ color: color.textMuted }}
+                                                        />
+                                                    </motion.div>
                                                     <span
                                                         className="h-1.5 w-1.5 rounded-full shrink-0"
                                                         style={{
@@ -682,7 +800,7 @@ function LazyCategoryCard({
                                                     >
                                                         {group.label}
                                                     </span>
-                                                </div>
+                                                </button>
                                                 <div
                                                     className="inline-flex h-9 min-w-[2.5rem] items-center justify-center rounded-full px-3 sm:h-10 sm:min-w-[2.75rem]"
                                                     style={{
@@ -713,24 +831,43 @@ function LazyCategoryCard({
                                                 />
                                             </div>
 
-                                            <div className="rounded-2xl border border-[rgba(174,145,157,0.16)] bg-[rgba(255,255,255,0.45)] px-1.5 py-1 sm:px-2">
-                                                {group.procedures.map((proc, procIdx) => (
-                                                    <div key={`${group.key}-${proc.id}`}>
-                                                        {procIdx > 0 && (
-                                                            <div className="amc-sep mx-2 sm:mx-8 my-0.5" />
-                                                        )}
-                                                        <ProcedureRow
-                                                            procedure={proc}
-                                                            allDoctors={pricingDoctors}
-                                                            t={t}
-                                                            catIndex={catIdx}
-                                                            procIndex={proceduresBefore + procIdx}
-                                                            selectedCurrency={selectedCurrency}
-                                                            animConfig={animConfig}
-                                                        />
-                                                    </div>
-                                                ))}
-                                            </div>
+                                            <AnimatePresence initial={false}>
+                                                {isSubcategoryExpanded && (
+                                                    <motion.div
+                                                        initial={{ height: 0, opacity: 0 }}
+                                                        animate={{ height: 'auto', opacity: 1 }}
+                                                        exit={{ height: 0, opacity: 0 }}
+                                                        transition={{
+                                                            duration: 0.26,
+                                                            ease: [0.22, 1, 0.36, 1],
+                                                        }}
+                                                        className="overflow-hidden"
+                                                    >
+                                                        <div className="rounded-2xl border border-[rgba(174,145,157,0.16)] bg-[rgba(255,255,255,0.45)] px-1.5 py-1 sm:px-2">
+                                                            {group.procedures.map((proc, procIdx) => (
+                                                                <div key={`${group.key}-${proc.id}`}>
+                                                                    {procIdx > 0 && (
+                                                                        <div className="amc-sep mx-2 sm:mx-8 my-0.5" />
+                                                                    )}
+                                                                    <ProcedureRow
+                                                                        procedure={proc}
+                                                                        allDoctors={pricingDoctors}
+                                                                        t={t}
+                                                                        catIndex={catIdx}
+                                                                        procIndex={
+                                                                            proceduresBefore + procIdx
+                                                                        }
+                                                                        selectedCurrency={
+                                                                            selectedCurrency
+                                                                        }
+                                                                        animConfig={animConfig}
+                                                                    />
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </motion.div>
+                                                )}
+                                            </AnimatePresence>
                                         </div>
                                     );
                                 })}
@@ -878,6 +1015,64 @@ export default function UnifiedPriceList() {
         if (!isSearchActive) return [];
         return filteredCategories.flatMap((cat) => cat.procedures);
     }, [isSearchActive, filteredCategories]);
+    const groupedSearchResults = useMemo(
+        () => groupProceduresBySubcategory(flatSearchResults),
+        [flatSearchResults]
+    );
+    const [expandedSearchSubcategoryKeys, setExpandedSearchSubcategoryKeys] = useState<string[]>([]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') {
+            setExpandedSearchSubcategoryKeys(groupedSearchResults.map((group) => group.key));
+            return;
+        }
+
+        const storedRaw = window.sessionStorage.getItem(SEARCH_SUBSECTIONS_STATE_KEY);
+        if (!storedRaw) {
+            setExpandedSearchSubcategoryKeys(groupedSearchResults.map((group) => group.key));
+            return;
+        }
+
+        try {
+            const parsed = JSON.parse(storedRaw);
+            if (!Array.isArray(parsed)) {
+                setExpandedSearchSubcategoryKeys(groupedSearchResults.map((group) => group.key));
+                return;
+            }
+            const allowedKeys = new Set(groupedSearchResults.map((group) => group.key));
+            const filtered = parsed
+                .filter((value): value is string => typeof value === 'string')
+                .filter((key) => allowedKeys.has(key));
+            setExpandedSearchSubcategoryKeys(filtered);
+        } catch {
+            setExpandedSearchSubcategoryKeys(groupedSearchResults.map((group) => group.key));
+        }
+    }, [groupedSearchResults]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        window.sessionStorage.setItem(
+            SEARCH_SUBSECTIONS_STATE_KEY,
+            JSON.stringify(expandedSearchSubcategoryKeys)
+        );
+    }, [expandedSearchSubcategoryKeys]);
+
+    const toggleSearchSubcategory = useCallback((groupKey: string) => {
+        setExpandedSearchSubcategoryKeys((current) =>
+            current.includes(groupKey)
+                ? current.filter((key) => key !== groupKey)
+                : [...current, groupKey]
+        );
+    }, []);
+    const areAllSearchSubcategoriesExpanded =
+        groupedSearchResults.length > 0 &&
+        groupedSearchResults.every((group) => expandedSearchSubcategoryKeys.includes(group.key));
+
+    const toggleAllSearchSubcategories = useCallback(() => {
+        setExpandedSearchSubcategoryKeys(
+            areAllSearchSubcategoriesExpanded ? [] : groupedSearchResults.map((group) => group.key)
+        );
+    }, [areAllSearchSubcategoriesExpanded, groupedSearchResults]);
 
     const usingFallbackCurrency =
         selectedCurrency !== 'PLN' && (priceListMeta?.fallbackApplied ?? false);
@@ -1132,22 +1327,181 @@ export default function UnifiedPriceList() {
                                     </div>
                                 </div>
                                 <div className="px-3 pb-4 pt-3 sm:px-6 sm:pb-6 lg:px-8 lg:pb-8">
-                                    {flatSearchResults.map((proc, procIdx) => (
-                                        <div key={proc.id}>
-                                            {procIdx > 0 && (
-                                                <div className="amc-sep mx-2 sm:mx-8 my-0.5" />
-                                            )}
-                                            <ProcedureRow
-                                                procedure={proc}
-                                                allDoctors={pricingDoctors}
-                                                t={t}
-                                                catIndex={0}
-                                                procIndex={procIdx}
-                                                selectedCurrency={selectedCurrency}
-                                                animConfig={animConfig}
-                                            />
+                                    {groupedSearchResults.length > 1 && (
+                                        <div className="mb-3 flex justify-end px-1 sm:px-2">
+                                            <button
+                                                type="button"
+                                                onClick={toggleAllSearchSubcategories}
+                                                className="inline-flex items-center justify-center rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#775262] transition-colors hover:text-[#5B3B4A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(145deg,rgba(255,253,250,0.85) 0%,rgba(245,237,228,0.65) 100%)',
+                                                    border: '1px solid rgba(119,82,98,0.18)',
+                                                }}
+                                            >
+                                                {areAllSearchSubcategoriesExpanded
+                                                    ? t(
+                                                          'pricing.collapseAllSubsections',
+                                                          'Collapse all subsections'
+                                                      )
+                                                    : t(
+                                                          'pricing.expandAllSubsections',
+                                                          'Expand all subsections'
+                                                      )}
+                                            </button>
                                         </div>
-                                    ))}
+                                    )}
+
+                                    <div className="space-y-2.5">
+                                        {groupedSearchResults.map((group, groupIdx) => {
+                                            const proceduresBefore = groupedSearchResults
+                                                .slice(0, groupIdx)
+                                                .reduce(
+                                                    (sum, current) => sum + current.procedures.length,
+                                                    0
+                                                );
+                                            const isSubcategoryExpanded =
+                                                expandedSearchSubcategoryKeys.includes(group.key);
+
+                                            return (
+                                                <div key={`search-${group.key}`} className="space-y-1.5">
+                                                    <div className="flex items-center gap-2 px-1 sm:px-2 pt-1.5 pb-0.5">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                toggleSearchSubcategory(group.key)
+                                                            }
+                                                            className="inline-flex min-w-0 items-center gap-2 rounded-full px-3 py-2 sm:px-3.5 text-left transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/25"
+                                                            aria-expanded={isSubcategoryExpanded}
+                                                            style={{
+                                                                background:
+                                                                    'linear-gradient(145deg,rgba(255,253,250,0.82) 0%,rgba(245,237,228,0.62) 100%)',
+                                                                backdropFilter: glass.blurStrong,
+                                                                WebkitBackdropFilter: glass.blurStrong,
+                                                                border: `1px solid ${color.borderGlass}`,
+                                                                borderRadius: radius.full,
+                                                                boxShadow: shadow.card,
+                                                            }}
+                                                        >
+                                                            <motion.div
+                                                                animate={{
+                                                                    rotate: isSubcategoryExpanded
+                                                                        ? 90
+                                                                        : 0,
+                                                                }}
+                                                                transition={{
+                                                                    duration: 0.2,
+                                                                    ease: [0.22, 1, 0.36, 1],
+                                                                }}
+                                                                className="shrink-0"
+                                                            >
+                                                                <ChevronRight
+                                                                    className="h-3.5 w-3.5"
+                                                                    style={{
+                                                                        color: color.textMuted,
+                                                                    }}
+                                                                />
+                                                            </motion.div>
+                                                            <span
+                                                                className="h-1.5 w-1.5 rounded-full shrink-0"
+                                                                style={{
+                                                                    background: color.champagne,
+                                                                    boxShadow: `0 0 0 4px ${color.pillBg}`,
+                                                                }}
+                                                                aria-hidden
+                                                            />
+                                                            <span
+                                                                className="truncate text-[11px] sm:text-[12px] font-bold uppercase tracking-[0.18em]"
+                                                                style={{
+                                                                    color: color.textHeading,
+                                                                    fontFamily:
+                                                                        typography.fontFamily.display,
+                                                                }}
+                                                            >
+                                                                {group.label}
+                                                            </span>
+                                                        </button>
+                                                        <div
+                                                            className="inline-flex h-9 min-w-[2.5rem] items-center justify-center rounded-full px-3 sm:h-10 sm:min-w-[2.75rem]"
+                                                            style={{
+                                                                background: color.activeCardBg,
+                                                                backdropFilter: glass.blur,
+                                                                WebkitBackdropFilter: glass.blur,
+                                                                border: `1px solid ${color.activeCardBorder}`,
+                                                                borderRadius: radius.full,
+                                                                boxShadow: shadow.card,
+                                                            }}
+                                                            aria-label={`${group.procedures.length} procedures`}
+                                                        >
+                                                            <span
+                                                                className="text-[13px] sm:text-[15px] font-black leading-none"
+                                                                style={{
+                                                                    color: color.textHeading,
+                                                                    fontFamily: typography.fontFamily.mono,
+                                                                    fontVariantNumeric: 'tabular-nums',
+                                                                }}
+                                                            >
+                                                                {group.procedures.length}
+                                                            </span>
+                                                        </div>
+                                                        <div
+                                                            className="h-px flex-1"
+                                                            style={{ background: color.shimmerBottom }}
+                                                            aria-hidden
+                                                        />
+                                                    </div>
+
+                                                    <AnimatePresence initial={false}>
+                                                        {isSubcategoryExpanded && (
+                                                            <motion.div
+                                                                initial={{ height: 0, opacity: 0 }}
+                                                                animate={{
+                                                                    height: 'auto',
+                                                                    opacity: 1,
+                                                                }}
+                                                                exit={{ height: 0, opacity: 0 }}
+                                                                transition={{
+                                                                    duration: 0.26,
+                                                                    ease: [0.22, 1, 0.36, 1],
+                                                                }}
+                                                                className="overflow-hidden"
+                                                            >
+                                                                <div className="rounded-2xl border border-[rgba(174,145,157,0.16)] bg-[rgba(255,255,255,0.45)] px-1.5 py-1 sm:px-2">
+                                                                    {group.procedures.map(
+                                                                        (proc, procIdx) => (
+                                                                            <div
+                                                                                key={`${group.key}-${proc.id}`}
+                                                                            >
+                                                                                {procIdx > 0 && (
+                                                                                    <div className="amc-sep mx-2 sm:mx-8 my-0.5" />
+                                                                                )}
+                                                                                <ProcedureRow
+                                                                                    procedure={proc}
+                                                                                    allDoctors={
+                                                                                        pricingDoctors
+                                                                                    }
+                                                                                    t={t}
+                                                                                    catIndex={0}
+                                                                                    procIndex={
+                                                                                        proceduresBefore +
+                                                                                        procIdx
+                                                                                    }
+                                                                                    selectedCurrency={
+                                                                                        selectedCurrency
+                                                                                    }
+                                                                                    animConfig={animConfig}
+                                                                                />
+                                                                            </div>
+                                                                        )
+                                                                    )}
+                                                                </div>
+                                                            </motion.div>
+                                                        )}
+                                                    </AnimatePresence>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
                             </div>
                         ) : (

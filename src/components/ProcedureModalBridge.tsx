@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { usePathname } from 'next/navigation';
 import {
     TreatmentProcedureModal,
     type Treatment,
@@ -50,6 +51,24 @@ interface ProcedureItemLike {
 interface ProcedureModalBridgeProps {
     selectedItem: ProcedureItemLike | null;
     onClose: () => void;
+}
+
+const SUPPORTED_LOCALES = ['pl', 'en', 'de'] as const;
+
+function resolveLocaleFromPathname(pathname: string | null): string | null {
+    if (!pathname) {
+        return null;
+    }
+
+    const firstSegment = pathname.split('/').filter(Boolean)[0];
+    if (
+        firstSegment &&
+        SUPPORTED_LOCALES.includes(firstSegment as (typeof SUPPORTED_LOCALES)[number])
+    ) {
+        return firstSegment;
+    }
+
+    return null;
 }
 
 function textToList(value?: string): string[] {
@@ -117,6 +136,7 @@ function mapProcedureToTreatment(item: ProcedureItemLike, minutesLabel: string):
 
 export function ProcedureModal({ selectedItem, onClose }: ProcedureModalBridgeProps) {
     const { t, i18n } = useTranslation();
+    const pathname = usePathname();
 
     const treatment = useMemo(() => {
         if (!selectedItem) {
@@ -133,10 +153,12 @@ export function ProcedureModal({ selectedItem, onClose }: ProcedureModalBridgePr
         if (!selectedItem?.slug) {
             return '/';
         }
-        const lang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+        const lang =
+            resolveLocaleFromPathname(pathname) ||
+            (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
         const safe = lang === 'en' || lang === 'de' || lang === 'pl' ? lang : 'pl';
         return `/${safe}/zabiegi/${selectedItem.slug}`;
-    }, [i18n.language, i18n.resolvedLanguage, selectedItem?.slug]);
+    }, [i18n.language, i18n.resolvedLanguage, pathname, selectedItem?.slug]);
 
     if (!selectedItem || !treatment) {
         return null;
