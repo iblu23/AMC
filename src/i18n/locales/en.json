@@ -1669,6 +1669,29 @@
             "cookiePolicy": "Cookie Policy"
         }
     },
+    "treatmentModal": {
+        "headerTag": "Treatment profile",
+        "loadingMedia": "Loading media...",
+        "sections": {
+            "overview": "Overview",
+            "details": "Details",
+            "safety": "Safety",
+            "additional": "Additional"
+        },
+        "labels": {
+            "summary": "Summary",
+            "indications": "Indications",
+            "dosage": "Dosage",
+            "administrationRoute": "Administration route",
+            "duration": "Duration",
+            "contraindications": "Contraindications",
+            "sideEffects": "Side effects",
+            "notes": "Notes",
+            "assignedDoctors": "Assigned doctors",
+            "faq": "FAQ",
+            "media": "Related media"
+        }
+    },
     "seo": {
         "consultation": {
             "title": "Consultation – Schedule Today",

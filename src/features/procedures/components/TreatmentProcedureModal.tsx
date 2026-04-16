@@ -1,0 +1,774 @@
+'use client';
+
+import {
+    lazy,
+    Suspense,
+    useCallback,
+    useEffect,
+    useId,
+    useMemo,
+    useRef,
+    useState,
+    type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
+import { useLocale, useMessages } from 'next-intl';
+import { Clock } from 'lucide-react';
+import { FocusTrap } from '@/design-system';
+import plMessages from '@/i18n/locales/pl.json';
+import enMessages from '@/i18n/locales/en.json';
+import SmartImage from '@/components/images/SmartImage';
+import TreatmentMediaSection from './TreatmentMediaSection';
+
+type SupportedLocale = 'pl' | 'en' | 'de';
+
+type MessagesMap = Record<string, unknown>;
+
+type LocalizedText = string | Partial<Record<SupportedLocale, string>>;
+
+const procedureAndCategoryNameFontFamily =
+    "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
+
+export interface TreatmentMedia {
+    id: string;
+    type: 'image' | 'video' | 'document';
+    url: string;
+    thumbnailUrl?: string;
+    alt?: LocalizedText;
+    caption?: LocalizedText;
+}
+
+export interface TreatmentDoctor {
+    id: string;
+    name: LocalizedText;
+    title?: LocalizedText;
+    specialization?: LocalizedText;
+    imageUrl?: string;
+}
+
+export interface TreatmentFaqItem {
+    question: LocalizedText;
+    answer: LocalizedText;
+}
+
+export interface Treatment {
+    id: string;
+    name: LocalizedText;
+    summary: LocalizedText;
+    indications: LocalizedText[];
+    dosage?: LocalizedText;
+    administrationRoute?: LocalizedText;
+    duration?: LocalizedText;
+    contraindications?: LocalizedText[];
+    sideEffects?: LocalizedText[];
+    notes?: LocalizedText;
+    faqs?: TreatmentFaqItem[];
+    media?: TreatmentMedia[];
+    doctors?: TreatmentDoctor[];
+}
+
+export interface ModalState {
+    isOpen: boolean;
+    selectedTreatmentId: string | null;
+    triggerId: string;
+    content: {
+        id: string;
+        name: string;
+        summary: string;
+        indications: string[];
+        dosage: string;
+        administrationRoute: string;
+        duration: string;
+        contraindications: string[];
+        sideEffects: string[];
+        notes: string;
+        faqs: Array<{
+            question: string;
+            answer: string;
+        }>;
+        doctors: Array<{
+            id: string;
+            name: string;
+            title: string;
+            specialization: string;
+            imageUrl?: string;
+        }>;
+        media: Array<{
+            id: string;
+            type: 'image' | 'video' | 'document';
+            url: string;
+            thumbnailUrl?: string;
+            alt: string;
+            caption: string;
+        }>;
+    };
+}
+
+export interface TreatmentProcedureModalProps {
+    treatment: Treatment;
+    triggerElement?: ReactNode;
+    open?: boolean;
+    onClose?: () => void;
+    onStateChange?: (state: ModalState) => void;
+    lazyLoadHeavyContent?: boolean;
+    onOpenChange?: (open: boolean) => void;
+    className?: string;
+}
+
+const LazyTreatmentMediaSection = lazy(() => import('./TreatmentMediaSection'));
+
+function resolveMessage(messages: MessagesMap, key: string): string | undefined {
+    const value = key.split('.').reduce<unknown>((acc, part) => {
+        if (!acc || typeof acc !== 'object') {
+            return undefined;
+        }
+        return (acc as Record<string, unknown>)[part];
+    }, messages);
+
+    return typeof value === 'string' ? value : undefined;
+}
+
+function resolveLocalizedText(value: LocalizedText | undefined, locale: SupportedLocale): string {
+    if (!value) {
+        return '';
+    }
+    if (typeof value === 'string') {
+        return value;
+    }
+
+    const orderedLocales: SupportedLocale[] = [locale, 'pl', 'en'];
+    for (const lang of orderedLocales) {
+        const candidate = value[lang];
+        if (candidate && candidate.trim().length > 0) {
+            return candidate;
+        }
+    }
+
+    return '';
+}
+
+function resolveLocalizedList(
+    values: LocalizedText[] | undefined,
+    locale: SupportedLocale
+): string[] {
+    if (!values || values.length === 0) {
+        return [];
+    }
+
+    return values
+        .map((value) => resolveLocalizedText(value, locale))
+        .filter((item) => item.trim().length > 0);
+}
+
+export function mapTreatmentToModalState(
+    treatment: Treatment,
+    locale: SupportedLocale,
+    triggerId: string
+): ModalState {
+    return {
+        isOpen: false,
+        selectedTreatmentId: treatment.id,
+        triggerId,
+        content: {
+            id: treatment.id,
+            name: resolveLocalizedText(treatment.name, locale),
+            summary: resolveLocalizedText(treatment.summary, locale),
+            indications: resolveLocalizedList(treatment.indications, locale),
+            dosage: resolveLocalizedText(treatment.dosage, locale),
+            administrationRoute: resolveLocalizedText(treatment.administrationRoute, locale),
+            duration: resolveLocalizedText(treatment.duration, locale),
+            contraindications: resolveLocalizedList(treatment.contraindications, locale),
+            sideEffects: resolveLocalizedList(treatment.sideEffects, locale),
+            notes: resolveLocalizedText(treatment.notes, locale),
+            faqs: (treatment.faqs ?? [])
+                .map((faq) => ({
+                    question: resolveLocalizedText(faq.question, locale),
+                    answer: resolveLocalizedText(faq.answer, locale),
+                }))
+                .filter((faq) => faq.question.trim().length > 0 && faq.answer.trim().length > 0),
+            doctors: (treatment.doctors ?? []).map((doctor) => ({
+                id: doctor.id,
+                name: resolveLocalizedText(doctor.name, locale),
+                title: resolveLocalizedText(doctor.title, locale),
+                specialization: resolveLocalizedText(doctor.specialization, locale),
+                imageUrl: doctor.imageUrl,
+            })),
+            media: (treatment.media ?? []).map((item) => ({
+                id: item.id,
+                type: item.type,
+                url: item.url,
+                thumbnailUrl: item.thumbnailUrl,
+                alt: resolveLocalizedText(item.alt, locale),
+                caption: resolveLocalizedText(item.caption, locale),
+            })),
+        },
+    };
+}
+
+function SectionDivider() {
+    return (
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-slate-500/35 to-transparent" />
+    );
+}
+
+export function TreatmentProcedureModal({
+    treatment,
+    triggerElement,
+    open,
+    onClose,
+    onStateChange,
+    lazyLoadHeavyContent = false,
+    onOpenChange,
+    className = '',
+}: TreatmentProcedureModalProps) {
+    const locale = useLocale() as SupportedLocale;
+    const currentMessages = useMessages() as MessagesMap;
+    const [mounted, setMounted] = useState(false);
+    const [modalState, setModalState] = useState<ModalState | null>(null);
+    const [internalOpen, setInternalOpen] = useState(false);
+
+    const generatedId = useId();
+    const triggerId = `treatment-modal-trigger-${generatedId}`;
+    const dialogId = `treatment-modal-dialog-${generatedId}`;
+    const titleId = `treatment-modal-title-${generatedId}`;
+    const summaryId = `treatment-modal-summary-${generatedId}`;
+
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const returnFocusRef = useRef<HTMLElement>(null);
+
+    const isControlled = typeof open === 'boolean';
+    const isOpen = isControlled ? Boolean(open) : internalOpen;
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    useEffect(() => {
+        if (!isOpen) {
+            return;
+        }
+
+        returnFocusRef.current = document.activeElement as HTMLElement;
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+        };
+    }, [isOpen]);
+
+    useEffect(() => {
+        if (!isOpen) {
+            setModalState((previous) => (previous ? { ...previous, isOpen: false } : previous));
+            return;
+        }
+
+        const mapped = mapTreatmentToModalState(treatment, locale, triggerId);
+        const next = { ...mapped, isOpen: true };
+        setModalState(next);
+        onStateChange?.(next);
+    }, [isOpen, locale, onStateChange, treatment, triggerId]);
+
+    const t = useCallback(
+        (key: string, defaultValue: string): string => {
+            const fallbacks: MessagesMap[] = [
+                currentMessages,
+                plMessages as MessagesMap,
+                enMessages as MessagesMap,
+            ];
+            for (const bundle of fallbacks) {
+                const resolved = resolveMessage(bundle, key);
+                if (resolved && resolved.trim().length > 0) {
+                    return resolved;
+                }
+            }
+            return defaultValue;
+        },
+        [currentMessages]
+    );
+
+    const openModal = useCallback(() => {
+        if (isControlled) {
+            onOpenChange?.(true);
+            return;
+        }
+
+        setInternalOpen(true);
+        onOpenChange?.(true);
+    }, [isControlled, onOpenChange]);
+
+    const closeModal = useCallback(() => {
+        if (isControlled) {
+            onClose?.();
+            onOpenChange?.(false);
+            return;
+        }
+
+        setInternalOpen(false);
+        setModalState((previous) => {
+            if (!previous) {
+                return previous;
+            }
+            const next = { ...previous, isOpen: false };
+            onStateChange?.(next);
+            onOpenChange?.(false);
+            return next;
+        });
+    }, [isControlled, onClose, onOpenChange, onStateChange]);
+
+    const sections = useMemo(() => {
+        if (!modalState) {
+            return null;
+        }
+
+        return {
+            overview: {
+                label: t('treatmentModal.sections.overview', 'Overview'),
+                summaryLabel: t('treatmentModal.labels.summary', 'Summary'),
+                indicationsLabel: t('treatmentModal.labels.indications', 'Indications'),
+            },
+            safety: {
+                label: t('treatmentModal.sections.safety', 'Safety'),
+                contraindicationsLabel: t(
+                    'treatmentModal.labels.contraindications',
+                    'Contraindications'
+                ),
+                sideEffectsLabel: t('treatmentModal.labels.sideEffects', 'Side effects'),
+            },
+            additional: {
+                label: t('treatmentModal.sections.additional', 'Additional'),
+                notesLabel: t('treatmentModal.labels.notes', 'Notes'),
+                doctorsLabel: t('treatmentModal.labels.assignedDoctors', 'Assigned doctors'),
+                faqLabel: t('treatmentModal.labels.faq', 'FAQ'),
+                mediaLabel: t('treatmentModal.labels.media', 'Related media'),
+            },
+        };
+    }, [modalState, t]);
+
+    const modalRoot =
+        mounted && isOpen && modalState
+            ? createPortal(
+                  <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6">
+                      <div
+                          className="absolute inset-0 bg-[rgba(9,12,20,0.55)] backdrop-blur-xl"
+                          aria-hidden="true"
+                          onClick={closeModal}
+                      />
+                      <FocusTrap
+                          active={isOpen}
+                          onEscape={closeModal}
+                          returnFocusRef={triggerRef.current ? triggerRef : returnFocusRef}
+                      >
+                          <div
+                              id={dialogId}
+                              role="dialog"
+                              aria-modal="true"
+                              aria-labelledby={titleId}
+                              aria-describedby={summaryId}
+                              className={`relative z-10 w-full max-w-5xl overflow-hidden rounded-[2rem] border border-white/40 bg-[linear-gradient(140deg,rgba(255,255,255,0.78)_0%,rgba(248,250,252,0.72)_43%,rgba(241,245,249,0.66)_100%)] text-slate-900 shadow-[0_36px_90px_rgba(15,23,42,0.36),inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-2xl ${className}`}
+                          >
+                              <div
+                                  className="pointer-events-none absolute inset-0 opacity-65"
+                                  style={{
+                                      background:
+                                          'radial-gradient(circle at 12% 14%, rgba(125,95,112,0.16) 0%, transparent 44%), radial-gradient(circle at 84% 0%, rgba(201,176,146,0.22) 0%, transparent 38%), linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0) 32%)',
+                                  }}
+                                  aria-hidden="true"
+                              />
+
+                              <div className="relative max-h-[90vh] overflow-y-auto px-5 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-7">
+                                  <header className="space-y-4">
+                                      <div className="flex items-start justify-between gap-4">
+                                          <div className="space-y-2">
+                                              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-700">
+                                                  {t(
+                                                      'treatmentModal.headerTag',
+                                                      'Treatment profile'
+                                                  )}
+                                              </p>
+                                              <h2
+                                                  id={titleId}
+                                                  className="text-2xl font-semibold leading-tight sm:text-3xl"
+                                                  style={{
+                                                      fontFamily:
+                                                          procedureAndCategoryNameFontFamily,
+                                                  }}
+                                              >
+                                                  {modalState.content.name}
+                                              </h2>
+                                          </div>
+                                          <button
+                                              type="button"
+                                              onClick={closeModal}
+                                              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-slate-500/40 bg-white/75 text-slate-900 shadow-sm transition duration-200 ease-in-out hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6b4c5e] focus-visible:ring-offset-2"
+                                              aria-label={t('buttons.close', 'Close')}
+                                          >
+                                              <span
+                                                  aria-hidden="true"
+                                                  className="text-xl leading-none"
+                                              >
+                                                  ×
+                                              </span>
+                                          </button>
+                                      </div>
+                                      <p
+                                          id={summaryId}
+                                          className="text-sm leading-7 text-slate-700 sm:text-base"
+                                          style={{
+                                              fontFamily: procedureAndCategoryNameFontFamily,
+                                          }}
+                                      >
+                                          {modalState.content.summary}
+                                      </p>
+                                      {modalState.content.duration ? (
+                                          <div
+                                              className="inline-flex w-fit items-center gap-2 rounded-full border border-[rgba(206,163,120,0.42)] bg-[linear-gradient(135deg,rgba(255,253,250,0.96),rgba(250,244,236,0.9))] px-3.5 py-1.5 text-sm font-semibold text-[rgba(63,33,46,0.9)] shadow-[0_10px_24px_rgba(63,33,46,0.12),inset_0_1px_0_rgba(255,255,255,0.75)]"
+                                              style={{
+                                                  fontFamily: procedureAndCategoryNameFontFamily,
+                                              }}
+                                          >
+                                              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[rgba(206,163,120,0.22)] text-[rgba(119,82,98,0.88)]">
+                                                  <Clock size={12} strokeWidth={2.4} />
+                                              </span>
+                                              <span className="mr-1 text-[rgba(63,33,46,0.7)]">
+                                                  {t('treatmentModal.labels.duration', 'Duration')}:
+                                              </span>
+                                              <span className="text-[rgba(63,33,46,0.95)]">
+                                                  {modalState.content.duration}
+                                              </span>
+                                          </div>
+                                      ) : null}
+                                  </header>
+
+                                  <div className="my-6 sm:my-8">
+                                      <SectionDivider />
+                                  </div>
+
+                                  {sections ? (
+                                      <div className="space-y-6 sm:space-y-8">
+                                          <section
+                                              aria-label="Treatment overview"
+                                              className="space-y-4"
+                                          >
+                                              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                                                  <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
+                                                      <h4
+                                                          className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
+                                                          style={{
+                                                              fontFamily:
+                                                                  procedureAndCategoryNameFontFamily,
+                                                          }}
+                                                      >
+                                                          {sections.overview.summaryLabel}
+                                                      </h4>
+                                                      <p className="mt-2 text-sm leading-7 text-slate-800 sm:text-base">
+                                                          <span
+                                                              style={{
+                                                                  fontFamily:
+                                                                      procedureAndCategoryNameFontFamily,
+                                                              }}
+                                                          >
+                                                              {modalState.content.summary}
+                                                          </span>
+                                                      </p>
+                                                  </article>
+                                                  <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
+                                                      <h4
+                                                          className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
+                                                          style={{
+                                                              fontFamily:
+                                                                  procedureAndCategoryNameFontFamily,
+                                                          }}
+                                                      >
+                                                          {sections.overview.indicationsLabel}
+                                                      </h4>
+                                                      <ul className="mt-2 space-y-2 text-sm leading-7 text-slate-800 sm:text-base">
+                                                          {modalState.content.indications.map(
+                                                              (item, index) => (
+                                                                  <li
+                                                                      key={`${modalState.content.id}-indication-${index}`}
+                                                                      style={{
+                                                                          fontFamily:
+                                                                              procedureAndCategoryNameFontFamily,
+                                                                      }}
+                                                                  >
+                                                                      • {item}
+                                                                  </li>
+                                                              )
+                                                          )}
+                                                      </ul>
+                                                  </article>
+                                              </div>
+                                          </section>
+
+                                          <SectionDivider />
+
+                                          <section
+                                              aria-label="Treatment safety"
+                                              className="space-y-4"
+                                          >
+                                              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                                                  <article className="rounded-2xl border border-amber-200/70 bg-amber-50/70 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.12)] backdrop-blur-md">
+                                                      <h4
+                                                          className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
+                                                          style={{
+                                                              fontFamily:
+                                                                  procedureAndCategoryNameFontFamily,
+                                                          }}
+                                                      >
+                                                          {sections.safety.contraindicationsLabel}
+                                                      </h4>
+                                                      <ul className="mt-2 space-y-2 text-sm leading-7 text-slate-800 sm:text-base">
+                                                          {modalState.content.contraindications
+                                                              .length > 0
+                                                              ? modalState.content.contraindications.map(
+                                                                    (item, index) => (
+                                                                        <li
+                                                                            key={`${modalState.content.id}-contraindication-${index}`}
+                                                                            style={{
+                                                                                fontFamily:
+                                                                                    procedureAndCategoryNameFontFamily,
+                                                                            }}
+                                                                        >
+                                                                            • {item}
+                                                                        </li>
+                                                                    )
+                                                                )
+                                                              : '—'}
+                                                      </ul>
+                                                  </article>
+                                                  <article className="rounded-2xl border border-rose-200/70 bg-rose-50/70 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.12)] backdrop-blur-md">
+                                                      <h4
+                                                          className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
+                                                          style={{
+                                                              fontFamily:
+                                                                  procedureAndCategoryNameFontFamily,
+                                                          }}
+                                                      >
+                                                          {sections.safety.sideEffectsLabel}
+                                                      </h4>
+                                                      <ul className="mt-2 space-y-2 text-sm leading-7 text-slate-800 sm:text-base">
+                                                          {modalState.content.sideEffects.length > 0
+                                                              ? modalState.content.sideEffects.map(
+                                                                    (item, index) => (
+                                                                        <li
+                                                                            key={`${modalState.content.id}-sideEffect-${index}`}
+                                                                            style={{
+                                                                                fontFamily:
+                                                                                    procedureAndCategoryNameFontFamily,
+                                                                            }}
+                                                                        >
+                                                                            • {item}
+                                                                        </li>
+                                                                    )
+                                                                )
+                                                              : '—'}
+                                                      </ul>
+                                                  </article>
+                                              </div>
+                                          </section>
+
+                                          <SectionDivider />
+
+                                          {modalState.content.faqs.length > 0 ? (
+                                              <section
+                                                  aria-label="Procedure FAQ"
+                                                  className="space-y-4"
+                                              >
+                                                  <h3
+                                                      className="text-lg font-semibold tracking-tight text-slate-900"
+                                                      style={{
+                                                          fontFamily:
+                                                              procedureAndCategoryNameFontFamily,
+                                                      }}
+                                                  >
+                                                      {sections.additional.faqLabel}
+                                                  </h3>
+                                                  <div className="space-y-3">
+                                                      {modalState.content.faqs.map((faq, index) => (
+                                                          <article
+                                                              key={`${modalState.content.id}-faq-${index}`}
+                                                              className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md"
+                                                          >
+                                                              <p
+                                                                  className="text-sm font-semibold text-slate-900 sm:text-base"
+                                                                  style={{
+                                                                      fontFamily:
+                                                                          procedureAndCategoryNameFontFamily,
+                                                                  }}
+                                                              >
+                                                                  {faq.question}
+                                                              </p>
+                                                              <p
+                                                                  className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-700 sm:text-base"
+                                                                  style={{
+                                                                      fontFamily:
+                                                                          procedureAndCategoryNameFontFamily,
+                                                                  }}
+                                                              >
+                                                                  {faq.answer}
+                                                              </p>
+                                                          </article>
+                                                      ))}
+                                                  </div>
+                                              </section>
+                                          ) : null}
+
+                                          {modalState.content.doctors.length > 0 ? (
+                                              <section
+                                                  aria-label="Assigned doctors"
+                                                  className="space-y-4"
+                                              >
+                                                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                                                      {modalState.content.doctors.map((doctor) => (
+                                                          <article
+                                                              key={doctor.id}
+                                                              className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md"
+                                                          >
+                                                              <div className="flex items-center gap-3">
+                                                                  {doctor.imageUrl ? (
+                                                                      <div className="relative h-12 w-12 overflow-hidden rounded-full border border-white/70">
+                                                                          <SmartImage
+                                                                              src={doctor.imageUrl}
+                                                                              alt={doctor.name}
+                                                                              fill
+                                                                              sizes="48px"
+                                                                              className="h-full w-full object-cover"
+                                                                          />
+                                                                      </div>
+                                                                  ) : (
+                                                                      <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/70 bg-white/80 text-xs font-semibold text-slate-700">
+                                                                          {doctor.name
+                                                                              .split(' ')
+                                                                              .filter(Boolean)
+                                                                              .slice(0, 2)
+                                                                              .map(
+                                                                                  (part) => part[0]
+                                                                              )
+                                                                              .join('') || 'DR'}
+                                                                      </div>
+                                                                  )}
+                                                                  <div className="min-w-0">
+                                                                      <p
+                                                                          className="truncate text-sm font-semibold text-slate-900 sm:text-base"
+                                                                          style={{
+                                                                              fontFamily:
+                                                                                  procedureAndCategoryNameFontFamily,
+                                                                          }}
+                                                                      >
+                                                                          {doctor.name}
+                                                                      </p>
+                                                                      {doctor.title ? (
+                                                                          <p
+                                                                              className="truncate text-xs text-slate-600 sm:text-sm"
+                                                                              style={{
+                                                                                  fontFamily:
+                                                                                      procedureAndCategoryNameFontFamily,
+                                                                              }}
+                                                                          >
+                                                                              {doctor.title}
+                                                                          </p>
+                                                                      ) : null}
+                                                                      {doctor.specialization ? (
+                                                                          <p
+                                                                              className="truncate text-xs text-slate-500 sm:text-sm"
+                                                                              style={{
+                                                                                  fontFamily:
+                                                                                      procedureAndCategoryNameFontFamily,
+                                                                              }}
+                                                                          >
+                                                                              {
+                                                                                  doctor.specialization
+                                                                              }
+                                                                          </p>
+                                                                      ) : null}
+                                                                  </div>
+                                                              </div>
+                                                          </article>
+                                                      ))}
+                                                  </div>
+                                              </section>
+                                          ) : null}
+
+                                          <section
+                                              aria-label="Additional details"
+                                              className="space-y-4"
+                                          >
+                                              <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
+                                                  <h4
+                                                      className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
+                                                      style={{
+                                                          fontFamily:
+                                                              procedureAndCategoryNameFontFamily,
+                                                      }}
+                                                  >
+                                                      {sections.additional.notesLabel}
+                                                  </h4>
+                                                  <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-800 sm:text-base">
+                                                      <span
+                                                          style={{
+                                                              fontFamily:
+                                                                  procedureAndCategoryNameFontFamily,
+                                                          }}
+                                                      >
+                                                          {modalState.content.notes || '—'}
+                                                      </span>
+                                                  </p>
+                                              </article>
+
+                                              {lazyLoadHeavyContent ? (
+                                                  <Suspense
+                                                      fallback={
+                                                          <p className="rounded-2xl border border-white/50 bg-white/72 p-4 text-sm text-slate-700">
+                                                              {t(
+                                                                  'treatmentModal.loadingMedia',
+                                                                  'Loading media...'
+                                                              )}
+                                                          </p>
+                                                      }
+                                                  >
+                                                      <LazyTreatmentMediaSection
+                                                          title=""
+                                                          items={modalState.content.media}
+                                                      />
+                                                  </Suspense>
+                                              ) : (
+                                                  <TreatmentMediaSection
+                                                      title=""
+                                                      items={modalState.content.media}
+                                                  />
+                                              )}
+                                          </section>
+                                      </div>
+                                  ) : null}
+                              </div>
+                          </div>
+                      </FocusTrap>
+                  </div>,
+                  document.body
+              )
+            : null;
+
+    return (
+        <>
+            {triggerElement ? (
+                <button
+                    id={triggerId}
+                    ref={triggerRef}
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-controls={dialogId}
+                    aria-expanded={isOpen}
+                    onClick={openModal}
+                    className="inline-flex items-center justify-center"
+                >
+                    {triggerElement}
+                </button>
+            ) : null}
+            {modalRoot}
+        </>
+    );
+}
+
+export default TreatmentProcedureModal;

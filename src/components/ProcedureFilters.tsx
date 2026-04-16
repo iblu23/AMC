@@ -5,6 +5,9 @@ import { ChevronDown } from 'lucide-react';
 import ProcedureCard from './ProcedureCard';
 import SmartImage from '@/components/images/SmartImage';
 
+const procedureAndCategoryNameFontFamily =
+    "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
+
 interface ProcedureCategory {
     key: string;
     name: string;
@@ -74,7 +77,10 @@ const SubcategorySection = memo(
                     <div className="grid grid-cols-[1fr_auto] items-center gap-3 rounded-2xl border border-[color:var(--beige-medium-hex,#ddcab7)]/70 bg-[color:var(--beige-lightest-hex,#f6ede3)]/76 backdrop-blur-[10px] px-3.5 py-3 sm:px-5 sm:py-4 transition-all duration-300 hover:border-[color:var(--beige-rich-hex,#d6b79a)] hover:bg-[color:var(--beige-pearl-hex,#fbf7f1)]/88 shadow-[0_10px_24px_rgba(133,96,68,0.08),inset_0_1px_0_rgba(255,255,255,0.42)] hover:shadow-[0_14px_32px_rgba(133,96,68,0.12)]">
                         <div className="min-w-0 flex items-center gap-2.5 sm:gap-3">
                             <div className="w-1.5 h-7 sm:h-8 rounded-full bg-gradient-to-b from-[color:var(--beige-richest-hex,#cea277)] to-[color:var(--beige-rich-hex,#d6b79a)]" />
-                            <h4 className="truncate text-lg sm:text-xl lg:text-[1.375rem] font-medium text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight">
+                            <h4
+                                className="truncate text-lg sm:text-xl lg:text-[1.375rem] font-medium text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight"
+                                style={{ fontFamily: procedureAndCategoryNameFontFamily }}
+                            >
                                 {t(
                                     `proceduresDetailed.categories.${categoryKey}.subcategories.${sub.key}.title`,
                                     { defaultValue: sub.name }
@@ -240,7 +246,10 @@ const CategorySection = memo(
                                     </div>
                                 )}
                                 <div className="min-w-0 text-left">
-                                    <h3 className="truncate text-xl sm:text-[1.625rem] md:text-[2rem] font-semibold text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight">
+                                    <h3
+                                        className="truncate text-xl sm:text-[1.625rem] md:text-[2rem] font-semibold text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight"
+                                        style={{ fontFamily: procedureAndCategoryNameFontFamily }}
+                                    >
                                         {t(`proceduresDetailed.categories.${category.key}.title`, {
                                             defaultValue: category.name,
                                         })}

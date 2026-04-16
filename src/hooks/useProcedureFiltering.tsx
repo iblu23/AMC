@@ -17,6 +17,10 @@ export interface SelectedProcedure {
     subcategory?: string;
     assignedStaff?: Staff[];
     steps?: ProcedureStep[];
+    faqs?: Array<{
+        question: string;
+        answer: string;
+    }>;
 }
 
 export const useProcedureFiltering = () => {

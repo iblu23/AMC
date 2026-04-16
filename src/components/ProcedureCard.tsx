@@ -7,6 +7,9 @@ import { Clock, ArrowRight, Layers } from 'lucide-react';
 import { SharedElement } from './motion/SharedElement';
 import SmartImage from '@/components/images/SmartImage';
 
+const procedureAndCategoryNameFontFamily =
+    "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export type ProcedureStatus = 'new' | 'popular' | 'featured' | 'available';
@@ -282,11 +285,14 @@ const ProcedureCard = ({
                     {/* Duration chip — top-right */}
                     {duration && (
                         <div className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10">
-                            <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[0.6rem] sm:text-[0.65rem] font-medium backdrop-blur-[8px] bg-[rgba(255,253,250,0.80)] border-[rgba(206,163,120,0.30)] text-[rgba(46,25,43,0.72)] dark:bg-[rgba(30,18,25,0.80)] dark:border-[rgba(119,82,98,0.35)] dark:text-[rgba(243,232,225,0.80)]">
+                            <span
+                                className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[0.6rem] sm:text-[0.65rem] font-semibold backdrop-blur-[10px] bg-[linear-gradient(135deg,rgba(255,253,250,0.95),rgba(250,244,236,0.88))] border-[rgba(206,163,120,0.38)] text-[rgba(63,33,46,0.85)] shadow-[0_8px_18px_rgba(63,33,46,0.12),inset_0_1px_0_rgba(255,255,255,0.7)] dark:bg-[rgba(30,18,25,0.88)] dark:border-[rgba(119,82,98,0.42)] dark:text-[rgba(243,232,225,0.88)]"
+                                style={{ fontFamily: procedureAndCategoryNameFontFamily }}
+                            >
                                 <Clock
                                     size={9}
                                     strokeWidth={2.5}
-                                    className="flex-shrink-0"
+                                    className="flex-shrink-0 text-[rgba(119,82,98,0.9)] dark:text-[rgba(174,145,157,0.92)]"
                                     aria-hidden="true"
                                 />
                                 <span>{duration}&nbsp;min</span>
@@ -299,14 +305,20 @@ const ProcedureCard = ({
                 <div className="flex flex-col flex-1 gap-2 p-3 sm:p-3.5">
                     {/* Title */}
                     <SharedElement layoutId={`procedure-title-${itemKey}`}>
-                        <h3 className="font-serif text-[0.95rem] sm:text-base font-semibold leading-snug tracking-tight text-[#2e192b] dark:text-[#f3e8f0] line-clamp-2">
+                        <h3
+                            className="text-[0.95rem] sm:text-base font-semibold leading-snug tracking-tight text-[#2e192b] dark:text-[#f3e8f0] line-clamp-2"
+                            style={{ fontFamily: procedureAndCategoryNameFontFamily }}
+                        >
                             {displayName}
                         </h3>
                     </SharedElement>
 
                     {/* Description — visible only on sm+ */}
                     {previewText && (
-                        <p className="hidden sm:block text-[0.76rem] sm:text-[0.8rem] leading-relaxed text-[rgba(46,25,43,0.60)] dark:text-[rgba(243,232,225,0.55)] line-clamp-1">
+                        <p
+                            className="hidden sm:block text-[0.76rem] sm:text-[0.8rem] leading-relaxed text-[rgba(46,25,43,0.60)] dark:text-[rgba(243,232,225,0.55)] line-clamp-1"
+                            style={{ fontFamily: procedureAndCategoryNameFontFamily }}
+                        >
                             {previewText}
                         </p>
                     )}

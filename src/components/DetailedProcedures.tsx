@@ -13,6 +13,8 @@ import {
     adminApi,
     type Procedure,
     type ProcedureCategory as DbProcedureCategory,
+    type ProcedureStructuredSection,
+    type ProcedureTreatmentBlock,
 } from '../services/adminApi';
 import SectionIntroPanel from './SectionIntroPanel';
 import ProcedureSearchBar from './ProcedureSearchBar';
@@ -23,10 +25,13 @@ import {
 } from '@/lib/procedureCategoryVisuals';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
 
-const ProcedureModal = dynamic(() => import('./ProcedureModal').then((mod) => mod.ProcedureModal), {
-    ssr: false,
-    loading: () => null,
-});
+const ProcedureModal = dynamic(
+    () => import('./ProcedureModalBridge').then((mod) => mod.ProcedureModal),
+    {
+        ssr: false,
+        loading: () => null,
+    }
+);
 
 type ProcedureCategoryView = {
     key: string;
@@ -98,6 +103,55 @@ const buildProceduresBasePath = (pathname: string | null, fallbackLocale: string
     }
 
     return `/${fallbackLocale}/procedures`;
+};
+
+const extractFaqsFromTreatment = (
+    structuredSections?: ProcedureStructuredSection[],
+    richContentBlocks?: ProcedureTreatmentBlock[]
+): Array<{ question: string; answer: string }> => {
+    const fromStructured = (structuredSections || [])
+        .filter((section) => section.type === 'faq' && section.faqModule?.items?.length)
+        .flatMap((section) => section.faqModule?.items || [])
+        .map((item) => ({
+            question: (item.question || '').trim(),
+            answer: (item.answer || '').trim(),
+        }));
+
+    const fromRichBlocks = (richContentBlocks || [])
+        .filter((block) => block.type === 'faq' && block.metadata)
+        .flatMap((block) => {
+            const maybeItems = (block.metadata as Record<string, unknown>)?.items;
+            if (!Array.isArray(maybeItems)) {
+                return [];
+            }
+            return maybeItems
+                .map((item) => {
+                    if (!item || typeof item !== 'object') {
+                        return null;
+                    }
+                    const q = String((item as Record<string, unknown>).question || '').trim();
+                    const a = String((item as Record<string, unknown>).answer || '').trim();
+                    if (!q || !a) {
+                        return null;
+                    }
+                    return { question: q, answer: a };
+                })
+                .filter((item): item is { question: string; answer: string } => Boolean(item));
+        });
+
+    const merged = [...fromStructured, ...fromRichBlocks].filter(
+        (item) => item.question.length > 0 && item.answer.length > 0
+    );
+
+    const deduped = new Map<string, { question: string; answer: string }>();
+    for (const faq of merged) {
+        const key = `${faq.question.toLowerCase()}::${faq.answer.toLowerCase()}`;
+        if (!deduped.has(key)) {
+            deduped.set(key, faq);
+        }
+    }
+
+    return Array.from(deduped.values());
 };
 
 const DetailedProcedures = memo(
@@ -273,6 +327,10 @@ const DetailedProcedures = memo(
                     if (!response.data) return;
 
                     const fullProcedure = response.data;
+                    const faqs = extractFaqsFromTreatment(
+                        fullProcedure.treatment?.structured_sections,
+                        fullProcedure.treatment?.rich_content_blocks
+                    );
                     setSelectedProcedure({
                         slug: fullProcedure.slug,
                         title: fullProcedure.name,
@@ -298,6 +356,7 @@ const DetailedProcedures = memo(
                             ...step,
                             image_url: resolveMediaUrl(step.image_url || '') || undefined,
                         })),
+                        faqs,
                     });
 
                     if (options?.updateUrl) {
