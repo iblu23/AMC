@@ -187,15 +187,20 @@ export async function listFeaturedProceduresInService(limit?: number, lang?: str
 }
 
 export async function listPriceListInService(lang?: string) {
+    type PriceListServiceRow = Record<string, unknown> & {
+        id: number;
+        procedure_id?: number | null;
+    };
+
     const rows = (
-        (await repoListPriceList()) as Array<Record<string, unknown> & { id: number }>
+        (await repoListPriceList()) as PriceListServiceRow[]
     ).map((row) => ({
         ...row,
         category_canonical: row.category,
         subcategory_canonical: row.subcategory,
     }));
 
-    const mapPricingConfig = (items: Array<Record<string, unknown> & { id: number }>) =>
+    const mapPricingConfig = (items: PriceListServiceRow[]) =>
         items.map((row) => ({
             ...row,
             pricing_config: resolveProcedurePricingConfig({

@@ -77,10 +77,7 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
         setLocale(localeFromRoute);
         setMessagesByLocale((previous) => ({
             ...previous,
-            [localeFromRoute]:
-                Object.keys(previous[localeFromRoute]).length > 0
-                    ? previous[localeFromRoute]
-                    : routeMessages,
+            [localeFromRoute]: routeMessages,
         }));
     }, [localeFromRoute, routeMessages]);
 
