@@ -9,8 +9,7 @@
  *   <StructuredData data={[schema1, schema2]} />
  */
 
-import type { JsonLd } from '@/lib/medicalSchema';
-import { combineSchemas } from '@/lib/medicalSchema';
+import { combineSchemas, type JsonLd } from '@/lib/medicalSchema';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import Script from 'next/script';
 
@@ -43,7 +42,6 @@ export const StructuredData = ({
             <Script
                 id={scriptId ?? `structured-data-${testId ?? 'schema'}`}
                 nonce={nonce}
-                strategy="beforeInteractive"
                 type="application/ld+json"
             >
                 {serializeJsonLd(mergedSchema)}

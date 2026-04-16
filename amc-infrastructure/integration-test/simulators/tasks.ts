@@ -5,15 +5,7 @@
  * No external API calls; all behavior is synthetic and reproducible.
  */
 
-import type {
-    APITaskPayload,
-    TaskConfig,
-    TaskResult,
-    TaskStatus,
-    UITaskPayload,
-    RoutingDecision,
-    SEOTaskPayload,
-} from '../types';
+import type { APITaskPayload, TaskConfig, TaskResult, RoutingDecision } from '../types';
 
 /** Seeded pseudorandom number generator for determinism */
 class SeededRandom {
@@ -29,8 +21,8 @@ class SeededRandom {
     }
 
     nextGaussian(): number {
-        let u1 = this.next();
-        let u2 = this.next();
+        const u1 = this.next();
+        const u2 = this.next();
         // Box-Muller transform
         return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
     }
@@ -41,7 +33,7 @@ class SeededRandom {
 }
 
 /** Simulate task routing decision based on config */
-function routeTask(taskType: string, seed: number): RoutingDecision {
+function routeTask(seed: number): RoutingDecision {
     const rng = new SeededRandom(seed);
     const roll = rng.next();
 
@@ -53,7 +45,7 @@ function routeTask(taskType: string, seed: number): RoutingDecision {
 }
 
 /** Select agent based on task type and routing */
-function assignAgent(taskType: string, routing: RoutingDecision): string {
+function assignAgent(taskType: string, _routing: RoutingDecision): string {
     const agents: Record<string, string[]> = {
         ui: ['DesignAgent', 'UIFigmaAgent', 'MicrointeractionOptimizer'],
         api: ['EngineeringAgent', 'SecurityAgent', 'PerformanceAgent'],
@@ -67,7 +59,7 @@ function assignAgent(taskType: string, routing: RoutingDecision): string {
 }
 
 /** Load systems based on task type and agent */
-function loadSystems(taskType: string, agent: string): string[] {
+function loadSystems(_taskType: string, agent: string): string[] {
     const systemSets: Record<string, string[]> = {
         DesignAgent: ['System 11', 'System 16', 'System 17'], // UX Polish, Brand Consistency, Accessibility
         UIFigmaAgent: ['System 14', 'System 15', 'System 16'], // Structured Data, Internal Linking, Brand
@@ -109,8 +101,7 @@ async function simulateWork(delayMs: number): Promise<void> {
 export async function simulateUITask(config: TaskConfig): Promise<TaskResult> {
     const startedAt = new Date();
     const started_at_iso = startedAt.toISOString();
-    const payload = config.payload as unknown as UITaskPayload;
-    const routing = routeTask('ui', config.deterministic_seed);
+    const routing = routeTask(config.deterministic_seed);
     const agent = assignAgent('ui', routing);
     const systems = loadSystems('ui', agent);
 
@@ -154,7 +145,7 @@ export async function simulateAPITask(config: TaskConfig): Promise<TaskResult> {
     const startedAt = new Date();
     const started_at_iso = startedAt.toISOString();
     const payload = config.payload as unknown as APITaskPayload;
-    const routing = routeTask('api', config.deterministic_seed);
+    const routing = routeTask(config.deterministic_seed);
     const agent = assignAgent('api', routing);
     const systems = loadSystems('api', agent);
 
@@ -197,8 +188,7 @@ export async function simulateAPITask(config: TaskConfig): Promise<TaskResult> {
 export async function simulateSEOTask(config: TaskConfig): Promise<TaskResult> {
     const startedAt = new Date();
     const started_at_iso = startedAt.toISOString();
-    const payload = config.payload as unknown as SEOTaskPayload;
-    const routing = routeTask('seo', config.deterministic_seed);
+    const routing = routeTask(config.deterministic_seed);
     const agent = assignAgent('seo', routing);
     const systems = loadSystems('seo', agent);
 

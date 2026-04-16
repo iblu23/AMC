@@ -49,7 +49,7 @@ async function createReviewerAssessment(
         mitigations_recommended: risks.map((r) => r.mitigation),
         sign_off_status: approval ? 'verified' : 'requires_escalation',
         notes: approval
-            ? `System is ready for production. All core systems validated.`
+            ? 'System is ready for production. All core systems validated.'
             : `${risks.filter((r) => r.severity === 'critical').length} critical risks require remediation before deployment.`,
         evidence: {
             execution_logs_reviewed: true,
@@ -75,7 +75,7 @@ export async function runIntegrationTest(config: IntegrationTestConfig): Promise
 }> {
     const startTime = Date.now();
 
-    console.log(`\n🚀 Phase 8: Full System Integration Test`);
+    console.log('\n🚀 Phase 8: Full System Integration Test');
     console.log(`Test ID: ${config.test_id}`);
     console.log(`Environment: ${config.environment}`);
     console.log(`Concurrency: ${config.concurrency_limit}`);
@@ -120,11 +120,9 @@ export async function runIntegrationTest(config: IntegrationTestConfig): Promise
 
     // Phase 4: Run validation pipeline (simulated)
     console.log('✅ Phase 4: Validation Pipeline');
-    let validationOutput: ValidationOutput;
-
     // Simulated validation result - in production would call ValidationPipeline.run()
     const validationStatus = allResults.every((r) => r.status === 'passed') ? 'pass' : 'fail';
-    validationOutput = {
+    const validationOutput: ValidationOutput = {
         run_id: `validation-${Date.now()}`,
         status: validationStatus as 'pass' | 'fail' | 'error',
         summary: {
@@ -189,7 +187,7 @@ export async function archiveResults(
     testId: string,
     outputDir: string,
     results: Awaited<ReturnType<typeof runIntegrationTest>>,
-    config: IntegrationTestConfig
+    _config: IntegrationTestConfig
 ): Promise<{
     logs_path: string;
     metrics_json_path: string;
@@ -252,7 +250,7 @@ export async function archiveResults(
     const jsonReportPath = path.join(outputDir, `${baseName}.final_report.json`);
     fs.writeFileSync(jsonReportPath, JSON.stringify(results.final_report, null, 2));
 
-    console.log(`\n📦 Artifacts archived:`);
+    console.log('\n📦 Artifacts archived:');
     console.log(`  Logs: ${logsPath}`);
     console.log(`  Metrics JSON: ${metricsJsonPath}`);
     console.log(`  Metrics CSV: ${metricsCSVPath}`);

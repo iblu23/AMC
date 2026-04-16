@@ -1,6 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
 import '../index.css';
 import { headers } from 'next/headers';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -227,6 +226,7 @@ export default async function RootLayout({
     const { locale } = await params;
     const reqHeaders = await headers();
     const cspNonce = resolveCspNonceFromHeaders(reqHeaders);
+    const normalizedCspNonce = cspNonce?.trim() ? cspNonce : undefined;
     const lang = locale && ['pl', 'en', 'de'].includes(locale) ? locale : 'pl';
 
     const defaultFontVars = {
@@ -247,14 +247,13 @@ export default async function RootLayout({
             <head>
                 <style dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }} />
 
-                <Script
+                <script
                     id="amc-browser-engine-bootstrap"
                     src="/browser-engine-bootstrap.js"
-                    nonce={cspNonce}
-                    strategy="beforeInteractive"
+                    suppressHydrationWarning
                 />
 
-                {cspNonce ? <meta name="csp-nonce" content={cspNonce} /> : null}
+                {normalizedCspNonce ? <meta name="csp-nonce" content={normalizedCspNonce} /> : null}
                 <meta
                     name="description"
                     content={

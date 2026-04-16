@@ -21,6 +21,7 @@
         "dev:stable": "WATCHPACK_POLLING=true next dev --webpack",
         "dev:debug": "NEXT_DEBUG=true next dev",
         "clean:next": "rm -rf .next .next-dev",
+        "recover:dev": "pkill -f 'next dev' || true; npm run clean:next; npm run dev:stable",
         "prebuild": "npm run clean:next",
         "build": "NODE_OPTIONS='--max-old-space-size=6144' next build",
         "vercel-build": "next build",

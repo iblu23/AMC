@@ -4,9 +4,11 @@ import {
     type ProcedureFaqItem,
     type ProcedureFaqModuleData,
 } from '@/features/procedures/faqModule';
-import type { ProcedureAiGenerationResponse } from '@/services/adminApi/types';
-import type { ProcedureAiStructuredDataInput } from '@/services/adminApi/types';
-import type { ProcedureAiPhase3Result } from '@/services/adminApi/types';
+import type {
+    ProcedureAiGenerationResponse,
+    ProcedureAiPhase3Result,
+    ProcedureAiStructuredDataInput,
+} from '@/services/adminApi/types';
 import { generateSeoSlug } from '@/lib/procedureSeo';
 import type { PipelineStepId, PipelineStepResult } from './types';
 

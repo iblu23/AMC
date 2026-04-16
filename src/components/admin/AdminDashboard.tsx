@@ -2,7 +2,6 @@
 
 import { logger } from '@/lib/client-logger';
 import { useState, useEffect, lazy, Suspense, useCallback, useRef } from 'react';
-import dynamic from 'next/dynamic';
 import NextImage from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { adminApi } from '../../services/adminApi';

@@ -210,6 +210,7 @@ const DetailedProcedures = memo(
         const openingSlugRef = useRef<string | null>(null);
         const initialSlugHandledRef = useRef(false);
         const latestLoadRequestRef = useRef(0);
+        const latestProcedureRequestRef = useRef(0);
 
         const {
             selectedProcedure,
@@ -362,6 +363,8 @@ const DetailedProcedures = memo(
                 procedureSummary?: ProcedureItemView,
                 options?: { updateUrl?: boolean; replaceHistory?: boolean }
             ) => {
+                const requestId = latestProcedureRequestRef.current + 1;
+                latestProcedureRequestRef.current = requestId;
                 openingSlugRef.current = procedureSlug;
                 if (options?.updateUrl) {
                     const nextPath = `${buildProceduresBasePath(pathname, currentLang)}/${procedureSlug}`;
@@ -370,7 +373,9 @@ const DetailedProcedures = memo(
 
                 try {
                     const response = await adminApi.getProcedure(procedureSlug, currentLang);
-                    if (!response.data) return;
+                    if (latestProcedureRequestRef.current !== requestId || !response.data) {
+                        return;
+                    }
 
                     const fullProcedure = response.data;
                     const faqs = extractFaqsFromTreatment(
@@ -415,6 +420,9 @@ const DetailedProcedures = memo(
                         updateBrowserPath(nextPath, options.replaceHistory);
                     }
                 } catch (err) {
+                    if (latestProcedureRequestRef.current !== requestId) {
+                        return;
+                    }
                     if (err instanceof AdminApiError && err.status === 404) {
                         logger.warn('Procedure not found for full details fetch:', {
                             error: err,
@@ -424,7 +432,10 @@ const DetailedProcedures = memo(
                         logger.error('Failed to fetch full procedure details:', { error: err });
                     }
                 } finally {
-                    if (openingSlugRef.current === procedureSlug) {
+                    if (
+                        latestProcedureRequestRef.current === requestId &&
+                        openingSlugRef.current === procedureSlug
+                    ) {
                         openingSlugRef.current = null;
                     }
                 }

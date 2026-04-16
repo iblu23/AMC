@@ -169,7 +169,7 @@ async function importYamlParser() {
     try {
         const yaml = await import('yaml');
         return { parse: yaml.parse };
-    } catch (error) {
+    } catch {
         throw new Error(
             'YAML config requested but dependency "yaml" is not installed. Install it or use JSON config.'
         );

@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-/* eslint-env node */
 import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';

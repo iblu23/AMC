@@ -4,9 +4,9 @@ import {
     clearActionRegistry,
     executeParallel,
     registerActions,
+    type DagDefinition,
     validateDag,
 } from '../core/ParallelExecutionEngine';
-import type { DagDefinition } from '../core/ParallelExecutionEngine';
 
 function sleep(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));

@@ -2,8 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { enforceRetentionPolicies } from '../gdpr-retention-policy';
-import type { RetentionPolicy } from '../gdpr-retention-policy';
+import { enforceRetentionPolicies, type RetentionPolicy } from '../gdpr-retention-policy';
 
 function createFile(dir: string, name: string, ageDays: number): string {
     const filePath = path.join(dir, name);

@@ -192,10 +192,9 @@ export async function listPriceListInService(lang?: string) {
         procedure_id?: number | null;
     };
 
-    const rows = (
-        (await repoListPriceList()) as PriceListServiceRow[]
-    ).map((row) => ({
+    const rows = ((await repoListPriceList()) as PriceListServiceRow[]).map((row) => ({
         ...row,
+        procedure_id: row.procedure_id,
         category_canonical: row.category,
         subcategory_canonical: row.subcategory,
     }));

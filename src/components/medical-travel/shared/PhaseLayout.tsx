@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { MOTION_EASING } from '@/motion/tokens';
 import { useMedicalTravelWizard } from '@/stores/medicalTravelWizardStore';
 import type { ReactNode } from 'react';

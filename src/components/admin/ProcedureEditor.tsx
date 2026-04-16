@@ -242,9 +242,8 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
     const [lastOrchestrationFingerprint, setLastOrchestrationFingerprint] = useState<string | null>(
         null
     );
-    const [integrationFromServer, setIntegrationFromServer] = useState<ProcedureIntegrationResult | null>(
-        null
-    );
+    const [integrationFromServer, setIntegrationFromServer] =
+        useState<ProcedureIntegrationResult | null>(null);
     const integrationReadinessAbortRef = useRef<AbortController | null>(null);
     const [auditEvents, setAuditEvents] = useState<SafeAuditEvent[]>([]);
     const [hasOrchestrationSnapshot, setHasOrchestrationSnapshot] = useState(false);
@@ -1470,10 +1469,12 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         return {
                             ...prev,
                             structured_sections: merged,
-                            about_procedure: lookup.get('about_procedure')?.body ?? prev.about_procedure,
+                            about_procedure:
+                                lookup.get('about_procedure')?.body ?? prev.about_procedure,
                             indications: lookup.get('indications')?.body ?? prev.indications,
                             effects: lookup.get('effects')?.body ?? prev.effects,
-                            procedure_course: lookup.get('procedure_course')?.body ?? prev.procedure_course,
+                            procedure_course:
+                                lookup.get('procedure_course')?.body ?? prev.procedure_course,
                             preparation_for_procedure:
                                 lookup.get('preparation_for_procedure')?.body ??
                                 prev.preparation_for_procedure,
@@ -1529,10 +1530,12 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         return {
                             ...prev,
                             structured_sections: merged,
-                            about_procedure: lookup.get('about_procedure')?.body ?? prev.about_procedure,
+                            about_procedure:
+                                lookup.get('about_procedure')?.body ?? prev.about_procedure,
                             indications: lookup.get('indications')?.body ?? prev.indications,
                             effects: lookup.get('effects')?.body ?? prev.effects,
-                            procedure_course: lookup.get('procedure_course')?.body ?? prev.procedure_course,
+                            procedure_course:
+                                lookup.get('procedure_course')?.body ?? prev.procedure_course,
                             preparation_for_procedure:
                                 lookup.get('preparation_for_procedure')?.body ??
                                 prev.preparation_for_procedure,
@@ -2337,8 +2340,8 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                             Manual SEO data editor
                                         </h4>
                                         <p className="mt-1 text-xs text-[#5A6A7E]">
-                                            Optional: review and edit generated SEO as raw JSON before
-                                            saving.
+                                            Optional: review and edit generated SEO as raw JSON
+                                            before saving.
                                         </p>
                                     </div>
                                     <button
@@ -2352,7 +2355,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                         }}
                                         className="rounded-lg border border-[#C9D4E2] bg-white px-3 py-1.5 text-xs font-medium text-[#1A2332] transition-colors hover:bg-[#F4F7FA]"
                                     >
-                                        {manualSeoEditorOpen ? 'Hide manual editor' : 'Edit SEO manually'}
+                                        {manualSeoEditorOpen
+                                            ? 'Hide manual editor'
+                                            : 'Edit SEO manually'}
                                     </button>
                                 </div>
                                 {manualSeoEditorOpen && (
@@ -2364,13 +2369,17 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                             className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-xs font-mono text-[#1A2332]"
                                         />
                                         {manualSeoError && (
-                                            <p className="text-xs text-[#8B2E2E]">{manualSeoError}</p>
+                                            <p className="text-xs text-[#8B2E2E]">
+                                                {manualSeoError}
+                                            </p>
                                         )}
                                         <div className="flex flex-wrap gap-2">
                                             <button
                                                 type="button"
                                                 onClick={() => {
-                                                    setManualSeoDraft(JSON.stringify(seoData, null, 2));
+                                                    setManualSeoDraft(
+                                                        JSON.stringify(seoData, null, 2)
+                                                    );
                                                     setManualSeoError(null);
                                                 }}
                                                 className="rounded-lg border border-[#DDE2E8] bg-white px-3 py-1.5 text-xs font-medium text-[#5A6A7E] transition-colors hover:bg-[#F4F7FA]"
@@ -2433,7 +2442,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                                         setSuccess(
                                                             'Manual SEO data applied. Review publish validation before saving.'
                                                         );
-                                                    } catch (_error) {
+                                                    } catch {
                                                         setManualSeoError(
                                                             'Invalid JSON. Fix formatting and try again.'
                                                         );
@@ -2453,8 +2462,8 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                     SEO — publikacja (walidacja)
                                 </h4>
                                 <p className="mt-1 text-xs text-[#5A6A7E]">
-                                    Tu widać, co blokuje publikację (treść, FAQ, meta). Uzupełnij pola
-                                    powyżej i treść zabiegu niżej.
+                                    Tu widać, co blokuje publikację (treść, FAQ, meta). Uzupełnij
+                                    pola powyżej i treść zabiegu niżej.
                                 </p>
                                 <div className="mt-3 grid grid-cols-2 gap-3 text-xs text-[#4A5568] md:grid-cols-4">
                                     <div className="rounded-lg bg-white p-2">
@@ -2465,11 +2474,15 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                     </div>
                                     <div className="rounded-lg bg-white p-2">
                                         Krytyczne:{' '}
-                                        <strong>{seoValidationPreview.criticalBlockers.length}</strong>
+                                        <strong>
+                                            {seoValidationPreview.criticalBlockers.length}
+                                        </strong>
                                     </div>
                                     <div className="rounded-lg bg-white p-2">
                                         Publikacja:{' '}
-                                        <strong>{seoValidationPreview.canPublish ? 'tak' : 'nie'}</strong>
+                                        <strong>
+                                            {seoValidationPreview.canPublish ? 'tak' : 'nie'}
+                                        </strong>
                                     </div>
                                 </div>
                                 {seoValidationPreview.issues.length > 0 && (
@@ -2488,7 +2501,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                     </label>
                                     <textarea
                                         value={seoOverrideJustification}
-                                        onChange={(e) => setSeoOverrideJustification(e.target.value)}
+                                        onChange={(e) =>
+                                            setSeoOverrideJustification(e.target.value)
+                                        }
                                         rows={3}
                                         className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
                                     />
@@ -2649,7 +2664,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                         className="inline-flex items-center gap-1.5 rounded-lg border border-[#B8D4C2] bg-[#F3FBF6] px-3 py-1.5 text-xs font-medium text-[#1E5C3B] transition-colors hover:bg-[#E8F7EE] disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         <Sparkles size={14} />
-                                        {generatingPhase7 ? 'Auto generating...' : 'AI Auto Generate'}
+                                        {generatingPhase7
+                                            ? 'Auto generating...'
+                                            : 'AI Auto Generate'}
                                     </button>
                                 </div>
                                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -2793,7 +2810,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                         className="inline-flex items-center gap-1.5 rounded-lg border border-[#CFAF6B]/60 bg-[#FFF8E8] px-3 py-1.5 text-xs font-medium text-[#6A4A12] transition-colors hover:bg-[#FEEFCD] disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         <Sparkles size={14} />
-                                        {generatingPhase8 ? 'Auto generating...' : 'AI Auto Generate'}
+                                        {generatingPhase8
+                                            ? 'Auto generating...'
+                                            : 'AI Auto Generate'}
                                     </button>
                                 </div>
 
@@ -3310,7 +3329,6 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         </div>
                     )}
                 </div>
-
 
                 {/* Submit Button */}
                 <div className="flex justify-end gap-3 sticky bottom-4">

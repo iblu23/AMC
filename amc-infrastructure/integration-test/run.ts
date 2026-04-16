@@ -13,7 +13,6 @@
  */
 
 import fs from 'node:fs';
-import path from 'node:path';
 import type { IntegrationTestConfig } from './types';
 import { runIntegrationTest, archiveResults } from './index';
 

@@ -1,11 +1,13 @@
 'use client';
 
-import type { ProcedureOrchestrationFieldId } from '@/features/procedures/aiOrchestration/types';
-import type { ProcedureAiOrchestrationPrefs } from '@/features/procedures/aiOrchestration/types';
-import type { PipelineStepResult } from '@/features/procedures/aiOrchestration/types';
-import type { SafeAuditEvent } from '@/features/procedures/aiOrchestration/types';
 import { phase10Strings } from '@/features/procedures/aiOrchestration/strings';
-import type { ProcedureOrchestrationLocale } from '@/features/procedures/aiOrchestration/types';
+import type {
+    PipelineStepResult,
+    ProcedureAiOrchestrationPrefs,
+    ProcedureOrchestrationFieldId,
+    ProcedureOrchestrationLocale,
+    SafeAuditEvent,
+} from '@/features/procedures/aiOrchestration/types';
 import { Loader2, RotateCcw, Sparkles } from 'lucide-react';
 
 export interface ProcedureAiOrchestrationPanelProps {
@@ -176,9 +178,7 @@ export default function ProcedureAiOrchestrationPanel({
                                 {s.durationMs != null && (
                                     <span className="text-[#5A6A7E]"> · {s.durationMs}ms</span>
                                 )}
-                                {s.detail && (
-                                    <span className="text-[#5A6A7E]"> · {s.detail}</span>
-                                )}
+                                {s.detail && <span className="text-[#5A6A7E]"> · {s.detail}</span>}
                                 {s.errorMessage && (
                                     <span className="block text-[#8B2E2E]">{s.errorMessage}</span>
                                 )}

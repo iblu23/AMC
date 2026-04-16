@@ -153,8 +153,8 @@ export function generateMarkdownReport(
 
     lines.push('## Architecture Assessment');
     lines.push('');
-    lines.push(`| Assessment | Status |`);
-    lines.push(`| --- | --- |`);
+    lines.push('| Assessment | Status |');
+    lines.push('| --- | --- |');
     lines.push(
         `| Routing Correctness | ${architecture.routing_correctness ? '✅ PASS' : '❌ FAIL'} |`
     );

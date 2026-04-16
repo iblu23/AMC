@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence, LayoutGroup, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -424,13 +425,14 @@ const FeaturedGallery = () => {
                                                         : 'border-white/30 w-12 md:w-14 h-10 md:h-12 opacity-70 hover:opacity-95'
                                                 }`}
                                             >
-                                                <img
+                                                <Image
                                                     src={getBackgroundImageSrc(image)}
                                                     alt=""
                                                     aria-hidden="true"
                                                     className="h-full w-full object-cover"
+                                                    fill
+                                                    sizes="80px"
                                                     loading="lazy"
-                                                    decoding="async"
                                                 />
                                                 <span className="pointer-events-none absolute inset-0 bg-black/20" />
                                             </button>
