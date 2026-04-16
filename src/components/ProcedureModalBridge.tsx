@@ -112,7 +112,7 @@ function mapProcedureToTreatment(item: ProcedureItemLike, minutesLabel: string):
 }
 
 export function ProcedureModal({ selectedItem, onClose }: ProcedureModalBridgeProps) {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     const treatment = useMemo(() => {
         if (!selectedItem) {
@@ -125,6 +125,15 @@ export function ProcedureModal({ selectedItem, onClose }: ProcedureModalBridgePr
         );
     }, [selectedItem, t]);
 
+    const faqPagePath = useMemo(() => {
+        if (!selectedItem?.slug) {
+            return '/';
+        }
+        const lang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+        const safe = lang === 'en' || lang === 'de' || lang === 'pl' ? lang : 'pl';
+        return `/${safe}/zabiegi/${selectedItem.slug}`;
+    }, [i18n.language, i18n.resolvedLanguage, selectedItem?.slug]);
+
     if (!selectedItem || !treatment) {
         return null;
     }
@@ -132,6 +141,7 @@ export function ProcedureModal({ selectedItem, onClose }: ProcedureModalBridgePr
     return (
         <TreatmentProcedureModal
             treatment={treatment}
+            faqPagePath={faqPagePath}
             open
             onClose={onClose}
             lazyLoadHeavyContent

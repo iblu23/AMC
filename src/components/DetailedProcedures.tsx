@@ -108,9 +108,20 @@ const buildProceduresBasePath = (pathname: string | null, fallbackLocale: string
 
 const extractFaqsFromTreatment = (
     structuredSections?: ProcedureStructuredSection[],
-    richContentBlocks?: ProcedureTreatmentBlock[]
+    richContentBlocks?: ProcedureTreatmentBlock[],
+    runtimeFieldValues?: Record<string, unknown> | null
 ): Array<{ question: string; answer: string }> => {
-    const fromStructured = (structuredSections || [])
+    const sectionsFromRuntime = Array.isArray(runtimeFieldValues?.structured_sections)
+        ? (runtimeFieldValues!.structured_sections as ProcedureStructuredSection[])
+        : undefined;
+    const mergedSections =
+        Array.isArray(structuredSections) && structuredSections.length > 0
+            ? structuredSections
+            : Array.isArray(sectionsFromRuntime) && sectionsFromRuntime.length > 0
+              ? sectionsFromRuntime
+              : structuredSections ?? sectionsFromRuntime ?? [];
+
+    const fromStructured = mergedSections
         .filter((section) => section.type === 'faq' && section.faqModule?.items?.length)
         .flatMap((section) => section.faqModule?.items || [])
         .map((item) => ({
@@ -330,7 +341,8 @@ const DetailedProcedures = memo(
                     const fullProcedure = response.data;
                     const faqs = extractFaqsFromTreatment(
                         fullProcedure.treatment?.structured_sections,
-                        fullProcedure.treatment?.rich_content_blocks
+                        fullProcedure.treatment?.rich_content_blocks,
+                        fullProcedure.treatment?.runtime_field_values
                     );
                     setSelectedProcedure({
                         slug: fullProcedure.slug,

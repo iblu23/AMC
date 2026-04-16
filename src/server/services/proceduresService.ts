@@ -1072,6 +1072,13 @@ export async function getProcedureInService(slugOrId: string, lang?: string) {
 
     const treatment = await getProcedureTreatmentByProcedureId(procedure.id, lang ?? 'pl');
     if (treatment) {
+        const runtimeFieldValues = treatment.runtimeFieldValues as Record<string, unknown> | null;
+        const structuredSectionsFromRuntime = Array.isArray(
+            runtimeFieldValues?.structured_sections
+        )
+            ? runtimeFieldValues.structured_sections
+            : undefined;
+
         result = {
             ...result,
             treatment: {
@@ -1100,6 +1107,9 @@ export async function getProcedureInService(slugOrId: string, lang?: string) {
                 custom_field_definitions: treatment.customFieldDefinitions,
                 runtime_field_schema: treatment.runtimeFieldSchema,
                 runtime_field_values: treatment.runtimeFieldValues,
+                ...(structuredSectionsFromRuntime !== undefined
+                    ? { structured_sections: structuredSectionsFromRuntime }
+                    : {}),
                 workflow_version: treatment.workflowVersion,
                 rich_content_blocks: treatment.richContentBlocks,
                 editorial_status: treatment.editorialStatus,

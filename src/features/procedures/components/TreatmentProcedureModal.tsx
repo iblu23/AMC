@@ -18,6 +18,12 @@ import { FocusTrap } from '@/design-system';
 import plMessages from '@/i18n/locales/pl.json';
 import enMessages from '@/i18n/locales/en.json';
 import SmartImage from '@/components/images/SmartImage';
+import ProcedureFaqAccordion from '@/components/faq/ProcedureFaqAccordion';
+import {
+    normalizeProcedureFaqLocale,
+    normalizeProcedureFaqSlug,
+    type ProcedureFaqItem,
+} from '@/features/procedures/faqModule';
 import TreatmentMediaSection from './TreatmentMediaSection';
 
 type SupportedLocale = 'pl' | 'en' | 'de';
@@ -106,6 +112,8 @@ export interface ModalState {
 
 export interface TreatmentProcedureModalProps {
     treatment: Treatment;
+    /** Canonical procedure URL path for FAQ accordion (e.g. `/pl/zabiegi/liposuction`). */
+    faqPagePath?: string;
     triggerElement?: ReactNode;
     open?: boolean;
     onClose?: () => void;
@@ -145,6 +153,20 @@ function resolveLocalizedText(value: LocalizedText | undefined, locale: Supporte
     }
 
     return '';
+}
+
+function mapModalFaqsToProcedureFaqItems(
+    faqs: Array<{ question: string; answer: string }>
+): ProcedureFaqItem[] {
+    return faqs.map((faq) => ({
+        question: faq.question,
+        answer: faq.answer,
+        keywords: [],
+        intent: 'informational',
+        difficultyScore: 0,
+        internalLinks: [],
+        urlSlug: normalizeProcedureFaqSlug(faq.question),
+    }));
 }
 
 function resolveLocalizedList(
@@ -213,6 +235,7 @@ function SectionDivider() {
 
 export function TreatmentProcedureModal({
     treatment,
+    faqPagePath,
     triggerElement,
     open,
     onClose,
@@ -316,6 +339,15 @@ export function TreatmentProcedureModal({
             return next;
         });
     }, [isControlled, onClose, onOpenChange, onStateChange]);
+
+    const faqAccordionItems = useMemo(() => {
+        if (!modalState?.content.faqs.length) {
+            return [];
+        }
+        return mapModalFaqsToProcedureFaqItems(modalState.content.faqs);
+    }, [modalState?.content.faqs]);
+
+    const resolvedFaqPagePath = faqPagePath?.trim() || '/';
 
     const sections = useMemo(() => {
         if (!modalState) {
@@ -571,47 +603,23 @@ export function TreatmentProcedureModal({
 
                                           <SectionDivider />
 
-                                          {modalState.content.faqs.length > 0 ? (
+                                          {faqAccordionItems.length > 0 ? (
                                               <section
                                                   aria-label="Procedure FAQ"
                                                   className="space-y-4"
+                                                  data-faq-section
                                               >
-                                                  <h3
-                                                      className="text-lg font-semibold tracking-tight text-slate-900"
-                                                      style={{
-                                                          fontFamily:
-                                                              procedureAndCategoryNameFontFamily,
-                                                      }}
-                                                  >
-                                                      {sections.additional.faqLabel}
-                                                  </h3>
-                                                  <div className="space-y-3">
-                                                      {modalState.content.faqs.map((faq, index) => (
-                                                          <article
-                                                              key={`${modalState.content.id}-faq-${index}`}
-                                                              className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md"
-                                                          >
-                                                              <p
-                                                                  className="text-sm font-semibold text-slate-900 sm:text-base"
-                                                                  style={{
-                                                                      fontFamily:
-                                                                          procedureAndCategoryNameFontFamily,
-                                                                  }}
-                                                              >
-                                                                  {faq.question}
-                                                              </p>
-                                                              <p
-                                                                  className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-700 sm:text-base"
-                                                                  style={{
-                                                                      fontFamily:
-                                                                          procedureAndCategoryNameFontFamily,
-                                                                  }}
-                                                              >
-                                                                  {faq.answer}
-                                                              </p>
-                                                          </article>
-                                                      ))}
-                                                  </div>
+                                                  <ProcedureFaqAccordion
+                                                      items={faqAccordionItems}
+                                                      locale={normalizeProcedureFaqLocale(locale)}
+                                                      targetPagePath={resolvedFaqPagePath}
+                                                      title={sections.additional.faqLabel}
+                                                      subtitle={t(
+                                                          'treatmentModal.faqSubtitle',
+                                                          'Questions patients often ask'
+                                                      )}
+                                                      renderStructuredData={false}
+                                                  />
                                               </section>
                                           ) : null}
 
