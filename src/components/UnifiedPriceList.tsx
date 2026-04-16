@@ -41,6 +41,7 @@ import {
     usePricelistAnimations,
     type PricelistAnimationConfig,
 } from '@/hooks/usePricelistAnimations';
+import { usePersistedExpandedKeys } from '@/hooks/usePersistedExpandedKeys';
 import { findProcedureCategoryVisual } from '@/lib/procedureCategoryVisuals';
 import { SkeletonBox } from '@/components/SkeletonLoader';
 import { markComponentReveal, markComponentSkeleton } from '@/lib/performance/perceivedTimingMarks';
@@ -497,44 +498,18 @@ function LazyCategoryCard({
             ),
         [activeLocale, cat.procedures, t]
     );
-    const [expandedSubcategoryKeys, setExpandedSubcategoryKeys] = useState<string[]>([]);
+    const subcategoryKeys = useMemo(
+        () => subcategoryGroups.map((group) => group.key),
+        [subcategoryGroups]
+    );
     const categoryStorageKey = useMemo(
         () => `${CATEGORY_SUBSECTIONS_STATE_PREFIX}${cat.category}`,
         [cat.category]
     );
-
-    useEffect(() => {
-        if (typeof window === 'undefined') {
-            setExpandedSubcategoryKeys(subcategoryGroups.map((group) => group.key));
-            return;
-        }
-
-        const storedRaw = window.sessionStorage.getItem(categoryStorageKey);
-        if (!storedRaw) {
-            setExpandedSubcategoryKeys(subcategoryGroups.map((group) => group.key));
-            return;
-        }
-
-        try {
-            const parsed = JSON.parse(storedRaw);
-            if (!Array.isArray(parsed)) {
-                setExpandedSubcategoryKeys(subcategoryGroups.map((group) => group.key));
-                return;
-            }
-            const allowedKeys = new Set(subcategoryGroups.map((group) => group.key));
-            const filtered = parsed
-                .filter((value): value is string => typeof value === 'string')
-                .filter((key) => allowedKeys.has(key));
-            setExpandedSubcategoryKeys(filtered);
-        } catch {
-            setExpandedSubcategoryKeys(subcategoryGroups.map((group) => group.key));
-        }
-    }, [categoryStorageKey, subcategoryGroups]);
-
-    useEffect(() => {
-        if (typeof window === 'undefined') return;
-        window.sessionStorage.setItem(categoryStorageKey, JSON.stringify(expandedSubcategoryKeys));
-    }, [categoryStorageKey, expandedSubcategoryKeys]);
+    const [expandedSubcategoryKeys, setExpandedSubcategoryKeys] = usePersistedExpandedKeys(
+        categoryStorageKey,
+        subcategoryKeys
+    );
 
     const toggleSubcategory = useCallback((groupKey: string) => {
         setExpandedSubcategoryKeys((current) =>
@@ -1055,45 +1030,12 @@ export default function UnifiedPriceList() {
             ),
         [activeLang, flatSearchResults, t]
     );
-    const [expandedSearchSubcategoryKeys, setExpandedSearchSubcategoryKeys] = useState<string[]>(
-        []
+    const searchSubcategoryKeys = useMemo(
+        () => groupedSearchResults.map((group) => group.key),
+        [groupedSearchResults]
     );
-
-    useEffect(() => {
-        if (typeof window === 'undefined') {
-            setExpandedSearchSubcategoryKeys(groupedSearchResults.map((group) => group.key));
-            return;
-        }
-
-        const storedRaw = window.sessionStorage.getItem(SEARCH_SUBSECTIONS_STATE_KEY);
-        if (!storedRaw) {
-            setExpandedSearchSubcategoryKeys(groupedSearchResults.map((group) => group.key));
-            return;
-        }
-
-        try {
-            const parsed = JSON.parse(storedRaw);
-            if (!Array.isArray(parsed)) {
-                setExpandedSearchSubcategoryKeys(groupedSearchResults.map((group) => group.key));
-                return;
-            }
-            const allowedKeys = new Set(groupedSearchResults.map((group) => group.key));
-            const filtered = parsed
-                .filter((value): value is string => typeof value === 'string')
-                .filter((key) => allowedKeys.has(key));
-            setExpandedSearchSubcategoryKeys(filtered);
-        } catch {
-            setExpandedSearchSubcategoryKeys(groupedSearchResults.map((group) => group.key));
-        }
-    }, [groupedSearchResults]);
-
-    useEffect(() => {
-        if (typeof window === 'undefined') return;
-        window.sessionStorage.setItem(
-            SEARCH_SUBSECTIONS_STATE_KEY,
-            JSON.stringify(expandedSearchSubcategoryKeys)
-        );
-    }, [expandedSearchSubcategoryKeys]);
+    const [expandedSearchSubcategoryKeys, setExpandedSearchSubcategoryKeys] =
+        usePersistedExpandedKeys(SEARCH_SUBSECTIONS_STATE_KEY, searchSubcategoryKeys);
 
     const toggleSearchSubcategory = useCallback((groupKey: string) => {
         setExpandedSearchSubcategoryKeys((current) =>
