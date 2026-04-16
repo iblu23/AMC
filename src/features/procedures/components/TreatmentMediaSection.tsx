@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { ReactVideoPlayer } from '@/lib/video-player';
 
 export type TreatmentMediaType = 'image' | 'video' | 'document';
 
@@ -53,15 +54,14 @@ export default function TreatmentMediaSection({ title, items }: TreatmentMediaSe
                                 </div>
                             )}
                             {media.type === 'video' && (
-                                <video
-                                    controls
-                                    preload="none"
-                                    poster={media.thumbnailUrl}
+                                <ReactVideoPlayer
                                     className="h-full w-full"
-                                    aria-label={media.alt}
-                                >
-                                    <source src={media.url} />
-                                </video>
+                                    ariaLabel={media.alt}
+                                    poster={media.thumbnailUrl}
+                                    preload="metadata"
+                                    controls
+                                    sources={[{ src: media.url }]}
+                                />
                             )}
                             {media.type === 'document' && (
                                 <a

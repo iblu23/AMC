@@ -12,6 +12,7 @@ import ProcedureCard from './ProcedureCard';
 import {
     adminApi,
     AdminApiError,
+    type ProcedureMediaAsset,
     type Procedure,
     type ProcedureCategory as DbProcedureCategory,
     type ProcedureStructuredSection,
@@ -184,6 +185,28 @@ const extractFaqsFromTreatment = (
     }
 
     return Array.from(deduped.values());
+};
+
+const fetchProcedureMediaAssets = async (slugOrId: string): Promise<ProcedureMediaAsset[]> => {
+    try {
+        const response = await fetch(`/api/procedures/${encodeURIComponent(slugOrId)}/media`, {
+            method: 'GET',
+            credentials: 'same-origin',
+        });
+
+        if (!response.ok) {
+            return [];
+        }
+
+        const body = (await response.json()) as {
+            success?: boolean;
+            data?: ProcedureMediaAsset[];
+        };
+
+        return Array.isArray(body?.data) ? body.data : [];
+    } catch {
+        return [];
+    }
 };
 
 const DetailedProcedures = memo(
@@ -372,7 +395,11 @@ const DetailedProcedures = memo(
                 }
 
                 try {
-                    const response = await adminApi.getProcedure(procedureSlug, currentLang);
+                    const [response, mediaAssets] = await Promise.all([
+                        adminApi.getProcedure(procedureSlug, currentLang),
+                        fetchProcedureMediaAssets(procedureSlug),
+                    ]);
+
                     if (latestProcedureRequestRef.current !== requestId || !response.data) {
                         return;
                     }
@@ -410,6 +437,12 @@ const DetailedProcedures = memo(
                         steps: (fullProcedure.steps || []).map((step) => ({
                             ...step,
                             image_url: resolveMediaUrl(step.image_url || '') || undefined,
+                        })),
+                        mediaAssets: mediaAssets.map((asset) => ({
+                            ...asset,
+                            url: resolveMediaUrl(asset.url) || asset.url,
+                            cdnUrl: resolveMediaUrl(asset.cdnUrl || '') || asset.cdnUrl,
+                            posterUrl: resolveMediaUrl(asset.posterUrl || '') || asset.posterUrl,
                         })),
                         faqs,
                         structuredSections,

@@ -267,7 +267,10 @@ class AdminApiService {
             createStaffModule({ request: this.request.bind(this) }),
             createNewsModule({ request: this.request.bind(this) }),
             createPricingModule({ request: this.request.bind(this) }),
-            createProceduresModule({ request: this.request.bind(this) }),
+            createProceduresModule({
+                request: this.request.bind(this),
+                requestWithUploadProgress: this.requestWithUploadProgress.bind(this),
+            }),
             createSeoModule({
                 request: this.request.bind(this),
                 requestWithSWRCache: this.requestWithSWRCache.bind(this),

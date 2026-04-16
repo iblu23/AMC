@@ -387,6 +387,47 @@ export interface ProcedureTreatmentBlock {
     metadata?: Record<string, unknown>;
 }
 
+export interface ProcedureMediaAsset {
+    id: number;
+    procedureId: number;
+    mediaType: 'image' | 'video';
+    originalName?: string | null;
+    filename: string;
+    url: string;
+    cdnUrl?: string | null;
+    storageKey?: string | null;
+    mimeType: string;
+    sizeBytes: number;
+    width?: number | null;
+    height?: number | null;
+    durationSeconds?: number | null;
+    posterUrl?: string | null;
+    captions?: unknown;
+    tags?: unknown;
+    status: 'active' | 'archived' | 'deleted';
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface ProcedureMediaQuotaPolicy {
+    scopeType: 'global' | 'organization' | 'user';
+    scopeId: string;
+    maxAssets: number | null;
+    maxBytes: number | null;
+    maxFileSizeBytes: number | null;
+    allowedMimeTypes: string[];
+    uploadsPerMinute: number;
+    isActive: number;
+}
+
+export interface ProcedureMediaQuotaOverview {
+    policy: ProcedureMediaQuotaPolicy;
+    usage: {
+        totalAssets: number;
+        totalBytes: number;
+    };
+}
+
 export interface ProcedureStructuredSection {
     id: string;
     key: string;
@@ -405,7 +446,14 @@ export interface ProcedureStructuredSection {
     body?: string;
     bullets?: string[];
     cta?: string;
-    media?: Array<{ url?: string | null; alt?: string | null }>;
+    media?: Array<{
+        url?: string | null;
+        alt?: string | null;
+        type?: 'image' | 'video';
+        mimeType?: string | null;
+        posterUrl?: string | null;
+        captions?: Array<{ src: string; srclang: string; label: string; default?: boolean }>;
+    }>;
     order?: number;
     isCollapsed?: boolean;
     faqModule?: {

@@ -124,6 +124,24 @@ const ENDPOINT_CONFIGS: Record<string, RateLimitConfig> = {
         authenticatedWriteLimit: 24,
         windowMs: 60_000,
     },
+
+    // ── Procedure media uploads and chunk sessions ───────────────────
+    '/api/procedures': {
+        readLimit: 60,
+        writeLimit: 10,
+        authenticatedReadLimit: 120,
+        authenticatedWriteLimit: 30,
+        windowMs: 60_000,
+    },
+
+    // ── Admin quota controls ─────────────────────────────────────────
+    '/api/admin/media/quotas': {
+        readLimit: 30,
+        writeLimit: 10,
+        authenticatedReadLimit: 60,
+        authenticatedWriteLimit: 20,
+        windowMs: 60_000,
+    },
 };
 
 // ---------------------------------------------------------------------------

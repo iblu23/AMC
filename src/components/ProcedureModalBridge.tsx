@@ -40,6 +40,15 @@ interface ProcedureItemLike {
     contraindications?: string;
     adverseEvents?: string;
     steps?: ProcedureStepLike[];
+    mediaAssets?: Array<{
+        id: number;
+        mediaType: 'image' | 'video';
+        url: string;
+        cdnUrl?: string | null;
+        posterUrl?: string | null;
+        mimeType?: string;
+        originalName?: string | null;
+    }>;
     assignedStaff?: ProcedureStaffLike[];
     faqs?: Array<{
         question: string;
@@ -104,6 +113,25 @@ function mapProcedureToTreatment(item: ProcedureItemLike, minutesLabel: string):
             url: step.image_url,
             alt: step.title || item.title,
             caption: step.instructions || '',
+        });
+    }
+
+    for (const asset of item.mediaAssets || []) {
+        const resolvedUrl = asset.cdnUrl || asset.url;
+        if (!resolvedUrl) continue;
+
+        const dedupeKey = `${asset.mediaType}:${resolvedUrl}`;
+        if (media.some((entry) => `${entry.type}:${entry.url}` === dedupeKey)) {
+            continue;
+        }
+
+        media.push({
+            id: `${item.slug || item.title}-asset-${asset.id}`,
+            type: asset.mediaType,
+            url: resolvedUrl,
+            thumbnailUrl: asset.posterUrl || undefined,
+            alt: asset.originalName || item.title,
+            caption: asset.mimeType || '',
         });
     }
 

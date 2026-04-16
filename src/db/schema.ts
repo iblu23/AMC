@@ -1181,6 +1181,108 @@ export const profilesMedia = pgTable(
     })
 );
 
+// Procedure Media Assets Table
+export const procedureMediaAssets = pgTable(
+    'procedure_media_assets',
+    {
+        id: serial('id').primaryKey(),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        mediaType: text('media_type').notNull(), // image | video
+        storageProvider: text('storage_provider').default('r2').notNull(),
+        scopeType: text('scope_type').default('organization').notNull(), // global | organization | user
+        scopeId: text('scope_id').default('default').notNull(),
+        originalName: text('original_name'),
+        filename: text('filename').notNull(),
+        url: text('url').notNull(),
+        cdnUrl: text('cdn_url'),
+        storageKey: text('storage_key'),
+        mimeType: text('mime_type').notNull(),
+        sizeBytes: integer('size_bytes').notNull(),
+        width: integer('width'),
+        height: integer('height'),
+        durationSeconds: integer('duration_seconds'),
+        posterUrl: text('poster_url'),
+        captions: json('captions'),
+        tags: json('tags'),
+        status: text('status').default('active').notNull(), // active | archived | deleted
+        createdBy: integer('created_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+        deletedAt: timestamp('deleted_at'),
+    },
+    (table) => ({
+        procedureIdx: index('procedure_media_assets_procedure_idx').on(table.procedureId),
+        mediaTypeIdx: index('procedure_media_assets_media_type_idx').on(table.mediaType),
+        scopeIdx: index('procedure_media_assets_scope_idx').on(table.scopeType, table.scopeId),
+        statusIdx: index('procedure_media_assets_status_idx').on(table.status),
+        createdAtIdx: index('procedure_media_assets_created_at_idx').on(table.createdAt),
+    })
+);
+
+// Procedure Media Upload Sessions (resumable/chunked)
+export const procedureMediaUploadSessions = pgTable(
+    'procedure_media_upload_sessions',
+    {
+        id: text('id').primaryKey(),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        scopeType: text('scope_type').default('organization').notNull(),
+        scopeId: text('scope_id').default('default').notNull(),
+        uploadType: text('upload_type').notNull(), // image | video
+        status: text('status').default('pending').notNull(), // pending | uploading | completed | aborted
+        mimeType: text('mime_type').notNull(),
+        originalName: text('original_name').notNull(),
+        filename: text('filename').notNull(),
+        totalBytes: integer('total_bytes').notNull(),
+        chunkSizeBytes: integer('chunk_size_bytes').notNull(),
+        totalChunks: integer('total_chunks').notNull(),
+        receivedChunks: json('received_chunks'),
+        assembledPath: text('assembled_path'),
+        createdBy: integer('created_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        expiresAt: timestamp('expires_at').notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        procedureIdx: index('procedure_media_upload_sessions_procedure_idx').on(table.procedureId),
+        statusIdx: index('procedure_media_upload_sessions_status_idx').on(table.status),
+        scopeIdx: index('procedure_media_upload_sessions_scope_idx').on(
+            table.scopeType,
+            table.scopeId
+        ),
+        expiresIdx: index('procedure_media_upload_sessions_expires_at_idx').on(table.expiresAt),
+    })
+);
+
+// Media Quota Policies (defaults unlimited, optional scoped overrides)
+export const mediaQuotaPolicies = pgTable(
+    'media_quota_policies',
+    {
+        id: serial('id').primaryKey(),
+        scopeType: text('scope_type').notNull(), // global | organization | user
+        scopeId: text('scope_id').notNull(),
+        maxAssets: integer('max_assets'), // null means unlimited
+        maxBytes: integer('max_bytes'), // null means unlimited
+        maxFileSizeBytes: integer('max_file_size_bytes'), // null means fallback/default
+        allowedMimeTypes: json('allowed_mime_types'),
+        uploadsPerMinute: integer('uploads_per_minute').default(30).notNull(),
+        isActive: integer('is_active').default(1).notNull(),
+        updatedBy: integer('updated_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        uniqueScopeIdx: uniqueIndex('media_quota_policies_unique_scope_idx').on(
+            table.scopeType,
+            table.scopeId
+        ),
+        activeIdx: index('media_quota_policies_active_idx').on(table.isActive),
+    })
+);
+
 // Specialties Table
 export const specialties = pgTable(
     'specialties',

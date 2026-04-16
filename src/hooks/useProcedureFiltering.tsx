@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from 'react';
 
 import type { TreatmentStructuredSection } from '@/features/procedures/utils/treatmentStructuredSections';
-import type { Staff, ProcedureStep } from '../services/adminApi';
+import type { Staff, ProcedureStep, ProcedureMediaAsset } from '../services/adminApi';
 
 export interface SelectedProcedure {
     slug?: string;
@@ -18,6 +18,7 @@ export interface SelectedProcedure {
     subcategory?: string;
     assignedStaff?: Staff[];
     steps?: ProcedureStep[];
+    mediaAssets?: ProcedureMediaAsset[];
     faqs?: Array<{
         question: string;
         answer: string;

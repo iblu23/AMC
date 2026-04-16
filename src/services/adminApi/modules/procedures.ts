@@ -2,6 +2,8 @@ import type { AdminApiRequestClient } from '../core/types';
 import type {
     Procedure,
     ProcedureCategory,
+    ProcedureMediaAsset,
+    ProcedureMediaQuotaOverview,
     ProcedureStep,
     ProcedureTreatmentComment,
     ProcedureTreatmentVersion,
@@ -18,7 +20,9 @@ const stripPricingFieldsFromProcedureFormData = (data: FormData): FormData => {
     return sanitized;
 };
 
-export const createProceduresModule = (client: Pick<AdminApiRequestClient, 'request'>) => ({
+export const createProceduresModule = (
+    client: Pick<AdminApiRequestClient, 'request' | 'requestWithUploadProgress'>
+) => ({
     getProceduresV2(params?: {
         category?: string;
         subcategory?: string;
@@ -145,6 +149,129 @@ export const createProceduresModule = (client: Pick<AdminApiRequestClient, 'requ
                 body: formData,
             }
         );
+    },
+
+    listProcedureMedia(
+        procedureId: number,
+        params?: { type?: 'image' | 'video'; status?: string; search?: string }
+    ) {
+        const query = new URLSearchParams();
+        if (params?.type) query.set('type', params.type);
+        if (params?.status) query.set('status', params.status);
+        if (params?.search) query.set('search', params.search);
+
+        const suffix = query.toString();
+        return client.request<ProcedureMediaAsset[]>(
+            `/procedures/${procedureId}/media${suffix ? `?${suffix}` : ''}`
+        );
+    },
+
+    uploadProcedureMedia(
+        procedureId: number,
+        files: File[],
+        onProgress?: (progressPercent: number) => void
+    ) {
+        const formData = new FormData();
+        files.forEach((file) => formData.append('files', file));
+
+        return client.requestWithUploadProgress<ProcedureMediaAsset[]>(
+            `/procedures/${procedureId}/media`,
+            formData,
+            onProgress
+        );
+    },
+
+    replaceProcedureMedia(procedureId: number, mediaId: number, file: File) {
+        const formData = new FormData();
+        formData.append('file', file);
+        return client.request<ProcedureMediaAsset>(`/procedures/${procedureId}/media/${mediaId}`, {
+            method: 'PUT',
+            body: formData,
+        });
+    },
+
+    deleteProcedureMedia(procedureId: number, mediaId: number) {
+        return client.request<void>(`/procedures/${procedureId}/media/${mediaId}`, {
+            method: 'DELETE',
+        });
+    },
+
+    initiateProcedureMediaUpload(
+        procedureId: number,
+        payload: {
+            mimeType: string;
+            originalName: string;
+            totalBytes: number;
+            totalChunks: number;
+            chunkSizeBytes: number;
+        }
+    ) {
+        return client.request<{
+            uploadId: string;
+            chunkSizeBytes: number;
+            expiresAt: string;
+        }>(`/procedures/${procedureId}/media/uploads/initiate`, {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
+    },
+
+    uploadProcedureMediaChunk(
+        procedureId: number,
+        uploadId: string,
+        chunkIndex: number,
+        chunk: Blob
+    ) {
+        const formData = new FormData();
+        formData.append('chunk', chunk, `chunk-${chunkIndex}.part`);
+
+        return client.request<{
+            uploadId: string;
+            uploadedChunkCount: number;
+            totalChunks: number;
+            complete: boolean;
+        }>(`/procedures/${procedureId}/media/uploads/${uploadId}/chunk/${chunkIndex}`, {
+            method: 'PUT',
+            body: formData,
+        });
+    },
+
+    completeProcedureMediaUpload(procedureId: number, uploadId: string) {
+        return client.request<ProcedureMediaAsset>(
+            `/procedures/${procedureId}/media/uploads/${uploadId}/complete`,
+            {
+                method: 'POST',
+            }
+        );
+    },
+
+    abortProcedureMediaUpload(procedureId: number, uploadId: string) {
+        return client.request<{ aborted: boolean }>(
+            `/procedures/${procedureId}/media/uploads/${uploadId}/abort`,
+            {
+                method: 'POST',
+            }
+        );
+    },
+
+    getMediaQuotaPolicy(scopeType: 'global' | 'organization' | 'user', scopeId: string) {
+        const query = new URLSearchParams({ scope_type: scopeType, scope_id: scopeId });
+        return client.request<ProcedureMediaQuotaOverview>(`/admin/media/quotas?${query}`);
+    },
+
+    updateMediaQuotaPolicy(payload: {
+        scopeType: 'global' | 'organization' | 'user';
+        scopeId: string;
+        maxAssets: number | null;
+        maxBytes: number | null;
+        maxFileSizeBytes: number | null;
+        allowedMimeTypes: string[];
+        uploadsPerMinute: number;
+    }) {
+        return client.request<ProcedureMediaQuotaOverview>('/admin/media/quotas', {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+        });
     },
 
     getProcedureSteps(procedureId: number) {

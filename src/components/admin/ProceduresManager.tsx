@@ -45,6 +45,7 @@ import ProcedureSeoFields, { type SeoFormData } from '../../components/admin/Pro
 import ProcedureImagePicker from '../../components/admin/ProcedureImagePicker';
 import ManagedSubcategoryField from '../../components/admin/ManagedSubcategoryField';
 import ProcedureDesignerModal from '../../components/admin/ProcedureDesignerModal';
+import ProcedureMediaManager from '../../components/admin/ProcedureMediaManager';
 import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
 import { ADMIN_MODAL_HEADER_P6_CLASS } from '@/components/admin/sharedClasses';
 import { useManagedSubcategories } from '@/hooks/useManagedSubcategories';
@@ -132,8 +133,6 @@ export default function ProceduresManager() {
     const [selectedStaffIds, setSelectedStaffIds] = useState<number[]>([]);
     const [selectedProcedureIds, setSelectedProcedureIds] = useState<number[]>([]);
     const [showMediaUpload, setShowMediaUpload] = useState(false);
-    const [uploadingMedia, setUploadingMedia] = useState(false);
-    const [mediaUploadType, setMediaUploadType] = useState<'icon' | 'card'>('card');
     const [mediaUploadProcedure, setMediaUploadProcedure] = useState<Procedure | null>(null);
     const [showImagePicker, setShowImagePicker] = useState(false);
     const [imagePickerContext, setImagePickerContext] = useState<'form' | 'media'>('form');
@@ -575,9 +574,8 @@ export default function ProceduresManager() {
         setTimeout(() => setSaveStatus(null), 4000);
     };
 
-    const handleMediaUpload = (procedure: Procedure, type: 'icon' | 'card') => {
+    const handleMediaUpload = (procedure: Procedure) => {
         setMediaUploadProcedure(procedure);
-        setMediaUploadType(type);
         setShowMediaUpload(true);
     };
 
@@ -602,68 +600,10 @@ export default function ProceduresManager() {
         }
     };
 
-    const handleMediaUploadSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        if (!mediaUploadProcedure) return;
-
-        const formData = new FormData(e.currentTarget);
-        const file = formData.get('media') as File;
-        if (!file) return;
-
-        setUploadingMedia(true);
-        try {
-            if (mediaUploadType === 'icon') {
-                await adminApi.uploadProcedureIcon(mediaUploadProcedure.id, file);
-            } else {
-                await adminApi.uploadProcedureCardPhoto(mediaUploadProcedure.id, file);
-            }
-            setShowMediaUpload(false);
-            loadData();
-            setSaveStatus({
-                type: 'success',
-                message: `${mediaUploadType === 'icon' ? 'Ikona' : 'Zdjęcie karty'} przesłane`,
-            });
-            setTimeout(() => setSaveStatus(null), 4000);
-        } catch (error) {
-            logger.error('Failed to upload media', { error });
-            setSaveStatus({ type: 'error', message: 'Nie udało się przesłać pliku' });
-        } finally {
-            setUploadingMedia(false);
-        }
-    };
-
     const handleImagePickerSelect = (imageUrl: string) => {
         if (imagePickerContext === 'form') {
             setImageFile(null);
             setImagePreview(imageUrl);
-        } else if (imagePickerContext === 'media' && mediaUploadProcedure) {
-            // For media upload (icon/card), update the procedure directly via API
-            const updateProcedureImage = async () => {
-                setUploadingMedia(true);
-                try {
-                    const formData = new FormData();
-                    formData.append('image_url', imageUrl);
-                    if (mediaUploadType === 'icon') {
-                        formData.append('icon_url', imageUrl);
-                        await adminApi.updateProcedure(mediaUploadProcedure.id, formData);
-                    } else {
-                        await adminApi.updateProcedure(mediaUploadProcedure.id, formData);
-                    }
-                    loadData();
-                    setSaveStatus({
-                        type: 'success',
-                        message: `${mediaUploadType === 'icon' ? 'Ikona' : 'Zdjęcie karty'} ustawione z biblioteki`,
-                    });
-                    setTimeout(() => setSaveStatus(null), 4000);
-                } catch (error) {
-                    logger.error('Failed to set image from library', { error });
-                    setSaveStatus({ type: 'error', message: 'Nie udało się ustawić zdjęcia' });
-                } finally {
-                    setUploadingMedia(false);
-                    setShowMediaUpload(false);
-                }
-            };
-            updateProcedureImage();
         }
         setShowImagePicker(false);
     };
@@ -1006,11 +946,10 @@ export default function ProceduresManager() {
                                                                     },
                                                                     {
                                                                         key: 'upload-card',
-                                                                        label: 'Zmień zdjęcie',
+                                                                        label: 'Zarządzaj mediami',
                                                                         onSelect: () =>
                                                                             handleMediaUpload(
-                                                                                procedure,
-                                                                                'card'
+                                                                                procedure
                                                                             ),
                                                                         icon: (
                                                                             <ImageIcon size={14} />
@@ -1716,14 +1655,10 @@ export default function ProceduresManager() {
             {/* Media Upload Modal */}
             {showMediaUpload && mediaUploadProcedure && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-md">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-5xl max-h-[90vh] overflow-hidden">
                         <div className="p-6 border-b flex justify-between items-center">
                             <div>
-                                <h3 className="text-xl font-bold">
-                                    {mediaUploadType === 'icon'
-                                        ? 'Prześlij ikonę'
-                                        : 'Prześlij zdjęcie karty'}
-                                </h3>
+                                <h3 className="text-xl font-bold">Zarządzanie mediami</h3>
                                 <p className="text-sm text-[#5A6A7E]">
                                     {mediaUploadProcedure.name}
                                 </p>
@@ -1735,56 +1670,9 @@ export default function ProceduresManager() {
                                 <X size={20} />
                             </button>
                         </div>
-
-                        <form onSubmit={handleMediaUploadSubmit} className="p-6">
-                            <div className="mb-4">
-                                <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
-                                    Prześlij nowy plik
-                                </label>
-                                <input
-                                    type="file"
-                                    name="media"
-                                    accept="image/*"
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
-                                />
-                            </div>
-
-                            <div className="mb-4 flex items-center gap-3">
-                                <div className="flex-1 border-t border-[#E8ECF0]" />
-                                <span className="text-xs text-[#8FA0B4] uppercase">lub</span>
-                                <div className="flex-1 border-t border-[#E8ECF0]" />
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setImagePickerContext('media');
-                                    setShowImagePicker(true);
-                                }}
-                                className="w-full mb-4 flex items-center justify-center gap-2 px-4 py-3 bg-[#EDE8F5] hover:bg-[#DDD5F0] text-[#5A6A7E] rounded-lg transition-colors"
-                            >
-                                <Layers size={18} />
-                                Wybierz z biblioteki
-                            </button>
-
-                            <div className="flex justify-end gap-3">
-                                <button
-                                    type="button"
-                                    onClick={() => setShowMediaUpload(false)}
-                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
-                                >
-                                    Anuluj
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={uploadingMedia}
-                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
-                                >
-                                    <Upload size={18} />
-                                    {uploadingMedia ? 'Przesyłanie...' : 'Prześlij'}
-                                </button>
-                            </div>
-                        </form>
+                        <div className="p-6 overflow-auto max-h-[calc(90vh-92px)]">
+                            <ProcedureMediaManager procedureId={mediaUploadProcedure.id} />
+                        </div>
                     </div>
                 </div>
             )}
