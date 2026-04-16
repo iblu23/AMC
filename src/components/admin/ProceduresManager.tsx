@@ -28,6 +28,7 @@ import {
     FolderX,
     AlertTriangle,
     Check,
+    Film,
 } from 'lucide-react';
 import ActionMenu from './ActionMenu';
 import ProcedureEditor from './ProcedureEditor';
@@ -789,6 +790,11 @@ export default function ProceduresManager() {
                 </div>
             </div>
 
+            <p className="mb-6 rounded-xl border border-[#DDE2E8] bg-[#F9FBFD] px-4 py-3 text-sm text-[#5A6A7E]">
+                Upload wideo i zdjęć: kliknij przycisk "Media: zdjęcia i wideo" na karcie zabiegu
+                lub wybierz tę samą opcję z menu akcji.
+            </p>
+
             {/* Procedures by Category */}
             {Object.entries(groupedProcedures).map(([category, subcategories]) => (
                 <div key={category} className="mb-6">
@@ -946,7 +952,7 @@ export default function ProceduresManager() {
                                                                     },
                                                                     {
                                                                         key: 'upload-card',
-                                                                        label: 'Zarządzaj mediami',
+                                                                        label: 'Media: zdjęcia i wideo',
                                                                         onSelect: () =>
                                                                             handleMediaUpload(
                                                                                 procedure
@@ -1049,6 +1055,18 @@ export default function ProceduresManager() {
                                                                     {procedure.duration_minutes} min
                                                                 </span>
                                                             </div>
+                                                            <button
+                                                                type="button"
+                                                                onClick={(event) => {
+                                                                    event.stopPropagation();
+                                                                    handleMediaUpload(procedure);
+                                                                }}
+                                                                className="inline-flex items-center gap-1.5 rounded-lg border border-[#DDE2E8] bg-white px-3 py-1.5 text-xs font-medium text-[#1D5394] transition-colors hover:bg-[#F4F7FA]"
+                                                                aria-label={`Otwórz media dla zabiegu ${procedure.name}`}
+                                                            >
+                                                                <Film size={14} />
+                                                                Media: wideo
+                                                            </button>
                                                         </div>
                                                     </div>
                                                 </div>
