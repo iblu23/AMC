@@ -804,7 +804,13 @@
             "available": "Verfügbar",
             "selectPrompt": "Wählen Sie einen Termin zum Fortfahren",
             "continue": "Weiter",
-            "weekdays": ["Mo", "Di", "Mi", "Do", "Fr"],
+            "weekdays": [
+                "Mo",
+                "Di",
+                "Mi",
+                "Do",
+                "Fr"
+            ],
             "changeSpecialist": "Spezialisten ändern",
             "noAvailableDates": "Keine verfügbaren Termine für den ausgewählten Tag"
         },
@@ -1721,5 +1727,26 @@
             "title": "Beratung – Heute planen",
             "description": "Planen Sie eine Beratung bei unseren zertifizierten plastischen Chirurgen im Art Medical Center AMC in Szczecin. Wählen Sie Ihren Spezialisten, Datum und Uhrzeit online."
         }
+    },
+    "thinkingOverlay": {
+        "phrases": [
+            "Wir kuratieren Ihr Erlebnis…",
+            "Jedes Detail wird verfeinert…",
+            "Ihre Transformation wird gestaltet…",
+            "Ihre individuelle Betreuung wird vorbereitet…",
+            "Perfektion wird geformt…",
+            "Ihre neue Ästhetik wird komponiert…",
+            "Ihre Reise wird personalisiert…",
+            "Jedes Element wird harmonisiert…",
+            "Ihre Beratung wird erstellt…",
+            "Jeder Berührungspunkt wird veredelt…",
+            "Ihr Erlebnis wird maßgeschneidert…",
+            "Die letzten Details werden poliert…",
+            "Premium-Betreuung wird orchestriert…",
+            "Jede Nuance wird abgestimmt…",
+            "Ihr Weg wird definiert…",
+            "Ihr individueller Plan wird zusammengestellt…"
+        ],
+        "subtitle": "Ein poliertes, personalisiertes Erlebnis wird speziell für Sie vorbereitet."
     }
 }

@@ -804,7 +804,13 @@
             "available": "Dostępne",
             "selectPrompt": "Wybierz termin aby kontynuować",
             "continue": "Kontynuuj",
-            "weekdays": ["Pon", "Wt", "Śr", "Czw", "Pt"],
+            "weekdays": [
+                "Pon",
+                "Wt",
+                "Śr",
+                "Czw",
+                "Pt"
+            ],
             "changeSpecialist": "Zmień specjalistę",
             "noAvailableDates": "Brak dostępnych terminów dla wybranej daty"
         },
@@ -1744,5 +1750,26 @@
             "title": "Konsultacja – Umów się dziś",
             "description": "Umów się na konsultację z naszymi certyfikowanymi chirurgami plastycznymi w Art Medical Center AMC w Szczecinie. Wybierz specjalistę, datę i godzinę online."
         }
+    },
+    "thinkingOverlay": {
+        "phrases": [
+            "Tworzymy Twoje doświadczenie…",
+            "Dopracowujemy każdy szczegół…",
+            "Projektujemy Twoja przemianę…",
+            "Przygotowujemy indywidualną opiekę…",
+            "Rzeźbimy perfekcję…",
+            "Komponujemy Twoją nową estetykę…",
+            "Personalizujemy Twoją podróż…",
+            "Harmonizujemy każdy element…",
+            "Tworzymy Twoją konsultację…",
+            "Podnosimy każdy detal…",
+            "Dostosowujemy Twoje doświadczenie…",
+            "Polerujemy ostatnie detale…",
+            "Orkiestrujemy premiumową opiekę…",
+            "Dopasowujemy każdy niuans…",
+            "Definiujemy Twoją ścieżkę…",
+            "Kompletujemy Twój indywidualny plan…"
+        ],
+        "subtitle": "Przygotowujemy dopracowane, spersonalizowane doświadczenie specjalnie dla Ciebie."
     }
 }

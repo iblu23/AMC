@@ -813,7 +813,13 @@
             "available": "Available",
             "selectPrompt": "Select a time to continue",
             "continue": "Continue",
-            "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+            "weekdays": [
+                "Mon",
+                "Tue",
+                "Wed",
+                "Thu",
+                "Fri"
+            ],
             "changeSpecialist": "Change specialist",
             "noAvailableDates": "No available dates for the selected day"
         },
@@ -1753,5 +1759,26 @@
             "title": "Consultation – Schedule Today",
             "description": "Schedule your consultation with our board-certified plastic surgeons at Art Medical Center AMC in Szczecin. Choose your specialist, date, and time online."
         }
+    },
+    "thinkingOverlay": {
+        "phrases": [
+            "Curating your experience…",
+            "Refining every detail…",
+            "Designing your transformation…",
+            "Preparing your bespoke care…",
+            "Sculpting perfection…",
+            "Composing your new aesthetic…",
+            "Personalising your journey…",
+            "Harmonising every element…",
+            "Crafting your consultation…",
+            "Elevating each touchpoint…",
+            "Tailoring your experience…",
+            "Polishing the final details…",
+            "Orchestrating premium care…",
+            "Aligning every nuance…",
+            "Defining your path forward…",
+            "Assembling your bespoke plan…"
+        ],
+        "subtitle": "Preparing a polished, personalised experience just for you."
     }
 }

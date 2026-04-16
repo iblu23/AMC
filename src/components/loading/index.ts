@@ -1,24 +1,20 @@
 /**
- * Premium Loading Components
+ * Loading Components
  *
- * A comprehensive loading overlay system for the AMC luxury medical platform.
+ * Unified loading system for the AMC luxury medical platform.
  * Features:
- * - Full-screen overlay with glassmorphism design
- * - Customizable animation variants (ripple, pulse, orbit, wave, minimal)
- * - Progress indicators (circular, bar, dots, percent)
- * - WCAG accessibility compliance (ARIA live regions, focus management)
- * - Reduced motion support
- * - DOM readiness and critical asset detection
- * - Timeout safeguards
+ * - ThinkingOverlay: global fullscreen overlay with cycling thought-phrases
+ * - Glassmorphism design aligned to DESIGN.md token authority
+ * - WCAG AAA accessibility (ARIA live regions, focus management, reduced motion)
+ * - Route-level and component-level skeleton loaders
  */
 
-export { PremiumLoadingOverlay, default } from './PremiumLoadingOverlay';
+export { ThinkingOverlay, default } from './ThinkingOverlay';
 export type {
-    LoadingAnimationVariant,
-    LoadingProgressStyle,
-    LoadingOverlayConfig,
-    PremiumLoadingOverlayProps,
-} from './PremiumLoadingOverlay';
+    ThinkingOverlayConfig,
+    ThinkingOverlayProps,
+    PhraseRotationMode,
+} from './ThinkingOverlay';
 
 export { LuxuryRouteLoading } from './LuxuryRouteLoading';
 

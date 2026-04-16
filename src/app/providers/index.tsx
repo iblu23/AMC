@@ -45,16 +45,12 @@ function ProvidersContent({ children }: { children: ReactNode }) {
                                 enableOnNavigation={true}
                                 minDisplayDuration={0}
                                 defaultConfig={{
-                                    animationVariant: 'orbit',
-                                    progressStyle: 'circular',
                                     showBranding: true,
                                     blurBackground: true,
                                     fadeDuration: 320,
                                     timeoutDuration: 30000,
                                     respectReducedMotion: true,
                                     delayThreshold: 0,
-                                    loadingText: 'Preparing your next experience',
-                                    subText: 'Art Medical Center',
                                 }}
                             >
                                 {children}

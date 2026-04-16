@@ -10,10 +10,7 @@ import React, {
     useRef,
     type ReactNode,
 } from 'react';
-import {
-    PremiumLoadingOverlay,
-    type LoadingOverlayConfig,
-} from '@/components/loading/PremiumLoadingOverlay';
+import { ThinkingOverlay, type ThinkingOverlayConfig } from '@/components/loading/ThinkingOverlay';
 import { usePageLoad, type UsePageLoadOptions } from '@/hooks/usePageLoad';
 import { isReloadShortcut, shouldShowOverlayForAnchorNavigation } from '@/lib/navigationOverlay';
 
@@ -37,9 +34,9 @@ export interface LoadingOverlayContextValue {
     /** Update loading progress */
     setProgress: (progress: number) => void;
     /** Update configuration */
-    updateConfig: (config: Partial<LoadingOverlayConfig>) => void;
+    updateConfig: (config: Partial<ThinkingOverlayConfig>) => void;
     /** Current configuration */
-    config: LoadingOverlayConfig;
+    config: ThinkingOverlayConfig;
     /** Set loading text */
     setLoadingText: (text: string) => void;
     /** Set sub text */
@@ -53,7 +50,7 @@ export interface LoadingOverlayContextValue {
 export interface LoadingOverlayProviderProps {
     children: ReactNode;
     /** Default configuration */
-    defaultConfig?: Partial<LoadingOverlayConfig>;
+    defaultConfig?: Partial<ThinkingOverlayConfig>;
     /** Whether to enable on initial page load */
     enableOnInitialLoad?: boolean;
     /** Whether to enable on navigation */
@@ -97,22 +94,19 @@ export function LoadingOverlayProvider({
     // State
     const [isVisible, setIsVisible] = useState(false);
     const [progress, setProgressState] = useState(0);
-    const [config, setConfig] = useState<LoadingOverlayConfig>({
+    const [config, setConfig] = useState<ThinkingOverlayConfig>({
+        delayThreshold: 500,
         minDisplayDuration,
         timeoutDuration: 30000,
-        animationVariant: 'ripple',
-        progressStyle: 'circular',
-        showBranding: true,
+        phraseInterval: 3200,
+        phraseRotation: 'shuffle',
+        fadeDuration: 600,
         blurBackground: true,
         preventInteraction: true,
-        fadeDuration: 600,
-        loadingText: 'Preparing your experience',
-        subText: 'Art Medical Center',
+        showBranding: true,
         respectReducedMotion,
         ...defaultConfig,
     });
-    const [loadingText, setLoadingText] = useState(config.loadingText);
-    const [subText, setSubTextState] = useState(config.subText);
     const [currentTrigger, setCurrentTrigger] = useState<LoadingTrigger>('none');
     const [isNavigating, setIsNavigating] = useState(false);
     const [initialLoadComplete, setInitialLoadComplete] = useState(() => !enableOnInitialLoad);
@@ -305,16 +299,16 @@ export function LoadingOverlayProvider({
         setProgressState(Math.min(100, Math.max(0, newProgress)));
     }, []);
 
-    const updateConfig = useCallback((newConfig: Partial<LoadingOverlayConfig>) => {
+    const updateConfig = useCallback((newConfig: Partial<ThinkingOverlayConfig>) => {
         setConfig((prev) => ({ ...prev, ...newConfig }));
     }, []);
 
-    const setLoadingTextCallback = useCallback((text: string) => {
-        setLoadingText(text);
+    const setLoadingTextCallback = useCallback((_text: string) => {
+        // Phrases are managed internally by ThinkingOverlay; this is a no-op stub.
     }, []);
 
-    const setSubTextCallback = useCallback((text: string) => {
-        setSubTextState(text);
+    const setSubTextCallback = useCallback((_text: string) => {
+        // Subtitle is static in ThinkingOverlay; this is a no-op stub.
     }, []);
 
     const triggerNavigation = useCallback(() => {
@@ -332,15 +326,7 @@ export function LoadingOverlayProvider({
         return 'loading';
     }, [isVisible, progress, currentTrigger, pageLoadState.hasError]);
 
-    // Current effective config
-    const currentConfig = useMemo(
-        () => ({
-            ...config,
-            loadingText,
-            subText: subText,
-        }),
-        [config, loadingText, subText]
-    );
+    const currentConfig = config;
 
     const contextValue = useMemo(
         () => ({
@@ -376,7 +362,7 @@ export function LoadingOverlayProvider({
     return (
         <LoadingOverlayContext.Provider value={contextValue}>
             {children}
-            <PremiumLoadingOverlay
+            <ThinkingOverlay
                 isVisible={isVisible}
                 progress={progress}
                 config={currentConfig}
