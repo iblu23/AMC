@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 
 async function GETHandler(request: NextRequest) {
     const response = await getCurrencyPreferenceController(request);
-    applyCacheControl(response.headers, CACHE_CONTROL.PRIVATE_SHORT_LIVED, 'Cookie');
+    applyCacheControl(response.headers, CACHE_CONTROL.NO_STORE, 'Cookie');
     return response;
 }
 
@@ -20,7 +20,7 @@ export const GET = withErrorHandling(GETHandler, { route: '/api/user/preferences
 
 async function PUTHandler(request: NextRequest) {
     const response = await updateCurrencyPreferenceController(request);
-    applyCacheControl(response.headers, CACHE_CONTROL.PRIVATE_SHORT_LIVED, 'Cookie');
+    applyCacheControl(response.headers, CACHE_CONTROL.NO_STORE, 'Cookie');
     return response;
 }
 

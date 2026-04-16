@@ -6,6 +6,10 @@ export function buildRequestHeaders(
         ...(options.headers as Record<string, string>),
     };
 
+    if (!headers['Accept']) {
+        headers['Accept'] = 'application/json';
+    }
+
     if (authToken) {
         headers['Authorization'] = `Bearer ${authToken}`;
     }
