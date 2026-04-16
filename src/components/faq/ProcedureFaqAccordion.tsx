@@ -117,7 +117,10 @@ export default function ProcedureFaqAccordion({
         >
             {renderStructuredData && <StructuredData data={schema} testId="procedure-faq" />}
 
-            <div className="mb-4 space-y-1">
+            <div
+                className="mb-4 space-y-1"
+                style={fontFamily ? { fontFamily } : undefined}
+            >
                 <p className={subtitleClass}>{subtitle || labels.subtitle}</p>
                 <h3 className={titleClass}>{title || labels.title}</h3>
             </div>
@@ -144,6 +147,7 @@ export default function ProcedureFaqAccordion({
                                     id={triggerId}
                                     type="button"
                                     className={triggerClass}
+                                    style={fontFamily ? { fontFamily } : undefined}
                                     aria-expanded={isOpen}
                                     aria-controls={panelId}
                                     onClick={() => setOpenIndex(isOpen ? null : index)}
@@ -178,6 +182,7 @@ export default function ProcedureFaqAccordion({
                                 aria-labelledby={triggerId}
                                 hidden={!isOpen}
                                 className={panelClass}
+                                style={fontFamily ? { fontFamily } : undefined}
                             >
                                 <p>{item.answer}</p>
                             </div>

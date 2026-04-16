@@ -400,6 +400,8 @@ export interface ProcedureStructuredSection {
         | 'faq'
         | 'custom';
     title: string;
+    /** Short lead-in shown in editor and public surfaces when present. */
+    summary?: string;
     body?: string;
     bullets?: string[];
     cta?: string;

@@ -25,6 +25,8 @@ import {
     type ProcedureFaqItem,
 } from '@/features/procedures/faqModule';
 import TreatmentMediaSection from './TreatmentMediaSection';
+import TreatmentStructuredSectionsPanel from './TreatmentStructuredSectionsPanel';
+import type { TreatmentStructuredSection } from '@/features/procedures/utils/treatmentStructuredSections';
 
 type SupportedLocale = 'pl' | 'en' | 'de';
 
@@ -68,6 +70,8 @@ export interface Treatment {
     contraindications?: LocalizedText[];
     sideEffects?: LocalizedText[];
     notes?: LocalizedText;
+    /** Editorial blocks from procedures manager (`structured_sections`, incl. custom). */
+    structuredSections?: TreatmentStructuredSection[];
     faqs?: TreatmentFaqItem[];
     media?: TreatmentMedia[];
     doctors?: TreatmentDoctor[];
@@ -107,6 +111,7 @@ export interface ModalState {
             alt: string;
             caption: string;
         }>;
+        structuredSections: TreatmentStructuredSection[];
     };
 }
 
@@ -223,6 +228,7 @@ export function mapTreatmentToModalState(
                 alt: resolveLocalizedText(item.alt, locale),
                 caption: resolveLocalizedText(item.caption, locale),
             })),
+            structuredSections: treatment.structuredSections ?? [],
         },
     };
 }
@@ -349,6 +355,13 @@ export function TreatmentProcedureModal({
 
     const resolvedFaqPagePath = faqPagePath?.trim() || '/';
 
+    const hideLegacyIndicationsColumn = useMemo(() => {
+        if (!modalState?.content.structuredSections?.length) {
+            return false;
+        }
+        return modalState.content.structuredSections.some((s) => s.type === 'indications');
+    }, [modalState?.content.structuredSections]);
+
     const sections = useMemo(() => {
         if (!modalState) {
             return null;
@@ -359,6 +372,18 @@ export function TreatmentProcedureModal({
                 label: t('treatmentModal.sections.overview', 'Overview'),
                 summaryLabel: t('treatmentModal.labels.summary', 'Summary'),
                 indicationsLabel: t('treatmentModal.labels.indications', 'Indications'),
+            },
+            clinical: {
+                panelAriaLabel: t(
+                    'treatmentModal.sections.clinicalContent',
+                    'Clinical content'
+                ),
+                kicker: t(
+                    'treatmentModal.labels.structuredSectionKicker',
+                    'Clinical detail'
+                ),
+                expand: t('treatmentModal.structured.expand', 'Expand'),
+                collapse: t('treatmentModal.structured.collapse', 'Collapse'),
             },
             safety: {
                 label: t('treatmentModal.sections.safety', 'Safety'),
@@ -483,7 +508,13 @@ export function TreatmentProcedureModal({
                                               aria-label="Treatment overview"
                                               className="space-y-4"
                                           >
-                                              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                                              <div
+                                                  className={
+                                                      hideLegacyIndicationsColumn
+                                                          ? 'grid grid-cols-1 gap-4'
+                                                          : 'grid grid-cols-1 gap-4 lg:grid-cols-2'
+                                                  }
+                                              >
                                                   <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
                                                       <h4
                                                           className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
@@ -505,34 +536,56 @@ export function TreatmentProcedureModal({
                                                           </span>
                                                       </p>
                                                   </article>
-                                                  <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
-                                                      <h4
-                                                          className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
-                                                          style={{
-                                                              fontFamily:
-                                                                  procedureAndCategoryNameFontFamily,
-                                                          }}
-                                                      >
-                                                          {sections.overview.indicationsLabel}
-                                                      </h4>
-                                                      <ul className="mt-2 space-y-2 text-sm leading-7 text-slate-800 sm:text-base">
-                                                          {modalState.content.indications.map(
-                                                              (item, index) => (
-                                                                  <li
-                                                                      key={`${modalState.content.id}-indication-${index}`}
-                                                                      style={{
-                                                                          fontFamily:
-                                                                              procedureAndCategoryNameFontFamily,
-                                                                      }}
-                                                                  >
-                                                                      • {item}
-                                                                  </li>
-                                                              )
-                                                          )}
-                                                      </ul>
-                                                  </article>
+                                                  {!hideLegacyIndicationsColumn ? (
+                                                      <article className="rounded-2xl border border-white/50 bg-white/72 p-4 shadow-[0_14px_32px_rgba(15,23,42,0.14)] backdrop-blur-md">
+                                                          <h4
+                                                              className="text-sm font-semibold uppercase tracking-[0.15em] text-slate-700"
+                                                              style={{
+                                                                  fontFamily:
+                                                                      procedureAndCategoryNameFontFamily,
+                                                              }}
+                                                          >
+                                                              {sections.overview.indicationsLabel}
+                                                          </h4>
+                                                          <ul className="mt-2 space-y-2 text-sm leading-7 text-slate-800 sm:text-base">
+                                                              {modalState.content.indications.map(
+                                                                  (item, index) => (
+                                                                      <li
+                                                                          key={`${modalState.content.id}-indication-${index}`}
+                                                                          style={{
+                                                                              fontFamily:
+                                                                                  procedureAndCategoryNameFontFamily,
+                                                                          }}
+                                                                      >
+                                                                          • {item}
+                                                                      </li>
+                                                                  )
+                                                              )}
+                                                          </ul>
+                                                      </article>
+                                                  ) : null}
                                               </div>
                                           </section>
+
+                                          {modalState.content.structuredSections.length > 0 ? (
+                                              <>
+                                                  <div className="my-6 sm:my-8">
+                                                      <SectionDivider />
+                                                  </div>
+                                                  <TreatmentStructuredSectionsPanel
+                                                      sections={modalState.content.structuredSections}
+                                                      fontFamily={
+                                                          procedureAndCategoryNameFontFamily
+                                                      }
+                                                      groupAriaLabel={
+                                                          sections.clinical.panelAriaLabel
+                                                      }
+                                                      sectionKicker={sections.clinical.kicker}
+                                                      expandLabel={sections.clinical.expand}
+                                                      collapseLabel={sections.clinical.collapse}
+                                                  />
+                                              </>
+                                          ) : null}
 
                                           <SectionDivider />
 

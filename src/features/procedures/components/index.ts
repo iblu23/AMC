@@ -7,3 +7,4 @@ export {
     type TreatmentMedia,
     type ModalState,
 } from './TreatmentProcedureModal';
+export type { TreatmentStructuredSection } from '@/features/procedures/utils/treatmentStructuredSections';

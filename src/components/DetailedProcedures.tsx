@@ -24,6 +24,10 @@ import {
     getProcedureCategoryMatchKey,
     normalizeProcedureCategoryName,
 } from '@/lib/procedureCategoryVisuals';
+import {
+    mergeProcedureStructuredSectionsFromTreatment,
+    normalizeStructuredSectionsForModal,
+} from '@/features/procedures/utils/treatmentStructuredSections';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 const ProcedureModal = dynamic(
@@ -344,6 +348,9 @@ const DetailedProcedures = memo(
                         fullProcedure.treatment?.rich_content_blocks,
                         fullProcedure.treatment?.runtime_field_values
                     );
+                    const structuredSections = normalizeStructuredSectionsForModal(
+                        mergeProcedureStructuredSectionsFromTreatment(fullProcedure.treatment)
+                    );
                     setSelectedProcedure({
                         slug: fullProcedure.slug,
                         title: fullProcedure.name,
@@ -370,6 +377,7 @@ const DetailedProcedures = memo(
                             image_url: resolveMediaUrl(step.image_url || '') || undefined,
                         })),
                         faqs,
+                        structuredSections,
                     });
 
                     if (options?.updateUrl) {

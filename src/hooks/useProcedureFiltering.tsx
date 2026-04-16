@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react';
 
+import type { TreatmentStructuredSection } from '@/features/procedures/utils/treatmentStructuredSections';
 import type { Staff, ProcedureStep } from '../services/adminApi';
 
 export interface SelectedProcedure {
@@ -21,6 +22,7 @@ export interface SelectedProcedure {
         question: string;
         answer: string;
     }>;
+    structuredSections?: TreatmentStructuredSection[];
 }
 
 export const useProcedureFiltering = () => {

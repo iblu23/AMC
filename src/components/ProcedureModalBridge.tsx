@@ -7,6 +7,7 @@ import {
     type Treatment,
     type TreatmentMedia,
 } from '@/features/procedures/components';
+import type { TreatmentStructuredSection } from '@/features/procedures/utils/treatmentStructuredSections';
 
 interface ProcedureStepLike {
     id?: number;
@@ -40,6 +41,7 @@ interface ProcedureItemLike {
         question: string;
         answer: string;
     }>;
+    structuredSections?: TreatmentStructuredSection[];
 }
 
 interface ProcedureModalBridgeProps {
@@ -107,6 +109,7 @@ function mapProcedureToTreatment(item: ProcedureItemLike, minutesLabel: string):
             question: faq.question,
             answer: faq.answer,
         })),
+        structuredSections: item.structuredSections ?? [],
         media,
     };
 }
