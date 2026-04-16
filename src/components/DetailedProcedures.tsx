@@ -11,6 +11,7 @@ import ProcedureFilters from './ProcedureFilters';
 import ProcedureCard from './ProcedureCard';
 import {
     adminApi,
+    AdminApiError,
     type Procedure,
     type ProcedureCategory as DbProcedureCategory,
     type ProcedureStructuredSection,
@@ -364,7 +365,14 @@ const DetailedProcedures = memo(
                         updateBrowserPath(nextPath, options.replaceHistory);
                     }
                 } catch (err) {
-                    logger.error('Failed to fetch full procedure details:', { error: err });
+                    if (err instanceof AdminApiError && err.status === 404) {
+                        logger.warn('Procedure not found for full details fetch:', {
+                            error: err,
+                            slug: procedureSlug,
+                        });
+                    } else {
+                        logger.error('Failed to fetch full procedure details:', { error: err });
+                    }
 
                     if (procedureSummary) {
                         setSelectedProcedure({
