@@ -1,40 +1,40 @@
 [
   {
-    "at": "2026-04-15T21:32:34.359Z",
+    "at": "2026-04-16T20:26:40.970Z",
     "runId": "phase6-deterministic-test",
     "type": "run_started",
     "message": "Validation run started"
   },
   {
-    "at": "2026-04-15T21:32:34.359Z",
+    "at": "2026-04-16T20:26:40.970Z",
     "runId": "phase6-deterministic-test",
     "type": "stage_started",
     "stage": "performance"
   },
   {
-    "at": "2026-04-15T21:32:34.360Z",
+    "at": "2026-04-16T20:26:40.970Z",
     "runId": "phase6-deterministic-test",
     "type": "check_finished",
     "stage": "performance",
     "check": "performance_lcp_budget",
     "status": "skipped",
-    "durationMs": 1
+    "durationMs": 0
   },
   {
-    "at": "2026-04-15T21:32:34.360Z",
+    "at": "2026-04-16T20:26:40.971Z",
     "runId": "phase6-deterministic-test",
     "type": "stage_finished",
     "stage": "performance",
     "status": "skipped"
   },
   {
-    "at": "2026-04-15T21:32:34.361Z",
+    "at": "2026-04-16T20:26:40.971Z",
     "runId": "phase6-deterministic-test",
     "type": "stage_started",
     "stage": "accessibility"
   },
   {
-    "at": "2026-04-15T21:32:34.361Z",
+    "at": "2026-04-16T20:26:40.971Z",
     "runId": "phase6-deterministic-test",
     "type": "check_finished",
     "stage": "accessibility",
@@ -43,39 +43,39 @@
     "durationMs": 0
   },
   {
-    "at": "2026-04-15T21:32:34.361Z",
+    "at": "2026-04-16T20:26:40.971Z",
     "runId": "phase6-deterministic-test",
     "type": "stage_finished",
     "stage": "accessibility",
     "status": "skipped"
   },
   {
-    "at": "2026-04-15T21:32:34.362Z",
+    "at": "2026-04-16T20:26:40.971Z",
     "runId": "phase6-deterministic-test",
     "type": "stage_started",
     "stage": "compliance"
   },
   {
-    "at": "2026-04-15T21:32:34.362Z",
+    "at": "2026-04-16T20:26:40.971Z",
     "runId": "phase6-deterministic-test",
     "type": "check_finished",
     "stage": "compliance",
     "check": "compliance_pii_redaction",
     "status": "skipped",
-    "durationMs": 0
+    "durationMs": 5
   },
   {
-    "at": "2026-04-15T21:32:34.362Z",
+    "at": "2026-04-16T20:26:40.976Z",
     "runId": "phase6-deterministic-test",
     "type": "stage_finished",
     "stage": "compliance",
     "status": "skipped"
   },
   {
-    "at": "2026-04-15T21:32:34.362Z",
+    "at": "2026-04-16T20:26:40.977Z",
     "runId": "phase6-deterministic-test",
     "type": "run_finished",
     "status": "pass",
-    "durationMs": 3
+    "durationMs": 7
   }
 ]

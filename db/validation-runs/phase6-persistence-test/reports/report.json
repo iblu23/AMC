@@ -6,16 +6,16 @@
     "failed": 0,
     "skipped": 3,
     "errored": 0,
-    "startedAt": "2026-04-15T21:32:34.467Z",
-    "endedAt": "2026-04-15T21:32:34.476Z",
-    "durationMs": 9
+    "startedAt": "2026-04-16T20:26:41.030Z",
+    "endedAt": "2026-04-16T20:26:41.033Z",
+    "durationMs": 3
   },
   "stages": [
     {
       "stage": "performance",
-      "startedAt": "2026-04-15T21:32:34.467Z",
-      "endedAt": "2026-04-15T21:32:34.474Z",
-      "durationMs": 7,
+      "startedAt": "2026-04-16T20:26:41.030Z",
+      "endedAt": "2026-04-16T20:26:41.031Z",
+      "durationMs": 1,
       "status": "skipped",
       "checks": [
         {
@@ -27,17 +27,17 @@
           "metrics": {
             "dry_run": 1
           },
-          "duration_ms": 0,
+          "duration_ms": 1,
           "artifacts": [],
-          "timestamp": "2026-04-15T21:32:34.467Z"
+          "timestamp": "2026-04-16T20:26:41.030Z"
         }
       ]
     },
     {
       "stage": "accessibility",
-      "startedAt": "2026-04-15T21:32:34.475Z",
-      "endedAt": "2026-04-15T21:32:34.475Z",
-      "durationMs": 0,
+      "startedAt": "2026-04-16T20:26:41.031Z",
+      "endedAt": "2026-04-16T20:26:41.032Z",
+      "durationMs": 1,
       "status": "skipped",
       "checks": [
         {
@@ -51,15 +51,15 @@
           },
           "duration_ms": 0,
           "artifacts": [],
-          "timestamp": "2026-04-15T21:32:34.475Z"
+          "timestamp": "2026-04-16T20:26:41.031Z"
         }
       ]
     },
     {
       "stage": "compliance",
-      "startedAt": "2026-04-15T21:32:34.476Z",
-      "endedAt": "2026-04-15T21:32:34.476Z",
-      "durationMs": 0,
+      "startedAt": "2026-04-16T20:26:41.032Z",
+      "endedAt": "2026-04-16T20:26:41.033Z",
+      "durationMs": 1,
       "status": "skipped",
       "checks": [
         {
@@ -73,7 +73,7 @@
           },
           "duration_ms": 0,
           "artifacts": [],
-          "timestamp": "2026-04-15T21:32:34.476Z"
+          "timestamp": "2026-04-16T20:26:41.032Z"
         }
       ]
     }
@@ -90,19 +90,19 @@
       "compliance"
     ],
     "environment": "development",
-    "startedAt": "2026-04-15T21:32:34.467Z",
-    "endedAt": "2026-04-15T21:32:34.476Z",
-    "chainHash": "6e8b07c9032b136d3895403f5e6edbfc9467133647c0f0825568cbf43bf19133",
-    "manifestHash": "f6cfadc6c548cc27a7efff47a2a33a36a887ed6b4c92781eb7cc326dbccfe334",
-    "signature": "63e3d2fa8f2800412e0cb92e484d4e967523ba120f518d68939ebb4b4a7cdc68"
+    "startedAt": "2026-04-16T20:26:41.030Z",
+    "endedAt": "2026-04-16T20:26:41.033Z",
+    "chainHash": "b89cff5838bdbc5b8a1c3332735461988590b68be540da9200b1b97e56c090e3",
+    "manifestHash": "0489e2138215b2f430a22e69611d866ebdf23542baf0a5a7e4afb144aa5ad1da",
+    "signature": "115eff1eda00e0ab3a23ce9b630866292ac0a874bac879c59f2a474e87287672"
   },
   "reviewerCertificate": {
     "reviewer": "ReviewerAgent",
     "accepted": true,
     "reason": "Reviewer independence constraint satisfied",
-    "artifactDigest": "f6cfadc6c548cc27a7efff47a2a33a36a887ed6b4c92781eb7cc326dbccfe334",
-    "signature": "a380a8eeea9255cb85f494a86c942a6fcbd7f2543b9749188841817c52aaa685",
-    "issuedAt": "2026-04-15T21:32:34.477Z"
+    "artifactDigest": "0489e2138215b2f430a22e69611d866ebdf23542baf0a5a7e4afb144aa5ad1da",
+    "signature": "6a62536592a43a1a69da7fdb209df8c9517b4ecbcdf0078aefe71f10e88d5f37",
+    "issuedAt": "2026-04-16T20:26:41.034Z"
   },
   "reports": {
     "machinePath": "/home/iblu/AMC/db/validation-runs/phase6-persistence-test/reports/report.json",

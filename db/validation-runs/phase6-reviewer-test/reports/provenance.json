@@ -10,9 +10,9 @@
     "compliance"
   ],
   "environment": "development",
-  "startedAt": "2026-04-15T21:32:34.588Z",
-  "endedAt": "2026-04-15T21:32:34.598Z",
-  "chainHash": "cb51488f0e5fb707d88ad269818a9ecd7ec9c71dc250a842f4e3e7b3e1afc0c9",
-  "manifestHash": "5ea94ed3b50af1c38a24dec2193d14c3e4791ae6bceee1b039f2e55f91cb35d5",
-  "signature": "d6df28bce446aa84563297433eed3d0cdfca4a2de677e72a03255ef69f1a80e7"
+  "startedAt": "2026-04-16T20:26:41.059Z",
+  "endedAt": "2026-04-16T20:26:41.061Z",
+  "chainHash": "584acc5f7523c294f712415005b4d8d266efd471b3e3e94b7121e9df364efab8",
+  "manifestHash": "0658111623436ac576a88fddc622b472e3d99426f5caef7febba56168b1901dc",
+  "signature": "169dcadfa63cc1c7d05a17c284df96a90d037866c248c1f788c10dd0c49c9d16"
 }

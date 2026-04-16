@@ -1,8 +1,8 @@
 {
   "stage": "accessibility",
-  "startedAt": "2026-04-15T21:32:34.672Z",
-  "endedAt": "2026-04-15T21:32:34.672Z",
-  "durationMs": 0,
+  "startedAt": "2026-04-16T20:26:41.113Z",
+  "endedAt": "2026-04-16T20:26:41.115Z",
+  "durationMs": 2,
   "status": "skipped",
   "checks": [
     {
@@ -14,9 +14,9 @@
       "metrics": {
         "dry_run": 1
       },
-      "duration_ms": 0,
+      "duration_ms": 1,
       "artifacts": [],
-      "timestamp": "2026-04-15T21:32:34.672Z"
+      "timestamp": "2026-04-16T20:26:41.113Z"
     }
   ]
 }

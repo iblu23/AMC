@@ -20,3 +20,36 @@
 {"at":"2026-04-15T21:32:34.672Z","runId":"phase6-config-test","type":"check_finished","stage":"compliance","check":"compliance_pii_redaction","status":"skipped","durationMs":0}
 {"at":"2026-04-15T21:32:34.672Z","runId":"phase6-config-test","type":"stage_finished","stage":"compliance","status":"skipped"}
 {"at":"2026-04-15T21:32:34.674Z","runId":"phase6-config-test","type":"run_finished","status":"pass","durationMs":4}
+{"at":"2026-04-16T20:25:12.803Z","runId":"phase6-config-test","type":"run_started","message":"Validation run started"}
+{"at":"2026-04-16T20:25:12.805Z","runId":"phase6-config-test","type":"stage_started","stage":"performance"}
+{"at":"2026-04-16T20:25:12.805Z","runId":"phase6-config-test","type":"check_finished","stage":"performance","check":"performance_lcp_budget","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:25:12.813Z","runId":"phase6-config-test","type":"stage_finished","stage":"performance","status":"skipped"}
+{"at":"2026-04-16T20:25:12.813Z","runId":"phase6-config-test","type":"stage_started","stage":"accessibility"}
+{"at":"2026-04-16T20:25:12.813Z","runId":"phase6-config-test","type":"check_finished","stage":"accessibility","check":"accessibility_contrast_aaa","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:25:12.813Z","runId":"phase6-config-test","type":"stage_finished","stage":"accessibility","status":"skipped"}
+{"at":"2026-04-16T20:25:12.814Z","runId":"phase6-config-test","type":"stage_started","stage":"compliance"}
+{"at":"2026-04-16T20:25:12.814Z","runId":"phase6-config-test","type":"check_finished","stage":"compliance","check":"compliance_pii_redaction","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:25:12.814Z","runId":"phase6-config-test","type":"stage_finished","stage":"compliance","status":"skipped"}
+{"at":"2026-04-16T20:25:12.814Z","runId":"phase6-config-test","type":"run_finished","status":"pass","durationMs":11}
+{"at":"2026-04-16T20:25:56.509Z","runId":"phase6-config-test","type":"run_started","message":"Validation run started"}
+{"at":"2026-04-16T20:25:56.514Z","runId":"phase6-config-test","type":"stage_started","stage":"performance"}
+{"at":"2026-04-16T20:25:56.515Z","runId":"phase6-config-test","type":"check_finished","stage":"performance","check":"performance_lcp_budget","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:25:56.515Z","runId":"phase6-config-test","type":"stage_finished","stage":"performance","status":"skipped"}
+{"at":"2026-04-16T20:25:56.517Z","runId":"phase6-config-test","type":"stage_started","stage":"accessibility"}
+{"at":"2026-04-16T20:25:56.517Z","runId":"phase6-config-test","type":"check_finished","stage":"accessibility","check":"accessibility_contrast_aaa","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:25:56.517Z","runId":"phase6-config-test","type":"stage_finished","stage":"accessibility","status":"skipped"}
+{"at":"2026-04-16T20:25:56.529Z","runId":"phase6-config-test","type":"stage_started","stage":"compliance"}
+{"at":"2026-04-16T20:25:56.529Z","runId":"phase6-config-test","type":"check_finished","stage":"compliance","check":"compliance_pii_redaction","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:25:56.529Z","runId":"phase6-config-test","type":"stage_finished","stage":"compliance","status":"skipped"}
+{"at":"2026-04-16T20:25:56.530Z","runId":"phase6-config-test","type":"run_finished","status":"pass","durationMs":21}
+{"at":"2026-04-16T20:26:41.112Z","runId":"phase6-config-test","type":"run_started","message":"Validation run started"}
+{"at":"2026-04-16T20:26:41.113Z","runId":"phase6-config-test","type":"stage_started","stage":"performance"}
+{"at":"2026-04-16T20:26:41.113Z","runId":"phase6-config-test","type":"check_finished","stage":"performance","check":"performance_lcp_budget","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:26:41.113Z","runId":"phase6-config-test","type":"stage_finished","stage":"performance","status":"skipped"}
+{"at":"2026-04-16T20:26:41.113Z","runId":"phase6-config-test","type":"stage_started","stage":"accessibility"}
+{"at":"2026-04-16T20:26:41.113Z","runId":"phase6-config-test","type":"check_finished","stage":"accessibility","check":"accessibility_contrast_aaa","status":"skipped","durationMs":1}
+{"at":"2026-04-16T20:26:41.115Z","runId":"phase6-config-test","type":"stage_finished","stage":"accessibility","status":"skipped"}
+{"at":"2026-04-16T20:26:41.116Z","runId":"phase6-config-test","type":"stage_started","stage":"compliance"}
+{"at":"2026-04-16T20:26:41.116Z","runId":"phase6-config-test","type":"check_finished","stage":"compliance","check":"compliance_pii_redaction","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:26:41.117Z","runId":"phase6-config-test","type":"stage_finished","stage":"compliance","status":"skipped"}
+{"at":"2026-04-16T20:26:41.120Z","runId":"phase6-config-test","type":"run_finished","status":"pass","durationMs":8}

@@ -42,3 +42,69 @@
 {"at":"2026-04-15T21:32:34.362Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"compliance","check":"compliance_pii_redaction","status":"skipped","durationMs":0}
 {"at":"2026-04-15T21:32:34.362Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"compliance","status":"skipped"}
 {"at":"2026-04-15T21:32:34.362Z","runId":"phase6-deterministic-test","type":"run_finished","status":"pass","durationMs":3}
+{"at":"2026-04-16T20:25:12.420Z","runId":"phase6-deterministic-test","type":"run_started","message":"Validation run started"}
+{"at":"2026-04-16T20:25:12.425Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"performance"}
+{"at":"2026-04-16T20:25:12.426Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"performance","check":"performance_lcp_budget","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:25:12.430Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"performance","status":"skipped"}
+{"at":"2026-04-16T20:25:12.433Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"accessibility"}
+{"at":"2026-04-16T20:25:12.433Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"accessibility","check":"accessibility_contrast_aaa","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:25:12.434Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"accessibility","status":"skipped"}
+{"at":"2026-04-16T20:25:12.434Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"compliance"}
+{"at":"2026-04-16T20:25:12.434Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"compliance","check":"compliance_pii_redaction","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:25:12.435Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"compliance","status":"skipped"}
+{"at":"2026-04-16T20:25:12.435Z","runId":"phase6-deterministic-test","type":"run_finished","status":"pass","durationMs":15}
+{"at":"2026-04-16T20:25:12.528Z","runId":"phase6-deterministic-test","type":"run_started","message":"Validation run started"}
+{"at":"2026-04-16T20:25:12.529Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"performance"}
+{"at":"2026-04-16T20:25:12.529Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"performance","check":"performance_lcp_budget","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:25:12.530Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"performance","status":"skipped"}
+{"at":"2026-04-16T20:25:12.530Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"accessibility"}
+{"at":"2026-04-16T20:25:12.530Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"accessibility","check":"accessibility_contrast_aaa","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:25:12.530Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"accessibility","status":"skipped"}
+{"at":"2026-04-16T20:25:12.531Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"compliance"}
+{"at":"2026-04-16T20:25:12.531Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"compliance","check":"compliance_pii_redaction","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:25:12.531Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"compliance","status":"skipped"}
+{"at":"2026-04-16T20:25:12.531Z","runId":"phase6-deterministic-test","type":"run_finished","status":"pass","durationMs":3}
+{"at":"2026-04-16T20:25:56.161Z","runId":"phase6-deterministic-test","type":"run_started","message":"Validation run started"}
+{"at":"2026-04-16T20:25:56.163Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"performance"}
+{"at":"2026-04-16T20:25:56.165Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"performance","check":"performance_lcp_budget","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:25:56.167Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"performance","status":"skipped"}
+{"at":"2026-04-16T20:25:56.167Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"accessibility"}
+{"at":"2026-04-16T20:25:56.168Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"accessibility","check":"accessibility_contrast_aaa","status":"skipped","durationMs":1}
+{"at":"2026-04-16T20:25:56.168Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"accessibility","status":"skipped"}
+{"at":"2026-04-16T20:25:56.168Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"compliance"}
+{"at":"2026-04-16T20:25:56.169Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"compliance","check":"compliance_pii_redaction","status":"skipped","durationMs":1}
+{"at":"2026-04-16T20:25:56.170Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"compliance","status":"skipped"}
+{"at":"2026-04-16T20:25:56.170Z","runId":"phase6-deterministic-test","type":"run_finished","status":"pass","durationMs":9}
+{"at":"2026-04-16T20:25:56.235Z","runId":"phase6-deterministic-test","type":"run_started","message":"Validation run started"}
+{"at":"2026-04-16T20:25:56.235Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"performance"}
+{"at":"2026-04-16T20:25:56.235Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"performance","check":"performance_lcp_budget","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:25:56.237Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"performance","status":"skipped"}
+{"at":"2026-04-16T20:25:56.238Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"accessibility"}
+{"at":"2026-04-16T20:25:56.240Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"accessibility","check":"accessibility_contrast_aaa","status":"skipped","durationMs":1}
+{"at":"2026-04-16T20:25:56.242Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"accessibility","status":"skipped"}
+{"at":"2026-04-16T20:25:56.243Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"compliance"}
+{"at":"2026-04-16T20:25:56.243Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"compliance","check":"compliance_pii_redaction","status":"skipped","durationMs":1}
+{"at":"2026-04-16T20:25:56.244Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"compliance","status":"skipped"}
+{"at":"2026-04-16T20:25:56.246Z","runId":"phase6-deterministic-test","type":"run_finished","status":"pass","durationMs":11}
+{"at":"2026-04-16T20:26:40.899Z","runId":"phase6-deterministic-test","type":"run_started","message":"Validation run started"}
+{"at":"2026-04-16T20:26:40.901Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"performance"}
+{"at":"2026-04-16T20:26:40.901Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"performance","check":"performance_lcp_budget","status":"skipped","durationMs":1}
+{"at":"2026-04-16T20:26:40.902Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"performance","status":"skipped"}
+{"at":"2026-04-16T20:26:40.903Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"accessibility"}
+{"at":"2026-04-16T20:26:40.903Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"accessibility","check":"accessibility_contrast_aaa","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:26:40.908Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"accessibility","status":"skipped"}
+{"at":"2026-04-16T20:26:40.909Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"compliance"}
+{"at":"2026-04-16T20:26:40.909Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"compliance","check":"compliance_pii_redaction","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:26:40.909Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"compliance","status":"skipped"}
+{"at":"2026-04-16T20:26:40.910Z","runId":"phase6-deterministic-test","type":"run_finished","status":"pass","durationMs":11}
+{"at":"2026-04-16T20:26:40.970Z","runId":"phase6-deterministic-test","type":"run_started","message":"Validation run started"}
+{"at":"2026-04-16T20:26:40.970Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"performance"}
+{"at":"2026-04-16T20:26:40.970Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"performance","check":"performance_lcp_budget","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:26:40.971Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"performance","status":"skipped"}
+{"at":"2026-04-16T20:26:40.971Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"accessibility"}
+{"at":"2026-04-16T20:26:40.971Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"accessibility","check":"accessibility_contrast_aaa","status":"skipped","durationMs":0}
+{"at":"2026-04-16T20:26:40.971Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"accessibility","status":"skipped"}
+{"at":"2026-04-16T20:26:40.971Z","runId":"phase6-deterministic-test","type":"stage_started","stage":"compliance"}
+{"at":"2026-04-16T20:26:40.971Z","runId":"phase6-deterministic-test","type":"check_finished","stage":"compliance","check":"compliance_pii_redaction","status":"skipped","durationMs":5}
+{"at":"2026-04-16T20:26:40.976Z","runId":"phase6-deterministic-test","type":"stage_finished","stage":"compliance","status":"skipped"}
+{"at":"2026-04-16T20:26:40.977Z","runId":"phase6-deterministic-test","type":"run_finished","status":"pass","durationMs":7}

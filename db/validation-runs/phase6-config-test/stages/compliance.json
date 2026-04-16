@@ -1,8 +1,8 @@
 {
   "stage": "compliance",
-  "startedAt": "2026-04-15T21:32:34.672Z",
-  "endedAt": "2026-04-15T21:32:34.672Z",
-  "durationMs": 0,
+  "startedAt": "2026-04-16T20:26:41.116Z",
+  "endedAt": "2026-04-16T20:26:41.117Z",
+  "durationMs": 1,
   "status": "skipped",
   "checks": [
     {
@@ -16,7 +16,7 @@
       },
       "duration_ms": 0,
       "artifacts": [],
-      "timestamp": "2026-04-15T21:32:34.672Z"
+      "timestamp": "2026-04-16T20:26:41.116Z"
     }
   ]
 }

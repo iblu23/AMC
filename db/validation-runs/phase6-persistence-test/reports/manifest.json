@@ -7,16 +7,16 @@
     "failed": 0,
     "skipped": 3,
     "errored": 0,
-    "startedAt": "2026-04-15T21:32:34.467Z",
-    "endedAt": "2026-04-15T21:32:34.476Z",
-    "durationMs": 9
+    "startedAt": "2026-04-16T20:26:41.030Z",
+    "endedAt": "2026-04-16T20:26:41.033Z",
+    "durationMs": 3
   },
   "stageResults": [
     {
       "stage": "performance",
-      "startedAt": "2026-04-15T21:32:34.467Z",
-      "endedAt": "2026-04-15T21:32:34.474Z",
-      "durationMs": 7,
+      "startedAt": "2026-04-16T20:26:41.030Z",
+      "endedAt": "2026-04-16T20:26:41.031Z",
+      "durationMs": 1,
       "status": "skipped",
       "checks": [
         {
@@ -28,17 +28,17 @@
           "metrics": {
             "dry_run": 1
           },
-          "duration_ms": 0,
+          "duration_ms": 1,
           "artifacts": [],
-          "timestamp": "2026-04-15T21:32:34.467Z"
+          "timestamp": "2026-04-16T20:26:41.030Z"
         }
       ]
     },
     {
       "stage": "accessibility",
-      "startedAt": "2026-04-15T21:32:34.475Z",
-      "endedAt": "2026-04-15T21:32:34.475Z",
-      "durationMs": 0,
+      "startedAt": "2026-04-16T20:26:41.031Z",
+      "endedAt": "2026-04-16T20:26:41.032Z",
+      "durationMs": 1,
       "status": "skipped",
       "checks": [
         {
@@ -52,15 +52,15 @@
           },
           "duration_ms": 0,
           "artifacts": [],
-          "timestamp": "2026-04-15T21:32:34.475Z"
+          "timestamp": "2026-04-16T20:26:41.031Z"
         }
       ]
     },
     {
       "stage": "compliance",
-      "startedAt": "2026-04-15T21:32:34.476Z",
-      "endedAt": "2026-04-15T21:32:34.476Z",
-      "durationMs": 0,
+      "startedAt": "2026-04-16T20:26:41.032Z",
+      "endedAt": "2026-04-16T20:26:41.033Z",
+      "durationMs": 1,
       "status": "skipped",
       "checks": [
         {
@@ -74,7 +74,7 @@
           },
           "duration_ms": 0,
           "artifacts": [],
-          "timestamp": "2026-04-15T21:32:34.476Z"
+          "timestamp": "2026-04-16T20:26:41.032Z"
         }
       ]
     }

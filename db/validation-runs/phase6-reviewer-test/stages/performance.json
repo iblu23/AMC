@@ -1,8 +1,8 @@
 {
   "stage": "performance",
-  "startedAt": "2026-04-15T21:32:34.588Z",
-  "endedAt": "2026-04-15T21:32:34.589Z",
-  "durationMs": 1,
+  "startedAt": "2026-04-16T20:26:41.059Z",
+  "endedAt": "2026-04-16T20:26:41.059Z",
+  "durationMs": 0,
   "status": "skipped",
   "checks": [
     {
@@ -16,7 +16,7 @@
       },
       "duration_ms": 0,
       "artifacts": [],
-      "timestamp": "2026-04-15T21:32:34.588Z"
+      "timestamp": "2026-04-16T20:26:41.059Z"
     }
   ]
 }

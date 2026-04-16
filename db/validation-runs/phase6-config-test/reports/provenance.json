@@ -10,9 +10,9 @@
     "compliance"
   ],
   "environment": "staging",
-  "startedAt": "2026-04-15T21:32:34.670Z",
-  "endedAt": "2026-04-15T21:32:34.674Z",
-  "chainHash": "89f071edfce0362e993c344f080b4aad6c9b7b00e1d5f8b090c0ee0b01052439",
-  "manifestHash": "294a1210c7fb4d9175c250ae6ba56489bb5073c0478ae9b8178945afae81d274",
-  "signature": "039609fc8a1b7316b55d6136603308c8062998a109ff85f4ba081ccb8fc9e1af"
+  "startedAt": "2026-04-16T20:26:41.112Z",
+  "endedAt": "2026-04-16T20:26:41.120Z",
+  "chainHash": "c4a6561e1ccd02bd294d9fb3997c2a3174f38837bd783d27443b794bb9468cca",
+  "manifestHash": "b738703fbe8ff8136bc110e184050d5afb02a95557bea3442fa58ecff76d1bde",
+  "signature": "66f8d50f7db34ebb7c340319055ec0d25d2dfc307590425b42ac4deb1da145c8"
 }

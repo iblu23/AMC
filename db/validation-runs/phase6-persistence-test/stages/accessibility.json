@@ -1,8 +1,8 @@
 {
   "stage": "accessibility",
-  "startedAt": "2026-04-15T21:32:34.475Z",
-  "endedAt": "2026-04-15T21:32:34.475Z",
-  "durationMs": 0,
+  "startedAt": "2026-04-16T20:26:41.031Z",
+  "endedAt": "2026-04-16T20:26:41.032Z",
+  "durationMs": 1,
   "status": "skipped",
   "checks": [
     {
@@ -16,7 +16,7 @@
       },
       "duration_ms": 0,
       "artifacts": [],
-      "timestamp": "2026-04-15T21:32:34.475Z"
+      "timestamp": "2026-04-16T20:26:41.031Z"
     }
   ]
 }
