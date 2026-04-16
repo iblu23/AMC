@@ -603,26 +603,6 @@ export function TreatmentProcedureModal({
 
                                           <SectionDivider />
 
-                                          {faqAccordionItems.length > 0 ? (
-                                              <section
-                                                  aria-label="Procedure FAQ"
-                                                  className="space-y-4"
-                                                  data-faq-section
-                                              >
-                                                  <ProcedureFaqAccordion
-                                                      items={faqAccordionItems}
-                                                      locale={normalizeProcedureFaqLocale(locale)}
-                                                      targetPagePath={resolvedFaqPagePath}
-                                                      title={sections.additional.faqLabel}
-                                                      subtitle={t(
-                                                          'treatmentModal.faqSubtitle',
-                                                          'Questions patients often ask'
-                                                      )}
-                                                      renderStructuredData={false}
-                                                  />
-                                              </section>
-                                          ) : null}
-
                                           {modalState.content.doctors.length > 0 ? (
                                               <section
                                                   aria-label="Assigned doctors"
@@ -748,6 +728,35 @@ export function TreatmentProcedureModal({
                                                   />
                                               )}
                                           </section>
+
+                                          {faqAccordionItems.length > 0 ? (
+                                              <>
+                                                  <SectionDivider />
+                                                  <section
+                                                      aria-label="Procedure FAQ"
+                                                      className="space-y-4"
+                                                      data-faq-section
+                                                  >
+                                                      <ProcedureFaqAccordion
+                                                          items={faqAccordionItems}
+                                                          locale={normalizeProcedureFaqLocale(
+                                                              locale
+                                                          )}
+                                                          targetPagePath={resolvedFaqPagePath}
+                                                          title={sections.additional.faqLabel}
+                                                          subtitle={t(
+                                                              'treatmentModal.faqSubtitle',
+                                                              'Questions patients often ask'
+                                                          )}
+                                                          renderStructuredData={false}
+                                                          fontFamily={
+                                                              procedureAndCategoryNameFontFamily
+                                                          }
+                                                          surface="glassModal"
+                                                      />
+                                                  </section>
+                                              </>
+                                          ) : null}
                                       </div>
                                   ) : null}
                               </div>
