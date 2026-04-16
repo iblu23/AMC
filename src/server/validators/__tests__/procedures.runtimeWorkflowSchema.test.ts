@@ -92,4 +92,36 @@ describe('procedureCreateSchema runtime workflow fields', () => {
             })
         ).toThrowError();
     });
+
+    it('accepts empty-string URLs on rich blocks and section media (editor placeholders)', () => {
+        const parsed = procedureCreateSchema.parse({
+            name: 'Procedure with blank links',
+            treatment: {
+                locale: 'pl',
+                rich_content_blocks: [
+                    {
+                        id: 'block-1',
+                        type: 'rich_text',
+                        title: '',
+                        content: '',
+                        url: '',
+                        alt: '',
+                    },
+                ],
+                structured_sections: [
+                    {
+                        id: 'section-1',
+                        key: 'about_procedure',
+                        type: 'about',
+                        title: 'About',
+                        body: 'Text',
+                        media: [{ url: '', alt: '' }],
+                    },
+                ],
+            },
+        });
+
+        expect(parsed.treatment?.rich_content_blocks?.[0]?.url).toBeNull();
+        expect(parsed.treatment?.structured_sections?.[0]?.media?.[0]?.url).toBeNull();
+    });
 });

@@ -5,6 +5,13 @@ export const proceduresLangSchema = z.enum(['pl', 'en', 'de']);
 
 const boolLike = z.union([z.boolean(), z.number(), z.string()]).optional();
 
+/** Editors often send `""` for unused link fields; coerce before `.url()` so validation matches UX */
+const optionalUrlField = z.preprocess((val: unknown) => {
+    if (val === null || val === undefined) return val;
+    if (typeof val === 'string' && val.trim() === '') return null;
+    return val;
+}, z.string().trim().url().nullable().optional());
+
 const treatmentStatusSchema = z.enum([
     'draft',
     'in_review',
@@ -19,7 +26,7 @@ const treatmentBlockSchema = z.object({
     type: z.enum(['rich_text', 'image', 'diagram', 'link', 'document', 'embed', 'faq']),
     title: z.string().trim().max(200).optional().nullable(),
     content: z.string().trim().max(12000).optional().nullable(),
-    url: z.string().trim().url().optional().nullable(),
+    url: optionalUrlField,
     imageId: z.coerce.number().int().optional().nullable(),
     alt: z.string().trim().max(300).optional().nullable(),
     orderIndex: z.coerce.number().int().min(0).optional(),
@@ -74,7 +81,7 @@ const structuredSectionSchema = z.object({
     media: z
         .array(
             z.object({
-                url: z.string().trim().url().optional().nullable(),
+                url: optionalUrlField,
                 alt: z.string().trim().max(300).optional().nullable(),
             })
         )

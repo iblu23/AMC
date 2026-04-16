@@ -286,12 +286,12 @@ function safeString(value: unknown, fallback = ''): string {
 function ensureSectionHeader(title: string, content: string): string {
     const trimmed = content.trim();
     if (!trimmed) {
-        return `## ${title}\n\n`;
+        return `${title}\n\n`;
     }
-    if (/^##\s+/m.test(trimmed)) {
+    if (trimmed.startsWith(title)) {
         return trimmed;
     }
-    return `## ${title}\n\n${trimmed}`;
+    return `${title}\n\n${trimmed}`;
 }
 
 function buildPromptContext(payload: z.infer<typeof requestSchema>): string {
@@ -995,7 +995,8 @@ Return ONLY valid JSON:
 }
 
 Constraints:
-- Use markdown headers (H2/H3 hierarchy).
+- Return plain text only.
+- Do not use markdown formatting symbols such as ## or **.
 - Keep consistent tone with metadata.
 - Avoid duplicating metadata text.
 - Include internal linking suggestions and CTA placement guidance.
@@ -1017,7 +1018,7 @@ ${buildPromptContext(input.payload)}
     const summary = safeString(raw.summary, input.section.summary ?? '');
     const content = ensureSectionHeader(
         input.section.title,
-        safeString(raw.content, `## ${input.section.title}\n\n`)
+        safeString(raw.content, `${input.section.title}\n\n`)
     );
     const internalLinks = Array.isArray(raw.internalLinks)
         ? (raw.internalLinks as unknown[]).map((item) => safeString(item)).filter(Boolean)
