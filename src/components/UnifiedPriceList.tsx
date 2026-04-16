@@ -911,14 +911,13 @@ export default function UnifiedPriceList() {
 
     const animConfig = usePricelistAnimations();
 
-    // Fetch prices ONCE in PLN — currency does NOT affect the query key
-    // This eliminates refetch delays when currency changes
+    // Fetch prices per selected currency while keeping prior data visible during refetch
     const {
         data: prices,
         meta: priceListMeta,
         isFetching: priceListFetching,
         refetch: refetchPriceList,
-    } = useSuspensePriceList(undefined, undefined, deferredSearchQuery.trim() || undefined);
+    } = useSuspensePriceList(selectedCurrency, undefined, deferredSearchQuery.trim() || undefined);
     const { doctors: pricingDoctors, isFetching: doctorsFetching } = useSuspensePricingDoctors();
 
     useEffect(() => {
@@ -1102,7 +1101,7 @@ export default function UnifiedPriceList() {
                 activeLang,
             });
     }, [error, selectedCurrency, activeLang]);
-    const isLoading = priceListFetching || doctorsFetching;
+    const isLoading = prices.length === 0 && (priceListFetching || doctorsFetching);
 
     useEffect(() => {
         if (isLoading) {

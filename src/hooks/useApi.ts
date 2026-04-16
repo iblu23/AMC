@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
     apiService,
     type ContactFormData,
@@ -187,29 +187,27 @@ export function useSuspensePriceList(
 
     /**
      * PHASE 1: localStorage caching key
-     * Format: amc-price-list:{lang}:{staffId}:{search}
-     * CRITICAL: Currency is NOT included in the cache key or query key.
-     * We always fetch PLN prices and apply conversion on the client.
-     * This eliminates refetch delays when currency changes.
+     * Format: amc-price-list:{lang}:{currency}:{staffId}:{search}
+     * Currency is part of the key so each selected currency keeps a distinct snapshot.
      */
-    const cacheKeyBase = `amc-price-list:${lang}:${staffId ?? 'all'}`;
+    const effectiveCurrency = currency ?? 'PLN';
+    const cacheKeyBase = `amc-price-list:${lang}:${effectiveCurrency}:${staffId ?? 'all'}`;
     const cacheKey = search ? `${cacheKeyBase}:${search}` : cacheKeyBase;
 
     /**
-     * PHASE 2: React Query with soft-refetch strategy
-     * - staleTime: 10min (soft fresh, consider data stale after 10min)
-     * - gcTime: 1h (garbage collect after 1h+ unused)
-     * - refetchOnWindowFocus: false (manual control, soft-refetch via background polling)
-     *
-     * NOTE: `currency` is deliberately omitted from the queryKey.
-     * Query always requests PLN prices. Currency conversion happens client-side.
+     * PHASE 2: React Query with fast-switch strategy
+     * - Currency is included in query key to restore exchange-rate-aware server responses.
+     * - placeholderData keeps current UI rendered while the new currency fetch resolves.
+     * - refetchOnMount:'always' ensures a fresh backend check when switching back to a cached currency.
      */
-    const query = useSuspenseQuery({
-        queryKey: ['price-list', lang, staffId ?? null, search ?? ''], // ← currency removed
-        queryFn: () => getPriceList(lang, 'PLN', staffId, search), // ← always fetch PLN
-        staleTime: 10 * 60 * 1000, // 10 minutes → consider data "stale" after this
-        gcTime: 60 * 60 * 1000, // 1 hour → garbage collect if not used
-        refetchOnWindowFocus: false, // Disable auto-refetch; use manual soft-refetch instead
+    const query = useQuery({
+        queryKey: ['price-list', lang, effectiveCurrency, staffId ?? null, search ?? ''],
+        queryFn: () => getPriceList(lang, effectiveCurrency, staffId, search),
+        staleTime: 10 * 60 * 1000,
+        gcTime: 60 * 60 * 1000,
+        refetchOnWindowFocus: false,
+        refetchOnMount: 'always',
+        placeholderData: (previousData) => previousData,
     });
 
     /**

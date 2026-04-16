@@ -16,12 +16,12 @@ export { BREAKPOINTS, MOBILE_BREAKPOINT, TABLET_BREAKPOINT, WIDE_BREAKPOINT };
  * Returns true if user prefers reduced motion
  */
 export const useReducedMotion = (): boolean => {
-    const [reduced, setReduced] = useState(() => {
-        if (typeof window === 'undefined') return false;
-        return prefersReducedMotion();
-    });
+    // Keep the initial value stable across SSR and the very first client render.
+    // We update it in `useEffect` after hydration to avoid markup mismatches.
+    const [reduced, setReduced] = useState(false);
 
     useEffect(() => {
+        setReduced(prefersReducedMotion());
         const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
         const handleChange = (event: MediaQueryListEvent) => {
