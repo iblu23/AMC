@@ -151,6 +151,12 @@ export async function softDeleteProcedureMediaAsset(id: number) {
     return rows[0] ?? null;
 }
 
+export type StoredMultipartPart = {
+    partNumber: number;
+    etag: string;
+    sizeBytes: number;
+};
+
 export async function createProcedureMediaUploadSession(input: {
     id: string;
     procedureId: number;
@@ -164,6 +170,9 @@ export async function createProcedureMediaUploadSession(input: {
     chunkSizeBytes: number;
     totalChunks: number;
     receivedChunks: number[];
+    storageUploadId?: string | null;
+    storageObjectKey?: string | null;
+    storageParts?: StoredMultipartPart[];
     createdBy?: number | null;
     expiresAt: Date;
 }) {
@@ -183,6 +192,9 @@ export async function createProcedureMediaUploadSession(input: {
             chunkSizeBytes: input.chunkSizeBytes,
             totalChunks: input.totalChunks,
             receivedChunks: input.receivedChunks,
+            storageUploadId: input.storageUploadId ?? null,
+            storageObjectKey: input.storageObjectKey ?? null,
+            storageParts: input.storageParts ?? [],
             createdBy: input.createdBy ?? null,
             expiresAt: input.expiresAt,
         })
@@ -207,6 +219,7 @@ export async function updateProcedureMediaUploadSession(
         status?: string;
         receivedChunks?: number[];
         assembledPath?: string | null;
+        storageParts?: StoredMultipartPart[];
     }
 ) {
     const rows = await db
@@ -215,6 +228,7 @@ export async function updateProcedureMediaUploadSession(
             ...(input.status ? { status: input.status } : {}),
             ...(input.receivedChunks ? { receivedChunks: input.receivedChunks } : {}),
             ...(input.assembledPath !== undefined ? { assembledPath: input.assembledPath } : {}),
+            ...(input.storageParts ? { storageParts: input.storageParts } : {}),
             updatedAt: new Date(),
         })
         .where(eq(procedureMediaUploadSessions.id, uploadId))

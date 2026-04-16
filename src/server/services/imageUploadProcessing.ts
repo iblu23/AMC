@@ -1,4 +1,11 @@
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+    AbortMultipartUploadCommand,
+    CompleteMultipartUploadCommand,
+    CreateMultipartUploadCommand,
+    PutObjectCommand,
+    S3Client,
+    UploadPartCommand,
+} from '@aws-sdk/client-s3';
 import sharp from 'sharp';
 
 const SUPPORTED_MIME_TYPES = new Set([
@@ -257,6 +264,128 @@ export async function uploadManagedImageBuffer(input: {
         storageFolder: `r2://${config.bucket}/${config.keyPrefix}`,
         objectKey,
     };
+}
+
+export type ManagedMultipartPart = {
+    partNumber: number;
+    etag: string;
+};
+
+/**
+ * Start a resumable R2 multipart upload. Each part (except the last) must be
+ * at least 5 MiB — matches our existing `DEFAULT_CHUNK_SIZE_BYTES` in the
+ * procedure media service. Returns the storage-provider upload id and the
+ * object key that subsequent UploadPart / Complete calls must reference.
+ */
+export async function startManagedMultipartUpload(input: {
+    filename: string;
+    contentType: string;
+}): Promise<{ storageUploadId: string; objectKey: string; storageFolder: string }> {
+    const config = getR2Config();
+    const s3 = getR2Client(config);
+    const objectKey = `${config.keyPrefix}/${input.filename}`;
+
+    const res = await s3.send(
+        new CreateMultipartUploadCommand({
+            Bucket: config.bucket,
+            Key: objectKey,
+            ContentType: input.contentType,
+            CacheControl: 'public, max-age=31536000, immutable',
+        })
+    );
+
+    if (!res.UploadId) {
+        throw new Error('R2 did not return a multipart UploadId');
+    }
+
+    return {
+        storageUploadId: res.UploadId,
+        objectKey,
+        storageFolder: `r2://${config.bucket}/${config.keyPrefix}`,
+    };
+}
+
+export async function uploadManagedMultipartPart(input: {
+    objectKey: string;
+    storageUploadId: string;
+    partNumber: number;
+    buffer: Buffer;
+}): Promise<ManagedMultipartPart> {
+    if (input.partNumber < 1 || input.partNumber > 10_000) {
+        throw new Error('Multipart part number must be between 1 and 10000');
+    }
+
+    const config = getR2Config();
+    const s3 = getR2Client(config);
+
+    const res = await s3.send(
+        new UploadPartCommand({
+            Bucket: config.bucket,
+            Key: input.objectKey,
+            UploadId: input.storageUploadId,
+            PartNumber: input.partNumber,
+            Body: input.buffer,
+            ContentLength: input.buffer.byteLength,
+        })
+    );
+
+    const etag = res.ETag?.replace(/^"|"$/g, '');
+    if (!etag) {
+        throw new Error('R2 did not return an ETag for uploaded part');
+    }
+
+    return { partNumber: input.partNumber, etag };
+}
+
+export async function completeManagedMultipartUpload(input: {
+    objectKey: string;
+    storageUploadId: string;
+    parts: ManagedMultipartPart[];
+}): Promise<{ publicUrl: string; storageFolder: string; objectKey: string }> {
+    if (input.parts.length === 0) {
+        throw new Error('Cannot complete multipart upload without parts');
+    }
+
+    const config = getR2Config();
+    const s3 = getR2Client(config);
+
+    const orderedParts = [...input.parts].sort((a, b) => a.partNumber - b.partNumber);
+
+    await s3.send(
+        new CompleteMultipartUploadCommand({
+            Bucket: config.bucket,
+            Key: input.objectKey,
+            UploadId: input.storageUploadId,
+            MultipartUpload: {
+                Parts: orderedParts.map((part) => ({
+                    PartNumber: part.partNumber,
+                    ETag: `"${part.etag}"`,
+                })),
+            },
+        })
+    );
+
+    return {
+        publicUrl: `${config.publicBaseUrl}/${input.objectKey}`,
+        storageFolder: `r2://${config.bucket}/${config.keyPrefix}`,
+        objectKey: input.objectKey,
+    };
+}
+
+export async function abortManagedMultipartUpload(input: {
+    objectKey: string;
+    storageUploadId: string;
+}): Promise<void> {
+    const config = getR2Config();
+    const s3 = getR2Client(config);
+
+    await s3.send(
+        new AbortMultipartUploadCommand({
+            Bucket: config.bucket,
+            Key: input.objectKey,
+            UploadId: input.storageUploadId,
+        })
+    );
 }
 
 export async function processUploadedImage(file: File): Promise<ProcessedImageFiles> {

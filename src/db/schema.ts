@@ -1241,6 +1241,12 @@ export const procedureMediaUploadSessions = pgTable(
         totalChunks: integer('total_chunks').notNull(),
         receivedChunks: json('received_chunks'),
         assembledPath: text('assembled_path'),
+        /** R2 / S3 multipart UploadId issued by the storage provider. */
+        storageUploadId: text('storage_upload_id'),
+        /** Object key the multipart upload is writing to. */
+        storageObjectKey: text('storage_object_key'),
+        /** Per-part metadata ({ partNumber, etag, sizeBytes }) returned by the storage provider. */
+        storageParts: json('storage_parts'),
         createdBy: integer('created_by').references(() => adminUsers.id, { onDelete: 'set null' }),
         expiresAt: timestamp('expires_at').notNull(),
         createdAt: timestamp('created_at').defaultNow().notNull(),

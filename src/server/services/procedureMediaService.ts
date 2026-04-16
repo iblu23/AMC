@@ -1,8 +1,12 @@
-import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { checkTokenBucketRateLimit } from '@/server/utils/rateLimit';
-import { uploadManagedImageBuffer } from '@/server/services/imageUploadProcessing';
+import {
+    abortManagedMultipartUpload,
+    completeManagedMultipartUpload,
+    startManagedMultipartUpload,
+    uploadManagedImageBuffer,
+    uploadManagedMultipartPart,
+} from '@/server/services/imageUploadProcessing';
 import {
     createProcedureMediaAsset,
     createProcedureMediaUploadSession,
@@ -14,6 +18,7 @@ import {
     listProcedureMediaAssets,
     type MediaAssetType,
     type MediaScopeType,
+    type StoredMultipartPart,
     softDeleteProcedureMediaAsset,
     updateProcedureMediaAsset,
     updateProcedureMediaUploadSession,
@@ -36,7 +41,6 @@ const DEFAULT_ALLOWED_MIME_TYPES = [
 const DEFAULT_CHUNK_SIZE_BYTES = 5 * 1024 * 1024;
 const DEFAULT_MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024 * 1024;
 const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
-const TMP_UPLOAD_ROOT = path.join(process.cwd(), '.tmp', 'procedure-media');
 
 type ScopeInput = {
     scopeType: MediaScopeType;
@@ -75,20 +79,20 @@ function buildScope(input?: Partial<ScopeInput>): ScopeInput {
     };
 }
 
-async function ensureUploadRoot() {
-    await mkdir(TMP_UPLOAD_ROOT, { recursive: true });
-}
-
-function getSessionDir(uploadId: string) {
-    return path.join(TMP_UPLOAD_ROOT, uploadId);
-}
-
-function getChunkPath(uploadId: string, chunkIndex: number) {
-    return path.join(getSessionDir(uploadId), `${chunkIndex}.part`);
-}
-
-function getCombinedPath(uploadId: string, filename: string) {
-    return path.join(getSessionDir(uploadId), `combined-${filename}`);
+function parseStoredParts(raw: unknown): StoredMultipartPart[] {
+    if (!Array.isArray(raw)) return [];
+    const result: StoredMultipartPart[] = [];
+    for (const entry of raw) {
+        if (!entry || typeof entry !== 'object') continue;
+        const cast = entry as Record<string, unknown>;
+        const partNumber = typeof cast.partNumber === 'number' ? cast.partNumber : null;
+        const etag = typeof cast.etag === 'string' ? cast.etag : null;
+        const sizeBytes = typeof cast.sizeBytes === 'number' ? cast.sizeBytes : 0;
+        if (partNumber !== null && etag) {
+            result.push({ partNumber, etag, sizeBytes });
+        }
+    }
+    return result;
 }
 
 async function assertUploadAllowed(input: {
@@ -256,8 +260,12 @@ export async function initiateProcedureMediaUpload(input: {
 
     const uploadId = randomUUID();
     const safeFileName = sanitizeFileName(input.originalName);
-    await ensureUploadRoot();
-    await mkdir(getSessionDir(uploadId), { recursive: true });
+    const storageFilename = `${Date.now()}-${safeFileName}`;
+
+    const storage = await startManagedMultipartUpload({
+        filename: storageFilename,
+        contentType: input.mimeType,
+    });
 
     const session = await createProcedureMediaUploadSession({
         id: uploadId,
@@ -272,6 +280,9 @@ export async function initiateProcedureMediaUpload(input: {
         chunkSizeBytes: input.chunkSizeBytes ?? DEFAULT_CHUNK_SIZE_BYTES,
         totalChunks: input.totalChunks,
         receivedChunks: [],
+        storageUploadId: storage.storageUploadId,
+        storageObjectKey: storage.objectKey,
+        storageParts: [],
         createdBy: input.actorId ?? null,
         expiresAt: new Date(Date.now() + SESSION_TTL_MS),
     });
@@ -288,6 +299,7 @@ export async function initiateProcedureMediaUpload(input: {
             totalChunks: input.totalChunks,
             scopeType: scope.scopeType,
             scopeId: scope.scopeId,
+            storageObjectKey: storage.objectKey,
         },
     });
 
@@ -325,9 +337,26 @@ export async function storeProcedureMediaChunk(input: {
         throw new Error('Invalid chunk index');
     }
 
-    await ensureUploadRoot();
-    await mkdir(getSessionDir(input.uploadId), { recursive: true });
-    await writeFile(getChunkPath(input.uploadId, input.chunkIndex), input.chunkBuffer);
+    if (!session.storageUploadId || !session.storageObjectKey) {
+        throw new Error('Upload session is missing storage handles');
+    }
+
+    const uploaded = await uploadManagedMultipartPart({
+        objectKey: session.storageObjectKey,
+        storageUploadId: session.storageUploadId,
+        partNumber: input.chunkIndex + 1,
+        buffer: input.chunkBuffer,
+    });
+
+    const existingParts = parseStoredParts(session.storageParts);
+    const nextParts: StoredMultipartPart[] = [
+        ...existingParts.filter((part) => part.partNumber !== uploaded.partNumber),
+        {
+            partNumber: uploaded.partNumber,
+            etag: uploaded.etag,
+            sizeBytes: input.chunkBuffer.byteLength,
+        },
+    ].sort((a, b) => a.partNumber - b.partNumber);
 
     const received = dedupeSortedNumbers([
         ...((session.receivedChunks as number[] | null) ?? []),
@@ -337,6 +366,7 @@ export async function storeProcedureMediaChunk(input: {
     const updated = await updateProcedureMediaUploadSession(input.uploadId, {
         status: 'uploading',
         receivedChunks: received,
+        storageParts: nextParts,
     });
 
     return {
@@ -359,28 +389,27 @@ export async function completeProcedureMediaUpload(input: {
         throw new Error('Upload session not found');
     }
 
+    if (!session.storageUploadId || !session.storageObjectKey) {
+        throw new Error('Upload session is missing storage handles');
+    }
+
     const received = dedupeSortedNumbers((session.receivedChunks as number[] | null) ?? []);
     if (received.length < session.totalChunks) {
         throw new Error('Upload is incomplete');
     }
 
-    const chunkBuffers: Buffer[] = [];
-    for (let i = 0; i < session.totalChunks; i += 1) {
-        const chunkPath = getChunkPath(input.uploadId, i);
-        const chunk = await readFile(chunkPath);
-        chunkBuffers.push(chunk);
+    const parts = parseStoredParts(session.storageParts);
+    if (parts.length < session.totalChunks) {
+        throw new Error('Storage multipart parts are missing');
     }
 
-    const combined = Buffer.concat(chunkBuffers);
-    if (combined.byteLength <= 0) {
-        throw new Error('Combined media is empty');
-    }
-
-    const uploaded = await uploadManagedImageBuffer({
-        filename: `${Date.now()}-${sanitizeFileName(session.filename)}`,
-        buffer: combined,
-        contentType: session.mimeType,
+    const completed = await completeManagedMultipartUpload({
+        objectKey: session.storageObjectKey,
+        storageUploadId: session.storageUploadId,
+        parts,
     });
+
+    const totalBytes = parts.reduce((sum, part) => sum + (part.sizeBytes || 0), 0);
 
     const mediaAsset = await createProcedureMediaAsset({
         procedureId: session.procedureId,
@@ -389,17 +418,17 @@ export async function completeProcedureMediaUpload(input: {
         scopeId: session.scopeId,
         originalName: session.originalName,
         filename: session.filename,
-        url: uploaded.publicUrl,
-        cdnUrl: uploaded.publicUrl,
-        storageKey: uploaded.objectKey,
+        url: completed.publicUrl,
+        cdnUrl: completed.publicUrl,
+        storageKey: completed.objectKey,
         mimeType: session.mimeType,
-        sizeBytes: combined.byteLength,
+        sizeBytes: totalBytes > 0 ? totalBytes : session.totalBytes,
         createdBy: input.actorId ?? session.createdBy ?? null,
     });
 
     await updateProcedureMediaUploadSession(input.uploadId, {
         status: 'completed',
-        assembledPath: getCombinedPath(input.uploadId, session.filename),
+        assembledPath: completed.objectKey,
     });
 
     await insertMediaAuditLog({
@@ -411,13 +440,12 @@ export async function completeProcedureMediaUpload(input: {
             procedureId: session.procedureId,
             mediaId: mediaAsset?.id ?? null,
             mimeType: session.mimeType,
-            sizeBytes: combined.byteLength,
+            sizeBytes: totalBytes,
             scopeType: session.scopeType,
             scopeId: session.scopeId,
+            storageObjectKey: completed.objectKey,
         },
     });
-
-    await rm(getSessionDir(input.uploadId), { recursive: true, force: true });
 
     return mediaAsset;
 }
@@ -428,11 +456,33 @@ export async function abortProcedureMediaUpload(input: { uploadId: string; reque
         return { aborted: false };
     }
 
+    if (session.storageUploadId && session.storageObjectKey) {
+        try {
+            await abortManagedMultipartUpload({
+                objectKey: session.storageObjectKey,
+                storageUploadId: session.storageUploadId,
+            });
+        } catch (error) {
+            // R2 aborts are best-effort — any orphaned parts are reaped by the
+            // bucket's multipart lifecycle. Record the failure but still mark
+            // the session aborted locally so clients can retry cleanly.
+            await insertMediaAuditLog({
+                eventType: 'media.upload.abort.storage_error',
+                requestId: input.requestId,
+                status: 'failure',
+                metadata: {
+                    uploadId: input.uploadId,
+                    procedureId: session.procedureId,
+                    storageObjectKey: session.storageObjectKey,
+                    error: error instanceof Error ? error.message : String(error),
+                },
+            });
+        }
+    }
+
     await updateProcedureMediaUploadSession(input.uploadId, {
         status: 'aborted',
     });
-
-    await rm(getSessionDir(input.uploadId), { recursive: true, force: true });
 
     await insertMediaAuditLog({
         eventType: 'media.upload.aborted',
@@ -586,31 +636,29 @@ export async function updateMediaQuotaPolicy(input: {
 }
 
 export async function validateExistingUploadChunk(input: { uploadId: string; chunkIndex: number }) {
-    const chunkPath = getChunkPath(input.uploadId, input.chunkIndex);
-
-    try {
-        const info = await stat(chunkPath);
-        return {
-            exists: true,
-            sizeBytes: info.size,
-        };
-    } catch {
-        return {
-            exists: false,
-            sizeBytes: 0,
-        };
+    const session = await getProcedureMediaUploadSessionById(input.uploadId);
+    if (!session) {
+        return { exists: false, sizeBytes: 0 };
     }
+
+    const part = parseStoredParts(session.storageParts).find(
+        (entry) => entry.partNumber === input.chunkIndex + 1
+    );
+
+    if (!part) {
+        return { exists: false, sizeBytes: 0 };
+    }
+
+    return { exists: true, sizeBytes: part.sizeBytes };
 }
 
-export async function listUploadChunks(uploadId: string) {
-    try {
-        const entries = await readdir(getSessionDir(uploadId));
-        return entries
-            .filter((item) => item.endsWith('.part'))
-            .map((item) => Number.parseInt(item.replace('.part', ''), 10))
-            .filter((item) => Number.isInteger(item))
-            .sort((a, b) => a - b);
-    } catch {
+export async function listUploadChunks(uploadId: string): Promise<number[]> {
+    const session = await getProcedureMediaUploadSessionById(uploadId);
+    if (!session) {
         return [];
     }
+
+    return parseStoredParts(session.storageParts)
+        .map((part) => part.partNumber - 1)
+        .sort((a, b) => a - b);
 }
