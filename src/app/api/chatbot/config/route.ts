@@ -105,10 +105,11 @@ async function PUTHandler(request: NextRequest) {
                         .map((key) => String(key ?? '').trim())
                         .filter(Boolean)
                   : [],
-            huggingfaceApiKey:
+            huggingfaceApiKey: String(
                 (body.huggingfaceApiKey && !String(body.huggingfaceApiKey).includes('...')
                     ? body.huggingfaceApiKey
-                    : existing?.huggingfaceApiKey) || '',
+                    : existing?.huggingfaceApiKey) || ''
+            ),
             model: resolveHuggingFaceModel(requestedModel),
             systemPrompt: body.systemPrompt || existing?.systemPrompt || '',
             assistantSystemPrompt:
@@ -138,7 +139,15 @@ async function PUTHandler(request: NextRequest) {
 
         invalidateChatbotConfigCache();
 
-        return success({ message: 'Chatbot configuration updated successfully' });
+        const responseConfig = {
+            ...newConfig,
+            huggingfaceApiKey: newConfig.huggingfaceApiKey
+                ? maskKey(newConfig.huggingfaceApiKey)
+                : '',
+            hasHuggingFaceKey: Boolean(newConfig.huggingfaceApiKey),
+        };
+
+        return success(responseConfig);
     } catch (e) {
         log.error('Error updating chatbot config', {
             route: '/api/chatbot/config',

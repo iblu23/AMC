@@ -8,7 +8,7 @@ import { buildOptimizedImageUrl } from '../../utils/responsiveImageUrl';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 const ROTATE_MS = 3500;
-const SEGMENT_COUNT = 3;
+const SEGMENT_COUNT = 2;
 const FOUNDER_GALLERY_BORDER_GRAD =
     'linear-gradient(148deg, rgba(91,59,74,0.5) 0%, rgba(119,82,98,0.5) 18%, rgba(151,124,137,0.5) 38%, rgba(174,145,157,0.5) 52%, rgba(151,124,137,0.5) 66%, rgba(119,82,98,0.5) 82%, rgba(63,33,46,0.5) 100%)';
 const FOUNDER_SEGMENT_TRANSFORMS = {
@@ -163,8 +163,8 @@ const FounderSection = () => {
 
     const count = images.length;
 
-    const [segments, setSegments] = useState<[number, number, number]>([0, 1, 2]);
-    const [segmentKeys, setSegmentKeys] = useState<[number, number, number]>([0, 0, 0]);
+    const [segments, setSegments] = useState<[number, number]>([0, 1]);
+    const [segmentKeys, setSegmentKeys] = useState<[number, number]>([0, 0]);
     const [isHovering, setIsHovering] = useState(false);
     const lastRotatedRef = useRef<number>(-1);
 
@@ -173,12 +173,12 @@ const FounderSection = () => {
             const init = Array.from(
                 { length: SEGMENT_COUNT },
                 (_, i) => i % Math.max(count, 1)
-            ) as [number, number, number];
+            ) as [number, number];
             setSegments(init);
         } else {
-            setSegments([0, 1, 2]);
+            setSegments([0, 1]);
         }
-        setSegmentKeys([0, 0, 0]);
+        setSegmentKeys([0, 0]);
     }, [count]);
 
     useEffect(() => {
@@ -189,12 +189,12 @@ const FounderSection = () => {
                 const segIdx = pickRandomSegment(lastRotatedRef.current);
                 lastRotatedRef.current = segIdx;
                 const newImgIdx = pickRandomImage(count, [...prev]);
-                const next = [...prev] as [number, number, number];
+                const next = [...prev] as [number, number];
                 next[segIdx] = newImgIdx;
                 return next;
             });
             setSegmentKeys((prev) => {
-                const next = [...prev] as [number, number, number];
+                const next = [...prev] as [number, number];
                 const segIdx = lastRotatedRef.current;
                 next[segIdx] = prev[segIdx] + 1;
                 return next;
@@ -301,8 +301,8 @@ const FounderSection = () => {
                                     <div className="absolute inset-0 z-[1] flex items-center justify-center p-2.5 sm:p-3.5 lg:p-4">
                                         <div className="relative h-full w-full overflow-hidden rounded-[1.75rem] sm:rounded-[2rem] lg:rounded-[2.2rem] border border-white/25 bg-gradient-to-br from-white/20 via-white/10 to-black/12 shadow-[0_28px_80px_rgba(46,25,43,0.22)]">
                                             <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-transparent via-transparent to-black/24" />
-                                            <div className="absolute inset-0 grid grid-cols-[1fr_1fr] grid-rows-[1fr_1fr] gap-[3px] p-[3px]">
-                                                {/* Left: tall rectangle spanning 2 rows */}
+                                            <div className="absolute inset-0 grid grid-cols-[1fr_1fr] gap-[3px] p-[3px]">
+                                                {/* Left: tall column */}
                                                 <SegmentCell
                                                     imageUrl={getSegmentImageSrc(
                                                         images[segments[0] % count] ?? {
@@ -323,10 +323,10 @@ const FounderSection = () => {
                                                     imageHeight={
                                                         FOUNDER_SEGMENT_TRANSFORMS.tall.height
                                                     }
-                                                    className="row-span-2 rounded-l-[1.7rem] sm:rounded-l-[1.9rem] lg:rounded-l-[2.1rem] rounded-r-md"
+                                                    className="rounded-l-[1.7rem] sm:rounded-l-[1.9rem] lg:rounded-l-[2.1rem] rounded-r-md"
                                                     sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
                                                 />
-                                                {/* Top-right: square */}
+                                                {/* Right: tall column */}
                                                 <SegmentCell
                                                     imageUrl={getSegmentImageSrc(
                                                         images[segments[1] % count] ?? {
@@ -334,7 +334,7 @@ const FounderSection = () => {
                                                             thumbnailUrl: '',
                                                             alt: '',
                                                         },
-                                                        'square'
+                                                        'tall'
                                                     )}
                                                     imageAlt={
                                                         images[segments[1] % count]?.alt ?? ''
@@ -342,36 +342,12 @@ const FounderSection = () => {
                                                     reducedMotion={prefersReducedMotion}
                                                     segmentKey={`s1-${segmentKeys[1]}`}
                                                     imageWidth={
-                                                        FOUNDER_SEGMENT_TRANSFORMS.square.width
+                                                        FOUNDER_SEGMENT_TRANSFORMS.tall.width
                                                     }
                                                     imageHeight={
-                                                        FOUNDER_SEGMENT_TRANSFORMS.square.height
+                                                        FOUNDER_SEGMENT_TRANSFORMS.tall.height
                                                     }
-                                                    className="rounded-tr-[1.7rem] sm:rounded-tr-[1.9rem] lg:rounded-tr-[2.1rem] rounded-bl-md rounded-br-md rounded-tl-md"
-                                                    sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
-                                                />
-                                                {/* Bottom-right: square */}
-                                                <SegmentCell
-                                                    imageUrl={getSegmentImageSrc(
-                                                        images[segments[2] % count] ?? {
-                                                            url: '',
-                                                            thumbnailUrl: '',
-                                                            alt: '',
-                                                        },
-                                                        'square'
-                                                    )}
-                                                    imageAlt={
-                                                        images[segments[2] % count]?.alt ?? ''
-                                                    }
-                                                    reducedMotion={prefersReducedMotion}
-                                                    segmentKey={`s2-${segmentKeys[2]}`}
-                                                    imageWidth={
-                                                        FOUNDER_SEGMENT_TRANSFORMS.square.width
-                                                    }
-                                                    imageHeight={
-                                                        FOUNDER_SEGMENT_TRANSFORMS.square.height
-                                                    }
-                                                    className="rounded-br-[1.7rem] sm:rounded-br-[1.9rem] lg:rounded-br-[2.1rem] rounded-tl-md rounded-tr-md rounded-bl-md"
+                                                    className="rounded-r-[1.7rem] sm:rounded-r-[1.9rem] lg:rounded-r-[2.1rem] rounded-l-md"
                                                     sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
                                                 />
                                             </div>

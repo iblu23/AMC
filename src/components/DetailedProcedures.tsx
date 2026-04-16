@@ -9,6 +9,9 @@ import { useTranslation } from 'react-i18next';
 import { useProcedureFiltering } from '../hooks/useProcedureFiltering';
 import ProcedureFilters from './ProcedureFilters';
 import ProcedureCard from './ProcedureCard';
+import ProcedureDropdownCarousel, {
+    type ProcedureCarouselGroup,
+} from './ProcedureDropdownCarousel';
 import DoctorSelectionCards from './pricing/DoctorSelectionCards';
 import {
     adminApi,
@@ -69,6 +72,15 @@ type ProcedureItemView = {
     contraindications?: string;
     adverseEvents?: string;
     doctorIds: number[];
+};
+
+const truncateForCarousel = (value: string | undefined, max = 126): string => {
+    const normalized = (value || '').trim().replace(/\s+/g, ' ');
+    if (normalized.length <= max) {
+        return normalized;
+    }
+
+    return `${normalized.slice(0, max - 1)}...`;
 };
 
 const normalizeDoctorIds = (...sources: unknown[]): number[] => {
@@ -545,6 +557,31 @@ const DetailedProcedures = memo(
             [currentLang, pathname, setSelectedProcedure, updateBrowserPath]
         );
 
+        const handleProcedureSelect = useCallback(
+            async (categoryKey: string, subCategoryKey: string | null, itemKey: string) => {
+                let procedureSummary: ProcedureItemView | undefined;
+                const category = categories.find((c) => c.key === categoryKey);
+
+                if (category) {
+                    if (subCategoryKey) {
+                        const subcategory = category.subcategories?.find(
+                            (s) => s.key === subCategoryKey
+                        );
+                        procedureSummary = subcategory?.items.find((i) => i.key === itemKey);
+                    } else {
+                        procedureSummary = category.items?.find((i) => i.key === itemKey);
+                    }
+                }
+
+                if (procedureSummary?.key) {
+                    await openProcedureBySlug(procedureSummary.key, procedureSummary, {
+                        updateUrl: true,
+                    });
+                }
+            },
+            [categories, openProcedureBySlug]
+        );
+
         const handleProcedureClickWithData = async (
             e: React.MouseEvent,
             categoryKey: string,
@@ -553,25 +590,7 @@ const DetailedProcedures = memo(
         ) => {
             e.stopPropagation();
 
-            let procedureSummary: ProcedureItemView | undefined;
-            const category = categories.find((c) => c.key === categoryKey);
-
-            if (category) {
-                if (subCategoryKey) {
-                    const subcategory = category.subcategories?.find(
-                        (s) => s.key === subCategoryKey
-                    );
-                    procedureSummary = subcategory?.items.find((i) => i.key === itemKey);
-                } else {
-                    procedureSummary = category.items?.find((i) => i.key === itemKey);
-                }
-            }
-
-            if (procedureSummary?.key) {
-                await openProcedureBySlug(procedureSummary.key, procedureSummary, {
-                    updateUrl: true,
-                });
-            }
+            await handleProcedureSelect(categoryKey, subCategoryKey, itemKey);
         };
 
         const routeProcedureSlug = useMemo(
@@ -672,6 +691,53 @@ const DetailedProcedures = memo(
             }
             return results;
         }, [isSearchActive, filteredCategories]);
+
+        const procedureCarouselGroups = useMemo<ProcedureCarouselGroup[]>(() => {
+            return filteredCategories
+                .map((category) => {
+                    const directItems = (category.items || []).map((item) => ({
+                        id: `${category.key}-root-${item.key}`,
+                        categoryKey: category.key,
+                        subCategoryKey: null,
+                        itemKey: item.key,
+                        title: item.name || item.key,
+                        description: truncateForCarousel(item.description),
+                        image: item.image,
+                        steps: [
+                            item.preparations ? 'Preparation guidance' : 'Pre-consultation review',
+                            item.requirements ? 'Eligibility assessment' : 'Procedure planning',
+                            item.adverseEvents ? 'Aftercare monitoring' : 'Recovery guidance',
+                        ],
+                    }));
+
+                    const subcategoryItems = (category.subcategories || []).flatMap((sub) =>
+                        sub.items.map((item) => ({
+                            id: `${category.key}-${sub.key}-${item.key}`,
+                            categoryKey: category.key,
+                            subCategoryKey: sub.key,
+                            itemKey: item.key,
+                            title: item.name || item.key,
+                            description: truncateForCarousel(item.description),
+                            image: item.image,
+                            steps: [
+                                item.preparations
+                                    ? 'Preparation guidance'
+                                    : 'Pre-consultation review',
+                                item.requirements ? 'Eligibility assessment' : 'Procedure planning',
+                                item.adverseEvents ? 'Aftercare monitoring' : 'Recovery guidance',
+                            ],
+                        }))
+                    );
+
+                    return {
+                        key: category.key,
+                        label: category.name,
+                        description: `Browse ${category.name} treatments with concise care steps.`,
+                        items: [...directItems, ...subcategoryItems],
+                    };
+                })
+                .filter((group) => group.items.length > 0);
+        }, [filteredCategories]);
 
         const handleModalClose = useCallback(() => {
             setSelectedProcedure(null);
@@ -843,6 +909,17 @@ const DetailedProcedures = memo(
 
                         {/* Procedure Listings */}
                         <div data-bp="procedure-filters">
+                            {procedureCarouselGroups.length > 0 && !isSearchActive && (
+                                <ProcedureDropdownCarousel
+                                    groups={procedureCarouselGroups}
+                                    onSelectItem={handleProcedureSelect}
+                                    ariaLabel={t(
+                                        'proceduresDetailed.dropdownCarouselLabel',
+                                        'Procedure cards carousel'
+                                    )}
+                                />
+                            )}
+
                             {!hasFilteredResults ? (
                                 <div className="rounded-[1.25rem] border border-white/25 bg-white/30 backdrop-blur-2xl px-6 py-12 text-center shadow-[0_12px_40px_-16px_rgba(45,32,44,0.12),inset_0_1px_0_rgba(255,255,255,0.35)]">
                                     <p className="text-[13px] leading-relaxed text-[#6A4A58]">

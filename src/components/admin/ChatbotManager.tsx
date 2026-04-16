@@ -46,6 +46,18 @@ const HUGGINGFACE_MODELS = [
     { value: 'Qwen/Qwen2.5-1.5B-Instruct', label: 'Qwen 2.5 1.5B Instruct (Fast)' },
 ];
 
+function isChatbotConfigPayload(value: unknown): value is ChatbotConfig {
+    if (!value || typeof value !== 'object') return false;
+    const candidate = value as Partial<ChatbotConfig>;
+    return (
+        typeof candidate.enabled === 'boolean' &&
+        candidate.provider === 'huggingface' &&
+        typeof candidate.model === 'string' &&
+        typeof candidate.maxTokens === 'number' &&
+        typeof candidate.temperature === 'number'
+    );
+}
+
 export default function ChatbotManager() {
     const params = useParams<{ locale?: string }>();
     const adminLocale =
@@ -154,7 +166,7 @@ export default function ChatbotManager() {
             const response = await adminApi.updateChatbotConfig(updateData);
             logger.log('Chatbot config save response:', response);
 
-            if (response.data) {
+            if (isChatbotConfigPayload(response.data)) {
                 setConfig(response.data);
                 setHuggingfaceApiKeyInput('');
                 setMessage({ type: 'success', text: 'Chatbot configuration saved successfully' });
@@ -162,7 +174,7 @@ export default function ChatbotManager() {
                 logger.log('No data in response:', response);
                 setMessage({
                     type: 'error',
-                    text: 'Configuration saved but no confirmation received',
+                    text: 'Configuration save failed due to invalid server response',
                 });
             }
         } catch (error) {
@@ -270,7 +282,7 @@ export default function ChatbotManager() {
     return (
         <div className="max-w-4xl mx-auto space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
                     <Bot className="w-8 h-8 text-[#1D5394]" />
                     <div>
@@ -284,7 +296,7 @@ export default function ChatbotManager() {
                 <button
                     onClick={handleSave}
                     disabled={saving}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] disabled:opacity-50 transition-colors"
+                    className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#1D5394] px-5 py-2.5 text-white transition-colors hover:bg-[#174680] disabled:opacity-50 sm:w-auto"
                 >
                     <Save size={18} />
                     {saving ? 'Saving...' : 'Save Configuration'}
