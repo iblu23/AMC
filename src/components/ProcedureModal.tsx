@@ -214,44 +214,24 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                             )}
                         </div>
 
-                        {selectedItem.image && (
-                            <div className="relative mb-10 overflow-hidden rounded-[1.65rem] border border-[#d0b084]/55 dark:border-[#8f6942]/55 aspect-[16/10] md:aspect-[21/9] shadow-[0_18px_46px_rgba(79,48,20,0.24)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.5)]">
-                                <div className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-[#22160e]/45 via-transparent to-white/10 dark:from-black/45 dark:via-transparent dark:to-white/5" />
-                                <SharedElement
-                                    layoutId={`procedure-image-${procedureLayoutKey}`}
-                                    className="w-full h-full"
-                                >
-                                    <SmartImage
-                                        src={resolveMediaUrl(selectedItem.image || '')}
-                                        fallbackSrc="/images/procedures/general.webp"
-                                        alt={selectedItem.title}
-                                        className="w-full h-full object-cover"
-                                        fill
-                                        sizes="(max-width: 768px) 100vw, 80vw"
-                                        criticalVisual
-                                    />
-                                </SharedElement>
-                            </div>
-                        )}
-
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
                             <div className="lg:col-span-2 space-y-10 min-w-0">
-                                <section className="rounded-[1.7rem] border border-[rgba(206,163,120,0.20)] dark:border-[rgba(119,82,98,0.28)] backdrop-blur-[8px] bg-gradient-to-br from-[rgba(255,253,250,0.75)] to-[rgba(252,248,242,0.70)] dark:from-[rgba(34,20,28,0.82)] dark:to-[rgba(26,14,22,0.78)] shadow-[0_2px_16px_rgba(46,25,43,0.04),inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[0_2px_16px_rgba(0,0,0,0.30),inset_0_1px_0_rgba(255,255,255,0.05)] px-5 py-6 sm:px-7 sm:py-8">
-                                    <div className="mb-4 flex items-center gap-2 text-black dark:text-[#dcbe95] font-semibold text-lg">
-                                        <Info size={22} />
-                                        <h3>{t('procedureModal.aboutTitle')}</h3>
-                                    </div>
-                                    <div className="max-w-none space-y-4 text-black dark:text-[#e0c8aa]">
-                                        <p className="text-base sm:text-lg font-normal leading-relaxed">
-                                            {selectedItem.description}
-                                        </p>
-
-                                        {selectedItem.longDescription && (
-                                            <div className="whitespace-pre-line text-sm sm:text-base leading-relaxed">
-                                                {selectedItem.longDescription}
-                                            </div>
-                                        )}
-                                    </div>
+                                <section className="relative overflow-hidden rounded-[1.65rem] border border-[#d0b084]/55 dark:border-[#8f6942]/55 aspect-[16/10] md:aspect-[21/9] shadow-[0_18px_46px_rgba(79,48,20,0.24)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.5)]">
+                                    <div className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-[#22160e]/45 via-transparent to-white/10 dark:from-black/45 dark:via-transparent dark:to-white/5" />
+                                    <SharedElement
+                                        layoutId={`procedure-image-${procedureLayoutKey}`}
+                                        className="w-full h-full"
+                                    >
+                                        <SmartImage
+                                            src={resolveMediaUrl(selectedItem.image || '')}
+                                            fallbackSrc="/images/procedures/general.webp"
+                                            alt={selectedItem.title}
+                                            className="w-full h-full object-cover"
+                                            fill
+                                            sizes="(max-width: 768px) 100vw, 80vw"
+                                            criticalVisual
+                                        />
+                                    </SharedElement>
                                 </section>
 
                                 {selectedItem.steps && selectedItem.steps.length > 0 && (

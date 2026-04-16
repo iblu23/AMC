@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import SmartImage from '@/components/images/SmartImage';
 import { cn } from '@/design-system/utils/cn';
 import type { TreatmentStructuredSection } from '@/features/procedures/utils/treatmentStructuredSections';
+import StructuredSectionImageCarousel from './StructuredSectionImageCarousel';
 
 interface TreatmentStructuredSectionsPanelProps {
     sections: TreatmentStructuredSection[];
@@ -134,22 +134,10 @@ export default function TreatmentStructuredSectionsPanel({
                                         </ul>
                                     ) : null}
                                     {section.media.length > 0 ? (
-                                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                            {section.media.map((m, idx) => (
-                                                <div
-                                                    key={`${section.id}-media-${idx}`}
-                                                    className="relative aspect-[4/3] overflow-hidden rounded-xl border border-white/60"
-                                                >
-                                                    <SmartImage
-                                                        src={m.url}
-                                                        alt={m.alt || section.title}
-                                                        fill
-                                                        sizes="(max-width: 640px) 100vw, 50vw"
-                                                        className="object-cover"
-                                                    />
-                                                </div>
-                                            ))}
-                                        </div>
+                                        <StructuredSectionImageCarousel
+                                            items={section.media}
+                                            sectionTitle={section.title}
+                                        />
                                     ) : null}
                                 </div>
                             ) : null}

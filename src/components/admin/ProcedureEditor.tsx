@@ -26,6 +26,7 @@ import {
     Layers,
     Info,
     Link2,
+    Sparkles,
 } from 'lucide-react';
 import ProcedureCategorySelect from './ProcedureCategorySelect';
 import ProcedureImagePicker from './ProcedureImagePicker';
@@ -173,6 +174,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
     const [slugOverrideConfirmed, setSlugOverrideConfirmed] = useState(false);
     const [slugOverrideReason, setSlugOverrideReason] = useState('');
     const [seoOverrideJustification, setSeoOverrideJustification] = useState('');
+    const [manualSeoEditorOpen, setManualSeoEditorOpen] = useState(false);
+    const [manualSeoDraft, setManualSeoDraft] = useState('');
+    const [manualSeoError, setManualSeoError] = useState<string | null>(null);
     const [aiPrompts, setAiPrompts] = useState({
         prompt10002: '',
         prompt10003: '',
@@ -2326,6 +2330,124 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                 onSlugChange={setProcedureSlug}
                             />
 
+                            <div className="rounded-lg border border-[#DDE2E8] bg-white p-4">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <div>
+                                        <h4 className="text-sm font-semibold text-[#1A2332]">
+                                            Manual SEO data editor
+                                        </h4>
+                                        <p className="mt-1 text-xs text-[#5A6A7E]">
+                                            Optional: review and edit generated SEO as raw JSON before
+                                            saving.
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            if (!manualSeoEditorOpen) {
+                                                setManualSeoDraft(JSON.stringify(seoData, null, 2));
+                                                setManualSeoError(null);
+                                            }
+                                            setManualSeoEditorOpen((prev) => !prev);
+                                        }}
+                                        className="rounded-lg border border-[#C9D4E2] bg-white px-3 py-1.5 text-xs font-medium text-[#1A2332] transition-colors hover:bg-[#F4F7FA]"
+                                    >
+                                        {manualSeoEditorOpen ? 'Hide manual editor' : 'Edit SEO manually'}
+                                    </button>
+                                </div>
+                                {manualSeoEditorOpen && (
+                                    <div className="mt-3 space-y-3">
+                                        <textarea
+                                            value={manualSeoDraft}
+                                            onChange={(e) => setManualSeoDraft(e.target.value)}
+                                            rows={12}
+                                            className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-xs font-mono text-[#1A2332]"
+                                        />
+                                        {manualSeoError && (
+                                            <p className="text-xs text-[#8B2E2E]">{manualSeoError}</p>
+                                        )}
+                                        <div className="flex flex-wrap gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setManualSeoDraft(JSON.stringify(seoData, null, 2));
+                                                    setManualSeoError(null);
+                                                }}
+                                                className="rounded-lg border border-[#DDE2E8] bg-white px-3 py-1.5 text-xs font-medium text-[#5A6A7E] transition-colors hover:bg-[#F4F7FA]"
+                                            >
+                                                Reset draft
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    try {
+                                                        const parsed = JSON.parse(
+                                                            manualSeoDraft
+                                                        ) as Partial<SeoFormData>;
+                                                        const nextSeoData: SeoFormData = {
+                                                            seo_title:
+                                                                typeof parsed.seo_title === 'string'
+                                                                    ? parsed.seo_title
+                                                                    : '',
+                                                            seo_description:
+                                                                typeof parsed.seo_description ===
+                                                                'string'
+                                                                    ? parsed.seo_description
+                                                                    : '',
+                                                            seo_keywords:
+                                                                typeof parsed.seo_keywords ===
+                                                                'string'
+                                                                    ? parsed.seo_keywords
+                                                                    : '',
+                                                            canonical_url:
+                                                                typeof parsed.canonical_url ===
+                                                                'string'
+                                                                    ? parsed.canonical_url
+                                                                    : '',
+                                                            og_title:
+                                                                typeof parsed.og_title === 'string'
+                                                                    ? parsed.og_title
+                                                                    : '',
+                                                            og_description:
+                                                                typeof parsed.og_description ===
+                                                                'string'
+                                                                    ? parsed.og_description
+                                                                    : '',
+                                                            og_image_alt:
+                                                                typeof parsed.og_image_alt ===
+                                                                'string'
+                                                                    ? parsed.og_image_alt
+                                                                    : '',
+                                                            image_alt:
+                                                                typeof parsed.image_alt === 'string'
+                                                                    ? parsed.image_alt
+                                                                    : '',
+                                                            schema_markup:
+                                                                typeof parsed.schema_markup ===
+                                                                'string'
+                                                                    ? parsed.schema_markup
+                                                                    : '',
+                                                        };
+                                                        setSeoData(nextSeoData);
+                                                        setManualSeoError(null);
+                                                        setSuccess(
+                                                            'Manual SEO data applied. Review publish validation before saving.'
+                                                        );
+                                                    } catch (_error) {
+                                                        setManualSeoError(
+                                                            'Invalid JSON. Fix formatting and try again.'
+                                                        );
+                                                    }
+                                                }}
+                                                className="rounded-lg bg-[#1D5394] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#174680]"
+                                            >
+                                                Apply manual SEO data
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
                             <div className="border-t border-[#DDE2E8] pt-5">
                                 <h4 className="text-sm font-semibold text-[#1A2332]">
                                     SEO — publikacja (walidacja)
@@ -2515,9 +2637,20 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             />
 
                             <div className="rounded-lg border border-[#DDE2E8] bg-white p-3 space-y-3">
-                                <div className="flex items-center gap-2 text-sm font-semibold text-[#1A2332]">
-                                    <Link2 size={16} />
-                                    Phase 7 Internal Linking Inputs
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2 text-sm font-semibold text-[#1A2332]">
+                                        <Link2 size={16} />
+                                        Phase 7 Internal Linking Inputs
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={handleGeneratePhase7InternalLinking}
+                                        disabled={generatingPhase7 || orchestrationRunning}
+                                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#B8D4C2] bg-[#F3FBF6] px-3 py-1.5 text-xs font-medium text-[#1E5C3B] transition-colors hover:bg-[#E8F7EE] disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        <Sparkles size={14} />
+                                        {generatingPhase7 ? 'Auto generating...' : 'AI Auto Generate'}
+                                    </button>
                                 </div>
                                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                                     <input
@@ -2648,9 +2781,20 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             </div>
 
                             <div className="rounded-lg border border-[#DDE2E8] bg-white p-3 space-y-3">
-                                <div className="flex items-center gap-2 text-sm font-semibold text-[#1A2332]">
-                                    <Info size={16} />
-                                    Phase 8 E-E-A-T Trust Inputs
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2 text-sm font-semibold text-[#1A2332]">
+                                        <Info size={16} />
+                                        Phase 8 E-E-A-T Trust Inputs
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={handleGeneratePhase8EeatModule}
+                                        disabled={generatingPhase8 || orchestrationRunning}
+                                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#CFAF6B]/60 bg-[#FFF8E8] px-3 py-1.5 text-xs font-medium text-[#6A4A12] transition-colors hover:bg-[#FEEFCD] disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        <Sparkles size={14} />
+                                        {generatingPhase8 ? 'Auto generating...' : 'AI Auto Generate'}
+                                    </button>
                                 </div>
 
                                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">

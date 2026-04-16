@@ -1,6 +1,10 @@
 'use client';
 
+import { useState } from 'react';
+import Image from 'next/image';
 import type { ProcedureFaqModuleData } from '@/features/procedures/faqModule';
+import { adminApi } from '@/services/adminApi';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 import {
     GripVertical,
     Plus,
@@ -10,6 +14,7 @@ import {
     ChevronUp,
     Sparkles,
     Loader2,
+    ImagePlus,
 } from 'lucide-react';
 import ProcedureFaqModuleEditor from './ProcedureFaqModuleEditor';
 
@@ -105,6 +110,7 @@ export default function ProcedureStructuredSectionsEditor({
     generatingFaqSectionId = null,
 }: ProcedureStructuredSectionsEditorProps) {
     const sortedSections = [...sections].sort((a, b) => a.order - b.order);
+    const [uploadingSectionIds, setUploadingSectionIds] = useState<Record<string, boolean>>({});
 
     const commit = (next: ProcedureStructuredSection[]) => {
         onChange(next.map((section, index) => ({ ...section, order: index })));
@@ -130,6 +136,8 @@ export default function ProcedureStructuredSectionsEditor({
             ...source,
             id: `section-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
             title: `${source.title} Copy`,
+            bullets: [...(source.bullets ?? [])],
+            media: [...(source.media ?? [])],
             isCollapsed: false,
         };
 
@@ -137,6 +145,55 @@ export default function ProcedureStructuredSectionsEditor({
         const next = [...sortedSections];
         next.splice(index + 1, 0, clone);
         commit(next);
+    };
+
+    const setSectionUploading = (sectionId: string, uploading: boolean) => {
+        setUploadingSectionIds((prev) => ({ ...prev, [sectionId]: uploading }));
+    };
+
+    const reorderSectionMedia = (
+        sectionId: string,
+        fromIndex: number,
+        toIndex: number,
+        currentMedia: Array<{ url: string; alt: string }>
+    ) => {
+        if (
+            fromIndex < 0 ||
+            toIndex < 0 ||
+            fromIndex >= currentMedia.length ||
+            toIndex >= currentMedia.length ||
+            fromIndex === toIndex
+        ) {
+            return;
+        }
+
+        const nextMedia = [...currentMedia];
+        const [moved] = nextMedia.splice(fromIndex, 1);
+        nextMedia.splice(toIndex, 0, moved);
+        updateSection(sectionId, { media: nextMedia });
+    };
+
+    const handleMediaUpload = async (sectionId: string, files: FileList | null) => {
+        if (!files || files.length === 0) return;
+        const selectedFiles = Array.from(files);
+        setSectionUploading(sectionId, true);
+        try {
+            const uploaded = await adminApi.uploadImages(selectedFiles, 'procedures-sections');
+            const uploadedMedia = (uploaded.data || []).map((image) => ({
+                url: image.url,
+                alt: image.alt_text || '',
+            }));
+
+            const targetSection = sortedSections.find((section) => section.id === sectionId);
+            if (!targetSection) return;
+            updateSection(sectionId, {
+                media: [...(targetSection.media ?? []), ...uploadedMedia],
+            });
+        } catch (error) {
+            console.error('Failed to upload section images', error);
+        } finally {
+            setSectionUploading(sectionId, false);
+        }
     };
 
     const moveSection = (id: string, direction: 'up' | 'down') => {
@@ -324,6 +381,127 @@ export default function ProcedureStructuredSectionsEditor({
                                     className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
                                     placeholder="Optional CTA"
                                 />
+                                <div className="rounded-lg border border-[#D4DCE5] bg-[#F9FBFD] p-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <span className="text-xs font-medium text-[#5A6A7E]">
+                                            Section image carousel
+                                        </span>
+                                        <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#D4DCE5] bg-white px-2.5 py-1.5 text-xs text-[#2D202C] transition-colors hover:bg-[#F4F7FA]">
+                                            {uploadingSectionIds[section.id] ? (
+                                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                            ) : (
+                                                <ImagePlus className="h-3.5 w-3.5" />
+                                            )}
+                                            Upload multiple
+                                            <input
+                                                type="file"
+                                                accept="image/*"
+                                                multiple
+                                                className="hidden"
+                                                disabled={Boolean(uploadingSectionIds[section.id])}
+                                                onChange={(event) => {
+                                                    void handleMediaUpload(
+                                                        section.id,
+                                                        event.target.files
+                                                    );
+                                                    event.target.value = '';
+                                                }}
+                                            />
+                                        </label>
+                                    </div>
+                                    {section.media.length > 0 ? (
+                                        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                            {section.media.map((mediaItem, mediaIndex) => (
+                                                <div
+                                                    key={`${section.id}-media-admin-${mediaIndex}`}
+                                                    draggable
+                                                    onDragStart={(event) => {
+                                                        event.dataTransfer.setData(
+                                                            'text/section-media-from-index',
+                                                            String(mediaIndex)
+                                                        );
+                                                        event.dataTransfer.effectAllowed = 'move';
+                                                    }}
+                                                    onDragOver={(event) => {
+                                                        event.preventDefault();
+                                                        event.dataTransfer.dropEffect = 'move';
+                                                    }}
+                                                    onDrop={(event) => {
+                                                        event.preventDefault();
+                                                        const rawFromIndex = event.dataTransfer.getData(
+                                                            'text/section-media-from-index'
+                                                        );
+                                                        const fromIndex = Number(rawFromIndex);
+                                                        if (!Number.isFinite(fromIndex)) return;
+                                                        reorderSectionMedia(
+                                                            section.id,
+                                                            fromIndex,
+                                                            mediaIndex,
+                                                            section.media
+                                                        );
+                                                    }}
+                                                    className="rounded-lg border border-[#E2E8F0] bg-white p-2"
+                                                >
+                                                    <div className="relative mb-2 aspect-[4/3] overflow-hidden rounded-md bg-[#EEF2F7]">
+                                                        <Image
+                                                            src={resolveMediaUrl(mediaItem.url)}
+                                                            alt={
+                                                                mediaItem.alt ||
+                                                                `${section.title} image ${mediaIndex + 1}`
+                                                            }
+                                                            fill
+                                                            sizes="(max-width: 640px) 100vw, 50vw"
+                                                            className="h-full w-full object-cover"
+                                                            unoptimized
+                                                        />
+                                                    </div>
+                                                    <input
+                                                        aria-label={`Alt text for section image ${mediaIndex + 1}`}
+                                                        value={mediaItem.alt}
+                                                        onChange={(event) =>
+                                                            updateSection(section.id, {
+                                                                media: section.media.map(
+                                                                    (entry, entryIndex) =>
+                                                                        entryIndex === mediaIndex
+                                                                            ? {
+                                                                                  ...entry,
+                                                                                  alt: event.target
+                                                                                      .value,
+                                                                              }
+                                                                            : entry
+                                                                ),
+                                                            })
+                                                        }
+                                                        className="w-full rounded-md border border-[#D4DCE5] px-2 py-1.5 text-xs"
+                                                        placeholder="Image alt text (recommended)"
+                                                    />
+                                                    <p className="mt-1 text-[11px] text-[#8FA0B4]">
+                                                        Drag to reorder
+                                                    </p>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            updateSection(section.id, {
+                                                                media: section.media.filter(
+                                                                    (_, entryIndex) =>
+                                                                        entryIndex !== mediaIndex
+                                                                ),
+                                                            })
+                                                        }
+                                                        className="mt-2 text-xs font-medium text-red-600 hover:text-red-700"
+                                                    >
+                                                        Remove image
+                                                    </button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <p className="mt-2 text-xs text-[#7B899A]">
+                                            Upload 1+ images to display a section carousel on the
+                                            frontend.
+                                        </p>
+                                    )}
+                                </div>
                             </div>
                         )}
 
