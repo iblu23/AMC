@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { X, Clock, ClipboardList, Users, Layers, Info, AlertTriangle, Shield } from 'lucide-react';
+import { X, Clock, ClipboardList, Users, Layers, AlertTriangle, Shield } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SmartImage from '@/components/images/SmartImage';
 import { useFocusTrap } from '../hooks/useFocusTrap';
@@ -144,7 +144,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                     }
                     onClick={(e) => e.stopPropagation()}
                     transition={springTransition}
-                    className="relative w-full max-w-6xl max-h-[96vh] overflow-hidden rounded-[2rem] sm:rounded-[2.65rem] border border-[rgba(206,163,120,0.22)] dark:border-[rgba(119,82,98,0.30)] backdrop-blur-[24px] bg-gradient-to-br from-[rgba(255,253,250,0.96)] via-[rgba(252,248,242,0.93)] to-[rgba(250,245,238,0.91)] dark:from-[rgba(28,15,22,0.97)] dark:via-[rgba(22,11,18,0.95)] dark:to-[rgba(16,8,14,0.93)] shadow-[0_40px_100px_rgba(14,7,12,0.22),0_12px_40px_rgba(46,25,43,0.10),inset_0_1px_0_rgba(255,255,255,0.90)] dark:shadow-[0_40px_100px_rgba(0,0,0,0.72),0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.07)]"
+                    className="relative w-full max-w-6xl max-h-[96vh] overflow-hidden isolate rounded-[2rem] sm:rounded-[2.65rem] border border-[rgba(206,163,120,0.22)] dark:border-[rgba(119,82,98,0.30)] backdrop-blur-[24px] bg-gradient-to-br from-[rgba(255,253,250,0.96)] via-[rgba(252,248,242,0.93)] to-[rgba(250,245,238,0.91)] dark:from-[rgba(28,15,22,0.97)] dark:via-[rgba(22,11,18,0.95)] dark:to-[rgba(16,8,14,0.93)] shadow-[0_40px_100px_rgba(14,7,12,0.22),0_12px_40px_rgba(46,25,43,0.10),inset_0_1px_0_rgba(255,255,255,0.90)] dark:shadow-[0_40px_100px_rgba(0,0,0,0.72),0_12px_40px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.07)]"
                 >
                     {/* Ambient glow layer (DESIGN.md Layer 0) */}
                     <div
@@ -175,7 +175,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                         <X size={24} aria-hidden="true" />
                     </button>
 
-                    <div className="relative z-10 max-h-[96vh] overflow-y-auto p-5 sm:p-8 md:p-10 lg:p-12">
+                    <div className="relative z-10 max-h-[96vh] overflow-y-auto amc-modal-scrollbar p-5 sm:p-8 md:p-10 lg:p-12">
                         <header className="mb-8 sm:mb-10">
                             {selectedItem.subcategory && (
                                 <span className="mb-2 block text-[0.65rem] sm:text-xs font-semibold uppercase tracking-[0.26em] text-[#8b6948] dark:text-[#d1b182]">
@@ -341,8 +341,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                                                 src={
                                                                     resolveMediaUrl(
                                                                         staff.image_url || ''
-                                                                    ) ||
-                                                                    '/images/logo/logo.webp'
+                                                                    ) || '/images/logo/logo.webp'
                                                                 }
                                                                 fallbackSrc="/images/logo/logo.webp"
                                                                 alt={staff.name}

@@ -452,6 +452,37 @@ textarea {
     -webkit-tap-highlight-color: transparent;
 }
 
+/* ── AMC modal cross-browser utilities ── */
+/* 1. dvh with 100vh fallback — Firefox <110 and Safari <15.4 lack dvh support */
+.amc-modal-max-h {
+    max-height: calc(100vh - 0.5rem);
+    max-height: calc(100dvh - 0.5rem);
+}
+
+/* 2. Hide outer overlay scrollbar — inner dialog handles its own scroll */
+.amc-modal-overlay {
+    scrollbar-width: none; /* Firefox */
+}
+.amc-modal-overlay::-webkit-scrollbar {
+    display: none; /* Chrome, Safari */
+}
+
+/* 3. Thin branded scrollbar for modal content scroll areas */
+.amc-modal-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(119, 82, 98, 0.25) transparent;
+}
+.amc-modal-scrollbar::-webkit-scrollbar {
+    width: 4px;
+}
+.amc-modal-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(119, 82, 98, 0.25);
+    border-radius: 2px;
+}
+.amc-modal-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
 /* ── Nav pill dusty mauve glow border on focus-visible (a11y) ── */
 .nav-glow-pill:focus-visible {
     outline: none;
