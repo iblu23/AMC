@@ -728,30 +728,17 @@ const DetailedProcedures = memo(
             );
         }
 
-        if (filteredCategories.length === 0) {
+        if (categories.length === 0 && !hasActiveFilters) {
             return (
                 <section className="py-6 overflow-hidden bg-transparent">
                     <div className="text-center py-12 text-gray-500">
-                        <p>
-                            {searchQuery.trim().length > 0
-                                ? t('pricing.noSearchResults', 'No procedures match your search.')
-                                : 'Brak dostępnych zabiegów.'}
-                        </p>
-                        {searchQuery.trim().length > 0 && (
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setSearchQuery('');
-                                }}
-                                className="mt-4 text-sm font-semibold text-[#866877] underline underline-offset-4 decoration-[#866877]/40 transition-colors duration-150 hover:text-[#775262]"
-                            >
-                                {t('pricing.clearFilters', 'Clear filters')}
-                            </button>
-                        )}
+                        <p>{t('pricing.noProceduresAvailable', 'Brak dostępnych zabiegów.')}</p>
                     </div>
                 </section>
             );
         }
+
+        const hasFilteredResults = filteredCategories.length > 0;
 
         return (
             <section className="py-6 overflow-hidden bg-transparent">
@@ -856,7 +843,28 @@ const DetailedProcedures = memo(
 
                         {/* Procedure Listings */}
                         <div data-bp="procedure-filters">
-                            {isSearchActive ? (
+                            {!hasFilteredResults ? (
+                                <div className="rounded-[1.25rem] border border-white/25 bg-white/30 backdrop-blur-2xl px-6 py-12 text-center shadow-[0_12px_40px_-16px_rgba(45,32,44,0.12),inset_0_1px_0_rgba(255,255,255,0.35)]">
+                                    <p className="text-[13px] leading-relaxed text-[#6A4A58]">
+                                        {isSearchActive
+                                            ? t(
+                                                  'pricing.noSearchResults',
+                                                  'No procedures match your search.'
+                                              )
+                                            : t(
+                                                  'pricing.noDoctorResults',
+                                                  'No procedures match the selected physician.'
+                                              )}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={clearInteractiveFilters}
+                                        className="mt-4 text-[11px] font-bold uppercase tracking-[0.16em] text-[#775262] underline underline-offset-4 decoration-[#866877]/40 transition-colors duration-150 hover:text-[#5B3B4A]"
+                                    >
+                                        {t('pricing.clearFilters', 'Clear filters')}
+                                    </button>
+                                </div>
+                            ) : isSearchActive ? (
                                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-3.5">
                                     {flatSearchResults.map(
                                         ({ categoryKey, subCategoryKey, item }, idx) => (
