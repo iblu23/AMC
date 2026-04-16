@@ -3,6 +3,7 @@
 import { logger } from '@/lib/client-logger';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ArrowRight, Check, ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -18,6 +19,7 @@ interface StaffMember {
     name: string;
     title: string;
     specialization?: string;
+    image_url?: string | null;
 }
 
 export default function Consultation() {
@@ -202,9 +204,27 @@ export default function Consultation() {
                                                     />
 
                                                     <div className="flex items-center gap-4 px-6 py-5 pl-7 relative z-10">
-                                                        <div className="w-12 h-12 rounded-full bg-[hsl(var(--secondary)/0.5)] backdrop-blur-sm flex items-center justify-center text-[hsl(var(--primary))] text-lg font-semibold flex-shrink-0 border border-[hsl(var(--border)/0.5)]">
-                                                            {staffMember.name.charAt(0)}
-                                                        </div>
+                                                        {staffMember.image_url ? (
+                                                            <div
+                                                                className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 border border-[hsl(var(--border)/0.5)]"
+                                                                style={{
+                                                                    boxShadow:
+                                                                        '0 0 0 2px rgba(174,145,157,0.35), 0 0 0 1px rgba(119,82,98,0.15)',
+                                                                }}
+                                                            >
+                                                                <Image
+                                                                    src={staffMember.image_url}
+                                                                    alt={staffMember.name}
+                                                                    width={48}
+                                                                    height={48}
+                                                                    className="object-cover w-full h-full"
+                                                                />
+                                                            </div>
+                                                        ) : (
+                                                            <div className="w-12 h-12 rounded-full bg-[hsl(var(--secondary)/0.5)] backdrop-blur-sm flex items-center justify-center text-[hsl(var(--primary))] text-lg font-semibold flex-shrink-0 border border-[hsl(var(--border)/0.5)]">
+                                                                {staffMember.name.charAt(0)}
+                                                            </div>
+                                                        )}
                                                         <div className="flex-1 min-w-0">
                                                             <h3
                                                                 className={
