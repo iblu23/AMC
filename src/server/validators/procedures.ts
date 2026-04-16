@@ -80,6 +80,10 @@ const structuredSectionSchema = z.object({
     body: z.string().trim().max(20000).optional().nullable(),
     bullets: z.array(z.string().trim().min(1).max(500)).max(20).optional().default([]),
     cta: z.string().trim().max(200).optional().nullable(),
+    emoji: z.enum(['🩺', '✨', '🔬', '🛡️']).optional().nullable(),
+    trustStatement: z.string().trim().max(500).optional().nullable(),
+    openBulletStyle: z.boolean().optional(),
+    seoKeywords: z.array(z.string().trim().min(1).max(120)).max(20).optional().default([]),
     media: z
         .array(
             z.object({

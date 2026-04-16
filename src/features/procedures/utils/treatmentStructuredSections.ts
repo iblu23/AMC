@@ -1,4 +1,4 @@
-import type { ProcedureStructuredSection } from '@/services/adminApi/types';
+import type { ProcedureStructuredSection, ProcedureSectionEmoji } from '@/services/adminApi/types';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 export type TreatmentStructuredSectionType = ProcedureStructuredSection['type'];
@@ -23,6 +23,10 @@ export interface TreatmentStructuredSection {
     order: number;
     isCollapsed: boolean;
     media: TreatmentStructuredSectionMediaItem[];
+    emoji?: ProcedureSectionEmoji;
+    trustStatement?: string;
+    openBulletStyle?: boolean;
+    seoKeywords?: string[];
 }
 
 /**
@@ -86,6 +90,7 @@ function hasRenderableContent(section: TreatmentStructuredSection): boolean {
     if (section.bullets.length > 0) return true;
     if (section.cta.trim().length > 0) return true;
     if (section.media.length > 0) return true;
+    if (section.trustStatement && section.trustStatement.trim().length > 0) return true;
     return false;
 }
 
@@ -117,6 +122,13 @@ export function normalizeStructuredSectionsForModal(
             cta: (s.cta || '').trim(),
             order: typeof s.order === 'number' ? s.order : index,
             isCollapsed: Boolean(s.isCollapsed),
+            emoji: s.emoji ?? undefined,
+            trustStatement:
+                typeof s.trustStatement === 'string' ? s.trustStatement.trim() : undefined,
+            openBulletStyle: s.openBulletStyle ?? undefined,
+            seoKeywords: Array.isArray(s.seoKeywords)
+                ? s.seoKeywords.map((k) => String(k).trim()).filter((k) => k.length > 0)
+                : undefined,
             media: (s.media || [])
                 .map((m) => {
                     const rawUrl = typeof m?.url === 'string' ? m.url : '';

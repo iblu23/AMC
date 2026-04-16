@@ -12,7 +12,6 @@ describe('validateProcedureSeo', () => {
             targetStatus: 'published',
             treatment: {
                 about_procedure: 'Short content only',
-                rich_content_blocks: [],
                 runtime_field_values: {},
             },
         });
@@ -37,11 +36,25 @@ describe('validateProcedureSeo', () => {
             targetStatus: 'published',
             treatment: {
                 about_procedure: `${new Array(650).fill('pacjent').join(' ')} /zabiegi/lifting-twarzy`,
-                rich_content_blocks: [
+                structured_sections: [
                     {
+                        id: 'faq-1',
+                        key: 'faq',
                         type: 'faq',
                         title: 'FAQ',
-                        content: 'Czy zabieg wymaga konsultacji? Tak, konsultacja jest wymagana.',
+                        faqModule: {
+                            generatorInput: {
+                                targetPagePath: '/zabiegi/test',
+                                locale: 'pl',
+                                pageTopic: 'Test',
+                            },
+                            items: [
+                                {
+                                    question: 'Czy zabieg wymaga konsultacji?',
+                                    answer: 'Tak, konsultacja jest wymagana.',
+                                },
+                            ],
+                        },
                     },
                 ],
                 runtime_field_values: {

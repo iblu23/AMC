@@ -97,7 +97,6 @@ export interface ProcedureSeoValidationInput {
         convalescence?: string | null;
         contraindications?: string | null;
         possible_complications?: string | null;
-        rich_content_blocks?: unknown;
         runtime_field_values?: Record<string, unknown> | null;
         structured_sections?: unknown;
     };
@@ -148,25 +147,6 @@ function hasFaq(input: ProcedureSeoValidationInput): boolean {
         return true;
     }
 
-    const blocks = Array.isArray(input.treatment?.rich_content_blocks)
-        ? (input.treatment?.rich_content_blocks as Array<{
-              type?: string;
-              title?: string | null;
-              content?: string | null;
-          }>)
-        : [];
-    if (
-        blocks.some((block) => {
-            if ((block.type ?? '').toLowerCase() === 'faq') {
-                return true;
-            }
-            const title = toText(block.title).toLowerCase();
-            return title.includes('faq') || title.includes('najczesciej zadawane pytania');
-        })
-    ) {
-        return true;
-    }
-
     return false;
 }
 
@@ -213,7 +193,9 @@ function detectKeywordStuffing(
     });
 }
 
-export function validateProcedureSeo(input: ProcedureSeoValidationInput): ProcedureSeoValidationReport {
+export function validateProcedureSeo(
+    input: ProcedureSeoValidationInput
+): ProcedureSeoValidationReport {
     const issues: ValidationIssue[] = [];
     const h1 = getH1(input);
     const slug = normalizeSlug(input.slug, input.name);
@@ -338,13 +320,6 @@ export function validateProcedureSeo(input: ProcedureSeoValidationInput): Proced
         input.treatment?.convalescence,
         input.treatment?.contraindications,
         input.treatment?.possible_complications,
-        ...(Array.isArray(input.treatment?.rich_content_blocks)
-            ? (input.treatment?.rich_content_blocks as Array<{
-                  title?: string | null;
-                  content?: string | null;
-              }>)
-            : []
-        ).flatMap((block) => [block.title, block.content]),
         ...getStructuredSections(input).flatMap((section) => [
             section.title,
             section.body,

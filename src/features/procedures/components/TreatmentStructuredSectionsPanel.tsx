@@ -5,7 +5,11 @@ import { ChevronDown } from 'lucide-react';
 import { cn } from '@/design-system/utils/cn';
 import type { TreatmentStructuredSection } from '@/features/procedures/utils/treatmentStructuredSections';
 import StructuredSectionImageCarousel from './StructuredSectionImageCarousel';
-
+/** Luxury typography symbols for premium medical context. */
+const SYMBOL_SECTION = '✦';
+const SYMBOL_TRUST = '✓';
+const SYMBOL_BULLET_FILLED = '●';
+const SYMBOL_BULLET_OPEN = '○';
 interface TreatmentStructuredSectionsPanelProps {
     sections: TreatmentStructuredSection[];
     fontFamily: string;
@@ -90,9 +94,20 @@ export default function TreatmentStructuredSectionsPanel({
                                 >
                                     <span className="min-w-0 flex-1">
                                         <span className="mt-1 block text-base font-semibold tracking-tight text-slate-900">
+                                            <span
+                                                className="mr-2 text-[#6B3A6B]"
+                                                aria-hidden="true"
+                                            >
+                                                {SYMBOL_SECTION}
+                                            </span>
                                             <span style={{ fontFamily }}>
                                                 {resolveSectionTitle(section)}
                                             </span>
+                                            {section.emoji && (
+                                                <span className="ml-2" aria-hidden="true">
+                                                    {section.emoji}
+                                                </span>
+                                            )}
                                         </span>
                                     </span>
                                     <span className="flex shrink-0 flex-col items-end gap-1">
@@ -121,14 +136,33 @@ export default function TreatmentStructuredSectionsPanel({
                                             <span style={{ fontFamily }}>{section.body}</span>
                                         </p>
                                     ) : null}
+                                    {section.trustStatement ? (
+                                        <p className="rounded-lg border border-emerald-100 bg-emerald-50/60 px-4 py-3 text-sm text-emerald-900">
+                                            <span className="mr-2 font-bold" aria-hidden="true">
+                                                {SYMBOL_TRUST}
+                                            </span>
+                                            <span style={{ fontFamily }}>
+                                                {section.trustStatement}
+                                            </span>
+                                        </p>
+                                    ) : null}
                                     {section.bullets.length > 0 ? (
-                                        <ul className="space-y-2">
+                                        <ul className="space-y-2" role="list">
                                             {section.bullets.map((item, bulletIdx) => (
                                                 <li
                                                     key={`${section.id}-b-${bulletIdx}`}
+                                                    className="flex items-start gap-2 text-sm text-slate-800"
                                                     style={{ fontFamily }}
                                                 >
-                                                    • {item}
+                                                    <span
+                                                        className="mt-0.5 text-xs text-[#8FA0B4]"
+                                                        aria-hidden="true"
+                                                    >
+                                                        {section.openBulletStyle
+                                                            ? SYMBOL_BULLET_OPEN
+                                                            : SYMBOL_BULLET_FILLED}
+                                                    </span>
+                                                    <span>{item}</span>
                                                 </li>
                                             ))}
                                         </ul>

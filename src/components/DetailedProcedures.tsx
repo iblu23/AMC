@@ -20,7 +20,6 @@ import {
     type Procedure,
     type ProcedureCategory as DbProcedureCategory,
     type ProcedureStructuredSection,
-    type ProcedureTreatmentBlock,
 } from '../services/adminApi';
 import SectionIntroPanel from './SectionIntroPanel';
 import ProcedureSearchBar from './ProcedureSearchBar';
@@ -203,7 +202,6 @@ const buildProceduresBasePath = (pathname: string | null, fallbackLocale: string
 
 const extractFaqsFromTreatment = (
     structuredSections?: ProcedureStructuredSection[],
-    richContentBlocks?: ProcedureTreatmentBlock[],
     runtimeFieldValues?: Record<string, unknown> | null
 ): Array<{ question: string; answer: string }> => {
     const sectionsFromRuntime = Array.isArray(runtimeFieldValues?.structured_sections)
@@ -224,34 +222,9 @@ const extractFaqsFromTreatment = (
             answer: (item.answer || '').trim(),
         }));
 
-    const fromRichBlocks = (richContentBlocks || [])
-        .filter((block) => block.type === 'faq' && block.metadata)
-        .flatMap((block) => {
-            const maybeItems = (block.metadata as Record<string, unknown>)?.items;
-            if (!Array.isArray(maybeItems)) {
-                return [];
-            }
-            return maybeItems
-                .map((item) => {
-                    if (!item || typeof item !== 'object') {
-                        return null;
-                    }
-                    const q = String((item as Record<string, unknown>).question || '').trim();
-                    const a = String((item as Record<string, unknown>).answer || '').trim();
-                    if (!q || !a) {
-                        return null;
-                    }
-                    return { question: q, answer: a };
-                })
-                .filter((item): item is { question: string; answer: string } => Boolean(item));
-        });
-
-    const merged = [...fromStructured, ...fromRichBlocks].filter(
-        (item) => item.question.length > 0 && item.answer.length > 0
-    );
-
     const deduped = new Map<string, { question: string; answer: string }>();
-    for (const faq of merged) {
+    for (const faq of fromStructured) {
+        if (!faq.question || !faq.answer) continue;
         const key = `${faq.question.toLowerCase()}::${faq.answer.toLowerCase()}`;
         if (!deduped.has(key)) {
             deduped.set(key, faq);
@@ -488,7 +461,6 @@ const DetailedProcedures = memo(
                     const fullProcedure = response.data;
                     const faqs = extractFaqsFromTreatment(
                         fullProcedure.treatment?.structured_sections,
-                        fullProcedure.treatment?.rich_content_blocks,
                         fullProcedure.treatment?.runtime_field_values
                     );
                     const structuredSections = normalizeStructuredSectionsForModal(

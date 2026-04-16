@@ -4,10 +4,20 @@ import { useState } from 'react';
 import Image from 'next/image';
 import type { ProcedureFaqModuleData } from '@/features/procedures/faqModule';
 import { adminApi } from '@/services/adminApi';
+import type { ProcedureSectionEmoji } from '@/services/adminApi/types';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
-import { Film, ImagePlus, Info, Plus, Sparkles, Loader2 } from 'lucide-react';
+import { Film, ImagePlus, Info, Plus, Sparkles, Loader2, Trash2 } from 'lucide-react';
 import ProcedureFaqModuleEditor from './ProcedureFaqModuleEditor';
 import { useBlockList, nextBlockId, BlockListCard } from './block-list';
+
+/** Luxury typography symbols for premium medical context. */
+const SYMBOL_SECTION = '✦';
+const SYMBOL_TRUST = '✓';
+const SYMBOL_BULLET_FILLED = '●';
+const SYMBOL_BULLET_OPEN = '○';
+
+/** Approved emoji accent palette for premium medical use. */
+const ALLOWED_EMOJIS: ProcedureSectionEmoji[] = ['🩺', '✨', '🔬', '🛡️'];
 
 export type ProcedureSectionType =
     | 'about'
@@ -41,6 +51,10 @@ export interface ProcedureStructuredSection {
     order: number;
     isCollapsed: boolean;
     faqModule?: ProcedureFaqModuleData | null;
+    emoji?: ProcedureSectionEmoji;
+    trustStatement?: string;
+    openBulletStyle?: boolean;
+    seoKeywords?: string[];
 }
 
 interface ProcedureStructuredSectionsEditorProps {
@@ -89,7 +103,40 @@ function buildSection(
         media: [],
         order: 0,
         isCollapsed: false,
+        emoji: undefined,
+        trustStatement: '',
+        openBulletStyle: false,
+        seoKeywords: [],
     };
+}
+
+function EmojiSelector({
+    value,
+    onChange,
+}: {
+    value?: ProcedureSectionEmoji;
+    onChange: (v: ProcedureSectionEmoji | undefined) => void;
+}) {
+    return (
+        <div className="flex items-center gap-1" role="group" aria-label="Emoji accent">
+            {ALLOWED_EMOJIS.map((emoji) => (
+                <button
+                    key={emoji}
+                    type="button"
+                    onClick={() => onChange(value === emoji ? undefined : emoji)}
+                    className={`rounded px-1.5 py-0.5 text-sm transition-colors duration-200 ${
+                        value === emoji
+                            ? 'bg-[#EAF1FB] ring-1 ring-[#1D5394]'
+                            : 'hover:bg-[#F4F7FA]'
+                    }`}
+                    aria-label={`Emoji ${emoji}`}
+                    aria-pressed={value === emoji}
+                >
+                    {emoji}
+                </button>
+            ))}
+        </div>
+    );
 }
 
 export function buildDefaultProcedureSections(): ProcedureStructuredSection[] {
@@ -98,6 +145,18 @@ export function buildDefaultProcedureSections(): ProcedureStructuredSection[] {
         order: index,
     }));
 }
+
+/** Section heading prefix for admin display. */
+const SECTION_HEADING_PREFIX: Record<ProcedureSectionType, string> = {
+    about: `${SYMBOL_SECTION} `,
+    indications: `${SYMBOL_SECTION} `,
+    effects: `${SYMBOL_SECTION} `,
+    course: `${SYMBOL_SECTION} `,
+    preparation: `${SYMBOL_SECTION} `,
+    recovery: `${SYMBOL_SECTION} `,
+    faq: '',
+    custom: `${SYMBOL_SECTION} `,
+};
 
 export default function ProcedureStructuredSectionsEditor({
     sections = [],
@@ -310,7 +369,7 @@ export default function ProcedureStructuredSectionsEditor({
                         key={section.id}
                         index={index}
                         total={sortedSections.length}
-                        typeLabel={section.type}
+                        typeLabel={`${SECTION_HEADING_PREFIX[section.type] ?? ''}${section.type}${section.emoji ? ` ${section.emoji}` : ''}`}
                         collapsed={section.isCollapsed}
                         onCollapseToggle={() =>
                             updateSection(section.id, { isCollapsed: !section.isCollapsed })
@@ -365,6 +424,10 @@ export default function ProcedureStructuredSectionsEditor({
                                         <span>Generate</span>
                                     </button>
                                 )}
+                                <EmojiSelector
+                                    value={section.emoji}
+                                    onChange={(emoji) => updateSection(section.id, { emoji })}
+                                />
                             </>
                         }
                     >
@@ -403,6 +466,22 @@ export default function ProcedureStructuredSectionsEditor({
                                     className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
                                     placeholder="Bullets separated with ;"
                                 />
+                                {(section.bullets ?? []).length > 0 && (
+                                    <label className="flex items-center gap-1.5 text-xs text-[#5A6A7E]">
+                                        <input
+                                            type="checkbox"
+                                            checked={!!section.openBulletStyle}
+                                            onChange={(e) =>
+                                                updateSection(section.id, {
+                                                    openBulletStyle: e.target.checked,
+                                                })
+                                            }
+                                            aria-label="Use open bullet style"
+                                        />
+                                        {SYMBOL_BULLET_OPEN} Open bullet style (instead of{' '}
+                                        {SYMBOL_BULLET_FILLED})
+                                    </label>
+                                )}
                                 <input
                                     aria-label="Section CTA"
                                     value={section.cta || ''}
@@ -412,6 +491,78 @@ export default function ProcedureStructuredSectionsEditor({
                                     className="w-full rounded-lg border border-[#D4DCE5] px-3 py-2 text-sm"
                                     placeholder="Optional CTA"
                                 />
+                                {/* Trust statement */}
+                                <div className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3">
+                                    <span
+                                        className="mt-2.5 text-sm font-bold text-emerald-700"
+                                        aria-hidden="true"
+                                    >
+                                        {SYMBOL_TRUST}
+                                    </span>
+                                    <input
+                                        aria-label="Trust statement"
+                                        value={section.trustStatement || ''}
+                                        onChange={(event) =>
+                                            updateSection(section.id, {
+                                                trustStatement: event.target.value,
+                                            })
+                                        }
+                                        className="flex-1 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm text-[#2D202C] transition-colors duration-200 ease-in-out focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                                        placeholder="Trust or assurance statement (credibility signalling)"
+                                    />
+                                </div>
+                                {/* SEO Keywords (editor-only) */}
+                                <div className="space-y-2 rounded-lg border border-dashed border-amber-300 bg-amber-50/40 p-3">
+                                    <p className="text-xs font-medium text-amber-700">
+                                        SEO Keywords (editor only — not rendered on public pages)
+                                    </p>
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {(section.seoKeywords ?? []).map((kw, kwIdx) => (
+                                            <div key={kwIdx} className="flex items-center gap-1">
+                                                <input
+                                                    aria-label={`Keyword ${kwIdx + 1}`}
+                                                    value={kw}
+                                                    onChange={(e) => {
+                                                        const next = [
+                                                            ...(section.seoKeywords ?? []),
+                                                        ];
+                                                        next[kwIdx] = e.target.value;
+                                                        updateSection(section.id, {
+                                                            seoKeywords: next,
+                                                        });
+                                                    }}
+                                                    className="w-48 rounded border border-amber-200 bg-white px-2 py-1 text-xs transition-colors duration-200 ease-in-out focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                                                    placeholder="keyword phrase"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        updateSection(section.id, {
+                                                            seoKeywords: (
+                                                                section.seoKeywords ?? []
+                                                            ).filter((_, i) => i !== kwIdx),
+                                                        })
+                                                    }
+                                                    className="text-amber-500 transition-colors duration-200 hover:text-amber-700"
+                                                    aria-label={`Remove keyword ${kwIdx + 1}`}
+                                                >
+                                                    <Trash2 className="h-3 w-3" />
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            updateSection(section.id, {
+                                                seoKeywords: [...(section.seoKeywords ?? []), ''],
+                                            })
+                                        }
+                                        className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 transition-colors duration-200 hover:text-amber-900"
+                                    >
+                                        <Plus className="h-3 w-3" /> Add keyword
+                                    </button>
+                                </div>
                                 <div className="rounded-lg border border-[#D4DCE5] bg-[#F9FBFD] p-3">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex items-center gap-1.5">

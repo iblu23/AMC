@@ -428,6 +428,9 @@ export interface ProcedureMediaQuotaOverview {
     };
 }
 
+/** Approved emoji accents for premium medical section decoration. */
+export type ProcedureSectionEmoji = '🩺' | '✨' | '🔬' | '🛡️';
+
 export interface ProcedureStructuredSection {
     id: string;
     key: string;
@@ -446,6 +449,14 @@ export interface ProcedureStructuredSection {
     body?: string;
     bullets?: string[];
     cta?: string;
+    /** Optional emoji accent from the approved premium medical palette. */
+    emoji?: ProcedureSectionEmoji;
+    /** ✓ Trust / assurance statement for credibility signalling. */
+    trustStatement?: string;
+    /** Use open (○) bullet style instead of default filled (●). */
+    openBulletStyle?: boolean;
+    /** Editor-only SEO keyword hints — not rendered on public pages. */
+    seoKeywords?: string[];
     media?: Array<{
         url?: string | null;
         alt?: string | null;
