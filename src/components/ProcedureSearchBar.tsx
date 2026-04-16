@@ -10,6 +10,7 @@ interface ProcedureSearchBarProps {
     id?: string;
     label?: string;
     placeholder?: string;
+    clearSearchAriaLabel?: string;
     className?: string;
     fontFamily?: string;
 }
@@ -20,6 +21,7 @@ export default function ProcedureSearchBar({
     id = 'procedure-search',
     label,
     placeholder,
+    clearSearchAriaLabel,
     className = '',
     fontFamily = 'var(--font-jetbrains-mono), var(--font-body), serif',
 }: ProcedureSearchBarProps) {
@@ -28,6 +30,7 @@ export default function ProcedureSearchBar({
 
     const resolvedLabel = label ?? t('pricing.searchLabel', 'Search procedures');
     const resolvedPlaceholder = placeholder ?? t('pricing.searchPlaceholder', 'Type to filter...');
+    const resolvedClearAriaLabel = clearSearchAriaLabel ?? t('pricing.clearSearch', 'Clear search');
 
     return (
         <div className={`relative min-w-0 ${className}`}>
@@ -59,7 +62,7 @@ export default function ProcedureSearchBar({
                             inputRef.current?.focus();
                         }}
                         className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#AE919D] hover:text-[#775262] hover:bg-[rgba(174,145,157,0.12)] transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30"
-                        aria-label={t('pricing.clearSearch', 'Clear search')}
+                        aria-label={resolvedClearAriaLabel}
                     >
                         <X className="w-3.5 h-3.5" />
                     </button>

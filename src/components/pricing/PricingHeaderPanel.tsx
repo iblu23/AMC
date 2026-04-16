@@ -6,6 +6,7 @@ import CurrencySelector from '../CurrencySelector';
 import DoctorSelectionCards from './DoctorSelectionCards';
 import FilterInfoCard from './FilterInfoCard';
 import { color, typography, radius } from './tokens';
+import { UNIFIED_PROCEDURE_SEARCH_BAR } from '@/config/procedureSearchBar';
 import type { PricingDoctor } from '@/services/api';
 import type { DisplayCurrency } from '@/lib/currency';
 
@@ -257,12 +258,20 @@ export default function PricingHeaderPanel({
                 <ProcedureSearchBar
                     value={searchQuery}
                     onChange={onSearchChange}
+                    id={UNIFIED_PROCEDURE_SEARCH_BAR.ids.priceList}
                     className="w-full"
-                    label={t('pricing.searchLabel', 'Search procedures')}
+                    label={t(
+                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelKey,
+                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelFallback
+                    )}
                     fontFamily={typography.fontFamily.body}
                     placeholder={t(
-                        'pricing.searchPlaceholderDetailed',
-                        'Category, procedure, or physician…'
+                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.placeholderKey,
+                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.placeholderFallback
+                    )}
+                    clearSearchAriaLabel={t(
+                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchKey,
+                        UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchFallback
                     )}
                 />
 
