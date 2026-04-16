@@ -46,7 +46,6 @@ import ProcedureSeoFields, { type SeoFormData } from '../../components/admin/Pro
 import ProcedureImagePicker from '../../components/admin/ProcedureImagePicker';
 import ManagedSubcategoryField from '../../components/admin/ManagedSubcategoryField';
 import ProcedureDesignerModal from '../../components/admin/ProcedureDesignerModal';
-import ProcedureMediaManager from '../../components/admin/ProcedureMediaManager';
 import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
 import { ADMIN_MODAL_HEADER_P6_CLASS } from '@/components/admin/sharedClasses';
 import { useManagedSubcategories } from '@/hooks/useManagedSubcategories';
@@ -133,8 +132,6 @@ export default function ProceduresManager() {
     } | null>(null);
     const [selectedStaffIds, setSelectedStaffIds] = useState<number[]>([]);
     const [selectedProcedureIds, setSelectedProcedureIds] = useState<number[]>([]);
-    const [showMediaUpload, setShowMediaUpload] = useState(false);
-    const [mediaUploadProcedure, setMediaUploadProcedure] = useState<Procedure | null>(null);
     const [showImagePicker, setShowImagePicker] = useState(false);
     const [imagePickerContext, setImagePickerContext] = useState<'form' | 'media'>('form');
     const [showCategoryEditor, setShowCategoryEditor] = useState(false);
@@ -576,8 +573,7 @@ export default function ProceduresManager() {
     };
 
     const handleMediaUpload = (procedure: Procedure) => {
-        setMediaUploadProcedure(procedure);
-        setShowMediaUpload(true);
+        openProcedureEditor(procedure.id);
     };
 
     const handleInlineCreateProcedureName = async () => {
@@ -1665,31 +1661,6 @@ export default function ProceduresManager() {
                                     <Save size={18} /> Zapisz
                                 </button>
                             </div>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Media Upload Modal */}
-            {showMediaUpload && mediaUploadProcedure && (
-                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-5xl max-h-[90vh] overflow-hidden">
-                        <div className="p-6 border-b flex justify-between items-center">
-                            <div>
-                                <h3 className="text-xl font-bold">Zarządzanie mediami</h3>
-                                <p className="text-sm text-[#5A6A7E]">
-                                    {mediaUploadProcedure.name}
-                                </p>
-                            </div>
-                            <button
-                                onClick={() => setShowMediaUpload(false)}
-                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
-                        <div className="p-6 overflow-auto max-h-[calc(90vh-92px)]">
-                            <ProcedureMediaManager procedureId={mediaUploadProcedure.id} />
                         </div>
                     </div>
                 </div>

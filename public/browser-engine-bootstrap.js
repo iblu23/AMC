@@ -1,4 +1,16 @@
 /* global navigator, document */
+/*
+ * Browser-engine detection bootstrap.
+ *
+ * NOTE: As of 2026-04, this script is also inlined in <head> via
+ * `src/app/layout.tsx` (BROWSER_ENGINE_BOOTSTRAP_INLINE) to eliminate
+ * a render-blocking network request on the LCP critical path. This file
+ * is retained for backward compatibility with:
+ *   1. Previously-cached HTML that still references /browser-engine-bootstrap.js
+ *   2. Edge/CDN responses that may race the deploy
+ *   3. Any external embed that relies on the asset URL
+ * Keep the logic here in sync with the inline copy in `src/app/layout.tsx`.
+ */
 
 (function () {
     try {

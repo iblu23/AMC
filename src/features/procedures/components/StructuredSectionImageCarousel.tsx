@@ -3,9 +3,11 @@
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import SmartImage from '@/components/images/SmartImage';
+import VideoPlayer from '@/components/VideoPlayer';
+import type { TreatmentStructuredSectionMediaItem } from '@/features/procedures/utils/treatmentStructuredSections';
 
 interface StructuredSectionImageCarouselProps {
-    items: Array<{ url: string; alt: string }>;
+    items: TreatmentStructuredSectionMediaItem[];
     sectionTitle: string;
 }
 
@@ -47,13 +49,23 @@ export default function StructuredSectionImageCarousel({
                 />
                 <div className="relative aspect-[16/10] p-2 sm:p-2.5">
                     <div className="relative h-full w-full overflow-hidden rounded-[0.95rem] border border-white/65 bg-[linear-gradient(165deg,rgba(255,255,255,0.92)_0%,rgba(245,248,252,0.8)_100%)] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
-                        <SmartImage
-                            src={activeItem.url}
-                            alt={activeItem.alt || sectionTitle}
-                            fill
-                            sizes="(max-width: 768px) 100vw, 70vw"
-                            className="object-contain"
-                        />
+                        {activeItem.type === 'video' ? (
+                            <VideoPlayer
+                                src={activeItem.url}
+                                poster={activeItem.posterUrl}
+                                captions={activeItem.captions}
+                                title={activeItem.alt || sectionTitle}
+                                className="h-full w-full rounded-none border-0 shadow-none"
+                            />
+                        ) : (
+                            <SmartImage
+                                src={activeItem.url}
+                                alt={activeItem.alt || sectionTitle}
+                                fill
+                                sizes="(max-width: 768px) 100vw, 70vw"
+                                className="object-contain"
+                            />
+                        )}
                     </div>
                 </div>
                 {canPaginate ? (

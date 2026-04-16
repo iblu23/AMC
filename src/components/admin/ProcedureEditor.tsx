@@ -27,6 +27,7 @@ import {
     Info,
     Link2,
     Sparkles,
+    Film,
 } from 'lucide-react';
 import ProcedureCategorySelect from './ProcedureCategorySelect';
 import ProcedureImagePicker from './ProcedureImagePicker';
@@ -70,6 +71,7 @@ import {
 } from '@/features/procedures/aiOrchestration';
 import ProcedureAiOrchestrationPanel from './ProcedureAiOrchestrationPanel';
 import ProcedureIntegrationStrip from './ProcedureIntegrationStrip';
+import ProcedureMediaManager from './ProcedureMediaManager';
 import ProcedureFieldSuggestions, {
     useProcedureFieldSuggestionKeyboard,
 } from './ProcedureFieldSuggestions';
@@ -3093,6 +3095,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                 onGenerateFaqs={handleGenerateFaqSection}
                                 generatingSectionId={generatingSectionId}
                                 generatingFaqSectionId={generatingFaqSectionId}
+                                procedureId={procedureId}
                             />
                         </div>
                     </div>
@@ -3349,6 +3352,25 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                     </button>
                 </div>
             </form>
+
+            {/* Media Library — only available once the procedure has been saved */}
+            {procedureId ? (
+                <div className="mt-6 bg-white rounded-lg shadow-sm p-6">
+                    <div className="flex items-center gap-2 mb-4">
+                        <Film size={20} className="text-[#1D5394]" />
+                        <h3 className="text-lg font-semibold text-[#1A2332]">Biblioteka mediów</h3>
+                        <span className="ml-auto text-xs text-[#5A6A7E]">
+                            Zdjęcia i wideo dla tego zabiegu
+                        </span>
+                    </div>
+                    <ProcedureMediaManager procedureId={procedureId} />
+                </div>
+            ) : (
+                <div className="mt-6 flex items-center gap-2 rounded-xl border border-[#DDE2E8] bg-[#F8FAFD] p-4 text-sm text-[#5A6A7E]">
+                    <Film size={16} className="shrink-0 text-[#8FA0B4]" />
+                    <span>Biblioteka mediów jest dostępna po zapisaniu zabiegu.</span>
+                </div>
+            )}
 
             {/* Image Picker Modal */}
             {showImagePicker && (

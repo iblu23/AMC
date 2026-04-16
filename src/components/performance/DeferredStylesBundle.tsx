@@ -10,9 +10,12 @@
  *   prism buttons, parallax effects — all below-fold or interaction-only
  * - motion.css: View Transitions API, route animations, keyframes —
  *   only needed after JS hydrates and user navigates
+ * - procedures-glass.css: --pg-* token layer and .pg-* utilities used
+ *   only on procedure detail/listing views, below the fold on first paint
  */
 import '../../styles/feature-components.css';
 import '../../styles/motion.css';
+import '../../styles/procedures-glass.css';
 
 export default function DeferredStylesBundle() {
     return null;

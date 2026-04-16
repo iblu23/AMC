@@ -3,6 +3,15 @@ import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 export type TreatmentStructuredSectionType = ProcedureStructuredSection['type'];
 
+export interface TreatmentStructuredSectionMediaItem {
+    url: string;
+    alt: string;
+    type?: 'image' | 'video';
+    mimeType?: string;
+    posterUrl?: string;
+    captions?: Array<{ src: string; srclang: string; label: string; default?: boolean }>;
+}
+
 export interface TreatmentStructuredSection {
     id: string;
     type: TreatmentStructuredSectionType;
@@ -13,7 +22,7 @@ export interface TreatmentStructuredSection {
     cta: string;
     order: number;
     isCollapsed: boolean;
-    media: Array<{ url: string; alt: string }>;
+    media: TreatmentStructuredSectionMediaItem[];
 }
 
 /**
@@ -62,7 +71,7 @@ export function mergeProcedureStructuredSectionsFromTreatment(treatment?: {
             ? top
             : Array.isArray(fromRuntime) && fromRuntime.length > 0
               ? fromRuntime
-              : top ?? fromRuntime ?? [];
+              : (top ?? fromRuntime ?? []);
 
     if (!Array.isArray(merged)) {
         return [];
@@ -112,6 +121,20 @@ export function normalizeStructuredSectionsForModal(
                 .map((m) => ({
                     url: resolveMediaUrl(typeof m?.url === 'string' ? m.url : ''),
                     alt: typeof m?.alt === 'string' ? m.alt.trim() : '',
+                    type: (m?.type === 'video' ? 'video' : 'image') as 'image' | 'video',
+                    mimeType: typeof m?.mimeType === 'string' ? m.mimeType : undefined,
+                    posterUrl:
+                        typeof m?.posterUrl === 'string' && m.posterUrl.trim()
+                            ? resolveMediaUrl(m.posterUrl)
+                            : undefined,
+                    captions: Array.isArray(m?.captions)
+                        ? (m.captions as Array<{
+                              src: string;
+                              srclang: string;
+                              label: string;
+                              default?: boolean;
+                          }>)
+                        : undefined,
                 }))
                 .filter((m) => m.url.length > 0),
         };

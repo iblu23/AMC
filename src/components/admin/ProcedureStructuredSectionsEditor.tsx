@@ -6,7 +6,10 @@ import type { ProcedureFaqModuleData } from '@/features/procedures/faqModule';
 import { adminApi } from '@/services/adminApi';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
 import {
+    Film,
     GripVertical,
+    ImagePlus,
+    Info,
     Plus,
     Copy,
     Trash2,
@@ -14,7 +17,6 @@ import {
     ChevronUp,
     Sparkles,
     Loader2,
-    ImagePlus,
 } from 'lucide-react';
 import ProcedureFaqModuleEditor from './ProcedureFaqModuleEditor';
 
@@ -28,6 +30,15 @@ export type ProcedureSectionType =
     | 'faq'
     | 'custom';
 
+export interface ProcedureStructuredSectionMedia {
+    url: string;
+    alt: string;
+    type?: 'image' | 'video';
+    mimeType?: string;
+    posterUrl?: string;
+    captions?: Array<{ src: string; srclang: string; label: string; default?: boolean }>;
+}
+
 export interface ProcedureStructuredSection {
     id: string;
     key: string;
@@ -37,7 +48,7 @@ export interface ProcedureStructuredSection {
     body: string;
     bullets: string[];
     cta: string;
-    media: Array<{ url: string; alt: string }>;
+    media: ProcedureStructuredSectionMedia[];
     order: number;
     isCollapsed: boolean;
     faqModule?: ProcedureFaqModuleData | null;
@@ -54,6 +65,8 @@ interface ProcedureStructuredSectionsEditorProps {
     onGenerateFaqs?: (section: ProcedureStructuredSection) => void | Promise<void>;
     generatingSectionId?: string | null;
     generatingFaqSectionId?: string | null;
+    /** Saved procedure ID — required to enable video uploads. */
+    procedureId?: number;
 }
 
 const SECTION_PRESETS: Array<{
@@ -108,6 +121,7 @@ export default function ProcedureStructuredSectionsEditor({
     onGenerateFaqs,
     generatingSectionId = null,
     generatingFaqSectionId = null,
+    procedureId,
 }: ProcedureStructuredSectionsEditorProps) {
     const sortedSections = [...sections].sort((a, b) => a.order - b.order);
     const [uploadingSectionIds, setUploadingSectionIds] = useState<Record<string, boolean>>({});
@@ -176,21 +190,100 @@ export default function ProcedureStructuredSectionsEditor({
     const handleMediaUpload = async (sectionId: string, files: FileList | null) => {
         if (!files || files.length === 0) return;
         const selectedFiles = Array.from(files);
+
+        const imageFiles = selectedFiles.filter((f) => f.type.startsWith('image/'));
+        const videoFiles = selectedFiles.filter((f) => f.type.startsWith('video/'));
+
         setSectionUploading(sectionId, true);
         try {
-            const uploaded = await adminApi.uploadImages(selectedFiles, 'procedures-sections');
-            const uploadedMedia = (uploaded.data || []).map((image) => ({
-                url: image.url,
-                alt: image.alt_text || '',
-            }));
+            const newMedia: ProcedureStructuredSectionMedia[] = [];
 
+            // Upload images via the generic images endpoint
+            if (imageFiles.length > 0) {
+                const uploaded = await adminApi.uploadImages(imageFiles, 'procedures-sections');
+                for (const image of uploaded.data ?? []) {
+                    newMedia.push({ url: image.url, alt: image.alt_text || '', type: 'image' });
+                }
+            }
+
+            // Upload videos via the procedure media endpoint (requires saved procedureId)
+            if (videoFiles.length > 0) {
+                if (!procedureId) {
+                    console.warn(
+                        '[StructuredSections] Save procedure first to enable video uploads'
+                    );
+                    alert(
+                        'Zapisz zabieg przed przesłaniem wideo. Wideo wymaga istniejącego ID zabiegu.'
+                    );
+                } else {
+                    // Use resumable upload for large videos, direct for smaller ones
+                    const CHUNK_SIZE = 5 * 1024 * 1024;
+                    for (const videoFile of videoFiles) {
+                        if (videoFile.size > 50 * 1024 * 1024) {
+                            const totalChunks = Math.ceil(videoFile.size / CHUNK_SIZE);
+                            const initRes = await adminApi.initiateProcedureMediaUpload(
+                                procedureId,
+                                {
+                                    mimeType: videoFile.type,
+                                    originalName: videoFile.name,
+                                    totalBytes: videoFile.size,
+                                    totalChunks,
+                                    chunkSizeBytes: CHUNK_SIZE,
+                                }
+                            );
+                            const uploadId = initRes.data?.uploadId;
+                            if (!uploadId)
+                                throw new Error('Could not initiate video upload session');
+                            for (let idx = 0; idx < totalChunks; idx++) {
+                                const start = idx * CHUNK_SIZE;
+                                const end = Math.min(start + CHUNK_SIZE, videoFile.size);
+                                await adminApi.uploadProcedureMediaChunk(
+                                    procedureId,
+                                    uploadId,
+                                    idx,
+                                    videoFile.slice(start, end)
+                                );
+                            }
+                            const completeRes = await adminApi.completeProcedureMediaUpload(
+                                procedureId,
+                                uploadId
+                            );
+                            const asset = completeRes.data;
+                            if (asset) {
+                                newMedia.push({
+                                    url: asset.cdnUrl || asset.url,
+                                    alt: asset.originalName || asset.filename || '',
+                                    type: 'video',
+                                    mimeType: asset.mimeType,
+                                    posterUrl: asset.posterUrl ?? undefined,
+                                });
+                            }
+                        } else {
+                            const uploadRes = await adminApi.uploadProcedureMedia(procedureId, [
+                                videoFile,
+                            ]);
+                            for (const asset of uploadRes.data ?? []) {
+                                newMedia.push({
+                                    url: asset.cdnUrl || asset.url,
+                                    alt: asset.originalName || asset.filename || '',
+                                    type: 'video',
+                                    mimeType: asset.mimeType,
+                                    posterUrl: asset.posterUrl ?? undefined,
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (newMedia.length === 0) return;
             const targetSection = sortedSections.find((section) => section.id === sectionId);
             if (!targetSection) return;
             updateSection(sectionId, {
-                media: [...(targetSection.media ?? []), ...uploadedMedia],
+                media: [...(targetSection.media ?? []), ...newMedia],
             });
         } catch (error) {
-            console.error('Failed to upload section images', error);
+            console.error('Failed to upload section media', error);
         } finally {
             setSectionUploading(sectionId, false);
         }
@@ -383,19 +476,30 @@ export default function ProcedureStructuredSectionsEditor({
                                 />
                                 <div className="rounded-lg border border-[#D4DCE5] bg-[#F9FBFD] p-3">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <span className="text-xs font-medium text-[#5A6A7E]">
-                                            Section image carousel
-                                        </span>
+                                        <div className="flex items-center gap-1.5">
+                                            <span className="text-xs font-medium text-[#5A6A7E]">
+                                                Section media
+                                            </span>
+                                            {!procedureId && (
+                                                <span
+                                                    className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-700"
+                                                    title="Save the procedure first to enable video uploads"
+                                                >
+                                                    <Info className="h-3 w-3" />
+                                                    Save to upload video
+                                                </span>
+                                            )}
+                                        </div>
                                         <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#D4DCE5] bg-white px-2.5 py-1.5 text-xs text-[#2D202C] transition-colors hover:bg-[#F4F7FA]">
                                             {uploadingSectionIds[section.id] ? (
                                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                             ) : (
                                                 <ImagePlus className="h-3.5 w-3.5" />
                                             )}
-                                            Upload multiple
+                                            Upload images{procedureId ? ' & video' : ''}
                                             <input
                                                 type="file"
-                                                accept="image/*"
+                                                accept={procedureId ? 'image/*,video/*' : 'image/*'}
                                                 multiple
                                                 className="hidden"
                                                 disabled={Boolean(uploadingSectionIds[section.id])}
@@ -428,9 +532,10 @@ export default function ProcedureStructuredSectionsEditor({
                                                     }}
                                                     onDrop={(event) => {
                                                         event.preventDefault();
-                                                        const rawFromIndex = event.dataTransfer.getData(
-                                                            'text/section-media-from-index'
-                                                        );
+                                                        const rawFromIndex =
+                                                            event.dataTransfer.getData(
+                                                                'text/section-media-from-index'
+                                                            );
                                                         const fromIndex = Number(rawFromIndex);
                                                         if (!Number.isFinite(fromIndex)) return;
                                                         reorderSectionMedia(
@@ -443,20 +548,33 @@ export default function ProcedureStructuredSectionsEditor({
                                                     className="rounded-lg border border-[#E2E8F0] bg-white p-2"
                                                 >
                                                     <div className="relative mb-2 aspect-[4/3] overflow-hidden rounded-md bg-[#EEF2F7]">
-                                                        <Image
-                                                            src={resolveMediaUrl(mediaItem.url)}
-                                                            alt={
-                                                                mediaItem.alt ||
-                                                                `${section.title} image ${mediaIndex + 1}`
-                                                            }
-                                                            fill
-                                                            sizes="(max-width: 640px) 100vw, 50vw"
-                                                            className="h-full w-full object-cover"
-                                                            unoptimized
-                                                        />
+                                                        {mediaItem.type === 'video' ? (
+                                                            <div className="flex h-full w-full items-center justify-center gap-1.5 bg-[#1A2332] text-xs text-white">
+                                                                <Film className="h-4 w-4" />
+                                                                <span>Video</span>
+                                                            </div>
+                                                        ) : (
+                                                            <Image
+                                                                src={resolveMediaUrl(mediaItem.url)}
+                                                                alt={
+                                                                    mediaItem.alt ||
+                                                                    `${section.title} image ${
+                                                                        mediaIndex + 1
+                                                                    }`
+                                                                }
+                                                                fill
+                                                                sizes="(max-width: 640px) 100vw, 50vw"
+                                                                className="h-full w-full object-cover"
+                                                                unoptimized
+                                                            />
+                                                        )}
                                                     </div>
                                                     <input
-                                                        aria-label={`Alt text for section image ${mediaIndex + 1}`}
+                                                        aria-label={`Alt text for section ${
+                                                            mediaItem.type === 'video'
+                                                                ? 'video'
+                                                                : 'image'
+                                                        } ${mediaIndex + 1}`}
                                                         value={mediaItem.alt}
                                                         onChange={(event) =>
                                                             updateSection(section.id, {
@@ -473,7 +591,11 @@ export default function ProcedureStructuredSectionsEditor({
                                                             })
                                                         }
                                                         className="w-full rounded-md border border-[#D4DCE5] px-2 py-1.5 text-xs"
-                                                        placeholder="Image alt text (recommended)"
+                                                        placeholder={
+                                                            mediaItem.type === 'video'
+                                                                ? 'Video title / alt (recommended)'
+                                                                : 'Image alt text (recommended)'
+                                                        }
                                                     />
                                                     <p className="mt-1 text-[11px] text-[#8FA0B4]">
                                                         Drag to reorder
@@ -490,15 +612,18 @@ export default function ProcedureStructuredSectionsEditor({
                                                         }
                                                         className="mt-2 text-xs font-medium text-red-600 hover:text-red-700"
                                                     >
-                                                        Remove image
+                                                        Remove{' '}
+                                                        {mediaItem.type === 'video'
+                                                            ? 'video'
+                                                            : 'image'}
                                                     </button>
                                                 </div>
                                             ))}
                                         </div>
                                     ) : (
                                         <p className="mt-2 text-xs text-[#7B899A]">
-                                            Upload 1+ images to display a section carousel on the
-                                            frontend.
+                                            Upload images or videos to display a section media
+                                            carousel on the frontend.
                                         </p>
                                     )}
                                 </div>

@@ -14,8 +14,10 @@
 @import './styles/components.css';
 @import './styles/utilities.css';
 @import './styles/responsive.css';
-@import './styles/procedures-glass.css';
 
-/* Non-critical CSS (feature-components.css, motion.css) is loaded
- * asynchronously via DeferredStyles component to avoid blocking FCP.
- * See src/components/performance/DeferredStyles.tsx */
+/* Non-critical CSS is loaded asynchronously via the DeferredStyles component
+ * to keep it off the LCP/FCP critical path:
+ *   - feature-components.css  (gallery grids, staff portraits, effects)
+ *   - motion.css              (View Transitions, route animations)
+ *   - procedures-glass.css    (--pg-* token layer, .pg-* utilities)
+ * See src/components/performance/DeferredStylesBundle.tsx */
