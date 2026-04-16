@@ -170,10 +170,6 @@ function buildContentSecurityPolicy(cspNonce: string): string {
     const nonceSource = `'nonce-${cspNonce}'`;
     const scriptSources = [nonceSource, ...CSP_SCRIPT_SOURCES];
 
-    if (process.env.NODE_ENV !== 'production') {
-        scriptSources.push("'unsafe-eval'");
-    }
-
     const scriptSrc = scriptSources.join(' ');
 
     return [
@@ -183,6 +179,7 @@ function buildContentSecurityPolicy(cspNonce: string): string {
         "script-src-attr 'none'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "img-src 'self' data: https: blob:",
+        "media-src 'self' https://*.r2.dev https://*.r2.cloudflarestorage.com blob:",
         "font-src 'self' data: https://fonts.gstatic.com",
         "connect-src 'self' https: wss: https://hcaptcha.com https://newassets.hcaptcha.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://us.i.posthog.com https://eu.i.posthog.com https://*.sentry.io https://*.ingest.sentry.io",
         "worker-src 'self' blob:",

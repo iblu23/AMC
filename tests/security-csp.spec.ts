@@ -26,6 +26,8 @@ test.describe('CSP security regression', () => {
         expect(scriptSrcDirective).not.toContain("'unsafe-eval'");
         expect(scriptSrcElemDirective).not.toContain("'unsafe-inline'");
         expect(scriptSrcElemDirective).not.toContain("'unsafe-eval'");
+        expect(csp).toContain('media-src');
+        expect(csp).toContain('https://*.r2.dev');
         expect(csp).toContain('report-uri /api/security/csp-report');
 
         const reportTo = headers['report-to'];

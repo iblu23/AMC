@@ -218,6 +218,7 @@ export default defineConfig({
                 "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://newassets.hcaptcha.com https://hcaptcha.com", // unsafe-eval required for Three.js WebGL shader compilation
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
                 "img-src 'self' data: blob: https://*.vercel-storage.com https://*.public.blob.vercel-storage.com https://*.r2.cloudflarestorage.com https://*.r2.dev",
+                "media-src 'self' blob: https://*.r2.cloudflarestorage.com https://*.r2.dev",
                 "font-src 'self' https://fonts.gstatic.com",
                 "connect-src 'self' https://*.sentry.io https://*.ingest.sentry.io https://*.r2.cloudflarestorage.com https://*.r2.dev",
                 "frame-src 'self' https://newassets.hcaptcha.com https://hcaptcha.com",
@@ -265,6 +266,7 @@ export default defineConfig({
                 "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://newassets.hcaptcha.com https://hcaptcha.com", // unsafe-eval required for Three.js WebGL shader compilation
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
                 "img-src 'self' data: blob: https://*.vercel-storage.com https://*.public.blob.vercel-storage.com https://*.r2.cloudflarestorage.com https://*.r2.dev",
+                "media-src 'self' blob: https://*.r2.cloudflarestorage.com https://*.r2.dev",
                 "font-src 'self' https://fonts.gstatic.com",
                 "connect-src 'self' ws://localhost:5173 wss://localhost:5173 https://*.sentry.io https://*.ingest.sentry.io https://*.r2.cloudflarestorage.com https://*.r2.dev",
                 "frame-src 'self' https://newassets.hcaptcha.com https://hcaptcha.com",

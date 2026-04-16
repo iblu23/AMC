@@ -776,7 +776,12 @@ export async function listProcedures(activeOnly?: boolean, search?: string) {
         modernSql: `
             SELECT
                 ${MODERN_PROCEDURE_SELECT_COLUMNS},
-                s.name AS service_name
+                s.name AS service_name,
+                (
+                    SELECT STRING_AGG(DISTINCT sp.staff_id::text, ',')
+                    FROM staff_procedures sp
+                    WHERE sp.procedure_id = p.id
+                ) AS assigned_staff_ids
             FROM procedures p
             LEFT JOIN services s ON s.id = p.service_id
             ${whereClause}
@@ -786,7 +791,12 @@ export async function listProcedures(activeOnly?: boolean, search?: string) {
         legacySql: `
             SELECT
                 ${LEGACY_COMPATIBLE_PROCEDURE_SELECT_COLUMNS},
-                s.name AS service_name
+                s.name AS service_name,
+                (
+                    SELECT STRING_AGG(DISTINCT sp.staff_id::text, ',')
+                    FROM staff_procedures sp
+                    WHERE sp.procedure_id = p.id
+                ) AS assigned_staff_ids
             FROM procedures p
             LEFT JOIN services s ON s.id = p.service_id
             ${whereClause}
