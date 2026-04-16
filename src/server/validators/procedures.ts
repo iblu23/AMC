@@ -85,6 +85,20 @@ const structuredSectionSchema = z.object({
             z.object({
                 url: optionalUrlField,
                 alt: z.string().trim().max(300).optional().nullable(),
+                type: z.enum(['image', 'video']).optional(),
+                mimeType: z.string().trim().max(120).optional().nullable(),
+                posterUrl: optionalUrlField,
+                captions: z
+                    .array(
+                        z.object({
+                            src: z.string().trim().min(1).max(2048),
+                            srclang: z.string().trim().min(1).max(16),
+                            label: z.string().trim().min(1).max(120),
+                            default: z.boolean().optional(),
+                        })
+                    )
+                    .max(10)
+                    .optional(),
             })
         )
         .max(10)

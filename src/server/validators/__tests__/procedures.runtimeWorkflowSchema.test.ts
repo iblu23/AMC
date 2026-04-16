@@ -124,4 +124,46 @@ describe('procedureCreateSchema runtime workflow fields', () => {
         expect(parsed.treatment?.rich_content_blocks?.[0]?.url).toBeNull();
         expect(parsed.treatment?.structured_sections?.[0]?.media?.[0]?.url).toBeNull();
     });
+
+    it('preserves video metadata on structured section media', () => {
+        const parsed = procedureCreateSchema.parse({
+            name: 'Procedure with video media',
+            treatment: {
+                locale: 'pl',
+                structured_sections: [
+                    {
+                        id: 'section-video',
+                        key: 'about_procedure',
+                        type: 'about',
+                        title: 'About',
+                        body: 'Video intro',
+                        media: [
+                            {
+                                url: 'https://cdn.example.com/video.mp4',
+                                alt: 'Clinical overview',
+                                type: 'video',
+                                mimeType: 'video/mp4',
+                                posterUrl: 'https://cdn.example.com/poster.jpg',
+                                captions: [
+                                    {
+                                        src: 'https://cdn.example.com/captions-pl.vtt',
+                                        srclang: 'pl',
+                                        label: 'Polski',
+                                        default: true,
+                                    },
+                                ],
+                            },
+                        ],
+                    },
+                ],
+            },
+        });
+
+        const media = parsed.treatment?.structured_sections?.[0]?.media?.[0];
+        expect(media?.type).toBe('video');
+        expect(media?.mimeType).toBe('video/mp4');
+        expect(media?.posterUrl).toBe('https://cdn.example.com/poster.jpg');
+        expect(media?.captions?.[0]?.srclang).toBe('pl');
+        expect(media?.captions?.[0]?.default).toBe(true);
+    });
 });

@@ -118,24 +118,38 @@ export function normalizeStructuredSectionsForModal(
             order: typeof s.order === 'number' ? s.order : index,
             isCollapsed: Boolean(s.isCollapsed),
             media: (s.media || [])
-                .map((m) => ({
-                    url: resolveMediaUrl(typeof m?.url === 'string' ? m.url : ''),
-                    alt: typeof m?.alt === 'string' ? m.alt.trim() : '',
-                    type: (m?.type === 'video' ? 'video' : 'image') as 'image' | 'video',
-                    mimeType: typeof m?.mimeType === 'string' ? m.mimeType : undefined,
-                    posterUrl:
-                        typeof m?.posterUrl === 'string' && m.posterUrl.trim()
-                            ? resolveMediaUrl(m.posterUrl)
+                .map((m) => {
+                    const rawUrl = typeof m?.url === 'string' ? m.url : '';
+                    const resolvedUrl = resolveMediaUrl(rawUrl);
+                    const mimeType = typeof m?.mimeType === 'string' ? m.mimeType : undefined;
+                    const declaredType =
+                        m?.type === 'video' || m?.type === 'image' ? m.type : undefined;
+                    const inferredType: 'image' | 'video' =
+                        declaredType ??
+                        (mimeType?.startsWith('video/')
+                            ? 'video'
+                            : /\.(mp4|webm|mov|m4v|ogv|m3u8|mpd)(?:$|\?)/i.test(rawUrl)
+                              ? 'video'
+                              : 'image');
+                    return {
+                        url: resolvedUrl,
+                        alt: typeof m?.alt === 'string' ? m.alt.trim() : '',
+                        type: inferredType,
+                        mimeType,
+                        posterUrl:
+                            typeof m?.posterUrl === 'string' && m.posterUrl.trim()
+                                ? resolveMediaUrl(m.posterUrl)
+                                : undefined,
+                        captions: Array.isArray(m?.captions)
+                            ? (m.captions as Array<{
+                                  src: string;
+                                  srclang: string;
+                                  label: string;
+                                  default?: boolean;
+                              }>)
                             : undefined,
-                    captions: Array.isArray(m?.captions)
-                        ? (m.captions as Array<{
-                              src: string;
-                              srclang: string;
-                              label: string;
-                              default?: boolean;
-                          }>)
-                        : undefined,
-                }))
+                    };
+                })
                 .filter((m) => m.url.length > 0),
         };
 
