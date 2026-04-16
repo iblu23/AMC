@@ -71,6 +71,62 @@ type ProcedureItemView = {
     doctorIds: number[];
 };
 
+const normalizeDoctorIds = (...sources: unknown[]): number[] => {
+    const normalized = new Set<number>();
+
+    const pushValue = (value: unknown) => {
+        if (typeof value === 'number' && Number.isFinite(value)) {
+            normalized.add(value);
+            return;
+        }
+
+        if (typeof value === 'string') {
+            const trimmed = value.trim();
+            if (!trimmed) {
+                return;
+            }
+
+            const fromNumber = Number(trimmed);
+            if (Number.isFinite(fromNumber)) {
+                normalized.add(fromNumber);
+                return;
+            }
+
+            if ((trimmed.startsWith('[') && trimmed.endsWith(']')) || trimmed.includes(',')) {
+                const candidates: unknown[] = [];
+
+                if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+                    try {
+                        const parsed = JSON.parse(trimmed);
+                        if (Array.isArray(parsed)) {
+                            candidates.push(...parsed);
+                        }
+                    } catch {
+                        // Fallback to comma parsing below.
+                    }
+                }
+
+                if (candidates.length === 0) {
+                    candidates.push(...trimmed.split(','));
+                }
+
+                candidates.forEach((candidate) => pushValue(candidate));
+            }
+        }
+    };
+
+    sources.forEach((source) => {
+        if (Array.isArray(source)) {
+            source.forEach((value) => pushValue(value));
+            return;
+        }
+
+        pushValue(source);
+    });
+
+    return Array.from(normalized);
+};
+
 const SUPPORTED_LOCALES = ['pl', 'en', 'de'] as const;
 const PROCEDURES_ROUTE_SEGMENTS = ['zabiegi', 'procedures'] as const;
 const procedureAndCategoryNameFontFamily =
@@ -365,15 +421,10 @@ const DetailedProcedures = memo(
                     preparations: procedure.preparations,
                     contraindications: procedure.contraindications,
                     adverseEvents: procedure.adverse_events,
-                    doctorIds: Array.from(
-                        new Set(
-                            [
-                                ...(procedure.assigned_staff_ids || []),
-                                ...(procedure.staff_ids || []),
-                                ...((procedure.assigned_staff || []).map((staff) => staff.id) ||
-                                    []),
-                            ].filter((id): id is number => typeof id === 'number')
-                        )
+                    doctorIds: normalizeDoctorIds(
+                        procedure.assigned_staff_ids,
+                        procedure.staff_ids,
+                        (procedure.assigned_staff || []).map((staff) => staff.id)
                     ),
                 };
 
