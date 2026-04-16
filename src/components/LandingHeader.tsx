@@ -188,6 +188,11 @@ const LandingHeader = memo(() => {
         setLangOpen(false);
         setIsMenuOpen(false);
 
+        if (language === currentLanguage) {
+            return;
+        }
+
+        const currentScrollY = typeof window !== 'undefined' ? window.scrollY : 0;
         await i18n.changeLanguage(language);
 
         const locales = ['pl', 'en', 'de'];
@@ -207,7 +212,10 @@ const LandingHeader = memo(() => {
         const normalizedPath = barePath === '/' ? '' : barePath;
         const newPath = `/${language}${normalizedPath}`;
         if (typeof window !== 'undefined' && window.location.pathname !== newPath) {
-            window.history.replaceState(window.history.state, '', newPath);
+            router.replace(newPath, { scroll: false });
+            requestAnimationFrame(() => {
+                window.scrollTo({ top: currentScrollY, behavior: 'auto' });
+            });
         }
     };
 

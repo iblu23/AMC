@@ -1,7 +1,7 @@
 'use client';
 
 import { logger } from '@/lib/client-logger';
-import { useState, useEffect, lazy, Suspense, useCallback } from 'react';
+import { useState, useEffect, lazy, Suspense, useCallback, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import NextImage from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -92,6 +92,7 @@ const REQUIRED_SCHEMA_TABS: ReadonlySet<TabType> = new Set([
     'staff',
     'news',
 ]);
+const ADMIN_LOCALE_SCROLL_KEY = 'amc:admin:locale-switch-scroll';
 
 function parseTabFromHash(hashValue: string): TabType | null {
     const normalized = hashValue.replace(/^#/, '');
@@ -221,6 +222,7 @@ export default function AdminDashboard() {
     const { t, i18n } = useTranslation();
     const router = useRouter();
     const pathname = usePathname();
+    const mainContentRef = useRef<HTMLElement | null>(null);
     const currentLocale = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0] as
         | 'pl'
         | 'en'
@@ -315,6 +317,41 @@ export default function AdminDashboard() {
             window.history.replaceState(null, '', nextUrl);
         }
     }, [activeTab]);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') {
+            return;
+        }
+
+        const persistedScroll = sessionStorage.getItem(ADMIN_LOCALE_SCROLL_KEY);
+        if (!persistedScroll) {
+            return;
+        }
+
+        sessionStorage.removeItem(ADMIN_LOCALE_SCROLL_KEY);
+
+        try {
+            const parsed = JSON.parse(persistedScroll) as {
+                mainScrollTop?: number;
+                viewportScrollY?: number;
+            };
+
+            requestAnimationFrame(() => {
+                if (typeof parsed.viewportScrollY === 'number') {
+                    window.scrollTo({ top: parsed.viewportScrollY, behavior: 'auto' });
+                }
+
+                if (
+                    typeof parsed.mainScrollTop === 'number' &&
+                    mainContentRef.current instanceof HTMLElement
+                ) {
+                    mainContentRef.current.scrollTop = parsed.mainScrollTop;
+                }
+            });
+        } catch {
+            // no-op
+        }
+    }, [pathname]);
 
     useEffect(() => {
         if (!user || hasLoadedRevenue || isRevenueLoading || activeTab !== 'dashboard') {
@@ -461,6 +498,16 @@ export default function AdminDashboard() {
     const handleLanguageSwitch = async (nextLocale: 'en' | 'pl') => {
         if (nextLocale === currentLocale) {
             return;
+        }
+
+        if (typeof window !== 'undefined') {
+            sessionStorage.setItem(
+                ADMIN_LOCALE_SCROLL_KEY,
+                JSON.stringify({
+                    mainScrollTop: mainContentRef.current?.scrollTop ?? 0,
+                    viewportScrollY: window.scrollY,
+                })
+            );
         }
 
         await i18n.changeLanguage(nextLocale);
@@ -702,7 +749,10 @@ export default function AdminDashboard() {
                 </aside>
 
                 {/* Main Content */}
-                <main className="w-full lg:ml-64 lg:w-[calc(100%-16rem)] min-w-0 px-4 pt-2 pb-8 lg:px-8 lg:pt-4 lg:pb-16 overflow-auto mt-16 lg:mt-0">
+                <main
+                    ref={mainContentRef}
+                    className="w-full lg:ml-64 lg:w-[calc(100%-16rem)] min-w-0 px-4 pt-2 pb-8 lg:px-8 lg:pt-4 lg:pb-16 overflow-auto mt-16 lg:mt-0"
+                >
                     <Suspense fallback={<LazyTabFallback />}>
                         {activeTab === 'dashboard' && (
                             <Dashboard stats={stats} revenueReport={revenueReport} />

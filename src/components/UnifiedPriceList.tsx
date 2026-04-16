@@ -90,7 +90,9 @@ interface UnifiedSubcategoryGroup {
 }
 
 function groupProceduresBySubcategory(
-    procedures: UnifiedProcedureRow[]
+    procedures: UnifiedProcedureRow[],
+    fallbackLabel: string,
+    locale: string
 ): UnifiedSubcategoryGroup[] {
     const groups = new Map<string, UnifiedSubcategoryGroup>();
     const fallbackKey = '__uncategorized__';
@@ -98,8 +100,8 @@ function groupProceduresBySubcategory(
     for (const procedure of procedures) {
         const normalizedLabel = procedure.subcategory?.trim() ?? '';
         const isFallback = normalizedLabel.length === 0;
-        const key = isFallback ? fallbackKey : normalizedLabel.toLocaleLowerCase('pl-PL');
-        const label = isFallback ? 'Pozostałe zabiegi' : normalizedLabel;
+        const key = isFallback ? fallbackKey : normalizedLabel.toLocaleLowerCase(locale);
+        const label = isFallback ? fallbackLabel : normalizedLabel;
 
         const existing = groups.get(key);
         if (existing) {
@@ -119,7 +121,7 @@ function groupProceduresBySubcategory(
         if (left.isFallback !== right.isFallback) {
             return left.isFallback ? 1 : -1;
         }
-        return left.label.localeCompare(right.label, 'pl', { sensitivity: 'base' });
+        return left.label.localeCompare(right.label, locale, { sensitivity: 'base' });
     });
 }
 
@@ -449,6 +451,7 @@ function LazyCategoryCard({
     selectedCurrency,
     animConfig,
     allExpanded,
+    activeLocale,
 }: {
     cat: UnifiedCategory;
     catIdx: number;
@@ -457,6 +460,7 @@ function LazyCategoryCard({
     selectedCurrency: DisplayCurrency;
     animConfig: PricelistAnimationConfig;
     allExpanded: boolean;
+    activeLocale: string;
 }) {
     const sentinelRef = useRef<HTMLDivElement>(null);
     const [isVisible, setIsVisible] = useState(false);
@@ -485,8 +489,13 @@ function LazyCategoryCard({
 
     const entrance = animConfig.categoryEntrance(catIdx);
     const subcategoryGroups = useMemo(
-        () => groupProceduresBySubcategory(cat.procedures),
-        [cat.procedures]
+        () =>
+            groupProceduresBySubcategory(
+                cat.procedures,
+                t('pricing.otherProcedures', 'Other procedures'),
+                activeLocale
+            ),
+        [activeLocale, cat.procedures, t]
     );
     const [expandedSubcategoryKeys, setExpandedSubcategoryKeys] = useState<string[]>([]);
     const categoryStorageKey = useMemo(
@@ -819,7 +828,7 @@ function LazyCategoryCard({
                                                         borderRadius: radius.full,
                                                         boxShadow: shadow.card,
                                                     }}
-                                                    aria-label={`${group.procedures.length} procedures`}
+                                                    aria-label={`${group.procedures.length} ${t('pricing.proceduresCountLabel', 'procedures')}`}
                                                 >
                                                     <span
                                                         className="text-[13px] sm:text-[15px] font-black leading-none"
@@ -1038,8 +1047,13 @@ export default function UnifiedPriceList() {
         return filteredCategories.flatMap((cat) => cat.procedures);
     }, [isSearchActive, filteredCategories]);
     const groupedSearchResults = useMemo(
-        () => groupProceduresBySubcategory(flatSearchResults),
-        [flatSearchResults]
+        () =>
+            groupProceduresBySubcategory(
+                flatSearchResults,
+                t('pricing.otherProcedures', 'Other procedures'),
+                activeLang
+            ),
+        [activeLang, flatSearchResults, t]
     );
     const [expandedSearchSubcategoryKeys, setExpandedSearchSubcategoryKeys] = useState<string[]>(
         []
@@ -1462,7 +1476,7 @@ export default function UnifiedPriceList() {
                                                                 borderRadius: radius.full,
                                                                 boxShadow: shadow.card,
                                                             }}
-                                                            aria-label={`${group.procedures.length} procedures`}
+                                                            aria-label={`${group.procedures.length} ${t('pricing.proceduresCountLabel', 'procedures')}`}
                                                         >
                                                             <span
                                                                 className="text-[13px] sm:text-[15px] font-black leading-none"
@@ -1552,6 +1566,7 @@ export default function UnifiedPriceList() {
                                     selectedCurrency={selectedCurrency}
                                     animConfig={animConfig}
                                     allExpanded={allExpanded}
+                                    activeLocale={activeLang}
                                 />
                             ))
                         )}
@@ -1559,7 +1574,10 @@ export default function UnifiedPriceList() {
 
                     {!isLoading && (
                         <section
-                            aria-label="Ważne informacje o cenniku AMC"
+                            aria-label={t(
+                                'pricing.importantInfoAria',
+                                'Important information about the AMC price list'
+                            )}
                             className="relative mt-10 overflow-hidden rounded-[2rem] amc-glass amc-grain transition-shadow duration-200 ease-in-out"
                             style={{
                                 background:
