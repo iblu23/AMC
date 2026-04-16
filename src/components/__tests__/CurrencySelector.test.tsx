@@ -65,6 +65,10 @@ vi.mock('react-i18next', () => ({
             const translations: Record<string, string> = {
                 'pricing.searchCurrency': 'Search currency...',
                 'pricing.noCurrencies': 'No currencies found',
+                'pricing.currencyAriaLabel': 'Display currency',
+                'pricing.quickSelect': 'Quick select',
+                'pricing.currenciesAvailable': 'currencies',
+                'pricing.ratesFrom': 'Rates: NBP',
             };
             return translations[key] || key;
         },
@@ -89,7 +93,7 @@ describe('CurrencySelector', () => {
         const user = userEvent.setup();
         render(<CurrencySelector value="PLN" onChange={mockOnChange} />);
 
-        const button = screen.getByRole('button', { name: /select currency/i });
+        const button = screen.getByRole('button', { name: /display currency/i });
         await user.click(button);
 
         expect(screen.getByText('Polish Złoty')).toBeInTheDocument();
@@ -101,7 +105,7 @@ describe('CurrencySelector', () => {
         const user = userEvent.setup();
         render(<CurrencySelector value="PLN" onChange={mockOnChange} searchable />);
 
-        const button = screen.getByRole('button', { name: /select currency/i });
+        const button = screen.getByRole('button', { name: /display currency/i });
         await user.click(button);
 
         const searchInput = screen.getByPlaceholderText('Search currency...');
@@ -115,7 +119,7 @@ describe('CurrencySelector', () => {
         const user = userEvent.setup();
         render(<CurrencySelector value="PLN" onChange={mockOnChange} />);
 
-        const button = screen.getByRole('button', { name: /select currency/i });
+        const button = screen.getByRole('button', { name: /display currency/i });
         await user.click(button);
 
         const euroOption = screen.getByText('Euro');
@@ -128,7 +132,7 @@ describe('CurrencySelector', () => {
         const user = userEvent.setup();
         render(<CurrencySelector value="PLN" onChange={mockOnChange} />);
 
-        const button = screen.getByRole('button', { name: /select currency/i });
+        const button = screen.getByRole('button', { name: /display currency/i });
         await user.click(button);
 
         const usdOption = screen.getByText('US Dollar');
@@ -147,7 +151,7 @@ describe('CurrencySelector', () => {
     it('disables interaction when disabled prop is true', () => {
         render(<CurrencySelector value="PLN" onChange={mockOnChange} disabled />);
 
-        const button = screen.getByRole('button', { name: /select currency/i });
+        const button = screen.getByRole('button', { name: /display currency/i });
         expect(button).toBeDisabled();
     });
 
@@ -155,7 +159,7 @@ describe('CurrencySelector', () => {
         const user = userEvent.setup();
         render(<CurrencySelector value="PLN" onChange={mockOnChange} />);
 
-        const button = screen.getByRole('button', { name: /select currency/i });
+        const button = screen.getByRole('button', { name: /display currency/i });
         await user.click(button);
 
         expect(button).toHaveAttribute('aria-expanded', 'true');
@@ -170,7 +174,7 @@ describe('CurrencySelector', () => {
         const user = userEvent.setup();
         render(<CurrencySelector value="PLN" onChange={mockOnChange} />);
 
-        const button = screen.getByRole('button', { name: /select currency/i });
+        const button = screen.getByRole('button', { name: /display currency/i });
         await user.click(button);
 
         expect(screen.getByText('Polish Złoty')).toBeInTheDocument();

@@ -198,7 +198,7 @@ export function CurrencySelector({
     useEffect(() => {
         if (focusedIndex < 0 || !listRef.current) return;
         const items = listRef.current.querySelectorAll<HTMLButtonElement>('[data-currency-item]');
-        items[focusedIndex]?.scrollIntoView({ block: 'nearest' });
+        items[focusedIndex]?.scrollIntoView?.({ block: 'nearest' });
     }, [focusedIndex]);
 
     // Close on outside click
@@ -230,6 +230,11 @@ export function CurrencySelector({
             setError(null);
 
             if (normalized === value) return;
+
+            // Persist to localStorage synchronously for immediate availability
+            if (typeof window !== 'undefined') {
+                window.localStorage.setItem(CURRENCY_STORAGE_KEY, normalized);
+            }
 
             onChange(normalized);
         },
