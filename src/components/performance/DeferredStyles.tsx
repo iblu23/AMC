@@ -11,6 +11,7 @@ import dynamic from 'next/dynamic';
  */
 const DeferredStylesInner = dynamic(() => import('./DeferredStylesBundle'), {
     ssr: false,
+    loading: () => null,
 });
 
 export function DeferredStylesLoader() {

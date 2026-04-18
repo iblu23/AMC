@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { Suspense, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface MarketingShellProps {
     year?: number;
@@ -45,17 +45,9 @@ export default function MarketingShell({ year }: MarketingShellProps) {
     return (
         <>
             <div className="mt-10" />
-            <Suspense fallback={<div className="h-28" aria-hidden="true" />}>
-                <HeartbeatSeparator />
-            </Suspense>
-            <Suspense fallback={<div className="min-h-[200px]" aria-hidden="true" />}>
-                <Footer year={year} />
-            </Suspense>
-            {showChat ? (
-                <Suspense fallback={null}>
-                    <ChatWidget />
-                </Suspense>
-            ) : null}
+            <HeartbeatSeparator />
+            <Footer year={year} />
+            {showChat ? <ChatWidget /> : null}
         </>
     );
 }
