@@ -579,9 +579,22 @@ export class RealUserMonitoring {
             this.sendPeriodicUpdate();
         }, 30000); // Every 30 seconds
 
-        // Send data before page unload
-        window.addEventListener('beforeunload', () => {
+        // Modern page lifecycle events for reliable unload-safe data delivery
+        // Prefer pagehide (most reliable, fires even when unload is blocked by Permissions Policy)
+        window.addEventListener('pagehide', () => {
             this.sendRUMData('page_unload');
+        });
+
+        // Fallback to visibilitychange for browsers that don't support pagehide
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                this.sendRUMData('page_hidden');
+            }
+        });
+
+        // Legacy beforeunload as final safety net (may be blocked by Permissions Policy)
+        window.addEventListener('beforeunload', () => {
+            this.sendRUMData('page_beforeunload');
         });
     }
 

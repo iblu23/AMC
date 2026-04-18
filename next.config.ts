@@ -118,6 +118,19 @@ const nextConfig: NextConfig = {
     async headers() {
         return [
             {
+                // Global Permissions-Policy header
+                // Restricts unload to (none) to prevent third-party scripts from using deprecated unload event
+                // - Modern alternatives: pagehide, visibilitychange, beforeunload
+                // - Third-party scripts: if they attempt unload, browser will log advisory (no blocking)
+                source: '/:path*',
+                headers: [
+                    {
+                        key: 'Permissions-Policy',
+                        value: 'unload=()', // Restrict unload to none; modern events work fine
+                    },
+                ],
+            },
+            {
                 source: '/',
                 headers: [
                     {
