@@ -161,6 +161,7 @@ const CSP_SCRIPT_SOURCES = [
     'https://t.contentsquare.net',
     'https://us-assets.i.posthog.com',
     'https://eu-assets.i.posthog.com',
+    'https://embedsocial.com',
 ];
 
 const CSP_REPORT_GROUP = 'csp-endpoint';
@@ -169,23 +170,39 @@ const CSP_REPORT_ENDPOINT = '/api/security/csp-report';
 function buildContentSecurityPolicy(cspNonce: string): string {
     const nonceSource = `'nonce-${cspNonce}'`;
     const scriptSources = [nonceSource, ...CSP_SCRIPT_SOURCES];
+    const connectSources = [
+        "'self'",
+        'https:',
+        'wss:',
+        'https://hcaptcha.com',
+        'https://newassets.hcaptcha.com',
+        'https://va.vercel-scripts.com',
+        'https://vitals.vercel-insights.com',
+        'https://us.i.posthog.com',
+        'https://eu.i.posthog.com',
+        'https://*.sentry.io',
+        'https://*.ingest.sentry.io',
+    ];
 
     if (process.env.NODE_ENV === 'development') {
         scriptSources.push("'unsafe-eval'");
+        // Allow local analytics proxy/toolbar (e.g. PostHog toolbar on 127.0.0.1)
+        connectSources.push('http://127.0.0.1:*');
     }
 
     const scriptSrc = scriptSources.join(' ');
+    const connectSrc = connectSources.join(' ');
 
     return [
         "default-src 'self'",
         `script-src ${scriptSrc}`,
         `script-src-elem ${scriptSrc}`,
         "script-src-attr 'none'",
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://embedsocial.com",
         "img-src 'self' data: https: blob:",
         "media-src 'self' https://*.r2.dev https://*.r2.cloudflarestorage.com blob:",
         "font-src 'self' data: https://fonts.gstatic.com",
-        "connect-src 'self' https: wss: https://hcaptcha.com https://newassets.hcaptcha.com https://va.vercel-scripts.com https://vitals.vercel-insights.com https://us.i.posthog.com https://eu.i.posthog.com https://*.sentry.io https://*.ingest.sentry.io",
+        `connect-src ${connectSrc}`,
         "worker-src 'self' blob:",
         "child-src 'self' blob:",
         "frame-src 'self' https://js.hcaptcha.com https://newassets.hcaptcha.com https://hcaptcha.com https://www.youtube.com https://www.youtube-nocookie.com",

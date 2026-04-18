@@ -447,6 +447,49 @@ describe('evaluateWafRequest', () => {
         ).toBe(true);
     });
 
+    it('does not apply aggregate HTTP flood limits to visit analytics ingestion', () => {
+        process.env.WAF_MODE = 'enforce';
+        process.env.WAF_HTTP_FLOOD_API_BURST_LIMIT = '1';
+        process.env.WAF_HTTP_FLOOD_API_BURST_WINDOW_MS = '60000';
+
+        const browserHeaders = {
+            'user-agent': 'Mozilla/5.0',
+            'x-forwarded-for': '198.51.100.200',
+            'accept-language': 'en-US,en;q=0.9',
+            'origin': 'https://example.com',
+            'referer': 'https://example.com/pl/procedures',
+            'sec-fetch-site': 'same-origin',
+            'sec-fetch-mode': 'cors',
+        };
+
+        const first = evaluateWafRequest(
+            createRequest('https://example.com/api/visits', {
+                method: 'POST',
+                headers: browserHeaders,
+            }),
+            {
+                requestId: 'req-visits-flood-1',
+                geoCountry: 'PL',
+            }
+        );
+        const second = evaluateWafRequest(
+            createRequest('https://example.com/api/visits', {
+                method: 'POST',
+                headers: browserHeaders,
+            }),
+            {
+                requestId: 'req-visits-flood-2',
+                geoCountry: 'PL',
+            }
+        );
+
+        expect(first.action).toBe('allow');
+        expect(second.action).toBe('allow');
+        expect(
+            second.matches.some((match) => match.ruleId === 'ddos-http-flood-api-burst')
+        ).toBe(false);
+    });
+
     // Cloudflare WAF Rules Tests
     describe('Cloudflare WAF Rules', () => {
         it('detects SQLi union select pattern', () => {

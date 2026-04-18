@@ -487,6 +487,25 @@ export function AnalyticsTracker({
                 isConversion: isConversionPath(fullPath),
             });
 
+            // #region agent log
+            fetch('http://127.0.0.1:7467/ingest/4d19e06f-8b2a-495f-bc81-df137284bb04', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Debug-Session-Id': 'f301bc',
+                },
+                body: JSON.stringify({
+                    sessionId: 'f301bc',
+                    runId: 'pre-fix',
+                    hypothesisId: 'H2',
+                    location: 'AnalyticsTracker.tsx:page_view',
+                    message: 'visit_post_page_view',
+                    data: { pagePath },
+                    timestamp: Date.now(),
+                }),
+            }).catch(() => {});
+            // #endregion
+
             void fetch('/api/visits', {
                 method: 'POST',
                 headers: {
@@ -585,6 +604,25 @@ export function AnalyticsTracker({
                 };
 
                 const body = JSON.stringify(payload);
+
+                // #region agent log
+                fetch('http://127.0.0.1:7467/ingest/4d19e06f-8b2a-495f-bc81-df137284bb04', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Debug-Session-Id': 'f301bc',
+                    },
+                    body: JSON.stringify({
+                        sessionId: 'f301bc',
+                        runId: 'pre-fix',
+                        hypothesisId: 'H2',
+                        location: 'AnalyticsTracker.tsx:long_task_summary',
+                        message: 'visit_post_long_task',
+                        data: { pagePath, longTaskCount: summary.count },
+                        timestamp: Date.now(),
+                    }),
+                }).catch(() => {});
+                // #endregion
 
                 if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
                     const blob = new Blob([body], { type: 'application/json' });

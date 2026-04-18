@@ -148,6 +148,9 @@ const HTTP_FLOOD_RULES: HttpFloodRule[] = [
     },
 ];
 
+/** Do not count these paths toward aggregate API flood windows (burst/sustained). Still subject to per-path burst and route rate limits. */
+const HTTP_FLOOD_AGGREGATE_EXEMPT_PATHS = new Set<string>(['/api/visits']);
+
 const OWASP_RULES: WafRule[] = [
     {
         ruleId: 'owasp-sqli-001',
@@ -646,47 +649,60 @@ function evaluateHttpFlood(
         return { matches: [] };
     }
 
-    const ruleConfigs = [
-        {
-            rule: HTTP_FLOOD_RULES[0],
-            limit: parseInteger(
-                process.env.WAF_HTTP_FLOOD_API_BURST_LIMIT,
-                HTTP_FLOOD_RULES[0].limit
-            ),
-            windowMs: parseInteger(
-                process.env.WAF_HTTP_FLOOD_API_BURST_WINDOW_MS,
-                HTTP_FLOOD_RULES[0].windowMs
-            ),
-            key: `${HTTP_FLOOD_RULES[0].keyPrefix}:${clientIp}`,
-            value: `${pathname}:api-burst`,
-        },
-        {
-            rule: HTTP_FLOOD_RULES[1],
-            limit: parseInteger(
-                process.env.WAF_HTTP_FLOOD_API_SUSTAINED_LIMIT,
-                HTTP_FLOOD_RULES[1].limit
-            ),
-            windowMs: parseInteger(
-                process.env.WAF_HTTP_FLOOD_API_SUSTAINED_WINDOW_MS,
-                HTTP_FLOOD_RULES[1].windowMs
-            ),
-            key: `${HTTP_FLOOD_RULES[1].keyPrefix}:${clientIp}`,
-            value: `${pathname}:api-sustained`,
-        },
-        {
-            rule: HTTP_FLOOD_RULES[2],
-            limit: parseInteger(
-                process.env.WAF_HTTP_FLOOD_PATH_BURST_LIMIT,
-                HTTP_FLOOD_RULES[2].limit
-            ),
-            windowMs: parseInteger(
-                process.env.WAF_HTTP_FLOOD_PATH_BURST_WINDOW_MS,
-                HTTP_FLOOD_RULES[2].windowMs
-            ),
-            key: `${HTTP_FLOOD_RULES[2].keyPrefix}:${clientIp}:${pathname}`,
-            value: pathname,
-        },
-    ];
+    const skipAggregateFlood = HTTP_FLOOD_AGGREGATE_EXEMPT_PATHS.has(pathname);
+
+    const ruleConfigs: {
+        rule: HttpFloodRule;
+        limit: number;
+        windowMs: number;
+        key: string;
+        value: string;
+    }[] = [];
+
+    if (!skipAggregateFlood) {
+        ruleConfigs.push(
+            {
+                rule: HTTP_FLOOD_RULES[0],
+                limit: parseInteger(
+                    process.env.WAF_HTTP_FLOOD_API_BURST_LIMIT,
+                    HTTP_FLOOD_RULES[0].limit
+                ),
+                windowMs: parseInteger(
+                    process.env.WAF_HTTP_FLOOD_API_BURST_WINDOW_MS,
+                    HTTP_FLOOD_RULES[0].windowMs
+                ),
+                key: `${HTTP_FLOOD_RULES[0].keyPrefix}:${clientIp}`,
+                value: `${pathname}:api-burst`,
+            },
+            {
+                rule: HTTP_FLOOD_RULES[1],
+                limit: parseInteger(
+                    process.env.WAF_HTTP_FLOOD_API_SUSTAINED_LIMIT,
+                    HTTP_FLOOD_RULES[1].limit
+                ),
+                windowMs: parseInteger(
+                    process.env.WAF_HTTP_FLOOD_API_SUSTAINED_WINDOW_MS,
+                    HTTP_FLOOD_RULES[1].windowMs
+                ),
+                key: `${HTTP_FLOOD_RULES[1].keyPrefix}:${clientIp}`,
+                value: `${pathname}:api-sustained`,
+            }
+        );
+    }
+
+    ruleConfigs.push({
+        rule: HTTP_FLOOD_RULES[2],
+        limit: parseInteger(
+            process.env.WAF_HTTP_FLOOD_PATH_BURST_LIMIT,
+            HTTP_FLOOD_RULES[2].limit
+        ),
+        windowMs: parseInteger(
+            process.env.WAF_HTTP_FLOOD_PATH_BURST_WINDOW_MS,
+            HTTP_FLOOD_RULES[2].windowMs
+        ),
+        key: `${HTTP_FLOOD_RULES[2].keyPrefix}:${clientIp}:${pathname}`,
+        value: pathname,
+    });
 
     const matches: WafRuleMatch[] = [];
     let retryAfterSeconds: number | undefined;
@@ -701,6 +717,33 @@ function evaluateHttpFlood(
                 value: config.value,
             });
             retryAfterSeconds = Math.max(retryAfterSeconds ?? 0, result.retryAfterSeconds);
+            // #region agent log
+            fetch('http://127.0.0.1:7467/ingest/4d19e06f-8b2a-495f-bc81-df137284bb04', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Debug-Session-Id': 'f301bc',
+                },
+                body: JSON.stringify({
+                    sessionId: 'f301bc',
+                    runId: 'pre-fix',
+                    hypothesisId: 'H1',
+                    location: 'waf.ts:evaluateHttpFlood',
+                    message: 'http_flood_window_exceeded',
+                    data: {
+                        ruleId: config.rule.id,
+                        pathname,
+                        limit: config.limit,
+                        windowMs: config.windowMs,
+                        aggregateSkipped: skipAggregateFlood,
+                        burstLimitEnv: process.env.WAF_HTTP_FLOOD_API_BURST_LIMIT ?? 'default',
+                        sustainedLimitEnv: process.env.WAF_HTTP_FLOOD_API_SUSTAINED_LIMIT ?? 'default',
+                        pathBurstLimitEnv: process.env.WAF_HTTP_FLOOD_PATH_BURST_LIMIT ?? 'default',
+                    },
+                    timestamp: Date.now(),
+                }),
+            }).catch(() => {});
+            // #endregion
         }
     });
 

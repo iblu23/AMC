@@ -614,6 +614,37 @@ function LazyCategoryCard({
                                             '0 2px 8px rgba(63,33,46,0.08), inset 0 1px 0 rgba(255,255,255,0.8)',
                                     }}
                                 >
+                                    {/* #region agent log */}
+                                    {typeof window !== 'undefined'
+                                        ? (() => {
+                                              fetch(
+                                                  'http://127.0.0.1:7467/ingest/4d19e06f-8b2a-495f-bc81-df137284bb04',
+                                                  {
+                                                      method: 'POST',
+                                                      headers: {
+                                                          'Content-Type': 'application/json',
+                                                          'X-Debug-Session-Id': 'c4f242',
+                                                      },
+                                                      body: JSON.stringify({
+                                                          sessionId: 'c4f242',
+                                                          location: 'UnifiedPriceList.tsx:categoryIcon',
+                                                          message: 'category icon Image',
+                                                          data: {
+                                                              hypothesisId: 'H2',
+                                                              srcTail: cat.iconUrl.slice(-64),
+                                                              className: 'h-5 w-5 object-contain',
+                                                              width: 26,
+                                                              height: 26,
+                                                          },
+                                                          timestamp: Date.now(),
+                                                          runId: 'pre-fix',
+                                                      }),
+                                                  }
+                                              ).catch(() => {});
+                                              return null;
+                                          })()
+                                        : null}
+                                    {/* #endregion */}
                                     <Image
                                         src={cat.iconUrl}
                                         alt=""
