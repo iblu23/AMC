@@ -278,6 +278,7 @@ export default async function RootLayout({
             <head>
                 <script
                     async
+                    nonce={normalizedCspNonce}
                     src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
                 />
                 <script
