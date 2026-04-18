@@ -815,13 +815,7 @@
             "available": "Verfügbar",
             "selectPrompt": "Wählen Sie einen Termin zum Fortfahren",
             "continue": "Weiter",
-            "weekdays": [
-                "Mo",
-                "Di",
-                "Mi",
-                "Do",
-                "Fr"
-            ],
+            "weekdays": ["Mo", "Di", "Mi", "Do", "Fr"],
             "changeSpecialist": "Spezialisten ändern",
             "noAvailableDates": "Keine verfügbaren Termine für den ausgewählten Tag"
         },

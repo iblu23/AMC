@@ -815,13 +815,7 @@
             "available": "Dostępne",
             "selectPrompt": "Wybierz termin aby kontynuować",
             "continue": "Kontynuuj",
-            "weekdays": [
-                "Pon",
-                "Wt",
-                "Śr",
-                "Czw",
-                "Pt"
-            ],
+            "weekdays": ["Pon", "Wt", "Śr", "Czw", "Pt"],
             "changeSpecialist": "Zmień specjalistę",
             "noAvailableDates": "Brak dostępnych terminów dla wybranej daty"
         },

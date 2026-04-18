@@ -824,13 +824,7 @@
             "available": "Available",
             "selectPrompt": "Select a time to continue",
             "continue": "Continue",
-            "weekdays": [
-                "Mon",
-                "Tue",
-                "Wed",
-                "Thu",
-                "Fri"
-            ],
+            "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri"],
             "changeSpecialist": "Change specialist",
             "noAvailableDates": "No available dates for the selected day"
         },
