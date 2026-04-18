@@ -100,14 +100,14 @@ function printResults(): void {
     const total = results.length;
     const passRate = ((passed / total) * 100).toFixed(1);
 
-    console.log(`\n═════════════════════════════════════════════════════`);
+    console.log('\n═════════════════════════════════════════════════════');
     console.log(`\nSummary: ${passed}/${total} checks passed (${passRate}%)`);
 
     if (passed === total) {
-        console.log(`\n✓ All validations passed! Cennik optimization is complete.\n`);
+        console.log('\n✓ All validations passed! Cennik optimization is complete.\n');
         process.exit(0);
     } else {
-        console.log(`\n✗ Some validations failed. Please review above.\n`);
+        console.log('\n✗ Some validations failed. Please review above.\n');
         process.exit(1);
     }
 }

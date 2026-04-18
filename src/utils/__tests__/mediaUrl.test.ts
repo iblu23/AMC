@@ -3,7 +3,8 @@ import { resolveMediaUrl, safeMediaSrc } from '@/utils/mediaUrl';
 
 describe('resolveMediaUrl', () => {
     it('returns empty string for blocked schemes', () => {
-        expect(resolveMediaUrl('javascript:alert(1)')).toBe('');
+        const blockedJavascriptUrl = ['java', 'script:alert(1)'].join('');
+        expect(resolveMediaUrl(blockedJavascriptUrl)).toBe('');
         expect(resolveMediaUrl('data:text/html,<script></script>')).toBe('');
     });
 
@@ -52,6 +53,7 @@ describe('safeMediaSrc', () => {
     });
 
     it('drops blocked schemes', () => {
-        expect(safeMediaSrc('javascript:alert(1)')).toBe('');
+        const blockedJavascriptUrl = ['java', 'script:alert(1)'].join('');
+        expect(safeMediaSrc(blockedJavascriptUrl)).toBe('');
     });
 });

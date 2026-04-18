@@ -95,7 +95,8 @@ const HeartbeatSeparator = memo(() => {
     const ref = useRef<HTMLDivElement>(null);
     const innerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const isInView = useInView(ref, { once: true, amount: 0.3 });
+    const hasEnteredView = useInView(ref, { once: true, amount: 0.3 });
+    const isActivelyInView = useInView(ref, { amount: 0.15 });
     const prefersReducedMotion = useReducedMotion();
     const { shouldReduceAnimations, isLowPower, isMobilePremium } = usePerformanceMode();
     const bpmRef = useRef<HTMLSpanElement>(null);
@@ -159,7 +160,7 @@ const HeartbeatSeparator = memo(() => {
 
     /* ── Canvas-based sweep animation ── */
     useEffect(() => {
-        if (isStatic || !isInView) return;
+        if (isStatic || !hasEnteredView) return;
         const canvas = canvasRef.current;
         const container = ref.current;
         const innerContainer = innerRef.current;
@@ -476,7 +477,7 @@ const HeartbeatSeparator = memo(() => {
         };
 
         const start = () => {
-            if (isAnimating || document.hidden) return;
+            if (isAnimating || document.hidden || !isActivelyInView) return;
             isAnimating = true;
             rafId = requestAnimationFrame(tick);
         };
@@ -487,13 +488,22 @@ const HeartbeatSeparator = memo(() => {
                 return;
             }
 
+            if (!isActivelyInView) {
+                draw();
+                return;
+            }
+
             resize();
             draw();
             start();
         };
 
         document.addEventListener('visibilitychange', handleVisibilityChange);
-        start();
+        if (isActivelyInView) {
+            start();
+        } else {
+            draw();
+        }
 
         return () => {
             stop();
@@ -503,7 +513,7 @@ const HeartbeatSeparator = memo(() => {
             document.removeEventListener('visibilitychange', handleVisibilityChange);
             ro.disconnect();
         };
-    }, [isInView, isStatic, isReduced, isMobileTier, driftBpm]);
+    }, [hasEnteredView, isActivelyInView, isStatic, isReduced, isMobileTier, driftBpm]);
 
     return (
         <div
@@ -519,7 +529,7 @@ const HeartbeatSeparator = memo(() => {
                 initial={readoutMotion?.initial ?? { opacity: 0, x: -6 }}
                 animate={
                     readoutMotion?.animate ??
-                    (isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -6 })
+                    (hasEnteredView ? { opacity: 1, x: 0 } : { opacity: 0, x: -6 })
                 }
                 transition={
                     readoutMotion?.transition ?? { duration: 1.1, delay: 0.5, ease: 'easeOut' }
@@ -559,7 +569,7 @@ const HeartbeatSeparator = memo(() => {
                 initial={readoutMotion?.initial ?? { opacity: 0, x: 6 }}
                 animate={
                     readoutMotion?.animate ??
-                    (isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 6 })
+                    (hasEnteredView ? { opacity: 1, x: 0 } : { opacity: 0, x: 6 })
                 }
                 transition={
                     readoutMotion?.transition ?? { duration: 1.1, delay: 0.7, ease: 'easeOut' }
@@ -672,7 +682,7 @@ const HeartbeatSeparator = memo(() => {
                             height: 'calc(100% + 2rem)',
                         }}
                         initial={{ opacity: 0 }}
-                        animate={isInView ? { opacity: 1 } : { opacity: 0 }}
+                        animate={hasEnteredView ? { opacity: 1 } : { opacity: 0 }}
                         transition={{ duration: 1.3, ease: 'easeOut' }}
                     />
                 )}

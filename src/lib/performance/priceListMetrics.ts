@@ -21,6 +21,24 @@
 
 import { logger } from '@/lib/client-logger';
 
+type LargestContentfulPaintLike = PerformanceEntry & {
+    renderTime?: number;
+    loadTime?: number;
+};
+
+type LayoutShiftLike = PerformanceEntry & {
+    value: number;
+    hadRecentInput?: boolean;
+};
+
+type EventTimingLike = PerformanceEntry & {
+    processingDuration?: number;
+};
+
+type WindowWithSentry = Window & {
+    __SENTRY__?: unknown;
+};
+
 export interface PriceListMetrics {
     lcp?: number; // Largest Contentful Paint (ms)
     cls?: number; // Cumulative Layout Shift (score 0-1)
@@ -73,8 +91,11 @@ function trackLCP(): void {
         const entries = list.getEntries();
         // Keep only the latest entry (LCP updates as new content paints)
         const lastEntry = entries[entries.length - 1];
-        const lcpEntry = lastEntry as any;
-        metrics.lcp = Math.round(lcpEntry.renderTime || lcpEntry.loadTime);
+        const lcpEntry = lastEntry as LargestContentfulPaintLike;
+        const lcpValue = lcpEntry.renderTime ?? lcpEntry.loadTime;
+        if (typeof lcpValue === 'number') {
+            metrics.lcp = Math.round(lcpValue);
+        }
     });
 
     try {
@@ -95,7 +116,7 @@ function trackCLS(): void {
     let clsValue = 0;
     const observer = new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
-            const clsEntry = entry as any;
+            const clsEntry = entry as LayoutShiftLike;
             if (
                 Object.prototype.hasOwnProperty.call(clsEntry, 'hadRecentInput') &&
                 !clsEntry.hadRecentInput
@@ -122,8 +143,8 @@ function trackINP(): void {
     const observer = new PerformanceObserver((list) => {
         for (const entry of list.getEntries()) {
             // entry.processingDuration is the time spent processing the interaction
-            const inpEntry = entry as any;
-            const interactionTime = Math.round(inpEntry.processingDuration);
+            const inpEntry = entry as EventTimingLike;
+            const interactionTime = Math.round(inpEntry.processingDuration || 0);
             if (!metrics.inp || interactionTime > metrics.inp) {
                 metrics.inp = interactionTime;
             }
@@ -217,7 +238,7 @@ export async function reportPriceListMetrics(): Promise<void> {
         const finalMetrics = getPriceListMetrics();
 
         // Log to Sentry if available
-        if (typeof window !== 'undefined' && (window as any).__SENTRY__) {
+        if (typeof window !== 'undefined' && (window as WindowWithSentry).__SENTRY__) {
             logger.info('📊 Price list Web Vitals report', {
                 lcp: finalMetrics.lcp,
                 cls: finalMetrics.cls,
