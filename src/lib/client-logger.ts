@@ -23,10 +23,13 @@ interface LogEntry {
     route: string;
     requestId: string;
     stack: string | null;
+    [key: string]: unknown;
 }
 
 const isProduction = typeof process !== 'undefined' && process.env.NODE_ENV === 'production';
 const isDev = !isProduction;
+
+const OMITTED_CONTEXT_KEYS = new Set(['route', 'requestId', 'stack', 'error']);
 
 function resolveRoute(): string {
     if (typeof window !== 'undefined' && window.location?.pathname) {
@@ -40,7 +43,7 @@ function buildLogEntry(level: LogLevel, message: string, context?: LogContext): 
     const rawStack = context?.stack ?? normalizedError?.stack ?? null;
     const stack = isProduction || rawStack === null ? null : sanitizeSensitiveString(rawStack);
 
-    return {
+    const base: LogEntry = {
         timestamp: new Date().toISOString(),
         level,
         message: isProduction ? 'Client error' : sanitizeSensitiveString(message),
@@ -49,6 +52,18 @@ function buildLogEntry(level: LogLevel, message: string, context?: LogContext): 
         requestId: context?.requestId ?? 'unknown',
         stack,
     };
+
+    // In development, attach extra context fields so errors like
+    // "API response parse failed" include responsePreview / status / method.
+    if (!isProduction && context) {
+        for (const [key, value] of Object.entries(context)) {
+            if (!OMITTED_CONTEXT_KEYS.has(key) && value !== undefined) {
+                base[key] = value;
+            }
+        }
+    }
+
+    return base;
 }
 
 export const logger = {

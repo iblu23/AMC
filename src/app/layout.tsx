@@ -268,6 +268,7 @@ export default async function RootLayout({
                 <style
                     nonce={normalizedCspNonce}
                     dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }}
+                    suppressHydrationWarning
                 />
 
                 {normalizedCspNonce ? <meta name="csp-nonce" content={normalizedCspNonce} /> : null}

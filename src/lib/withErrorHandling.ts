@@ -53,9 +53,9 @@ export function withErrorHandling<TRequest extends Request = NextRequest, TConte
         const requestId = normalizeRequestId(request.headers.get('x-request-id'));
         const startTime = performance.now();
 
-        setSentryRequestTags(request, options.route, tier);
-
         try {
+            setSentryRequestTags(request, options.route, tier);
+
             const response = await handler(request, context as TContext);
             response.headers.set('x-request-id', requestId);
 

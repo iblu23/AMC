@@ -234,6 +234,34 @@ function DoctorMiniature({ name, imageUrl }: { name: string; imageUrl?: string |
     );
 }
 
+function normalizeDoctorNameForPriority(name: string): string {
+    return name
+        .toLocaleLowerCase('pl-PL')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function isPriorityDoctorName(name: string): boolean {
+    const normalized = normalizeDoctorNameForPriority(name);
+    return normalized.includes('artur sliwinski');
+}
+
+function sortDoctorsForUnifiedDisplay(doctorPrices: UnifiedProcedureRow['doctorPrices']) {
+    return [...doctorPrices].sort((left, right) => {
+        const leftIsPriority = isPriorityDoctorName(left.staffName);
+        const rightIsPriority = isPriorityDoctorName(right.staffName);
+
+        if (leftIsPriority !== rightIsPriority) {
+            return leftIsPriority ? -1 : 1;
+        }
+
+        return left.staffName.localeCompare(right.staffName, 'pl', { sensitivity: 'base' });
+    });
+}
+
 /* ------------------------------------------------------------------ */
 /*  Procedure Row                                                       */
 /* ------------------------------------------------------------------ */
@@ -256,7 +284,9 @@ function ProcedureRow({
     animConfig: PricelistAnimationConfig;
 }) {
     const [expanded, setExpanded] = useState(false);
-    const namedDoctors = procedure.doctorPrices.filter((d) => d.staffName.length > 0);
+    const namedDoctors = sortDoctorsForUnifiedDisplay(
+        procedure.doctorPrices.filter((d) => d.staffName.length > 0)
+    );
     const doctorProfiles = namedDoctors.map((doctorPrice, index) => ({
         doctorPrice,
         profile: allDoctors.find((doctor) => doctor.id === doctorPrice.staffId),
@@ -266,9 +296,14 @@ function ProcedureRow({
     const hasMultipleDoctors = namedDoctors.length > 1;
 
     /* ── Pricing psychology: derive From + Range ──────────────── */
-    // "From" price: prefer lowest physician price, then priceRangeMin, then displayPrice
+    // Keep "From" tied to the lowest physician price, independent from avatar ordering.
     const fromPrice = (() => {
-        if (namedDoctors.length > 0) return namedDoctors[0].formattedPrice;
+        if (namedDoctors.length > 0) {
+            const lowestDoctor = namedDoctors.reduce((lowest, current) =>
+                current.pricePln < lowest.pricePln ? current : lowest
+            );
+            return lowestDoctor.formattedPrice;
+        }
         if (procedure.priceRangeMin != null)
             return formatCurrencyValue(procedure.priceRangeMin, selectedCurrency);
         return procedure.displayPrice;

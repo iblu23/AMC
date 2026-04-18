@@ -65,6 +65,18 @@ type ProcedureDoctorPricingSchemaSnapshot = {
     columnsByTable: TableColumnsMap;
 };
 
+function normalizeStaffNameForOrdering(name: string): string {
+    return name
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+}
+
+function isFounderDoctor(name: string): boolean {
+    const normalized = normalizeStaffNameForOrdering(name);
+    return normalized.includes('artur') && normalized.includes('sliwinski');
+}
+
 async function loadProcedureDoctorPricingSchemaSnapshot(tableNames: string[]) {
     const tableNamesList = sql.join(
         tableNames.map((name) => sql`${name}`),
@@ -299,7 +311,26 @@ export async function listPricingDoctors() {
         return [];
     }
 
-    const staffIds = rows.map((row) => row.id);
+    const orderedRows = [...rows].sort((left, right) => {
+        const leftFounder = isFounderDoctor(left.name);
+        const rightFounder = isFounderDoctor(right.name);
+
+        if (leftFounder && !rightFounder) {
+            return -1;
+        }
+
+        if (!leftFounder && rightFounder) {
+            return 1;
+        }
+
+        if (left.order_index !== right.order_index) {
+            return left.order_index - right.order_index;
+        }
+
+        return left.name.localeCompare(right.name, 'pl');
+    });
+
+    const staffIds = orderedRows.map((row) => row.id);
 
     const overrideCountsResult = await db
         .select({
@@ -421,7 +452,7 @@ export async function listPricingDoctors() {
         procedureCountsResult.map((row) => [row.staff_id, Number(row.procedure_count ?? 0)])
     );
 
-    return rows.map((row) => ({
+    return orderedRows.map((row) => ({
         ...row,
         override_count: overrideCountsByStaffId.get(row.id) ?? 0,
         procedure_count: procedureCountsByStaffId.get(row.id) ?? 0,
