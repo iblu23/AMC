@@ -47,11 +47,17 @@ const ENDPOINT_CONFIGS: Record<string, RateLimitConfig> = {
         windowMs: 60_000,
     },
     '/api/optimize-image': {
-        readLimit: 90,
+        // Image optimization responses are cache-immutable (1yr). Bursts only
+        // occur on cold first-load of gallery/hero sections; subsequent requests
+        // hit CDN or browser cache.  Raise the public read limit and add a
+        // burst allowance to absorb page-load spikes without 429s.
+        readLimit: 200,
         writeLimit: 20,
-        authenticatedReadLimit: 180,
+        authenticatedReadLimit: 300,
         authenticatedWriteLimit: 40,
         windowMs: 60_000,
+        readBurstAllowance: 80,
+        authenticatedReadBurstAllowance: 100,
     },
 
     // ── Contact/booking forms — 5 req/min per IP ──────────────────────

@@ -255,6 +255,10 @@ const CF_API_RATE_LIMIT_EXEMPT_PREFIXES = [
     '/api/dashboard',
     '/api/images/upload',
     '/api/procedures',
+    // Image optimization is cache-immutable (1yr) and has dedicated per-IP
+    // limits in the middleware + route handler — exclude it from the shared
+    // aggregate API budget so gallery/page-load bursts don't 429 other calls.
+    '/api/optimize-image',
 ];
 
 function parseBlockedIps(): Set<string> {

@@ -102,7 +102,7 @@ async function GETHandler(request: NextRequest) {
 
     const rateLimit = checkRateLimit({
         key: `optimize-image:${clientIp}`,
-        limit: 120,
+        limit: 300,
         windowMs: 60_000,
     });
 
@@ -170,7 +170,10 @@ async function GETHandler(request: NextRequest) {
             headers: {
                 'Content-Type': contentType,
                 'Content-Disposition': 'inline',
-                'Cache-Control': 'public, max-age=31536000, immutable',
+                // s-maxage enables Vercel CDN edge caching per unique URL.
+                // Without it the CDN passes every request to the Lambda,
+                // causing rate-limit exhaustion on gallery/hero page loads.
+                'Cache-Control': 'public, max-age=31536000, s-maxage=31536000, immutable',
                 'x-request-id': requestId,
                 Vary: 'Accept',
             },
