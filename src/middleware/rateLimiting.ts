@@ -51,13 +51,13 @@ const ENDPOINT_CONFIGS: Record<string, RateLimitConfig> = {
         // occur on cold first-load of gallery/hero sections; subsequent requests
         // hit CDN or browser cache.  Raise the public read limit and add a
         // burst allowance to absorb page-load spikes without 429s.
-        readLimit: 200,
+        readLimit: 300,
         writeLimit: 20,
-        authenticatedReadLimit: 300,
+        authenticatedReadLimit: 420,
         authenticatedWriteLimit: 40,
         windowMs: 60_000,
-        readBurstAllowance: 80,
-        authenticatedReadBurstAllowance: 100,
+        readBurstAllowance: 120,
+        authenticatedReadBurstAllowance: 160,
     },
 
     // ── Contact/booking forms — 5 req/min per IP ──────────────────────

@@ -55,7 +55,31 @@ function waitForUserReady(): Promise<void> {
     });
 }
 
+function canLoadVercelInsights(): boolean {
+    if (typeof window === 'undefined') {
+        return false;
+    }
+
+    if (process.env.NODE_ENV !== 'production') {
+        return false;
+    }
+
+    const host = window.location.hostname.toLowerCase();
+    if (host === 'localhost' || host === '127.0.0.1' || host === '::1') {
+        return false;
+    }
+
+    return true;
+}
+
+function canLoadSpeedInsights(): boolean {
+    // Opt-in only: prevents repeated /_vercel/insights/vitals noise
+    // on environments where Vercel speed-insights transport is unavailable.
+    return process.env.NEXT_PUBLIC_ENABLE_VERCEL_SPEED_INSIGHTS === 'true';
+}
+
 export function VercelInsights() {
+    const vercelEnabled = canLoadVercelInsights();
     const [components, setComponents] = useState<InsightsState>({
         AnalyticsComponent: null,
         SpeedInsightsComponent: null,
@@ -64,12 +88,22 @@ export function VercelInsights() {
     useEffect(() => {
         let isMounted = true;
 
+        if (!vercelEnabled) {
+            return () => {
+                isMounted = false;
+            };
+        }
+
         waitForUserReady().then(() => {
             if (!isMounted) return;
 
+            const speedInsightsPromise = canLoadSpeedInsights()
+                ? import('@vercel/speed-insights/next').catch(() => null)
+                : Promise.resolve(null);
+
             Promise.all([
                 import('@vercel/analytics/react').catch(() => null),
-                import('@vercel/speed-insights/next').catch(() => null),
+                speedInsightsPromise,
             ]).then(([analyticsModule, speedInsightsModule]) => {
                 if (!isMounted) {
                     return;
@@ -85,7 +119,7 @@ export function VercelInsights() {
         return () => {
             isMounted = false;
         };
-    }, []);
+    }, [vercelEnabled]);
 
     const { AnalyticsComponent, SpeedInsightsComponent } = components;
 
@@ -93,7 +127,7 @@ export function VercelInsights() {
         <>
             {AnalyticsComponent ? <AnalyticsComponent /> : null}
             {SpeedInsightsComponent ? <SpeedInsightsComponent /> : null}
-            <VercelSegmentedPerf />
+            {vercelEnabled ? <VercelSegmentedPerf /> : null}
         </>
     );
 }

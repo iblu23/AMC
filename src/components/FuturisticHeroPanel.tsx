@@ -270,7 +270,6 @@ export const FuturisticHeroPanel = memo(
                                     height={56}
                                     sizes="56px"
                                     className="object-contain p-1"
-                                    priority
                                     criticalVisual
                                 />
                             </div>

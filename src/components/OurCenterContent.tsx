@@ -2,7 +2,6 @@
 
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import Script from 'next/script';
 
 // Import split components
 import FacilityStats from './OurCenter/FacilityStats';
@@ -17,6 +16,7 @@ type OurCenterContentProps = {
 };
 
 const OurCenterContent = ({ cspNonce }: OurCenterContentProps) => {
+    void cspNonce;
     const { t } = useTranslation();
     const introHeadlineColor = 'rgb(119, 82, 98)';
 
@@ -116,18 +116,15 @@ const OurCenterContent = ({ cspNonce }: OurCenterContentProps) => {
                                     {/* Video container */}
                                     <div className="relative w-full h-full aspect-video overflow-hidden rounded-[2rem]">
                                         <div className="h-full w-full overflow-y-auto">
-                                            <div
-                                                className="embedsocial-hashtag"
-                                                data-ref="8f77b6938ab3af33baf6e87e397c2dede283b513"
-                                                data-lazyload="yes"
+                                            <iframe
+                                                title="Art Medical Center social feed"
+                                                src="https://embedsocial.com/api/pro_hashtag/8f77b6938ab3af33baf6e87e397c2dede283b513/"
+                                                loading="lazy"
+                                                className="h-full w-full border-0"
+                                                referrerPolicy="strict-origin-when-cross-origin"
+                                                allow="autoplay; encrypted-media; clipboard-write"
                                             />
                                         </div>
-                                        <Script
-                                            id="EmbedSocialHashtagScript"
-                                            nonce={cspNonce}
-                                            src="https://embedsocial.com/cdn/ht.js"
-                                            strategy="lazyOnload"
-                                        />
                                     </div>
                                 </div>
                             </div>

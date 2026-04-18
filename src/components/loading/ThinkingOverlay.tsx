@@ -718,7 +718,6 @@ export const ThinkingOverlay = memo(function ThinkingOverlay({
                                                             alt="Art Medical Center"
                                                             fill
                                                             className="object-contain drop-shadow-sm"
-                                                            priority
                                                             onError={() => setHasLogoError(true)}
                                                         />
                                                     </motion.div>

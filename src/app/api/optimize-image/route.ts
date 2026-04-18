@@ -4,7 +4,6 @@ import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { log } from '@/lib/logger';
-import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 import { withErrorHandling } from '@/lib/withErrorHandling';
 
@@ -98,17 +97,6 @@ async function loadImageSource(src: string): Promise<Buffer> {
 async function GETHandler(request: NextRequest) {
     const requestId = getRequestId(request);
     const route = '/api/optimize-image';
-    const clientIp = getClientIp(request);
-
-    const rateLimit = checkRateLimit({
-        key: `optimize-image:${clientIp}`,
-        limit: 300,
-        windowMs: 60_000,
-    });
-
-    if (!rateLimit.allowed) {
-        return buildError('Rate limit exceeded', 429, requestId);
-    }
 
     try {
         const parsed = querySchema.safeParse({
