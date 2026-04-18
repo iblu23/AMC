@@ -949,11 +949,13 @@ export default function UnifiedPriceList() {
         }
     }, [refetchPriceList]);
 
+    const onPriceListUpdated = useCallback(() => {
+        void handleLivePriceListUpdate();
+    }, [handleLivePriceListUpdate]);
+
     usePriceListSSE({
         enabled: hasHydrated,
-        onPriceListUpdated: () => {
-            void handleLivePriceListUpdate();
-        },
+        onPriceListUpdated,
     });
 
     /* currency preference */
