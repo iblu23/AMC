@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Script from 'next/script';
 import { usePathname } from 'next/navigation';
 import {
     initHotjar,
@@ -65,7 +64,6 @@ function shouldTrackVisit(pathname: string): boolean {
 }
 
 export function AnalyticsTracker({
-    cspNonce,
     gaMeasurementId,
     posthogKey,
     posthogHost,
