@@ -6,7 +6,8 @@ import type { PricingDoctor } from '@/services/api';
 import type { DoctorPrice } from '@/lib/pricing/unifiedProcedureGrouping';
 
 /* ── Font stacks (aligned with UnifiedPriceList) ─────────────────── */
-const procedureDisplayFontFamily = "'Proxima Nova', var(--font-body), sans-serif";
+const procedureDisplayFontFamily =
+    "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
 const pricingMonoFontFamily =
     "var(--font-montserrat), 'Montserrat', var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace";
 

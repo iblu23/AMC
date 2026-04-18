@@ -1,9 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
+type DefaultExpansionMode = 'all' | 'none';
+
+interface UsePersistedExpandedKeysOptions {
+    defaultExpanded?: DefaultExpansionMode;
+}
 
 function dedupeStrings(values: readonly string[]): string[] {
     return Array.from(new Set(values.filter((value) => value.length > 0)));
+}
+
+function getDefaultExpandedKeys(
+    allowedKeys: readonly string[],
+    defaultExpanded: DefaultExpansionMode
+): string[] {
+    return defaultExpanded === 'none' ? [] : dedupeStrings(allowedKeys);
 }
 
 export function buildExpandedKeysSignature(allowedKeys: readonly string[]): string {
@@ -25,7 +37,8 @@ function parseExpandedKeysSignature(signature: string): string[] {
 
 export function normalizePersistedExpandedKeys(
     rawValue: unknown,
-    allowedKeys: readonly string[]
+    allowedKeys: readonly string[],
+    defaultExpanded: DefaultExpansionMode = 'all'
 ): string[] {
     const uniqueAllowedKeys = dedupeStrings(allowedKeys);
 
@@ -34,7 +47,7 @@ export function normalizePersistedExpandedKeys(
     }
 
     if (!Array.isArray(rawValue)) {
-        return uniqueAllowedKeys;
+        return getDefaultExpandedKeys(uniqueAllowedKeys, defaultExpanded);
     }
 
     const requestedKeys = dedupeStrings(
@@ -48,38 +61,52 @@ export function normalizePersistedExpandedKeys(
     const allowedKeySet = new Set(uniqueAllowedKeys);
     const filteredKeys = requestedKeys.filter((key) => allowedKeySet.has(key));
 
-    return filteredKeys.length > 0 ? filteredKeys : uniqueAllowedKeys;
+    return filteredKeys.length > 0
+        ? filteredKeys
+        : getDefaultExpandedKeys(uniqueAllowedKeys, defaultExpanded);
 }
 
 export function readPersistedExpandedKeys(
     storageKey: string,
     allowedKeys: readonly string[],
-    storage: StorageLike | null | undefined
+    storage: StorageLike | null | undefined,
+    defaultExpanded: DefaultExpansionMode = 'all'
 ): string[] {
     const uniqueAllowedKeys = dedupeStrings(allowedKeys);
 
     if (!storage || uniqueAllowedKeys.length === 0) {
-        return uniqueAllowedKeys;
+        return getDefaultExpandedKeys(uniqueAllowedKeys, defaultExpanded);
     }
 
     const storedRaw = storage.getItem(storageKey);
     if (!storedRaw) {
-        return uniqueAllowedKeys;
+        return getDefaultExpandedKeys(uniqueAllowedKeys, defaultExpanded);
     }
 
     try {
-        return normalizePersistedExpandedKeys(JSON.parse(storedRaw), uniqueAllowedKeys);
+        return normalizePersistedExpandedKeys(
+            JSON.parse(storedRaw),
+            uniqueAllowedKeys,
+            defaultExpanded
+        );
     } catch {
-        return uniqueAllowedKeys;
+        return getDefaultExpandedKeys(uniqueAllowedKeys, defaultExpanded);
     }
 }
 
-export function usePersistedExpandedKeys(storageKey: string, allowedKeys: readonly string[]) {
+export function usePersistedExpandedKeys(
+    storageKey: string,
+    allowedKeys: readonly string[],
+    options: UsePersistedExpandedKeysOptions = {}
+) {
+    const { defaultExpanded = 'all' } = options;
     const signature = buildExpandedKeysSignature(allowedKeys);
     const stableAllowedKeys = useMemo(() => parseExpandedKeysSignature(signature), [signature]);
     const hydratedSnapshotRef = useRef<string | null>(null);
     const skipPersistRef = useRef(true);
-    const [expandedKeys, setExpandedKeys] = useState<string[]>(stableAllowedKeys);
+    const [expandedKeys, setExpandedKeys] = useState<string[]>(() =>
+        getDefaultExpandedKeys(stableAllowedKeys, defaultExpanded)
+    );
 
     useEffect(() => {
         const snapshot = `${storageKey}::${signature}`;
@@ -91,14 +118,19 @@ export function usePersistedExpandedKeys(storageKey: string, allowedKeys: readon
         skipPersistRef.current = true;
 
         if (typeof window === 'undefined') {
-            setExpandedKeys(stableAllowedKeys);
+            setExpandedKeys(getDefaultExpandedKeys(stableAllowedKeys, defaultExpanded));
             return;
         }
 
         setExpandedKeys(
-            readPersistedExpandedKeys(storageKey, stableAllowedKeys, window.sessionStorage)
+            readPersistedExpandedKeys(
+                storageKey,
+                stableAllowedKeys,
+                window.sessionStorage,
+                defaultExpanded
+            )
         );
-    }, [signature, stableAllowedKeys, storageKey]);
+    }, [defaultExpanded, signature, stableAllowedKeys, storageKey]);
 
     useEffect(() => {
         if (typeof window === 'undefined') {

@@ -170,6 +170,10 @@ function buildContentSecurityPolicy(cspNonce: string): string {
     const nonceSource = `'nonce-${cspNonce}'`;
     const scriptSources = [nonceSource, ...CSP_SCRIPT_SOURCES];
 
+    if (process.env.NODE_ENV === 'development') {
+        scriptSources.push("'unsafe-eval'");
+    }
+
     const scriptSrc = scriptSources.join(' ');
 
     return [

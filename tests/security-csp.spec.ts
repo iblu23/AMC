@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+const isDevelopment = process.env.NODE_ENV === 'development';
+
 test.describe('CSP security regression', () => {
     test('serves nonce-based CSP without unsafe script directives', async ({ request }) => {
         const response = await request.get('/api');
@@ -23,9 +25,14 @@ test.describe('CSP security regression', () => {
         expect(scriptSrcDirective).toBeTruthy();
         expect(scriptSrcElemDirective).toBeTruthy();
         expect(scriptSrcDirective).not.toContain("'unsafe-inline'");
-        expect(scriptSrcDirective).not.toContain("'unsafe-eval'");
         expect(scriptSrcElemDirective).not.toContain("'unsafe-inline'");
-        expect(scriptSrcElemDirective).not.toContain("'unsafe-eval'");
+        if (isDevelopment) {
+            expect(scriptSrcDirective).toContain("'unsafe-eval'");
+            expect(scriptSrcElemDirective).toContain("'unsafe-eval'");
+        } else {
+            expect(scriptSrcDirective).not.toContain("'unsafe-eval'");
+            expect(scriptSrcElemDirective).not.toContain("'unsafe-eval'");
+        }
         expect(csp).toContain('media-src');
         expect(csp).toContain('https://*.r2.dev');
         expect(csp).toContain('report-uri /api/security/csp-report');

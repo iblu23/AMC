@@ -44,7 +44,13 @@ export default function PriceOverview({
             }}
         >
             {/* Price label */}
-            <span className="block text-[10px] font-bold uppercase tracking-[0.22em] text-[#866877]">
+            <span
+                className="block text-[10px] font-bold uppercase tracking-[0.22em] text-[#866877]"
+                style={{
+                    fontFamily:
+                        "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif",
+                }}
+            >
                 {priceLabel}
             </span>
 
@@ -75,11 +81,11 @@ export default function PriceOverview({
                             ? 'bg-[#3F212E] text-white hover:bg-[#5B3B4A] shadow-[0_4px_12px_-4px_rgba(63,33,46,0.35)]'
                             : 'text-[#775262] hover:text-[#5B3B4A] hover:bg-[rgba(240,232,223,0.5)]'
                     }`}
-                    style={
-                        !hasMultipleDoctors
-                            ? { border: '1px solid rgba(119,82,98,0.2)' }
-                            : undefined
-                    }
+                    style={{
+                        fontFamily:
+                            "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif",
+                        ...(!hasMultipleDoctors ? { border: '1px solid rgba(119,82,98,0.2)' } : {}),
+                    }}
                 >
                     {expanded
                         ? t('unifiedPricing.hidePrices', 'Hide details')

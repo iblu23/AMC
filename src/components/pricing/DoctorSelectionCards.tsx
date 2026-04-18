@@ -106,7 +106,7 @@ function DoctorAvatarCard({
                 className="block w-full text-center"
                 style={{
                     ...typography.doctorName,
-                    fontFamily: typography.fontFamily.body,
+                    fontFamily: typography.fontFamily.display,
                     color: isSelected ? color.plumDarker : color.plumDark,
                     overflowWrap: 'anywhere',
                     lineHeight: 1.3,
@@ -122,7 +122,7 @@ function DoctorAvatarCard({
                     className="block w-full text-center"
                     style={{
                         ...typography.doctorSpec,
-                        fontFamily: typography.fontFamily.body,
+                        fontFamily: typography.fontFamily.display,
                         color: color.plumLight,
                         overflowWrap: 'anywhere',
                         lineHeight: 1.35,
@@ -188,7 +188,7 @@ function AllDoctorsCard({
                 className="block w-full text-center"
                 style={{
                     ...typography.doctorName,
-                    fontFamily: typography.fontFamily.body,
+                    fontFamily: typography.fontFamily.display,
                     color: isSelected ? color.plumDarker : color.plumDark,
                     overflowWrap: 'anywhere',
                     lineHeight: 1.3,

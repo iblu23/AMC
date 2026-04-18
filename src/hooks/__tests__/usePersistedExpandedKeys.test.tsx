@@ -63,4 +63,16 @@ describe('usePersistedExpandedKeys', () => {
     it('keeps an intentional collapse-all state when the stored value is empty', () => {
         expect(normalizePersistedExpandedKeys([], ['body', 'face'])).toEqual([]);
     });
+
+    it('supports collapsed-by-default behavior when requested', async () => {
+        const { result } = renderHook(() =>
+            usePersistedExpandedKeys('price-list-subsections', ['body', 'face'], {
+                defaultExpanded: 'none',
+            })
+        );
+
+        await waitFor(() => {
+            expect(result.current[0]).toEqual([]);
+        });
+    });
 });

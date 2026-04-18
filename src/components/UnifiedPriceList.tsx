@@ -45,10 +45,6 @@ const PhysicianComparison = dynamic(() => import('./pricing/PhysicianComparison'
     ssr: false,
     loading: () => null,
 });
-const ProcedureDetails = dynamic(() => import('./pricing/ProcedureDetails'), {
-    ssr: false,
-    loading: () => null,
-});
 
 // ─────────────────────────────────────────────
 // Design tokens (project palette)
@@ -65,12 +61,12 @@ const ProcedureDetails = dynamic(() => import('./pricing/ProcedureDetails'), {
 
 const PREFERRED_CURRENCY_KEY = 'amc-preferred-currency';
 const PRICELIST_CONTENT_SHELL_CLASS = 'mx-auto w-full max-w-[1120px]';
-const CATEGORY_SUBSECTIONS_STATE_PREFIX = 'amc-pricelist-subsections:';
+const CATEGORY_SUBSECTIONS_STATE_PREFIX = 'amc-pricelist-subsections:v2:';
 const SEARCH_SUBSECTIONS_STATE_KEY = 'amc-pricelist-search-subsections';
 
-const procedureDisplayFontFamily = "'Proxima Nova', var(--font-body), sans-serif";
 const procedureAndCategoryNameFontFamily =
     "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif";
+const procedureDisplayFontFamily = procedureAndCategoryNameFontFamily;
 
 function toValidCurrency(currency: DisplayCurrency | null | undefined): DisplayCurrency {
     if (currency && typeof currency === 'string' && currency.length === 3) return currency;
@@ -266,16 +262,7 @@ function ProcedureRow({
         profile: allDoctors.find((doctor) => doctor.id === doctorPrice.staffId),
         key: `${procedure.id}-${doctorPrice.staffId ?? 'no-staff-id'}-${doctorPrice.staffName}-${index}`,
     }));
-    const additionalFieldEntries = Object.entries(procedure.additionalFields ?? {}).filter(
-        ([key, value]) => key.trim().length > 0 && String(value).trim().length > 0
-    ) as [string, string][];
-    const additionalCostEntries = (procedure.additionalCosts ?? []).filter(
-        (cost) => cost.label.trim().length > 0
-    );
-    const hasExpandableContent =
-        namedDoctors.length > 0 ||
-        additionalFieldEntries.length > 0 ||
-        additionalCostEntries.length > 0;
+    const hasExpandableContent = namedDoctors.length > 0;
     const hasMultipleDoctors = namedDoctors.length > 1;
 
     /* ── Pricing psychology: derive From + Range ──────────────── */
@@ -417,18 +404,6 @@ function ProcedureRow({
                                     '0 4px 20px -6px rgba(63,33,46,0.10), inset 0 1px 0 rgba(255,255,255,0.65)',
                             }}
                         >
-                            {/* 4. Procedure overview + 5. Additional info + 6. Additional costs */}
-                            <ProcedureDetails
-                                description=""
-                                additionalFieldEntries={additionalFieldEntries}
-                                additionalCostEntries={additionalCostEntries.map((c) => ({
-                                    label: c.label,
-                                    formattedAmount: c.formattedAmount,
-                                }))}
-                                hasPhysicianSection={namedDoctors.length > 0}
-                                t={t}
-                            />
-
                             {/* 3. Physician comparison */}
                             <PhysicianComparison
                                 namedDoctors={namedDoctors}
@@ -512,7 +487,8 @@ function LazyCategoryCard({
     );
     const [expandedSubcategoryKeys, setExpandedSubcategoryKeys] = usePersistedExpandedKeys(
         categoryStorageKey,
-        subcategoryKeys
+        subcategoryKeys,
+        { defaultExpanded: 'none' }
     );
 
     const toggleSubcategory = useCallback((groupKey: string) => {
@@ -1038,13 +1014,8 @@ export default function UnifiedPriceList() {
         () => filteredCategories.reduce((sum, c) => sum + c.procedures.length, 0),
         [filteredCategories]
     );
-    const totalCategories = filteredCategories.length;
 
     const isSearchActive = deferredSearchQuery.trim().length > 0;
-    const activeFilterCount =
-        (isSearchActive ? 1 : 0) +
-        (selectedDoctorId !== null ? 1 : 0) +
-        (selectedCurrency !== 'PLN' ? 1 : 0);
 
     const flatSearchResults = useMemo(() => {
         if (!isSearchActive) return [];
@@ -1201,15 +1172,11 @@ export default function UnifiedPriceList() {
                     <div className="space-y-3">
                         <PricingHeaderPanel
                             pricingDoctors={pricingDoctors}
-                            totalCategories={totalCategories}
-                            totalProcedures={totalProcedures}
                             selectedCurrency={selectedCurrency}
                             selectedDoctorId={selectedDoctorId}
                             searchQuery={searchQuery}
                             isSearchActive={isSearchActive}
-                            activeFilterCount={activeFilterCount}
                             priceListFetching={priceListFetching}
-                            rateSourceLabel={rateSourceLabel}
                             onSearchChange={setSearchQuery}
                             onCurrencyChange={handleCurrencyChange}
                             onDoctorSelect={setSelectedDoctorId}
