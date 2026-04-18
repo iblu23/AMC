@@ -45,7 +45,9 @@ export default async function LocaleLayout({
                     geoCountry={geoCountry}
                     cspNonce={cspNonce}
                     gaMeasurementId={
-                        process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.VITE_GA_TRACKING_ID
+                        process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ||
+                        process.env.VITE_GA_TRACKING_ID ||
+                        'G-NZL169Y5WL'
                     }
                     posthogKey={process.env.NEXT_PUBLIC_POSTHOG_KEY || process.env.VITE_POSTHOG_KEY}
                     posthogHost={
