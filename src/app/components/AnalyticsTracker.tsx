@@ -608,36 +608,5 @@ export function AnalyticsTracker({
         };
     }, [pagePath]);
 
-    return (
-        <>
-            {gaMeasurementId ? (
-                <>
-                    <Script
-                        src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
-                        strategy="lazyOnload"
-                        nonce={cspNonce}
-                        onLoad={() => {
-                            if (typeof window === 'undefined') {
-                                return;
-                            }
-
-                            const win = window as Window & {
-                                dataLayer?: unknown[];
-                                gtag?: (...args: unknown[]) => void;
-                            };
-
-                            win.dataLayer = win.dataLayer || [];
-                            const gtag = (...args: unknown[]) => {
-                                win.dataLayer?.push(args);
-                            };
-
-                            win.gtag = win.gtag || gtag;
-                            win.gtag('js', new Date());
-                            win.gtag('config', gaMeasurementId, { send_page_view: false });
-                        }}
-                    />
-                </>
-            ) : null}
-        </>
-    );
+    return null;
 }

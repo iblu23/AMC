@@ -250,6 +250,10 @@ export default async function RootLayout({
     const normalizedCspNonce = cspNonce?.trim() ? cspNonce : undefined;
     const lang = locale && ['pl', 'en', 'de'].includes(locale) ? locale : 'pl';
     const browserEngine = detectBrowserEngine(reqHeaders.get('user-agent') ?? '');
+    const gaMeasurementId =
+        process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ||
+        process.env.VITE_GA_TRACKING_ID ||
+        'G-NZL169Y5WL';
 
     const defaultFontVars = {
         '--font-heading': `${headingFont.style.fontFamily}, serif`,
@@ -272,6 +276,21 @@ export default async function RootLayout({
             suppressHydrationWarning
         >
             <head>
+                <script
+                    async
+                    src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
+                />
+                <script
+                    nonce={normalizedCspNonce}
+                    dangerouslySetInnerHTML={{
+                        __html: `
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${gaMeasurementId}');
+`,
+                    }}
+                />
                 <style
                     nonce={normalizedCspNonce}
                     dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }}
