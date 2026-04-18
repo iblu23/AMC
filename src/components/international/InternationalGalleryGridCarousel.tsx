@@ -289,38 +289,6 @@ export default function InternationalGalleryGridCarousel({
                                                 : 'border-[rgba(206,162,119,0.22)]'
                                         }`}
                                     >
-                                        {/* #region agent log */}
-                                        {typeof window !== 'undefined'
-                                            ? (() => {
-                                                  fetch(
-                                                      'http://127.0.0.1:7467/ingest/4d19e06f-8b2a-495f-bc81-df137284bb04',
-                                                      {
-                                                          method: 'POST',
-                                                          headers: {
-                                                              'Content-Type': 'application/json',
-                                                              'X-Debug-Session-Id': 'c4f242',
-                                                          },
-                                                          body: JSON.stringify({
-                                                              sessionId: 'c4f242',
-                                                              location:
-                                                                  'InternationalGalleryGridCarousel.tsx:thumbnail',
-                                                              message: 'intl gallery thumb Image',
-                                                              data: {
-                                                                  hypothesisId: 'H1',
-                                                                  index,
-                                                                  srcTail: item.url.slice(-64),
-                                                                  className:
-                                                                      'w-full aspect-[4/3] object-cover',
-                                                              },
-                                                              timestamp: Date.now(),
-                                                              runId: 'pre-fix',
-                                                          }),
-                                                      }
-                                                  ).catch(() => {});
-                                                  return null;
-                                              })()
-                                            : null}
-                                        {/* #endregion */}
                                         <Image
                                             src={buildOptimizedImageUrl(item.url, 200, 'jpeg', 68)}
                                             alt={item.alt}

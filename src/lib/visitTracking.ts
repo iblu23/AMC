@@ -154,29 +154,6 @@ export function trackVisitEvent(payload: VisitTrackingPayload): void {
     const sessionId = getOrCreateStorageValue(SESSION_ID_KEY, 'session');
     const landingPath = getOrCreateLandingPath();
     const attribution = resolveAttribution();
-
-    // #region agent log
-    fetch('http://127.0.0.1:7467/ingest/4d19e06f-8b2a-495f-bc81-df137284bb04', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-Debug-Session-Id': 'f301bc',
-        },
-        body: JSON.stringify({
-            sessionId: 'f301bc',
-            runId: 'pre-fix',
-            hypothesisId: 'H4',
-            location: 'visitTracking.ts:trackVisitEvent',
-            message: 'visit_post_scheduled',
-            data: {
-                eventType: payload.eventType || 'page_view',
-                path: pagePath,
-            },
-            timestamp: Date.now(),
-        }),
-    }).catch(() => {});
-    // #endregion
-
     void fetch('/api/visits', {
         method: 'POST',
         headers: {

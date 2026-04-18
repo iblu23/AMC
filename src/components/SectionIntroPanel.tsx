@@ -198,7 +198,7 @@ const SectionIntroPanel = memo(
                                     alt="Art Medical Center"
                                     width={44}
                                     height={44}
-                                    className="object-contain"
+                                    className="w-11 h-auto object-contain"
                                 />
                             </motion.div>
                         )}
@@ -266,11 +266,7 @@ const SectionIntroPanel = memo(
                             className={`relative ${titleSize} px-2 leading-[1.15] tracking-tight text-center text-safe-reveal ${
                                 titleFontFamily ? 'font-semibold' : 'font-script'
                             }`}
-                            style={
-                                titleFontFamily
-                                    ? { fontFamily: titleFontFamily }
-                                    : undefined
-                            }
+                            style={titleFontFamily ? { fontFamily: titleFontFamily } : undefined}
                         >
                             {titleHtml ? (
                                 <span

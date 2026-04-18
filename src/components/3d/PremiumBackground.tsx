@@ -3,7 +3,6 @@
 import React, { useEffect, useRef } from 'react';
 import {
     AmbientLight,
-    Clock,
     Color,
     DoubleSide,
     Mesh,
@@ -434,7 +433,7 @@ export const PremiumBackground = ({
             renderer.compile(scene, camera);
             onProgress?.(60);
 
-            const clock = new Clock();
+            const startMs = performance.now();
             let frameCount = 0;
             let firstFrameRendered = false;
             let lastMs = 0;
@@ -444,8 +443,8 @@ export const PremiumBackground = ({
             const animate = () => {
                 if (!isRunningRef.current) return;
 
-                const elapsed = clock.getElapsedTime();
-                const nowMs = elapsed * 1000;
+                const nowMs = performance.now() - startMs;
+                const elapsed = nowMs / 1000;
                 const profile = QUALITY_PROFILES[runtimeQualityRef.current];
                 const frameIntervalMs = 1000 / profile.targetFps;
 

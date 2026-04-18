@@ -509,51 +509,6 @@ const NewsClient = ({ initialArticles = [] }: NewsClientProps) => {
                                                                 className="w-full h-full"
                                                             >
                                                                 <div className="w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]">
-                                                                    {/* #region agent log */}
-                                                                    {typeof window !== 'undefined'
-                                                                        ? (() => {
-                                                                              fetch(
-                                                                                  'http://127.0.0.1:7467/ingest/4d19e06f-8b2a-495f-bc81-df137284bb04',
-                                                                                  {
-                                                                                      method: 'POST',
-                                                                                      headers: {
-                                                                                          'Content-Type':
-                                                                                              'application/json',
-                                                                                          'X-Debug-Session-Id':
-                                                                                              'c4f242',
-                                                                                      },
-                                                                                      body: JSON.stringify(
-                                                                                          {
-                                                                                              sessionId:
-                                                                                                  'c4f242',
-                                                                                              location:
-                                                                                                  'NewsClient.tsx:articleCard',
-                                                                                              message:
-                                                                                                  'news card Image',
-                                                                                              data: {
-                                                                                                  hypothesisId:
-                                                                                                      'H5',
-                                                                                                  srcTail:
-                                                                                                      article.image_url.slice(
-                                                                                                          -64
-                                                                                                      ),
-                                                                                                  className:
-                                                                                                      'w-full h-full object-cover',
-                                                                                                  width: 800,
-                                                                                                  height: 600,
-                                                                                              },
-                                                                                              timestamp:
-                                                                                                  Date.now(),
-                                                                                              runId:
-                                                                                                  'pre-fix',
-                                                                                          }
-                                                                                      )
-                                                                                  }
-                                                                              ).catch(() => {});
-                                                                              return null;
-                                                                          })()
-                                                                        : null}
-                                                                    {/* #endregion */}
                                                                     <Image
                                                                         src={article.image_url}
                                                                         alt={article.title}

@@ -64,36 +64,6 @@ function DoctorAvatarCard({
             >
                 {doctor.image_url ? (
                     <>
-                        {/* #region agent log */}
-                        {typeof window !== 'undefined'
-                            ? (() => {
-                                  fetch(
-                                      'http://127.0.0.1:7467/ingest/4d19e06f-8b2a-495f-bc81-df137284bb04',
-                                      {
-                                          method: 'POST',
-                                          headers: {
-                                              'Content-Type': 'application/json',
-                                              'X-Debug-Session-Id': 'c4f242',
-                                          },
-                                          body: JSON.stringify({
-                                              sessionId: 'c4f242',
-                                              location: 'DoctorSelectionCards.tsx:DoctorAvatarCard',
-                                              message: 'doctor avatar Image',
-                                              data: {
-                                                  hypothesisId: 'H4',
-                                                  srcTail: doctor.image_url.slice(-64),
-                                                  size,
-                                                  className: 'object-cover w-full h-full',
-                                              },
-                                              timestamp: Date.now(),
-                                              runId: 'pre-fix',
-                                          }),
-                                      }
-                                  ).catch(() => {});
-                                  return null;
-                              })()
-                            : null}
-                        {/* #endregion */}
                         <Image
                             src={doctor.image_url}
                             alt={displayName}

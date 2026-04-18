@@ -205,7 +205,7 @@ function buildContentSecurityPolicy(cspNonce: string): string {
         `connect-src ${connectSrc}`,
         "worker-src 'self' blob:",
         "child-src 'self' blob:",
-        "frame-src 'self' https://js.hcaptcha.com https://newassets.hcaptcha.com https://hcaptcha.com https://www.youtube.com https://www.youtube-nocookie.com",
+        "frame-src 'self' https://js.hcaptcha.com https://newassets.hcaptcha.com https://hcaptcha.com https://www.youtube.com https://www.youtube-nocookie.com https://embedsocial.com https://*.embedsocial.com",
         "object-src 'none'",
         "frame-ancestors 'none'",
         "base-uri 'self'",

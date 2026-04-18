@@ -80,28 +80,6 @@ async function trackPriceListEvent(payload: BaseTrackPayload & Record<string, un
         path: context.path,
         isConversion: Boolean(payload.isConversion),
     });
-
-    // #region agent log
-    fetch('http://127.0.0.1:7467/ingest/4d19e06f-8b2a-495f-bc81-df137284bb04', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-Debug-Session-Id': 'f301bc',
-        },
-        body: JSON.stringify({
-            sessionId: 'f301bc',
-            runId: 'pre-fix',
-            hypothesisId: 'H2',
-            location: 'priceListTracking.ts:trackPriceListEvent',
-            message: 'visit_post_price_list',
-            data: {
-                eventType: payload.eventType,
-            },
-            timestamp: Date.now(),
-        }),
-    }).catch(() => {});
-    // #endregion
-
     void fetch('/api/visits', {
         method: 'POST',
         headers: {

@@ -387,7 +387,7 @@ const DetailedProcedures = memo(
                     key: procedure.slug,
                     image:
                         resolveMediaUrl(procedure.image_url || '') ||
-                        '/images/procedures/default.png',
+                        '/images/procedures/general.png',
                     name: procedure.name,
                     description: procedure.description,
                     price: procedure.price,

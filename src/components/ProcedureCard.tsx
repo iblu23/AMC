@@ -224,7 +224,7 @@ const ProcedureCard = ({
                         className="absolute inset-0"
                     >
                         <SmartImage
-                            src={image || '/images/procedures/default.png'}
+                            src={image || '/images/procedures/general.png'}
                             fallbackSrc="/images/procedures/general.webp"
                             alt={displayName}
                             fill

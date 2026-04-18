@@ -705,7 +705,7 @@ const FeaturedProcedures = () => {
                                                 <OptimizedImage
                                                     src={
                                                         procedure.image_url ||
-                                                        '/images/procedures/default.png'
+                                                        '/images/procedures/general.png'
                                                     }
                                                     alt={procedure.name}
                                                     priority={index < 2}

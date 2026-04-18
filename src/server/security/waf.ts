@@ -692,10 +692,7 @@ function evaluateHttpFlood(
 
     ruleConfigs.push({
         rule: HTTP_FLOOD_RULES[2],
-        limit: parseInteger(
-            process.env.WAF_HTTP_FLOOD_PATH_BURST_LIMIT,
-            HTTP_FLOOD_RULES[2].limit
-        ),
+        limit: parseInteger(process.env.WAF_HTTP_FLOOD_PATH_BURST_LIMIT, HTTP_FLOOD_RULES[2].limit),
         windowMs: parseInteger(
             process.env.WAF_HTTP_FLOOD_PATH_BURST_WINDOW_MS,
             HTTP_FLOOD_RULES[2].windowMs
@@ -717,33 +714,6 @@ function evaluateHttpFlood(
                 value: config.value,
             });
             retryAfterSeconds = Math.max(retryAfterSeconds ?? 0, result.retryAfterSeconds);
-            // #region agent log
-            fetch('http://127.0.0.1:7467/ingest/4d19e06f-8b2a-495f-bc81-df137284bb04', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-Debug-Session-Id': 'f301bc',
-                },
-                body: JSON.stringify({
-                    sessionId: 'f301bc',
-                    runId: 'pre-fix',
-                    hypothesisId: 'H1',
-                    location: 'waf.ts:evaluateHttpFlood',
-                    message: 'http_flood_window_exceeded',
-                    data: {
-                        ruleId: config.rule.id,
-                        pathname,
-                        limit: config.limit,
-                        windowMs: config.windowMs,
-                        aggregateSkipped: skipAggregateFlood,
-                        burstLimitEnv: process.env.WAF_HTTP_FLOOD_API_BURST_LIMIT ?? 'default',
-                        sustainedLimitEnv: process.env.WAF_HTTP_FLOOD_API_SUSTAINED_LIMIT ?? 'default',
-                        pathBurstLimitEnv: process.env.WAF_HTTP_FLOOD_PATH_BURST_LIMIT ?? 'default',
-                    },
-                    timestamp: Date.now(),
-                }),
-            }).catch(() => {});
-            // #endregion
         }
     });
 

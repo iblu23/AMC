@@ -401,7 +401,7 @@ const ProcedureDropdownCarousel = ({
                                     >
                                         <div className="amc-procedure-media">
                                             <SmartImage
-                                                src={item.image || '/images/procedures/default.png'}
+                                                src={item.image || '/images/procedures/general.png'}
                                                 fallbackSrc="/images/procedures/general.webp"
                                                 alt=""
                                                 decorative

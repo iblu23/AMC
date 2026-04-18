@@ -43,6 +43,7 @@ export function VercelSegmentedPerf() {
     useEffect(() => {
         let disposed = false;
         let reportCounter = 0;
+        let lastRumEmitAt = 0;
         const rum = new LuxuryRumMonitor();
         let unsubscribeRum: (() => void) | null = null;
 
@@ -76,9 +77,19 @@ export function VercelSegmentedPerf() {
                 unsubscribeRum = rum.subscribe((snapshot) => {
                     if (disposed) return;
                     reportCounter += 1;
-                    if (reportCounter % 180 !== 0 && !snapshot.thermalDownshift) {
+                    const now = Date.now();
+                    const minIntervalMs = snapshot.thermalDownshift ? 1200 : 3000;
+                    const sampledFrame = reportCounter % 180 === 0;
+
+                    if (!sampledFrame && !snapshot.thermalDownshift) {
                         return;
                     }
+
+                    if (now - lastRumEmitAt < minIntervalMs) {
+                        return;
+                    }
+
+                    lastRumEmitAt = now;
 
                     track('amc_luxury_rum', {
                         route: pathname,

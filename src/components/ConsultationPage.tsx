@@ -212,51 +212,6 @@ export default function Consultation() {
                                                                         '0 0 0 2px rgba(174,145,157,0.35), 0 0 0 1px rgba(119,82,98,0.15)',
                                                                 }}
                                                             >
-                                                                {/* #region agent log */}
-                                                                {typeof window !== 'undefined'
-                                                                    ? (() => {
-                                                                          fetch(
-                                                                              'http://127.0.0.1:7467/ingest/4d19e06f-8b2a-495f-bc81-df137284bb04',
-                                                                              {
-                                                                                  method: 'POST',
-                                                                                  headers: {
-                                                                                      'Content-Type':
-                                                                                          'application/json',
-                                                                                      'X-Debug-Session-Id':
-                                                                                          'c4f242',
-                                                                                  },
-                                                                                  body: JSON.stringify(
-                                                                                      {
-                                                                                          sessionId:
-                                                                                              'c4f242',
-                                                                                          location:
-                                                                                              'ConsultationPage.tsx:staffAvatar',
-                                                                                          message:
-                                                                                              'consultation staff Image',
-                                                                                          data: {
-                                                                                              hypothesisId:
-                                                                                                  'H3',
-                                                                                              srcTail:
-                                                                                                  staffMember.image_url.slice(
-                                                                                                      -64
-                                                                                                  ),
-                                                                                              className:
-                                                                                                  'object-cover w-full h-full',
-                                                                                              width: 48,
-                                                                                              height: 48,
-                                                                                          },
-                                                                                          timestamp:
-                                                                                              Date.now(),
-                                                                                          runId:
-                                                                                              'pre-fix',
-                                                                                      }
-                                                                                  )
-                                                                              }
-                                                                          ).catch(() => {});
-                                                                          return null;
-                                                                      })()
-                                                                    : null}
-                                                                {/* #endregion */}
                                                                 <Image
                                                                     src={staffMember.image_url}
                                                                     alt={staffMember.name}
