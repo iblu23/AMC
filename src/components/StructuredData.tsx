@@ -11,7 +11,6 @@
 
 import { combineSchemas, type JsonLd } from '@/lib/medicalSchema';
 import { serializeJsonLd } from '@/lib/jsonLd';
-import Script from 'next/script';
 
 interface StructuredDataProps {
     /** Single JSON-LD object or array of objects */
@@ -39,13 +38,13 @@ export const StructuredData = ({
         const mergedSchema = combineSchemas(schemas);
 
         return (
-            <Script
+            <script
                 id={scriptId ?? `structured-data-${testId ?? 'schema'}`}
                 nonce={nonce}
+                suppressHydrationWarning
                 type="application/ld+json"
-            >
-                {serializeJsonLd(mergedSchema)}
-            </Script>
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(mergedSchema) }}
+            />
         );
     }
 

@@ -30,18 +30,26 @@ const ROOT_CHAT_ICON = {
     alt: 'Art Medical Center brand icon',
 } as const;
 
-/**
- * Minified browser-engine detection bootstrap.
- *
- * Inlined synchronously in <head> to eliminate a render-blocking network
- * request for `/browser-engine-bootstrap.js` (~550 bytes transferred, ~60ms
- * RTT on LCP critical path). Must execute before paint so the matching
- * `html[data-browser-engine="..."]` selectors in CRITICAL_ABOVE_FOLD_CSS
- * resolve correctly and backdrop-filter fallbacks are applied on first
- * frame. Kept in sync with `public/browser-engine-bootstrap.js`.
- */
-// eslint-disable-next-line quotes -- template literal preserves inline script source readability
-const BROWSER_ENGINE_BOOTSTRAP_INLINE = `(function(){try{var u=navigator.userAgent||'';var r=document.documentElement;var f=/Firefox/i.test(u);var w=/Safari/i.test(u)&&!/Chrome|Chromium|Edg|OPR|Brave|Vivaldi|SamsungBrowser/i.test(u);var b=/Chrome|Chromium|Edg|OPR|Brave|Vivaldi|SamsungBrowser/i.test(u);var e=f?'gecko':w?'webkit':b?'blink':'unknown';r.setAttribute('data-browser-engine',e);if(e==='gecko'){r.style.setProperty('--amc-glass-max-blur','8px');r.style.setProperty('--amc-glass-max-layers','1');r.style.setProperty('--amc-glass-pseudo-fallback','1')}else if(e==='webkit'){r.style.setProperty('--amc-glass-max-blur','12px');r.style.setProperty('--amc-glass-max-layers','2');r.style.setProperty('--amc-glass-pseudo-fallback','1')}else if(e==='blink'){r.style.setProperty('--amc-glass-max-blur','24px');r.style.setProperty('--amc-glass-max-layers','4');r.style.setProperty('--amc-glass-pseudo-fallback','0')}}catch(_){}})();`;
+type BrowserEngine = 'gecko' | 'webkit' | 'blink' | 'unknown';
+
+function detectBrowserEngine(userAgent: string): BrowserEngine {
+    if (/Firefox/i.test(userAgent)) {
+        return 'gecko';
+    }
+
+    if (
+        /Safari/i.test(userAgent) &&
+        !/Chrome|Chromium|Edg|OPR|Brave|Vivaldi|SamsungBrowser/i.test(userAgent)
+    ) {
+        return 'webkit';
+    }
+
+    if (/Chrome|Chromium|Edg|OPR|Brave|Vivaldi|SamsungBrowser/i.test(userAgent)) {
+        return 'blink';
+    }
+
+    return 'unknown';
+}
 
 /**
  * Comprehensive inline critical CSS for above-fold rendering.
@@ -241,6 +249,7 @@ export default async function RootLayout({
     const cspNonce = resolveCspNonceFromHeaders(reqHeaders);
     const normalizedCspNonce = cspNonce?.trim() ? cspNonce : undefined;
     const lang = locale && ['pl', 'en', 'de'].includes(locale) ? locale : 'pl';
+    const browserEngine = detectBrowserEngine(reqHeaders.get('user-agent') ?? '');
 
     const defaultFontVars = {
         '--font-heading': `${headingFont.style.fontFamily}, serif`,
@@ -256,15 +265,13 @@ export default async function RootLayout({
     } as Record<string, string>;
 
     return (
-        <html lang={lang} data-scroll-behavior="smooth" suppressHydrationWarning>
+        <html
+            lang={lang}
+            data-scroll-behavior="smooth"
+            data-browser-engine={browserEngine}
+            suppressHydrationWarning
+        >
             <head>
-                <script
-                    id="amc-browser-engine-bootstrap"
-                    nonce={normalizedCspNonce}
-                    dangerouslySetInnerHTML={{ __html: BROWSER_ENGINE_BOOTSTRAP_INLINE }}
-                    suppressHydrationWarning
-                />
-
                 <style
                     nonce={normalizedCspNonce}
                     dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }}

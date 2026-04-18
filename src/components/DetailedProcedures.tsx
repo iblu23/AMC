@@ -9,9 +9,6 @@ import { useTranslation } from 'react-i18next';
 import { useProcedureFiltering } from '../hooks/useProcedureFiltering';
 import ProcedureFilters from './ProcedureFilters';
 import ProcedureCard from './ProcedureCard';
-import ProcedureDropdownCarousel, {
-    type ProcedureCarouselGroup,
-} from './ProcedureDropdownCarousel';
 import DoctorSelectionCards from './pricing/DoctorSelectionCards';
 import {
     adminApi,
@@ -35,6 +32,8 @@ import {
 import { UNIFIED_PROCEDURE_SEARCH_BAR } from '@/config/procedureSearchBar';
 import { usePricingDoctors } from '@/hooks/useDoctorPricing';
 import { resolveMediaUrl } from '@/utils/mediaUrl';
+import { color, typography } from '@/components/pricing/tokens';
+import { trackPriceListConsultationCta } from '@/lib/analytics/priceListTracking';
 
 const ProcedureModal = dynamic(
     () => import('./ProcedureModalBridge').then((mod) => mod.ProcedureModal),
@@ -71,15 +70,6 @@ type ProcedureItemView = {
     contraindications?: string;
     adverseEvents?: string;
     doctorIds: number[];
-};
-
-const truncateForCarousel = (value: string | undefined, max = 126): string => {
-    const normalized = (value || '').trim().replace(/\s+/g, ' ');
-    if (normalized.length <= max) {
-        return normalized;
-    }
-
-    return `${normalized.slice(0, max - 1)}...`;
 };
 
 const normalizeDoctorIds = (...sources: unknown[]): number[] => {
@@ -664,53 +654,6 @@ const DetailedProcedures = memo(
             return results;
         }, [isSearchActive, filteredCategories]);
 
-        const procedureCarouselGroups = useMemo<ProcedureCarouselGroup[]>(() => {
-            return filteredCategories
-                .map((category) => {
-                    const directItems = (category.items || []).map((item) => ({
-                        id: `${category.key}-root-${item.key}`,
-                        categoryKey: category.key,
-                        subCategoryKey: null,
-                        itemKey: item.key,
-                        title: item.name || item.key,
-                        description: truncateForCarousel(item.description),
-                        image: item.image,
-                        steps: [
-                            item.preparations ? 'Preparation guidance' : 'Pre-consultation review',
-                            item.requirements ? 'Eligibility assessment' : 'Procedure planning',
-                            item.adverseEvents ? 'Aftercare monitoring' : 'Recovery guidance',
-                        ],
-                    }));
-
-                    const subcategoryItems = (category.subcategories || []).flatMap((sub) =>
-                        sub.items.map((item) => ({
-                            id: `${category.key}-${sub.key}-${item.key}`,
-                            categoryKey: category.key,
-                            subCategoryKey: sub.key,
-                            itemKey: item.key,
-                            title: item.name || item.key,
-                            description: truncateForCarousel(item.description),
-                            image: item.image,
-                            steps: [
-                                item.preparations
-                                    ? 'Preparation guidance'
-                                    : 'Pre-consultation review',
-                                item.requirements ? 'Eligibility assessment' : 'Procedure planning',
-                                item.adverseEvents ? 'Aftercare monitoring' : 'Recovery guidance',
-                            ],
-                        }))
-                    );
-
-                    return {
-                        key: category.key,
-                        label: category.name,
-                        description: `Browse ${category.name} treatments with concise care steps.`,
-                        items: [...directItems, ...subcategoryItems],
-                    };
-                })
-                .filter((group) => group.items.length > 0);
-        }, [filteredCategories]);
-
         const handleModalClose = useCallback(() => {
             setSelectedProcedure(null);
             updateBrowserPath(buildProceduresBasePath(pathname, currentLang), true);
@@ -724,7 +667,10 @@ const DetailedProcedures = memo(
         if (loading && !hasLoadedOnce) {
             return (
                 <section className="py-6 overflow-hidden bg-transparent">
-                    <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
+                    <div
+                        className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32"
+                        style={{ fontFamily: procedureAndCategoryNameFontFamily }}
+                    >
                         <section className="relative pt-12 pb-16 overflow-visible bg-transparent">
                             <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
                                 <div className="rounded-[2rem] border border-white/20 bg-white/35 dark:bg-white/10 backdrop-blur-xl p-8 md:p-12 animate-pulse">
@@ -748,7 +694,10 @@ const DetailedProcedures = memo(
         if (error) {
             return (
                 <section className="py-6 overflow-hidden bg-transparent">
-                    <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
+                    <div
+                        className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32"
+                        style={{ fontFamily: procedureAndCategoryNameFontFamily }}
+                    >
                         <div className="text-center py-12 text-red-500">
                             <p>{error}</p>
                             {searchQuery.trim().length > 0 && (
@@ -769,7 +718,10 @@ const DetailedProcedures = memo(
         if (categories.length === 0 && !hasActiveFilters) {
             return (
                 <section className="py-6 overflow-hidden bg-transparent">
-                    <div className="text-center py-12 text-gray-500">
+                    <div
+                        className="text-center py-12 text-gray-500"
+                        style={{ fontFamily: procedureAndCategoryNameFontFamily }}
+                    >
                         <p>{t('pricing.noProceduresAvailable', 'Brak dostępnych zabiegów.')}</p>
                     </div>
                 </section>
@@ -780,12 +732,16 @@ const DetailedProcedures = memo(
 
         return (
             <section className="py-6 overflow-hidden bg-transparent">
-                <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
+                <div
+                    className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32"
+                    style={{ fontFamily: procedureAndCategoryNameFontFamily }}
+                >
                     <section
                         data-bp="procedures-intro"
                         className="relative pt-12 pb-16 overflow-visible bg-transparent"
                     >
                         <SectionIntroPanel
+                            titleFontFamily={procedureAndCategoryNameFontFamily}
                             title={
                                 <span
                                     style={{
@@ -799,9 +755,126 @@ const DetailedProcedures = memo(
                     </section>
 
                     <LayoutGroup id="procedures-shared-elements">
-                        {/* Search bar */}
+                        {/* Search bar panel (aligned with UnifiedPriceList / PricingHeaderPanel) */}
                         <div className="relative mb-8 overflow-hidden rounded-[1.25rem] border border-white/25 bg-white/30 backdrop-blur-2xl shadow-[0_12px_40px_-16px_rgba(45,32,44,0.12),inset_0_1px_0_rgba(255,255,255,0.35)]">
                             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+
+                            <div className="px-4 pt-6 pb-4 min-[390px]:px-5 sm:px-6 sm:pt-7 sm:pb-5 lg:px-8 lg:pt-8 lg:pb-6 text-center">
+                                {isSearchActive && (
+                                    <h2
+                                        className="mt-1"
+                                        style={{
+                                            ...typography.title,
+                                            fontFamily: procedureAndCategoryNameFontFamily,
+                                            color: color.textHeading,
+                                        }}
+                                    >
+                                        {t('pricing.searchResultsHeading', 'Matching procedures')}
+                                    </h2>
+                                )}
+
+                                <div className="mt-6 flex justify-center sm:mt-7">
+                                    <a
+                                        href={`/${currentLang}/konsultacja`}
+                                        onClick={() =>
+                                            trackPriceListConsultationCta('procedures_search_panel')
+                                        }
+                                        className="group relative inline-flex min-h-[56px] items-center justify-center gap-3 overflow-hidden rounded-full px-8 py-3.5 text-[12px] font-bold uppercase tracking-[0.18em] transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:text-[#4B2F3D] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/35 motion-reduce:transform-none motion-reduce:transition-none sm:min-h-[60px] sm:px-10 sm:py-4 sm:text-[13px]"
+                                        style={{
+                                            color: color.plumDeep,
+                                            background:
+                                                'linear-gradient(135deg,rgba(255,253,250,0.98) 0%,rgba(249,241,232,0.95) 48%,rgba(206,163,120,0.26) 100%)',
+                                            border: '1px solid rgba(184,132,90,0.34)',
+                                            boxShadow:
+                                                '0 18px 32px rgba(63,33,46,0.14), inset 0 1px 0 rgba(255,255,255,0.88), inset 0 -1px 0 rgba(119,82,98,0.08)',
+                                        }}
+                                        aria-label={t(
+                                            'pricing.consultationCtaAria',
+                                            'Request private consultation'
+                                        )}
+                                    >
+                                        <span
+                                            className="absolute inset-0 opacity-0 transition-opacity duration-200 ease-in-out group-hover:opacity-100 motion-reduce:transition-none"
+                                            aria-hidden
+                                            style={{
+                                                background:
+                                                    'linear-gradient(120deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.28) 34%,rgba(255,255,255,0.08) 100%)',
+                                            }}
+                                        />
+                                        <span
+                                            className="relative h-2.5 w-2.5 shrink-0 rounded-full"
+                                            aria-hidden
+                                            style={{
+                                                background:
+                                                    'linear-gradient(135deg,#CEA378 0%,#B8845A 100%)',
+                                                boxShadow: '0 0 0 5px rgba(206,163,120,0.16)',
+                                            }}
+                                        />
+                                        <span className="relative">
+                                            {t('pricing.consultationCta', 'Request Private Consultation')}
+                                        </span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div
+                                className="h-[1px] mx-4 sm:mx-6 lg:mx-8"
+                                style={{
+                                    background:
+                                        'linear-gradient(90deg,transparent 0%,rgba(119,82,98,0.22) 20%,rgba(174,145,157,0.35) 50%,rgba(119,82,98,0.22) 80%,transparent 100%)',
+                                }}
+                            />
+
+                            <div className="px-4 py-3 min-[390px]:px-5 sm:px-6 sm:py-4 lg:px-8">
+                                <ul
+                                    className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-4"
+                                    aria-label={t('pricing.headerGuideAria', 'Price list guide')}
+                                >
+                                    {[
+                                        t('pricing.headerGuideSearch', 'Search via procedure name'),
+                                        t('pricing.headerGuideDoctor', 'Filter procedures by doctor'),
+                                        t('pricing.headerGuideBrowse', 'Browse manually'),
+                                    ].map((item) => (
+                                        <li
+                                            key={item}
+                                            className="flex items-center gap-2.5 rounded-full px-3.5 py-2.5"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(145deg,rgba(255,253,250,0.72) 0%,rgba(245,237,228,0.56) 100%)',
+                                                border: '1px solid rgba(174,145,157,0.18)',
+                                                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.62)',
+                                            }}
+                                        >
+                                            <span
+                                                className="h-2 w-2 shrink-0 rounded-full"
+                                                aria-hidden
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(135deg,#CEA378 0%,#B8845A 100%)',
+                                                    boxShadow: '0 0 0 4px rgba(206,163,120,0.12)',
+                                                }}
+                                            />
+                                            <span
+                                                className="text-[11px] font-semibold uppercase tracking-[0.12em] sm:text-[11.5px]"
+                                                style={{
+                                                    color: color.textBody,
+                                                }}
+                                            >
+                                                {item}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            <div
+                                className="h-[1px] mx-4 sm:mx-6 lg:mx-8"
+                                style={{
+                                    background:
+                                        'linear-gradient(90deg,transparent 0%,rgba(119,82,98,0.22) 20%,rgba(174,145,157,0.35) 50%,rgba(119,82,98,0.22) 80%,transparent 100%)',
+                                }}
+                            />
+
                             <div
                                 className={
                                     UNIFIED_PROCEDURE_SEARCH_BAR.layout.proceduresPanelClassName
@@ -881,17 +954,6 @@ const DetailedProcedures = memo(
 
                         {/* Procedure Listings */}
                         <div data-bp="procedure-filters">
-                            {procedureCarouselGroups.length > 0 && !isSearchActive && (
-                                <ProcedureDropdownCarousel
-                                    groups={procedureCarouselGroups}
-                                    onSelectItem={handleProcedureSelect}
-                                    ariaLabel={t(
-                                        'proceduresDetailed.dropdownCarouselLabel',
-                                        'Procedure cards carousel'
-                                    )}
-                                />
-                            )}
-
                             {!hasFilteredResults ? (
                                 <div className="rounded-[1.25rem] border border-white/25 bg-white/30 backdrop-blur-2xl px-6 py-12 text-center shadow-[0_12px_40px_-16px_rgba(45,32,44,0.12),inset_0_1px_0_rgba(255,255,255,0.35)]">
                                     <p className="text-[13px] leading-relaxed text-[#6A4A58]">

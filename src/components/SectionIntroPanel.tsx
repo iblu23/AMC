@@ -68,6 +68,8 @@ interface SectionIntroPanelProps {
     compact?: boolean;
     /** Override heading colour for both title and highlight (solid colour, e.g. 'rgb(119,82,98)') */
     headingColor?: string;
+    /** When set, the main title uses this font stack instead of the script heading font. */
+    titleFontFamily?: string;
 }
 
 /* ------------------------------------------------------------------ */
@@ -85,6 +87,7 @@ const SectionIntroPanel = memo(
         className = '',
         compact = false,
         headingColor,
+        titleFontFamily,
     }: SectionIntroPanelProps) => {
         const [mounted, setMounted] = useState(false);
         useEffect(() => {
@@ -260,7 +263,14 @@ const SectionIntroPanel = memo(
                             whileInView={{ y: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.65, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                            className={`font-script relative ${titleSize} px-2 leading-[1.15] tracking-tight text-center text-safe-reveal`}
+                            className={`relative ${titleSize} px-2 leading-[1.15] tracking-tight text-center text-safe-reveal ${
+                                titleFontFamily ? 'font-semibold' : 'font-script'
+                            }`}
+                            style={
+                                titleFontFamily
+                                    ? { fontFamily: titleFontFamily }
+                                    : undefined
+                            }
                         >
                             {titleHtml ? (
                                 <span

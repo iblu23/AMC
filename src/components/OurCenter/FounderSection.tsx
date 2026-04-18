@@ -48,8 +48,6 @@ interface SegmentCellProps {
     imageAlt: string;
     reducedMotion: boolean | null;
     segmentKey: string;
-    imageWidth: number;
-    imageHeight: number;
     className?: string;
     sizes?: string;
 }
@@ -59,8 +57,6 @@ const SegmentCell = ({
     imageAlt,
     reducedMotion,
     segmentKey,
-    imageWidth,
-    imageHeight,
     className = '',
     sizes = '(max-width: 1024px) 50vw, 30vw',
 }: SegmentCellProps) => (
@@ -74,8 +70,6 @@ const SegmentCell = ({
                 sizes={sizes}
                 loading="lazy"
                 decoding="async"
-                width={imageWidth}
-                height={imageHeight}
                 unoptimized
             />
         ) : (
@@ -96,8 +90,6 @@ const SegmentCell = ({
                         sizes={sizes}
                         loading="lazy"
                         decoding="async"
-                        width={imageWidth}
-                        height={imageHeight}
                         unoptimized
                     />
                 </motion.div>
@@ -317,12 +309,6 @@ const FounderSection = () => {
                                                     }
                                                     reducedMotion={prefersReducedMotion}
                                                     segmentKey={`s0-${segmentKeys[0]}`}
-                                                    imageWidth={
-                                                        FOUNDER_SEGMENT_TRANSFORMS.tall.width
-                                                    }
-                                                    imageHeight={
-                                                        FOUNDER_SEGMENT_TRANSFORMS.tall.height
-                                                    }
                                                     className="rounded-l-[1.7rem] sm:rounded-l-[1.9rem] lg:rounded-l-[2.1rem] rounded-r-md"
                                                     sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
                                                 />
@@ -341,12 +327,6 @@ const FounderSection = () => {
                                                     }
                                                     reducedMotion={prefersReducedMotion}
                                                     segmentKey={`s1-${segmentKeys[1]}`}
-                                                    imageWidth={
-                                                        FOUNDER_SEGMENT_TRANSFORMS.tall.width
-                                                    }
-                                                    imageHeight={
-                                                        FOUNDER_SEGMENT_TRANSFORMS.tall.height
-                                                    }
                                                     className="rounded-r-[1.7rem] sm:rounded-r-[1.9rem] lg:rounded-r-[2.1rem] rounded-l-md"
                                                     sizes="(max-width: 768px) 50vw, (max-width: 1024px) 45vw, 29vw"
                                                 />

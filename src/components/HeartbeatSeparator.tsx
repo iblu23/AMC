@@ -12,6 +12,9 @@ const TILE = 200;
 const TAU = Math.PI * 2;
 const MAX_POINTS = 4200;
 const INITIAL_BPM = 72;
+const INITIAL_PHASE_MARGIN = 12;
+const INITIAL_WARMUP_TILES_DESKTOP = 0.6;
+const INITIAL_WARMUP_TILES_MOBILE = 0.45;
 
 function hashStringToSeed(value: string): number {
     let hash = 2166136261;
@@ -440,6 +443,19 @@ const HeartbeatSeparator = memo(() => {
                 currentBeatStartX = currentBeatStartX - VW;
             }
         };
+
+        // Warm start the trace so the first visible frame looks like a running monitor.
+        const phaseSpan = TILE - INITIAL_PHASE_MARGIN * 2;
+        const initialPhase = INITIAL_PHASE_MARGIN + random01() * phaseSpan;
+        currentBeatStartX = -initialPhase;
+
+        const warmupTiles = isMobileTier
+            ? INITIAL_WARMUP_TILES_MOBILE
+            : INITIAL_WARMUP_TILES_DESKTOP;
+        const warmupDistance = TILE * warmupTiles;
+        const warmupPxPerSec = (TILE * bpmValueRef.current) / 60;
+        const warmupDt = warmupDistance / warmupPxPerSec;
+        advancePen(warmupDt, performance.now());
 
         /* ── RAF tick (continuous — no phase machine) ── */
         const tick = (ts: number) => {
