@@ -238,10 +238,6 @@ export function LoadingOverlayProvider({
             showDocumentNavigationOverlay();
         };
 
-        const handleBeforeUnload = () => {
-            showDocumentNavigationOverlay();
-        };
-
         const handlePageHide = () => {
             showDocumentNavigationOverlay();
         };
@@ -258,7 +254,6 @@ export function LoadingOverlayProvider({
 
         document.addEventListener('click', handleDocumentClick, true);
         window.addEventListener('keydown', handleReloadKeydown, true);
-        window.addEventListener('beforeunload', handleBeforeUnload);
         window.addEventListener('pagehide', handlePageHide);
         window.addEventListener('pageshow', handlePageShow);
         document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -266,7 +261,6 @@ export function LoadingOverlayProvider({
         return () => {
             document.removeEventListener('click', handleDocumentClick, true);
             window.removeEventListener('keydown', handleReloadKeydown, true);
-            window.removeEventListener('beforeunload', handleBeforeUnload);
             window.removeEventListener('pagehide', handlePageHide);
             window.removeEventListener('pageshow', handlePageShow);
             document.removeEventListener('visibilitychange', handleVisibilityChange);

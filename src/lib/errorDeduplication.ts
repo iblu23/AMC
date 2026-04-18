@@ -171,10 +171,10 @@ function ensureFlushTimer(): void {
         }
     }, FLUSH_INTERVAL_MS);
 
-    // Allow the timer to be garbage-collected when the page unloads
+    // Allow the timer to be garbage-collected when the page is hidden or unloaded.
     if (typeof window !== 'undefined') {
         window.addEventListener(
-            'beforeunload',
+            'pagehide',
             () => {
                 if (flushTimer !== null) {
                     clearInterval(flushTimer);

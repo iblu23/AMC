@@ -366,8 +366,7 @@ export type UnifiedEventType =
     | 'backend_span'
     | string; // Allows custom event types
 
-// Flush on page unload
+// Flush on page hide to support restrictive Permissions-Policy headers.
 if (typeof window !== 'undefined') {
-    window.addEventListener('beforeunload', () => flushQueue());
     window.addEventListener('pagehide', () => flushQueue());
 }

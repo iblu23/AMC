@@ -358,7 +358,11 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
             markActivity(false);
         };
 
-        const handleBeforeUnload = () => {
+        const handlePageHide = (event: PageTransitionEvent) => {
+            if (event.persisted) {
+                return;
+            }
+
             clearSessionClientData();
             broadcastEvent({ type: 'logout', reason: 'tab-close' });
 
@@ -433,7 +437,7 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
         });
 
         document.addEventListener('visibilitychange', handleVisibilityChange);
-        window.addEventListener('beforeunload', handleBeforeUnload);
+        window.addEventListener('pagehide', handlePageHide);
         window.addEventListener('storage', handleStorageMessage);
 
         return () => {
@@ -444,7 +448,7 @@ export default function AdminSessionManager({ locale, children }: AdminSessionMa
             });
 
             document.removeEventListener('visibilitychange', handleVisibilityChange);
-            window.removeEventListener('beforeunload', handleBeforeUnload);
+            window.removeEventListener('pagehide', handlePageHide);
             window.removeEventListener('storage', handleStorageMessage);
 
             if (channelRef.current) {

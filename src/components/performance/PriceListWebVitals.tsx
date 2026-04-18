@@ -45,16 +45,33 @@ export function PriceListWebVitals() {
         };
     }, []);
 
-    // Report metrics on unload
+    // Report metrics when the document is hidden or unloaded.
     useEffect(() => {
+        let hasReported = false;
+
         const handleUnload = () => {
+            if (hasReported) {
+                return;
+            }
+
+            hasReported = true;
             reportPriceListMetrics().catch((error) => {
                 logger.warn('Failed to report metrics on unload', { error });
             });
         };
 
-        window.addEventListener('beforeunload', handleUnload);
-        return () => window.removeEventListener('beforeunload', handleUnload);
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'hidden') {
+                handleUnload();
+            }
+        };
+
+        window.addEventListener('pagehide', handleUnload);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        return () => {
+            window.removeEventListener('pagehide', handleUnload);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
     }, []);
 
     // Periodic metrics snapshot (every 10 seconds for monitoring)

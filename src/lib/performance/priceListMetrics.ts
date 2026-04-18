@@ -53,6 +53,10 @@ const metrics: PriceListMetrics = {
     timestamp: Date.now(),
 };
 
+function disconnectObserverOnPageHide(observer: PerformanceObserver): void {
+    window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
+}
+
 /**
  * Initialize Web Vitals tracking for price list page
  * Uses PerformanceObserver API + web-vitals polyfill
@@ -101,8 +105,8 @@ function trackLCP(): void {
     try {
         observer.observe({ entryTypes: ['largest-contentful-paint'], buffered: true });
 
-        // Disconnect on navigation to preserve final LCP value
-        window.addEventListener('beforeunload', () => observer.disconnect());
+        // Disconnect on page hide to preserve the final LCP value.
+        disconnectObserverOnPageHide(observer);
     } catch (error) {
         logger.debug('LCP tracking unavailable', { error });
     }
@@ -129,7 +133,7 @@ function trackCLS(): void {
 
     try {
         observer.observe({ entryTypes: ['layout-shift'], buffered: true });
-        window.addEventListener('beforeunload', () => observer.disconnect());
+        disconnectObserverOnPageHide(observer);
     } catch (error) {
         logger.debug('CLS tracking unavailable', { error });
     }
@@ -153,7 +157,7 @@ function trackINP(): void {
 
     try {
         observer.observe({ entryTypes: ['event'], buffered: true });
-        window.addEventListener('beforeunload', () => observer.disconnect());
+        disconnectObserverOnPageHide(observer);
     } catch (error) {
         logger.debug('INP tracking unavailable', { error });
     }
@@ -193,7 +197,7 @@ function trackFCP(): void {
 
     try {
         observer.observe({ entryTypes: ['paint'], buffered: true });
-        window.addEventListener('beforeunload', () => observer.disconnect());
+        disconnectObserverOnPageHide(observer);
     } catch (error) {
         logger.debug('FCP tracking unavailable', { error });
     }

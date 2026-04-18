@@ -591,11 +591,6 @@ export class RealUserMonitoring {
                 this.sendRUMData('page_hidden');
             }
         });
-
-        // Legacy beforeunload as final safety net (may be blocked by Permissions Policy)
-        window.addEventListener('beforeunload', () => {
-            this.sendRUMData('page_beforeunload');
-        });
     }
 
     private sendRUMData(event: string, data?: any): void {

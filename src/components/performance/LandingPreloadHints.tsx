@@ -39,14 +39,14 @@ export function LandingPreloadHints({ nonce: _nonce }: { nonce?: string }) {
 
     return (
         <>
-            {/* Preload the hero logo — above-fold, LCP candidate */}
-            <link
-                rel="preload"
-                href="/Kwiatek.png"
-                as="image"
-                type="image/png"
-                fetchPriority="high"
-            />
+            {/*
+             * NOTE: Kwiatek.png is intentionally NOT preloaded here.
+             * SmartImage with priority=true passes through to Next.js <Image priority>,
+             * which automatically emits a preload for the optimised /_next/image URL.
+             * A raw preload for /Kwiatek.png would never be consumed by any <img> element
+             * (the browser only sees the /_next/image URL) and would produce a
+             * "preloaded but not used" browser warning.
+             */}
             {/* Preload the header logo SVG */}
             <link rel="preload" href="/Napis.svg" as="image" type="image/svg+xml" />
             {/* DNS prefetch for image CDN */}
