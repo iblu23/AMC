@@ -11,6 +11,26 @@ const BL = 34;
 const TILE = 200;
 const TAU = Math.PI * 2;
 const MAX_POINTS = 4200;
+const INITIAL_BPM = 72;
+
+function hashStringToSeed(value: string): number {
+    let hash = 2166136261;
+    for (let index = 0; index < value.length; index++) {
+        hash ^= value.charCodeAt(index);
+        hash = Math.imul(hash, 16777619);
+    }
+
+    return hash >>> 0 || 1;
+}
+
+function nextRandom(seedRef: { current: number }): number {
+    let seed = seedRef.current || 1;
+    seed ^= seed << 13;
+    seed ^= seed >>> 17;
+    seed ^= seed << 5;
+    seedRef.current = seed >>> 0;
+    return seedRef.current / 4294967296;
+}
 
 /* ── Hardware capability detection (cached singleton) ── */
 interface HwCaps {
@@ -84,13 +104,23 @@ const HeartbeatSeparator = memo(() => {
     const isStatic = prefersReducedMotion || isLowPower;
     const isMobileTier = isMobilePremium && !isStatic;
     const isReduced = shouldReduceAnimations && !isStatic && !isMobileTier;
+    const readoutMotion = isStatic
+        ? {
+              initial: false as const,
+              animate: { opacity: 1, x: 0 },
+              transition: { duration: 0 },
+          }
+        : null;
 
     /* ── BPM drift (ref-only, no re-renders) ── */
-    const bpmValueRef = useRef(72);
+    const bpmValueRef = useRef(INITIAL_BPM);
+    const randomSeedRef = useRef(hashStringToSeed(uid));
     const SPO2 = 98;
 
     /* ── Unique SVG IDs ── */
     const id = (name: string) => `ekg-${name}-${uid}`;
+
+    const random01 = useCallback(() => nextRandom(randomSeedRef), []);
 
     /* ── Static PQRST path for frozen fallback ── */
     const staticEkgPath = [
@@ -122,20 +152,18 @@ const HeartbeatSeparator = memo(() => {
 
     /* ── BPM drift callback ── */
     const driftBpm = useCallback(() => {
-        const next = Math.max(
-            68,
-            Math.min(76, bpmValueRef.current + (Math.random() > 0.5 ? 1 : -1))
-        );
+        const next = Math.max(68, Math.min(76, bpmValueRef.current + (random01() > 0.5 ? 1 : -1)));
         bpmValueRef.current = next;
         if (bpmRef.current) bpmRef.current.textContent = String(next);
-    }, []);
+    }, [random01]);
 
     /* ── Canvas-based sweep animation ── */
     useEffect(() => {
         if (isStatic || !isInView) return;
         const canvas = canvasRef.current;
         const container = ref.current;
-        if (!canvas || !container) return;
+        const innerContainer = innerRef.current;
+        if (!canvas || !container || !innerContainer) return;
 
         const ctx = canvas.getContext('2d', {
             alpha: true,
@@ -151,6 +179,7 @@ const HeartbeatSeparator = memo(() => {
         let ch = 0;
         let scaleX = 1;
         let scaleY = 1;
+        let resizeFrame = 0;
 
         const resize = () => {
             const rect = canvas.getBoundingClientRect();
@@ -162,10 +191,19 @@ const HeartbeatSeparator = memo(() => {
             scaleX = cw / VW;
             scaleY = ch / VH;
         };
+
+        const scheduleResize = () => {
+            if (resizeFrame) return;
+            resizeFrame = requestAnimationFrame(() => {
+                resizeFrame = 0;
+                resize();
+            });
+        };
+
         resize();
 
-        const ro = new ResizeObserver(resize);
-        ro.observe(container);
+        const ro = new ResizeObserver(scheduleResize);
+        ro.observe(innerContainer);
 
         /* ── Per-beat variability parameters ── */
         type BeatParams = {
@@ -177,13 +215,15 @@ const HeartbeatSeparator = memo(() => {
             uAmp: number;
         };
 
+        const randomOffset = (spread: number) => (random01() - 0.5) * spread;
+
         const generateBeatParams = (): BeatParams => ({
-            pAmp: 9 + (Math.random() - 0.5) * 8,
-            rAmp: 30 + (Math.random() - 0.5) * 4,
-            sDepth: 13 + (Math.random() - 0.5) * 8,
-            tAmp: 16 + (Math.random() - 0.5) * 10,
-            qDepth: 4 + (Math.random() - 0.5) * 2.5,
-            uAmp: 2.5 + (Math.random() - 0.5) * 2,
+            pAmp: 9 + randomOffset(8),
+            rAmp: 30 + randomOffset(4),
+            sDepth: 13 + randomOffset(8),
+            tAmp: 16 + randomOffset(10),
+            qDepth: 4 + randomOffset(2.5),
+            uAmp: 2.5 + randomOffset(2),
         });
 
         /* Returns Y displacement from baseline (negative = above, positive = below) */
@@ -224,11 +264,12 @@ const HeartbeatSeparator = memo(() => {
         };
 
         /* ── Animation state (continuous sweep with seamless wrap) ── */
-        let rafId: number;
+        let rafId = 0;
         let lastTs: number | null = null;
         let lastBpmUpdate = 0;
         const BPM_INTERVAL = isMobileTier ? 4800 : 3200;
         const GAP_WIDTH = 50;
+        let isAnimating = false;
 
         let penX = 0;
         let currentBeatParams = generateBeatParams();
@@ -401,6 +442,13 @@ const HeartbeatSeparator = memo(() => {
 
         /* ── RAF tick (continuous — no phase machine) ── */
         const tick = (ts: number) => {
+            if (document.hidden) {
+                isAnimating = false;
+                rafId = 0;
+                lastTs = null;
+                return;
+            }
+
             if (lastTs === null) {
                 lastTs = ts;
                 lastBpmUpdate = ts;
@@ -418,9 +466,41 @@ const HeartbeatSeparator = memo(() => {
             rafId = requestAnimationFrame(tick);
         };
 
-        rafId = requestAnimationFrame(tick);
+        const stop = () => {
+            if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = 0;
+            }
+            isAnimating = false;
+            lastTs = null;
+        };
+
+        const start = () => {
+            if (isAnimating || document.hidden) return;
+            isAnimating = true;
+            rafId = requestAnimationFrame(tick);
+        };
+
+        const handleVisibilityChange = () => {
+            if (document.hidden) {
+                stop();
+                return;
+            }
+
+            resize();
+            draw();
+            start();
+        };
+
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        start();
+
         return () => {
-            cancelAnimationFrame(rafId);
+            stop();
+            if (resizeFrame) {
+                cancelAnimationFrame(resizeFrame);
+            }
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
             ro.disconnect();
         };
     }, [isInView, isStatic, isReduced, isMobileTier, driftBpm]);
@@ -436,9 +516,14 @@ const HeartbeatSeparator = memo(() => {
             <motion.div
                 className="absolute left-5 top-1/2 -translate-y-1/2"
                 style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
-                initial={{ opacity: 0, x: -6 }}
-                animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -6 }}
-                transition={{ duration: 1.1, delay: 0.5, ease: 'easeOut' }}
+                initial={readoutMotion?.initial ?? { opacity: 0, x: -6 }}
+                animate={
+                    readoutMotion?.animate ??
+                    (isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -6 })
+                }
+                transition={
+                    readoutMotion?.transition ?? { duration: 1.1, delay: 0.5, ease: 'easeOut' }
+                }
             >
                 <div
                     style={{
@@ -471,9 +556,14 @@ const HeartbeatSeparator = memo(() => {
             <motion.div
                 className="absolute right-5 top-1/2 -translate-y-1/2 text-right"
                 style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
-                initial={{ opacity: 0, x: 6 }}
-                animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 6 }}
-                transition={{ duration: 1.1, delay: 0.7, ease: 'easeOut' }}
+                initial={readoutMotion?.initial ?? { opacity: 0, x: 6 }}
+                animate={
+                    readoutMotion?.animate ??
+                    (isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: 6 })
+                }
+                transition={
+                    readoutMotion?.transition ?? { duration: 1.1, delay: 0.7, ease: 'easeOut' }
+                }
             >
                 <div
                     style={{
