@@ -28,6 +28,26 @@ export async function GET() {
     <loc>${deSiteUrl}/sitemap-de.xml</loc>
     <lastmod>${now}</lastmod>
   </sitemap>
+  <sitemap>
+    <loc>${plSiteUrl}/api/sitemap/index</loc>
+    <lastmod>${now}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${plSiteUrl}/api/sitemap/procedures</loc>
+    <lastmod>${now}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${plSiteUrl}/api/sitemap/staff</loc>
+    <lastmod>${now}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${plSiteUrl}/api/sitemap/news</loc>
+    <lastmod>${now}</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>${plSiteUrl}/api/sitemap/patients</loc>
+    <lastmod>${now}</lastmod>
+  </sitemap>
 </sitemapindex>`;
 
     return new NextResponse(xml, {

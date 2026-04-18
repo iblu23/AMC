@@ -150,6 +150,8 @@ const HTTP_FLOOD_RULES: HttpFloodRule[] = [
 
 /** Do not count these paths toward aggregate API flood windows (burst/sustained). Still subject to per-path burst and route rate limits. */
 const HTTP_FLOOD_AGGREGATE_EXEMPT_PATHS = new Set<string>(['/api/visits']);
+/** SSE streams should not be treated as short-burst flood traffic. */
+const HTTP_FLOOD_EXEMPT_PATHS = new Set<string>(['/api/procedures/price-list/updates']);
 
 const OWASP_RULES: WafRule[] = [
     {
@@ -650,6 +652,9 @@ function evaluateHttpFlood(
     retryAfterSeconds?: number;
 } {
     if (!pathname.startsWith('/api')) {
+        return { matches: [] };
+    }
+    if (HTTP_FLOOD_EXEMPT_PATHS.has(pathname)) {
         return { matches: [] };
     }
 

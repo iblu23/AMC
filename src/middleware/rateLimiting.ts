@@ -59,6 +59,17 @@ const ENDPOINT_CONFIGS: Record<string, RateLimitConfig> = {
         readBurstAllowance: 120,
         authenticatedReadBurstAllowance: 160,
     },
+    '/api/procedures/price-list/updates': {
+        // SSE endpoint keeps one long-lived connection open. Increase allowance
+        // for reconnect spikes (tab resume/network transitions) to avoid false 429s.
+        readLimit: 240,
+        writeLimit: 10,
+        authenticatedReadLimit: 360,
+        authenticatedWriteLimit: 20,
+        windowMs: 60_000,
+        readBurstAllowance: 80,
+        authenticatedReadBurstAllowance: 120,
+    },
 
     // ── Contact/booking forms — 5 req/min per IP ──────────────────────
     '/api/contact': {

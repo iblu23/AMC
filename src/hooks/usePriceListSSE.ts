@@ -16,6 +16,11 @@ export function usePriceListSSE(options: {
     const [status, setStatus] = useState<SseStatus>('disconnected');
     const [lastRevision, setLastRevision] = useState<number | null>(null);
     const sourceRef = useRef<EventSource | null>(null);
+    const onPriceListUpdatedRef = useRef(onPriceListUpdated);
+
+    useEffect(() => {
+        onPriceListUpdatedRef.current = onPriceListUpdated;
+    }, [onPriceListUpdated]);
 
     useEffect(() => {
         if (!enabled || typeof window === 'undefined' || typeof EventSource === 'undefined') {
@@ -40,7 +45,7 @@ export function usePriceListSSE(options: {
             try {
                 const parsed = JSON.parse((event as MessageEvent).data) as PriceListUpdatePayload;
                 setLastRevision(parsed.revision);
-                onPriceListUpdated(parsed);
+                onPriceListUpdatedRef.current(parsed);
             } catch (error) {
                 logger.warn('Failed to parse price list SSE payload', { error });
             }
@@ -55,7 +60,7 @@ export function usePriceListSSE(options: {
             sourceRef.current = null;
             setStatus('disconnected');
         };
-    }, [enabled, onPriceListUpdated]);
+    }, [enabled]);
 
     return { status, lastRevision };
 }
