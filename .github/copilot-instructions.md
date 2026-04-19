@@ -112,13 +112,13 @@ ColourTokenAuditor, TypographyAuditor, SpacingGridAuditor, IconStyleAuditor, Gra
 ## Authority And Precedence
 
 - `.AMCrules` is the workspace-wide governance layer for every agent, sub-agent, and orchestrator in this repository.
-- This file is the source-of-truth orchestration contract for GitHub Copilot Chat and the file synced into Kilocode.
+- This file is the source-of-truth orchestration contract for GitHub Copilot Chat, Cursor agents (keep `.cursor/rules/*.mdc` aligned with it), and Kilocode (materialized under `.kilocode/rules/` plus the user copy from `npm run rules:sync`).
 - When both apply, satisfy `.AMCrules` for global safety, phase, and state-machine requirements, then use this file for Copilot/Kilocode-specific routing, sync, and packaging details.
 
 - `main.py` is the canonical repository entrypoint for subsystem orchestration.
 - `python main.py /path/to/workspace [persist_dir]` delegates standalone runtime execution to `AMC_LangChain.py`.
 - `python main.py summary` and `python main.py validate ...` expose the extracted System 21 registry and completion-gate utilities.
-- GitHub Copilot Chat must follow the orchestration contract defined in this file. Kilocode must consume the synchronized copy of this file via `npm run rules:sync`, and drift must be checked with `npm run rules:check`.
+- GitHub Copilot Chat must follow this file. Kilocode must use the synchronized copies at `.kilocode/rules/amc.md` (via `npm run rules:materialize`) and `~/.kilocode/rules/amc.md` (via `npm run rules:sync`); drift must be checked with `npm run rules:check`.
 - Any orchestration-policy change must be reflected in `main.py`, `AMC_LangChain.py`, this file, `.github/agents/AMC.agent.md`, and `AGENTS.md` before syncing Kilocode rules.
 
 The `AMC_LangChain.py` orchestrator mirrors this registry identically. Changes to sub-agents here MUST be reflected in `_register_default_subagents()` and `skills/skills.json`.

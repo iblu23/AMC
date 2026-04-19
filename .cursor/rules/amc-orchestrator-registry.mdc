@@ -1,0 +1,11 @@
+---
+description: AMC orchestrator skill and registry sync for metadata files
+globs: "skills/**/*.json"
+alwaysApply: false
+---
+
+# Orchestrator Registry
+
+- Keep skill metadata coherent with orchestrator registration behavior.
+- Preserve risk/safety and routing metadata consistency across skills.
+- Apply additive, backward-compatible updates to the registry.

@@ -505,7 +505,7 @@ Compare against design system, verify responsiveness, check accessibility, preve
 
 `main.py` is the canonical repository entrypoint for subsystem orchestration. It delegates standalone runtime execution to `AMC_LangChain.py` and exposes the extracted System 21 validation utilities through `summary` and `validate` commands.
 
-GitHub Copilot Chat must follow the orchestration contract defined in `.github/copilot-instructions.md`. Kilocode consumes the synchronized copy of that contract via `npm run rules:sync`, and drift is checked with `npm run rules:check`.
+GitHub Copilot Chat must follow the orchestration contract defined in `.github/copilot-instructions.md`. Kilocode uses that contract at `.kilocode/rules/amc.md` (`npm run rules:materialize`) and `~/.kilocode/rules/amc.md` (`npm run rules:sync`); drift is checked with `npm run rules:check`.
 
 The `AMC_LangChain.py` orchestrator mirrors this agent's sub-agent registry. When running in LangChain mode:
 

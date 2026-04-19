@@ -29,7 +29,8 @@ build/
 
 # Cursor AI
 cursor-workspace/
-.cursor/
+.cursor/*
+!.cursor/rules/
 !.cursor/skills/
 .skills/
 .mcp-servers/

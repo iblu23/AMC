@@ -1,6 +1,6 @@
 # AMC Agent Configuration
 
-Agent rules and subagent orchestration for the AMC luxury medical platform. This file is a workspace mirror of the canonical Copilot contract in `.github/copilot-instructions.md` and the synced Kilocode rules file at `~/.kilocode/rules/amc.md`.
+Agent rules and subagent orchestration for the AMC luxury medical platform. This file is a workspace mirror of the canonical Copilot contract in `.github/copilot-instructions.md`, the committed Kilocode pack at `.kilocode/rules/` (materialized from Copilot + `.cursor/rules`), and the user-level copy at `~/.kilocode/rules/amc.md` after `npm run rules:sync`.
 
 ## Authority & Mirror Policy
 
@@ -21,7 +21,7 @@ Agent rules and subagent orchestration for the AMC luxury medical platform. This
 
 ## Mirror Scope
 
-- See `.github/copilot-instructions.md` for the authoritative Systems 6-21 contract used by Copilot and synced into Kilocode.
+- See `.github/copilot-instructions.md` for the authoritative Systems 6-21 contract used by Copilot, Cursor governance, and Kilocode. Regenerate `.kilocode/rules/*.md` with `npm run rules:materialize` whenever Copilot policy or Cursor mode rules change.
 - Keep `AMC_LangChain.py` aligned with that contract when subsystem behavior, routing, or compliance rules change.
 - Treat this file as a repository map and sync guide rather than a second copy of the subsystem policy.
 
@@ -204,7 +204,7 @@ Use this file for repository-specific mapping and sync requirements rather than 
 
 - The full orchestration contract is owned by `.github/copilot-instructions.md`.
 - `main.py` remains the canonical repository entrypoint and delegates standalone runtime execution to `AMC_LangChain.py`.
-- Kilocode consumes the synced copy of `.github/copilot-instructions.md` at `~/.kilocode/rules/amc.md` via `npm run rules:sync`, with drift checked by `npm run rules:check`.
+- Kilocode uses `.github/copilot-instructions.md` at `~/.kilocode/rules/amc.md` via `npm run rules:sync`, and the committed workspace pack at `.kilocode/rules/` via `npm run rules:materialize`; drift is checked with `npm run rules:check`.
 - `.AMCrules` remains the workspace-wide governance layer; this mirror tracks Copilot/Kilocode packaging and sync.
 
 The `AMC_LangChain.py` orchestrator mirrors the agent registry above. Both systems share:
@@ -232,8 +232,9 @@ The `AMC_LangChain.py` orchestrator mirrors the agent registry above. Both syste
 External rules stay aligned via:
 
 ```bash
-npm run rules:sync   # Sync .github/copilot-instructions.md → .kilocode/rules/amc.md
-npm run rules:check  # Verify no drift
+npm run rules:materialize  # Copilot + .cursor/rules → .kilocode/rules/*.md
+npm run rules:sync         # Materialize + copy amc.md to ~/.kilocode/rules/amc.md
+npm run rules:check        # Verify amc.md matches Copilot (repo; plus ~/.kilocode unless CI=true)
 ```
 
 ---

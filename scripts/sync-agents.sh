@@ -8,8 +8,8 @@ mkdir -p .cursor/rules .cursor/skills .cursor/agents
 mkdir -p .claude/rules .claude/skills .claude/agents
 
 # 1. Sync Rules
-# Copilot is the source of truth for the main rule
-cp .github/copilot-instructions.md .kilocode/rules/amc.md
+# Copilot + Cursor mode rules -> .kilocode/rules (see scripts/materialize-kilocode-rules.mjs)
+node scripts/materialize-kilocode-rules.mjs
 cp .github/copilot-instructions.md .agents/rules/amc.md
 
 # Copy any existing rules around

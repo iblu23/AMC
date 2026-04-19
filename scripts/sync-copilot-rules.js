@@ -27,28 +27,39 @@ const targetPath = path.resolve(
   getOptionValue('--target', path.join(process.env.HOME || '~', '.kilocode/rules/amc.md')),
 );
 
+const repoKilocodeAmc = path.resolve(repoRoot, '.kilocode/rules/amc.md');
+
 const run = async () => {
   const source = await readFile(sourcePath, 'utf8');
 
   if (hasFlag('--check')) {
-    let target = '';
-    try {
-      target = await readFile(targetPath, 'utf8');
-    } catch {
-      process.stderr.write(`Rules file missing: ${targetPath}\n`);
-      process.exitCode = 1;
-      return;
+    const targets = [{ label: 'repo Kilocode', path: repoKilocodeAmc }];
+    if (process.env.RULES_CHECK_SKIP_USER !== '1' && process.env.CI !== 'true') {
+      targets.push({ label: 'user Kilocode', path: targetPath });
     }
 
-    if (target !== source) {
-      process.stderr.write(
-        `Rules drift detected. Run: npm run rules:sync\nSource: ${sourcePath}\nTarget: ${targetPath}\n`,
-      );
-      process.exitCode = 1;
-      return;
+    for (const { label, path: p } of targets) {
+      let target = '';
+      try {
+        target = await readFile(p, 'utf8');
+      } catch {
+        process.stderr.write(`Rules file missing (${label}): ${p}\n`);
+        process.exitCode = 1;
+        return;
+      }
+
+      if (target !== source) {
+        process.stderr.write(
+          `Rules drift detected (${label}). Run: npm run rules:sync\nSource: ${sourcePath}\nTarget: ${p}\n`,
+        );
+        process.exitCode = 1;
+        return;
+      }
     }
 
-    process.stdout.write(`Rules file is up to date: ${targetPath}\n`);
+    for (const { label, path: p } of targets) {
+      process.stdout.write(`Rules file is up to date (${label}): ${p}\n`);
+    }
     return;
   }
 
