@@ -16,16 +16,18 @@ export default async function MarketingLayout({
     const currentYear = new Date().getFullYear();
 
     return (
-        <div className="min-h-screen bg-transparent text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300 relative">
+        <div className="relative isolate min-h-screen bg-transparent text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300">
             <BrowserEngineGlassManager />
             <IntentPrefetchManager />
             <SafePremiumBackground />
-            <LandingHeader />
-            <main id="main-content" tabIndex={-1} className="relative z-10">
-                {children}
-            </main>
-            {modal}
-            <MarketingShell year={currentYear} />
+            <div className="relative z-10">
+                <LandingHeader />
+                <main id="main-content" tabIndex={-1} className="relative z-10">
+                    {children}
+                </main>
+                {modal}
+                <MarketingShell year={currentYear} />
+            </div>
             <RouteAnalyticsBootstrap routeGroup="marketing" />
             <DeferredStylesLoader />
         </div>

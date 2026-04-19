@@ -357,9 +357,26 @@ export const PremiumBackground = ({
             onProgress?.(30);
 
             const scene = new Scene();
+            const resolveViewportSize = () => {
+                const activeContainer = containerRef.current;
+                if (activeContainer) {
+                    const rect = activeContainer.getBoundingClientRect();
+                    if (rect.width > 0 && rect.height > 0) {
+                        return { width: rect.width, height: rect.height };
+                    }
+                }
+
+                const visualViewport = window.visualViewport;
+                return {
+                    width: visualViewport?.width ?? window.innerWidth,
+                    height: visualViewport?.height ?? window.innerHeight,
+                };
+            };
+
+            const initialSize = resolveViewportSize();
             const camera = new PerspectiveCamera(
                 50,
-                window.innerWidth / window.innerHeight,
+                initialSize.width / Math.max(initialSize.height, 1),
                 0.1,
                 1000
             );
@@ -373,7 +390,7 @@ export const PremiumBackground = ({
                 powerPreference: 'high-performance',
             });
 
-            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setSize(initialSize.width, initialSize.height);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, initialProfile.maxDpr));
 
             const canvas = renderer.domElement;
@@ -507,9 +524,10 @@ export const PremiumBackground = ({
             const handleResize = () => {
                 const activeCamera = cameraRef.current;
                 if (!activeCamera) return;
-                activeCamera.aspect = window.innerWidth / window.innerHeight;
+                const nextSize = resolveViewportSize();
+                activeCamera.aspect = nextSize.width / Math.max(nextSize.height, 1);
                 activeCamera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setSize(nextSize.width, nextSize.height);
                 const profile = QUALITY_PROFILES[runtimeQualityRef.current];
                 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.maxDpr));
             };
@@ -533,6 +551,9 @@ export const PremiumBackground = ({
             canvas.addEventListener('webglcontextlost', handleContextLost, false);
             canvas.addEventListener('webglcontextrestored', handleContextRestored, false);
             window.addEventListener('resize', handleResize, { passive: true });
+            window.addEventListener('orientationchange', handleResize, { passive: true });
+            window.visualViewport?.addEventListener('resize', handleResize, { passive: true });
+            window.visualViewport?.addEventListener('scroll', handleResize, { passive: true });
             document.addEventListener('visibilitychange', handleVisibility);
 
             onProgress?.(80);
@@ -540,6 +561,9 @@ export const PremiumBackground = ({
 
             const cleanup = () => {
                 window.removeEventListener('resize', handleResize);
+                window.removeEventListener('orientationchange', handleResize);
+                window.visualViewport?.removeEventListener('resize', handleResize);
+                window.visualViewport?.removeEventListener('scroll', handleResize);
                 document.removeEventListener('visibilitychange', handleVisibility);
                 canvas.removeEventListener('webglcontextlost', handleContextLost);
                 canvas.removeEventListener('webglcontextrestored', handleContextRestored);
@@ -609,7 +633,7 @@ export const PremiumBackground = ({
     return (
         <div
             ref={containerRef}
-            className="fixed inset-0 -z-10 overflow-hidden rounded-[2rem]"
+            className="fixed inset-0 z-0 h-[100dvh] w-screen overflow-hidden rounded-none pointer-events-none sm:rounded-[2rem]"
             style={{
                 background:
                     'linear-gradient(135deg, #ffffff 0%, #f8f4f0 30%, #ebe2d3 55%, #f8f4f0 80%, #ffffff 100%)',

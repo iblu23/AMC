@@ -43,7 +43,7 @@ export function PremiumBackgroundFallback({
 
     return (
         <div
-            className={`${fixed ? 'fixed inset-0 -z-10' : 'absolute inset-0'} overflow-hidden ${className ?? ''}`}
+            className={`${fixed ? 'fixed inset-0 z-0 h-[100dvh] w-screen pointer-events-none rounded-none sm:rounded-[2rem]' : 'absolute inset-0'} overflow-hidden ${className ?? ''}`}
         >
             <div className="premium-fallback-root">
                 <div className="premium-fallback-wave premium-fallback-wave--a" />
