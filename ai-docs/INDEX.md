@@ -1,7 +1,7 @@
 # AMC Platform - AI Documentation Index
 
-**Version:** 2026.03.21  
-**Last Updated:** 2026-03-21
+**Version:** 2026.04.19  
+**Last Updated:** 2026-04-19
 
 ---
 
@@ -53,6 +53,36 @@
 | [DOCUMENTATION_AUDIT_REPORT_2026-03-04.md](DOCUMENTATION_AUDIT_REPORT_2026-03-04.md)            | Documentation audit findings      |
 | [COMPLIANCE_GAP_ASSESSMENT_2026-03-11.md](../COMPLIANCE_GAP_ASSESSMENT_2026-03-11.md)           | GDPR/HIPAA/ISO compliance gaps    |
 | [COMPLIANCE_REMEDIATION_ROADMAP_2026-03-11.md](../COMPLIANCE_REMEDIATION_ROADMAP_2026-03-11.md) | Compliance remediation plan       |
+
+### 🆕 Added 2026-03-29 → 2026-04-19
+
+| Document                                                                                        | Purpose                                                                |
+| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| [agent-platform.md](agent-platform.md)                                                          | In-repo AMC multi-agent platform (`amc-agents/`, ParallelExecutionEngine) |
+| [admin-analytics-premium-redesign.md](admin-analytics-premium-redesign.md)                      | Admin analytics premium redesign spec                                  |
+| [price-manager-subcategories.md](price-manager-subcategories.md)                                | Managed subcategories flow for PriceManager                            |
+| [currency-exchange-integration.md](currency-exchange-integration.md)                            | NBP exchange-rate source integration + margins                         |
+| [procedure-editorial-rewrite-plan.md](procedure-editorial-rewrite-plan.md)                      | Procedure editorial rewrite plan                                       |
+| [procedures/PHASE12_INTEGRATION.md](procedures/PHASE12_INTEGRATION.md)                          | Procedure Phase-12 integration readiness                               |
+| [phase-11-technical-seo.md](phase-11-technical-seo.md)                                          | Phase-11 technical SEO deliverables                                    |
+| [observability/unified-performance-observability.md](observability/unified-performance-observability.md) | Unified performance + RUM observability contract          |
+| [design-system-refactor/](design-system-refactor/)                                              | Design-system refactor multi-step artifacts (steps 1–12)               |
+| [skill-map/](skill-map/)                                                                        | Skill manifests: `assistant.json`, `conversion.json`, `medical.json`   |
+
+### Cross-repo design/agent artifacts (non-`ai-docs/`)
+
+| Path | Purpose |
+| --- | --- |
+| `src/components/pricing/UNIFIED_PRICELIST_FRONTEND_CONTENT.md` | Unified price list content contract |
+| `src/components/pricing/CATEGORY_UX_LOGIC.md` | Pricing category UX logic |
+| `src/components/pricing/DESIGN_SYSTEM.md` | Pricing-local design tokens reference |
+| `src/components/pricing/PRICE_DISPLAY_GUIDE.md` | Price display & currency rules |
+| `src/components/pricing/TEST_PLAN.md` | Unified price list test plan |
+| `src/features/procedures/components/TreatmentProcedureModal.acceptance.md` | Treatment procedure modal acceptance |
+| `amc-agents/README.md` | Multi-agent platform entry |
+| `amc-context/changelog.md` | Context-shard changelog |
+| `amc-infrastructure/validation/README.md` | Validation pipeline contract |
+| `amc-memory/README.md` | Encrypted memory subsystem |
 
 ---
 
@@ -259,5 +289,5 @@ When working with `src/features/{feature}/`:
 
 ### Document Status: Active
 
-**Next Review:** 2026-03-28
+**Next Review:** 2026-05-10
 **Owner:** AMC AGENT

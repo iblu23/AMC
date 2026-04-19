@@ -267,3 +267,30 @@ Always end your response with:
 **Optimizations Made:** [List from Systems 9, 10, 11]
 **Compliance Check:** [System 8 (PII) and System 17 (Accessibility) Status]
 **Agents Used:** [List sub-agents invoked for this task]
+
+---
+
+## CURRENT DELIVERY FOCUS (2026-04-19)
+
+As of 2026-04-19 these surfaces are live and must not be silently rewritten; read the referenced module docs first and make minimal, additive edits.
+
+| Surface | Key paths | Module docs |
+| --- | --- | --- |
+| Unified Price List | `src/components/UnifiedPriceList.tsx`, `src/components/pricing/*` (40+), `src/hooks/usePriceListSSE.ts`, `src/hooks/usePersistedExpandedKeys.ts`, `src/server/services/priceManagementService.ts`, `src/server/services/proceduresService.ts` | `src/components/pricing/{CATEGORY_UX_LOGIC,DESIGN_SYSTEM,PRICE_DISPLAY_GUIDE,UNIFIED_PRICELIST_FRONTEND_CONTENT,TEST_PLAN}.md` |
+| Treatment Procedure Modal | `src/features/procedures/components/TreatmentProcedureModal.tsx`, `TreatmentMediaSection.tsx`, `TreatmentStructuredSectionsPanel.tsx`, `StructuredSectionImageCarousel.tsx`, `ProcedureFaqAccordion.tsx` | `src/features/procedures/components/TreatmentProcedureModal.acceptance.md` |
+| Design system scaffold | `src/design-system/{tokens,primitives,components,motion,a11y,utils}` | `ai-docs/design-system-refactor/` (steps 1–12) |
+| Observability / RUM | `src/components/RealUserMonitoring.tsx`, `src/lib/analytics/*` | `ai-docs/observability/unified-performance-observability.md` |
+| AMC agent platform (in-repo) | `amc-agents/{core,specialists,subagents}`, `amc-agents/core/ParallelExecutionEngine/`, `amc-agents/contracts/`, `amc-context/`, `amc-infrastructure/validation/`, `amc-memory/` | `amc-agents/README.md`, `amc-infrastructure/validation/README.md`, `amc-memory/README.md`, `ai-docs/agent-platform.md` |
+| Currency / exchange | NBP source; `src/server/services/currency/*`; `CurrencySelector` | `ai-docs/currency-exchange-integration.md` |
+| WAF / rate limiting | SSE + visit-analytics flood-rule exemptions (`src/server/security/waf.ts`, `src/middleware/rateLimiting.ts`, `src/proxy.ts`) | `ai-docs/waf-roadmap.md` |
+| CSP / analytics | Centralised CSP nonce (`src/app/layout.tsx`), GA env-var (`NEXT_PUBLIC_GA_MEASUREMENT_ID`), GTM nonce | — |
+| GDPR retention | Enforcement + tests (`src/server/security/gdprRetention*`) | `COMPLIANCE_REMEDIATION_ROADMAP_2026-03-11.md` |
+
+### Removed / superseded (do not reintroduce)
+
+- SEO Rich Blocks feature (removed 2026-04-16)
+- `LoadingOverlay`, `PremiumLoadingOverlay` → replaced by `ThinkingOverlay`
+- `ProcedureIntentFilterSet`, `ServiceManager`
+- External exchange-rate feed → migrated to NBP
+
+When editing any surface above, mirror changes into the Cursor-native contract at `.cursor/rules/000-amc-cursor-orchestrator-contract.mdc` and re-run `npm run rules:materialize` / `npm run rules:check`.

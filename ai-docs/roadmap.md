@@ -304,3 +304,55 @@ When starting a new task:
 - Start with Phase 1 and progress sequentially
 - Skip phases only when you have specific knowledge requirements
 - Always verify changes with `npm run typecheck && npm run lint && npm run build`
+
+---
+
+## Current Focus (2026-04-19)
+
+Since 2026-03-29 the repository has gained sizeable new surfaces. Read these when working in the affected areas:
+
+### Unified Price List (primary product surface)
+
+- Entry: `src/components/UnifiedPriceList.tsx`
+- Module: `src/components/pricing/` (40+ files) — header, filters, controls, rows, skeletons, tokens, view-models
+- Services: `src/server/services/priceManagementService.ts`, `src/server/services/proceduresService.ts`
+- Live updates: `src/hooks/usePriceListSSE.ts`, `src/hooks/usePersistedExpandedKeys.ts`
+- Currency: `src/components/pricing/CurrencySelector.tsx`, `src/server/services/currency/*` (NBP source)
+- Docs: `src/components/pricing/{CATEGORY_UX_LOGIC,DESIGN_SYSTEM,PRICE_DISPLAY_GUIDE,UNIFIED_PRICELIST_FRONTEND_CONTENT,TEST_PLAN}.md`
+- Cursor rule: `.cursor/rules/amc-unified-pricelist-doctor-ordering.mdc`
+
+### Treatment Procedure Modal
+
+- Entry: `src/features/procedures/components/TreatmentProcedureModal.tsx`
+- Supporting: `TreatmentMediaSection.tsx`, `TreatmentStructuredSectionsPanel.tsx`, `StructuredSectionImageCarousel.tsx`, `ProcedureFaqAccordion.tsx`
+- Acceptance: `src/features/procedures/components/TreatmentProcedureModal.acceptance.md`
+- Schema markup + multipart video upload support live here.
+
+### Design-system scaffolding
+
+- Root: `src/design-system/` (`tokens/`, `primitives/`, `components/`, `motion/`, `a11y/`, `utils/`)
+- Primitives introduced: Pagination, RadioGroupField, SectionHeader, SelectField, SwitchField, Tabs, TextAreaField, TextInput, Toast, ValidationMessage
+- Multi-step refactor artefacts: `ai-docs/design-system-refactor/step-1…12-*`
+- Brand consistency auditor: see commit `1ff19302`
+
+### Observability & RUM
+
+- Doc: `ai-docs/observability/unified-performance-observability.md`
+- Runtime: page-lifecycle unload-safe telemetry (`pagehide` / `visibilitychange`) wired in RealUserMonitoring
+- WAF/Rate-limit tuning: SSE streams and visit analytics exempt from flood rules
+
+### AMC agent platform (in-repo)
+
+- Core: `amc-agents/core/{EngineeringAgent, PlannerAgent, PerformanceAgent, RAGKnowledgeAgent, ReviewerAgent, ParallelExecutionEngine}`
+- Specialists: `amc-agents/specialists/{ContentWriter, Design, I18n, Medical, Security, UIFigma}Agent/`
+- Subagents: `amc-agents/subagents/{Explore, Memory, Monitor, Researcher}Agent/`
+- Contracts & schemas: `amc-agents/contracts/`
+- Validation pipeline: `amc-infrastructure/validation/` (a11y/compliance/perf checks + reviewer + reporter + provenance crypto)
+- Context shards: `amc-context/` (architecture / file-map / next-steps / roadmap / pipeline / security / performance summaries)
+- Encrypted memory: `amc-memory/` (PII redaction + embeddings + governance)
+- Doc: `ai-docs/agent-platform.md`
+
+### Removed / superseded
+
+- SEO Rich Blocks feature, `LoadingOverlay`/`PremiumLoadingOverlay` (→ `ThinkingOverlay`), `ProcedureIntentFilterSet`, `ServiceManager`, external exchange-rate feed (→ NBP)
+- When editing legacy files in these areas, verify they still import the removed symbols before making changes.

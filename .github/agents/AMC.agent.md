@@ -267,7 +267,28 @@ ai-docs/skill-map/
 | Backend  | Next route handlers (App Router), `src/server` controllers/services/repositories |
 | Database | PostgreSQL via Neon + pg 8.18.0 + Drizzle ORM 0.45.1                             |
 | i18n     | next-intl 4.8.3 (locales: pl, en, de)                                            |
-| Observe  | @sentry/nextjs 10.46.0 + OpenTelemetry                                           |
+| Agents   | Python: `AMC_LangChain.py` + `main.py` (authoritative). TypeScript (in-repo): `amc-agents/` + `amc-context/` + `amc-infrastructure/validation/` + `amc-memory/`. |
+| Observe  | @sentry/nextjs 10.46.0 + OpenTelemetry + page-lifecycle RUM (`pagehide` / `visibilitychange`) |
+
+---
+
+## 5.1 Current Delivery Focus (2026-04-19)
+
+219 commits shipped 2026-03-29 → 2026-04-19. Live surfaces:
+
+| Surface | Key paths |
+| --- | --- |
+| Unified Price List | `src/components/UnifiedPriceList.tsx`, `src/components/pricing/*` (40+), `src/hooks/usePriceListSSE.ts`, `src/server/services/priceManagementService.ts` |
+| Treatment Procedure Modal | `src/features/procedures/components/TreatmentProcedureModal.tsx` + structured sections + FAQ + schema |
+| Design system | `src/design-system/{tokens,primitives,components,motion,a11y,utils}` |
+| Observability | `src/components/RealUserMonitoring.tsx`, `ai-docs/observability/unified-performance-observability.md` |
+| AMC agent platform | `amc-agents/`, `amc-context/`, `amc-infrastructure/validation/`, `amc-memory/` |
+| Currency / NBP | `src/server/services/currency/*` + `CurrencySelector` |
+| WAF / CSP | SSE + visit-analytics exempt from flood rules; centralised CSP nonce |
+
+Removed (do NOT reintroduce): SEO Rich Blocks, `LoadingOverlay`/`PremiumLoadingOverlay` → `ThinkingOverlay`, `ProcedureIntentFilterSet`, `ServiceManager`, external exchange-rate feed.
+
+See `ai-docs/NEXT_STEPS.md#recent-delivery-2026-03-29--2026-04-19` for the full delta.
 
 ---
 

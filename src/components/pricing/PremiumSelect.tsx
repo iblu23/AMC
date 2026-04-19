@@ -82,6 +82,7 @@ const TRIGGER_HEIGHT_REM = 2.5; // h-10
 const PANEL_GAP_PX = 8;
 const PANEL_MIN_WIDTH_PX = 208;
 const PANEL_MAX_HEIGHT_PX = 320;
+const VIEWPORT_PADDING_PX = 8;
 
 const springEase = [0.22, 0.61, 0.36, 1] as const;
 
@@ -141,6 +142,7 @@ function PremiumSelectImpl({
         top: number;
         left: number;
         width: number;
+        maxHeight: number;
         openUp: boolean;
     } | null>(null);
 
@@ -165,25 +167,48 @@ function PremiumSelectImpl({
         const trigger = triggerRef.current;
         if (!trigger) return;
         const rect = trigger.getBoundingClientRect();
-        const viewportHeight = window.innerHeight;
-        const desiredHeight = Math.min(
-            PANEL_MAX_HEIGHT_PX,
-            flatOptions.length * 44 + 16
+        const visualViewport = window.visualViewport;
+        const viewportTop = visualViewport?.offsetTop ?? 0;
+        const viewportHeight = visualViewport?.height ?? window.innerHeight;
+        const viewportBottom = viewportTop + viewportHeight;
+        const desiredHeight = Math.min(PANEL_MAX_HEIGHT_PX, flatOptions.length * 44 + 16);
+        const availableBelow = Math.max(
+            96,
+            viewportBottom - rect.bottom - PANEL_GAP_PX - VIEWPORT_PADDING_PX
         );
-        const spaceBelow = viewportHeight - rect.bottom;
-        const spaceAbove = rect.top;
-        const openUp = spaceBelow < desiredHeight + PANEL_GAP_PX && spaceAbove > spaceBelow;
+        const availableAbove = Math.max(
+            96,
+            rect.top - viewportTop - PANEL_GAP_PX - VIEWPORT_PADDING_PX
+        );
+        const openUp =
+            availableBelow < Math.min(desiredHeight, 180) && availableAbove > availableBelow;
+        const maxHeight = Math.max(
+            96,
+            Math.min(PANEL_MAX_HEIGHT_PX, openUp ? availableAbove : availableBelow)
+        );
+        const panelHeight = Math.min(desiredHeight, maxHeight);
 
-        const width = Math.max(rect.width, PANEL_MIN_WIDTH_PX);
+        const width = Math.min(
+            Math.max(rect.width, PANEL_MIN_WIDTH_PX),
+            window.innerWidth - VIEWPORT_PADDING_PX * 2
+        );
         const left = Math.min(
-            Math.max(8, rect.left),
-            window.innerWidth - width - 8
+            Math.max(VIEWPORT_PADDING_PX, rect.left),
+            window.innerWidth - width - VIEWPORT_PADDING_PX
+        );
+        const rawTop = openUp
+            ? rect.top - panelHeight - PANEL_GAP_PX
+            : rect.bottom + PANEL_GAP_PX;
+        const top = Math.max(
+            viewportTop + VIEWPORT_PADDING_PX,
+            Math.min(rawTop, viewportBottom - panelHeight - VIEWPORT_PADDING_PX)
         );
 
         setPanelLayout({
-            top: openUp ? rect.top - desiredHeight - PANEL_GAP_PX : rect.bottom + PANEL_GAP_PX,
+            top,
             left,
             width,
+            maxHeight,
             openUp,
         });
     }, [flatOptions.length]);
@@ -208,7 +233,7 @@ function PremiumSelectImpl({
 
     useEffect(() => {
         if (!isOpen) return;
-        const onPointer = (event: MouseEvent) => {
+        const onPointer = (event: PointerEvent) => {
             const t = event.target as Node | null;
             if (!t) return;
             if (triggerRef.current?.contains(t)) return;
@@ -222,10 +247,10 @@ function PremiumSelectImpl({
                 triggerRef.current?.focus();
             }
         };
-        document.addEventListener('mousedown', onPointer);
+        document.addEventListener('pointerdown', onPointer);
         document.addEventListener('keydown', onKey);
         return () => {
-            document.removeEventListener('mousedown', onPointer);
+            document.removeEventListener('pointerdown', onPointer);
             document.removeEventListener('keydown', onKey);
         };
     }, [isOpen]);
@@ -415,7 +440,7 @@ function PremiumSelectImpl({
                               top: panelLayout.top,
                               left: panelLayout.left,
                               width: panelLayout.width,
-                              maxWidth: 'calc(100vw - 16px)',
+                              maxWidth: `calc(100vw - ${VIEWPORT_PADDING_PX * 2}px)`,
                           }}
                       >
                           {/* Glass shimmer highlight strip */}
@@ -429,9 +454,10 @@ function PremiumSelectImpl({
                           />
 
                           <div
-                              className="max-h-[20rem] overflow-y-auto p-1.5"
+                              className="overflow-y-auto p-1.5"
                               role="presentation"
                               style={{
+                                  maxHeight: panelLayout.maxHeight,
                                   scrollbarWidth: 'thin',
                                   scrollbarColor: 'rgba(174,145,157,0.35) transparent',
                               }}

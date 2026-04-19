@@ -37,6 +37,28 @@ Agent rules and subagent orchestration for the AMC luxury medical platform. This
 | Backend  | Next route handlers (App Router), `src/server` controllers/services/repositories |
 | Database | PostgreSQL via Neon + pg 8.18.0 + Drizzle ORM 0.45.1                             |
 | i18n     | next-intl 4.8.3 (locales: pl, en, de)                                            |
+| Agents   | `amc-agents/` (core + specialists + subagents + ParallelExecutionEngine), `amc-context/`, `amc-infrastructure/validation/`, `amc-memory/` |
+| Observe  | @sentry/nextjs 10.46.0 + OpenTelemetry; page-lifecycle RUM (`pagehide` / `visibilitychange`) |
+
+---
+
+## Current Delivery Focus (2026-04-19)
+
+Last 21 days shipped (219 commits). Read `ai-docs/NEXT_STEPS.md#recent-delivery-2026-03-29--2026-04-19` for the full delta. Active surfaces:
+
+1. **Unified Price List** — `src/components/UnifiedPriceList.tsx` + `src/components/pricing/*` (40+), SSE via `usePriceListSSE`, NBP exchange rates, doctor ordering, canonical categories + `priceIncludes`. Cursor rule: `.cursor/rules/amc-unified-pricelist-doctor-ordering.mdc`.
+2. **Treatment Procedure Modal** — `src/features/procedures/components/TreatmentProcedureModal.tsx` + structured sections + FAQ + schema markup + multipart video.
+3. **Design system** — `src/design-system/` primitives (Pagination, Tabs, Toast, etc.) and multi-step refactor under `ai-docs/design-system-refactor/`.
+4. **Observability** — `ai-docs/observability/unified-performance-observability.md`; unload-safe telemetry in `RealUserMonitoring`.
+5. **AMC agent platform** — `amc-agents/`, `amc-context/`, `amc-infrastructure/validation/`, `amc-memory/`. Python stack (`main.py`, `AMC_LangChain.py`) remains the authoritative runtime; TypeScript agent platform is the per-request in-repo workspace.
+6. **Security / CSP / WAF** — centralised CSP nonce, GA measurement via env, GDPR retention enforcement, SSE + visit-analytics flood-rule exemptions.
+
+Do not restart or parallel-redo any of these surfaces without reading the corresponding module docs first:
+`src/components/pricing/{CATEGORY_UX_LOGIC,DESIGN_SYSTEM,PRICE_DISPLAY_GUIDE,UNIFIED_PRICELIST_FRONTEND_CONTENT,TEST_PLAN}.md`, `src/features/procedures/components/TreatmentProcedureModal.acceptance.md`, `amc-agents/README.md`, `amc-infrastructure/validation/README.md`, `amc-memory/README.md`.
+
+### Removed / superseded (do not reintroduce)
+
+- SEO Rich Blocks feature, `LoadingOverlay`/`PremiumLoadingOverlay` (→ `ThinkingOverlay`), `ProcedureIntentFilterSet`, `ServiceManager`, external exchange-rate feed (→ NBP).
 
 ---
 

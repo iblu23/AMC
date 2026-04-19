@@ -1,7 +1,7 @@
 # AMC Platform - Completed Work
 
-**Generated:** 2026-03-22  
-**Version:** 2026.03.22-v1  
+**Generated:** 2026-03-22 · **Updated:** 2026-04-19  
+**Version:** 2026.04.19-v2  
 **Status:** Delivery Archive
 
 ---
@@ -12,7 +12,42 @@ This document captures work that has already been completed and moved out of [NE
 
 ---
 
-## Recent Major Changes (Last 30 Days)
+## Recent Major Changes (2026-03-29 → 2026-04-19)
+
+| Feature / Area                                      | Status      | Date       | Priority |
+| --------------------------------------------------- | ----------- | ---------- | -------- |
+| **Unified Price List system**                       | ✅ Complete | 2026-04-19 | High     |
+| Treatment Procedure Modal (FAQ + schema + video)    | ✅ Complete | 2026-04-16 | High     |
+| NBP exchange-rate source (migrated from ext feed)   | ✅ Complete | 2026-03-30 | High     |
+| Design-system scaffolding (`src/design-system/`)    | ✅ Complete | 2026-04-07 | Medium   |
+| AMC multi-agent platform (`amc-agents/`)            | ✅ Complete | 2026-03-30 | High     |
+| ParallelExecutionEngine DAG planner                 | ✅ Complete | 2026-04-08 | Medium   |
+| `amc-context/` sharded context summaries            | ✅ Complete | 2026-04-07 | Medium   |
+| `amc-infrastructure/validation` pipeline            | ✅ Complete | 2026-04-07 | Medium   |
+| `amc-memory` encrypted memory subsystem             | ✅ Complete | 2026-04-07 | Medium   |
+| Modern page-lifecycle RUM telemetry                 | ✅ Complete | 2026-04-18 | Medium   |
+| Five Pillars 3D walkthrough section                 | ✅ Complete | 2026-04-03 | Medium   |
+| HeartbeatSeparator EKG + GPU accel + BPM drift      | ✅ Complete | 2026-04-18 | Low      |
+| SmartImage + ThinkingOverlay (replaces PremiumLoader) | ✅ Complete | 2026-04-16 | Low    |
+| Admin AI run history + native LLM connectors        | ✅ Complete | 2026-03-30 | High     |
+| Admin managed options + action menus                | ✅ Complete | 2026-03-30 | Medium   |
+| Staff profile media (R2 multipart upload)           | ✅ Complete | 2026-04-09 | Medium   |
+| GDPR retention policy enforcement + tests           | ✅ Complete | 2026-04-07 | High     |
+| WAF/SSE + visit-analytics flood-rule exemptions     | ✅ Complete | 2026-04-18 | Medium   |
+| CSP nonce centralisation + GA/GTM compliance        | ✅ Complete | 2026-04-19 | Medium   |
+| Procedure schema markup + structured sections       | ✅ Complete | 2026-04-16 | High     |
+| Phase-11 technical SEO plan                         | 📋 Doc     | 2026-04-16 | Medium   |
+| Phase-12 procedures integration readiness           | 📋 Doc     | 2026-04-16 | Medium   |
+
+### Removals (deprecated / superseded)
+
+- SEO Rich Blocks feature → removed (2026-04-16)
+- `LoadingOverlay`, `PremiumLoadingOverlay` → replaced by `ThinkingOverlay` (2026-04-16)
+- `ProcedureIntentFilterSet` → removed (2026-04-03)
+- `ServiceManager` → removed; specialist-selection translations updated (2026-04-08)
+- External exchange-rate feed → migrated to NBP (2026-03-30)
+
+## Older Major Changes (archive)
 
 | Feature                      | Status      | Date       | Priority |
 | ---------------------------- | ----------- | ---------- | -------- |

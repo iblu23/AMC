@@ -169,7 +169,7 @@ export default function PricingHeaderPanel({
 
             <div className="px-5 py-4 sm:px-6 sm:py-5 lg:px-8" data-testid="price-list-header-toolbar">
                 <div
-                    className="flex min-w-0 flex-row flex-wrap items-center gap-2 overflow-visible sm:gap-3 lg:flex-nowrap lg:gap-4"
+                    className="grid min-w-0 grid-cols-1 gap-2 overflow-visible sm:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_auto] sm:items-center sm:gap-3 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] lg:gap-4"
                     style={{
                         background:
                             'linear-gradient(145deg, rgba(255,253,250,0.55) 0%, rgba(245,237,228,0.40) 100%)',
@@ -182,8 +182,8 @@ export default function PricingHeaderPanel({
                         padding: '0.75rem 1rem',
                     }}
                 >
-                    <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
-                        <div className="relative z-[50] w-[min(100%,12rem)] shrink-0 sm:w-[min(100%,13rem)] lg:w-[min(100%,14rem)] lg:min-w-[10.5rem]">
+                    <div className="min-w-0 w-full">
+                        <div className="relative z-[50] w-full">
                             <CurrencySelector
                                 value={selectedCurrency}
                                 onChange={onCurrencyChange}
@@ -194,8 +194,8 @@ export default function PricingHeaderPanel({
                         </div>
                     </div>
 
-                    <div className="flex w-full min-w-0 flex-wrap items-center justify-center gap-2 sm:w-auto sm:flex-1 lg:flex-nowrap">
-                        <div className="min-w-0 flex-1 basis-[calc(50%-0.25rem)] sm:flex-none sm:basis-auto sm:min-w-[11rem] lg:min-w-[12rem]">
+                    <div className="grid min-w-0 w-full grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+                        <div className="min-w-0 w-full">
                             <PremiumSelect
                                 ariaLabel={t('pricing.categoryFilterLabel', 'Category')}
                                 value={selectedCategoryKey}
@@ -207,7 +207,7 @@ export default function PricingHeaderPanel({
                             />
                         </div>
 
-                        <div className="min-w-0 flex-1 basis-[calc(50%-0.25rem)] sm:flex-none sm:basis-auto sm:min-w-[11.5rem] lg:min-w-[12.5rem]">
+                        <div className="min-w-0 w-full">
                             <PremiumSelect
                                 ariaLabel={t('pricing.subcategoryFilterLabel', 'Subcategory')}
                                 value={selectedSubcategoryKey}
@@ -221,7 +221,7 @@ export default function PricingHeaderPanel({
 
                         {usingFallbackCurrency && (
                             <div
-                                className="inline-flex max-w-full shrink items-center rounded-full px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out sm:px-3 sm:py-1.5 sm:text-[10px]"
+                                className="col-span-full inline-flex max-w-full items-center rounded-full px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out sm:px-3 sm:py-1.5 sm:text-[10px]"
                                 style={{
                                     fontFamily: typography.fontFamily.display,
                                     color: color.textLabel,
@@ -239,7 +239,7 @@ export default function PricingHeaderPanel({
                     </div>
 
                     {totalProcedures > 0 && (
-                        <div className="flex shrink-0 items-center">
+                        <div className="flex w-full items-center justify-center sm:w-auto sm:justify-end">
                             <ViewToggle value={priceListView} onChange={onPriceListViewChange} t={t} />
                         </div>
                     )}

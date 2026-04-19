@@ -21,3 +21,18 @@ Requirements:
 5. If Stitch HTML or screenshots are being converted, map them into the repo's component system while preserving the intent and token authority defined in `DESIGN.md`.
 
 If there is a conflict between generic generation heuristics and `DESIGN.md`, follow `DESIGN.md`.
+
+---
+
+## Current delivery focus (2026-04-19)
+
+Before non-trivial edits, consult the **live-surface index** in `AGENTS.md#Current Delivery Focus` and in `.github/copilot-instructions.md#CURRENT DELIVERY FOCUS`. Active surfaces this cycle:
+
+- **Unified Price List** — `src/components/UnifiedPriceList.tsx` + `src/components/pricing/*` (40+).
+- **Treatment Procedure Modal** — `src/features/procedures/components/TreatmentProcedureModal.tsx` + structured sections + FAQ + schema markup.
+- **Design system scaffold** — `src/design-system/` primitives.
+- **Observability / RUM** — page-lifecycle telemetry via `pagehide` / `visibilitychange`.
+- **AMC agent platform** (in-repo) — `amc-agents/`, `amc-context/`, `amc-infrastructure/validation/`, `amc-memory/`.
+- **Security** — centralised CSP nonce, NBP exchange rates, GDPR retention enforcement.
+
+Removed / superseded (do not reintroduce): SEO Rich Blocks, `LoadingOverlay`/`PremiumLoadingOverlay` (→ `ThinkingOverlay`), `ProcedureIntentFilterSet`, `ServiceManager`, external exchange-rate feed.

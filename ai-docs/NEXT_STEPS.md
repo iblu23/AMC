@@ -1,8 +1,56 @@
 # AMC Platform - Next Steps
 
-**Updated:** 2026-03-22 | **Version:** 2026.03.22-v6 | **Status:** Active Roadmap
+**Updated:** 2026-04-19 | **Version:** 2026.04.19-v7 | **Status:** Active Roadmap
 
-Completed work → [COMPLETED_WORK.md](./COMPLETED_WORK.md)
+Completed work → [COMPLETED_WORK.md](./COMPLETED_WORK.md) · Recent delivery → [Recent Delivery (2026-03-29 → 2026-04-19)](#recent-delivery-2026-03-29--2026-04-19)
+
+---
+
+## Recent Delivery (2026-03-29 → 2026-04-19)
+
+**Scope:** 219 commits across 18,392 files (excluding `.venv-*` vendor). Primary themes: **Unified Price List system**, **Treatment Procedure Modal**, **AMC multi-agent platform**, **observability / RUM**, **design-system scaffolding**, **WAF/CSP refinements**, **GDPR retention**. Key highlights:
+
+### Shipped — Product surfaces
+
+| Area | Headline deliverables |
+| --- | --- |
+| Pricing | `src/components/UnifiedPriceList.tsx` + `src/components/pricing/*` (40+ modules). `PremiumSelect`, `CurrencySelector`, `PricingHeaderPanel`, `ProcedureSearchBar`, `FilterSummary`, `ResultsCounter`, `ScopeBadge`, `ViewToggle`, `ListView`, `PhysicianComparison`, `PriceOverview`, `ProcedureDetails`, `DecisionHelper`. Canonical categories + `priceIncludes` field. URL-synced filters. Doctor filtering/ordering (`doctorDisplayOrdering.ts`). Managed subcategories. NBP exchange-rate source replaces external feed. SSE live updates via `usePriceListSSE`. Persisted expanded keys (`usePersistedExpandedKeys`). Pricing tokens (`tokens.css/json/ts`) + design docs (`CATEGORY_UX_LOGIC.md`, `DESIGN_SYSTEM.md`, `PRICE_DISPLAY_GUIDE.md`, `UNIFIED_PRICELIST_FRONTEND_CONTENT.md`, `TEST_PLAN.md`). |
+| Procedure detail | `src/features/procedures/components/TreatmentProcedureModal.tsx` + `TreatmentMediaSection`, `TreatmentStructuredSectionsPanel`, `StructuredSectionImageCarousel`, `ProcedureFaqAccordion`. Schema markup + FAQ integration + multipart video upload + safe media URL normalization. Versioning API. |
+| Homepage / marketing | `FivePillarsSection` (3D walkthrough), `HeartbeatSeparator` EKG + GPU accel + BPM drift + browser-engine warm start, StaffModal redesign (warm beige/plum glass), CenterGallery/TeamPhotosCarousel polish, `SmartImage`, `ThinkingOverlay` (replaces `LoadingOverlay`/`PremiumLoadingOverlay`). |
+| Admin | Managed options + action menus, staff media upload/reorder/delete (R2 multipart), PriceManager subcategories, `BlockListCard` + `useBlockList`, admin AI run history + native LLM connectors (OpenAI/Anthropic). |
+| SEO | Procedure schema markup, structured sections integration, Phase-11 technical-SEO plan, procedures Phase-12 integration readiness, additional API sitemap entries. |
+
+### Shipped — Platform foundations
+
+| Area | Headline deliverables |
+| --- | --- |
+| Design system | `src/design-system/` scaffolding (tokens + storybook + primitives): Pagination, RadioGroupField, SectionHeader, SelectField, SwitchField, Tabs, TextAreaField, TextInput, Toast, ValidationMessage. Brand Consistency Verification Engine (automated design audits). |
+| AMC agent platform | `amc-agents/` (core + specialists + subagents + ParallelExecutionEngine DAG planner + action registry + resource manager + tests). `amc-context/` sharded summaries. `amc-infrastructure/validation` pipeline (a11y/compliance/perf checks, provenance crypto, reviewer agent, reporter, persistence). `amc-memory/` encrypted memory with PII redaction + embeddings + governance. |
+| Observability | Page lifecycle events (`pagehide` / `visibilitychange`) for reliable unload-safe telemetry. `ai-docs/observability/unified-performance-observability.md`. Observability hooks, AI summary generation, analytics primitives model for dashboards. |
+| Security / WAF / CSP | SSE streams + visit analytics exempt from flood rules with increased rate limits. CSP `media-src` for R2. Centralised CSP nonce resolution; GTM/GA nonce compliance. GA measurement ID via env var. GDPR retention policy enforcement + tests. MFA validation improvements. |
+| Infra / runtime | Next.js **16.2.1** confirmed; Sentry 10.46 integrated; optimize-image API caching (`s-maxage`); rate-limit refinements; removed `Suspense` wrappers around HeartbeatSeparator/Footer/ChatWidget in MarketingShell. |
+| Agents / rules | Copilot + `.cursor/rules/000-*` aligned to 21-system mesh. `amc-unified-pricelist-doctor-ordering.mdc` added. `.agents/skills/` for engineering/design/medical/security/performance/orchestrator/figma-pipeline. `.github/skills/` (cta-optimizer, faq-generator, headline-generator, safety-validator). `AI_WRITING_SKILLS.md`, `AI_CHATBOT.md`, `AMC_AGENT.md`, `AI_SYSTEM_PROMPT.md` expanded. |
+
+### Removed / deprecated
+
+- SEO Rich Blocks feature
+- `LoadingOverlay`, `PremiumLoadingOverlay` → replaced by `ThinkingOverlay`
+- `ProcedureIntentFilterSet` and associated filtering logic
+- `ServiceManager` (specialist-selection translations updated)
+- External exchange-rate feed (migrated to NBP)
+
+### Status-board deltas against 2026-03-22 baseline
+
+| Priority | Area | Previous | Now |
+| --- | --- | --- | --- |
+| P0 | Platform reliability | ✅ Complete | ✅ Complete |
+| P1 | Security monitoring | 📋 | 📋 — analytics + WAF SSE tuning shipped; CI security gates still pending |
+| P2 | Architecture stabilization | 📋 ~75% | ✅ — domains/validators/API std + Drizzle cleanup all complete; AMC-agents + validation pipeline + memory now layered on top |
+| P3 | Feature completion | 📋 ~45% | 📋 ~70% — Unified Price List + Treatment Modal + structured sections + schema + chatbot language done |
+| P4 | Performance & quality | 📋 ~35% | 📋 ~50% — RUM page-lifecycle telemetry + observability doc + optimize-image caching shipped; bundle analyzer + coverage gates still open |
+| P5 | Accessibility & compliance | 📋 | 📋 — GDPR retention enforcement + tests shipped; a11y CI + skip link + translation parity still open |
+
+
 
 ---
 
@@ -23,37 +71,40 @@ Completed work → [COMPLETED_WORK.md](./COMPLETED_WORK.md)
 | Priority | Area                       | Risk | Target     | Progress     |
 | -------- | -------------------------- | ---- | ---------- | ------------ |
 | P0       | Platform reliability       | 🟢   | 2026-03-29 | ✅ Complete  |
-| P1       | Security monitoring        | 🟢   | 2026-04-05 | 📋           |
-| P2       | Architecture stabilization | 🟡   | 2026-04-19 | 📋 ~75% done |
-| P3       | Feature completion         | 🟢   | 2026-04-15 | 📋 ~45% done |
-| P4       | Performance & quality      | 🟡   | 2026-04-30 | 📋 ~35% done |
-| P5       | Accessibility & compliance | 🔴   | 2026-05-15 | 📋           |
+| P1       | Security monitoring        | 🟢   | 2026-05-03 | 📋 ~30% — WAF/SSE + analytics tuning shipped; CI gates pending |
+| P2       | Architecture stabilization | 🟢   | 2026-04-19 | ✅ Complete (AMC-agents, validation pipeline, memory bolted on) |
+| P3       | Feature completion         | 🟢   | 2026-05-10 | 📋 ~70% — Unified Price List + Treatment Modal + schema shipped |
+| P4       | Performance & quality      | 🟡   | 2026-05-15 | 📋 ~50% — page-lifecycle RUM + observability doc shipped |
+| P5       | Accessibility & compliance | 🔴   | 2026-05-31 | 📋 ~15% — GDPR retention enforced; a11y CI / skip link / i18n parity open |
 
 ---
 
 ## Executive Summary
 
-The platform has completed the March 2026 security remediation, P0 reliability milestone, P2 architecture tasks (SEO/content domain modules, 100% API route standardization, server validators), and several feature deliveries. Auth hardening: MFA, Argon2 hashing, snake_case schema normalization, migration governance. Remaining work:
+The platform has completed P0 platform reliability (2026-03-22) and P2 architecture stabilization (2026-04-19). March-to-April 2026 delivered the **Unified Price List** system (currency, doctor ordering, canonical categories, SSE live updates, NBP exchange rates), the **Treatment Procedure Modal** (FAQ + structured sections + schema markup + multipart video upload), a **design-system scaffold** with storybook + primitives, an in-repo **multi-agent platform** (`amc-agents/`, `amc-context/`, `amc-infrastructure/validation/`, `amc-memory/`), RUM via **modern page-lifecycle events**, and GDPR retention enforcement. Next:
 
-1. ~~**Platform reliability**~~ — ✅ **COMPLETE**
-2. Security monitoring operationalization + CI security gates
-3. Architecture: Drizzle raw SQL cleanup (18 files remain), optional controller refinements
-4. Feature completion: SEO indexation, patient content UX, news media blocks, chatbot safety
-5. Performance/quality: WebGL monitoring, bundle analysis, test coverage expansion, observability
-6. Accessibility/compliance: WCAG AA enforcement, GDPR endpoints, i18n parity
+1. ~~**P0 Platform reliability**~~ — ✅ **COMPLETE**
+2. ~~**P2 Architecture stabilization**~~ — ✅ **COMPLETE** (domains + validators + API standardization + Drizzle ORM cleanup)
+3. **P1 Security monitoring**: CI security gates (SAST/secrets/Dependabot), rate-limit + WAF dashboards, vulnerability disclosure policy
+4. **P3 Feature completion**: Remaining SEO indexation dashboards, patient content UX (filtering/scheduling/translations), chatbot emergency detection + disclaimer UI, news media blocks
+5. **P4 Performance/quality**: Bundle analyzer wiring, heavy-chunk splitting post-analysis, rate-limit/validation/authorization tests, E2E booking, coverage gates in CI, DB/API/WAF/auth latency dashboards
+6. **P5 Accessibility/compliance**: WCAG AA skip-link rendering, focus trapping, axe-core CI, contrast across glass, GDPR DPO display + data export/delete endpoints, i18n parity checker
 
-### Platform Scale
+### Platform Scale (2026-04-19)
 
 | Metric               | Count |
 | -------------------- | ----- |
-| API Route Files      | 186   |
-| Runtime Dependencies | 66    |
-| Dev Dependencies     | 57    |
-| Feature Modules      | 10    |
-| Server Services      | 23+   |
+| API Route Files      | 186+ (120 unique `route.ts` under `src/app/api`) |
+| Runtime Dependencies | 66+   |
+| Dev Dependencies     | 57+   |
+| Feature Modules      | 10+   |
+| Server Services      | 25+   |
 | Server Repositories  | 18+   |
-| Security Modules     | 12    |
-| Performance Modules  | 25    |
+| Security Modules     | 12+   |
+| Performance Modules  | 25+   |
+| Design-system primitives (`src/design-system/`) | 10+ (Pagination, RadioGroupField, SectionHeader, SelectField, SwitchField, Tabs, TextAreaField, TextInput, Toast, ValidationMessage) |
+| Pricing module components (`src/components/pricing/`) | 40+ |
+| AMC agents (`amc-agents/`) | 5 core + 6 specialists + 4 subagents + ParallelExecutionEngine |
 
 ---
 
