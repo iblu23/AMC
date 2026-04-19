@@ -335,8 +335,10 @@ function PriceListRowItem({
                     doctorPrice.staffId != null
                         ? (doctorLookup.get(doctorPrice.staffId) ?? null)
                         : null;
-                const fallbackName = doctorPrice.staffName || t('pricing.noDoctorAssigned', 'Klinika');
-                const staffKey = doctorPrice.staffId != null ? String(doctorPrice.staffId) : 'clinic';
+                const fallbackName =
+                    doctorPrice.staffName || t('pricing.noDoctorAssigned', 'Klinika');
+                const staffKey =
+                    doctorPrice.staffId != null ? String(doctorPrice.staffId) : 'clinic';
                 return {
                     key: `${row.id}-${staffKey}-${idx}`,
                     name: fallbackName,
@@ -557,7 +559,8 @@ function PriceListRowItem({
                                             <span
                                                 className="relative inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1 text-[9px] font-bold ring-2 ring-white/80"
                                                 style={{
-                                                    background: 'linear-gradient(135deg,#f5ede4 0%,#efe4da 100%)',
+                                                    background:
+                                                        'linear-gradient(135deg,#f5ede4 0%,#efe4da 100%)',
                                                     color: color.plumDeep,
                                                     zIndex: 0,
                                                 }}
