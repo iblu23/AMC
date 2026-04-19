@@ -535,43 +535,6 @@ function PriceListRowItem({
                                     </>
                                 ) : null}
                             </span>
-                            {/* Mobile-only doctor avatars — overlapping stack */}
-                            {doctorAvatarItems.length > 0 && (
-                                <div className="mt-1.5 sm:hidden">
-                                    <div
-                                        className="flex items-center -space-x-1.5"
-                                        aria-label={t('pricing.listCol.doctor', 'Lekarz')}
-                                    >
-                                        {doctorAvatarItems.slice(0, 4).map((avatar, idx) => (
-                                            <span
-                                                key={avatar.key}
-                                                className="relative inline-block rounded-full ring-2 ring-white/80"
-                                                style={{ zIndex: doctorAvatarItems.length - idx }}
-                                            >
-                                                <DoctorThumb
-                                                    name={avatar.name}
-                                                    imageUrl={avatar.imageUrl}
-                                                    size={22}
-                                                />
-                                            </span>
-                                        ))}
-                                        {doctorAvatarItems.length > 4 && (
-                                            <span
-                                                className="relative inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1 text-[9px] font-bold ring-2 ring-white/80"
-                                                style={{
-                                                    background:
-                                                        'linear-gradient(135deg,#f5ede4 0%,#efe4da 100%)',
-                                                    color: color.plumDeep,
-                                                    zIndex: 0,
-                                                }}
-                                                aria-hidden
-                                            >
-                                                +{doctorAvatarItems.length - 4}
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
                             {/* Mobile-only price – collapses at sm+ where the dedicated price column is shown */}
                             <div className="mt-1.5 sm:hidden">
                                 <PriceTag

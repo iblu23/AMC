@@ -24,7 +24,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, User } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import DoctorSelectionCards from './DoctorSelectionCards';
 import { color, glass, radius, shadow, transition, typography } from './tokens';
 import type { PricingDoctor } from '@/services/api';
@@ -149,9 +149,13 @@ function DoctorFilterTrigger({
                 <span className="flex min-w-0 flex-col justify-center">
                     <span
                         style={{
-                            ...typography.eyebrow,
+                            fontSize: '0.8125rem',
+                            fontWeight: 700,
+                            lineHeight: 1.3,
+                            letterSpacing: '0.08em',
+                            textTransform: 'uppercase' as const,
                             fontFamily: typography.fontFamily.display,
-                            color: color.textLabel,
+                            color: color.plumDeep,
                         }}
                     >
                         {t('pricing.filterByDoctor', 'Filter by doctor')}
