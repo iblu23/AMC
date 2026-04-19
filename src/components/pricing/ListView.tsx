@@ -37,6 +37,10 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, User } from 'lucide-react';
 import type { PricingDoctor } from '@/services/api';
 import { color, radius, shadow, typography } from './tokens';
+import InfoTooltip from './InfoTooltip';
+import PriceTag from './PriceTag';
+import ScopeBadge, { type ScopeBadgeVariant } from './ScopeBadge';
+import { deriveScopeBadgeForRow } from './priceScopeHeuristics';
 import {
     SORT_MODE_METADATA,
     type PriceListRow,
@@ -54,6 +58,13 @@ export interface ListViewProps {
     emptyLabelKey?: string;
     emptyLabelDefault?: string;
     className?: string;
+    /**
+     * Explicit override for which scope badge to display for a given
+     * procedure id. When `undefined`, the component derives the badge
+     * from `priceScopeHeuristics.deriveScopeBadgeForRow`.
+     * Pass `{ [id]: null }` to suppress the auto-badge for a row.
+     */
+    scopeBadgeOverrides?: Readonly<Record<number, ScopeBadgeVariant | null>>;
 }
 
 /* ── Main component ───────────────────────────────────────────────── */
@@ -67,6 +78,7 @@ function ListViewImpl({
     emptyLabelKey = 'pricing.listViewEmpty',
     emptyLabelDefault = 'Brak procedur do wyświetlenia.',
     className,
+    scopeBadgeOverrides,
 }: ListViewProps) {
     const doctorLookup = useMemo(() => {
         const map = new Map<number, PricingDoctor>();
@@ -173,25 +185,47 @@ function ListViewImpl({
                                     borderBottom: '1px solid rgba(174,145,157,0.22)',
                                     backdropFilter: 'blur(8px) saturate(140%)',
                                     WebkitBackdropFilter: 'blur(8px) saturate(140%)',
-                                    width: '10rem',
+                                    width: '11.5rem',
                                 }}
                             >
-                                {t('pricing.listCol.price', 'Od')}
+                                <span className="inline-flex items-center justify-end gap-1.5">
+                                    <span>{t('pricing.listCol.price', 'Od')}</span>
+                                    <InfoTooltip
+                                        content={t(
+                                            'pricing.priceScopeHint',
+                                            'Cena zależy od zakresu zabiegu'
+                                        )}
+                                        ariaLabel={t(
+                                            'pricing.priceScopeHintAria',
+                                            'Więcej o sposobie wyceny'
+                                        )}
+                                        align="end"
+                                        placement="bottom"
+                                    />
+                                </span>
                             </th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        {rows.map((row, idx) => (
-                            <PriceListRowItem
-                                key={`${row.category}-${row.id}-${idx}`}
-                                row={row}
-                                zebra={idx % 2 === 1}
-                                doctorLookup={doctorLookup}
-                                onActivate={onRowActivate}
-                                t={t}
-                            />
-                        ))}
+                        {rows.map((row, idx) => {
+                            const override = scopeBadgeOverrides?.[row.id];
+                            const resolvedBadge: ScopeBadgeVariant | null =
+                                override === null
+                                    ? null
+                                    : (override ?? deriveScopeBadgeForRow(row).variant);
+                            return (
+                                <PriceListRowItem
+                                    key={`${row.category}-${row.id}-${idx}`}
+                                    row={row}
+                                    zebra={idx % 2 === 1}
+                                    doctorLookup={doctorLookup}
+                                    onActivate={onRowActivate}
+                                    t={t}
+                                    scopeBadge={resolvedBadge}
+                                />
+                            );
+                        })}
                     </tbody>
                 </table>
             </div>
@@ -214,6 +248,31 @@ ListView.displayName = 'ListView';
 
 export default ListView;
 
+/* ── Helpers ──────────────────────────────────────────────────────── */
+
+/**
+ * Defensive guard: the `PriceTag` component renders the "od" prefix
+ * itself. If upstream data ever pre-prefixes the amount string
+ * (legacy or non-PL locales), we strip that token here so the
+ * prefix is never duplicated in the UI.
+ */
+function stripFromPrefix(
+    value: string,
+    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string
+): string {
+    const candidates = new Set<string>([
+        (t('pricing.fromPrefix', 'od') || 'od').toLowerCase(),
+        'od',
+        'from',
+    ]);
+    const trimmed = value.trim();
+    const firstToken = trimmed.split(/\s+/)[0]?.toLowerCase() ?? '';
+    if (candidates.has(firstToken)) {
+        return trimmed.slice(firstToken.length).trimStart();
+    }
+    return trimmed;
+}
+
 /* ── Row ──────────────────────────────────────────────────────────── */
 
 interface PriceListRowItemProps {
@@ -222,6 +281,7 @@ interface PriceListRowItemProps {
     doctorLookup: Map<number, PricingDoctor>;
     onActivate?: (row: PriceListRow) => void;
     t: ListViewProps['t'];
+    scopeBadge: ScopeBadgeVariant | null;
 }
 
 const ROW_BG_BASE =
@@ -229,7 +289,14 @@ const ROW_BG_BASE =
 const ROW_BG_ZEBRA =
     'linear-gradient(145deg,rgba(248,242,234,0.68) 0%,rgba(245,237,228,0.48) 100%)';
 
-function PriceListRowItem({ row, zebra, doctorLookup, onActivate, t }: PriceListRowItemProps) {
+function PriceListRowItem({
+    row,
+    zebra,
+    doctorLookup,
+    onActivate,
+    t,
+    scopeBadge,
+}: PriceListRowItemProps) {
     const [expanded, setExpanded] = useState(false);
     const hasDoctorBreakdown = row.doctorPrices.length > 1;
 
@@ -298,15 +365,19 @@ function PriceListRowItem({ row, zebra, doctorLookup, onActivate, t }: PriceList
                             </motion.span>
                         )}
                         <div className="flex min-w-0 flex-col">
-                            <span
-                                className="truncate text-[13px] font-semibold leading-tight sm:text-[14px]"
-                                style={{
-                                    color: color.textHeading,
-                                    letterSpacing: '-0.005em',
-                                }}
-                            >
-                                {row.name}
-                            </span>
+                            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                                <span
+                                    className="truncate text-[13px] font-semibold leading-tight sm:text-[14px]"
+                                    style={{
+                                        color: color.textHeading,
+                                        letterSpacing: '-0.005em',
+                                        fontWeight: 600,
+                                    }}
+                                >
+                                    {row.name}
+                                </span>
+                                {scopeBadge && <ScopeBadge variant={scopeBadge} size="sm" t={t} />}
+                            </div>
                             <span
                                 className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[10px] font-semibold uppercase tracking-[0.14em]"
                                 style={{ color: color.textMuted }}
@@ -379,18 +450,14 @@ function PriceListRowItem({ row, zebra, doctorLookup, onActivate, t }: PriceList
                         borderBottom: '1px solid rgba(174,145,157,0.12)',
                     }}
                 >
-                    <span
-                        className="inline-block font-black leading-none tracking-tight"
-                        style={{
-                            color: color.plumDarker,
-                            fontSize: 'clamp(0.9375rem, 1.5vw, 1.05rem)',
-                            fontVariantNumeric: 'tabular-nums',
-                            fontFamily: typography.fontFamily.mono,
-                            letterSpacing: '-0.01em',
-                        }}
-                    >
-                        {row.displayPrice}
-                    </span>
+                    <PriceTag
+                        amount={stripFromPrefix(row.displayPrice, t)}
+                        from
+                        size="sm"
+                        align="end"
+                        tooltipCopy={null}
+                        t={t}
+                    />
                 </td>
             </tr>
 

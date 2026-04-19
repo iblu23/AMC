@@ -1,26 +1,43 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
+/**
+ * PriceOverview
+ * ---------------------------------------------------------------
+ * Card-view price lockup. Internally delegates to the canonical
+ * `PriceTag` so that the Card and List views share **identical**
+ * typography, scope-badge styling, and tooltip microcopy.
+ *
+ * Public API preserved for backward compatibility — callers pass
+ * the same `fromPrice`, `priceLabel`, and expansion props as
+ * before; we also expose a new `scopeBadges` slot and a
+ * `tooltipCopy` override.
+ */
 
-/* ── Font stacks (aligned with UnifiedPriceList) ─────────────────── */
-const pricingMonoFontFamily =
-    "var(--font-montserrat), 'Montserrat', var(--font-ibm-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace";
+import { ChevronDown } from 'lucide-react';
+import PriceTag, { type PriceTagScopeBadge } from './PriceTag';
+import { color, typography } from './tokens';
 
 export interface PriceOverviewProps {
-    /** Formatted "From" or single price string */
+    /** Formatted numeric price (without the "od" prefix). */
     fromPrice: string;
-    /** Label above the price ("From" or "Price") */
+    /** Eyebrow label — typically "Od" / "From". */
     priceLabel: string;
-    /** Whether the CTA is "Compare prices" vs "View details" */
+    /** CTA copy switches based on this flag. */
     hasMultipleDoctors: boolean;
-    /** Whether there is any expandable content at all */
+    /** Whether any expandable content exists (hides CTA if false). */
     hasExpandableContent: boolean;
-    /** Current expand state */
+    /** Expand state (drives chevron + CTA copy). */
     expanded: boolean;
-    /** Toggle callback */
+    /** Toggle callback. */
     onToggle: () => void;
-    /** i18n helper */
-    t: (key: string, fallback?: string) => string;
+    /** i18n helper. */
+    t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
+    /** Optional scope-tier badges ("Najczęściej wybierany", …). */
+    scopeBadges?: PriceTagScopeBadge[];
+    /** Optional microcopy below the amount (whisper tier). */
+    microcopy?: string;
+    /** Optional tooltip copy override; pass `null` to suppress. */
+    tooltipCopy?: string | null;
 }
 
 export default function PriceOverview({
@@ -31,6 +48,9 @@ export default function PriceOverview({
     expanded,
     onToggle,
     t,
+    scopeBadges,
+    microcopy,
+    tooltipCopy,
 }: PriceOverviewProps) {
     return (
         <div
@@ -42,33 +62,20 @@ export default function PriceOverview({
                 boxShadow:
                     'inset 0 1px 0 rgba(255,255,255,0.82), 0 10px 20px -16px rgba(63,33,46,0.24)',
             }}
+            data-testid="price-overview"
         >
-            {/* Price label */}
-            <span
-                className="block text-[10px] font-bold uppercase tracking-[0.22em] text-[#866877]"
-                style={{
-                    fontFamily:
-                        "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif",
-                }}
-            >
-                {priceLabel}
-            </span>
+            <PriceTag
+                amount={fromPrice}
+                eyebrow={priceLabel}
+                from
+                size="lg"
+                align="end"
+                badges={scopeBadges}
+                microcopy={microcopy}
+                tooltipCopy={tooltipCopy}
+                t={t}
+            />
 
-            {/* Primary price — visually dominant */}
-            <div className="mt-2 flex items-end gap-2">
-                <span
-                    className="amc-price-shimmer text-[1.25rem] font-black tracking-wide min-[390px]:text-[1.5rem] sm:text-[1.75rem]"
-                    style={{
-                        fontFamily: pricingMonoFontFamily,
-                        fontVariantNumeric: 'tabular-nums',
-                        fontFeatureSettings: '"tnum" 1, "liga" 1',
-                    }}
-                >
-                    {fromPrice}
-                </span>
-            </div>
-
-            {/* CTA button */}
             {hasExpandableContent && (
                 <button
                     type="button"
@@ -82,9 +89,10 @@ export default function PriceOverview({
                             : 'text-[#775262] hover:text-[#5B3B4A] hover:bg-[rgba(240,232,223,0.5)]'
                     }`}
                     style={{
-                        fontFamily:
-                            "var(--font-josefin-sans), 'Josefin Sans', 'Proxima Nova', var(--font-body), sans-serif",
-                        ...(!hasMultipleDoctors ? { border: '1px solid rgba(119,82,98,0.2)' } : {}),
+                        fontFamily: typography.fontFamily.display,
+                        ...(!hasMultipleDoctors
+                            ? { border: `1px solid ${color.borderPlum}` }
+                            : {}),
                     }}
                 >
                     {expanded

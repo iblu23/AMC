@@ -26,6 +26,8 @@ import {
     sortPriceListRows,
     type PriceListRow,
 } from './pricing/priceListViewModel';
+import { deriveScopeBadge } from './pricing/priceScopeHeuristics';
+import type { PriceTagScopeBadge } from './pricing/PriceTag';
 import {
     usePersistedPriceListSort,
     usePersistedPriceListView,
@@ -279,6 +281,17 @@ function ProcedureRow({
 
     const priceLabel = t('unifiedPricing.from', 'From');
 
+    /* Derive an auto scope badge unless the backend explicitly set one.
+       The heuristic stays in sync with the List view via the shared
+       `priceScopeHeuristics.ts` module so both surfaces surface the
+       same tier for a given procedure. */
+    const scopeBadges: PriceTagScopeBadge[] = (() => {
+        const { variant } = deriveScopeBadge(procedure, {
+            rankingBonus: Math.max(0, 25 - procIndex * 3),
+        });
+        return variant ? [{ variant }] : [];
+    })();
+
     const entrance = animConfig.procedureEntrance(catIndex, procIndex);
     const toggleExpand = () => setExpanded((p) => !p);
 
@@ -381,6 +394,7 @@ function ProcedureRow({
                                 expanded={expanded}
                                 onToggle={toggleExpand}
                                 t={t}
+                                scopeBadges={scopeBadges}
                             />
                         </div>
                     </div>

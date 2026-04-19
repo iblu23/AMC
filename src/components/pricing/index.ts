@@ -35,6 +35,32 @@ export { default as SortControl } from './SortControl';
 export type { SortControlProps } from './SortControl';
 export { default as ListView } from './ListView';
 export type { ListViewProps } from './ListView';
+export { default as PriceTag } from './PriceTag';
+export type { PriceTagProps, PriceTagScopeBadge } from './PriceTag';
+export { default as ScopeBadge } from './ScopeBadge';
+export type { ScopeBadgeProps, ScopeBadgeVariant, ScopeBadgeSize } from './ScopeBadge';
+export { default as InfoTooltip } from './InfoTooltip';
+export type { InfoTooltipProps } from './InfoTooltip';
+export {
+    priceLockupToken,
+    priceLockupFontSize,
+    priceLockupColor,
+} from './priceTypography';
+export type { PriceLockupSize, PriceLockupTokenValues } from './priceTypography';
+export {
+    deriveScopeBadge,
+    deriveScopeBadgeForRow,
+    buildScopeBadgeMap,
+    resolveScopeBadge,
+    POPULARITY_THRESHOLD,
+    FULL_SCOPE_SPREAD_RATIO,
+    MINIMUM_SCOPE_SPREAD_RATIO,
+    FULL_SCOPE_DOCTOR_COUNT,
+} from './priceScopeHeuristics';
+export type {
+    DeriveScopeBadgeOptions,
+    DeriveScopeBadgeResult,
+} from './priceScopeHeuristics';
 export {
     computePopularityScore,
     flattenCategoriesToRows,
