@@ -1,44 +1,44 @@
 'use client';
 
+import type { ChangeEvent, ReactNode } from 'react';
 import ProcedureSearchBar from '../ProcedureSearchBar';
 import CurrencySelector from '../CurrencySelector';
 import DoctorFilter from './DoctorFilter';
+import FilterSummary from './FilterSummary';
 import ViewToggle from './ViewToggle';
+import type { PriceListFilterChip } from './priceListFilters';
 import { color, typography, radius, glass, shadow } from './tokens';
 import { UNIFIED_PROCEDURE_SEARCH_BAR } from '@/config/procedureSearchBar';
 import type { PricingDoctor } from '@/services/api';
 import type { DisplayCurrency } from '@/lib/currency';
 import type { PriceListView } from './priceListViewModel';
-import { X } from 'lucide-react';
-
-/* ── Props ────────────────────────────────────────────────────────── */
 
 export interface PricingHeaderPanelProps {
-    /* Data */
     pricingDoctors: PricingDoctor[];
     selectedCurrency: DisplayCurrency;
     selectedDoctorId: number | null;
     rateSourceLabel?: string | null;
     usingFallbackCurrency?: boolean;
+    selectedCategoryKey: string | null;
+    selectedSubcategoryKey: string | null;
+    categoryOptions: readonly { key: string; label: string }[];
+    subcategoryOptions: readonly { key: string; label: string }[];
     searchQuery: string;
     priceListFetching: boolean;
     totalProcedures: number;
     priceListView: PriceListView;
-
-    /* Callbacks */
     onSearchChange: (value: string) => void;
     onCurrencyChange: (currency: DisplayCurrency) => void;
     onDoctorSelect: (doctorId: number | null) => void;
+    onCategorySelect: (categoryKey: string | null) => void;
+    onSubcategorySelect: (subcategoryKey: string | null) => void;
     onPriceListViewChange: (next: PriceListView) => void;
     onClearFilters: () => void;
     onConsultationCtaClick?: () => void;
     activeLang?: string;
-
-    /* i18n */
+    filterChips: readonly PriceListFilterChip[];
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
 }
-
-/* ── Shimmer line sub-component ──────────────────────────────────── */
 
 function ShimmerLine({ position }: { position: 'top' | 'bottom' }) {
     return (
@@ -55,8 +55,6 @@ function ShimmerLine({ position }: { position: 'top' | 'bottom' }) {
     );
 }
 
-/* ── Glass separator ──────────────────────────────────────────────── */
-
 function GlassSeparator() {
     return (
         <div className="relative mx-5 sm:mx-6 lg:mx-8" aria-hidden>
@@ -67,7 +65,6 @@ function GlassSeparator() {
                         'linear-gradient(90deg,transparent 0%,rgba(206,163,120,0.12) 15%,rgba(174,145,157,0.28) 35%,rgba(119,82,98,0.22) 50%,rgba(174,145,157,0.28) 65%,rgba(206,163,120,0.12) 85%,transparent 100%)',
                 }}
             />
-            {/* Subtle champagne highlight overlay */}
             <div
                 className="absolute inset-x-[20%] top-0 h-[1px]"
                 style={{
@@ -79,25 +76,9 @@ function GlassSeparator() {
     );
 }
 
-/* ── Section wrapper ──────────────────────────────────────────────── */
-
-function Section({
-    children,
-    className = '',
-    testId,
-}: {
-    children: React.ReactNode;
-    className?: string;
-    testId?: string;
-}) {
-    return (
-        <div className={`px-5 py-4 sm:px-6 sm:py-5 lg:px-8 ${className}`} data-testid={testId}>
-            {children}
-        </div>
-    );
+function Section({ children }: { children: ReactNode }) {
+    return <div className="px-5 py-4 sm:px-6 sm:py-5 lg:px-8">{children}</div>;
 }
-
-/* ── Main Component ──────────────────────────────────────────────── */
 
 export default function PricingHeaderPanel({
     pricingDoctors,
@@ -105,6 +86,10 @@ export default function PricingHeaderPanel({
     selectedDoctorId,
     rateSourceLabel,
     usingFallbackCurrency = false,
+    selectedCategoryKey,
+    selectedSubcategoryKey,
+    categoryOptions,
+    subcategoryOptions,
     searchQuery,
     priceListFetching,
     totalProcedures,
@@ -112,12 +97,22 @@ export default function PricingHeaderPanel({
     onSearchChange,
     onCurrencyChange,
     onDoctorSelect,
+    onCategorySelect,
+    onSubcategorySelect,
     onPriceListViewChange,
     onClearFilters,
+    filterChips,
     t,
 }: PricingHeaderPanelProps) {
-    const showClearFilters =
-        searchQuery.trim().length > 0 || selectedDoctorId != null;
+    const handleCategoryChange = (event: ChangeEvent<HTMLSelectElement>) => {
+        const value = event.target.value;
+        onCategorySelect(value.length > 0 ? value : null);
+    };
+
+    const handleSubcategoryChange = (event: ChangeEvent<HTMLSelectElement>) => {
+        const value = event.target.value;
+        onSubcategorySelect(value.length > 0 ? value : null);
+    };
 
     return (
         <div
@@ -136,7 +131,15 @@ export default function PricingHeaderPanel({
         >
             <ShimmerLine position="top" />
 
-            {/* ─── Doctor filter section ─── */}
+            {filterChips.length > 0 && (
+                <>
+                    <div className="px-5 py-3 sm:px-6 sm:py-4 lg:px-8" data-testid="filter-feedback-bar">
+                        <FilterSummary chips={[...filterChips]} onClearAll={onClearFilters} t={t} compact />
+                    </div>
+                    <GlassSeparator />
+                </>
+            )}
+
             <Section>
                 <DoctorFilter
                     doctors={pricingDoctors}
@@ -148,7 +151,6 @@ export default function PricingHeaderPanel({
 
             <GlassSeparator />
 
-            {/* ─── Search bar section ─── */}
             <Section>
                 <ProcedureSearchBar
                     value={searchQuery}
@@ -174,14 +176,9 @@ export default function PricingHeaderPanel({
 
             <GlassSeparator />
 
-            {/* ─── Toolbar: currency + rate badge + view toggle ─── */}
-            <div
-                className="px-5 py-4 sm:px-6 sm:py-5 lg:px-8"
-                data-testid="price-list-header-toolbar"
-            >
-                {/* Glass toolbar container */}
+            <div className="px-5 py-4 sm:px-6 sm:py-5 lg:px-8" data-testid="price-list-header-toolbar">
                 <div
-                    className="flex min-w-0 flex-row flex-wrap lg:flex-nowrap items-center gap-2 sm:gap-3 lg:gap-4 overflow-visible"
+                    className="flex min-w-0 flex-row flex-wrap items-center gap-2 overflow-visible sm:gap-3 lg:flex-nowrap lg:gap-4"
                     style={{
                         background:
                             'linear-gradient(145deg, rgba(255,253,250,0.55) 0%, rgba(245,237,228,0.40) 100%)',
@@ -194,8 +191,7 @@ export default function PricingHeaderPanel({
                         padding: '0.75rem 1rem',
                     }}
                 >
-                    {/* Currency selector */}
-                    <div className="flex shrink-0 items-center">
+                    <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
                         <div className="relative z-[50] w-[min(100%,12rem)] shrink-0 sm:w-[min(100%,13rem)] lg:w-[min(100%,14rem)] lg:min-w-[10.5rem]">
                             <CurrencySelector
                                 value={selectedCurrency}
@@ -205,13 +201,10 @@ export default function PricingHeaderPanel({
                                 portalDropdown
                             />
                         </div>
-                    </div>
 
-                    {/* Rate source / fallback badges */}
-                    <div className="flex min-w-0 min-h-0 flex-1 flex-wrap items-center justify-center gap-1.5 sm:gap-2 lg:flex-nowrap lg:overflow-visible overflow-hidden">
                         {selectedCurrency !== 'PLN' && (
                             <div
-                                className="inline-flex max-w-full shrink items-center rounded-full px-2.5 py-1 text-[9px] sm:px-3 sm:py-1.5 sm:text-[10px] md:px-3.5 md:py-1.5 md:text-[10px] lg:px-4 lg:py-2 lg:text-[11px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out"
+                                className="hidden xl:inline-flex max-w-[20rem] items-center rounded-full px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out"
                                 style={{
                                     fontFamily: typography.fontFamily.display,
                                     color: color.textLabel,
@@ -230,17 +223,63 @@ export default function PricingHeaderPanel({
                                 })}
                             </div>
                         )}
+                    </div>
+
+                    <div className="flex min-w-0 min-h-0 flex-1 flex-wrap items-center justify-center gap-1.5 overflow-hidden sm:gap-2 lg:flex-nowrap lg:overflow-visible">
+                        <select
+                            aria-label={t('pricing.categoryFilterLabel', 'Category')}
+                            value={selectedCategoryKey ?? ''}
+                            onChange={handleCategoryChange}
+                            className="h-10 min-w-[10.5rem] rounded-full px-3 text-[12px] font-semibold outline-none transition-all duration-200 ease-in-out focus-visible:ring-2 focus-visible:ring-[#775262]/30"
+                            style={{
+                                color: color.textHeading,
+                                background:
+                                    'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(245,237,228,0.60) 100%)',
+                                border: '1px solid rgba(174,145,157,0.18)',
+                                boxShadow:
+                                    'inset 0 1px 0 rgba(255,255,255,0.60), 0 2px 8px -4px rgba(63,33,46,0.06)',
+                                fontFamily: typography.fontFamily.display,
+                            }}
+                        >
+                            <option value="">{t('pricing.allCategories', 'All categories')}</option>
+                            {categoryOptions.map((option) => (
+                                <option key={option.key} value={option.key}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
+
+                        <select
+                            aria-label={t('pricing.subcategoryFilterLabel', 'Subcategory')}
+                            value={selectedSubcategoryKey ?? ''}
+                            onChange={handleSubcategoryChange}
+                            className="h-10 min-w-[11rem] rounded-full px-3 text-[12px] font-semibold outline-none transition-all duration-200 ease-in-out focus-visible:ring-2 focus-visible:ring-[#775262]/30"
+                            style={{
+                                color: color.textHeading,
+                                background:
+                                    'linear-gradient(145deg,rgba(255,253,250,0.78) 0%,rgba(245,237,228,0.60) 100%)',
+                                border: '1px solid rgba(174,145,157,0.18)',
+                                boxShadow:
+                                    'inset 0 1px 0 rgba(255,255,255,0.60), 0 2px 8px -4px rgba(63,33,46,0.06)',
+                                fontFamily: typography.fontFamily.display,
+                            }}
+                        >
+                            <option value="">{t('pricing.allSubcategories', 'All subcategories')}</option>
+                            {subcategoryOptions.map((option) => (
+                                <option key={option.key} value={option.key}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
 
                         {usingFallbackCurrency && (
                             <div
-                                className="inline-flex max-w-full shrink items-center rounded-full px-2.5 py-1 text-[9px] sm:px-3 sm:py-1.5 sm:text-[10px] md:px-3.5 md:py-1.5 md:text-[10px] lg:px-4 lg:py-2 lg:text-[11px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out"
+                                className="inline-flex max-w-full shrink items-center rounded-full px-2.5 py-1 text-[9px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out sm:px-3 sm:py-1.5 sm:text-[10px]"
                                 style={{
                                     fontFamily: typography.fontFamily.display,
                                     color: color.textLabel,
                                     background:
                                         'linear-gradient(145deg,rgba(255,253,250,0.70) 0%,rgba(245,237,228,0.55) 100%)',
-                                    backdropFilter: 'blur(8px)',
-                                    WebkitBackdropFilter: 'blur(8px)',
                                     border: '1px solid rgba(174,145,157,0.18)',
                                     boxShadow:
                                         'inset 0 1px 0 rgba(255,255,255,0.50), 0 1px 4px -2px rgba(63,33,46,0.06)',
@@ -252,38 +291,9 @@ export default function PricingHeaderPanel({
                         )}
                     </div>
 
-                    {showClearFilters && (
-                        <div className="flex shrink-0 items-center">
-                            <button
-                                type="button"
-                                onClick={onClearFilters}
-                                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] sm:px-3.5 sm:py-1.5 sm:text-[10.5px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.16em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)]"
-                                style={{
-                                    background: 'linear-gradient(145deg,#3F212E 0%,#5B3B4A 100%)',
-                                    color: '#FFFDFA',
-                                    border: '1px solid rgba(63,33,46,0.35)',
-                                    boxShadow:
-                                        '0 4px 12px -4px rgba(63,33,46,0.30), inset 0 1px 0 rgba(255,255,255,0.12)',
-                                    fontFamily: typography.fontFamily.display,
-                                }}
-                                data-testid="price-list-clear-filters"
-                            >
-                                <X className="h-3 w-3 shrink-0" aria-hidden />
-                                <span className="whitespace-nowrap">
-                                    {t('pricing.clearFilters', 'Wyczyść filtry')}
-                                </span>
-                            </button>
-                        </div>
-                    )}
-
-                    {/* View toggle */}
                     {totalProcedures > 0 && (
                         <div className="flex shrink-0 items-center">
-                            <ViewToggle
-                                value={priceListView}
-                                onChange={onPriceListViewChange}
-                                t={t}
-                            />
+                            <ViewToggle value={priceListView} onChange={onPriceListViewChange} t={t} />
                         </div>
                     )}
                 </div>
