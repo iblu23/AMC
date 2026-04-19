@@ -19,8 +19,8 @@
  *
  *   3. `buildPriceListFilterChips()`
  *      Pure helper that turns a `PriceListFilters` value into an ordered
- *      list of removable chips for `FilterSummary` (including the active
- *      doctor — the compact `DoctorFilter` trigger no longer duplicates it).
+ *      list of removable chips for `FilterSummary` (embedded UIs, not the
+ *      main price-list header).
  *
  * URL contract:
  *   • `q`       — search query (trimmed, empty suppressed)

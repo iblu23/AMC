@@ -28,11 +28,7 @@ import { sortDoctorsForDisplay } from './pricing/doctorDisplayOrdering';
 import type { PriceTagScopeBadge } from './pricing/PriceTag';
 import { usePersistedPriceListView } from '@/hooks/usePersistedPriceListView';
 import { ResultsEmptyState } from './pricing/ResultsCounter';
-import {
-    buildPriceListFilterChips,
-    derivePriceListFilterState,
-    usePriceListFilterUrlSync,
-} from './pricing/priceListFilters';
+import { derivePriceListFilterState, usePriceListFilterUrlSync } from './pricing/priceListFilters';
 import RefreshIndicator from './pricing/RefreshIndicator';
 import { color, glass, radius, shadow, typography } from './pricing/tokens';
 import {
@@ -585,22 +581,6 @@ export default function UnifiedPriceList() {
         [pricingDoctors, selectedDoctorId]
     );
 
-    const priceListFilterChips = useMemo(
-        () =>
-            buildPriceListFilterChips({
-                filters: {
-                    searchQuery,
-                    selectedDoctorId,
-                    decisionProblemId: null,
-                },
-                doctors: pricingDoctors,
-                t,
-                onRemoveSearch: () => setSearchQuery(''),
-                onRemoveDoctor: () => setSelectedDoctorId(null),
-            }),
-        [searchQuery, selectedDoctorId, pricingDoctors, t]
-    );
-
     const totalProcedures = useMemo(
         () => sortedFilteredCategories.reduce((sum, c) => sum + c.procedures.length, 0),
         [sortedFilteredCategories]
@@ -780,7 +760,6 @@ export default function UnifiedPriceList() {
                             onClearFilters={clearInteractiveFilters}
                             onConsultationCtaClick={handleConsultationCtaClick}
                             activeLang={activeLang}
-                            filterChips={priceListFilterChips}
                             t={t}
                         />
                         {/* Refresh indicator for background soft-refetch */}

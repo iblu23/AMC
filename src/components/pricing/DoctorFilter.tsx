@@ -11,8 +11,7 @@
  *      selection and toggles a collapsible panel.
  *   2. The collapsible panel hosts the existing `DoctorSelectionCards`
  *      grid — keeping avatars, names and specializations intact.
- *   3. The active doctor appears as a chip in `FilterSummary` (below this
- *      section); the trigger row still shows the selected name for context.
+ *   3. The trigger row shows the selected name (and avatar when available).
  *
  * Responsibilities (UI + state orchestration only — filtering algorithm
  * remains in `UnifiedPriceList`):

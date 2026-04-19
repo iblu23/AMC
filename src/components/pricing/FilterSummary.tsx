@@ -41,6 +41,8 @@ export interface FilterSummaryProps {
     /** Tight mode removes outer padding — used when embedding inside another pill row. */
     compact?: boolean;
     className?: string;
+    /** When true, omits the bulk clear button (e.g. clear is shown elsewhere). */
+    hideClearAll?: boolean;
 }
 
 /* ── Chip sub-component ───────────────────────────────────────────── */
@@ -224,8 +226,10 @@ function FilterSummaryImpl({
     leading,
     compact = false,
     className,
+    hideClearAll = false,
 }: FilterSummaryProps) {
     const hasChips = chips.length > 0;
+    const showTrailingSlot = trailing != null || !hideClearAll;
 
     return (
         <AnimatePresence initial={false}>
@@ -274,10 +278,12 @@ function FilterSummaryImpl({
                             </AnimatePresence>
                         </div>
 
-                        <div className="ml-auto flex shrink-0 items-center gap-2">
-                            {trailing}
-                            <ClearAllButton onClearAll={onClearAll} t={t} />
-                        </div>
+                        {showTrailingSlot && (
+                            <div className="ml-auto flex shrink-0 items-center gap-2">
+                                {trailing}
+                                {!hideClearAll && <ClearAllButton onClearAll={onClearAll} t={t} />}
+                            </div>
+                        )}
                     </div>
                 </motion.section>
             )}

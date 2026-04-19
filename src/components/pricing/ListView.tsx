@@ -158,7 +158,7 @@ function ListViewImpl({
                             </th>
                             <th
                                 scope="col"
-                                className="sticky top-0 z-10 px-2.5 py-2 text-right text-[11px] font-bold uppercase tracking-[0.14em] sm:px-4 sm:py-2.5 sm:text-[10px] md:px-5"
+                                className="sticky top-0 z-10 hidden px-2.5 py-2 text-right text-[11px] font-bold uppercase tracking-[0.14em] sm:table-cell sm:px-4 sm:py-2.5 sm:text-[10px] md:px-5"
                                 style={{
                                     color: color.textLabel,
                                     background:
@@ -238,6 +238,16 @@ export default ListView;
  * (legacy or non-PL locales), we strip that token here so the
  * prefix is never duplicated in the UI.
  */
+/**
+ * Returns true when a formatted price string represents a range
+ * (e.g. "8 000 zł – 12 000 zł"). In that case the "od" prefix is
+ * redundant and misleading, so callers should pass `from={false}`.
+ */
+function isRangePrice(value: string): boolean {
+    // The API formats ranges with ' – ' (space + en-dash + space).
+    return value.includes(' – ');
+}
+
 function stripFromPrefix(
     value: string,
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string
@@ -279,11 +289,22 @@ function PriceListRowItem({
     scopeBadge,
 }: PriceListRowItemProps) {
     const [expanded, setExpanded] = useState(false);
-    const sortedDoctorPrices = useMemo(
-        () => sortDoctorsForDisplay(row.doctorPrices),
+
+    // Only named doctors are shown (matches card view's filter).
+    // row.doctorPrices is already sorted by pricePln ascending from unifiedProcedureGrouping.
+    const namedDoctorPrices = useMemo(
+        () => row.doctorPrices.filter((d) => d.staffName.length > 0),
         [row.doctorPrices]
     );
-    const hasDoctorBreakdown = sortedDoctorPrices.length > 1;
+
+    // Display-ordered list used in the expanded breakdown.
+    const sortedDoctorPrices = useMemo(
+        () => sortDoctorsForDisplay(namedDoctorPrices),
+        [namedDoctorPrices]
+    );
+
+    // Expansion requires 2+ named doctors (side-by-side comparison).
+    const hasDoctorBreakdown = namedDoctorPrices.length > 1;
 
     const handleActivate = useCallback(
         (event?: MouseEvent<HTMLTableRowElement> | KeyboardEvent<HTMLTableRowElement>) => {
@@ -303,13 +324,15 @@ function PriceListRowItem({
     );
 
     const doctorSummary = useMemo(() => {
-        if (sortedDoctorPrices.length === 0) return null;
-        const primary = sortedDoctorPrices[0];
-        const extra = sortedDoctorPrices.length - 1;
+        // Use cheapest named doctor (namedDoctorPrices is pricePln-sorted) so the
+        // Doctor column and Price column always refer to the same physician.
+        const primary = namedDoctorPrices[0] ?? null;
+        if (!primary) return null;
+        const extra = Math.max(0, namedDoctorPrices.length - 1);
         const profile =
             primary.staffId != null ? (doctorLookup.get(primary.staffId) ?? null) : null;
         return { primary, extra, profile };
-    }, [sortedDoctorPrices, doctorLookup]);
+    }, [namedDoctorPrices, doctorLookup]);
 
     return (
         <>
@@ -377,6 +400,17 @@ function PriceListRowItem({
                                     </>
                                 ) : null}
                             </span>
+                            {/* Mobile-only price – collapses at sm+ where the dedicated price column is shown */}
+                            <div className="mt-1.5 sm:hidden">
+                                <PriceTag
+                                    amount={stripFromPrefix(row.displayPrice, t)}
+                                    from={!isRangePrice(row.displayPrice)}
+                                    size="sm"
+                                    align="start"
+                                    tooltipCopy={null}
+                                    t={t}
+                                />
+                            </div>
                         </div>
                     </div>
                 </td>
@@ -426,9 +460,9 @@ function PriceListRowItem({
                     )}
                 </td>
 
-                {/* Price (focal column) */}
+                {/* Price (focal column) – hidden on mobile; shown via inline price in procedure cell */}
                 <td
-                    className="px-2.5 py-2 text-right align-middle sm:px-4 sm:py-2.5 md:px-5"
+                    className="hidden px-2.5 py-2 text-right align-middle sm:table-cell sm:px-4 sm:py-2.5 md:px-5"
                     style={{
                         borderBottom: '1px solid rgba(174,145,157,0.12)',
                         minWidth: 'max-content',
@@ -436,7 +470,7 @@ function PriceListRowItem({
                 >
                     <PriceTag
                         amount={stripFromPrefix(row.displayPrice, t)}
-                        from
+                        from={!isRangePrice(row.displayPrice)}
                         size="sm"
                         align="end"
                         tooltipCopy={null}
@@ -487,55 +521,77 @@ function PriceListRowItem({
                                                     dp.staffName ||
                                                     t('pricing.noDoctorAssigned', 'Klinika');
                                                 return (
-                                                <li
-                                                    key={`${row.id}-${dp.staffId ?? dp.staffName}`}
-                                                    className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 transition-all duration-150 hover:scale-[1.01] active:scale-[0.99]"
-                                                    style={{
-                                                        background:
-                                                            'linear-gradient(145deg, rgba(255,253,250,0.65) 0%, rgba(245,237,228,0.50) 100%)',
-                                                        backdropFilter: 'blur(10px) saturate(130%)',
-                                                        WebkitBackdropFilter:
-                                                            'blur(10px) saturate(130%)',
-                                                        border:
-                                                            idx === 0
-                                                                ? '1px solid rgba(119,82,98,0.22)'
-                                                                : '1px solid rgba(174,145,157,0.14)',
-                                                        boxShadow:
-                                                            idx === 0
-                                                                ? 'inset 0 1px 0 rgba(255,255,255,0.45), 0 1px 4px rgba(63,33,46,0.06)'
-                                                                : 'inset 0 1px 0 rgba(255,255,255,0.40), 0 1px 2px rgba(63,33,46,0.03)',
-                                                    }}
-                                                >
-                                                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
-                                                        <DoctorThumb
-                                                            name={displayName}
-                                                            imageUrl={profile?.image_url ?? null}
-                                                            size={32}
-                                                        />
-                                                        <span
-                                                            className="truncate text-[11.5px] font-semibold"
-                                                            style={{
-                                                                color: color.textBody,
-                                                                letterSpacing: '-0.003em',
-                                                            }}
-                                                        >
-                                                            {displayName}
-                                                        </span>
-                                                    </div>
-                                                    <div className="shrink-0 self-center [&_[data-testid=price-tag]]:w-auto">
-                                                        <PriceTag
-                                                            amount={stripFromPrefix(
-                                                                dp.formattedPrice,
-                                                                t
-                                                            )}
-                                                            from
-                                                            size="sm"
-                                                            align="end"
-                                                            tooltipCopy={null}
-                                                            t={t}
-                                                        />
-                                                    </div>
-                                                </li>
+                                                    <li
+                                                        key={`${row.id}-${dp.staffId ?? dp.staffName}`}
+                                                        className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 transition-all duration-150 hover:scale-[1.01] active:scale-[0.99]"
+                                                        style={{
+                                                            background:
+                                                                'linear-gradient(145deg, rgba(255,253,250,0.65) 0%, rgba(245,237,228,0.50) 100%)',
+                                                            backdropFilter:
+                                                                'blur(10px) saturate(130%)',
+                                                            WebkitBackdropFilter:
+                                                                'blur(10px) saturate(130%)',
+                                                            border:
+                                                                idx === 0
+                                                                    ? '1px solid rgba(119,82,98,0.22)'
+                                                                    : '1px solid rgba(174,145,157,0.14)',
+                                                            boxShadow:
+                                                                idx === 0
+                                                                    ? 'inset 0 1px 0 rgba(255,255,255,0.45), 0 1px 4px rgba(63,33,46,0.06)'
+                                                                    : 'inset 0 1px 0 rgba(255,255,255,0.40), 0 1px 2px rgba(63,33,46,0.03)',
+                                                        }}
+                                                    >
+                                                        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                                                            <DoctorThumb
+                                                                name={displayName}
+                                                                imageUrl={
+                                                                    profile?.image_url ?? null
+                                                                }
+                                                                size={32}
+                                                            />
+                                                            <span
+                                                                className="truncate text-[11.5px] font-semibold"
+                                                                style={{
+                                                                    color: color.textBody,
+                                                                    letterSpacing: '-0.003em',
+                                                                }}
+                                                            >
+                                                                {displayName}
+                                                            </span>
+                                                        </div>
+                                                        <div className="shrink-0 self-center [&_[data-testid=price-tag]]:w-auto">
+                                                            {/* Respect description override (same as PhysicianComparison).
+                                                                Suppress "od" prefix for range prices — a range already
+                                                                implies a span, "od X–Y" would be semantically wrong. */}
+                                                            {(() => {
+                                                                const customPrice =
+                                                                    typeof dp.description ===
+                                                                        'string' &&
+                                                                    dp.description.trim().length > 0
+                                                                        ? dp.description.trim()
+                                                                        : null;
+                                                                const priceText =
+                                                                    customPrice ??
+                                                                    dp.formattedPrice;
+                                                                const isRange =
+                                                                    dp.priceRangeMaxPln >
+                                                                    dp.priceRangeMinPln;
+                                                                return (
+                                                                    <PriceTag
+                                                                        amount={stripFromPrefix(
+                                                                            priceText,
+                                                                            t
+                                                                        )}
+                                                                        from={!isRange}
+                                                                        size="sm"
+                                                                        align="end"
+                                                                        tooltipCopy={null}
+                                                                        t={t}
+                                                                    />
+                                                                );
+                                                            })()}
+                                                        </div>
+                                                    </li>
                                                 );
                                             })}
                                         </ul>

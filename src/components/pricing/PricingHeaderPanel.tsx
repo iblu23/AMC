@@ -3,14 +3,13 @@
 import ProcedureSearchBar from '../ProcedureSearchBar';
 import CurrencySelector from '../CurrencySelector';
 import DoctorFilter from './DoctorFilter';
-import FilterSummary from './FilterSummary';
 import ViewToggle from './ViewToggle';
-import type { PriceListFilterChip } from './priceListFilters';
 import { color, typography, radius, glass, shadow } from './tokens';
 import { UNIFIED_PROCEDURE_SEARCH_BAR } from '@/config/procedureSearchBar';
 import type { PricingDoctor } from '@/services/api';
 import type { DisplayCurrency } from '@/lib/currency';
 import type { PriceListView } from './priceListViewModel';
+import { X } from 'lucide-react';
 
 /* ── Props ────────────────────────────────────────────────────────── */
 
@@ -34,9 +33,6 @@ export interface PricingHeaderPanelProps {
     onClearFilters: () => void;
     onConsultationCtaClick?: () => void;
     activeLang?: string;
-
-    /** Active filter chips (search, doctor, …) — top of header when non-empty. */
-    filterChips: readonly PriceListFilterChip[];
 
     /* i18n */
     t: (key: string, defaultOrOpts?: string | Record<string, unknown>) => string;
@@ -118,9 +114,11 @@ export default function PricingHeaderPanel({
     onDoctorSelect,
     onPriceListViewChange,
     onClearFilters,
-    filterChips,
     t,
 }: PricingHeaderPanelProps) {
+    const showClearFilters =
+        searchQuery.trim().length > 0 || selectedDoctorId != null;
+
     return (
         <div
             className="relative z-40 mt-12 mb-8 overflow-visible"
@@ -137,24 +135,6 @@ export default function PricingHeaderPanel({
             aria-label={t('pricing.headerRegion', 'Price list filters')}
         >
             <ShimmerLine position="top" />
-
-            {/* ─── Active filter chips (above doctor + search) ─── */}
-            {filterChips.length > 0 && (
-                <>
-                    <div
-                        className="px-5 py-3 sm:px-6 sm:py-4 lg:px-8"
-                        data-testid="filter-feedback-bar"
-                    >
-                        <FilterSummary
-                            chips={[...filterChips]}
-                            onClearAll={onClearFilters}
-                            t={t}
-                            compact
-                        />
-                    </div>
-                    <GlassSeparator />
-                </>
-            )}
 
             {/* ─── Doctor filter section ─── */}
             <Section>
@@ -271,6 +251,30 @@ export default function PricingHeaderPanel({
                             </div>
                         )}
                     </div>
+
+                    {showClearFilters && (
+                        <div className="flex shrink-0 items-center">
+                            <button
+                                type="button"
+                                onClick={onClearFilters}
+                                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-[10px] sm:px-3.5 sm:py-1.5 sm:text-[10.5px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.16em] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)]"
+                                style={{
+                                    background: 'linear-gradient(145deg,#3F212E 0%,#5B3B4A 100%)',
+                                    color: '#FFFDFA',
+                                    border: '1px solid rgba(63,33,46,0.35)',
+                                    boxShadow:
+                                        '0 4px 12px -4px rgba(63,33,46,0.30), inset 0 1px 0 rgba(255,255,255,0.12)',
+                                    fontFamily: typography.fontFamily.display,
+                                }}
+                                data-testid="price-list-clear-filters"
+                            >
+                                <X className="h-3 w-3 shrink-0" aria-hidden />
+                                <span className="whitespace-nowrap">
+                                    {t('pricing.clearFilters', 'Wyczyść filtry')}
+                                </span>
+                            </button>
+                        </div>
+                    )}
 
                     {/* View toggle */}
                     {totalProcedures > 0 && (
