@@ -9,7 +9,6 @@
  *   1. Title          — focal point, Josefin Sans 700.
  *   2. Subtitle       — descriptive context (resolved via the metadata
  *                       fallback chain in `categoryMetadata.ts`).
- *   3. Demoted meta   — small-cap, low-contrast counts + status.
  *
  * Affordance/feedback contract:
  *   • Hover          → subtle wash + chevron colour lift.
@@ -24,19 +23,14 @@ import { memo } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
-import { color, typography } from './tokens';
+import { color } from './tokens';
 
 export interface CategoryCardHeaderProps {
     title: string;
     subtitle?: string | null;
     iconUrl?: string;
-    procedureCount: number;
     expanded: boolean;
     onToggle: () => void;
-    /** Pre-translated "procedures" label for the count. */
-    procedureCountLabel: string;
-    /** Pre-translated status text (e.g. "Section open" / "Tap to expand"). */
-    statusLabel: string;
     fontFamilyDisplay: string;
     showDecorativeLines?: boolean;
 }
@@ -45,11 +39,8 @@ function CategoryCardHeaderImpl({
     title,
     subtitle,
     iconUrl,
-    procedureCount,
     expanded,
     onToggle,
-    procedureCountLabel,
-    statusLabel,
     fontFamilyDisplay,
     showDecorativeLines = true,
 }: CategoryCardHeaderProps) {
@@ -132,31 +123,6 @@ function CategoryCardHeaderImpl({
                             {subtitle}
                         </p>
                     ) : null}
-
-                    {/* Demoted, secondary metadata — small caps, low contrast. */}
-                    <div
-                        className="mt-2 flex flex-wrap items-center gap-1.5"
-                        style={{
-                            fontSize: '10px',
-                            fontWeight: 600,
-                            letterSpacing: '0.12em',
-                            textTransform: 'uppercase',
-                            color: color.textMuted,
-                            fontFamily: fontFamilyDisplay,
-                        }}
-                    >
-                        <span
-                            style={{
-                                fontVariantNumeric: 'tabular-nums',
-                                fontFamily: typography.fontFamily.mono,
-                            }}
-                        >
-                            {procedureCount}
-                        </span>
-                        <span>{procedureCountLabel}</span>
-                        <span aria-hidden>·</span>
-                        <span>{statusLabel}</span>
-                    </div>
                 </div>
 
                 {/* Decorative spacer + indicator dot */}

@@ -9,6 +9,7 @@ interface ProcedureSearchBarProps {
     onChange: (value: string) => void;
     id?: string;
     label?: string;
+    hideLabel?: boolean;
     placeholder?: string;
     clearSearchAriaLabel?: string;
     className?: string;
@@ -20,6 +21,7 @@ export default function ProcedureSearchBar({
     onChange,
     id = 'procedure-search',
     label,
+    hideLabel = false,
     placeholder,
     clearSearchAriaLabel,
     className = '',
@@ -36,13 +38,29 @@ export default function ProcedureSearchBar({
         <div className={`relative min-w-0 ${className}`}>
             <label
                 htmlFor={id}
-                className="block text-[11px] font-bold uppercase tracking-[0.18em] text-[#866877] mb-1.5"
-                style={{ fontFamily }}
+                className={
+                    hideLabel
+                        ? 'sr-only'
+                        : 'block mb-2 text-[10px] font-bold uppercase tracking-[0.18em]'
+                }
+                style={
+                    hideLabel
+                        ? undefined
+                        : {
+                              fontFamily,
+                              color: '#866877',
+                              letterSpacing: '0.18em',
+                          }
+                }
             >
                 {resolvedLabel}
             </label>
             <div className="group/search relative">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#AE919D] transition-colors duration-200 group-focus-within/search:text-[#775262]" />
+                <Search
+                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 transition-colors duration-200 ease-in-out group-focus-within/search:text-[#775262]"
+                    style={{ color: '#AE919D' }}
+                    aria-hidden
+                />
                 <input
                     ref={inputRef}
                     id={id}
@@ -50,10 +68,43 @@ export default function ProcedureSearchBar({
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     placeholder={resolvedPlaceholder}
-                    className="w-full rounded-xl border border-[rgba(174,145,157,0.2)] bg-white/40 backdrop-blur-xl pl-10 pr-9 py-2.5 text-[14px] text-[#3F212E] placeholder:text-[#AE919D] outline-none transition-all duration-300 focus:border-[rgba(119,82,98,0.3)] focus:bg-white/55 focus:ring-1 focus:ring-[rgba(119,82,98,0.15)] focus:shadow-[0_0_20px_-6px_rgba(119,82,98,0.08)] hover:bg-white/50"
-                    style={{ fontFamily }}
+                    className="w-full pl-11 pr-10 py-3 text-[14px] outline-none transition-all duration-200 ease-in-out"
+                    aria-label={resolvedLabel}
+                    style={{
+                        fontFamily,
+                        color: '#3F212E',
+                        background:
+                            'linear-gradient(145deg, rgba(255,253,250,0.65) 0%, rgba(245,237,228,0.50) 100%)',
+                        backdropFilter: 'blur(12px) saturate(160%)',
+                        WebkitBackdropFilter: 'blur(12px) saturate(160%)',
+                        border: '1px solid rgba(174,145,157,0.20)',
+                        borderRadius: '0.75rem',
+                        boxShadow:
+                            'inset 0 1px 0 rgba(255,255,255,0.55), 0 2px 8px -4px rgba(63,33,46,0.06)',
+                    }}
+                    onFocus={(e) => {
+                        e.currentTarget.style.borderColor = 'rgba(119,82,98,0.30)';
+                        e.currentTarget.style.background =
+                            'linear-gradient(145deg, rgba(255,253,250,0.78) 0%, rgba(245,237,228,0.62) 100%)';
+                        e.currentTarget.style.boxShadow =
+                            'inset 0 1px 0 rgba(255,255,255,0.65), 0 0 0 3px rgba(119,82,98,0.08), 0 4px 16px -6px rgba(63,33,46,0.10)';
+                    }}
+                    onBlur={(e) => {
+                        e.currentTarget.style.borderColor = 'rgba(174,145,157,0.20)';
+                        e.currentTarget.style.background =
+                            'linear-gradient(145deg, rgba(255,253,250,0.65) 0%, rgba(245,237,228,0.50) 100%)';
+                        e.currentTarget.style.boxShadow =
+                            'inset 0 1px 0 rgba(255,255,255,0.55), 0 2px 8px -4px rgba(63,33,46,0.06)';
+                    }}
                     autoComplete="off"
                 />
+                {/* Placeholder styling override */}
+                <style>{`
+                    #${id}::placeholder {
+                        color: #AE919D;
+                        opacity: 1;
+                    }
+                `}</style>
                 {value.length > 0 && (
                     <button
                         type="button"
@@ -61,10 +112,22 @@ export default function ProcedureSearchBar({
                             onChange('');
                             inputRef.current?.focus();
                         }}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#AE919D] hover:text-[#775262] hover:bg-[rgba(174,145,157,0.12)] transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#775262]/30"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center h-7 w-7 rounded-full transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.30)]"
+                        style={{
+                            color: '#AE919D',
+                            background: 'transparent',
+                        }}
+                        onMouseEnter={(e) => {
+                            e.currentTarget.style.color = '#775262';
+                            e.currentTarget.style.background = 'rgba(174,145,157,0.12)';
+                        }}
+                        onMouseLeave={(e) => {
+                            e.currentTarget.style.color = '#AE919D';
+                            e.currentTarget.style.background = 'transparent';
+                        }}
                         aria-label={resolvedClearAriaLabel}
                     >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="w-3.5 h-3.5" aria-hidden />
                     </button>
                 )}
             </div>

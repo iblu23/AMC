@@ -108,6 +108,42 @@ export const CATEGORY_METADATA: CategoryMetadataMap = {
 
 /* ── Public API ────────────────────────────────────────────────────── */
 
+/**
+ * Fixes subtitle fragments that were typed with Caps Lock on (first letter
+ * lower, rest upper: `gINEKOLOGIA`) and ALL CAPS tokens (`UROLOGIA`), which
+ * otherwise degrade into `uROLOGIA` when we only decapitalise the first
+ * character for comma-separated hint lists.
+ */
+function normalizeSubtitleWordToken(token: string, locale: string): string {
+    if (token.length < 2) return token;
+    const c0 = token[0]!;
+    const c1 = token[1]!;
+    const isLl = (c: string) =>
+        c === c.toLocaleLowerCase(locale) && c !== c.toLocaleUpperCase(locale);
+    const isLu = (c: string) =>
+        c === c.toLocaleUpperCase(locale) && c !== c.toLocaleLowerCase(locale);
+
+    if (isLl(c0) && isLu(c1)) {
+        return c0.toLocaleUpperCase(locale) + token.slice(1).toLocaleLowerCase(locale);
+    }
+
+    const letters = [...token].filter((c) => /\p{L}/u.test(c));
+    if (letters.length >= 2) {
+        const allUpper = letters.every((c) => isLu(c));
+        if (allUpper) {
+            return (
+                token.charAt(0).toLocaleUpperCase(locale) + token.slice(1).toLocaleLowerCase(locale)
+            );
+        }
+    }
+    return token;
+}
+
+/** Runs {@link normalizeSubtitleWordToken} across each letter run in `text`. */
+function normalizeSubtitleFreeText(text: string, locale: string): string {
+    return text.replace(/[\p{L}][\p{L}\p{M}]*/gu, (word) => normalizeSubtitleWordToken(word, locale));
+}
+
 export interface ResolveCategorySubtitleOptions {
     /** Description pulled from the `procedure_categories.description` row. */
     dbDescription?: string | null;
@@ -145,12 +181,14 @@ export function resolveCategorySubtitle(
     categoryName: string | null | undefined,
     options: ResolveCategorySubtitleOptions = {}
 ): string | null {
+    const locale = options.locale ?? 'pl-PL';
     const metadataMap = options.metadata ?? CATEGORY_METADATA;
     const curated = getCategoryMetadataEntry(categoryName, metadataMap)?.subtitle?.trim();
     if (curated) return curated;
 
-    const dbDescription = options.dbDescription?.trim();
-    if (dbDescription) {
+    const dbDescriptionRaw = options.dbDescription?.trim();
+    if (dbDescriptionRaw) {
+        const dbDescription = normalizeSubtitleFreeText(dbDescriptionRaw, locale);
         // Keep subtitles scannable; truncate excessively long admin copy.
         if (dbDescription.length <= 96) return dbDescription;
         const truncated = dbDescription.slice(0, 93).trimEnd();
@@ -162,9 +200,10 @@ export function resolveCategorySubtitle(
         .filter((label) => label.length > 0);
 
     if (hints.length > 0) {
-        const locale = options.locale ?? 'pl-PL';
         const limit = options.maxSubcategoryHints ?? 4;
-        const capped = hints.slice(0, limit);
+        const capped = hints
+            .slice(0, limit)
+            .map((label) => normalizeSubtitleFreeText(label, locale));
         const list = capped
             .map((label, idx) =>
                 idx === 0 ? label : label.charAt(0).toLocaleLowerCase(locale) + label.slice(1)

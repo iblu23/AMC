@@ -11,9 +11,8 @@
  *      selection and toggles a collapsible panel.
  *   2. The collapsible panel hosts the existing `DoctorSelectionCards`
  *      grid — keeping avatars, names and specializations intact.
- *   3. When a doctor is active, a removable "Lekarz: [Name] ✕" chip is
- *      always rendered in the primary viewport so the user retains
- *      context regardless of whether the panel is expanded.
+ *   3. The active doctor appears as a chip in `FilterSummary` (below this
+ *      section); the trigger row still shows the selected name for context.
  *
  * Responsibilities (UI + state orchestration only — filtering algorithm
  * remains in `UnifiedPriceList`):
@@ -26,9 +25,9 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronDown, User, X } from 'lucide-react';
+import { ChevronDown, User } from 'lucide-react';
 import DoctorSelectionCards from './DoctorSelectionCards';
-import { color, radius, shadow, transition, typography } from './tokens';
+import { color, glass, radius, shadow, transition, typography } from './tokens';
 import type { PricingDoctor } from '@/services/api';
 
 /* ── Constants ────────────────────────────────────────────────────── */
@@ -80,111 +79,6 @@ function writePersistedExpanded(storageKey: string, value: boolean): void {
     }
 }
 
-/* ── Selected doctor chip ─────────────────────────────────────────── */
-
-function DoctorSelectionChip({
-    doctor,
-    onRemove,
-    t,
-}: {
-    doctor: PricingDoctor;
-    onRemove: () => void;
-    t: DoctorFilterProps['t'];
-}) {
-    const specialization = doctor.specialization ?? doctor.title ?? '';
-    const chipLabel = t('pricing.doctorChipLabel', 'Lekarz');
-
-    return (
-        <motion.span
-            layout
-            initial={{ opacity: 0, y: -4, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={transition.spring}
-            className="inline-flex max-w-full items-center gap-2 rounded-full py-1 pl-1 pr-1"
-            style={{
-                background: color.activePillBg,
-                border: `1px solid ${color.activePillBorder}`,
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.55)',
-            }}
-            data-testid="doctor-filter-chip"
-        >
-            <span
-                className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full shrink-0"
-                style={{
-                    background: 'linear-gradient(135deg,#f5ede4 0%,#efe4da 100%)',
-                    boxShadow: shadow.avatar,
-                }}
-                aria-hidden
-            >
-                {doctor.image_url ? (
-                    <Image
-                        src={doctor.image_url}
-                        alt=""
-                        width={32}
-                        height={32}
-                        className="h-full w-full object-cover"
-                    />
-                ) : (
-                    <User className="h-4 w-4" style={{ color: color.plumDeep }} />
-                )}
-            </span>
-
-            <span className="flex min-w-0 flex-col leading-tight">
-                <span
-                    className="truncate"
-                    style={{
-                        fontSize: '0.625rem',
-                        fontWeight: 700,
-                        letterSpacing: '0.18em',
-                        textTransform: 'uppercase',
-                        color: color.textLabel,
-                        fontFamily: typography.fontFamily.display,
-                    }}
-                >
-                    {chipLabel}
-                </span>
-                <span
-                    className="truncate"
-                    style={{
-                        ...typography.doctorName,
-                        fontFamily: typography.fontFamily.display,
-                        color: color.plumDarker,
-                    }}
-                    title={doctor.name}
-                >
-                    {doctor.name}
-                </span>
-                {specialization && (
-                    <span
-                        className="truncate"
-                        style={{
-                            ...typography.doctorSpec,
-                            fontFamily: typography.fontFamily.display,
-                            color: color.plumLight,
-                        }}
-                        title={specialization}
-                    >
-                        {specialization}
-                    </span>
-                )}
-            </span>
-
-            <button
-                type="button"
-                onClick={onRemove}
-                aria-label={t('pricing.removeDoctorFilter', 'Remove doctor filter for {doctorName}')
-                    .toString()
-                    .replace('{doctorName}', doctor.name)}
-                className="ml-1 inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.30)] hover:bg-[rgba(119,82,98,0.14)]"
-                style={{ color: color.plumDeep }}
-            >
-                <X className="h-3.5 w-3.5" />
-            </button>
-        </motion.span>
-    );
-}
-
 /* ── Trigger row ─────────────────────────────────────────────────── */
 
 function DoctorFilterTrigger({
@@ -200,10 +94,6 @@ function DoctorFilterTrigger({
     panelId: string;
     t: DoctorFilterProps['t'];
 }) {
-    const statusLabel = selectedDoctor
-        ? selectedDoctor.name
-        : t('pricing.doctorFilterNoSelection', 'Select a doctor to filter');
-
     return (
         <button
             type="button"
@@ -211,26 +101,29 @@ function DoctorFilterTrigger({
             aria-expanded={expanded}
             aria-controls={panelId}
             data-testid="doctor-filter-trigger"
-            className="group flex w-full items-center justify-between gap-3 rounded-full px-3.5 py-2.5 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.30)] hover:bg-[rgba(174,145,157,0.08)]"
+            className="group flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-all duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.30)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_4px_16px_-6px_rgba(63,33,46,0.12)]"
             style={{
                 background:
-                    'linear-gradient(145deg,rgba(255,253,250,0.82) 0%,rgba(245,237,228,0.68) 100%)',
-                border: `1px solid ${color.borderPlumStrong}`,
-                borderRadius: radius.full,
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.72)',
+                    'linear-gradient(145deg,rgba(255,253,250,0.72) 0%,rgba(245,237,228,0.58) 100%)',
+                backdropFilter: glass.blur,
+                WebkitBackdropFilter: glass.blur,
+                border: '1px solid rgba(174,145,157,0.22)',
+                borderRadius: radius.sm,
+                boxShadow:
+                    'inset 0 1px 0 rgba(255,255,255,0.65), 0 2px 8px -4px rgba(63,33,46,0.06)',
                 transition: transition.normal,
             }}
         >
             <span className="flex min-w-0 items-center gap-3">
-                <span
-                    className="flex h-9 w-9 items-center justify-center rounded-full overflow-hidden shrink-0"
-                    style={{
-                        background: 'linear-gradient(135deg,#f5ede4 0%,#efe4da 100%)',
-                        boxShadow: shadow.avatar,
-                    }}
-                    aria-hidden
-                >
-                    {selectedDoctor?.image_url ? (
+                {selectedDoctor?.image_url ? (
+                    <span
+                        className="flex h-9 w-9 items-center justify-center rounded-full overflow-hidden shrink-0"
+                        style={{
+                            background: 'linear-gradient(135deg,#f5ede4 0%,#efe4da 100%)',
+                            boxShadow: shadow.avatar,
+                        }}
+                        aria-hidden
+                    >
                         <Image
                             src={selectedDoctor.image_url}
                             alt=""
@@ -238,18 +131,23 @@ function DoctorFilterTrigger({
                             height={36}
                             className="h-full w-full object-cover"
                         />
-                    ) : (
+                    </span>
+                ) : (
+                    <span
+                        className="flex h-9 w-9 shrink-0 items-center justify-center bg-transparent"
+                        aria-hidden
+                    >
                         <Image
                             src={DOCTOR_FILTER_HEADER_ICON_SRC}
                             alt=""
-                            width={36}
-                            height={36}
-                            className="h-full w-full object-contain object-center p-0.5"
-                            sizes="36px"
+                            width={40}
+                            height={40}
+                            className="h-9 w-auto max-h-9 object-contain object-center"
+                            sizes="40px"
                         />
-                    )}
-                </span>
-                <span className="flex min-w-0 flex-col">
+                    </span>
+                )}
+                <span className="flex min-w-0 flex-col justify-center">
                     <span
                         style={{
                             ...typography.eyebrow,
@@ -259,16 +157,18 @@ function DoctorFilterTrigger({
                     >
                         {t('pricing.filterByDoctor', 'Filter by doctor')}
                     </span>
-                    <span
-                        className="truncate"
-                        style={{
-                            ...typography.doctorName,
-                            fontFamily: typography.fontFamily.display,
-                            color: color.plumDarker,
-                        }}
-                    >
-                        {statusLabel}
-                    </span>
+                    {selectedDoctor && (
+                        <span
+                            className="truncate"
+                            style={{
+                                ...typography.doctorName,
+                                fontFamily: typography.fontFamily.display,
+                                color: color.plumDarker,
+                            }}
+                        >
+                            {selectedDoctor.name}
+                        </span>
+                    )}
                 </span>
             </span>
             <motion.span
@@ -318,13 +218,20 @@ export default function DoctorFilter({
         [doctors, selectedDoctorId]
     );
 
+    /* Deduplicate doctors by name — keep the first occurrence per name. */
+    const uniqueDoctors = useMemo(() => {
+        const seen = new Set<string>();
+        return doctors.filter((doctor) => {
+            const key = doctor.name.trim().toLowerCase();
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+    }, [doctors]);
+
     const handleToggle = useCallback(() => {
         setExpanded((prev) => !prev);
     }, []);
-
-    const handleClearSelection = useCallback(() => {
-        onSelect(null);
-    }, [onSelect]);
 
     const handleSelectDoctor = useCallback(
         (doctorId: number | null) => {
@@ -335,28 +242,6 @@ export default function DoctorFilter({
 
     return (
         <div className="w-full" data-testid="doctor-filter">
-            {/* ─── Active-selection chip (primary viewport) ─── */}
-            <AnimatePresence initial={false}>
-                {selectedDoctor && (
-                    <motion.div
-                        key="doctor-filter-chip-row"
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={transition.expandCollapse}
-                        className="overflow-hidden"
-                    >
-                        <div className="mb-3 flex flex-wrap items-center gap-2">
-                            <DoctorSelectionChip
-                                doctor={selectedDoctor}
-                                onRemove={handleClearSelection}
-                                t={t}
-                            />
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
             {/* ─── Trigger row ─── */}
             <DoctorFilterTrigger
                 expanded={expanded}
@@ -378,10 +263,21 @@ export default function DoctorFilter({
                         transition={transition.expandCollapse}
                         className="overflow-hidden"
                     >
-                        <div className="mt-3 space-y-3">
-                            {/* Doctor grid (avatars + specializations retained) */}
+                        <div
+                            className="mt-3 rounded-xl p-3 sm:p-4"
+                            style={{
+                                background:
+                                    'linear-gradient(145deg,rgba(255,253,250,0.5) 0%,rgba(245,237,228,0.35) 100%)',
+                                backdropFilter: glass.blur,
+                                WebkitBackdropFilter: glass.blur,
+                                border: '1px solid rgba(174,145,157,0.15)',
+                                boxShadow:
+                                    'inset 0 1px 0 rgba(255,255,255,0.45), 0 2px 8px -4px rgba(63,33,46,0.04)',
+                            }}
+                        >
+                            {/* Doctor grid (avatars + specializations retained, deduplicated) */}
                             <DoctorSelectionCards
-                                doctors={doctors}
+                                doctors={uniqueDoctors}
                                 selectedDoctorId={selectedDoctorId}
                                 onSelect={handleSelectDoctor}
                                 t={t}

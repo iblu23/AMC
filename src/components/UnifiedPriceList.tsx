@@ -632,7 +632,9 @@ export default function UnifiedPriceList() {
         [groupedSearchResults]
     );
     const [expandedSearchSubcategoryKeys, setExpandedSearchSubcategoryKeys] =
-        usePersistedExpandedKeys(SEARCH_SUBSECTIONS_STATE_KEY, searchSubcategoryKeys);
+        usePersistedExpandedKeys(SEARCH_SUBSECTIONS_STATE_KEY, searchSubcategoryKeys, {
+            defaultExpanded: 'none',
+        });
 
     const toggleSearchSubcategory = useCallback((groupKey: string) => {
         setExpandedSearchSubcategoryKeys((current) =>
@@ -1043,31 +1045,6 @@ export default function UnifiedPriceList() {
                                                                 {group.label}
                                                             </span>
                                                         </button>
-                                                        <div
-                                                            className="inline-flex h-9 min-w-[2.5rem] items-center justify-center rounded-full px-3 sm:h-10 sm:min-w-[2.75rem]"
-                                                            style={{
-                                                                background: color.activeCardBg,
-                                                                backdropFilter: glass.blur,
-                                                                WebkitBackdropFilter: glass.blur,
-                                                                border: `1px solid ${color.activeCardBorder}`,
-                                                                borderRadius: radius.full,
-                                                                boxShadow: shadow.card,
-                                                            }}
-                                                            aria-label={`${group.procedures.length} ${t('pricing.proceduresCountLabel', 'procedures')}`}
-                                                        >
-                                                            <span
-                                                                className="text-[13px] sm:text-[15px] font-black leading-none"
-                                                                style={{
-                                                                    color: color.textHeading,
-                                                                    fontFamily:
-                                                                        typography.fontFamily.mono,
-                                                                    fontVariantNumeric:
-                                                                        'tabular-nums',
-                                                                }}
-                                                            >
-                                                                {group.procedures.length}
-                                                            </span>
-                                                        </div>
                                                         <div
                                                             className="h-px flex-1"
                                                             style={{

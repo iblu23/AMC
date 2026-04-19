@@ -18,9 +18,9 @@
  *      state tree.
  *
  *   3. `buildPriceListFilterChips()`
- *      Pure helper that turns a `PriceListFilters` value (+ the
- *      doctor lookup) into an ordered list of removable chips
- *      — consumed by `FilterSummary`.
+ *      Pure helper that turns a `PriceListFilters` value into an ordered
+ *      list of removable chips for `FilterSummary` (including the active
+ *      doctor — the compact `DoctorFilter` trigger no longer duplicates it).
  *
  * URL contract:
  *   • `q`       — search query (trimmed, empty suppressed)
@@ -69,6 +69,8 @@ export interface PriceListFilterChip {
     category: string;
     /** Localised displayed value, e.g. the search text or doctor name. */
     value: string;
+    /** Secondary line (e.g. doctor specialization / title). */
+    detail?: string;
     /** Optional doctor profile for avatar rendering. */
     doctor?: PricingDoctor;
     /** Accessible label for the remove button. */
@@ -161,6 +163,25 @@ export function buildPriceListFilterChips({
         }
     }
 
+    if (filters.selectedDoctorId != null) {
+        const doctor = doctors.find((d) => d.id === filters.selectedDoctorId) ?? undefined;
+        const categoryLabel = t('pricing.filterChip.doctorCategory', 'Lekarz');
+        const value = doctor?.name ?? `#${filters.selectedDoctorId}`;
+        const detailRaw = (doctor?.specialization ?? doctor?.title ?? '').trim();
+        chips.push({
+            id: `doctor-${filters.selectedDoctorId}`,
+            category: categoryLabel,
+            value,
+            detail: detailRaw.length > 0 ? detailRaw : undefined,
+            doctor,
+            removeAriaLabel: t('pricing.filterChip.removeAria', {
+                defaultValue: 'Usuń filtr: {label}',
+                label: `${categoryLabel}: ${value}`,
+            }),
+            onRemove: onRemoveDoctor,
+        });
+    }
+
     const trimmedSearch = filters.searchQuery.trim();
     if (trimmedSearch.length > 0) {
         const categoryLabel = t('pricing.filterChip.searchCategory', 'Wyszukiwanie');
@@ -173,23 +194,6 @@ export function buildPriceListFilterChips({
                 label: `${categoryLabel}: ${trimmedSearch}`,
             }),
             onRemove: onRemoveSearch,
-        });
-    }
-
-    if (filters.selectedDoctorId != null) {
-        const doctor = doctors.find((d) => d.id === filters.selectedDoctorId) ?? undefined;
-        const categoryLabel = t('pricing.filterChip.doctorCategory', 'Lekarz');
-        const value = doctor?.name ?? `#${filters.selectedDoctorId}`;
-        chips.push({
-            id: `doctor-${filters.selectedDoctorId}`,
-            category: categoryLabel,
-            value,
-            doctor,
-            removeAriaLabel: t('pricing.filterChip.removeAria', {
-                defaultValue: 'Usuń filtr: {label}',
-                label: `${categoryLabel}: ${value}`,
-            }),
-            onRemove: onRemoveDoctor,
         });
     }
 

@@ -6,7 +6,7 @@ import DoctorFilter from './DoctorFilter';
 import FilterSummary from './FilterSummary';
 import ViewToggle from './ViewToggle';
 import type { PriceListFilterChip } from './priceListFilters';
-import { color, typography, radius } from './tokens';
+import { color, typography, radius, glass, shadow } from './tokens';
 import { UNIFIED_PROCEDURE_SEARCH_BAR } from '@/config/procedureSearchBar';
 import type { PricingDoctor } from '@/services/api';
 import type { DisplayCurrency } from '@/lib/currency';
@@ -35,7 +35,7 @@ export interface PricingHeaderPanelProps {
     onConsultationCtaClick?: () => void;
     activeLang?: string;
 
-    /** Active filter chips (search, doctor, …) — rendered in-header when non-empty. */
+    /** Active filter chips (search, doctor, …) — top of header when non-empty. */
     filterChips: readonly PriceListFilterChip[];
 
     /* i18n */
@@ -47,25 +47,57 @@ export interface PricingHeaderPanelProps {
 function ShimmerLine({ position }: { position: 'top' | 'bottom' }) {
     return (
         <div
-            className={`absolute ${position === 'top' ? 'top-0' : 'bottom-0'} inset-x-0 h-[1px] ${position === 'top' ? 'rounded-t-[2rem]' : 'rounded-b-[2rem]'}`}
+            aria-hidden
+            className={`pointer-events-none absolute ${position === 'top' ? 'top-0' : 'bottom-0'} inset-x-0 h-[1px] ${position === 'top' ? 'rounded-t-[2rem]' : 'rounded-b-[2rem]'}`}
             style={{
-                background: position === 'top' ? color.shimmerTop : color.shimmerBottom,
+                background:
+                    position === 'top'
+                        ? 'linear-gradient(90deg,transparent 0%,rgba(206,163,120,0.4) 25%,rgba(174,145,157,0.55) 50%,rgba(206,163,120,0.4) 75%,transparent 100%)'
+                        : 'linear-gradient(90deg,transparent 0%,rgba(174,145,157,0.35) 25%,rgba(119,82,98,0.3) 50%,rgba(174,145,157,0.35) 75%,transparent 100%)',
             }}
         />
     );
 }
 
-/* ── Separator ────────────────────────────────────────────────────── */
+/* ── Glass separator ──────────────────────────────────────────────── */
 
-function Separator() {
+function GlassSeparator() {
     return (
-        <div
-            className="h-[1px] mx-4 sm:mx-6 lg:mx-8"
-            style={{
-                background:
-                    'linear-gradient(90deg,transparent 0%,rgba(119,82,98,0.22) 20%,rgba(174,145,157,0.35) 50%,rgba(119,82,98,0.22) 80%,transparent 100%)',
-            }}
-        />
+        <div className="relative mx-5 sm:mx-6 lg:mx-8" aria-hidden>
+            <div
+                className="h-[1px]"
+                style={{
+                    background:
+                        'linear-gradient(90deg,transparent 0%,rgba(206,163,120,0.12) 15%,rgba(174,145,157,0.28) 35%,rgba(119,82,98,0.22) 50%,rgba(174,145,157,0.28) 65%,rgba(206,163,120,0.12) 85%,transparent 100%)',
+                }}
+            />
+            {/* Subtle champagne highlight overlay */}
+            <div
+                className="absolute inset-x-[20%] top-0 h-[1px]"
+                style={{
+                    background:
+                        'linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.45) 30%,rgba(255,255,255,0.6) 50%,rgba(255,255,255,0.45) 70%,transparent 100%)',
+                }}
+            />
+        </div>
+    );
+}
+
+/* ── Section wrapper ──────────────────────────────────────────────── */
+
+function Section({
+    children,
+    className = '',
+    testId,
+}: {
+    children: React.ReactNode;
+    className?: string;
+    testId?: string;
+}) {
+    return (
+        <div className={`px-5 py-4 sm:px-6 sm:py-5 lg:px-8 ${className}`} data-testid={testId}>
+            {children}
+        </div>
     );
 }
 
@@ -91,111 +123,25 @@ export default function PricingHeaderPanel({
 }: PricingHeaderPanelProps) {
     return (
         <div
-            className="relative z-40 mt-12 mb-8 overflow-visible amc-glass"
+            className="relative z-40 mt-12 mb-8 overflow-visible"
             style={{
-                background: color.panelBg,
-                border: `1px solid ${color.panelBorder}`,
-                boxShadow: color.panelShadow,
+                background:
+                    'linear-gradient(145deg,rgba(250,248,245,0.82) 0%,rgba(246,240,236,0.76) 60%,rgba(243,237,231,0.70) 100%)',
+                backdropFilter: glass.blurStrong,
+                WebkitBackdropFilter: glass.blurStrong,
+                border: '1px solid rgba(174,145,157,0.20)',
+                boxShadow: `${shadow.panel}, 0 0 0 0.5px rgba(255,255,255,0.35) inset`,
                 borderRadius: radius['2xl'],
             }}
+            role="region"
+            aria-label={t('pricing.headerRegion', 'Price list filters')}
         >
             <ShimmerLine position="top" />
 
-            <Separator />
-
-            {/* ─── Doctor filter ─── */}
-            <div className="px-4 py-4 min-[390px]:px-5 sm:px-6 sm:py-5 lg:px-8">
-                <DoctorFilter
-                    doctors={pricingDoctors}
-                    selectedDoctorId={selectedDoctorId}
-                    onSelect={onDoctorSelect}
-                    t={t}
-                />
-            </div>
-
-            <Separator />
-
-            {/* ─── Currency + rate + view (overflow visible so nothing clips the portaled menu) ─── */}
-            <div
-                className="flex min-w-0 flex-row flex-nowrap items-center gap-3 overflow-visible px-4 py-3 min-[390px]:px-5 sm:gap-4 sm:px-6 sm:py-3 lg:px-8"
-                data-testid="price-list-header-toolbar"
-            >
-                <div className="flex shrink-0 items-center gap-x-3">
-                    <span
-                        className="shrink-0 whitespace-nowrap"
-                        style={{
-                            ...typography.eyebrow,
-                            fontFamily: typography.fontFamily.display,
-                            color: color.textLabel,
-                        }}
-                    >
-                        {t('pricing.currencySelectorLabel', 'Display currency')}
-                    </span>
-                    <div className="relative z-[50] w-[min(100%,14rem)] shrink-0 sm:min-w-[10.5rem]">
-                        <CurrencySelector
-                            value={selectedCurrency}
-                            onChange={onCurrencyChange}
-                            loading={priceListFetching}
-                            searchable={true}
-                            portalDropdown
-                        />
-                    </div>
-                </div>
-
-                <div className="flex min-w-0 min-h-0 flex-1 flex-nowrap items-center justify-center gap-2 overflow-visible">
-                    {selectedCurrency !== 'PLN' && (
-                        <div
-                            className="inline-flex max-w-full shrink items-center rounded-full px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] transition-colors duration-200 ease-in-out sm:px-4 sm:py-2 sm:text-[11px]"
-                            style={{
-                                fontFamily: typography.fontFamily.display,
-                                color: color.textLabel,
-                                background:
-                                    'linear-gradient(145deg,rgba(255,253,250,0.9) 0%,rgba(245,237,228,0.76) 100%)',
-                                border: `1px solid ${color.cardBorder}`,
-                                boxShadow: color.cardShadow,
-                            }}
-                        >
-                            {t('pricing.rateSource', {
-                                source: rateSourceLabel ?? t('pricing.rateSourceUnavailable'),
-                            })}
-                        </div>
-                    )}
-
-                    {usingFallbackCurrency && (
-                        <div
-                            className="inline-flex max-w-full shrink items-center rounded-full px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] transition-colors duration-200 ease-in-out sm:px-4 sm:py-2 sm:text-[11px]"
-                            style={{
-                                fontFamily: typography.fontFamily.display,
-                                color: color.textLabel,
-                                background:
-                                    'linear-gradient(145deg,rgba(255,253,250,0.9) 0%,rgba(245,237,228,0.76) 100%)',
-                                border: `1px solid ${color.cardBorder}`,
-                                boxShadow: color.cardShadow,
-                            }}
-                        >
-                            {t('pricing.currencyFallbackNotice')}
-                        </div>
-                    )}
-                </div>
-
-                {totalProcedures > 0 && (
-                    <div className="flex shrink-0 items-center self-center">
-                        <ViewToggle
-                            value={priceListView}
-                            onChange={onPriceListViewChange}
-                            t={t}
-                        />
-                    </div>
-                )}
-            </div>
-
+            {/* ─── Active filter chips (above doctor + search) ─── */}
             {filterChips.length > 0 && (
                 <>
-                    <Separator />
-                    <div
-                        className="px-4 py-3 min-[390px]:px-5 sm:px-6 sm:py-3 lg:px-8"
-                        data-testid="filter-feedback-bar"
-                    >
+                    <div className="px-5 py-3 sm:px-6 sm:py-4 lg:px-8" data-testid="filter-feedback-bar">
                         <FilterSummary
                             chips={[...filterChips]}
                             onClearAll={onClearFilters}
@@ -203,18 +149,30 @@ export default function PricingHeaderPanel({
                             compact
                         />
                     </div>
+                    <GlassSeparator />
                 </>
             )}
 
-            <Separator />
+            {/* ─── Doctor filter section ─── */}
+            <Section>
+                <DoctorFilter
+                    doctors={pricingDoctors}
+                    selectedDoctorId={selectedDoctorId}
+                    onSelect={onDoctorSelect}
+                    t={t}
+                />
+            </Section>
 
-            {/* ─── Search (bottom of header) ─── */}
-            <div className="px-4 py-4 min-[390px]:px-5 sm:px-6 sm:py-5 lg:px-8">
+            <GlassSeparator />
+
+            {/* ─── Search bar section ─── */}
+            <Section>
                 <ProcedureSearchBar
                     value={searchQuery}
                     onChange={onSearchChange}
                     id={UNIFIED_PROCEDURE_SEARCH_BAR.ids.priceList}
                     className="w-full"
+                    hideLabel
                     label={t(
                         UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelKey,
                         UNIFIED_PROCEDURE_SEARCH_BAR.i18n.labelFallback
@@ -229,6 +187,97 @@ export default function PricingHeaderPanel({
                         UNIFIED_PROCEDURE_SEARCH_BAR.i18n.clearSearchFallback
                     )}
                 />
+            </Section>
+
+            <GlassSeparator />
+
+            {/* ─── Toolbar: currency + rate badge + view toggle ─── */}
+            <div
+                className="px-5 py-4 sm:px-6 sm:py-5 lg:px-8"
+                data-testid="price-list-header-toolbar"
+            >
+                {/* Glass toolbar container */}
+                <div
+                    className="flex min-w-0 flex-row flex-nowrap items-center gap-4 overflow-visible"
+                    style={{
+                        background:
+                            'linear-gradient(145deg, rgba(255,253,250,0.55) 0%, rgba(245,237,228,0.40) 100%)',
+                        backdropFilter: 'blur(12px) saturate(160%)',
+                        WebkitBackdropFilter: 'blur(12px) saturate(160%)',
+                        border: '1px solid rgba(174,145,157,0.18)',
+                        borderRadius: '0.75rem',
+                        boxShadow:
+                            'inset 0 1px 0 rgba(255,255,255,0.50), 0 2px 8px -4px rgba(63,33,46,0.05)',
+                        padding: '0.75rem 1rem',
+                    }}
+                >
+                    {/* Currency selector */}
+                    <div className="flex shrink-0 items-center">
+                        <div className="relative z-[50] w-[min(100%,14rem)] shrink-0 sm:min-w-[10.5rem]">
+                            <CurrencySelector
+                                value={selectedCurrency}
+                                onChange={onCurrencyChange}
+                                loading={priceListFetching}
+                                searchable={true}
+                                portalDropdown
+                            />
+                        </div>
+                    </div>
+
+                    {/* Rate source / fallback badges */}
+                    <div className="flex min-w-0 min-h-0 flex-1 flex-nowrap items-center justify-center gap-2 overflow-visible">
+                        {selectedCurrency !== 'PLN' && (
+                            <div
+                                className="inline-flex max-w-full shrink items-center rounded-full px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out sm:px-4 sm:py-2 sm:text-[11px]"
+                                style={{
+                                    fontFamily: typography.fontFamily.display,
+                                    color: color.textLabel,
+                                    background:
+                                        'linear-gradient(145deg,rgba(255,253,250,0.70) 0%,rgba(245,237,228,0.55) 100%)',
+                                    backdropFilter: 'blur(8px)',
+                                    WebkitBackdropFilter: 'blur(8px)',
+                                    border: '1px solid rgba(174,145,157,0.18)',
+                                    boxShadow:
+                                        'inset 0 1px 0 rgba(255,255,255,0.50), 0 1px 4px -2px rgba(63,33,46,0.06)',
+                                }}
+                            >
+                                {t('pricing.rateSource', {
+                                    source: rateSourceLabel ?? t('pricing.rateSourceUnavailable'),
+                                })}
+                            </div>
+                        )}
+
+                        {usingFallbackCurrency && (
+                            <div
+                                className="inline-flex max-w-full shrink items-center rounded-full px-3 py-1.5 text-[10px] font-semibold tracking-[0.12em] transition-all duration-200 ease-in-out sm:px-4 sm:py-2 sm:text-[11px]"
+                                style={{
+                                    fontFamily: typography.fontFamily.display,
+                                    color: color.textLabel,
+                                    background:
+                                        'linear-gradient(145deg,rgba(255,253,250,0.70) 0%,rgba(245,237,228,0.55) 100%)',
+                                    backdropFilter: 'blur(8px)',
+                                    WebkitBackdropFilter: 'blur(8px)',
+                                    border: '1px solid rgba(174,145,157,0.18)',
+                                    boxShadow:
+                                        'inset 0 1px 0 rgba(255,255,255,0.50), 0 1px 4px -2px rgba(63,33,46,0.06)',
+                                }}
+                            >
+                                {t('pricing.currencyFallbackNotice')}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* View toggle */}
+                    {totalProcedures > 0 && (
+                        <div className="flex shrink-0 items-center">
+                            <ViewToggle
+                                value={priceListView}
+                                onChange={onPriceListViewChange}
+                                t={t}
+                            />
+                        </div>
+                    )}
+                </div>
             </div>
 
             <ShimmerLine position="bottom" />

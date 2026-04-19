@@ -11,18 +11,16 @@
  *     and entry animations.
  *   • Owns the expansion state machine for each category:
  *
- *       Closed ──(click header)──▶ ExpandedAuto
+ *       Closed ──(click header)──▶ Expanded
  *         ▲                             │
- *         │                             ├─(click subcat)─▶ ExpandedUser
+ *         │                             ├─(click subcat)─▶ toggles subsection
  *         │                             │
- *         │                             └─(expand all)───▶ ExpandedAll
+ *         │                             └─(expand all)───▶ all subsections open
  *         │
- *         └─(click header while open)─ any Expanded* ─▶ Closed
+ *         └─(click header while open)── Expanded ─▶ Closed
  *
- *     ExpandedAuto  — first-time open: primary subcategory auto-opens.
- *     ExpandedUser  — user has toggled individual subcategories (respects
- *                     their persisted choice).
- *     ExpandedAll   — "Expand all subsections" pressed.
+ *     On each category open, all subcategories start collapsed (in-memory;
+ *     sessionStorage still tracks choices while the card stays open).
  *
  *   • Hoists `groupProceduresBySubcategory` and rendering down to the
  *     card; procedure-row rendering is injected via `renderProcedureRow`
@@ -238,34 +236,14 @@ function LazyCategoryCard({
         { defaultExpanded: 'none' }
     );
 
-    /* ── State machine: auto-expand primary subcategory on first open ── */
-    const autoSeededRef = useRef(false);
+    /* ── Collapse all subsections whenever the category card is opened ── */
+    const wasCategoryExpandedRef = useRef(categoryExpanded);
     useEffect(() => {
-        if (!categoryExpanded) {
-            autoSeededRef.current = false;
-            return;
+        if (categoryExpanded && !wasCategoryExpandedRef.current) {
+            setExpandedSubcategoryKeys([]);
         }
-        if (autoSeededRef.current) return;
-        autoSeededRef.current = true;
-
-        // Only seed when (a) we have multiple real subcategories (nesting
-        // has navigational value) and (b) no prior user/persisted state
-        // exists — otherwise we respect the stored choice.
-        if (flatHierarchy) return;
-        if (subcategoryGroups.length < 2) return;
-        if (expandedSubcategoryKeys.length > 0) return;
-
-        const primary = subcategoryGroups.find((group) => !group.isFallback);
-        if (primary) {
-            setExpandedSubcategoryKeys([primary.key]);
-        }
-    }, [
-        categoryExpanded,
-        expandedSubcategoryKeys.length,
-        flatHierarchy,
-        setExpandedSubcategoryKeys,
-        subcategoryGroups,
-    ]);
+        wasCategoryExpandedRef.current = categoryExpanded;
+    }, [categoryExpanded, setExpandedSubcategoryKeys]);
 
     const toggleSubcategory = useCallback(
         (groupKey: string) => {
@@ -368,18 +346,11 @@ function LazyCategoryCard({
                         title={cat.category}
                         subtitle={subtitle}
                         iconUrl={cat.iconUrl}
-                        procedureCount={cat.procedures.length}
                         expanded={categoryExpanded}
                         onToggle={() => {
                             setUserToggled(true);
                             setCategoryExpanded((prev) => !prev);
                         }}
-                        procedureCountLabel={t('pricing.proceduresCountLabel', 'procedures')}
-                        statusLabel={
-                            categoryExpanded
-                                ? t('pricing.sectionOpen', 'Section open')
-                                : t('pricing.tapToExpand', 'Tap to expand')
-                        }
                         fontFamilyDisplay={fontFamilyDisplay}
                         showDecorativeLines={animConfig.showDecorativeLines}
                     />
@@ -584,30 +555,6 @@ function NestedSubcategoryList({
                                     {group.label}
                                 </span>
                             </button>
-
-                            <div
-                                className="inline-flex h-9 min-w-[2.5rem] items-center justify-center rounded-full px-3 sm:h-10 sm:min-w-[2.75rem]"
-                                style={{
-                                    background: color.activeCardBg,
-                                    backdropFilter: glass.blur,
-                                    WebkitBackdropFilter: glass.blur,
-                                    border: `1px solid ${color.activeCardBorder}`,
-                                    borderRadius: radius.full,
-                                    boxShadow: shadow.card,
-                                }}
-                                aria-label={`${group.procedures.length} ${t('pricing.proceduresCountLabel', 'procedures')}`}
-                            >
-                                <span
-                                    className="text-[13px] font-black leading-none sm:text-[15px]"
-                                    style={{
-                                        color: color.textHeading,
-                                        fontFamily: typography.fontFamily.mono,
-                                        fontVariantNumeric: 'tabular-nums',
-                                    }}
-                                >
-                                    {group.procedures.length}
-                                </span>
-                            </div>
 
                             <div
                                 className="h-px flex-1"

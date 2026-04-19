@@ -47,6 +47,8 @@ export interface FilterSummaryProps {
 
 function FilterChipPill({ chip }: { chip: PriceListFilterChip }) {
     const doctor = chip.doctor;
+    const doctorChip = chip.id.startsWith('doctor-');
+
     return (
         <motion.span
             layout
@@ -54,7 +56,9 @@ function FilterChipPill({ chip }: { chip: PriceListFilterChip }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="inline-flex max-w-full items-center gap-2 rounded-full pl-1 pr-1 py-1"
+            className={`inline-flex max-w-full gap-2 pl-1 pr-1 py-1 ${
+                doctorChip ? 'items-start rounded-2xl' : 'items-center rounded-full'
+            }`}
             style={{
                 background:
                     'linear-gradient(135deg,rgba(119,82,98,0.18) 0%,rgba(174,145,157,0.22) 100%)',
@@ -66,7 +70,9 @@ function FilterChipPill({ chip }: { chip: PriceListFilterChip }) {
         >
             {doctor && (
                 <span
-                    className="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full"
+                    className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full ${
+                        doctorChip ? 'mt-0.5 h-8 w-8' : 'h-6 w-6'
+                    }`}
                     style={{
                         background: 'linear-gradient(135deg,#f5ede4 0%,#efe4da 100%)',
                         boxShadow: shadow.avatar,
@@ -77,49 +83,95 @@ function FilterChipPill({ chip }: { chip: PriceListFilterChip }) {
                         <Image
                             src={doctor.image_url}
                             alt=""
-                            width={24}
-                            height={24}
+                            width={doctorChip ? 32 : 24}
+                            height={doctorChip ? 32 : 24}
                             className="h-full w-full object-cover"
                         />
                     ) : (
-                        <User className="h-3 w-3" style={{ color: color.plumDeep }} />
+                        <User
+                            className={doctorChip ? 'h-4 w-4' : 'h-3 w-3'}
+                            style={{ color: color.plumDeep }}
+                        />
                     )}
                 </span>
             )}
 
-            <span className="flex min-w-0 items-baseline gap-1.5">
-                <span
-                    className="shrink-0 whitespace-nowrap"
-                    style={{
-                        fontSize: '10px',
-                        fontWeight: 700,
-                        letterSpacing: '0.16em',
-                        textTransform: 'uppercase',
-                        color: color.textLabel,
-                        fontFamily: typography.fontFamily.display,
-                    }}
-                >
-                    {chip.category}:
+            {doctorChip ? (
+                <span className="flex min-w-0 flex-col gap-0.5 leading-tight">
+                    <span
+                        style={{
+                            fontSize: '0.625rem',
+                            fontWeight: 700,
+                            letterSpacing: '0.18em',
+                            textTransform: 'uppercase',
+                            color: color.textLabel,
+                            fontFamily: typography.fontFamily.display,
+                        }}
+                    >
+                        {chip.category}
+                    </span>
+                    <span
+                        className="truncate"
+                        style={{
+                            ...typography.doctorName,
+                            fontFamily: typography.fontFamily.display,
+                            color: color.plumDarker,
+                        }}
+                        title={chip.value}
+                    >
+                        {chip.value}
+                    </span>
+                    {chip.detail ? (
+                        <span
+                            className="truncate"
+                            style={{
+                                ...typography.doctorSpec,
+                                fontFamily: typography.fontFamily.display,
+                                color: color.plumLight,
+                            }}
+                            title={chip.detail}
+                        >
+                            {chip.detail}
+                        </span>
+                    ) : null}
                 </span>
-                <span
-                    className="truncate"
-                    style={{
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        color: color.plumDarker,
-                        fontFamily: typography.fontFamily.display,
-                    }}
-                    title={chip.value}
-                >
-                    {chip.value}
+            ) : (
+                <span className="flex min-w-0 items-baseline gap-1.5">
+                    <span
+                        className="shrink-0 whitespace-nowrap"
+                        style={{
+                            fontSize: '10px',
+                            fontWeight: 700,
+                            letterSpacing: '0.16em',
+                            textTransform: 'uppercase',
+                            color: color.textLabel,
+                            fontFamily: typography.fontFamily.display,
+                        }}
+                    >
+                        {chip.category}:
+                    </span>
+                    <span
+                        className="truncate"
+                        style={{
+                            fontSize: '12px',
+                            fontWeight: 600,
+                            color: color.plumDarker,
+                            fontFamily: typography.fontFamily.display,
+                        }}
+                        title={chip.value}
+                    >
+                        {chip.value}
+                    </span>
                 </span>
-            </span>
+            )}
 
             <button
                 type="button"
                 onClick={chip.onRemove}
                 aria-label={chip.removeAriaLabel}
-                className="ml-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)] hover:bg-[rgba(119,82,98,0.18)]"
+                className={`ml-1 inline-flex shrink-0 items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(119,82,98,0.32)] hover:bg-[rgba(119,82,98,0.18)] ${
+                    doctorChip ? 'mt-1 h-7 w-7' : 'h-6 w-6'
+                }`}
                 style={{
                     color: color.plumDeep,
                     borderRadius: radius.full,
